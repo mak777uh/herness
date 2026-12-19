@@ -547,122 +547,6 @@ pub fn tail_events(path: &Path, offset: u64) -> TailResult {
     }
 }
 
-/// T-260: stateful stream follower. Besides the offset, it keeps a fingerprint
-/// of the already consumed prefix. A new run rewrites stream.jsonl from byte 0;
-/// when the new file is equal-length or longer, the old offset is still inside
-/// the new file, so size comparison alone cannot detect it. A changed consumed
-/// prefix means a new run and resets the read to byte 0. Normal appends keep the
-/// prefix unchanged. `at_end()` is captured by the caller before spawning the
-/// run/thread, so an old stream is skipped without skipping the next run.
-#[derive(Clone, Debug)]
-pub struct StreamTailState {
-    offset: u64,
-    anchor: Option<u64>,
-}
-
-impl Default for StreamTailState {
-    fn default() -> Self {
-        Self {
-            offset: 0,
-            anchor: Some(prefix_fingerprint(&[])),
-        }
-    }
-}
-
-fn prefix_fingerprint(bytes: &[u8]) -> u64 {
-    // FNV-1a: only used to distinguish an unchanged consumed prefix from a
-    // rewritten file; not a security boundary.
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for &byte in bytes {
-        hash ^= byte as u64;
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    hash
-}
-
-impl StreamTailState {
-    /// Start after the current file (if any), remembering its bytes as the
-    /// old-run anchor. Call synchronously before the new run can rewrite it.
-    pub fn at_end(path: &Path) -> Self {
-        let bytes = fs::read(path).unwrap_or_default();
-        Self {
-            offset: bytes.len() as u64,
-            anchor: Some(prefix_fingerprint(&bytes)),
-        }
-    }
-
-    pub fn at_start() -> Self {
-        Self::default()
-    }
-
-    pub fn offset(&self) -> u64 {
-        self.offset
-    }
-}
-
-/// Read new complete JSONL lines using stateful overwrite detection.
-/// Semantics of complete-line reads and broken-line skipping match `tail_events`.
-pub fn tail_events_tracked(path: &Path, state: &mut StreamTailState) -> TailResult {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(_) => {
-            return TailResult {
-                events: Vec::new(),
-                new_offset: state.offset,
-                reset: false,
-            }
-        }
-    };
-    let old_offset = state.offset;
-    let mut reset = false;
-    let mut start = old_offset as usize;
-    if old_offset > 0 {
-        let shorter = (bytes.len() as u64) < old_offset;
-        let prefix_changed = !shorter
-            && state
-                .anchor
-                .map(|anchor| prefix_fingerprint(&bytes[..old_offset as usize]) != anchor)
-                .unwrap_or(false);
-        if shorter || prefix_changed {
-            reset = true;
-            start = 0;
-        }
-    }
-    let slice = &bytes[start.min(bytes.len())..];
-    let Some(last_nl) = slice.iter().rposition(|&b| b == b'\n') else {
-        let new_offset = if reset { 0 } else { old_offset };
-        state.offset = new_offset;
-        state.anchor = Some(prefix_fingerprint(&bytes[..new_offset as usize]));
-        return TailResult {
-            events: Vec::new(),
-            new_offset,
-            reset,
-        };
-    };
-    let consumed = last_nl + 1;
-    let text = String::from_utf8_lossy(&slice[..consumed]);
-    let mut events = Vec::new();
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-        if let Ok(value) = serde_json::from_str::<Value>(line) {
-            if value.is_object() {
-                events.push(value);
-            }
-        }
-    }
-    let new_offset = (start + consumed) as u64;
-    state.offset = new_offset;
-    state.anchor = Some(prefix_fingerprint(&bytes[..new_offset as usize]));
-    TailResult {
-        events,
-        new_offset,
-        reset,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -804,65 +688,6 @@ mod tests {
         assert!(r4.reset, "truncate → reset");
         assert_eq!(r4.events.len(), 1);
         assert_eq!(r4.new_offset, fs::metadata(&path).unwrap().len());
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    /// T-260: tracked tail detects equal-length and longer rewrites via the
-    /// consumed-prefix anchor; normal appends keep reset=false.
-    #[test]
-    fn tracked_tail_resets_on_equal_and_longer_overwrite_but_not_append() {
-        let dir = std::env::temp_dir().join(format!(
-            "herness-stream-tracked-test-{}-{}",
-            std::process::id(),
-            chrono::Local::now().timestamp_millis()
-        ));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("stream.jsonl");
-        let old = "{\"type\":\"run_start\",\"id\":\"OLD-1\"}\n{\"type\":\"done\",\"verdict\":\"PASS\"}\n";
-        fs::write(&path, old).unwrap();
-        let mut state = StreamTailState::at_end(&path);
-        let r0 = tail_events_tracked(&path, &mut state);
-        assert!(!r0.reset && r0.events.is_empty());
-        assert_eq!(state.offset(), old.len() as u64);
-
-        // Равная длина: старый offset указывает на конец нового файла, но
-        // изменившийся consumed-prefix обязан дать reset и чтение с начала.
-        let equal = "{\"type\":\"run_start\",\"id\":\"NEW-1\"}\n{\"type\":\"done\",\"verdict\":\"FAIL\"}\n";
-        assert_eq!(old.len(), equal.len());
-        fs::write(&path, equal).unwrap();
-        let r1 = tail_events_tracked(&path, &mut state);
-        assert!(r1.reset, "equal-length rewrite must reset");
-        assert_eq!(r1.events.len(), 2);
-        assert_eq!(r1.events[0]["id"], "NEW-1");
-        assert_eq!(r1.new_offset, equal.len() as u64);
-
-        // Обычный append не меняет уже потреблённый префикс.
-        {
-            use std::io::Write;
-            let mut f = fs::OpenOptions::new().append(true).open(&path).unwrap();
-            writeln!(f, "{{\"type\":\"delta\",\"text\":\"ok\"}}").unwrap();
-        }
-        let r2 = tail_events_tracked(&path, &mut state);
-        assert!(!r2.reset, "append must not reset");
-        assert_eq!(r2.events.len(), 1);
-        assert_eq!(r2.events[0]["text"], "ok");
-
-        // Более длинная перезапись: старый offset меньше нового размера.
-        let longer = concat!(
-            "{\"type\":\"run_start\",\"id\":\"NEW-LONG\"}\n",
-            "{\"type\":\"phase\",\"phase\":\"thinking\"}\n",
-            "{\"type\":\"llm_start\",\"call\":1}\n",
-            "{\"type\":\"delta\",\"text\":\"Новый\"}\n",
-            "{\"type\":\"done\",\"verdict\":\"PASS\"}\n"
-        );
-        assert!(longer.len() > equal.len() + 30);
-        fs::write(&path, longer).unwrap();
-        let r3 = tail_events_tracked(&path, &mut state);
-        assert!(r3.reset, "longer rewrite must reset from start");
-        assert_eq!(r3.events.len(), 5);
-        assert_eq!(r3.events[0]["id"], "NEW-LONG");
-        assert_eq!(r3.new_offset, longer.len() as u64);
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1047,5 +872,115 @@ mod tests {
         assert_eq!(live.cards[1].state, "open", "other card unchanged");
         apply_event(&mut live, &json!({"type":"run_start","id":"T-162"}));
         assert!(live.cards.is_empty(), "new run clears live cards; history keeps its own");
+    }
+}
+
+#[cfg(test)]
+mod t423_oracle_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn kinds(live: &LiveRun) -> Vec<(String, ActionStatus)> {
+        live.actions.iter().filter(|a| a.kind == ActionKind::Tool).map(|a| (a.title.clone(), a.status)).collect()
+    }
+
+    /// T-423 (F-24/F-61): canonical positive controls — todo_write/ask_user events project to their own
+    /// fields; tool calls produce exact ordered action list; malformed/unpaired tool_result does not
+    /// misattribute status to an unrelated action, and last_tool tracking ends the previous tool on
+    /// a new tool_call; stray results without pair stay explicit.
+    #[test]
+    fn t423_canonical_positive_controls_exact_events() {
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"run_start","id":"T-423"}));
+        apply_event(&mut live, &json!({"type":"llm_start","call":1,"model":"deepseek-v4.1-flash"}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"todo_write","args":"{\"todos\":[{\"content\":\"a\",\"status\":\"pending\"}]}"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"todo_write","ok":true}));
+        apply_event(&mut live, &json!({"type":"todo_write","todos":[{"content":"a","status":"in_progress"},{"content":"b","status":"pending"}]}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"ask_user","args":"{\"question\":\"Q?\"}"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"ask_user","ok":true}));
+        apply_event(&mut live, &json!({"type":"ask_user_card","card_id":"qcard-423","call_id":"ask-423","state":"open","questions":[{"id":"q1","prompt":"Q?","options":[{"label":"A"}]}]}));
+        assert_eq!(live.todos.len(), 2, "todo_write whole-list projected");
+        assert_eq!(live.todos[0].status, "in_progress");
+        assert_eq!(live.cards.len(), 1);
+        assert_eq!(live.cards[0].card_id, "qcard-423");
+        let tools = kinds(&live);
+        assert_eq!(tools, vec![("todo_write".to_string(), ActionStatus::Done), ("ask_user".to_string(), ActionStatus::Done)], "exact canonical tool events");
+        assert_eq!(live.phase, Phase::Thinking);
+    }
+
+    /// T-423 F-24: malformed / unpaired stream cases around tool results.
+    #[test]
+    fn t423_malformed_unpaired_tool_result_not_misattributed() {
+        // 1) unpaired result with no running tool of that name → explicit synthetic failed/done row (tolerant), others untouched
+        let mut live = LiveRun::default();
+        apply_event(&mut live, &json!({"type":"tool_call","name":"read","args":"a"}));
+        apply_event(&mut live, &json!({"type":"tool_call","name":"search","args":"b"}));
+        apply_event(&mut live, &json!({"type":"tool_result","name":"read","ok":false}));
+        let tools = kinds(&live);
+        assert_eq!(tools[0], ("read".to_string(), ActionStatus::Failed), "read failed");
+        assert_eq!(tools[1], ("search".to_string(), ActionStatus::Running), "search still running (not misattributed)");
+        // 2) result for a name never called → extra tolerant row, running calls untouched
+        apply_event(&mut live, &json!({"type":"tool_result","name":"orphan","ok":true}));
+        let tools = kinds(&live);
+        assert!(tools.iter().any(|(n,s)| n=="orphan" && *s==ActionStatus::Done), "orphan tolerant row");
+        assert!(tools.iter().any(|(n,s)| n=="search" && *s==ActionStatus::Running), "search stays running");
+        // 3) malformed tool_call without name → titled «инструмент», result without name marks it; never panics
+        let mut m = LiveRun::default();
+        apply_event(&mut m, &json!({"type":"tool_call"}));
+        assert_eq!(m.actions.len(), 1);
+        apply_event(&mut m, &json!({"type":"tool_result","ok":false}));
+        assert_eq!(kinds(&m)[0], ("инструмент".to_string(), ActionStatus::Failed), "nameless pair resolves");
+        // 4) result with missing ok → treated as ok (tolerant)
+        let mut o = LiveRun::default();
+        apply_event(&mut o, &json!({"type":"tool_call","name":"list","args":"/"}));
+        apply_event(&mut o, &json!({"type":"tool_result","name":"list"}));
+        assert_eq!(kinds(&o)[0], ("list".to_string(), ActionStatus::Done));
+        // 5) malformed tool_call with numeric/odd args: no panic, action still recorded
+        let mut q = LiveRun::default();
+        apply_event(&mut q, &json!({"type":"tool_call","name":"read","args":12345}));
+        assert_eq!(q.actions.len(), 1);
+        assert_eq!(q.actions[0].args, None, "non-string args ignored safely");
+        // 6) nameless tool_result after a nameless tool_call resolves to first running nameless tool
+        let mut n = LiveRun::default();
+        apply_event(&mut n, &json!({"type":"tool_call"}));
+        apply_event(&mut n, &json!({"type":"tool_result","ok":true}));
+        assert_eq!(kinds(&n)[0].1, ActionStatus::Done);
+    }
+
+    /// T-423 F-61: canonical Rust fixture format {name} {arg} (tool_call name + args) for todo_write with
+    /// call id c1 is accepted; exact expected events list; no noncanonical c1 wrapper.
+    #[test]
+    fn t423_canonical_todo_write_fixture_exact_expected_events() {
+        let stream = [
+            json!({"type":"run_start","id":"T-423"}),
+            json!({"type":"llm_start","call":1,"model":"deepseek-v4.1-flash"}),
+            json!({"type":"tool_call","name":"todo_write","args":"{\"todos\":[{\"content\":\"one\",\"status\":\"pending\"}]}"}),
+            json!({"type":"tool_result","name":"todo_write","ok":true}),
+            json!({"type":"todo_write","todos":[{"content":"one","status":"in_progress"},{"content":"two","status":"pending"}]}),
+            json!({"type":"llm_start","call":2,"model":"deepseek-v4.1-flash"}),
+            json!({"type":"delta","text":"ok"}),
+            json!({"type":"done"}),
+        ];
+        let mut live = LiveRun::default();
+        for ev in &stream { apply_event(&mut live, ev); }
+        // exact expected event list after projection:
+        assert_eq!(live.llm_calls, 2);
+        assert_eq!(live.phase, Phase::Done);
+        let tools = kinds(&live);
+        assert_eq!(tools.len(), 1);
+        assert_eq!(tools[0], ("todo_write".to_string(), ActionStatus::Done), "exactly one canonical todo_write tool event");
+        assert_eq!(live.todos.len(), 2);
+        assert_eq!(live.todos[0].status, "in_progress");
+        assert_eq!(live.todos[1].content, "two");
+        assert_eq!(live.actions.iter().filter(|a| a.kind == ActionKind::Model).count(), 2, "two LLM model actions");
+        // canonical positive-control stream for ask_user produces card + action, no todo confusion
+        let mut a = LiveRun::default();
+        apply_event(&mut a, &json!({"type":"tool_call","name":"ask_user","args":"{\"question\":\"Q?\"}"}));
+        apply_event(&mut a, &json!({"type":"tool_result","name":"ask_user","ok":true}));
+        apply_event(&mut a, &json!({"type":"ask_user_card","card_id":"qcard-423b","call_id":"ask-423b","state":"open","questions":[{"id":"q1","prompt":"Q?","options":[{"label":"A"}]}]}));
+        assert_eq!(a.todos.len(), 0, "ask_user does not touch todo list");
+        assert_eq!(a.actions.len(), 1);
+        assert_eq!(a.actions[0].title, "ask_user");
+        assert_eq!(a.cards.len(), 1);
     }
 }

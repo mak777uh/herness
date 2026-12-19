@@ -1,6 +1,6 @@
 # herness-ui — установка (Windows)
 
-**Скачать:** [Releases](https://github.com/mak777uh/herness/releases) → `herness-ui-<version>-windows-x64.zip`
+**Скачать:** [Releases](https://github.com/mak777uh/herness-ui/releases) → `herness-ui-<version>-windows-x64.zip`
 или отдельный `herness-ui.exe`.
 
 Релиз UI содержит **клиент** (`herness-ui.exe`, `herness-cli.exe`, иконку, лицензии, этот файл).
@@ -20,10 +20,10 @@
 - Runtime herness (корень) с:
   - `core-rs/accept-run.ps1`,
   - `core-rs/boot/vmlinuz-own-hardened2` и `initramfs.cpio.gz`,
-  - `acc.img` в `core-rs/` (образ комнаты; собирается `python bin/build_room.py --build`),
-  - `hs-core` в `core-rs/` (собранный Rust-цикл),
+  - `core-rs/acc.img` (образ комнаты; собирается `python bin/build_room.py --build`),
+  - `core-rs/hs-core` (собранный Rust-цикл),
   - `lab/room.json`, `bin/bridge.py`, `bin/room_ui.py`, `bin/build_room.py`,
-  - документацией комнаты (`README.md`, `CLAIMS.md`, `NOT-CLAIMED.md`, `herness-ui/docs/`, `runs/dump/`,
+  - документацией комнаты (`README.md`, `CLAIMS.md`, `NOT-CLAIMED.md`, `docs/`, `runs/dump/`,
     `history/gitlog.txt` — то, что перечислено в `lab/room.json`).
 - **WSL2 + Ubuntu** (в ней loop-mount/образ комнаты), **QEMU** (`qemu-system-x86_64.exe`),
   **PowerShell 7** (`pwsh`), **Python 3.13**.
@@ -95,11 +95,11 @@
 ## Сборка из исходников
 
 ```powershell
-git clone https://github.com/mak777uh/herness.git
+git clone https://github.com/mak777uh/herness-ui.git
 cd herness-ui
 cargo build --release --bins
 # exe: target\release\herness-ui.exe, target\release\herness-cli.exe
 ```
 
 Тесты: `cargo test` (35 тестов на 15.12.2026). Релиз собирается GitHub Actions на windows-latest
-по тегу `ui-v*` (`.github/workflows/ui-release.yml`).
+по тегу `v*` (`.github/workflows/release.yml`).

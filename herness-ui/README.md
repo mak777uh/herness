@@ -1,7 +1,9 @@
+
+> **Важно:** `herness-ui/` — часть основного репозитория herness (`mak777uh/herness`). Отдельный репозиторий `mak777uh/herness-ui` архивирован и не является источником истины; вся работа с интерфейсом ведётся здесь.
 # herness-ui
 
-[![CI](https://github.com/mak777uh/herness/actions/workflows/ui-ci.yml/badge.svg)](https://github.com/mak777uh/herness/actions/workflows/ui-ci.yml)
-[![релизы UI](https://img.shields.io/badge/release-UI-blue)](https://github.com/mak777uh/herness/releases)
+[![CI](https://github.com/mak777uh/herness-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/mak777uh/herness-ui/actions/workflows/ci.yml)
+[![последний релиз](https://img.shields.io/github/v/release/mak777uh/herness-ui?label=release)](https://github.com/mak777uh/herness-ui/releases)
 [![лицензии](https://img.shields.io/badge/license-OFL%20fonts-informational)](LICENSES/)
 
 **herness-ui — настольный клиент для Windows, через который вы разговариваете с агентом herness в изолированной комнате.**
@@ -10,7 +12,7 @@
 
 Сам агент работает не в клиенте: он живёт в отдельной Linux-комнате, которая запускается через WSL2 и QEMU. Клиент подключается к ней, показывает готовность комнаты и моста, ведёт историю, общие задачи, расписание и настройки. Комната работает **только на чтение**; запись и командная оболочка не включены.
 
-[Быстрый старт](#быстрый-старт) · [Что уже работает](#что-уже-работает) · [Как проверяется](#как-проверяется) · [Релизы](https://github.com/mak777uh/herness/releases) · [herness](https://github.com/mak777uh/herness) · [INSTALL.md](INSTALL.md)
+[Быстрый старт](#быстрый-старт) · [Что уже работает](#что-уже-работает) · [Как проверяется](#как-проверяется) · [Релизы](https://github.com/mak777uh/herness-ui/releases) · [herness](https://github.com/mak777uh/herness) · [INSTALL.md](INSTALL.md)
 
 > **English.** herness-ui is the Windows desktop client for herness, an agent that works inside an isolated Linux room. It gives the agent a single centered conversation, a compact action log, usage meters, task and schedule panels, and clear readiness/error messages. It is a research preview: the runtime, WSL2, QEMU and provider keys are installed separately, and the room is read-only. Russian text is authoritative.
 
@@ -18,7 +20,7 @@ _Снимок README: 15.12.2026._
 
 ## Статус
 
-**Исследовательский клиент с публичным Windows-релизом.** Стабильная версия — `ui-v0.2.6`; ежедневная (rolling) сборка `ui-daily` обновляется из `main` по расписанию. Клиент уже умеет вести чат с агентом, показывать действия, лимиты Continuous, доску задач, расписание, вложения, сессии и расход; полный бандл herness устанавливает runtime и клиент одной командой.
+**Исследовательский клиент с публичным Windows-релизом.** Стабильная версия — `v0.2.6`; ежедневная (rolling) сборка обновляется из `master` по расписанию. Клиент уже умеет вести чат с агентом, показывать действия, лимиты Continuous, доску задач, расписание, вложения, сессии и расход; полный бандл herness устанавливает runtime и клиент одной командой.
 
 Это не готовый продукт для всех: часть возможностей (живой поток ответа, передача выбранной модели в комнату, память, официальная приёмка интерфейса) ещё в работе. Что именно проверено, а что нет — в разделах [«Как проверяется»](#как-проверяется) и [«Чего это не доказывает»](#чего-это-не-доказывает).
 
@@ -29,16 +31,16 @@ _Снимок README: 15.12.2026._
 <!-- DAILY_INSTALL:START -->
 ### Актуальная ежедневная сборка (daily)
 
-_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-19 08:49 UTC; коммит `38e8f22`._
+_Обновляется автоматически раз в сутки (03:00 UTC). Последняя сборка: 2026-12-16 13:52 UTC; коммит `9409c1a`._
 
-- [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness/releases/download/ui-daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
+- [herness-ui-windows-x64.zip](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui-windows-x64.zip) — portable (exe + cli + ico + README/INSTALL + LICENSES)
 - **Полный бандл herness (runtime + UI):** [herness v0.2.1 — full bundle](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily — full bundle](https://github.com/mak777uh/herness/releases/tag/daily) · установщик [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1)
-- [herness-ui.exe](https://github.com/mak777uh/herness/releases/download/ui-daily/herness-ui.exe) · [herness-cli.exe](https://github.com/mak777uh/herness/releases/download/ui-daily/herness-cli.exe) · [SHA256SUMS.txt](https://github.com/mak777uh/herness/releases/download/ui-daily/SHA256SUMS.txt)
-- [Релиз ui-daily](https://github.com/mak777uh/herness/releases/tag/ui-daily) · [все релизы](https://github.com/mak777uh/herness/releases) · стабильные версии — теги `ui-v*`.
+- [herness-ui.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-ui.exe) · [herness-cli.exe](https://github.com/mak777uh/herness-ui/releases/download/daily/herness-cli.exe) · [SHA256SUMS.txt](https://github.com/mak777uh/herness-ui/releases/download/daily/SHA256SUMS.txt)
+- [Релиз daily](https://github.com/mak777uh/herness-ui/releases/tag/daily) · [все релизы](https://github.com/mak777uh/herness-ui/releases) · стабильные версии — теги `v*`.
 - Установка: [INSTALL.md](INSTALL.md). Runtime herness — отдельно; ключи в архив не входят; комната работает только на чтение.
 <!-- DAILY_INSTALL:END -->
 
-**Стабильные версии:** [GitHub Releases](https://github.com/mak777uh/herness/releases) — `herness-ui-<версия>-windows-x64.zip` или отдельный `herness-ui.exe`. Полный бандл (runtime + клиент + установщик): [herness v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily](https://github.com/mak777uh/herness/releases/tag/daily) · [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1).
+**Стабильные версии:** [GitHub Releases](https://github.com/mak777uh/herness-ui/releases) — `herness-ui-<версия>-windows-x64.zip` или отдельный `herness-ui.exe`. Полный бандл (runtime + клиент + установщик): [herness v0.2.1](https://github.com/mak777uh/herness/releases/tag/v0.2.1) · [herness daily](https://github.com/mak777uh/herness/releases/tag/daily) · [install.ps1](https://github.com/mak777uh/herness/releases/download/v0.2.1/install.ps1).
 
 1. Скачайте архив и распакуйте его в `%LOCALAPPDATA%\herness-ui` (portable-вариант). Не запускайте клиент из каталогов с ограниченным доступом.
 2. Запустите `herness-ui.exe`. При первом запуске клиент создаст `data\`, `logs\` и `runtime\` в `%LOCALAPPDATA%\herness-ui` (переопределяется переменной `HERNESS_UI_HOME`).
@@ -55,8 +57,8 @@ _Обновляется автоматически раз в сутки (03:00 U
 ### Если вы разработчик
 
 ```powershell
-git clone https://github.com/mak777uh/herness.git
-cd herness/herness-ui
+git clone https://github.com/mak777uh/herness-ui.git
+cd herness-ui
 cargo build --release --bins        # target\release\herness-ui.exe, herness-cli.exe
 cargo test --release                # 87 тестов (снимок 15.12.2026)
 pwsh test.ps1                       # быстрые проверки debug-сборки
@@ -93,15 +95,15 @@ herness-ui — окно в эту комнату. Он не подменяет �
 - Стабильный релиз — **v0.2.6**; 4 ассета (zip, exe, CLI, `SHA256SUMS.txt`); CI и release-windows зелёные.
 - Тесты: **87/87** — `cargo test --release`; дополнительно `pwsh test.ps1` для быстрых проверок debug-сборки.
 - Опубликованные ассеты v0.2.6 прошли внешнюю проверку: SHA256, состав zip, `herness-cli --help` — **PASS**.
-- Ежедневная сборка обновляет rolling-релиз `ui-daily` и блок выше; стабильные теги ставятся вручную после зелёного CI.
+- Ежедневная сборка обновляет rolling-релиз `daily` и блок выше; стабильные теги ставятся вручную после зелёного CI.
 - В работе: живой поток ответа (текст и события инструментов в реальном времени), передача выбранной модели/усилия в комнату, память и сжатие контекста, официальная приёмка интерфейса. Всё это пока **не входит** в обещания релиза.
 
 ## Как проверяется
 
 - **Тесты:** `cargo test --release` — **87/87** (снимок 15.12.2026); `pwsh test.ps1` — быстрые проверки debug-сборки.
-- **CI:** `.github/workflows/ui-ci.yml` запускает тесты и сборку на каждый push в `main` (изменения `herness-ui/**`) и pull request.
-- **Релиз:** `.github/workflows/ui-release.yml` (тег `ui-v*` или ручной запуск с существующим тегом) выполняет тесты, сборку, упаковку zip и **обязательную проверку архива до публикации**: состав (exe/CLI/иконка/README/INSTALL/лицензии), `SHA256SUMS.txt`, распаковка в temp, `herness-cli.exe --help` (код 0), отсутствие ключей и запрещённых файлов. При провале релиз не публикуется. После публикации workflow скачивает ассеты и проверяет их ещё раз.
-- **Ежедневная сборка:** `.github/workflows/ui-daily.yml` проходит ту же проверку архива до обновления rolling-релиза `ui-daily` и проверяет ассеты после загрузки.
+- **CI:** `.github/workflows/ci.yml` запускает тесты и сборку на каждый push в `master` и pull request.
+- **Релиз:** `.github/workflows/release.yml` (тег `v*` или ручной запуск с существующим тегом) выполняет тесты, сборку, упаковку zip и **обязательную проверку архива до публикации**: состав (exe/CLI/иконка/README/INSTALL/лицензии), `SHA256SUMS.txt`, распаковка в temp, `herness-cli.exe --help` (код 0), отсутствие ключей и запрещённых файлов. При провале релиз не публикуется. После публикации workflow скачивает ассеты и проверяет их ещё раз.
+- **Ежедневная сборка:** `.github/workflows/daily.yml` проходит ту же проверку архива до обновления rolling-релиза и проверяет ассеты после загрузки.
 - **Локальная проверка архива:** `pwsh scripts/verify_release_archive.ps1 -Zip <zip> -Sums SHA256SUMS.txt -ExeDir dist` — 17 проверок, включая `herness-cli --help` и запрещённые файлы.
 - **Внешний гейт:** опубликованный релиз проверяется отдельным скриптом `verify_release.ps1 -Repo herness-ui -Tag <тег>` (скачивание, SHA, zip, CLI); результат для v0.2.6 — **PASS**. Пока проверка не пройдена, релиз не считается выпущенным.
 - **Контрольные суммы:** `SHA256SUMS.txt` лежит в ассетах; сверяйте `Get-FileHash -Algorithm SHA256`.

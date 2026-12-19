@@ -73,17 +73,30 @@ fn main() -> eframe::Result<()> {
     let _ = ensure_runtime(&runtime);
     herness_ui::log_line(&format!("gui: старт root={}", root.display()));
 
+    // The room draws its own graphite title bar and window controls. Native
+    // decorations were left in the old white theme on some Windows builds and
+    // could hide the controls; keep Windows resize/snap via the invisible
+    // native caption area, not an oversized dark strip when maximized.
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_inner_size(inner_size.unwrap_or([1180.0, 780.0]))
+        .with_min_inner_size([900.0, 600.0])
+        .with_decorations(false)
+        .with_resizable(true)
+        .with_active(shot.is_none())
+        .with_icon(Arc::new(egui::IconData {
+            rgba: include_bytes!("../assets/herness-icon-256.rgba").to_vec(),
+            width: 256,
+            height: 256,
+        }))
+        .with_title("herness — комната");
+    // Start maximized (work area, with the taskbar and all window buttons
+    // available), not borderless fullscreen. Screenshot mode keeps its requested
+    // size so automatic snapshots remain deterministic.
+    if shot.is_none() && std::env::var("HERNESS_UI_WINDOWED").ok().as_deref() != Some("1") {
+        viewport = viewport.with_maximized(true);
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size(inner_size.unwrap_or([1180.0, 780.0]))
-            .with_min_inner_size([900.0, 600.0])
-            .with_active(shot.is_none())
-            .with_icon(Arc::new(egui::IconData {
-                rgba: include_bytes!("../assets/herness-icon-256.rgba").to_vec(),
-                width: 256,
-                height: 256,
-            }))
-            .with_title("herness — комната"),
+        viewport,
         renderer: eframe::Renderer::Glow,
         ..Default::default()
     };

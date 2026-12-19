@@ -136,20 +136,140 @@ where
     Ok(crate::plan::clean_items(&items))
 }
 
-pub fn read_rows(path: &Path) -> Vec<ChatRow> {
-    let Ok(text) = fs::read_to_string(path) else {
-        return Vec::new();
-    };
-    text.lines()
-        .filter_map(|line| {
-            let line = line.trim();
-            if line.is_empty() {
-                None
-            } else {
-                serde_json::from_str::<ChatRow>(line).ok()
+/// T-392 (H-003): состояние файла истории чата.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HistoryFileState {
+    /// Файла нет (новая сессия) — не ошибка.
+    Missing,
+    /// Файл есть и пуст (0 байт).
+    Empty,
+    /// Прочитан; могут быть пропущенные строки/незавершённый хвост — см. поля отчёта.
+    Ok,
+    /// Файл не прочитан (нет прав/директория/ошибка ввода-вывода).
+    Error,
+}
+
+/// T-392 (H-003): отчёт чтения JSONL истории — без молчаливого filter_map-выбрасывания строк.
+#[derive(Clone, Debug, Default)]
+pub struct ReadReport {
+    /// Валидные строки, реально показанные пользователю.
+    pub rows: Vec<ChatRow>,
+    pub file_state: HistoryFileState,
+    /// Сколько непустых строк не распарсились (битый JSON / неверная схема / середины файла).
+    pub skipped_lines: usize,
+    /// Последняя строка не заканчивается переводом строки и не распарсилась (обрыв записи).
+    pub trailing_partial: bool,
+    /// Текст ошибки чтения (нет прав / I/O), если файл не прочитан.
+    pub read_error: Option<String>,
+    /// Байтовое смещение после последней завершённой валидной строки (0 — валидных строк нет).
+    pub last_valid_offset: u64,
+}
+
+impl Default for HistoryFileState {
+    fn default() -> Self {
+        HistoryFileState::Missing
+    }
+}
+
+impl ReadReport {
+    pub fn is_degraded(&self) -> bool {
+        self.file_state == HistoryFileState::Error || self.skipped_lines > 0 || self.trailing_partial
+    }
+
+    /// Человеческая сводка для баннера; None — обычное состояние.
+    pub fn warning_text(&self) -> Option<String> {
+        match self.file_state {
+            HistoryFileState::Error => Some(format!(
+                "История чата не прочитана: {}. Показано строк: {}. Файл не изменён.",
+                self.read_error.clone().unwrap_or_else(|| "ошибка доступа".to_string()),
+                self.rows.len()
+            )),
+            _ if self.skipped_lines > 0 || self.trailing_partial => {
+                let mut parts = Vec::new();
+                if self.skipped_lines > 0 {
+                    parts.push(format!("пропущено строк: {}", self.skipped_lines));
+                }
+                if self.trailing_partial {
+                    parts.push("последняя строка недописана (обрыв записи)".to_string());
+                }
+                Some(format!(
+                    "История чата прочитана частично: {}. Показано валидных строк: {}. Файл не изменён.",
+                    parts.join(", "),
+                    self.rows.len()
+                ))
             }
-        })
-        .collect()
+            _ => None,
+        }
+    }
+}
+
+/// T-392: чтение истории с отчётом. Валидные строки доступны, ошибки/пропуски/обрыв видны.
+/// Никогда не перезаписывает и не чинит файл.
+pub fn read_rows_report(path: &Path) -> ReadReport {
+    let bytes = match fs::read(path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            // На Windows открытие каталога как файла иногда даёт NotFound: Missing — только
+            // когда пути действительно нет; существующий не-файл/каталог — это Error чтения.
+            if std::path::Path::new(path).exists() {
+                return ReadReport {
+                    file_state: HistoryFileState::Error,
+                    read_error: Some(format!("{}: не файл или нет доступа ({e})", path.display())),
+                    ..Default::default()
+                };
+            }
+            return ReadReport { file_state: HistoryFileState::Missing, ..Default::default() };
+        }
+        Err(e) => {
+            return ReadReport {
+                file_state: HistoryFileState::Error,
+                read_error: Some(format!("{}: {e}", path.display())),
+                ..Default::default()
+            };
+        }
+    };
+    if bytes.is_empty() {
+        return ReadReport { file_state: HistoryFileState::Empty, ..Default::default() };
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    let mut report = ReadReport { file_state: HistoryFileState::Ok, ..Default::default() };
+    // Обходим по байтовым смещениям исходного буфера (lossy-замена могла изменить длину,
+    // поэтому считаем по тексту, а разницу UTF-8 учитываем через исходную длину строки).
+    let raw = &bytes[..];
+    let mut offset = 0usize;
+    let total = raw.len();
+    while offset < total {
+        let (line_bytes, term_len) = match raw[offset..].iter().position(|&b| b == b'\n') {
+            Some(i) => (&raw[offset..offset + i], 1usize),
+            None => (&raw[offset..], 0usize),
+        };
+        let next_offset = offset + line_bytes.len() + term_len;
+        let line = String::from_utf8_lossy(line_bytes);
+        let trimmed = line.trim();
+        let is_last = next_offset >= total;
+        if !trimmed.is_empty() {
+            match serde_json::from_str::<ChatRow>(trimmed) {
+                Ok(row) => {
+                    report.rows.push(row);
+                    report.last_valid_offset = next_offset as u64;
+                }
+                Err(_) => {
+                    if is_last && term_len == 0 {
+                        report.trailing_partial = true;
+                    } else {
+                        report.skipped_lines += 1;
+                    }
+                }
+            }
+        }
+        offset = next_offset;
+    }
+    let _ = text;
+    report
+}
+
+pub fn read_rows(path: &Path) -> Vec<ChatRow> {
+    read_rows_report(path).rows
 }
 
 pub fn append_row(path: &Path, row: &ChatRow) -> Result<(), String> {
@@ -351,7 +471,8 @@ impl GoalState {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum GoalStep {
-    /// В ответе есть маркер завершения — цель достигнута.
+    /// В ответе есть маркер «ЦЕЛЬ ДОСТИГНУТА» — агент ЗАЯВИЛ о достижении.
+    /// T-399/H-026: это НЕ подтверждённое достижение; verification отдельно (GoalCompletion).
     Done,
     /// Продолжать: следующий раунд (номер).
     Continue(u32),
@@ -359,7 +480,50 @@ pub enum GoalStep {
     Limit,
 }
 
-/// Чистое правило раундов: маркер в ответе → Done; иначе round+1, если ≤ max_rounds, иначе Limit.
+/// T-399/H-026: разделение «агент заявил» и «подтверждено» (маркер — не доказательство).
+/// `agent_declared_complete` = в ответе есть маркер; `verified_complete` = есть отдельная
+/// приёмка (T-347 acceptance verdict PASS / verified), а не просто строка-маркер.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GoalCompletion {
+    pub agent_declared_complete: bool,
+    pub verified_complete: bool,
+}
+
+impl GoalCompletion {
+    pub fn label(&self) -> &'static str {
+        match (self.agent_declared_complete, self.verified_complete) {
+            (true, true) => "подтверждено (agent заявил + verified)",
+            (true, false) => "агент заявил о завершении — не проверено",
+            (false, true) => "подтверждено приёмкой",
+            (false, false) => "в процессе",
+        }
+    }
+}
+
+/// T-399: маркер «ЦЕЛЬ ДОСТИГНУТА» в ответе означает только заявление агента.
+pub fn goal_agent_declared(answer: &str) -> bool {
+    answer.to_uppercase().contains(GOAL_DONE_MARKER)
+}
+
+/// T-399: подтверждённое завершение — только явная проверка (acceptance PASS/verified),
+/// маркер сам по себе НЕ подтверждает достижение цели (H-026).
+pub fn goal_verified(acceptance_verdict: Option<&str>) -> bool {
+    matches!(acceptance_verdict.map(|v| v.trim().to_ascii_uppercase()).as_deref(), Some("PASS") | Some("VERIFIED"))
+}
+
+pub fn goal_completion(answer: &str, acceptance_verdict: Option<&str>) -> GoalCompletion {
+    GoalCompletion { agent_declared_complete: goal_agent_declared(answer), verified_complete: goal_verified(acceptance_verdict) }
+}
+
+/// T-399: строки статуса для UI — показываются оба флага раздельно (агент заявил / подтверждено).
+pub fn goal_completion_lines(c: &GoalCompletion) -> Vec<&'static str> {
+    vec![
+        if c.agent_declared_complete { "Агент заявил о завершении (маркер в ответе)" } else { "Агент не заявлял о завершении" },
+        if c.verified_complete { "Подтверждено проверкой (acceptance PASS)" } else { "Проверкой не подтверждено" },
+    ]
+}
+
+/// Чистое правило раундов: маркер в ответе → Done (агент заявил); иначе round+1, если ≤ max_rounds, иначе Limit.
 pub fn goal_step(goal: &GoalState, answer: &str) -> GoalStep {
     if answer.to_uppercase().contains(GOAL_DONE_MARKER) {
         return GoalStep::Done;
@@ -424,7 +588,7 @@ pub struct SessionMeta {
     pub archived: bool,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub root: String,
@@ -451,6 +615,39 @@ pub struct Settings {
     /// None/true — можно (default ON), Some(false) — владелец запретил (игнорировать + запись).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent_can_set_rounds: Option<bool>,
+    /// T-380 / UR-01: auto-minimize on focus loss is opt-in, default OFF.
+    #[serde(default)]
+    pub auto_minimize: bool,
+    /// T-380 / UR-02: opt-in OS completion signal (FlashWindowEx); default OFF.
+    #[serde(default)]
+    pub completion_notify: bool,
+    /// T-381 / UR-07: левый sidebar свёрнут/развёрнут и это запоминается между запусками.
+    #[serde(default = "default_true")]
+    pub sidebar_open: bool,
+    /// T-381/UR-07: узкий overlay-drawer (ниже 1100pt) тоже запоминается; default closed.
+    #[serde(default)]
+    pub sidebar_drawer_open: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            root: String::new(),
+            model: String::new(),
+            reasoning_effort: String::new(),
+            bridge_port: 0,
+            upstream: String::new(),
+            max_goal_rounds: default_goal_rounds(),
+            usage: default_usage_mode(),
+            reduce_motion: false,
+            text_scale: default_text_scale(),
+            agent_can_set_rounds: None,
+            auto_minimize: false,
+            completion_notify: false,
+            sidebar_open: true,
+            sidebar_drawer_open: false,
+        }
+    }
 }
 
 impl Settings {
@@ -488,6 +685,9 @@ pub struct StateFile {
     /// Continuous-режим (task-15): персист бюджета/счётчиков (resume только active+бюджет).
     #[serde(default)]
     pub continuous: ContinuousState,
+    /// T-380: A/B focus/restore and completion-signal counters (persisted).
+    #[serde(default)]
+    pub attention: crate::attention::AttentionCounters,
 }
 
 fn default_cont_rounds() -> u32 {
@@ -547,7 +747,10 @@ pub const CONT_ROUNDS_MAX: u32 = 1000;
 pub const CONT_WALL_MIN: u64 = 60;
 pub const CONT_WALL_MAX: u64 = 86400;
 pub const CONT_FAILURES_MIN: u32 = 1;
-pub const CONT_FAILURES_MAX: u32 = 50;
+pub const CONT_FAILURES_MAX: u32 = 15;
+/// T-411: one visible hint source for Settings → Continuous ranges.
+pub const CONTINUOUS_RANGES_HINT: &str =
+    "диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=15";
 
 /// Результат применения лимитов из UI/команды.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -558,7 +761,7 @@ pub enum ContinuousLimitsApply {
     Applied { stop_reason: Option<String> },
 }
 
-/// Применить лимиты Continuous (клампы 1..=1000 / 60..=86400 / 1..=50). Если включён и
+/// Применить лимиты Continuous (клампы 1..=1000 / 60..=86400 / 1..=15). Если включён и
 /// `max_rounds` уменьшен до `rounds` или ниже — вернуть причину остановки (UI/лог).
 pub fn apply_continuous_limits(
     c: &mut ContinuousState,
@@ -704,10 +907,180 @@ impl ContinuousState {
     }
 }
 
+/// T-411: testable run accounting for Continuous: increment rounds, reset
+/// consecutive failures on success, increment/backoff on failure, check budget.
+/// Existing stored limits above the UI maximum remain untouched until apply.
+pub fn note_continuous_run(c: &mut ContinuousState, ok: bool, now: f64) -> Option<String> {
+    if !c.enabled {
+        return None;
+    }
+    c.rounds = c.rounds.saturating_add(1);
+    if ok {
+        c.failures = 0;
+    } else {
+        c.failures = c.failures.saturating_add(1);
+        c.cooldown_until = now + (5.0 * c.failures as f64).min(60.0);
+    }
+    c.check_budget(now).err()
+}
+
+/// T-393 (H-004/H-009): откуда реально загружено состояние.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LoadedFrom {
+    /// state.json прочитан и валиден.
+    Primary,
+    /// основной файл отсутствует — новая установка.
+    Fresh,
+    /// основной файл не прочитан/битый — поднята предыдущая валидная копия.
+    Lkg,
+    /// ни основной, ни LKG не читаются — память начала с default-состояния (НЕ сохранять успех!).
+    Default,
+}
+
+/// T-393 (H-004): отчёт о загрузке Store — откуда, что не так, digest/mtime, что с копией.
+#[derive(Clone, Debug, Default)]
+pub struct LoadReport {
+    pub loaded_from: LoadedFrom,
+    /// Ошибка основного файла (битый JSON, нет доступа), если была.
+    pub error: Option<String>,
+    /// sha256 прочитанных байтов источника.
+    pub digest: Option<String>,
+    /// mtime источника, «ДД.ММ.ГГГГ ЧЧ:ММ:СС».
+    pub mtime: Option<String>,
+    /// Путь файла-копии, реально использованной при восстановлении.
+    pub backup: Option<PathBuf>,
+}
+
+impl Default for LoadedFrom {
+    fn default() -> Self {
+        LoadedFrom::Fresh
+    }
+}
+
+/// T-393 (H-004/H-005/H-009): класс долговечности данных.
+/// Critical — подтверждение только после успешной записи+fsync и LKG.
+/// WorkState — рабочее состояние, ошибка показывается, но не блокирует UI.
+/// BestEffort — история/квитанции: ошибка логируется, пользователю не обещается сохранение.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DurabilityClass {
+    Critical,
+    WorkState,
+    BestEffort,
+}
+
+impl DurabilityClass {
+    pub fn label(self) -> &'static str {
+        match self {
+            DurabilityClass::Critical => "critical",
+            DurabilityClass::WorkState => "workstate",
+            DurabilityClass::BestEffort => "best-effort",
+        }
+    }
+}
+
+/// Класс сохранения для пользовательской операции (T-393): CRUD задач/расписаний/ячеек — critical.
+pub fn save_class(action: &str) -> DurabilityClass {
+    match action {
+        "task" | "schedule" | "cell" | "session" | "settings" | "continuous" | "delete" | "restore"
+        | "archive" | "goal" | "rename" | "model" | "effort" | "sidebar" => DurabilityClass::Critical,
+        "active_cell" | "attention" => DurabilityClass::WorkState,
+        _ => DurabilityClass::WorkState,
+    }
+}
+
 pub struct Store {
     pub path: PathBuf,
     pub state: StateFile,
+    /// T-393: отчёт о загрузке (источник, ошибка, digest/mtime, backup) для видимого degraded-состояния.
+    pub report: LoadReport,
 }
+
+fn state_sha256(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let d = Sha256::digest(bytes);
+    d.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn state_mtime(path: &Path) -> Option<String> {
+    use chrono::TimeZone;
+    let t = fs::metadata(path).ok()?.modified().ok()?;
+    let secs = t.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    chrono::Local.timestamp_opt(secs as i64, 0).single().map(|dt| dt.format("%d.%m.%Y %H:%M:%S").to_string())
+}
+
+/// T-393: попытка поднять LKG; если и он не читается — default с честным отчётом.
+fn load_lkg_or_default(lkg_path: &Path, primary_err: Option<String>) -> (StateFile, LoadReport) {
+    match fs::read(lkg_path) {
+        Ok(bytes) => {
+            let text = String::from_utf8_lossy(&bytes);
+            match serde_json::from_str::<StateFile>(&text) {
+                Ok(state) => (
+                    state,
+                    LoadReport {
+                        loaded_from: LoadedFrom::Lkg,
+                        error: primary_err,
+                        digest: Some(state_sha256(&bytes)),
+                        mtime: state_mtime(lkg_path),
+                        backup: Some(lkg_path.to_path_buf()),
+                    },
+                ),
+                Err(e) => (
+                    StateFile::default(),
+                    LoadReport {
+                        loaded_from: LoadedFrom::Default,
+                        error: Some(format!("{}; LKG тоже повреждён: {e}", primary_err.unwrap_or_default())),
+                        digest: None,
+                        mtime: None,
+                        backup: None,
+                    },
+                ),
+            }
+        }
+        Err(e) => (
+            StateFile::default(),
+            LoadReport {
+                loaded_from: LoadedFrom::Default,
+                error: Some(format!("{}; LKG недоступен: {e}", primary_err.unwrap_or_default())),
+                digest: None,
+                mtime: None,
+                backup: None,
+            },
+        ),
+    }
+}
+
+/// T-393/F-13: писать через уникальный tmp + fsync файла + атомарный rename + fsync каталога.
+fn write_atomic(dir: &Path, target: &Path, bytes: &[u8]) -> Result<(), String> {
+    let tag = std::process::id();
+    let tmp = dir.join(format!(
+        ".{}.{}.{}.tmp",
+        target.file_name().and_then(|n| n.to_str()).unwrap_or("state"),
+        tag,
+        crate::room::rand_hex(6)
+    ));
+    let write_res = (|| -> Result<(), String> {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+            .map_err(|e| format!("не создать {}: {e}", tmp.display()))?;
+        file.write_all(bytes).map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
+        file.sync_all().map_err(|e| format!("fsync {}: {e}", tmp.display()))?;
+        drop(file);
+        fs::rename(&tmp, target).map_err(|e| format!("не заменить {}: {e}", target.display()))?;
+        // fsync каталога (best-effort на Windows: каталоги нельзя открыть для записи)
+        #[cfg(unix)]
+        if let Ok(d) = fs::File::open(dir) {
+            let _ = d.sync_all();
+        }
+        Ok(())
+    })();
+    if write_res.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    write_res
+}
+
 
 impl Store {
     pub fn load(data_dir: &Path, root: &Path) -> Store {
@@ -721,18 +1094,47 @@ impl Store {
 
     fn load_inner(data_dir: &Path, root: &Path, persist_migration: bool) -> Store {
         let path = data_dir.join("state.json");
-        // D-83/LKG slice: если state.json повреждён/нечитаем, поднимаем предыдущее
-        // валидное состояние (state.json.lkg), а не начинаем с пустого Store.
+        // T-393 (H-004): загрузка с явным отчётом — откуда взято, что не так, digest/mtime/backup.
         let lkg_path = path.with_file_name("state.json.lkg");
-        let mut state: StateFile = fs::read_to_string(&path)
-            .ok()
-            .and_then(|text| serde_json::from_str(&text).ok())
-            .or_else(|| {
-                fs::read_to_string(&lkg_path)
-                    .ok()
-                    .and_then(|text| serde_json::from_str(&text).ok())
-            })
-            .unwrap_or_default();
+        let (state, report) = match fs::read(&path) {
+            Ok(bytes) => {
+                let text = String::from_utf8_lossy(&bytes);
+                match serde_json::from_str::<StateFile>(&text) {
+                    Ok(state) => {
+                        let report = LoadReport {
+                            loaded_from: LoadedFrom::Primary,
+                            error: None,
+                            digest: Some(state_sha256(&bytes)),
+                            mtime: state_mtime(&path),
+                            backup: None,
+                        };
+                        (state, report)
+                    }
+                    Err(parse_err) => {
+                        let err = format!("state.json повреждён: {parse_err}");
+                        load_lkg_or_default(&lkg_path, Some(err))
+                    }
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                // Основного файла нет: возможно, его потеряли, но есть LKG — поднимаем с degraded.
+                if lkg_path.is_file() {
+                    let (s, mut rep) = load_lkg_or_default(&lkg_path, Some("state.json отсутствует".to_string()));
+                    rep.error = Some("state.json отсутствует; поднята резервная копия state.json.lkg".to_string());
+                    (s, rep)
+                } else {
+                    (
+                        StateFile::default(),
+                        LoadReport { loaded_from: LoadedFrom::Fresh, error: None, digest: None, mtime: None, backup: None },
+                    )
+                }
+            }
+            Err(e) => {
+                let err = format!("state.json не прочитать: {e}");
+                load_lkg_or_default(&lkg_path, Some(err))
+            }
+        };
+        let mut state = state;
         if state.version < 2 {
             state.version = 2;
         }
@@ -846,31 +1248,39 @@ impl Store {
                 goal.normalize();
             }
         }
-        let store = Store { path, state };
+        let store = Store { path, state, report };
         if parent_migrated && persist_migration {
             let _ = store.save();
         }
         store
     }
 
+    /// T-393: сохранение state.json с уникальным tmp, fsync и атомарной подменой; LKG обновляется
+    /// только успешно (ошибки LKG не глотаются, но и не ломают основную запись — отражаются в результате).
     pub fn save(&self) -> Result<(), String> {
-        if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("не создать {}: {e}", parent.display()))?;
+        let dir = self.path.parent().map(Path::to_path_buf).unwrap_or_default();
+        if !dir.as_os_str().is_empty() {
+            fs::create_dir_all(&dir).map_err(|e| format!("не создать {}: {e}", dir.display()))?;
         }
         // LKG: перед заменой state.json сохраняем последнее валидное состояние.
         let lkg = self.path.with_file_name("state.json.lkg");
+        let mut lkg_note: Option<String> = None;
         if let Ok(old) = fs::read_to_string(&self.path) {
             if serde_json::from_str::<StateFile>(&old).is_ok() {
-                let tmp_lkg = lkg.with_extension("lkg.tmp");
-                if fs::write(&tmp_lkg, &old).is_ok() {
-                    let _ = fs::rename(&tmp_lkg, &lkg);
+                if let Err(e) = write_atomic(&dir, &lkg, old.as_bytes()) {
+                    lkg_note = Some(format!("LKG не обновлён: {e}"));
                 }
             }
         }
         let text = serde_json::to_string_pretty(&self.state).map_err(|e| e.to_string())?;
-        let tmp = self.path.with_extension("json.tmp");
-        fs::write(&tmp, text + "\n").map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
-        fs::rename(&tmp, &self.path).map_err(|e| format!("не заменить {}: {e}", self.path.display()))
+        let mut payload = text.into_bytes();
+        payload.push(b'\n');
+        write_atomic(&dir, &self.path, &payload)?;
+        if let Some(note) = lkg_note {
+            // Основная запись удалась — LKG-ошибка не должна выглядеть как «сохранено без оговорок».
+            return Err(note);
+        }
+        Ok(())
     }
 
     pub fn sessions_for(&self, cell_id: &str) -> Vec<&SessionMeta> {
@@ -1649,6 +2059,8 @@ pub struct Cell {
     pub parent: Option<String>,
     pub chat_path: PathBuf,
     pub rows: Vec<ChatRow>,
+    /// T-392: отчёт последнего чтения истории (пропуски/обрыв/ошибка чтения для баннера).
+    pub history_report: ReadReport,
     pub running: bool,
     pub last_error: Option<String>,
     pub notice: Option<String>,
@@ -1658,7 +2070,8 @@ pub struct Cell {
 
 impl Cell {
     pub fn from_meta(meta: &CellMeta, chat_path: PathBuf) -> Cell {
-        let rows = read_rows(&chat_path);
+        let report = read_rows_report(&chat_path);
+        let rows = report.rows.clone();
         Cell {
             id: meta.id.clone(),
             name: meta.name.clone(),
@@ -1666,6 +2079,7 @@ impl Cell {
             parent: meta.parent.clone(),
             chat_path,
             rows,
+            history_report: report,
             running: false,
             last_error: None,
             notice: None,
@@ -1938,7 +2352,7 @@ mod tests {
         let mut c = ContinuousState::default();
         assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (10, 1800, 3));
         let r = apply_continuous_limits(&mut c, 5000, 1, 999);
-        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (1000, 60, 50));
+        assert_eq!((c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures), (1000, 60, 15));
         assert_eq!(r, ContinuousLimitsApply::Applied { stop_reason: None }, "выключен — без остановки");
         assert_eq!(apply_continuous_limits(&mut c, 5000, 1, 999), ContinuousLimitsApply::Unchanged);
         // включён: уменьшение лимита до/ниже уже пройденного → причина остановки
@@ -2040,6 +2454,21 @@ mod tests {
     #[test]
     fn agent_can_set_rounds_setting_defaults_on_and_old_state_is_on() {
         assert!(Settings::default().agent_can_set_continuous_rounds(), "default ON");
+        // T-381/UR-07: sidebar open by default and remembered across state JSON.
+        assert!(Settings::default().sidebar_open, "sidebar default open");
+        let old_sidebar: Settings = serde_json::from_str("{}").unwrap();
+        assert!(old_sidebar.sidebar_open, "legacy state without sidebar_open → open");
+        let closed_sidebar: Settings =
+            serde_json::from_str(r#"{"sidebar_open":false}"#).unwrap();
+        assert!(!closed_sidebar.sidebar_open);
+        let roundtrip: Settings = serde_json::from_str(
+            &serde_json::to_string(&closed_sidebar).unwrap(),
+        ).unwrap();
+        assert!(!roundtrip.sidebar_open, "collapsed state persists");
+        assert!(!Settings::default().sidebar_drawer_open, "narrow drawer default closed");
+        let drawer_open: Settings =
+            serde_json::from_str(r#"{"sidebar_drawer_open":true}"#).unwrap();
+        assert!(drawer_open.sidebar_drawer_open, "narrow drawer state persists");
         let old: Settings = serde_json::from_str("{}").unwrap();
         assert!(old.agent_can_set_continuous_rounds(), "старый state без поля → ON");
         let off: Settings = serde_json::from_str(r#"{"agent_can_set_rounds":false}"#).unwrap();
@@ -2362,4 +2791,216 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
     }
 
+}
+
+
+#[cfg(test)]
+mod t393_store_tests {
+    use super::*;
+
+    fn local_temp(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-{tag}-{}", crate::room::rand_hex(6)));
+        let _ = fs::create_dir_all(&dir);
+        dir
+    }
+
+    fn dirs(tag: &str) -> (PathBuf, PathBuf) {
+        let d = local_temp(&format!("t393-{tag}"));
+        let r = local_temp(&format!("t393-{tag}-root"));
+        (d, r)
+    }
+
+    /// H-004: valid primary → report Primary + digest/mtime; corrupt primary with LKG → Lkg with
+    /// backup path; both corrupt → Default with honest error (never invisible fallback).
+    #[test]
+    fn t393_load_report_primary_lkg_default() {
+        // Primary
+        let (data, root) = dirs("primary");
+        let mut store = Store::load(&data, &root);
+        store.create_subagent().unwrap();
+        store.save().unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Primary);
+        assert!(re.report.error.is_none());
+        assert_eq!(re.report.digest.as_ref().unwrap().len(), 64);
+        assert_eq!(re.report.digest.as_ref().unwrap(), &state_sha256(&fs::read(data.join("state.json")).unwrap()));
+        assert!(re.report.mtime.as_deref().map(|m| m.contains("2026") || m.contains("20")).unwrap_or(false), "{:?}", re.report.mtime);
+        assert!(re.report.backup.is_none());
+        // LKG fallback (invisible before)
+        let lkg_name = store.state.cells.iter().find(|c| c.role == "subagent").unwrap().id.clone();
+        store.save().unwrap(); // LKG now contains lkg_name
+        fs::write(data.join("state.json"), "{ broken").unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Lkg);
+        assert!(re.report.error.as_deref().unwrap().contains("повреждён"));
+        assert_eq!(re.report.backup.as_ref().unwrap(), &data.join("state.json.lkg"));
+        assert_eq!(re.report.digest.as_ref().unwrap(), &state_sha256(&fs::read(data.join("state.json.lkg")).unwrap()));
+        assert!(re.report.mtime.is_some());
+        assert!(re.state.cells.iter().any(|c| c.id == lkg_name), "LKG actually restored");
+        // Default: both corrupt
+        fs::write(data.join("state.json.lkg"), "[not json").unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Default);
+        assert!(re.report.error.as_deref().unwrap().contains("LKG"));
+        assert!(re.report.backup.is_none());
+        assert!(re.report.digest.is_none());
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Fresh install (no state.json, no LKG) stays Fresh with no error; missing primary with LKG recovers.
+    #[test]
+    fn t393_fresh_and_missing_primary_with_lkg() {
+        let (data, root) = dirs("fresh");
+        let st = Store::load(&data, &root);
+        assert_eq!(st.report.loaded_from, LoadedFrom::Fresh);
+        assert!(st.report.error.is_none());
+        let mut st = st;
+        st.create_subagent().unwrap();
+        st.save().unwrap();
+        st.save().unwrap();
+        fs::remove_file(data.join("state.json")).unwrap();
+        let re = Store::load(&data, &root);
+        assert_eq!(re.report.loaded_from, LoadedFrom::Lkg);
+        assert!(re.report.error.as_deref().unwrap().contains("отсутствует"));
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// F-13: save uses unique tmp (no fixed collision name), writes fsync'd payload and leaves no tmp;
+    /// failed save (state.json replaced by a directory) returns Err and does not claim success.
+    #[test]
+    fn t393_save_unique_tmp_fsync_and_failure_is_reported() {
+        let (data, root) = dirs("savefail");
+        let mut store = Store::load(&data, &root);
+        assert_eq!(store.report.loaded_from, LoadedFrom::Fresh);
+        // unique tmp names: two dirs/two saves must not leave fixed state.json.tmp behind
+        for i in 0..3 {
+            store.create_subagent().unwrap();
+            store.save().unwrap();
+            assert!(!data.join("state.json.tmp").exists(), "fixed tmp name must not be used");
+            let names: Vec<String> = fs::read_dir(&data).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).collect();
+            assert!(names.iter().all(|n| !n.ends_with(".tmp")), "leftover tmp after save {i}: {names:?}");
+        }
+        // the main file is valid JSON after saves; LKG valid too
+        let st: StateFile = serde_json::from_str(&fs::read_to_string(data.join("state.json")).unwrap()).unwrap();
+        assert!(st.cells.len() >= 4);
+        assert!(data.join("state.json.lkg").is_file());
+        // fault injection: target blocked by directory → Err, no success
+        let target_dir = dirs("blocked");
+        fs::create_dir_all(target_dir.0.join("state.json")).unwrap();
+        let blocked = Store::load(&target_dir.0, &target_dir.1);
+        let e = blocked.save().unwrap_err();
+        assert!(e.contains("не заменить") || e.contains("не записать"), "{e}");
+        let leftover: Vec<String> = fs::read_dir(&target_dir.0).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".tmp")).collect();
+        assert!(leftover.is_empty(), "failed save must clean its unique tmp: {leftover:?}");
+        // save_error_text surfaces "не сохранено" visibly
+        assert!(crate::safety::save_error_text("Задача", &e).contains("не сохранено"));
+        let _ = fs::remove_dir_all(&data);
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&target_dir.0);
+        let _ = fs::remove_dir_all(&target_dir.1);
+    }
+
+    #[test]
+    fn t393_durability_classes_are_explicit() {
+        assert_eq!(save_class("task"), DurabilityClass::Critical);
+        assert_eq!(save_class("schedule"), DurabilityClass::Critical);
+        assert_eq!(save_class("settings"), DurabilityClass::Critical);
+        assert_eq!(save_class("active_cell"), DurabilityClass::WorkState);
+        assert_eq!(DurabilityClass::Critical.label(), "critical");
+    }
+}
+
+
+#[cfg(test)]
+mod t392_history_report_tests {
+    use super::*;
+
+    fn d(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("herness-ui-test-t392-{tag}-{}", crate::room::rand_hex(6)));
+        let _ = fs::create_dir_all(&dir);
+        dir
+    }
+    fn good(task: &str, answer: &str) -> String {
+        format!(r#"{{"task":"{task}","answer":"{answer}","verdict":"PASS","seconds":1.0,"at":"2026-12-15T11:00:00"}}"#)
+    }
+
+    /// H-003: absent ≠ empty ≠ error; valid rows with bad middle lines are shown with skipped label;
+    /// trailing partial line is flagged separately; read is never rewritten.
+    #[test]
+    fn t392_missing_empty_valid_and_errors() {
+        // missing
+        let dir = d("missing");
+        let p = dir.join("nope.jsonl");
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Missing);
+        assert!(!r.is_degraded());
+        assert!(r.warning_text().is_none());
+        assert_eq!(r.last_valid_offset, 0);
+        // empty 0-byte → Empty, not Missing, not error
+        fs::write(&p, "").unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Empty);
+        assert!(!r.is_degraded());
+        assert!(r.warning_text().is_none());
+        // valid only
+        let text = format!("{}\n{}\n", good("a", "1"), good("b", "2"));
+        fs::write(&p, &text).unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Ok);
+        assert_eq!(r.rows.len(), 2);
+        assert_eq!(r.skipped_lines, 0);
+        assert!(!r.trailing_partial);
+        assert_eq!(r.last_valid_offset as usize, text.len());
+        assert!(r.warning_text().is_none());
+        // error: path is a directory → Error with text, not empty
+        let r = read_rows_report(&dir);
+        assert_eq!(r.file_state, HistoryFileState::Error);
+        assert!(r.read_error.is_some());
+        assert!(r.warning_text().unwrap().contains("не прочитана"));
+        let _ = fs::remove_dir_all(&dir);
+        // error: permission denied (file locked with deny sharing on Windows; read-only dir on Unix)
+        let dir2 = d("denied");
+        let p2 = dir2.join("chat.jsonl");
+        fs::write(&p2, format!("{}\n", good("ok", "yes"))).unwrap();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let locked = fs::OpenOptions::new().read(true).write(true).share_mode(0).open(&p2);
+            if let Ok(_h) = locked {
+                let r = read_rows_report(&p2);
+                assert_eq!(r.file_state, HistoryFileState::Error, "{:?}", r.read_error);
+                assert!(r.read_error.is_some());
+            }
+        }
+        let _ = fs::remove_dir_all(&dir2);
+    }
+
+    #[test]
+    fn t392_mid_corrupt_and_trailing_partial_are_reported_without_rewrite() {
+        let dir = d("mid");
+        let p = dir.join("chat.jsonl");
+        let text = format!(
+            "{}\n{{ broken middle line\n[]\n{}\n{{\"task\": \"обрыв",
+            good("a", "1"), good("c", "3")
+        );
+        fs::write(&p, &text).unwrap();
+        let r = read_rows_report(&p);
+        assert_eq!(r.file_state, HistoryFileState::Ok);
+        assert_eq!(r.rows.len(), 2, "валидные строки вокруг битых видны");
+        assert_eq!(r.rows[0].task, "a");
+        assert_eq!(r.rows[1].task, "c");
+        assert_eq!(r.skipped_lines, 2, "битая середина и не-объект считаются пропуском");
+        assert!(r.trailing_partial, "незавершённый хвост — отдельный флаг");
+        assert!(r.is_degraded());
+        let w = r.warning_text().unwrap();
+        assert!(w.contains("частично") && w.contains("2") && w.contains("недописана"), "{w}");
+        let expected_off = text.find("{\"task\": \"обрыв").unwrap() as u64;
+        assert_eq!(r.last_valid_offset, expected_off);
+        assert_eq!(fs::read_to_string(&p).unwrap(), text, "файл не переписан");
+        // convenience wrapper still returns valid rows only
+        assert_eq!(read_rows(&p).len(), 2);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

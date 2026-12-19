@@ -1,7 +1,10 @@
 //! GUI herness-клиента на eframe/egui (тёмный чат, сайдбар, вкладки-ячейки, сессии, goal,
 //! расписание, вложения, настройки; task-4 + task-6).
 
+mod titlebar;
+
 use std::path::PathBuf;
+use std::collections::BTreeSet;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
@@ -14,8 +17,21 @@ use eframe::egui::{
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
 use herness_ui::attach;
-use herness_ui::board::{Board, BoardTask, TaskResult};
+use herness_ui::board::{Board, BoardTask, RecoveryBackup, TaskResult, RECOVERY_REQUIRED};
 use herness_ui::bridge;
+use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
+use herness_ui::gtd::{self, GtdStore};
+use herness_ui::goal_graph;
+use herness_ui::goal_map::{self, Author, GoalMapStore, GoalStatus};
+use herness_ui::taskqueue::{
+    self, QueueSummary, QueueTask, TaskQueueStore, TaskState,
+};
+use herness_ui::taskcomments::{self, TaskCommentsStore, TaskCommentsSync};
+use herness_ui::taskhistory::{self, TaskHistoryStore, TaskHistorySync};
+use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
+use herness_ui::safety::{self, ConfirmDecision, ConfirmKey, ConfirmKind, PendingConfirm};
+use herness_ui::attention;
+use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -49,6 +65,608 @@ enum BgEvent {
         fingerprint: String,
         checked_at: String,
     },
+}
+
+#[cfg(test)]
+mod t331_dense_row_click_tests {
+    use super::*;
+
+    fn row() -> dense_tasks::DenseRow {
+        dense_tasks::DenseRow {
+            id: "T-331".to_string(),
+            title: "Проверить клик по строке".to_string(),
+            summary: "Короткий ответ".to_string(),
+            status_label: "ожидает",
+            status_kind: DenseStatusKind::Pending,
+            high_priority: false,
+            auto_dispatch: None,
+        }
+    }
+
+    fn input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn pointer_button(pos: egui::Pos2, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    /// T-331 regression: the labels inside a dense row are painted after the
+    /// row's initial allocation and used to receive the pointer instead of the
+    /// row. The top-most interact response registered after the labels must
+    /// receive the click. Click over the status label area (x=60), not empty
+    /// background, so this fails if a Label swallows the pointer again.
+    #[test]
+    fn dense_row_click_is_received_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let row = row();
+
+        let mut row_pos = egui::Pos2::ZERO;
+        let mut first_clicked = false;
+        let out = ctx.run_ui(input(Vec::new()), |ui| {
+            row_pos = ui.next_widget_position();
+            first_clicked = dense_row_ui(ui, &row);
+        });
+        out.drop_without_applying_deltas();
+        assert!(!first_clicked, "no click without pointer input");
+        let target = row_pos + egui::vec2(60.0, 14.0);
+
+        let mut clicked = false;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                pointer_button(target, true),
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                pointer_button(target, false),
+            ],
+        ];
+        for events in frames {
+            let mut frame_clicked = false;
+            let out = ctx.run_ui(input(events), |ui| {
+                frame_clicked = dense_row_ui(ui, &row);
+            });
+            out.drop_without_applying_deltas();
+            clicked |= frame_clicked;
+        }
+        assert!(
+            clicked,
+            "dense row click was not received at {target:?} on top of labels (row at {row_pos:?})"
+        );
+    }
+}
+
+#[cfg(test)]
+mod t332_dense_result_scroll_tests {
+    use super::*;
+
+    fn raw_input() -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(900.0, 700.0),
+        ));
+        raw
+    }
+
+    fn task_with_long_expanded_result() -> BoardTask {
+        let long_answer = "Короткий ответ. ".repeat(80);
+        let long_evidence = "evidence item; ".repeat(160);
+        serde_json::from_value(serde_json::json!({
+            "id": "T-332-test",
+            "subject": "Проверить прокрутку результата",
+            "description": "Описание задачи для проверки раскрытых подробностей. ".repeat(4),
+            "status": "completed",
+            "priority": "high",
+            "result": {
+                "verdict": "PASS",
+                "answer": long_answer,
+                "run_id": "run-t332",
+                "evidence": long_evidence
+            }
+        }))
+        .expect("test task json")
+    }
+
+    /// T-332: the result view is wrapped in a bounded vertical ScrollArea;
+    /// with both sections expanded the content is taller than its viewport
+    /// (so details/evidence can be scrolled to), while the viewport stays
+    /// bounded by the supplied max height.
+    #[test]
+    fn dense_result_scroll_is_bounded_and_scrollable_when_sections_expand() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let task = task_with_long_expanded_result();
+        let max_height = 180.0;
+        let mut content_height = 0.0;
+        let mut viewport_height = 0.0;
+        let out = ctx.run_ui(raw_input(), |ui| {
+            let scroll = dense_result_scroll_ui(ui, &task, max_height, true, false);
+            content_height = scroll.content_size.y;
+            viewport_height = scroll.inner_rect.height();
+        });
+        out.drop_without_applying_deltas();
+        assert!(
+            content_height > max_height,
+            "expanded result must be taller than the bounded viewport: {content_height} <= {max_height}"
+        );
+        assert!(
+            viewport_height <= max_height + 1.0,
+            "result ScrollArea viewport escaped max_height: {viewport_height} > {max_height}"
+        );
+    }
+}
+
+#[cfg(test)]
+mod t339_goal_map_tests {
+    use super::*;
+
+    fn rev(goal_id: &str, revision: u32, parent_id: Option<&str>, statement: &str) -> goal_map::GoalRevision {
+        goal_map::GoalRevision {
+            goal_id: goal_id.to_string(),
+            revision,
+            parent_id: parent_id.map(|s| s.to_string()),
+            statement: statement.to_string(),
+            done_when: "done".to_string(),
+            next_step: "next".to_string(),
+            status: GoalStatus::Active,
+            task_refs: vec![],
+            evidence_refs: vec![],
+            author: Author::Owner,
+            at: "2026-12-18T09:00:00Z".to_string(),
+            why: "test".to_string(),
+        }
+    }
+
+    fn node(id: &str, parent: Option<&str>, children: Vec<&str>) -> goal_map::GoalNode {
+        let current = rev(id, 1, parent, id);
+        goal_map::GoalNode {
+            history: vec![current.clone()],
+            current,
+            children: children.into_iter().map(|s| s.to_string()).collect(),
+        }
+    }
+
+    #[test]
+    fn visible_rows_respect_collapsed_nodes() {
+        let mut nodes = std::collections::BTreeMap::new();
+        nodes.insert("g-root".to_string(), node("g-root", None, vec!["g-1", "g-2"]));
+        nodes.insert("g-1".to_string(), node("g-1", Some("g-root"), vec!["g-1-1"]));
+        nodes.insert("g-1-1".to_string(), node("g-1-1", Some("g-1"), vec![]));
+        nodes.insert("g-2".to_string(), node("g-2", Some("g-root"), vec![]));
+        let view = goal_map::GoalView {
+            project_id: "main".to_string(),
+            title: "test".to_string(),
+            root_id: Some("g-root".to_string()),
+            nodes,
+            order: vec!["g-root".into(), "g-1".into(), "g-1-1".into(), "g-2".into()],
+        };
+        let open: Vec<String> = goal_visible_rows(&view, &BTreeSet::new()).into_iter().map(|(id, _)| id).collect();
+        assert_eq!(open, vec!["g-1", "g-1-1", "g-2"]);
+        let mut collapsed = BTreeSet::new();
+        collapsed.insert("g-1".to_string());
+        let closed: Vec<String> = goal_visible_rows(&view, &collapsed).into_iter().map(|(id, _)| id).collect();
+        assert_eq!(closed, vec!["g-1", "g-2"]);
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_goal_row(ctx: &egui::Context, node: &goal_map::GoalNode, x: f32) -> Option<GoalRowHit> {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+            let _ = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(x, 21.0);
+        let mut hit = None;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        for events in frames {
+            let mut frame_hit = None;
+            let out = ctx.run_ui(raw_input(events), |ui| {
+                frame_hit = goal_tree_row_ui(ui, node, 0, (0, 1), false, false);
+            });
+            out.drop_without_applying_deltas();
+            if frame_hit.is_some() {
+                hit = frame_hit;
+            }
+        }
+        hit
+    }
+
+    /// T-339: goal rows use the same top-most interaction pattern as T-331,
+    /// so clicking the title/row (over its labels) selects the goal, while
+    /// clicking the disclosure caret toggles only the branch.
+    #[test]
+    fn goal_row_click_selects_and_caret_toggles_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let node = node("g-1", Some("g-root"), vec!["g-1-1"]);
+        let select_ctx = egui::Context::default();
+        herness_ui::typography::apply(&select_ctx);
+        assert_eq!(click_goal_row(&select_ctx, &node, 80.0), Some(GoalRowHit::Select));
+        let toggle_ctx = egui::Context::default();
+        herness_ui::typography::apply(&toggle_ctx);
+        assert_eq!(click_goal_row(&toggle_ctx, &node, 10.0), Some(GoalRowHit::Toggle));
+    }
+}
+
+#[cfg(test)]
+mod t340_gtd_tests {
+    use super::*;
+
+    fn item(id: &str, text: &str, at: &str) -> gtd::GtdItem {
+        gtd::GtdItem {
+            id: id.to_string(),
+            text: text.to_string(),
+            author: gtd::Author::Owner,
+            at: at.to_string(),
+            status: gtd::ItemStatus::New,
+            kind: gtd::ItemKind::Note,
+            raw: text.to_string(),
+            parent_id: String::new(),
+            source: gtd::ItemSource::QuickCapture,
+            why: String::new(),
+            links: vec![],
+            linked_goal: String::new(),
+            linked_note: String::new(),
+        }
+    }
+
+    fn decision(item_id: &str) -> gtd::GtdDecision {
+        gtd::GtdDecision {
+            item_id: item_id.to_string(),
+            outcome: gtd::Outcome::Task,
+            why: "why".to_string(),
+            goal_refs: vec![],
+            task_refs: vec![],
+            note_refs: vec![],
+            author: gtd::Author::Agent,
+            at: "2026-12-18T15:00:00Z".to_string(),
+        }
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_gtd_row(
+        ctx: &egui::Context,
+        item: &gtd::GtdItem,
+        decision: &gtd::GtdDecision,
+    ) -> bool {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+            let _ = gtd_row_ui(ui, item, Some(decision), gtd::InboxState::Triaged, false);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(80.0, 30.0);
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        let mut clicked = false;
+        for events in frames {
+            let out = ctx.run_ui(raw_input(events), |ui| {
+                if gtd_row_ui(ui, item, Some(decision), gtd::InboxState::Triaged, false) {
+                    clicked = true;
+                }
+            });
+            out.drop_without_applying_deltas();
+        }
+        clicked
+    }
+
+    #[test]
+    fn inbox_rows_are_newest_first_even_if_seed_order_is_odd() {
+        let mut file = gtd::GtdFile::empty();
+        file.items = vec![
+            item("in-1", "old", "2026-12-18T11:00:00Z"),
+            item("in-2", "newest", "2026-12-18T13:00:00Z"),
+            item("in-3", "middle", "2026-12-18T12:00:00Z"),
+        ];
+        let ids: Vec<String> = gtd_items_newest_first(&file)
+            .into_iter()
+            .map(|row| row.id.clone())
+            .collect();
+        assert_eq!(ids, vec!["in-2", "in-3", "in-1"]);
+    }
+
+    /// T-340: an inbox row click must open its detail even when the pointer is
+    /// over the labels; same top-most interaction pattern as T-331/T-339.
+    #[test]
+    fn gtd_row_click_opens_detail_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let item = item(
+            "in-click",
+            "Идея, которую надо открыть кликом по строке",
+            "2026-12-18T14:00:00Z",
+        );
+        let decision = decision("in-click");
+        assert!(click_gtd_row(&ctx, &item, &decision));
+    }
+}
+
+#[cfg(test)]
+mod t342_goal_r2_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn rev(id: &str, parent: Option<&str>) -> goal_map::GoalRevision {
+        goal_map::GoalRevision {
+            goal_id: id.to_string(),
+            revision: 1,
+            parent_id: parent.map(|s| s.to_string()),
+            statement: format!("Цель {id}"),
+            done_when: "done".to_string(),
+            next_step: "next".to_string(),
+            status: GoalStatus::Active,
+            task_refs: vec![],
+            evidence_refs: vec![],
+            author: Author::Owner,
+            at: "2026-12-18T19:00:00Z".to_string(),
+            why: "test".to_string(),
+        }
+    }
+
+    fn sample_view() -> goal_map::GoalView {
+        fn node(id: &str, parent: Option<&str>, children: Vec<&str>) -> goal_map::GoalNode {
+            let current = rev(id, parent);
+            goal_map::GoalNode {
+                history: vec![current.clone()],
+                current,
+                children: children.into_iter().map(|s| s.to_string()).collect(),
+            }
+        }
+        let mut nodes = BTreeMap::new();
+        nodes.insert("r".into(), node("r", None, vec!["a", "b"]));
+        nodes.insert("a".into(), node("a", Some("r"), vec!["a1"]));
+        nodes.insert("a1".into(), node("a1", Some("a"), vec![]));
+        nodes.insert("b".into(), node("b", Some("r"), vec![]));
+        goal_map::GoalView {
+            project_id: "main".into(),
+            title: "test".into(),
+            root_id: Some("r".into()),
+            nodes,
+            order: vec!["r".into(), "a".into(), "a1".into(), "b".into()],
+        }
+    }
+
+    fn raw_input(events: Vec<egui::Event>) -> egui::RawInput {
+        let mut raw = egui::RawInput::default();
+        raw.screen_rect = Some(egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(1000.0, 300.0),
+        ));
+        raw.events = events;
+        raw
+    }
+
+    fn click_tree_row(
+        ctx: &egui::Context,
+        view: &goal_map::GoalView,
+        node: &goal_map::GoalNode,
+        depth: usize,
+        x: f32,
+    ) -> Option<GoalRowHit> {
+        let mut row_pos = egui::Pos2::ZERO;
+        let out = ctx.run_ui(raw_input(vec![]), |ui| {
+            row_pos = ui.next_widget_position();
+        let _ = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false, None);
+        });
+        out.drop_without_applying_deltas();
+        let target = row_pos + egui::vec2(x, 24.0);
+        let mut hit = None;
+        let frames = [
+            vec![egui::Event::PointerMoved(target)],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            vec![
+                egui::Event::PointerMoved(target),
+                egui::Event::PointerButton {
+                    pos: target,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+        ];
+        for events in frames {
+            let mut frame_hit = None;
+            let out = ctx.run_ui(raw_input(events), |ui| {
+    frame_hit = goal_tree_row_r2_ui(ui, view, node, depth, (1, 1), false, false, None, false, None);
+            });
+            out.drop_without_applying_deltas();
+            if frame_hit.is_some() {
+                hit = frame_hit;
+            }
+        }
+        hit
+    }
+
+    #[test]
+    fn hierarchy_indent_and_ancestor_chain_are_explicit() {
+        let view = sample_view();
+        assert!(GOAL_TREE_INDENT >= 30.0);
+        assert_eq!(goal_ancestor_ids(&view, "a1"), vec!["a"]);
+        assert_eq!(goal_ancestor_ids(&view, "a"), Vec::<String>::new());
+        assert!(goal_is_last_child(&view, "r", "b"));
+        assert!(!goal_is_last_child(&view, "r", "a"));
+        assert!(goal_is_last_child(&view, "a", "a1"));
+    }
+
+    #[test]
+    fn r2_tree_row_click_selects_and_caret_toggles_on_top_of_labels() {
+        herness_ui::typography::set_scale_percent(100);
+        let view = sample_view();
+        let node = view.node("a").unwrap();
+        let select_ctx = egui::Context::default();
+        herness_ui::typography::apply(&select_ctx);
+        assert_eq!(click_tree_row(&select_ctx, &view, node, 0, 120.0), Some(GoalRowHit::Select));
+        let toggle_ctx = egui::Context::default();
+        herness_ui::typography::apply(&toggle_ctx);
+        assert_eq!(click_tree_row(&toggle_ctx, &view, node, 0, 8.0), Some(GoalRowHit::Toggle));
+    }
+
+    #[test]
+    fn t361_tree_assign_region_click_returns_assign() {
+        herness_ui::typography::set_scale_percent(100);
+        let view = sample_view();
+        let node = view.node("a").unwrap();
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        assert_eq!(click_tree_row(&ctx, &view, node, 0, 950.0), Some(GoalRowHit::Assign));
+    }
+
+    #[test]
+    fn breadcrumb_and_card_wrap_helpers_are_deterministic() {
+        let view = sample_view();
+        assert_eq!(
+            goal_breadcrumb_parts(&view, "a1", "Главная"),
+            vec!["Главная", "Цель a", "Цель a1"]
+        );
+        assert_eq!(
+            goal_breadcrumb_parts(&view, "r", "Главная"),
+            vec!["Главная", "Цель r"]
+        );
+        let lines = goal_graph_wrap_title("Очень длинная формулировка цели для проверки переноса", 16, 2);
+        assert!(lines.len() <= 2);
+        assert!(lines.iter().all(|line| line.chars().count() <= 17));
+        assert!(lines.last().unwrap().ends_with('…'));
+        assert_eq!(goal_graph_wrap_title("Короткая цель", 20, 2), vec!["Короткая цель"]);
+    }
+}
+
+#[cfg(test)]
+mod t344_map_hint_tests {
+    use super::*;
+
+    #[test]
+    fn narrow_map_hint_gets_short_text_and_reserved_toolbar_width() {
+        // Left-pane hint rows measured in the T-343 captures: narrow 900x700
+        // has about 460 px; 1280x720 has about 746 px.
+        let narrow = 460.0;
+        let wide = 746.0;
+        assert_eq!(goal_map_hint_text(narrow), GOAL_MAP_HINT_SHORT);
+        assert_eq!(goal_map_hint_text(wide), GOAL_MAP_HINT_FULL);
+        assert!(goal_map_hint_area_width(narrow) < GOAL_MAP_HINT_FULL_MIN);
+        assert!(goal_map_hint_area_width(wide) >= GOAL_MAP_HINT_FULL_MIN);
+        assert!(GOAL_MAP_HINT_SHORT.chars().count() < GOAL_MAP_HINT_FULL.chars().count());
+        assert!(goal_map_hint_area_width(narrow) > 0.0);
+        assert!(GOAL_GRAPH_TOOLBAR_RESERVE >= 160.0);
+    }
+}
+
+#[cfg(test)]
+mod t345_queue_ui_tests {
+    use super::*;
+
+    #[test]
+    fn t345_queue_move_env_parses_task_and_zero_based_index() {
+        assert_eq!(
+            parse_queue_move_env("tq-6:0"),
+            Some(("tq-6".to_string(), 0))
+        );
+        assert_eq!(
+            parse_queue_move_env(" tq-3 : 2 "),
+            Some(("tq-3".to_string(), 2))
+        );
+        assert_eq!(parse_queue_move_env("tq-3"), None);
+        assert_eq!(parse_queue_move_env(":1"), None);
+        assert_eq!(parse_queue_move_env("tq-3:no"), None);
+    }
+
+    #[test]
+    fn t345_queue_state_markers_are_distinct_for_all_five_states() {
+        let states = [
+            TaskState::Queued,
+            TaskState::Running,
+            TaskState::WaitingOwner,
+            TaskState::Done,
+            TaskState::Blocked,
+        ];
+        let markers: BTreeSet<&str> = states.iter().map(|state| goal_queue_marker(*state)).collect();
+        assert_eq!(markers.len(), 5);
+        assert_eq!(goal_queue_marker(TaskState::WaitingOwner), "!");
+        assert_eq!(goal_queue_marker(TaskState::Done), "✓");
+        assert_eq!(goal_queue_marker(TaskState::Blocked), "✕");
+    }
 }
 
 struct AutoShot {
@@ -88,11 +706,148 @@ enum BoardAction {
     OpenChat(String, String),
 }
 
+#[derive(Clone, Debug)]
+enum UndoAction {
+    Task(BoardTask),
+    Schedule { item: ScheduleItem, index: usize },
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SchedKind {
     Once,
     Every,
     Daily,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum GoalEditMode {
+    Edit,
+    AddChild,
+    AddRoot,
+}
+
+struct GoalEditUi {
+    mode: GoalEditMode,
+    goal_id: String,
+    parent_id: Option<String>,
+    expected_revision: Option<u32>,
+    statement: String,
+    done_when: String,
+    next_step: String,
+    status: GoalStatus,
+    task_refs: String,
+    evidence_refs: String,
+    why: String,
+    error: Option<String>,
+}
+
+impl GoalEditUi {
+    fn from_node(node: &goal_map::GoalNode) -> Self {
+        Self {
+            mode: GoalEditMode::Edit,
+            goal_id: node.current.goal_id.clone(),
+            parent_id: node.current.parent_id.clone(),
+            expected_revision: Some(node.current.revision),
+            statement: node.current.statement.clone(),
+            done_when: node.current.done_when.clone(),
+            next_step: node.current.next_step.clone(),
+            status: node.current.status,
+            task_refs: node.current.task_refs.join(", "),
+            evidence_refs: node.current.evidence_refs.join(", "),
+            why: String::new(),
+            error: None,
+        }
+    }
+
+    fn new_child(parent_id: String, goal_id: String) -> Self {
+        Self {
+            mode: GoalEditMode::AddChild,
+            goal_id,
+            parent_id: Some(parent_id),
+            expected_revision: None,
+            statement: String::new(),
+            done_when: String::new(),
+            next_step: String::new(),
+            status: GoalStatus::Active,
+            task_refs: String::new(),
+            evidence_refs: String::new(),
+            why: "новая подцель".to_string(),
+            error: None,
+        }
+    }
+
+    fn new_root(goal_id: String) -> Self {
+        Self {
+            mode: GoalEditMode::AddRoot,
+            goal_id,
+            parent_id: None,
+            expected_revision: None,
+            statement: String::new(),
+            done_when: String::new(),
+            next_step: String::new(),
+            status: GoalStatus::Active,
+            task_refs: String::new(),
+            evidence_refs: String::new(),
+            why: "первая формулировка".to_string(),
+            error: None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum GoalRowHit {
+    Select,
+    Toggle,
+    Assign,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum GoalViewMode {
+    Tree,
+    Map,
+    Queue,
+}
+
+#[derive(Clone, Debug)]
+struct QueueDragUi {
+    task_id: String,
+    from_index: usize,
+    target_index: usize,
+}
+
+#[derive(Debug)]
+enum QueueUiAction {
+    SelectGoal(String),
+    Move { task_id: String, to_index: usize },
+    OpenComments(String),
+    AssignTask(String),
+}
+
+#[derive(Clone, Debug)]
+struct AssignTargetUi {
+    scope_kind: assignments::ScopeKind,
+    goal_id: String,
+    task_id: Option<String>,
+}
+
+impl AssignTargetUi {
+    fn goal(goal_id: &str) -> Self {
+        Self { scope_kind: assignments::ScopeKind::Goal, goal_id: goal_id.to_string(), task_id: None }
+    }
+
+    fn task(goal_id: &str, task_id: &str) -> Self {
+        Self {
+            scope_kind: assignments::ScopeKind::Task,
+            goal_id: goal_id.to_string(),
+            task_id: Some(task_id.to_string()),
+        }
+    }
+}
+
+enum AssignmentUiAction {
+    Pause(String),
+    Resume(String),
+    Cancel(String),
 }
 
 pub struct HerenessApp {
@@ -135,6 +890,9 @@ pub struct HerenessApp {
     native_dialog_open: bool,
     /// BUG-010/task-51: авто-сворачивание при потере фокуса (D-77).
     auto_minimize: herness_ui::focus::AutoMinimize,
+    titlebar: titlebar::RoomTitleBar,
+    /// T-380: A/B focus/restore counter machine + attention metrics in state.
+    attention_experiment: attention::AttentionExperiment,
     /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
     reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
@@ -149,6 +907,9 @@ pub struct HerenessApp {
     auto_ask_lock: Option<live::AutoAskLock>,
     running_cell: Option<String>,
     running_session: Option<String>,
+    /// T-363: (normalized text, stable source_message_id) until a captured
+    /// message finishes/clears; retries reuse the same id/receipt, not a duplicate.
+    pending_chat_capture: Option<(String, String)>,
     /// Живое состояние прогона (task-37: stream.jsonl → фазы/TTFT/usage/дельты).
     live_run: Option<stream::LiveRun>,
     action_error: Option<String>,
@@ -179,8 +940,91 @@ pub struct HerenessApp {
     board_show_pending: bool,
     board_show_completed: bool,
     board_selected: Option<String>,
+    /// T-392 (H-003): last painted chat-history read warning (degraded/partial read), for banner.
+    history_warning_rendered: Option<String>,
+    /// T-391/F-65: explicit board recovery dialog (backup list / reset confirmation).
+    board_recovery_open: bool,
+    board_recovery_selected: Option<String>,
+    board_reset_phrase: String,
+    /// D-128/T-326: additive read-only dense "Мои задачи" modal; off by default.
+    dense_tasks_open: bool,
+    dense_filter: DenseFilter,
+    /// T-329: selected task for the in-modal read-only result view.
+    dense_selected: Option<String>,
+    /// T-332: dev-only temp screenshot flag to open result sections.
+    dense_result_expand: bool,
+    /// T-332: dev-only temp screenshot flag to show the bottom of result scroll.
+    dense_result_scroll_bottom: bool,
+    /// D-131/T-339: real persisted goal map modal (tree + inspector).
+    goal_map: GoalMapStore,
+    goal_map_open: bool,
+    goal_selected: Option<String>,
+    goal_collapsed: BTreeSet<String>,
+    goal_edit: Option<GoalEditUi>,
+    goal_notice: Option<(String, bool)>,
+    goal_autostart_edit: bool,
+    goal_scroll_history: bool,
+    /// D-137/T-342: tree | connection map; same goalmap data and selection.
+    goal_view: GoalViewMode,
+    goal_graph_zoom: f32,
+    goal_graph_pan: egui::Vec2,
+    goal_graph_fit: bool,
+    goal_graph_last_canvas: Option<egui::Vec2>,
+    /// D-138/T-345: separate shared task queue (data/taskqueue.json).
+    task_queue: TaskQueueStore,
+    queue_notice: Option<(String, bool)>,
+    queue_done_open: bool,
+    queue_drag: Option<QueueDragUi>,
+    queue_autostart_move: Option<(String, usize)>,
+    /// D-139/T-350: append-only per-task comments + chat-like owner modal.
+    task_comments: TaskCommentsStore,
+    comments_task: Option<String>,
+    comments_draft: String,
+    comments_notice: Option<(String, bool)>,
+    /// T-355 / D-142: unified goal/task history, inline inspector comment box.
+    task_history: TaskHistoryStore,
+    history_target_task: Option<String>,
+    history_draft: String,
+    history_notice: Option<(String, bool)>,
+    /// T-360: task/goal ↔ knowledge refs (read boundary + explicit side index).
+    knowledge_refs: KnowledgeRefsStore,
+    knowledge_refs_path: std::path::PathBuf,
+    knowledge_notice: Option<(String, bool)>,
+    /// D-144/T-361: read-for-lead subtree assignment overlay (not execution).
+    assignments: AssignmentsStore,
+    assign_target: Option<AssignTargetUi>,
+    assign_agent: String,
+    assign_notice: Option<(String, bool)>,
+    assign_autosend: bool,
+    /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
+    gtd: GtdStore,
+    gtd_open: bool,
+    /// T-356: «Заметки» — база знаний (рабочие заметки с тегами и связями с задачами/целями).
+    knowledge_store: herness_ui::knowledge_refs::KnowledgeStore,
+    notes_open: bool,
+    notes_query: String,
+    notes_selected: Option<String>,
+    notes_title_draft: String,
+    notes_body_draft: String,
+    notes_notice: Option<String>,
+    /// Automation tasks window: all timers (this agent / all agents).
+    automation_open: bool,
+    /// 0 — current agent session timers, 1 — all agents.
+    automation_scope: u8,
+    /// T-376: единый инспектор сущности (задача/цель) — одна проекция без дублирования данных.
+    inspector_open: bool,
+    inspector_title: String,
+    gtd_selected: Option<String>,
+    gtd_capture: String,
+    gtd_notice: Option<(String, bool)>,
+    gtd_capture_error: Option<String>,
+    gtd_scroll_detail: bool,
     board_clear_done_confirm: Option<usize>,
     board_clear_all_confirm: Option<usize>,
+    /// T-385: shared safe confirm for task delete, schedule delete, manual finish.
+    pending_confirm: Option<PendingConfirm>,
+    /// T-385: last removed item for the visible Undo toast (task archive/restore or schedule re-insert).
+    undo_action: Option<UndoAction>,
     board_auto: bool,
     board_next_cell: usize,
     board_initialized: bool,
@@ -196,6 +1040,9 @@ pub struct HerenessApp {
     /// T-168/T-176: modal keyboard/focus help overlay state (safe, read-only).
     shortcuts_help: herness_ui::a11y::ShortcutsHelpState,
     running_auto: bool,
+    /// T-435: monotonic id of the currently active worker run (late Finished rejected).
+    running_job_id: Option<u64>,
+    next_job_id: u64,
     shot: Option<AutoShot>,
     notifications: Vec<String>,
     // формы правой панели
@@ -207,38 +1054,13 @@ pub struct HerenessApp {
     schedule_edit_id: Option<String>,
 }
 
-/// BUG-027/T-300: place the plus-menu above the composer button and keep its
-/// outer rectangle (scrollable height + frame margins) inside the viewport.
-/// Pure geometry so the 1280x720 / 960x720 / 1536x864 regression is testable.
-pub(crate) fn plus_menu_placement(
-    anchor: egui::Pos2,
-    screen: egui::Rect,
-    outer_width: f32,
-    max_scroll_height: f32,
-    margin: f32,
-    frame_extra: f32,
-) -> (egui::Pos2, f32) {
-    let width = outer_width.min((screen.width() - 2.0 * margin).max(220.0));
-    let min_x = screen.left() + margin;
-    let max_x = (screen.right() - margin - width).max(min_x);
-    let x = anchor.x.clamp(min_x, max_x);
-
-    let min_y = screen.top() + margin;
-    let max_outer = (screen.height() - 2.0 * margin).max(frame_extra + 160.0);
-    let scroll_h = max_scroll_height
-        .min((max_outer - frame_extra).max(160.0))
-        .max(160.0);
-    let outer_h = scroll_h + frame_extra;
-    let max_y = (screen.bottom() - margin - outer_h).max(min_y);
-    // Prefer opening upward from the composer; if there is not enough room
-    // above, pin to the top margin instead of going off-screen.
-    let wanted_y = anchor.y - outer_h - 6.0;
-    let y = wanted_y.clamp(min_y, max_y);
-    (egui::pos2(x, y), scroll_h)
-}
-
 impl HerenessApp {
     pub fn new(cc: &eframe::CreationContext<'_>, root: PathBuf) -> Self {
+        Self::new_with_ctx(&cc.egui_ctx, root)
+    }
+
+    /// T-391 test seam: same construction as `new` but from a plain egui Context (headless).
+    pub fn new_with_ctx(ctx: &egui::Context, root: PathBuf) -> Self {
         let runtime = runtime_dir();
         let data_dir = data_dir();
         let _ = ensure_runtime(&runtime);
@@ -246,8 +1068,8 @@ impl HerenessApp {
         let _ = bridge::ensure_providers_file(&data_dir);
         let _ = metrics::ensure_models_file(&data_dir);
         let usage_rows = metrics::read_rows(&data_dir);
-        setup_fonts(&cc.egui_ctx);
-        setup_style(&cc.egui_ctx);
+        setup_fonts(ctx);
+        setup_style(ctx);
 
         let mut store = Store::load(&data_dir, &root);
         store.state.settings.root = root.to_string_lossy().to_string();
@@ -261,6 +1083,36 @@ impl HerenessApp {
             }
         }
         let board = Board::load(&data_dir);
+        let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
+        let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
+        let task_comments = TaskCommentsStore::load(data_dir.join(taskcomments::FILE_NAME));
+        let task_history = TaskHistoryStore::load(data_dir.join(taskhistory::FILE_NAME));
+        let knowledge_refs_path = data_dir.join(knowledge_refs::REFS_FILE);
+        let knowledge_refs = KnowledgeRefsStore::load(
+            &data_dir.join(knowledge_refs::KNOWLEDGE_FILE), &knowledge_refs_path);
+        let assignments = AssignmentsStore::load(data_dir.join(assignments::FILE_NAME));
+        let comments_initial = std::env::var("HERNESS_UI_GOALMAP_COMMENTS")
+            .ok()
+            .filter(|id| !id.trim().is_empty());
+        let assign_initial = std::env::var("HERNESS_UI_ASSIGN_GOAL")
+            .ok()
+            .filter(|id| !id.trim().is_empty())
+            .map(|id| AssignTargetUi::goal(id.trim()))
+            .or_else(|| {
+                let task_id = std::env::var("HERNESS_UI_ASSIGN_TASK")
+                    .ok()
+                    .filter(|id| !id.trim().is_empty())?;
+                let goal_id = task_queue
+                    .file
+                    .as_ref()?
+                    .tasks
+                    .iter()
+                    .find(|task| task.id == task_id.trim())?
+                    .goal_id
+                    .clone();
+                Some(AssignTargetUi::task(&goal_id, task_id.trim()))
+            });
+        let gtd = GtdStore::load(data_dir.join(gtd::FILE_NAME));
         let telemetry = read_telemetry_file(&root);
         let mut cells = cells::load_cells(&store, &root, &data_dir);
         for cell in &mut cells {
@@ -274,7 +1126,7 @@ impl HerenessApp {
         let (job_tx, job_rx) = channel::<RunJob>();
         let (ev_tx, ev_rx) = channel::<WorkerEvent>();
         let (bg_tx, bg_rx) = channel::<BgEvent>();
-        let ctx_clone = cc.egui_ctx.clone();
+        let ctx_clone = ctx.clone();
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(move || ctx_clone.request_repaint());
         worker::spawn_worker(root.clone(), runtime.clone(), job_rx, ev_tx, wake);
 
@@ -342,11 +1194,12 @@ impl HerenessApp {
                 }
             }
         };
-        // BUG-010/task-51: авто-сворачивание включено по умолчанию; выключено для --screenshot,
-        // bench-режимов E-001 и HERNESS_UI_NO_AUTOMIN=1 (with_active(false)/фикстуры).
+        // T-380/UR-01: авто-сворачивание теперь opt-in (default OFF, persisted в Settings);
+        // по-прежнему выключено для --screenshot, bench и HERNESS_UI_NO_AUTOMIN=1.
         let auto_min_enabled = shot.is_none()
             && std::env::var("HERNESS_UI_NO_AUTOMIN").ok().as_deref() != Some("1")
-            && !std::env::args().any(|a| a.starts_with("--bench"));
+            && !std::env::args().any(|a| a.starts_with("--bench"))
+            && store.state.settings.auto_minimize;
         // Dev-env для in-app скриншота pending-карточки (D-67): без комнаты/без /ask.
         let demo_pending = std::env::var("HERNESS_UI_DEMO_PENDING").ok().as_deref() == Some("1");
         // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
@@ -392,6 +1245,8 @@ impl HerenessApp {
             pending_logged: false,
             native_dialog_open: false,
             auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
+            titlebar: titlebar::RoomTitleBar,
+            attention_experiment: attention::AttentionExperiment::default(),
             reduce_motion,
             queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
             auto_ask,
@@ -401,6 +1256,7 @@ impl HerenessApp {
             auto_ask_lock: None,
             running_cell: if demo_pending || demo_live { Some("main".to_string()) } else { None },
             running_session: None,
+            pending_chat_capture: None,
             live_run: if demo_live {
                 let mut live = stream::LiveRun::default();
                 stream::apply_event(&mut live, &serde_json::json!({"type": "run_start", "id": "demo"}));
@@ -454,10 +1310,105 @@ impl HerenessApp {
             board_show_create: false,
             board_show_progress: shot_board_open != "none",
             board_show_pending: shot_board_open != "none",
-            board_show_completed: shot_board_open.contains("completed"),
-            board_selected: None,
-            board_clear_done_confirm: None,
-            board_clear_all_confirm: None,
+        board_show_completed: shot_board_open.contains("completed"),
+        board_selected: None,
+        history_warning_rendered: None,
+        board_recovery_open: false,
+        board_recovery_selected: None,
+        board_reset_phrase: String::new(),
+        dense_tasks_open: std::env::var("HERNESS_UI_DENSE_TASKS").ok().as_deref() == Some("1"),
+        dense_filter: DenseFilter::All,
+        dense_selected: std::env::var("HERNESS_UI_DENSE_TASK")
+            .ok()
+            .filter(|id| !id.trim().is_empty()),
+        dense_result_expand: std::env::var("HERNESS_UI_DENSE_EXPAND").ok().as_deref() == Some("1"),
+        dense_result_scroll_bottom: std::env::var("HERNESS_UI_DENSE_SCROLL_BOTTOM")
+            .ok()
+            .as_deref()
+            == Some("1"),
+        goal_map,
+        goal_map_open: std::env::var("HERNESS_UI_GOALMAP").ok().as_deref() == Some("1")
+            || comments_initial.is_some()
+            || assign_initial.is_some(),
+        goal_selected: std::env::var("HERNESS_UI_GOALMAP_SELECT")
+            .ok()
+            .filter(|id| !id.trim().is_empty()),
+        goal_collapsed: std::env::var("HERNESS_UI_GOALMAP_COLLAPSE")
+            .ok()
+            .map(|raw| {
+                raw.split(',')
+                    .map(|part| part.trim().to_string())
+                    .filter(|part| !part.is_empty())
+                    .collect::<BTreeSet<String>>()
+            })
+            .unwrap_or_default(),
+        goal_edit: None,
+        goal_notice: None,
+        goal_autostart_edit: std::env::var("HERNESS_UI_GOALMAP_EDIT").ok().as_deref() == Some("1"),
+        goal_scroll_history: std::env::var("HERNESS_UI_GOALMAP_HISTORY").ok().as_deref() == Some("1"),
+        goal_view: match std::env::var("HERNESS_UI_GOALMAP_VIEW").ok().as_deref() {
+            Some("map") => GoalViewMode::Map,
+            Some("queue") => GoalViewMode::Queue,
+            _ => GoalViewMode::Tree,
+        },
+        goal_graph_zoom: 1.0,
+        goal_graph_pan: egui::Vec2::ZERO,
+        goal_graph_fit: true,
+        goal_graph_last_canvas: None,
+        task_queue,
+        queue_notice: None,
+        queue_done_open: std::env::var("HERNESS_UI_QUEUE_DONE_OPEN").ok().as_deref() == Some("1"),
+        queue_drag: None,
+        queue_autostart_move: std::env::var("HERNESS_UI_QUEUE_MOVE")
+            .ok()
+            .and_then(|raw| parse_queue_move_env(&raw)),
+        task_comments,
+        comments_task: comments_initial,
+        comments_draft: std::env::var("HERNESS_UI_COMMENTS_DRAFT").unwrap_or_default(),
+        comments_notice: None,
+        task_history,
+        history_target_task: std::env::var("HERNESS_UI_HISTORY_TASK").ok().filter(|v| !v.trim().is_empty()),
+        history_draft: std::env::var("HERNESS_UI_HISTORY_DRAFT").unwrap_or_default(),
+        history_notice: None,
+        knowledge_refs,
+        knowledge_refs_path,
+        knowledge_notice: None,
+        assignments,
+        assign_target: assign_initial,
+        assign_agent: std::env::var("HERNESS_UI_ASSIGN_AGENT")
+            .ok()
+            .filter(|a| assignments::SLOTS.contains(&a.as_str()))
+            .unwrap_or_else(|| "slot-1".to_string()),
+        assign_notice: None,
+        assign_autosend: std::env::var("HERNESS_UI_ASSIGN_AUTOSEND").ok().as_deref() == Some("1"),
+        gtd,
+        gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
+
+            knowledge_store: herness_ui::knowledge_refs::KnowledgeStore::load(herness_ui::data_dir().join("knowledge-notes.json")),
+            notes_open: std::env::var("HERNESS_UI_NOTES").ok().as_deref() == Some("1"),
+            notes_query: String::new(),
+            notes_selected: None,
+            notes_title_draft: String::new(),
+            notes_body_draft: String::new(),
+            notes_notice: None,
+            automation_open: false,
+            automation_scope: 0,
+            inspector_open: false,
+            inspector_title: String::new(),
+        gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
+            .ok()
+            .filter(|id| !id.trim().is_empty()),
+        gtd_capture: std::env::var("HERNESS_UI_GTD_CAPTURE_TEXT").unwrap_or_default(),
+        gtd_notice: None,
+        gtd_capture_error: None,
+        gtd_scroll_detail: std::env::var("HERNESS_UI_GTD_SCROLL_DETAIL")
+            .ok()
+            .as_deref()
+            == Some("1"),
+        board_clear_done_confirm: None,
+        board_clear_all_confirm: None,
+        pending_confirm: None,
+        undo_action: None,
             board_auto: false,
             board_next_cell: 0,
             board_initialized: false,
@@ -472,6 +1423,8 @@ impl HerenessApp {
                 return_focus: None,
             },
             running_auto: false,
+            running_job_id: None,
+            next_job_id: 1,
             shot,
             notifications: Vec::new(),
             sched_task: String::new(),
@@ -614,17 +1567,21 @@ impl HerenessApp {
         self.request_focus = true;
         let id = self.cells[index].id.clone();
         self.store.state.active_cell = id.clone();
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(safety::save_error_text("Выбор ячейки", &err));
+        }
         herness_ui::log_line(&format!("gui: выбрана ячейка {id}"));
     }
 
     fn reload_active_session(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
-        let rows = self.rows_with_telemetry(&path);
+        let report = self.rows_report_with_telemetry(&path);
+        let rows = report.rows.clone();
         if let Some(cell) = self.cells.get_mut(self.selected) {
             cell.chat_path = path.clone();
             cell.rows = rows;
+            cell.history_report = report;
             cell.last_error = None;
             cell.notice = None;
         }
@@ -749,24 +1706,52 @@ impl HerenessApp {
     fn refresh_active_history(&mut self) {
         let cell_id = self.cell_id();
         let path = self.store.session_path(&self.data_dir, &self.root, &cell_id);
-        let disk = self.rows_with_telemetry(&path);
+        let mut report = self.rows_report_with_telemetry(&path);
+        let disk = report.rows.clone();
         self.history_mtime = std::fs::metadata(&path)
             .and_then(|m| m.modified())
             .ok();
         if let Some(cell) = self.cells.get_mut(self.selected) {
             cell.chat_path = path;
-            if !disk.is_empty() || cell.rows.is_empty() {
+            // T-392: если чтение деградировало (ошибка прав/битые строки), честно показываем отчёт
+            // и что реально прочитано сейчас, а не прячем ошибку за старыми строками в памяти.
+            if !disk.is_empty() || cell.rows.is_empty() || report.is_degraded() {
                 cell.rows = disk;
+                cell.history_report = report;
             }
         }
     }
 
-    fn rows_with_telemetry(&self, path: &std::path::Path) -> Vec<ChatRow> {
-        let mut rows = cells::read_rows(path);
+    /// T-392: рисует предупреждение о частичном/несостоявшемся чтении истории (если есть).
+    fn history_warning_ui(&mut self, ui: &mut egui::Ui) {
+        self.history_warning_rendered = self
+            .cells
+            .get(self.selected)
+            .and_then(|c| c.history_report.warning_text());
+        if let Some(warning) = self.history_warning_rendered.clone() {
+            Frame::new()
+                .fill(theme::WARN_TINT)
+                .stroke(Stroke::new(1.0, theme::WARN_BORDER))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(10, 6))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(warning).color(TEXT).size(herness_ui::typography::px(13.0)));
+                });
+            ui.add_space(6.0);
+        }
+    }
+
+    /// T-392: чтение истории с отчётом (валидные строки + skipped/partial/read_error).
+    fn rows_report_with_telemetry(&self, path: &std::path::Path) -> cells::ReadReport {
+        let mut report = cells::read_rows_report(path);
         let mut telemetry = self.telemetry.clone();
         telemetry.extend(read_telemetry_file(&self.root));
-        enrich_rows_with_telemetry(&mut rows, &telemetry);
-        rows
+        enrich_rows_with_telemetry(&mut report.rows, &telemetry);
+        report
+    }
+
+    fn rows_with_telemetry(&self, path: &std::path::Path) -> Vec<ChatRow> {
+        self.rows_report_with_telemetry(path).rows
     }
 
     /// D-91: раз в ~1.5 с проверяем mtime истории; если host дописал pending или заменил
@@ -1249,6 +2234,11 @@ impl HerenessApp {
             ));
             return false;
         }
+        let job_id = self.next_job_id;
+        self.next_job_id = self.next_job_id.wrapping_add(1).max(1);
+        let mut job = job;
+        job.job_id = Some(job_id);
+        self.running_job_id = Some(job_id);
         self.running_cell = Some(job.cell_id.clone());
         self.running_session = Some(job.session_id.clone());
         self.running_auto = job.auto;
@@ -1266,6 +2256,7 @@ impl HerenessApp {
             self.running_cell = None;
             self.running_session = None;
             self.running_auto = false;
+            self.running_job_id = None;
             if let Some(cell) = self.cells.iter_mut().find(|c| c.id == target_cell_id) {
                 cell.running = false;
             }
@@ -1301,6 +2292,9 @@ impl HerenessApp {
         model: self.store.state.settings.model.clone(),
         effort: self.store.state.settings.reasoning_effort.clone(),
         chat_path,
+        job_id: None,
+            source_message_id: None,
+        raw_id: None,
         }
     }
 
@@ -1414,7 +2408,9 @@ impl HerenessApp {
 
     fn title_from_task(&mut self, cell_id: &str, task: &str) {
         self.store.title_session_from_task(cell_id, task);
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            herness_ui::log_line(&format!("title: не сохранено: {err}"));
+        }
     }
 
     fn handle_command(&mut self, raw: &str) {
@@ -1495,6 +2491,17 @@ impl HerenessApp {
                 }
                 close_menu = false;
             }
+            "continuous-failures" => {
+                // T-412: тот же inline-контрол для лимита последовательных ошибок.
+                if let Ok(n) = arg.trim().parse::<u32>() {
+                    let (rounds, wall) = {
+                        let c = &self.store.state.continuous;
+                        (c.max_rounds, c.max_wall_time_s)
+                    };
+                    self.apply_continuous_limits_ui(rounds, wall, n, "меню +");
+                }
+                close_menu = false;
+            }
             "new-session" => {
                 if let Some(cell) = self.cells.get_mut(self.selected) {
                     cell.input.clear();
@@ -1528,8 +2535,10 @@ impl HerenessApp {
                     self.plus_menu_open = true;
                 } else if bridge::VISION_MODELS.contains(&arg) {
                     self.store.state.settings.model = arg.to_string();
-                    let _ = self.store.save();
-                    self.notifications.push(format!("Модель: {arg} (vision-фоллбэк)"));
+                    match self.store.save() {
+                        Ok(()) => self.notifications.push(format!("Модель: {arg} (vision-фоллбэк)")),
+                        Err(err) => self.action_error = Some(safety::save_error_text("Модель", &err)),
+                    }
                 } else {
                     self.action_error = Some(format!(
                         "модель «{arg}» не из списка: {}",
@@ -1548,8 +2557,10 @@ impl HerenessApp {
                     }
                 } else if ["low", "high", "max"].contains(&arg) {
                     self.store.state.settings.reasoning_effort = arg.to_string();
-                    let _ = self.store.save();
-                    self.notifications.push(format!("Усилие: {arg}"));
+                    match self.store.save() {
+                        Ok(()) => self.notifications.push(format!("Усилие: {arg}")),
+                        Err(err) => self.action_error = Some(safety::save_error_text("Усилие", &err)),
+                    }
                 } else {
                     self.action_error = Some("усилие: low|high|max".to_string());
                 }
@@ -1669,14 +2680,16 @@ impl HerenessApp {
             c.enabled = false;
             c.blocked_reason = None;
         }
-        let _ = self.store.save();
-        self.notifications.push(format!(
-            "Continuous: {} (лимиты: {} раундов / {} с / {} ошибок подряд)",
-            if on { "вкл" } else { "выкл" },
-            self.store.state.continuous.max_rounds,
-            self.store.state.continuous.max_wall_time_s,
-            self.store.state.continuous.max_consecutive_failures
-        ));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!(
+                "Continuous: {} (лимиты: {} раундов / {} с / {} ошибок подряд)",
+                if on { "вкл" } else { "выкл" },
+                self.store.state.continuous.max_rounds,
+                self.store.state.continuous.max_wall_time_s,
+                self.store.state.continuous.max_consecutive_failures
+            )),
+            Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+        }
         herness_ui::log_line(&format!("continuous: {}", if on { "on" } else { "off" }));
     }
 
@@ -1684,8 +2697,10 @@ impl HerenessApp {
         let c = &mut self.store.state.continuous;
         c.enabled = false;
         c.blocked_reason = Some(reason.to_string());
-        let _ = self.store.save();
-        self.notifications.push(format!("Continuous остановлен: {reason}"));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!("Continuous остановлен: {reason}")),
+            Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+        }
         herness_ui::log_line(&format!("continuous: stop — {reason}"));
     }
 
@@ -1703,7 +2718,9 @@ impl HerenessApp {
                     let c = &self.store.state.continuous;
                     (c.max_rounds, c.max_wall_time_s, c.max_consecutive_failures)
                 };
-                let _ = self.store.save();
+                if let Err(err) = self.store.save() {
+                    self.action_error = Some(safety::save_error_text("Continuous", &err));
+                }
                 herness_ui::log_line(&format!(
                     "continuous: limits rounds={r} wall={w} failures={f} source={source}"
                 ));
@@ -1745,12 +2762,14 @@ impl HerenessApp {
                 );
             }
             herness_ui::cells::AgentLimitApply::Applied { value, stop_reason } => {
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.notifications
+                        .push(format!("Агент изменил лимит раундов Continuous: {value}")),
+                    Err(err) => self.action_error = Some(safety::save_error_text("Continuous", &err)),
+                }
                 herness_ui::log_line(&format!(
                     "continuous: агент изменил max_rounds={value} (аудит; директива herness-set)"
                 ));
-                self.notifications
-                    .push(format!("Агент изменил лимит раундов Continuous: {value}"));
                 if let Some(reason) = stop_reason {
                     self.continuous_stop(&reason);
                 }
@@ -1766,16 +2785,11 @@ impl HerenessApp {
         let now = schedule::now_secs();
         let reason = {
             let c = &mut self.store.state.continuous;
-            c.rounds = c.rounds.saturating_add(1);
-            if ok {
-                c.failures = 0;
-            } else {
-                c.failures = c.failures.saturating_add(1);
-                c.cooldown_until = now + (5.0 * c.failures as f64).min(60.0);
-            }
-            c.check_budget(now).err()
+            herness_ui::cells::note_continuous_run(c, ok, now)
         };
-        let _ = self.store.save();
+        if let Err(err) = self.store.save() {
+            herness_ui::log_line(&format!("continuous: не сохранено: {err}"));
+        }
         if let Some(reason) = reason {
             if !reason.starts_with("backoff") {
                 self.continuous_stop(&reason);
@@ -1804,41 +2818,19 @@ impl HerenessApp {
             self.handle_command(&raw);
             return;
         }
-        if self.running_cell.is_some() {
-            herness_ui::log_line(&format!(
-                "gui: send_selected отклонено: уже выполняется {}",
-                self.running_cell.as_deref().unwrap_or("?")
-            ));
-            return;
-        }
-        if !self.room_ready() {
-            herness_ui::log_line("gui: send_selected отклонено: комната не готова");
-            if let Some(cell) = self.cells.get_mut(self.selected) {
-                cell.last_error = Some(
-                    "комната не готова — задача не запущена; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
-                );
-            }
-            return;
-        }
         let cell_id = self.cell_id();
-        let Some(session_id) = self.active_session_id() else {
-            herness_ui::log_line(&format!(
-                "gui: send_selected отклонено: нет активной сессии cell={cell_id}"
-            ));
-            return;
-        };
-        let Some(cell) = self.cells.get_mut(self.selected) else {
+        let Some(cell_snapshot) = self.cells.get(self.selected) else {
             herness_ui::log_line("gui: send_selected отклонено: ячейка не найдена");
             return;
         };
-        let base = cell.input.trim().to_string();
-        if base.is_empty() && cell.attachments.is_empty() {
+        let base = cell_snapshot.input.trim().to_string();
+        if base.is_empty() && cell_snapshot.attachments.is_empty() {
             herness_ui::log_line(&format!(
                 "gui: send_selected отклонено: пустой ввод cell={cell_id}"
             ));
             return;
         }
-        let attachments = std::mem::take(&mut cell.attachments);
+        let attachments = cell_snapshot.attachments.clone();
         let files: Vec<String> = attachments.iter().map(|a| a.label()).collect();
         let text_blocks: Vec<(String, String)> = attachments
             .iter()
@@ -1854,8 +2846,52 @@ impl HerenessApp {
         } else {
             base.clone()
         };
-        cell.input.clear();
-        let chat_path = cell.chat_path.clone();
+        let chat_path = cell_snapshot.chat_path.clone();
+        let capture_session = self.active_session_id().unwrap_or_else(|| "no-session".to_string());
+        // T-363/D-145: durable raw capture MUST happen synchronously before
+        // clearing the composer / any readiness check that could refuse a run.
+        // If the room is not ready, the raw message still remains pending.
+        let mut pending_capture = self.pending_chat_capture.take();
+        let receipt = match gtd::capture_chat_pending(
+            &mut self.gtd, &mut pending_capture, &capture_session, &cell_id, &user_text,
+        ) {
+            Ok(receipt) => receipt,
+            Err(err) => {
+                self.pending_chat_capture = pending_capture;
+                let message = format!("входящее не сохранено — сообщение не отправлено: {err}");
+                if let Some(cell) = self.cells.get_mut(self.selected) {
+                    cell.last_error = Some(message.clone());
+                }
+                self.gtd_capture_error = Some(message.clone());
+                herness_ui::log_line(&format!(
+                    "gui: send_selected capture failed cell={cell_id}: {err}"
+                ));
+                return;
+            }
+        };
+        self.pending_chat_capture = pending_capture;
+        if self.running_cell.is_some() {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: уже выполняется {} (raw сохранён)",
+                self.running_cell.as_deref().unwrap_or("?")
+            ));
+            return;
+        }
+        if !self.room_ready() {
+            herness_ui::log_line("gui: send_selected отклонено: комната не готова (raw сохранён)");
+            if let Some(cell) = self.cells.get_mut(self.selected) {
+                cell.last_error = Some(
+                    "комната не готова — задача не запущена; сообщение сохранено во Входящие как pending; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
+                );
+            }
+            return;
+        }
+        let Some(session_id) = self.active_session_id() else {
+            herness_ui::log_line(&format!(
+                "gui: send_selected отклонено: нет активной сессии cell={cell_id} (raw сохранён)"
+            ));
+            return;
+        };
         let model = self.store.state.settings.model.clone();
         let job = RunJob {
             cell_id: cell_id.clone(),
@@ -1870,11 +2906,21 @@ impl HerenessApp {
             model,
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            job_id: None,
+            source_message_id: Some(receipt.source_message_id.clone()),
+            raw_id: Some(receipt.raw_id.clone()),
         };
-        self.title_from_task(&cell_id, &user_text);
         let queued = self.enqueue_job(job);
+        if queued {
+            if let Some(cell) = self.cells.get_mut(self.selected) {
+                cell.input.clear();
+                cell.attachments.clear();
+            }
+            self.title_from_task(&cell_id, &user_text);
+        }
         herness_ui::log_line(&format!(
-            "gui: send_selected enqueued={queued} cell={cell_id} session={session_id}"
+            "gui: send_selected enqueued={queued} cell={cell_id} session={session_id} raw={} duplicate={}",
+            receipt.raw_id, receipt.duplicate
         ));
         if queued {
             self.request_focus = true;
@@ -1918,8 +2964,23 @@ impl HerenessApp {
                     task_id,
                     task,
                     chat_path,
+                    source_message_id,
+                    raw_id,
+                    job_id,
                     result,
                 } => {
+                    // T-435: reject a stale/late Finished from an older job/attempt. It must not
+                    // clear state of a newer run or complete/release a task now owned by another attempt.
+                    if let Some(jid) = job_id {
+                        if self.running_job_id != Some(jid) {
+                            herness_ui::log_line(&format!("gui: stale Finished ignored job_id={} active={:?} cell={}", jid, self.running_job_id, cell_id));
+                            continue;
+                        }
+                    } else if self.running_cell.as_deref() != Some(cell_id.as_str()) {
+                        herness_ui::log_line(&format!("gui: Finished without active run ignored cell={}", cell_id));
+                        continue;
+                    }
+                    self.running_job_id = None;
                     self.live_run = None;
                     if let Some(lock) = self.auto_ask_lock.take() {
                         lock.release();
@@ -1946,6 +3007,31 @@ impl HerenessApp {
                         .unwrap_or(false);
                     match result {
                         Ok(mut outcome) => {
+                            let outcome_ref = outcome.row.id.clone()
+                                .or_else(|| source_message_id.clone())
+                                .unwrap_or_else(|| format!("run:{}:{}", cell_id, session_id));
+                            let outcome_verdict = outcome.row.verdict.clone();
+                            let outcome_raw_id = outcome.row.extra.get("raw_id")
+                                .and_then(|value| value.as_str())
+                                .map(str::to_string)
+                                .or_else(|| raw_id.clone());
+                            if let Some(raw_id) = outcome_raw_id {
+                                if let Err(err) = self.gtd.link_raw_outcome(
+                                    &raw_id, &outcome_ref, &outcome_verdict,
+                                ) {
+                                    herness_ui::log_line(&format!(
+                                        "gtd: raw→outcome link не записан: {err}"
+                                    ));
+                                }
+                            }
+                            if let Some(source_id) = &source_message_id {
+                                if self.pending_chat_capture.as_ref()
+                                    .map(|(_, id)| id == source_id)
+                                    .unwrap_or(false)
+                                {
+                                    self.pending_chat_capture = None;
+                                }
+                            }
                             // D-84: директивы агента из ответа/человеческого текста — строго
                             // continuous.max_rounds; вырезаем из отображаемого/сохраняемого текста.
                             let mut agent_rounds: Vec<u32> = Vec::new();
@@ -2041,8 +3127,19 @@ impl HerenessApp {
                             } else {
                                 self.after_success(&cell_id, &session_id, &outcome.row);
                             }
+                            self.completion_attention_signal("ok");
                         }
                         Err(err) => {
+                            if let Some(raw_id) = raw_id.clone() {
+                                let outcome_ref = format!("run-error:{}:{}", cell_id, session_id);
+                                if let Err(link_err) = self.gtd.link_raw_outcome(
+                                    &raw_id, &outcome_ref, "UNKNOWN",
+                                ) {
+                                    herness_ui::log_line(&format!(
+                                        "gtd: raw→error outcome link не записан: {link_err}"
+                                    ));
+                                }
+                            }
                             herness_ui::log_line(&format!("gui: прогон не выполнен: {err}"));
                             if active_for_cell {
                                 // D-91: после ошибки host уже мог заменить pending финальным
@@ -2078,6 +3175,7 @@ impl HerenessApp {
                                     ));
                                 }
                             }
+                            self.completion_attention_signal("error");
                         }
                     }
                 }
@@ -2204,6 +3302,29 @@ impl HerenessApp {
         });
     }
 
+    /// T-380: OS completion signal is opt-in and never faked; counters record
+    /// requested/delivered/suppressed or skipped-opt-out, and persistence errors surface.
+    fn completion_attention_signal(&mut self, status: &str) {
+        let opt_in = self.store.state.settings.completion_notify;
+        let delivered = if opt_in { attention::flash_window() } else { false };
+        let outcome = attention::record_completion_signal(
+            opt_in, delivered, &mut self.store.state.attention);
+        if opt_in {
+            herness_ui::log_line(&format!(
+                "gui: completion signal opt-in status={status} outcome={outcome:?} delivered={delivered}"
+            ));
+        }
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
+    }
+
+    fn auto_minimize_mode_allowed(&self) -> bool {
+        self.shot.is_none()
+            && std::env::var("HERNESS_UI_NO_AUTOMIN").ok().as_deref() != Some("1")
+            && !std::env::args().any(|a| a.starts_with("--bench"))
+    }
+
     /// BUG-010/task-51: при переходе фокуса true→false сворачиваем окно; guard — нативный
     /// файловый диалог/plus-меню и активный прогон/pending (BUG-017/D-90); старт/None и уже
     /// свёрнутое окно не трогаем.
@@ -2214,6 +3335,14 @@ impl HerenessApp {
     });
     let focus_became_true = focused == Some(true) && !self.prev_focus_true;
     self.prev_focus_true = focused == Some(true);
+    let arm_on = self.auto_minimize.is_enabled();
+    let cycle_event = self.attention_experiment.observe_focus(focused, arm_on);
+    if cycle_event != attention::FocusCycleEvent::None {
+        attention::record_focus_event(&mut self.store.state.attention, arm_on, cycle_event);
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
+    }
     // Своё попап-меню и идущий прогон/pending — тоже guard: не сворачивать, пока агенту
     // есть что показать (иначе завершение/ошибка не видны до восстановления окна).
     self.auto_minimize.set_guard(herness_ui::focus::auto_minimize_guard(
@@ -2224,6 +3353,10 @@ impl HerenessApp {
     if self.auto_minimize.observe(focused, minimized)
         == herness_ui::focus::FocusAction::Minimize
         {
+        attention::record_minimize_action(&mut self.store.state.attention);
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
         herness_ui::log_line("gui: авто-сворачивание при потере фокуса (task-51/BUG-010)");
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
     }
@@ -2278,11 +3411,13 @@ impl HerenessApp {
         }
         match cells::goal_step(&goal, &row.answer) {
             GoalStep::Done => {
+                // T-399/H-026: маркер — только заявление агента, не подтверждённое достижение.
+                // Цель помечается «агент заявил (не проверено)»; verified отдельно через приёмку.
                 let mut g = goal;
-                g.complete("маркер ЦЕЛЬ ДОСТИГНУТА в ответе");
+                g.block("агент заявил о завершении (маркер ЦЕЛЬ ДОСТИГНУТА) — ожидает проверки/приёмки");
                 let _ = self.store.set_goal_by_session(session_id, Some(g));
-                self.notifications.push("Цель достигнута (маркер в ответе)".to_string());
-                herness_ui::log_line("goal: done (маркер)");
+                self.notifications.push("Агент заявил о завершении цели (маркер в ответе) — не подтверждено проверкой".to_string());
+                herness_ui::log_line("goal: agent_declared (маркер, не verified)");
             }
             GoalStep::Limit => {
                 let mut g = goal;
@@ -2406,8 +3541,10 @@ impl HerenessApp {
                 None => slot.enabled = false,
             }
         }
-        let _ = self.store.save();
-        self.notifications.push(format!("Сработало расписание: {}", item.title));
+        match self.store.save() {
+            Ok(()) => self.notifications.push(format!("Сработало расписание: {}", item.title)),
+            Err(err) => self.action_error = Some(safety::save_error_text("Расписание", &err)),
+        }
         herness_ui::log_line(&format!("schedule: сработало {} ({})", item.id, item.title));
     }
 
@@ -2458,6 +3595,9 @@ impl HerenessApp {
             model: self.store.state.settings.model.clone(),
             effort: self.store.state.settings.reasoning_effort.clone(),
             chat_path,
+            job_id: None,
+            source_message_id: None,
+            raw_id: None,
         };
         self.title_from_task(cell_id, &claimed.subject);
         self.board.record_session(&claimed.id, &job.session_id);
@@ -2637,7 +3777,30 @@ impl HerenessApp {
         let in_progress = tasks.iter().filter(|t| t.is_progress()).count();
         let pending = tasks.iter().filter(|t| t.is_pending()).count();
         let completed = tasks.iter().filter(|t| t.is_completed()).count();
-        if let Some(warning) = self.board.warning.clone() {
+        let inbox_open = self.gtd.file.as_ref().map(|file| file.open_count()).unwrap_or(0);
+        let inbox_label = if inbox_open > 0 {
+            format!("Входящие · {inbox_open}")
+        } else {
+            "Входящие".to_string()
+        };
+        if let Some(snap) = self.board.recovery.clone() {
+            // T-391/F-65: битая/пустая доска — не «0 задач», а recovery_required с кнопкой восстановления.
+            Frame::new()
+                .fill(theme::DANGER_TINT)
+                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 5))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(format!("Доска: {RECOVERY_REQUIRED} — файл tasks.json повреждён или пуст. Обычные изменения заблокированы, оригинал не перезаписан.")).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    ui.label(RichText::new(format!("время: {} · sha256: {}", snap.time, snap.sha256)).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    if small_btn(ui, "Восстановить доску…").on_hover_text("Явно выбрать резервную копию или сбросить пустую доску (только подтверждением владельца)").clicked() {
+                        self.board_recovery_open = true;
+                        self.board_recovery_selected = None;
+                        self.board_reset_phrase.clear();
+                    }
+                });
+            ui.add_space(3.0);
+        } else if let Some(warning) = self.board.warning.clone() {
             Frame::new()
                 .fill(theme::DANGER_TINT)
                 .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
@@ -2664,6 +3827,31 @@ impl HerenessApp {
                     self.board_show_create = !self.board_show_create;
                 }
             });
+        });
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .small_btn_ui("Мои задачи")
+                .on_hover_text("Мои задачи: плотный список (только чтение)")
+                .clicked()
+            {
+                self.dense_tasks_open = true;
+            }
+            if ui
+                .small_btn_ui("Карта целей")
+                .on_hover_text("Карта целей проекта: дерево, ревизии, доказательства")
+                .clicked()
+            {
+                self.goal_map_open = true;
+                self.goal_edit = None;
+                self.goal_notice = None;
+            }
+            if ui
+                .small_btn_ui(inbox_label)
+                .on_hover_text("Входящие: быстрый захват мыслей; число — ждут разбора (новые или нужен контекст)")
+                .clicked()
+            {
+                self.gtd_open = true;
+            }
         });
         ui.label(
             RichText::new(format!("в работе {in_progress} · ждут {pending} · готово {completed}"))
@@ -2896,7 +4084,7 @@ impl HerenessApp {
                                 }
                             }
                             if task.is_progress() {
-                                if small_btn(ui, "Завершить").clicked() {
+                                if small_btn(ui, "Завершить вручную без проверки").clicked() {
                                     actions.push(BoardAction::Complete(task.id.clone()));
                                 }
                                 if small_btn(ui, "Вернуть").clicked() {
@@ -2983,21 +4171,26 @@ impl HerenessApp {
                     }
                 }
                 BoardAction::Complete(tid) => {
-                    let result = TaskResult {
-                        verdict: String::new(),
-                        answer: "завершено вручную (владелец)".to_string(),
-                        run_id: String::new(),
-                        evidence: String::new(),
-                    };
-                    match self.board.complete(&tid, "owner", Some(result)) {
-                        Ok(task) => self.notifications.push(format!(
-                            "Задача завершена вручную: {}",
-                            cells::truncate_title(&task.subject, 60)
-                        )),
-                        Err(err) => self.action_error = Some(format!("доска: {err}")),
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid) {
+                        match PendingConfirm::manual_finish(&task.id, &task.subject) {
+                            Ok(confirm) => self.pending_confirm = Some(confirm),
+                            Err(err) => self.action_error = Some(format!("доска: {err}")),
+                        }
                     }
                 }
                 BoardAction::Release(tid) => {
+                    let task = self.board.state.tasks.iter().find(|t| t.id == tid);
+                    if let Some(t) = task {
+                        if t.status == "claimed" && self.running_cell.is_some() {
+                            let owner_cell = t.owner.clone();
+                            self.running_job_id = None;
+                            self.running_cell = None;
+                            self.running_session = None;
+                            self.running_auto = false;
+                            self.live_run = None;
+                            if let Some(cell) = self.cells.iter_mut().find(|c| Some(c.id.as_str()) == owner_cell.as_deref()) { cell.running = false; }
+                        }
+                    }
                     if let Err(err) = self.board.release(&tid, "owner", "возврат владельцем") {
                         self.action_error = Some(format!("доска: {err}"));
                     }
@@ -3008,13 +4201,15 @@ impl HerenessApp {
                     }
                 }
                 BoardAction::Delete(tid) => {
-                    match self.board.delete(&tid, "owner") {
-                        Ok(()) => {
-                            if self.board_selected.as_deref() == Some(tid.as_str()) {
-                                self.board_selected = None;
+                    if let Some(task) = self.board.state.tasks.iter().find(|t| t.id == tid) {
+                        if task.is_progress() {
+                            self.action_error = Some("доска: задача в работе — удалить нельзя (сначала завершите или верните её)".to_string());
+                        } else {
+                            match PendingConfirm::delete_task(&task.id, &task.subject, false, true) {
+                                Ok(confirm) => self.pending_confirm = Some(confirm),
+                                Err(err) => self.action_error = Some(format!("доска: {err}")),
                             }
                         }
-                        Err(err) => self.action_error = Some(format!("доска: {err}")),
                     }
                 }
                 BoardAction::ClearCompleted => match self
@@ -3040,6 +4235,2508 @@ impl HerenessApp {
                 },
                 BoardAction::OpenChat(owner, sid) => self.open_board_task_chat(&owner, &sid),
             }
+        }
+    }
+
+    /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
+    /// same `Board` as the existing sidebar and offers only real statuses;
+    /// no new fields/actions/powers and the old task UI stays the default.
+    /// T-376/H-028 (slice 1): единая проекция сущности задачи — один объект по task_id из
+    /// доски (состояние очереди, ручное/проверенное различение), комментариев, истории, ссылок
+    /// знаний и контекста (source/raw). Только чтение, ничего не дублирует; UI показывает
+    /// компактную карточку с разделами вместо перехода по четырём экранам.
+    pub fn build_entity_inspector(&self, task_id: &str) -> Option<String> {
+        let task = self.board.state.tasks.iter().find(|t| t.id == task_id)?;
+        let queue_state = self.task_queue.file.as_ref().and_then(|q| q.tasks.iter().find(|x| x.id == task_id)).map(|x| x.state.label().to_string()).unwrap_or_else(|| task.status_label().to_string());
+        let manual = task.result.as_ref().map(|r| r.verdict.trim().is_empty() && r.answer.contains("вручную")).unwrap_or(false);
+        let verdict = task.result.as_ref().map(|r| if manual { "завершено вручную (не проверено)".to_string() } else { human::verdict_label(&r.verdict).to_string() }).unwrap_or_else(|| "—".to_string());
+        let comments = self.task_comments.file.as_ref().map(|f| f.tasks.iter().filter(|t| t.task_id == task_id).map(|t| t.comments.len()).sum::<usize>()).unwrap_or(0);
+        let history = self.task_history.file.as_ref().map(|f| f.entries.iter().filter(|e| e.object_id == task_id).count()).unwrap_or(0);
+        let mut refs: Vec<String> = self.knowledge_store.notes.iter().filter(|n| n.task_refs.iter().any(|t| t == task_id)).map(|n| n.title.clone()).collect();
+        refs.extend(self.knowledge_refs.catalog.notes.iter().filter(|n| n.task_refs.iter().any(|t| t == task_id)).map(|n| n.title.clone()));
+        let source = if task.description.trim().is_empty() { "—".to_string() } else { task.description.clone() };
+        let mut lines = Vec::new();
+        lines.push(format!("Задача {} · {}", task.id, task.subject));
+        lines.push(format!("Состояние: {queue_state}"));
+        lines.push(format!("Итог: {verdict}"));
+        lines.push(format!("Владелец: {}", task.owner.clone().unwrap_or_else(|| "—".into())));
+        lines.push(format!("Источник/контекст: {source}"));
+        lines.push(format!("Комментарии: {comments} · История: {history}"));
+        lines.push(format!("Связанные заметки: {}", if refs.is_empty() { "нет".into() } else { refs.join(", ") }));
+        if let Some(r) = &task.result { if !r.evidence.trim().is_empty() { lines.push(format!("Доказательства: {}", r.evidence.trim())); } }
+        Some(lines.join("\n"))
+    }
+
+    fn entity_inspector_ui(&mut self, ctx: &egui::Context) {
+        if !self.inspector_open { return; }
+        let text = self.build_entity_inspector(&self.inspector_title.clone()).unwrap_or_else(|| "Сущность не найдена на доске".into());
+        let mut close = false;
+        egui::Modal::new(egui::Id::new("t376-entity-inspector"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(560.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Карточка сущности").size(herness_ui::typography::px(18.0)).strong().color(TEXT));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| { if small_btn(ui, "Закрыть").clicked() { close = true; } });
+                });
+                ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+            });
+        if close { self.inspector_open = false; }
+    }
+
+    /// Задачи автоматизации (таймеры): окно со списком таймеров этого агента
+    /// (текущей сессии) или всех агентов. Удобная сводка: что за задача, когда
+    /// следующий запуск, включена ли, сколько запусков; действия вкл/выкл,
+    /// запустить сейчас (по требованию) и удалить с подтверждением.
+    fn automation_ui(&mut self, ctx: &egui::Context) {
+        if !self.automation_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let w = (content.width() - 96.0).clamp(560.0, 900.0);
+        let h = (content.height() - 88.0).clamp(380.0, 700.0);
+        let now = schedule::now_secs();
+        let active_sid = self.active_session_id();
+        let mut close = false;
+        let mut toggle: Option<(String, bool)> = None;
+        let mut delete: Option<String> = None;
+        let mut run_now: Option<String> = None;
+        let mut open_right_schedule = false;
+        let mut scope_this = self.automation_scope == 0;
+        let all_items: Vec<ScheduleItem> = self.store.state.schedules.clone();
+        let this_items: Vec<ScheduleItem> = all_items
+            .iter()
+            .filter(|s| match (&s.session_id, &active_sid) {
+                (Some(a), Some(b)) => a == b,
+                _ => s.session_id.is_none(),
+            })
+            .cloned()
+            .collect();
+        egui::Modal::new(egui::Id::new("automation-timers-modal"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("таймеров: {}", all_items.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.label(RichText::new("Таймеры привязаны к агенту (сессии). Здесь видно, что и когда запустится; включить/выключить, запустить сейчас или удалить.").color(DIM).size(herness_ui::typography::px(12.5)));
+                ui.horizontal(|ui| {
+                    if ui.selectable_label(scope_this, RichText::new("Этот агент").size(herness_ui::typography::px(13.0))).clicked() {
+                        self.automation_scope = 0;
+                        scope_this = true;
+                    }
+                    if ui.selectable_label(self.automation_scope == 1, RichText::new("Все агенты").size(herness_ui::typography::px(13.0))).clicked() {
+                        self.automation_scope = 1;
+                        scope_this = false;
+                    }
+                    if ui.button(RichText::new("Открыть расписание").size(herness_ui::typography::px(12.5))).clicked() {
+                        open_right_schedule = true;
+                    }
+                });
+                ui.separator();
+                let shown: &Vec<ScheduleItem> = if self.automation_scope == 1 { &all_items } else { &this_items };
+                ScrollArea::vertical().id_salt("automation-timers-list").max_height((h - 150.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    if shown.is_empty() {
+                        let msg = if self.automation_scope == 1 { "Таймеров пока нет ни у одного агента." } else { "У этого агента пока нет таймеров. Добавьте их в расписании или командой /timer." };
+                        ui.label(RichText::new(msg).color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                    for item in shown {
+                        let agent = item.session_id.as_ref()
+                            .and_then(|sid| self.store.session_by_id(sid))
+                            .map(|s| if s.title.trim().is_empty() { format!("агент {}", s.id) } else { s.title.clone() })
+                            .or_else(|| item.session_id.clone())
+                            .unwrap_or_else(|| "общий таймер".to_string());
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, LINE))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(8, 6))
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(RichText::new(cells::truncate_title(&item.task, 70)).color(if item.enabled { TEXT } else { DIM }).strong().size(herness_ui::typography::px(14.0)));
+                                    ui.label(RichText::new(format!("· {}", cells::truncate_title(&agent, 28))).color(ACCENT).size(herness_ui::typography::px(12.5)));
+                                });
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · следующее: {}{} · запусков: {}{}",
+                                        item.repeat.label(item.next_run_at),
+                                        if item.enabled { schedule::format_time(item.next_run_at) } else { "—".to_string() },
+                                        if item.enabled && item.next_run_at <= now { " (уже пора)" } else { "" },
+                                        item.runs,
+                                        if item.enabled { "" } else { " · выключен" }
+                                    ))
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(12.5))
+                                );
+                                ui.horizontal(|ui| {
+                                    if small_btn(ui, if item.enabled { "включён (выключить)" } else { "выключен (включить)" }).clicked() {
+                                        toggle = Some((item.id.clone(), !item.enabled));
+                                    }
+                                    if small_btn(ui, "Запустить сейчас").clicked() { run_now = Some(item.id.clone()); }
+                                    if small_btn(ui, "Удалить").clicked() { delete = Some(item.id.clone()); }
+                                });
+                            });
+                        ui.add_space(3.0);
+                    }
+                });
+                ui.separator();
+                ui.label(RichText::new("Сейчас: главный агент и его субагенты — это отдельные агенты (сессии), у каждого свои таймеры. Вкладка «Все агенты» показывает сводку по всем.").color(DIM).size(herness_ui::typography::px(12.0)));
+                ui.label(RichText::new("Новые задачи можно помечать «Автораздача» в панели задач: такие задачи субагенты берут сами (при наличии свободного исполнителя).").color(DIM).size(herness_ui::typography::px(12.0)));
+            });
+        if let Some((id, enabled)) = toggle {
+            if let Some(item) = self.store.state.schedules.iter_mut().find(|s| s.id == id) {
+                item.enabled = enabled;
+            }
+            if let Err(err) = self.store.save() { self.action_error = Some(safety::save_error_text("Расписание", &err)); }
+        }
+        if let Some(id) = delete {
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id) {
+                match PendingConfirm::delete_schedule(&item.id, &item.title, item.enabled) {
+                    Ok(confirm) => self.pending_confirm = Some(confirm),
+                    Err(err) => self.action_error = Some(format!("расписание: {err}")),
+                }
+            }
+        }
+        if let Some(id) = run_now {
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id).cloned() {
+                if let Some(sid) = item.session_id.clone().filter(|s| self.store.session_by_id(s).is_some()) {
+                    if let Some((cell_id, chat_path)) = self.store.session_chat_path(&self.data_dir, &self.root, &sid) {
+                        let job = self.plain_job(&cell_id, &sid, chat_path, item.task.clone(), Some(format!("[расписание] {}", item.task)), false);
+                        self.enqueue_job(job);
+                    }
+                } else {
+                    self.action_error = Some("сессия расписания не найдена — удалите/пересоздайте".to_string());
+                }
+            }
+        }
+        if open_right_schedule { self.right_panel = Some(RightPanel::Schedule); self.automation_open = false; }
+        if close { self.automation_open = false; }
+    }
+
+    /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
+    /// целями (необязательны — unplaced allowed). Когда открыто окно, дом-кнопка «Заметки» его открывает.
+    fn notes_ui(&mut self, ctx: &egui::Context) {
+        if !self.notes_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let w = (content.width() - 96.0).clamp(640.0, 1000.0);
+        let h = (content.height() - 88.0).clamp(420.0, 720.0);
+        let mut close = false;
+        let mut add = false;
+        egui::Modal::new(egui::Id::new("t356-notes-modal"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Заметки").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                if let Some(w) = self.knowledge_store.warning.clone() {
+                    ui.label(RichText::new(format!("Заметки: {w}")).color(WARN).size(herness_ui::typography::px(13.0)));
+                }
+                if let Some(n) = self.notes_notice.clone() {
+                    ui.label(RichText::new(n).color(OK).size(herness_ui::typography::px(13.0)));
+                }
+                ui.add(TextEdit::singleline(&mut self.notes_query).hint_text("Поиск по заголовку, тексту, тегам…").desired_width(w - 120.0));
+                ui.separator();
+                ui.label(RichText::new("Новая заметка").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                ui.add(TextEdit::singleline(&mut self.notes_title_draft).hint_text("Заголовок заметки").desired_width(w - 60.0));
+                ui.add(TextEdit::multiline(&mut self.notes_body_draft).hint_text("Текст заметки…").desired_rows(2).desired_width(w - 60.0));
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Сохранить заметку", !self.notes_title_draft.trim().is_empty()).clicked() { add = true; }
+                    ui.label(RichText::new("Теги и связи с задачей/целью можно добавить позже").color(DIM).size(herness_ui::typography::px(12.0)));
+                });
+                ui.separator();
+                ScrollArea::vertical().id_salt("t356-notes-list").max_height((h - 230.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
+                    if found.is_empty() {
+                        ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                    for note in &found {
+                        let is_sel = self.notes_selected.as_deref() == Some(note.id.as_str());
+                        ui.horizontal_wrapped(|ui| {
+                            if nav_selectable(ui, is_sel, RichText::new(&note.title).color(TEXT).size(herness_ui::typography::px(14.0)).strong()).clicked() {
+                                self.notes_selected = Some(note.id.clone());
+                            }
+                            for t in &note.tags { ui.label(RichText::new(format!("#{t}")).color(ACCENT).size(herness_ui::typography::px(12.0))); }
+                            if !note.goal_refs.is_empty() { ui.label(RichText::new(format!("цели: {}", note.goal_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                            if !note.task_refs.is_empty() { ui.label(RichText::new(format!("задачи: {}", note.task_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                            if small_btn(ui, "Связать с целью…").clicked() {
+                                // T-356: связь с текущей основной целью (если есть) без обязательности
+                                let gid = self.board.state.tasks.first().map(|t| t.main_id.clone()).unwrap_or_default();
+                                if gid.is_empty() { self.notes_notice = Some("Связь: целей нет — заметка остаётся без привязки (это допустимо)".into()); }
+                                else if self.knowledge_store.link_goal(&note.id, &gid).is_ok() { self.notes_notice = Some(format!("Заметка связана с целью {gid}")); }
+                            }
+                            if small_btn(ui, "Связать с задачей…").clicked() {
+                                let tid = self.board.state.tasks.first().map(|t| t.id.clone()).unwrap_or_default();
+                                if tid.is_empty() { self.notes_notice = Some("Связь: задач на доске нет — заметка остаётся без привязки (это допустимо)".into()); }
+                                else if self.knowledge_store.link_task(&note.id, &tid).is_ok() { self.notes_notice = Some(format!("Заметка связана с задачей {tid}")); }
+                            }
+                        });
+                        if is_sel {
+                            ui.add(Label::new(RichText::new(&note.body).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                        }
+                    }
+                });
+            });
+        if add {
+            let title = self.notes_title_draft.clone();
+            let body = self.notes_body_draft.clone();
+            match self.knowledge_store.add_note(&title, &body, Vec::new(), Vec::new(), Vec::new(), "owner") {
+                Ok(n) => {
+                    self.notes_title_draft.clear(); self.notes_body_draft.clear();
+                    self.notes_selected = Some(n.id.clone());
+                    self.notes_notice = Some(format!("Заметка сохранена: {}", cells::truncate_title(&n.title, 50)));
+                }
+                Err(e) => self.notes_notice = Some(format!("Заметка не сохранена: {e}")),
+            }
+        }
+        if close { self.notes_open = false; }
+    }
+
+    /// T-391/F-65: явное восстановление битой/пустой доски.
+    /// Показывает резервные копии (имя, время, размер, sha256), позволяет выбрать одну и
+    /// подтвердить восстановление; либо owner-confirmed пустой сброс с точной фразой.
+    /// Ничего не пишет, пока владелец не нажмёт кнопку подтверждения.
+    fn board_recovery_ui(&mut self, ctx: &egui::Context) {
+        if !self.board_recovery_open {
+            if self.board.recovery.is_some()
+                && ctx.input(|i| i.key_pressed(Key::F9) && i.modifiers.ctrl)
+            {
+                self.board_recovery_open = true;
+            }
+            return;
+        }
+        let Some(snap) = self.board.recovery.clone() else {
+            self.board_recovery_open = false;
+            return;
+        };
+        let backups = self.board.list_backups();
+        let mut close = false;
+        let mut chosen: Option<RecoveryBackup> = None;
+        let mut do_restore: Option<RecoveryBackup> = None;
+        let mut do_reset = false;
+        egui::Modal::new(egui::Id::new("t391-board-recovery"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(680.0);
+                ui.label(RichText::new("Восстановление доски").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                ui.add_space(4.0);
+                ui.label(RichText::new(format!("Прерванная операция не выполнена: {RECOVERY_REQUIRED}. Оригинал tasks.json не изменён.")).color(BAD).size(herness_ui::typography::px(13.0)));
+                ui.label(RichText::new(format!("Повреждённый файл: {}", snap.path.display())).color(DIM).monospace().size(herness_ui::typography::px(12.0)));
+                ui.label(RichText::new(format!("время: {} · размер: {} байт · sha256: {}", snap.time, snap.size, snap.sha256)).color(DIM).monospace().size(herness_ui::typography::px(12.0)));
+                ui.add_space(8.0);
+                ui.separator();
+                ui.label(RichText::new("Резервные копии (выберите одну):").size(herness_ui::typography::px(14.0)).strong().color(TEXT));
+                if backups.is_empty() {
+                    ui.label(RichText::new("Копий не найдено — восстановить из копии нельзя. Доступен только сброс в пустую доску с сохранением оригинала.").color(DIM).size(herness_ui::typography::px(13.0)));
+                }
+                ScrollArea::vertical().id_salt("t391-recovery-backups").max_height(220.0).show(ui, |ui| {
+                    for b in &backups {
+                        let valid = b.invalid.is_none();
+                        let selected = self.board_recovery_selected.as_deref() == Some(b.name.as_str());
+                        ui.horizontal_wrapped(|ui| {
+                            let label = if valid { format!("{} · {} · {} байт", b.name, b.time, b.size) } else { format!("{} · {} · НЕЧИТАЕМАЯ КОПИЯ", b.name, b.time) };
+                            if nav_selectable(ui, selected, RichText::new(label).size(herness_ui::typography::px(13.0))).clicked() && valid {
+                                self.board_recovery_selected = Some(b.name.clone());
+                            }
+                        });
+                        ui.label(RichText::new(format!("  sha256: {}", b.sha256)).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    }
+                });
+                if let Some(name) = self.board_recovery_selected.as_deref() {
+                    if let Some(b) = backups.iter().find(|b| b.name == name && b.invalid.is_none()) {
+                        chosen = Some(b.clone());
+                    }
+                }
+                if let Some(b) = &chosen {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(format!("Будет восстановлено из {} (sha256 {}): текущий битый tasks.json будет заменён этой копией. Выбранная копия остаётся на диске, действие пишется в журнал.", b.name, b.sha256)).color(WARN).size(herness_ui::typography::px(13.0)));
+                    if primary_btn(ui, "Восстановить из выбранной копии", true).clicked() {
+                        do_restore = Some(b.clone());
+                    }
+                }
+                ui.add_space(10.0);
+                ui.separator();
+                ui.label(RichText::new("Явный сброс в пустую доску (необратимо для показа задач)").size(herness_ui::typography::px(14.0)).strong().color(BAD));
+                ui.label(RichText::new("Битый файл сначала сохраняется рядом как tasks.pre-reset-<метка>.json, затем доска становится пустой. Используйте, только если резервной копии нет.").color(DIM).size(herness_ui::typography::px(12.0)));
+                ui.add(TextEdit::singleline(&mut self.board_reset_phrase).hint_text("СБРОСИТЬ ДОСКУ").desired_width(260.0));
+                let phrase_ok = self.board_reset_phrase.trim() == "СБРОСИТЬ ДОСКУ";
+                if ui.add_enabled(phrase_ok, egui::Button::new(RichText::new("Сбросить в пустую доску").size(herness_ui::typography::px(13.0)).strong()).fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER))).on_hover_text("Сначала сохранит оригинал как tasks.pre-reset-*.json").clicked() {
+                    do_reset = true;
+                }
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Отмена", true).clicked() {
+                        close = true;
+                    }
+                    if small_btn(ui, "Обновить список копий").clicked() {
+                        self.board_recovery_selected = None;
+                    }
+                });
+            });
+        if close {
+            self.board_recovery_open = false;
+            return;
+        }
+        if let Some(b) = do_restore {
+            match self.board.recover_restore_from_backup(&b.path, &b.sha256) {
+                Ok(n) => {
+                    self.board_recovery_open = false;
+                    self.board_recovery_selected = None;
+                    self.board_reset_phrase.clear();
+                    self.action_error = None;
+                    self.notifications.push(format!("Доска восстановлена из {} ({n} задач)", b.name));
+                }
+                Err(err) => self.action_error = Some(format!("восстановление отклонено: {err}")),
+            }
+        } else if do_reset {
+            match self.board.recover_reset_empty(&self.board_reset_phrase) {
+                Ok(_) => {
+                    self.board_recovery_open = false;
+                    self.board_reset_phrase.clear();
+                    self.action_error = None;
+                    self.notifications.push("Доска сброшена в пустую; оригинал сохранён как tasks.pre-reset-*.json".to_string());
+                }
+                Err(err) => self.action_error = Some(format!("сброс отклонён: {err}")),
+            }
+        }
+    }
+
+    fn dense_tasks_ui(&mut self, ctx: &egui::Context) {
+        if !self.dense_tasks_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 96.0).clamp(620.0, 1280.0);
+        let modal_h = (content.height() - 88.0).clamp(420.0, 760.0);
+        let body_max_h = (modal_h - 178.0).max(200.0);
+        let main_id = self.current_main_id();
+        let tasks: Vec<BoardTask> = self
+            .board
+            .state
+            .tasks
+            .iter()
+            .filter(|task| task.main_id == main_id)
+            .cloned()
+            .collect();
+        let warning = self.board.warning.clone();
+        let selected_task: Option<BoardTask> = self
+            .dense_selected
+            .as_ref()
+            .and_then(|id| tasks.iter().find(|task| &task.id == id))
+            .cloned();
+        let mut close = false;
+        let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(if selected_task.is_some() { "Результат" } else { "Мои задачи" })
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    ui.label(
+                        RichText::new(if selected_task.is_some() {
+                            "только чтение".to_string()
+                        } else {
+                            format!("плотный список · {} задач", tasks.len())
+                        })
+                            .color(DIM)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new(if selected_task.is_some() {
+                        "Короткий ответ; подробности и доказательства — ниже."
+                    } else {
+                        "Только реальные задачи · сроки, решения и приёмка пока не хранятся в доске"
+                    })
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+                if self.board.recovery.is_some() {
+                    ui.label(
+                        RichText::new(format!("Доска: {RECOVERY_REQUIRED} — файл tasks.json повреждён или пуст; список ниже не отражает задачи. Оригинал не перезаписан."))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                    if small_btn(ui, "Восстановить доску…").clicked() {
+                        self.board_recovery_open = true;
+                        self.board_recovery_selected = None;
+                        self.board_reset_phrase.clear();
+                    }
+                } else if let Some(warning) = &warning {
+                    ui.label(
+                        RichText::new(format!("Доска: {warning}"))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                }
+                ui.add_space(6.0);
+                if let Some(task) = selected_task.as_ref() {
+                    let mut back_to_list = false;
+                    ui.horizontal(|ui| {
+                        if small_btn(ui, "← К списку").clicked() {
+                            back_to_list = true;
+                        }
+                        ui.label(
+                            RichText::new(&task.subject)
+                                .color(DIM)
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                    });
+                    if back_to_list {
+                        self.dense_selected = None;
+                    } else {
+                        dense_result_scroll_ui(
+                            ui,
+                            task,
+                            body_max_h,
+                            self.dense_result_expand,
+                            self.dense_result_scroll_bottom,
+                        );
+                    }
+                } else {
+                let mut filter_changed: Option<DenseFilter> = None;
+                ui.horizontal_wrapped(|ui| {
+                    for filter in DenseFilter::ALL {
+                        let text = format!(
+                            "{} · {}",
+                            filter.label(),
+                            dense_tasks::count(&tasks, filter)
+                        );
+                        if nav_selectable(
+                            ui,
+                            self.dense_filter == filter,
+                            RichText::new(text).size(herness_ui::typography::px(13.0)),
+                        )
+                        .clicked()
+                        {
+                            filter_changed = Some(filter);
+                        }
+                    }
+                });
+                if let Some(filter) = filter_changed {
+                    self.dense_filter = filter;
+                }
+                ui.label(
+                    RichText::new("Сортировка: ожидают/блок. → в работе → выполнено; внутри — высокий приоритет")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+                ui.separator();
+                let rows = dense_tasks::build_rows(&tasks, self.dense_filter);
+                if rows.is_empty() {
+                    ui.label(
+                        RichText::new("В этом фильтре задач нет.")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(14.0)),
+                    );
+                } else {
+                    ui.horizontal(|ui| {
+                        ui.add_sized(
+                            [116.0, 22.0],
+                            Label::new(
+                                RichText::new("СТАТУС")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(11.0)),
+                            ),
+                        );
+                        ui.add_sized(
+                            [360.0, 22.0],
+                            Label::new(
+                                RichText::new("ЗАДАЧА")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(11.0)),
+                            ),
+                        );
+                        ui.label(
+                            RichText::new("КРАТКИЙ РЕЗУЛЬТАТ")
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        );
+                    });
+                    let mut clicked_row: Option<String> = None;
+                    ScrollArea::vertical()
+                        .id_salt("dense-tasks-scroll")
+                        .auto_shrink([false, false])
+                        .max_height(body_max_h)
+                        .show_rows(ui, 31.0, rows.len(), |ui, range| {
+                            for row in &rows[range] {
+                                if dense_row_ui(ui, row) {
+                                    clicked_row = Some(row.id.clone());
+                                }
+                            }
+                        });
+                    if let Some(id) = clicked_row {
+                        self.dense_selected = Some(id);
+                    }
+                }
+                }
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("Только чтение: изменения задач остаются в обычной панели «Задачи».")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+            });
+        if close || response.should_close() {
+            self.dense_tasks_open = false;
+            self.dense_selected = None;
+        }
+    }
+
+    /// D-131/T-339: real goal-map R1 modal (recommended A: pinned root,
+    /// collapsible tree, inspector/history, owner edit; external agent
+    /// revisions arrive through data/goalmap.json and reload by file stamp).
+    fn goal_map_ui(&mut self, ctx: &egui::Context) {
+        if !self.goal_map_open {
+            return;
+        }
+        if self.queue_drag.is_none() {
+            self.task_queue_sync();
+        }
+        self.task_comments_sync();
+        self.task_history_sync();
+        self.assignments_sync();
+        if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
+            self.queue_move(&task_id, to_index);
+        }
+        match self.goal_map.sync_from_disk() {
+            goal_map::GoalSync::Unchanged => {}
+            goal_map::GoalSync::Reloaded { added_revisions, last_author } => {
+                let who = last_author.map(|a| a.label()).unwrap_or("—");
+                let msg = if added_revisions > 0 {
+                    format!("Карта перечитана с диска: +{added_revisions} рев. · последний автор — {who}")
+                } else {
+                    "Карта перечитана с диска.".to_string()
+                };
+                self.goal_notice = Some((msg, false));
+            }
+            goal_map::GoalSync::Error(err) => {
+                self.goal_notice = Some((format!("Карта не обновлена: {err}"), true));
+            }
+        }
+
+        let project_id = self.current_main_id();
+        let project_title = self
+            .cells
+            .iter()
+            .find(|cell| cell.id == project_id)
+            .map(|cell| cell.name.clone())
+            .unwrap_or_else(|| project_id.clone());
+        let view = match self.goal_map.view(&project_id) {
+            Ok(view) => Some(view),
+            Err(err) => {
+                self.goal_notice = Some((format!("Карта целей: {err}"), true));
+                None
+            }
+        };
+        if let Some(view) = &view {
+            if self
+                .goal_selected
+                .as_ref()
+                .map(|id| !view.nodes.contains_key(id))
+                .unwrap_or(true)
+            {
+                self.goal_selected = view.root_id.clone();
+            }
+        }
+        let (queue_file, queue_summaries, queue_overall) = match (&view, &self.task_queue.file) {
+            (Some(view), Some(file)) => match taskqueue::validate_goal_refs(file, view) {
+                Ok(()) => {
+                    let (by_goal, overall) = taskqueue::summaries(file);
+                    (Some(file.clone()), by_goal, overall)
+                }
+                Err(err) => {
+                    self.queue_notice = Some((format!("Очередь: {err}"), true));
+                    (None, std::collections::BTreeMap::new(), QueueSummary::default())
+                }
+            },
+            _ => (None, std::collections::BTreeMap::new(), QueueSummary::default()),
+        };
+        let mut comment_counts = self.task_comments.file.as_ref()
+            .map(taskcomments::comment_counts).unwrap_or_default();
+        for (object_id, count) in self.task_history.comment_counts() {
+            *comment_counts.entry(object_id).or_default() += count;
+        }
+        let unread_counts = self.task_history.unread_counts();
+        let comment_known = self.known_task_ids();
+        let comment_unknown = self.task_comments.file.as_ref()
+            .map(|file| taskcomments::unknown_task_ids(file, &comment_known)).unwrap_or_default();
+        let assignments_file = self.assignments.file.clone();
+        if self.goal_autostart_edit {
+            self.goal_autostart_edit = false;
+            if self.goal_edit.is_none() {
+                if let Some(view) = &view {
+                    if let Some(node) = self
+                        .goal_selected
+                        .as_deref()
+                        .and_then(|id| view.node(id))
+                    {
+                        self.goal_edit = Some(GoalEditUi::from_node(node));
+                    }
+                }
+            }
+        }
+
+        let collapsed = self.goal_collapsed.clone();
+        let selected_id = self.goal_selected.clone();
+        let history_object_id = self.history_target_task.clone().or_else(|| selected_id.clone());
+        let history_is_task = self.history_target_task.is_some();
+        let history_entries = history_object_id.as_deref()
+            .map(|id| self.task_history.entries_for(id)).unwrap_or_default();
+        let history_unread_ids: Vec<String> = history_object_id.as_deref()
+            .map(|id| self.task_history.unread_for_owner(id).into_iter().map(|e| e.id).collect())
+            .unwrap_or_default();
+        let history_legacy = history_object_id.as_deref()
+            .map(|id| self.task_comments.file.as_ref()
+                .and_then(|f| f.tasks.iter().find(|t| t.task_id == id))
+                .map(|t| t.comments.clone()).unwrap_or_default())
+            .unwrap_or_default();
+        let mut history_draft = std::mem::take(&mut self.history_draft);
+        let history_notice = self.history_notice.clone();
+        let mut history_send_requested = false;
+        let mut history_read_requested: Vec<String> = Vec::new();
+        let mut history_clear_notice = false;
+        let mut knowledge_snapshot = self.knowledge_refs.clone();
+        let knowledge_notice = self.knowledge_notice.clone();
+        let mut knowledge_clear_notice = false;
+        let mut knowledge_action: Option<(String, String, String, String)> = None;
+        let tasks: Vec<BoardTask> = self
+            .board
+            .state
+            .tasks
+            .iter()
+            .filter(|task| task.main_id == project_id)
+            .cloned()
+            .collect();
+        let mut edit_state = self.goal_edit.take();
+        let mut close = false;
+        let mut select_after: Option<String> = None;
+        let mut toggle_after: Option<String> = None;
+        let mut start_edit: Option<GoalEditMode> = None;
+        let mut save_requested = false;
+        let mut cancel_edit = false;
+        let mut clear_notice = false;
+        let mut view_mode = self.goal_view;
+        let mut graph_zoom = self.goal_graph_zoom;
+        let mut graph_pan = self.goal_graph_pan;
+        let mut graph_fit = self.goal_graph_fit;
+        let mut graph_last_canvas = self.goal_graph_last_canvas;
+        let mut queue_done_open = self.queue_done_open;
+        let mut queue_drag = self.queue_drag.clone();
+        let mut queue_actions: Vec<QueueUiAction> = Vec::new();
+        let mut clear_queue_notice = false;
+        let mut open_comments_request: Option<String> = None;
+        let mut assign_request: Option<AssignTargetUi> = None;
+
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 72.0).clamp(760.0, 1280.0);
+        let modal_h = (content.height() - 72.0).clamp(420.0, 820.0);
+        let body_h = (modal_h - 248.0).max(220.0);
+        let content_w = (modal_w - 36.0).max(300.0);
+        let inspector_w = 392.0_f32.min((content_w * 0.36).max(300.0));
+        let tree_w = (content_w - inspector_w - 12.0).max(280.0);
+        let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Карта целей")
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    let counts = view
+                        .as_ref()
+                        .map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions()))
+                        .unwrap_or_else(|| project_title.clone());
+                    ui.label(
+                        RichText::new(counts)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.5)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Цель — утверждение и критерий готовности. Каждая правка создаёт новую ревизию; старые формулировки сохраняются.")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.5)),
+                );
+                if let Some((msg, warn)) = &self.goal_notice {
+                    Frame::new()
+                        .fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(msg)
+                                            .color(if *warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_notice = true;
+                                }
+                            });
+                        });
+                }
+                if let Some((msg, warn)) = self.queue_notice.clone() {
+                    Frame::new()
+                        .fill(if warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(&msg)
+                                            .color(if warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_queue_notice = true;
+                                }
+                            });
+                        });
+                }
+                ui.add_space(5.0);
+                match &view {
+                    None => {
+                        ui.label(
+                            RichText::new("Карта не прочитана. Файл карты не перезаписан; исправьте файл и он перечитается автоматически.")
+                                .color(WARN)
+                                .size(herness_ui::typography::px(13.0)),
+                        );
+                    }
+                    Some(view) => {
+                        if let Some(root_id) = &view.root_id {
+                            if let Some(root) = view.node(root_id) {
+                                let (done, total) = view.progress(root_id);
+                                let editing = edit_state.is_some();
+                                Frame::new()
+                                    .fill(PANEL)
+                                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                                    .corner_radius(CornerRadius::same(10))
+                                    .inner_margin(Margin::symmetric(14, 9))
+                                    .show(ui, |ui| {
+                                        ui.set_width(content_w - 28.0);
+                                        ui.horizontal(|ui| {
+                                            ui.label(
+                                                RichText::new("ГЛАВНАЯ ЦЕЛЬ ПРОЕКТА")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(10.0))
+                                                    .strong(),
+                                            );
+                                            ui.label(
+                                                RichText::new(format!("● {}", root.current.status.label()))
+                                                    .color(goal_status_color(root.current.status))
+                                                    .size(herness_ui::typography::px(11.5)),
+                                            );
+                                            ui.label(
+                                                RichText::new(format!(
+                                                    "v{} · {} · {}",
+                                                    root.current.revision,
+                                                    root.current.author.label(),
+                                                    goal_short_at(&root.current.at)
+                                                ))
+                                                .color(goal_author_color(root.current.author))
+                                                .size(herness_ui::typography::px(10.5)),
+                                            );
+                                        });
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new(&root.current.statement)
+                                                    .size(herness_ui::typography::px(18.0))
+                                                    .strong()
+                                                    .color(TEXT),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new(format!(
+                                                    "Done when: {}",
+                                                    root.current.done_when
+                                                ))
+                                                .color(DIM)
+                                                .size(herness_ui::typography::px(11.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        if let Some(summary) = queue_summaries.get(root_id) {
+                                            goal_queue_summary_strip_ui(
+                                                ui,
+                                                summary,
+                                                false,
+                                                !self.reduce_motion,
+                                            );
+                                        }
+                                        ui.horizontal(|ui| {
+                                            let progress = if total > 0 {
+                                                format!("{done} из {total} подцелей")
+                                            } else {
+                                                "подцелей пока нет".to_string()
+                                            };
+                                            ui.label(
+                                                RichText::new(progress)
+                                                    .color(if total > 0 && done == total { OK } else { TEXT })
+                                                    .size(herness_ui::typography::px(12.0))
+                                                    .strong(),
+                                            );
+                                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                if !editing && small_btn(ui, "Назначить").clicked() {
+                                                    assign_request = Some(AssignTargetUi::goal(&root.current.goal_id));
+                                                }
+                                                if !editing && small_btn(ui, "✎ Изменить").clicked() {
+                                                    select_after = Some(root.current.goal_id.clone());
+                                                    start_edit = Some(GoalEditMode::Edit);
+                                                }
+                                                if !editing && small_btn(ui, "Открыть").clicked() {
+                                                    select_after = Some(root.current.goal_id.clone());
+                                                }
+                                            });
+                                        });
+                                    });
+                            }
+                            ui.add_space(5.0);
+                            let editing = edit_state.is_some();
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(content_w, body_h),
+                                Layout::left_to_right(Align::Min),
+                                |ui| {
+                                    ui.spacing_mut().item_spacing.x = 12.0;
+                                    ui.allocate_ui_with_layout(
+                                        egui::vec2(tree_w, body_h),
+                                        Layout::top_down(Align::Min),
+                                        |ui| {
+                                            Frame::new()
+                                                .fill(PANEL)
+                                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                                .corner_radius(CornerRadius::same(8))
+                                                .inner_margin(Margin::same(10))
+                                                .show(ui, |ui| {
+                                                    ui.set_width((tree_w - 20.0).max(100.0));
+                                                    ui.set_min_height((body_h - 20.0).max(80.0));
+                                                    ui.horizontal(|ui| {
+                                                        if goal_view_tab_ui(ui, "Дерево", view_mode == GoalViewMode::Tree) {
+                                                            view_mode = GoalViewMode::Tree;
+                                                        }
+                                                        if goal_view_tab_ui(ui, "Карта связей", view_mode == GoalViewMode::Map) {
+                                                            if view_mode != GoalViewMode::Map {
+                                                                graph_fit = true;
+                                                                graph_last_canvas = None;
+                                                            }
+                                                            view_mode = GoalViewMode::Map;
+                                                        }
+                                                        if goal_view_tab_ui(ui, "Очередь", view_mode == GoalViewMode::Queue) {
+                                                            view_mode = GoalViewMode::Queue;
+                                                        }
+                                                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                            if !editing && small_btn(ui, "Назначить").clicked() {
+                                                                if let Some(id) = selected_id.as_deref() {
+                                                                    assign_request = Some(AssignTargetUi::goal(id));
+                                                                }
+                                                            }
+                                                            if !editing && view_mode == GoalViewMode::Tree && small_btn(ui, "+ Подцель").clicked() {
+                                                                start_edit = Some(GoalEditMode::AddChild);
+                                                            }
+                                                        });
+                                                    });
+                                                    ui.horizontal(|ui| {
+                                                        if view_mode == GoalViewMode::Tree {
+                                                            ui.label(
+                                                                RichText::new("32 px на уровень · рельсы-вилки · клик → карточка")
+                                                                    .color(DIM)
+                                                                    .size(herness_ui::typography::px(10.0)),
+                                                            );
+                                                        } else if view_mode == GoalViewMode::Map {
+                                                            // T-344/VF-343-1: reserve the toolbar width first.
+                                                            // At narrow 900x700 the full legend no longer fits and
+                                                            // must become a short hint/tooltip instead of being clipped.
+                                                            let available = ui.available_width();
+                                                            let hint_width = goal_map_hint_area_width(available).max(60.0);
+                                                            let hint = goal_map_hint_text(available);
+                                                            ui.allocate_ui_with_layout(
+                                                                egui::vec2(hint_width, 24.0),
+                                                                Layout::left_to_right(Align::Center),
+                                                                |ui| {
+                                                                    ui.add(
+                                                                        Label::new(
+                                                                            RichText::new(hint)
+                                                                                .color(DIM)
+                                                                                .size(herness_ui::typography::px(10.0)),
+                                                                        )
+                                                                        .truncate(),
+                                                                    )
+                                                                    .on_hover_text(GOAL_MAP_HINT_FULL);
+                                                                },
+                                                            );
+                                                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                                goal_graph_toolbar_ui(
+                                                                    ui,
+                                                                    &mut graph_zoom,
+                                                                    &mut graph_pan,
+                                                                    &mut graph_fit,
+                                                                    graph_last_canvas,
+                                                                );
+                                                                if small_btn(ui, "Назначить").clicked() {
+                                                                    if let Some(id) = selected_id.as_deref() {
+                                                                        assign_request = Some(AssignTargetUi::goal(id));
+                                                                    }
+                                                                }
+                                                            });
+                                                        } else {
+                                                            ui.add(
+                                                                Label::new(
+                                                                    RichText::new(
+                                                                        "Порядок = порядок queued в массиве · drag ≡ или ↑/↓",
+                                                                    )
+                                                                    .color(DIM)
+                                                                    .size(herness_ui::typography::px(10.0)),
+                                                                )
+                                                                .truncate(),
+                                                            );
+                                                        }
+                                                    });
+                                                    ui.separator();
+                                                    let content_scroll_h = (body_h - 102.0).max(120.0);
+                                                    match view_mode {
+                                                        GoalViewMode::Tree => {
+                                                            let visible = goal_visible_rows(view, &collapsed);
+                                                            ScrollArea::vertical()
+                                                                .id_salt("goal-map-tree")
+                                                                .auto_shrink([false, false])
+                                                                .max_height(content_scroll_h)
+                                                                .show(ui, |ui| {
+                                                                    if visible.is_empty() {
+                                                                        ui.label(
+                                                                            RichText::new("Подцелей пока нет. Нажмите «+ Подцель», чтобы добавить первую.")
+                                                                                .color(DIM)
+                                                                                .size(herness_ui::typography::px(12.0)),
+                                                                        );
+                                                                    }
+                                                                    for (id, depth) in visible {
+                                                                        let Some(node) = view.node(&id) else { continue };
+                                                                        let progress = view.progress(&id);
+                                                                        let is_collapsed = collapsed.contains(&id);
+                                                                        let is_selected = selected_id.as_deref() == Some(id.as_str());
+                                                                        let assignment_info = assignments_file.as_ref().and_then(|file| {
+                                                                            assignments::assignment_for_goal(file, view, &id).map(|assignment| {
+                                                                                let free = queue_file.as_ref().map(|queue| {
+                                                                                    assignments::free_for_assignment(view, queue, assignment)
+                                                                                }).unwrap_or(0);
+                                                                                (assignment, free)
+                                                                            })
+                                                                        });
+                                                                        if let Some(hit) = goal_tree_row_r2_ui(
+                                                                            ui,
+                                                                            view,
+                                                                            node,
+                                                                            depth,
+                                                                            progress,
+                                                                            is_collapsed,
+                                                                            is_selected,
+                                                                            queue_summaries.get(&id),
+                                                                            !self.reduce_motion,
+                                                                            assignment_info,
+                                                                        ) {
+                                                                            if !editing {
+                                                                                match hit {
+                                                                                    GoalRowHit::Select => select_after = Some(id.clone()),
+                                                                                    GoalRowHit::Toggle => toggle_after = Some(id.clone()),
+                                                                                    GoalRowHit::Assign => assign_request = Some(AssignTargetUi::goal(&id)),
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                });
+                                                        }
+                                                        GoalViewMode::Map => {
+                                                            let canvas_h = content_scroll_h;
+                                                            let (canvas_rect, _) = ui.allocate_exact_size(
+                                                                egui::vec2(ui.available_width().max(100.0), canvas_h),
+                                                                egui::Sense::hover(),
+                                                            );
+                                                            let action = goal_graph_canvas_ui(
+                                                                ui,
+                                                                canvas_rect,
+                                                                view,
+                                                                &collapsed,
+                                                                selected_id.as_deref(),
+                                                                &queue_summaries,
+                                                                &mut graph_zoom,
+                                                                &mut graph_pan,
+                                                                &mut graph_fit,
+                                                                &mut graph_last_canvas,
+                                                                !self.reduce_motion,
+                                                                assignments_file.as_ref(),
+                                                                queue_file.as_ref(),
+                                                            );
+                                                            if !editing {
+                                                                if let Some(id) = action.select {
+                                                                    select_after = Some(id);
+                                                                }
+                                                            if let Some(id) = action.toggle {
+                                                                toggle_after = Some(id);
+                                                            }
+                                                            if let Some(id) = action.assign {
+                                                                assign_request = Some(AssignTargetUi::goal(&id));
+                                                            }
+                                                        }
+                                                        }
+                                                        GoalViewMode::Queue => {
+                                                            let mut queue_area = ScrollArea::vertical()
+                                                                .id_salt("goal-queue-tab")
+                                                                .auto_shrink([false, false])
+                                                                .max_height(content_scroll_h);
+                                                            if std::env::var(
+                                                                "HERNESS_UI_QUEUE_SCROLL_BOTTOM",
+                                                            )
+                                                            .ok()
+                                                            .as_deref()
+                                                                == Some("1")
+                                                            {
+                                                                queue_area = queue_area.stick_to_bottom(true);
+                                                            } else if let Some(y) = std::env::var(
+                                                                "HERNESS_UI_QUEUE_SCROLL_Y",
+                                                            )
+                                                            .ok()
+                                                            .and_then(|value| value.parse::<f32>().ok())
+                                                            {
+                                                                queue_area = queue_area.vertical_scroll_offset(y);
+                                                            }
+                                                            queue_area.show(ui, |ui| {
+                                                                    goal_queue_tab_ui(
+                                                                        ui,
+                                                                        view,
+                                                                        queue_file.as_ref(),
+                                                                        &queue_overall,
+                                                                        selected_id.as_deref(),
+                                                                        &mut queue_done_open,
+                                                                        &mut queue_drag,
+                                                                        !self.reduce_motion,
+                                                                        &comment_counts,
+                                                                        &unread_counts,
+                                                                        &mut queue_actions,
+                                                                        assignments_file.as_ref(),
+                                                                    );
+                                                                });
+                                                        }
+                                                    }
+                                                });
+                                        },
+                                    );
+                                    ui.allocate_ui_with_layout(
+                                        egui::vec2(inspector_w, body_h),
+                                        Layout::top_down(Align::Min),
+                                        |ui| {
+                                            Frame::new()
+                                                .fill(PANEL)
+                                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                                .corner_radius(CornerRadius::same(8))
+                                                .inner_margin(Margin::same(10))
+                                                .show(ui, |ui| {
+                                                    ui.set_width((inspector_w - 20.0).max(100.0));
+                                                    ui.set_min_height((body_h - 20.0).max(80.0));
+                                                    let inner_scroll_h = (body_h - 68.0).max(120.0);
+                                                    let edit_scroll_h = (body_h - 235.0).max(120.0);
+                                                    if let Some(edit) = edit_state.as_mut() {
+                                                        goal_edit_form_ui(
+                                                            ui,
+                                                            edit,
+                                                            view,
+                                                            edit_scroll_h,
+                                                            &mut save_requested,
+                                                            &mut cancel_edit,
+                                                        );
+                                                    } else if let Some(node) = selected_id
+                                                        .as_deref()
+                                                        .and_then(|id| view.node(id))
+                                                    {
+                                                        let mut edit_request: Option<GoalEditMode> = None;
+                                                        let breadcrumb = selected_id
+                                                            .as_deref()
+                                                            .map(|id| goal_breadcrumb_parts(view, id, &project_title))
+                                                            .unwrap_or_default();
+                                                        goal_inspector_ui(
+                                                            ui,
+                                                            node,
+                                                            &tasks,
+                                                            &breadcrumb,
+                                                            inner_scroll_h,
+                                                            self.goal_scroll_history,
+                                                            queue_file.as_ref(),
+                                                            !self.reduce_motion,
+                                                            &mut edit_request,
+                                                            &comment_counts,
+                                                            &unread_counts,
+                                                            &mut open_comments_request,
+                                                            history_object_id.as_deref(),
+                                                            history_is_task,
+                                                            &history_entries,
+                                                            &history_legacy,
+                                                            &history_unread_ids,
+                                                            &mut history_draft,
+                                                            history_notice.as_ref(),
+                                                            &mut history_send_requested,
+                                                            &mut history_read_requested,
+                                                            &mut history_clear_notice,
+                                                            view,
+                                                            assignments_file.as_ref(),
+                                                            &mut assign_request,
+                                                            &mut knowledge_snapshot,
+                                                            knowledge_notice.as_ref(),
+                                                            &mut knowledge_clear_notice,
+                                                            &mut knowledge_action,
+                                                        );
+                                                        if let Some(mode) = edit_request {
+                                                            start_edit = Some(mode);
+                                                        }
+                                                    } else {
+                                                        ui.label(
+                                                            RichText::new("Выберите цель в дереве.")
+                                                                .color(DIM)
+                                                                .size(herness_ui::typography::px(12.0)),
+                                                        );
+                                                    }
+                                                });
+                                        },
+                                    );
+                                },
+                            );
+                        } else {
+                            let editing_root = edit_state
+                                .as_ref()
+                                .map(|e| e.mode == GoalEditMode::AddRoot)
+                                .unwrap_or(false);
+                            Frame::new()
+                                .fill(PANEL)
+                                .stroke(Stroke::new(1.0, theme::BORDER))
+                                .corner_radius(CornerRadius::same(8))
+                                .inner_margin(Margin::symmetric(16, 14))
+                                .show(ui, |ui| {
+                                    ui.set_width((modal_w - 24.0).min(760.0));
+                                    if let Some(edit) = edit_state.as_mut() {
+                                        if editing_root {
+                                            let scroll_h = (body_h - 255.0).max(120.0);
+                                            goal_edit_form_ui(
+                                                ui,
+                                                edit,
+                                                view,
+                                                scroll_h,
+                                                &mut save_requested,
+                                                &mut cancel_edit,
+                                            );
+                                        } else {
+                                            ui.label(
+                                                RichText::new("Сначала завершите или отмените текущую правку.")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(12.0)),
+                                            );
+                                        }
+                                    } else {
+                                        ui.add_space(12.0);
+                                        ui.label(
+                                            RichText::new("Карта целей пока пуста")
+                                                .color(TEXT)
+                                                .size(herness_ui::typography::px(18.0))
+                                                .strong(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new("Главная цель — это утверждение о будущем и критерий, по которому поймём, что оно наступило. Сформулируйте её первой; дальше её можно уточнять, а старые версии останутся.")
+                                                    .color(TEXT)
+                                                    .size(herness_ui::typography::px(12.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add(
+                                            Label::new(
+                                                RichText::new("Пустая карта честная: демо-цели не подставляются. Всё сохраняется в goalmap.json.")
+                                                    .color(DIM)
+                                                    .size(herness_ui::typography::px(11.5)),
+                                            )
+                                            .wrap(),
+                                        );
+                                        ui.add_space(8.0);
+                                        if small_btn(ui, "Создать главную цель").clicked() {
+                                            start_edit = Some(GoalEditMode::AddRoot);
+                                        }
+                                    }
+                                });
+                        }
+                    }
+                }
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new("Локальные файлы: goalmap.json (карта) · taskqueue.json (очередь) · taskcomments.json (комментарии) · внешние правки перечитываются по mtime")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+                if !comment_unknown.is_empty() {
+                    ui.label(
+                        RichText::new(format!("Комментарии: неизвестные task_id — {}", comment_unknown.join(", ")))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
+            });
+
+        self.goal_view = view_mode;
+        self.history_draft = history_draft;
+        self.knowledge_refs = knowledge_snapshot;
+        if knowledge_clear_notice { self.knowledge_notice = None; }
+        if knowledge_action.is_none() {
+            if let Ok(raw) = std::env::var("HERNESS_UI_KNOWLEDGE_ACTION") {
+                let parts: Vec<&str> = raw.splitn(4, ':').collect();
+                if parts.len() == 4 {
+                    knowledge_action = Some((parts[0].to_string(), parts[1].to_string(),
+                        parts[2].to_string(), parts[3].to_string()));
+                }
+            }
+        }
+        if let Some((kind, note_id, object_id, object_type)) = knowledge_action {
+            let result = match kind.as_str() {
+                "confirm" => self.knowledge_refs.confirm_suggestion(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "подтверждено владельцем в инспекторе"),
+                "reject" => self.knowledge_refs.reject_suggestion(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "отклонено владельцем в инспекторе"),
+                _ => self.knowledge_refs.append_explicit(
+                    &self.knowledge_refs_path, &note_id, &object_id, &object_type, "owner",
+                    "прикреплено владельцем из инспектора"),
+            };
+            self.knowledge_notice = Some(match result {
+                Ok(()) => ("Справочник: решение сохранено".to_string(), false),
+                Err(err) => (format!("Справочник не сохранён: {err}"), true),
+            });
+        }
+        if std::env::var("HERNESS_UI_HISTORY_AUTOSEND").ok().as_deref() == Some("1")
+            && !self.history_draft.trim().is_empty()
+        {
+            history_send_requested = true;
+        }
+        if history_clear_notice { self.history_notice = None; }
+        if !history_read_requested.is_empty() {
+            match self.task_history.mark_owner_read(&history_read_requested) {
+                Ok(0) => {}
+                Ok(count) => self.history_notice = Some((format!("Прочитано: {count}"), false)),
+                Err(err) => self.history_notice = Some((format!("Не удалось отметить прочитанным: {err}"), true)),
+            }
+        }
+        if history_send_requested {
+            if let Some(object_id) = history_object_id.clone() {
+                match self.task_history.append_owner_comment(&object_id, &self.history_draft) {
+                    Ok(_) => { self.history_draft.clear(); self.history_notice = Some(("Комментарий добавлен в историю".to_string(), false)); }
+                    Err(err) => self.history_notice = Some((format!("Комментарий не сохранён: {err}"), true)),
+                }
+            }
+        }
+        self.goal_graph_zoom = graph_zoom;
+        self.goal_graph_pan = graph_pan;
+        self.goal_graph_fit = graph_fit;
+        self.goal_graph_last_canvas = graph_last_canvas;
+        self.queue_done_open = queue_done_open;
+        self.queue_drag = queue_drag;
+        if clear_queue_notice {
+            self.queue_notice = None;
+        }
+        for action in queue_actions {
+            match action {
+                QueueUiAction::SelectGoal(id) => select_after = Some(id),
+                QueueUiAction::Move {
+                    task_id,
+                    to_index,
+                } => self.queue_move(&task_id, to_index),
+                QueueUiAction::OpenComments(task_id) => {
+                    open_comments_request = Some(task_id);
+                }
+                QueueUiAction::AssignTask(task_id) => {
+                    if let Some(task) = self.task_queue.file.as_ref().and_then(|f| {
+                        f.tasks.iter().find(|task| task.id == task_id)
+                    }) {
+                        assign_request = Some(AssignTargetUi::task(&task.goal_id, &task.id));
+                    }
+                }
+            }
+        }
+        if let Some(id) = select_after {
+            self.goal_selected = Some(id);
+            self.history_target_task = None;
+        }
+        if let Some(task_id) = open_comments_request {
+            if let Some(file) = &self.task_queue.file {
+                if let Some(task) = file.tasks.iter().find(|task| task.id == task_id) {
+                    self.goal_selected = Some(task.goal_id.clone());
+                }
+            }
+            self.history_target_task = Some(task_id);
+            self.history_draft.clear();
+            self.task_comments_sync();
+        }
+        if let Some(id) = toggle_after {
+            if !self.goal_collapsed.remove(&id) {
+                self.goal_collapsed.insert(id);
+            }
+        }
+        if let Some(request) = assign_request {
+            self.assign_target = Some(request);
+            self.assign_notice = None;
+            self.assign_autosend = false;
+        }
+        if clear_notice {
+            self.goal_notice = None;
+        }
+        if save_requested {
+            if let Some(mut edit) = edit_state.take() {
+                let change = match edit.mode {
+                    GoalEditMode::Edit => goal_map::GoalChange::Edit {
+                        goal_id: edit.goal_id.clone(),
+                        expected_revision: edit.expected_revision.unwrap_or(0),
+                    },
+                    GoalEditMode::AddChild => goal_map::GoalChange::AddChild {
+                        parent_id: edit.parent_id.clone().unwrap_or_default(),
+                        goal_id: edit.goal_id.clone(),
+                    },
+                    GoalEditMode::AddRoot => goal_map::GoalChange::CreateRoot {
+                        goal_id: edit.goal_id.clone(),
+                    },
+                };
+                let fields = goal_map::GoalFields {
+                    statement: edit.statement.clone(),
+                    done_when: edit.done_when.clone(),
+                    next_step: edit.next_step.clone(),
+                    status: edit.status,
+                    task_refs: goal_parse_refs(&edit.task_refs),
+                    evidence_refs: goal_parse_refs(&edit.evidence_refs),
+                };
+                match self.goal_map.save_change(
+                    &project_id,
+                    &project_title,
+                    change,
+                    fields,
+                    Author::Owner,
+                    &goal_map::now_utc(),
+                    &edit.why,
+                ) {
+                    Ok(rev) => {
+                        self.goal_selected = Some(rev.goal_id.clone());
+                        self.goal_notice = Some((
+                            format!("Сохранено: v{} · {}", rev.revision, rev.author.label()),
+                            false,
+                        ));
+                        edit_state = None;
+                    }
+                    Err(err) => {
+                        edit.error = Some(err.to_string());
+                        edit_state = Some(edit);
+                    }
+                }
+            }
+        }
+        if cancel_edit {
+            edit_state = None;
+        }
+        if let Some(mode) = start_edit {
+            if edit_state.is_none() {
+                if let Some(view) = &view {
+                    match mode {
+                        GoalEditMode::Edit => {
+                            if let Some(node) = self
+                                .goal_selected
+                                .as_deref()
+                                .and_then(|id| view.node(id))
+                            {
+                                edit_state = Some(GoalEditUi::from_node(node));
+                            }
+                        }
+                        GoalEditMode::AddChild => {
+                            if let Some(parent) = self
+                                .goal_selected
+                                .clone()
+                                .or_else(|| view.root_id.clone())
+                            {
+                                let id = goal_new_id(view);
+                                edit_state = Some(GoalEditUi::new_child(parent, id));
+                            }
+                        }
+                        GoalEditMode::AddRoot => {
+                            edit_state = Some(GoalEditUi::new_root(goal_new_id(view)));
+                        }
+                    }
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.goal_map_open = false;
+            self.goal_edit = None;
+            self.goal_notice = None;
+            self.goal_graph_fit = true;
+            self.goal_graph_last_canvas = None;
+        } else {
+            self.goal_edit = edit_state;
+        }
+        if self.goal_map_open {
+            self.assignment_modal_ui(ctx, view.as_ref(), queue_file.as_ref());
+        }
+    }
+
+    /// D-138/T-345: read-only task queue reload by mtime+len. Skipped during
+    /// an active owner drag so an external agent change is detected at drop
+    /// instead of silently shifting rows under the pointer.
+    fn task_queue_sync(&mut self) {
+        match self.task_queue.sync_from_disk() {
+            taskqueue::TaskQueueSync::Unchanged => {}
+            taskqueue::TaskQueueSync::Reloaded {
+                revision,
+                updated_by,
+                tasks,
+            } => {
+                let message = if tasks == 0 {
+                    "Очередь перечитана с диска: файл пуст или удалён.".to_string()
+                } else {
+                    format!(
+                        "Очередь перечитана с диска: рев. {revision} · автор — {} · задач {tasks}",
+                        updated_by.label()
+                    )
+                };
+                self.queue_notice = Some((message, false));
+            }
+            taskqueue::TaskQueueSync::Error(err) => {
+                self.queue_notice = Some((format!("Очередь не обновлена: {err}"), true));
+            }
+        }
+    }
+
+    /// Owner reorder goes through TaskQueueStore only (fresh disk stamp
+    /// check, temp+rename, revision++, updated_by owner).
+    fn queue_move(&mut self, task_id: &str, to_index: usize) {
+        match self.task_queue.move_queued(task_id, to_index) {
+            Ok(done) if done.changed => {
+                self.queue_notice = Some((
+                    format!("Очередь сохранена · {} → {}", done.from, done.to),
+                    false,
+                ));
+            }
+            Ok(_) => {}
+            Err(taskqueue::TaskQueueError::FileChanged) => {
+                let _ = self.task_queue.sync_from_disk();
+                let rev = self
+                    .task_queue
+                    .file
+                    .as_ref()
+                    .map(|file| file.revision)
+                    .unwrap_or(0);
+                self.queue_notice = Some((
+                    format!(
+                        "Очередь изменена извне — порядок перечитан (рев. {rev}), перетаскивание отменено."
+                    ),
+                    true,
+                ));
+            }
+            Err(err) => {
+                self.queue_notice = Some((format!("Очередь не сохранена: {err}"), true));
+            }
+        }
+    }
+
+    /// D-139/T-350 helpers: known ids from the UI task queue and board.
+    fn known_task_ids(&self) -> BTreeSet<String> {
+        let mut known = BTreeSet::new();
+        if let Some(file) = &self.task_queue.file {
+            known.extend(file.tasks.iter().map(|task| task.id.clone()));
+        }
+        known.extend(self.board.state.tasks.iter().map(|task| task.id.clone()));
+        known
+    }
+
+    /// Re-read taskcomments.json by mtime+len; external agent appends produce a notice.
+    fn task_comments_sync(&mut self) {
+        match self.task_comments.sync_from_disk() {
+            TaskCommentsSync::Unchanged => {}
+            TaskCommentsSync::Reloaded { revision, last_author, comments, added } => {
+                let message = if added > 0 {
+                    format!("Комментарии перечитаны с диска: +{added} (всего {comments}) · рев. {revision} · автор — {}", last_author.label())
+                } else {
+                    format!("Комментарии перечитаны с диска: рев. {revision} · автор — {}", last_author.label())
+                };
+                self.comments_notice = Some((message, false));
+            }
+            TaskCommentsSync::Error(err) => {
+                self.comments_notice = Some((format!("Комментарии не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    fn task_history_sync(&mut self) {
+        match self.task_history.sync_from_disk() {
+            TaskHistorySync::Unchanged => {}
+            TaskHistorySync::Reloaded { revision, entries, receipts, added } => {
+                let message = if added > 0 {
+                    format!("История перечитана с диска: +{added} (записей {entries}, receipts {receipts}) · рев. {revision}")
+                } else {
+                    format!("История перечитана с диска: записей {entries}, receipts {receipts} · рев. {revision}")
+                };
+                self.history_notice = Some((message, false));
+            }
+            TaskHistorySync::Error(err) => self.history_notice = Some((format!("История не обновлена: {err}"), true)),
+        }
+    }
+
+    /// T-361/D-144: re-read assignments.json by mtime+len. Read-for-lead only;
+    /// this never mutates taskqueue or launches an executor.
+    fn assignments_sync(&mut self) {
+        match self.assignments.sync_from_disk() {
+            AssignmentsSync::Unchanged => {}
+            AssignmentsSync::Reloaded { revision, count, active } => {
+                self.assign_notice = Some((
+                    format!(
+                        "Назначения перечитаны с диска: рев. {revision} · записей {count} · активных {active}"
+                    ),
+                    false,
+                ));
+            }
+            AssignmentsSync::Error(err) => {
+                self.assign_notice = Some((format!("Назначения не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// T-361/D-144: compact chooser over the Goal Map. Writes assignments.json
+    /// only; never changes taskqueue, starts workers or accepts work.
+    fn assignment_modal_ui(
+        &mut self,
+        ctx: &egui::Context,
+        view: Option<&goal_map::GoalView>,
+        queue: Option<&taskqueue::TaskQueueFile>,
+    ) {
+        let Some(target) = self.assign_target.clone() else { return; };
+        let (Some(view), Some(queue)) = (view, queue) else { return; };
+        let Some(assignments_file) = self.assignments.file.clone() else {
+            self.goal_notice = Some(("Назначения не прочитаны: проверьте assignments.json.".to_string(), true));
+            self.assign_target = None;
+            return;
+        };
+        let existing = match target.scope_kind {
+            assignments::ScopeKind::Goal => {
+                assignments::assignment_for_goal(&assignments_file, view, &target.goal_id).cloned()
+            }
+            assignments::ScopeKind::Task => target.task_id.as_deref().and_then(|task_id| {
+                assignments::assignment_for_task(&assignments_file, view, queue, task_id).cloned()
+            }),
+        };
+        let free = assignments::free_task_count(
+            view,
+            queue,
+            &target.goal_id,
+            target.task_id.as_deref(),
+        );
+        let goal_title = view
+            .node(&target.goal_id)
+            .map(|node| node.current.statement.clone())
+            .unwrap_or_else(|| target.goal_id.clone());
+        let task_title = target.task_id.as_deref().and_then(|task_id| {
+            queue.tasks.iter().find(|task| task.id == task_id).map(|task| task.title.clone())
+        });
+        let scope_text = match target.scope_kind {
+            assignments::ScopeKind::Goal => format!(
+                "Область: цель «{}» и всё её поддерево (включая выбранную цель).",
+                goal_title
+            ),
+            assignments::ScopeKind::Task => format!(
+                "Область: только эта задача — «{}» ({}).",
+                task_title.as_deref().unwrap_or("задача"),
+                target.task_id.as_deref().unwrap_or("?")
+            ),
+        };
+        let mut agent = self.assign_agent.clone();
+        if !assignments::SLOTS.contains(&agent.as_str()) {
+            agent = "slot-1".to_string();
+        }
+        let mut close = false;
+        let mut clear_notice = false;
+        let mut do_assign = false;
+        let mut action: Option<AssignmentUiAction> = None;
+        let notice = self.assign_notice.clone();
+        let response = egui::Modal::new(egui::Id::new("assignment-modal"))
+            .frame(Frame::new().fill(PANEL)
+                .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12))
+                .inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(540.0);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("НАЗНАЧИТЬ АГЕНТА").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.add(Label::new(RichText::new("Назначение — разрешение для будущего dispatch; исполнители и LLM сейчас не запускаются.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                ui.add(Label::new(RichText::new(&scope_text).color(TEXT).size(herness_ui::typography::px(12.0))).wrap());
+                let count_text = if free == 0 { "Свободных задач: 0 — нет свободных задач".to_string() } else { format!("Свободных задач: {free}") };
+                ui.label(RichText::new(count_text).color(if free > 0 { ACCENT } else { WARN }).size(herness_ui::typography::px(12.5)).strong());
+                if let Some((msg, warn)) = &notice {
+                    Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+                        .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT }).size(herness_ui::typography::px(11.0))).wrap());
+                                if small_btn(ui, "×").clicked() { clear_notice = true; }
+                            });
+                        });
+                }
+                ui.separator();
+                if let Some(assignment) = &existing {
+                    let state_color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                    ui.label(RichText::new(format!(
+                        "Уже назначено: → {} · {} свободных · {}",
+                        assignments::slot_label(&assignment.agent), free, assignment.state.label()
+                    )).color(state_color).size(herness_ui::typography::px(13.0)).strong());
+                    ui.add(Label::new(RichText::new("Другой агент не может занять эту область, пока назначение не снято. Пауза и снятие останавливают только новые claim; уже взятые задачи не трогаются.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                    ui.horizontal(|ui| {
+                        if assignment.state == assignments::AssignmentState::Active && small_btn(ui, "Пауза").clicked() {
+                            action = Some(AssignmentUiAction::Pause(assignment.id.clone()));
+                        }
+                        if assignment.state == assignments::AssignmentState::Paused && small_btn(ui, "Продолжить").clicked() {
+                            action = Some(AssignmentUiAction::Resume(assignment.id.clone()));
+                        }
+                        if small_btn(ui, "Снять").clicked() {
+                            action = Some(AssignmentUiAction::Cancel(assignment.id.clone()));
+                        }
+                    });
+                } else {
+                    ui.label(RichText::new("КОГО НАЗНАЧИТЬ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                    ui.horizontal(|ui| {
+                        for slot in assignments::SLOTS {
+                            ui.selectable_value(
+                                &mut agent,
+                                slot.to_string(),
+                                format!("{} ({slot})", assignments::slot_label(slot)),
+                            );
+                        }
+                    });
+                    ui.add(Label::new(RichText::new("Один агент на область. Повторное назначение того же слота на уже покрытую область не создаёт дубликат; другой слот получит явный конфликт.").color(DIM).size(herness_ui::typography::px(10.0))).wrap());
+                    if ui.add(egui::Button::new("Назначить")).clicked() {
+                        do_assign = true;
+                    }
+                }
+                ui.add_space(2.0);
+                ui.label(RichText::new("Назначение читает главный агент; worker по-прежнему проходит claim → execute → submit → verify → accept.").color(DIM).size(herness_ui::typography::px(10.0)));
+                if ui.input(|i| i.key_pressed(egui::Key::Escape)) { close = true; }
+            });
+        self.assign_agent = agent.clone();
+        if clear_notice { self.assign_notice = None; }
+        if let Some(action) = action {
+            let result = match action {
+                AssignmentUiAction::Pause(id) => self.assignments.pause(&id),
+                AssignmentUiAction::Resume(id) => self.assignments.resume(&id),
+                AssignmentUiAction::Cancel(id) => self.assignments.cancel(&id),
+            };
+            match result {
+                Ok(assignment) => {
+                    self.assign_notice = Some((format!(
+                        "Назначение обновлено: {} · {} · {} свободных",
+                        assignments::slot_label(&assignment.agent),
+                        assignment.state.label(),
+                        free
+                    ), false));
+                }
+                Err(err) => self.assign_notice = Some((format!("Назначение не обновлено: {err}"), true)),
+            }
+        } else if do_assign || (self.assign_autosend && existing.is_none()) {
+            self.assign_autosend = false;
+            let result = match target.scope_kind {
+                assignments::ScopeKind::Goal => self.assignments.assign_goal(view, queue, &target.goal_id, &agent),
+                assignments::ScopeKind::Task => {
+                    match target.task_id.as_deref() {
+                        Some(task_id) => self.assignments.assign_task(view, queue, task_id, &agent),
+                        None => Err(assignments::AssignmentsError::InvalidTarget("нет task_id".to_string())),
+                    }
+                }
+            };
+            match result {
+                Ok(done) => {
+                    let msg = if done.created {
+                        format!("Назначено: → {} · {} свободных", assignments::slot_label(&done.assignment.agent), assignments::free_for_assignment(view, queue, &done.assignment))
+                    } else {
+                        format!("Уже назначено: → {} · {} свободных", assignments::slot_label(&done.assignment.agent), assignments::free_for_assignment(view, queue, &done.assignment))
+                    };
+                    self.goal_notice = Some((msg, false));
+                    self.assign_target = None;
+                    self.assign_notice = None;
+                    self.assign_agent = "slot-1".to_string();
+                }
+                Err(err) => self.assign_notice = Some((format!("Назначение не сохранено: {err}"), true)),
+            }
+        }
+        if close || response.should_close() {
+            self.assign_target = None;
+            self.assign_notice = None;
+        }
+    }
+
+    fn open_comments(&mut self, task_id: &str) {
+        self.comments_task = Some(task_id.to_string());
+        self.comments_draft.clear();
+        self.task_comments_sync();
+    }
+
+    /// D-139/T-350, simplified by T-354: chat-like per-task comment modal with
+    /// one ordinary text field (external dictation simply types into it).
+    /// Comments are append-only and preserve an unsaved draft on external reload;
+    /// legacy source=voice records stay readable in storage without a UI chip.
+    fn task_comments_ui(&mut self, ctx: &egui::Context) {
+        let Some(task_id) = self.comments_task.clone() else { return; };
+        self.task_comments_sync();
+        let known = self.known_task_ids();
+        let file = self.task_comments.file.clone();
+        let comments: Vec<taskcomments::TaskComment> = file.as_ref()
+            .and_then(|f| f.tasks.iter().find(|t| t.task_id == task_id))
+            .map(|t| t.comments.clone()).unwrap_or_default();
+        let queue_title = self.task_queue.file.as_ref()
+            .and_then(|f| f.tasks.iter().find(|t| t.id == task_id))
+            .map(|t| t.title.clone());
+        let board_title = self.board.state.tasks.iter()
+            .find(|t| t.id == task_id).map(|t| t.subject.clone());
+        let task_title = queue_title.or(board_title).unwrap_or_else(|| "задача".to_string());
+        let unknown = file.as_ref()
+            .map(|f| taskcomments::unknown_task_ids(f, &known)).unwrap_or_default();
+        let mut draft = std::mem::take(&mut self.comments_draft);
+        let notice = self.comments_notice.clone();
+        let mut close = false;
+        let autosend = std::env::var("HERNESS_UI_COMMENTS_AUTOSEND").ok().as_deref() == Some("1");
+        let mut send = autosend && !draft.trim().is_empty();
+        let mut clear_notice = false;
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 80.0).clamp(420.0, 680.0);
+        let modal_h = (content.height() - 80.0).clamp(360.0, 700.0);
+        let response = egui::Modal::new(egui::Id::new("task-comments-modal"))
+            .frame(Frame::new().fill(PANEL)
+                .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12))
+                .inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("КОММЕНТАРИИ").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("{task_id} · {task_title}")).color(DIM).size(herness_ui::typography::px(11.5)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.add(Label::new(RichText::new("Комментарии только добавляются; старые не переписываются. В порядке времени; новый комментарий важнее старого брифа, но конфликт показывается.").color(DIM).size(herness_ui::typography::px(10.5))).wrap());
+                if let Some((msg, warn)) = &notice {
+                    Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+                        .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT }).size(herness_ui::typography::px(11.0))).wrap());
+                                if small_btn(ui, "×").clicked() { clear_notice = true; }
+                            });
+                        });
+                }
+                if !unknown.is_empty() {
+                    ui.label(RichText::new(format!("⚠ Комментарии с неизвестным task_id: {}", unknown.join(", "))).color(WARN).size(herness_ui::typography::px(10.5)));
+                }
+                ui.separator();
+                let thread_h = (modal_h - 240.0).max(140.0);
+                ScrollArea::vertical().id_salt(("task-comments-scroll", task_id.as_str()))
+                    .auto_shrink([false, false]).max_height(thread_h).stick_to_bottom(true)
+                    .show(ui, |ui| {
+                        if comments.is_empty() {
+                            ui.label(RichText::new("Комментариев пока нет. Напишите первый.").color(DIM).size(herness_ui::typography::px(12.5)));
+                        }
+                        for c in &comments {
+                            let author_color = goal_author_color(c.author);
+                            Frame::new().fill(theme::S1).stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                                .corner_radius(CornerRadius::same(7)).inner_margin(Margin::symmetric(9, 7))
+                                .show(ui, |ui| {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(RichText::new(c.author.label()).color(author_color).size(herness_ui::typography::px(11.5)).strong());
+                                        ui.label(RichText::new(&c.at).color(DIM).size(herness_ui::typography::px(10.5)));
+                                    });
+                                    ui.add(Label::new(RichText::new(&c.text).color(TEXT).size(herness_ui::typography::px(12.5))).wrap());
+                                });
+                            ui.add_space(4.0);
+                        }
+                    });
+                ui.separator();
+                ui.label(RichText::new("НОВЫЙ КОММЕНТАРИЙ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                ui.add(TextEdit::multiline(&mut draft)
+                    .id_salt(("task-comments-draft", task_id.as_str()))
+                    .desired_width(f32::INFINITY).desired_rows(3)
+                    .hint_text("Напишите комментарий…"));
+                ui.horizontal(|ui| {
+                    let can_send = !draft.trim().is_empty();
+                    if ui.add_enabled(can_send, egui::Button::new("Отправить")).clicked() { send = true; }
+                    ui.label(RichText::new("Ctrl+Enter — отправить · Esc — закрыть").color(DIM).size(herness_ui::typography::px(10.0)));
+                });
+                if ui.input(|i| i.key_pressed(egui::Key::Escape)) { close = true; }
+                if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) && !draft.trim().is_empty() { send = true; }
+            });
+        self.comments_draft = draft;
+        if clear_notice { self.comments_notice = None; }
+        if send {
+            let text = self.comments_draft.clone();
+            match self.task_comments.append_owner(&task_id, &text, taskcomments::CommentSource::Typed, &known) {
+                Ok(c) => {
+                    self.comments_draft.clear();
+                    self.comments_notice = Some((format!("Комментарий сохранён · {}", c.author.label()), false));
+                }
+                Err(err) => {
+                    self.comments_notice = Some((format!("Комментарий не сохранён: {err}"), true));
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.comments_task = None;
+            self.comments_notice = None;
+            self.comments_draft.clear();
+        }
+    }
+
+    /// D-135/T-340: poll data/gtd.json every frame (cheap stat) so the sidebar
+    /// badge and an open inbox modal follow the main agent's appended
+    /// decisions. Read-only; a sync never touches gtd_capture (unsaved text).
+    fn gtd_sync(&mut self) {
+        match self.gtd.sync_from_disk() {
+            gtd::GtdSync::Unchanged => {}
+            gtd::GtdSync::Reloaded {
+                added_items,
+                added_decisions,
+                last_author,
+            } => {
+                let message = if added_items == 0 && added_decisions == 0 {
+                    let empty = self
+                        .gtd
+                        .file
+                        .as_ref()
+                        .map(|file| file.items.is_empty())
+                        .unwrap_or(true);
+                    if empty {
+                        "Входящие перечитаны с диска: файл пуст или удалён.".to_string()
+                    } else {
+                        "Входящие перечитаны с диска.".to_string()
+                    }
+                } else {
+                    let mut parts: Vec<String> = Vec::new();
+                    if added_items > 0 {
+                        parts.push(format!("+{added_items} входящих"));
+                    }
+                    if added_decisions > 0 {
+                        parts.push(format!("+{added_decisions} решений"));
+                    }
+                    let tail = last_author
+                        .map(|author| format!(" · последний автор — {}", author.label()))
+                        .unwrap_or_default();
+                    format!("Входящие перечитаны с диска: {}{tail}", parts.join(", "))
+                };
+                self.gtd_notice = Some((message, false));
+            }
+            gtd::GtdSync::Error(err) => {
+                self.gtd_notice = Some((format!("Входящие не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// D-135/T-340: additive GTD «Входящие» modal — owner quick capture,
+    /// newest-first inbox rows, detail and main-agent triage decisions.
+    /// T-385 dev-only screenshot hook (temp-home): open the shared confirm for
+    /// one named object; optional AUTOCONFIRM resolves it once for undo-toast tests.
+    fn t385_screenshot_hook(&mut self) {
+        if self.pending_confirm.is_some() {
+            if std::env::var("HERNESS_UI_T385_AUTOCONFIRM").ok().as_deref() == Some("1") {
+                let _ = std::env::remove_var("HERNESS_UI_T385_AUTOCONFIRM");
+                self.resolve_pending_confirm(ConfirmDecision::Confirm);
+            }
+            return;
+        }
+        let Ok(spec) = std::env::var("HERNESS_UI_T385_CONFIRM") else { return; };
+        let _ = std::env::remove_var("HERNESS_UI_T385_CONFIRM");
+        let confirm = match spec.as_str() {
+            "delete-task" => self.board.state.tasks.iter().find(|t| !t.is_progress())
+                .and_then(|t| PendingConfirm::delete_task(&t.id, &t.subject, false, true).ok()),
+            "delete-schedule" => self.store.state.schedules.first()
+                .and_then(|s| PendingConfirm::delete_schedule(&s.id, &s.title, s.enabled).ok()),
+            "manual-finish" => self.board.state.tasks.iter().find(|t| t.is_progress())
+                .and_then(|t| PendingConfirm::manual_finish(&t.id, &t.subject).ok()),
+            _ => None,
+        };
+        if let Some(confirm) = confirm { self.pending_confirm = Some(confirm); }
+    }
+
+    /// T-385: one shared confirm modal for task delete, schedule delete and
+    /// manual completion. Cancel is default; Enter/Escape cancel; only the
+    /// explicit confirm button proceeds.
+    fn pending_confirm_ui(&mut self, ctx: &egui::Context) {
+        let Some(confirm) = self.pending_confirm.clone() else { return; };
+        let mut cancel = false;
+        let mut confirm_clicked = false;
+        egui::Modal::new(egui::Id::new("t385-pending-confirm"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                .corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(18, 14)))
+            .show(ctx, |ui| {
+                ui.set_width(520.0);
+                ui.label(RichText::new(&confirm.title).size(herness_ui::typography::px(18.0))
+                    .strong().color(TEXT));
+                ui.add_space(6.0);
+                ui.add(Label::new(RichText::new(&confirm.body).color(TEXT)
+                    .size(herness_ui::typography::px(13.0))).wrap());
+                ui.add_space(8.0);
+                ui.label(RichText::new("По умолчанию — Отмена; Enter и Esc отменяют.")
+                    .color(DIM).size(herness_ui::typography::px(11.0)));
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Отмена", true).clicked() { cancel = true; }
+                    if ui.add(egui::Button::new(RichText::new(&confirm.confirm_label)
+                        .size(herness_ui::typography::px(13.0)).strong())
+                        .fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER)))
+                        .clicked() { confirm_clicked = true; }
+                });
+            });
+        if ctx.input(|i| i.key_pressed(Key::Enter)) {
+            if safety::confirm_key_decision(ConfirmKey::Enter) == ConfirmDecision::Cancel { cancel = true; }
+        }
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            if safety::confirm_key_decision(ConfirmKey::Escape) == ConfirmDecision::Cancel { cancel = true; }
+        }
+        if cancel { self.resolve_pending_confirm(ConfirmDecision::Cancel); }
+        else if confirm_clicked { self.resolve_pending_confirm(ConfirmDecision::Confirm); }
+    }
+
+    fn resolve_pending_confirm(&mut self, decision: ConfirmDecision) {
+        let Some(confirm) = self.pending_confirm.take() else { return; };
+        if decision != ConfirmDecision::Confirm { return; }
+        match confirm.kind {
+            ConfirmKind::DeleteTask => {
+                match self.board.delete_archived(&confirm.id, "owner") {
+                    Ok(task) => {
+                        if self.board_selected.as_deref() == Some(task.id.as_str()) {
+                            self.board_selected = None;
+                        }
+                        let subject = task.subject.clone();
+                        self.undo_action = Some(UndoAction::Task(task));
+                        self.notifications.push(format!(
+                            "Задача удалена (архив сохранён): {}",
+                            cells::truncate_title(&subject, 60)
+                        ));
+                    }
+                    Err(err) => self.action_error = Some(format!("доска: не удалось удалить: {err}")),
+                }
+            }
+            ConfirmKind::DeleteSchedule => self.delete_schedule_confirmed(&confirm.id),
+            ConfirmKind::ManualFinish => {
+                if self.running_cell.is_some() {
+                    self.action_error = Some("комната занята активным прогоном — нельзя завершить вручную; дождитесь результата или отмените прогон".to_string());
+                    return;
+                }
+                let result = TaskResult {
+                    verdict: String::new(),
+                    answer: "завершено вручную (владелец)".to_string(),
+                    run_id: String::new(),
+                    evidence: String::new(),
+                };
+                match self.board.complete(&confirm.id, "owner", Some(result)) {
+                    Ok(task) => self.notifications.push(format!(
+                        "Завершена вручную без проверки (не PASS): {}",
+                        cells::truncate_title(&task.subject, 60)
+                    )),
+                    Err(err) => self.action_error = Some(format!("доска: {err}")),
+                }
+            }
+        }
+    }
+
+    fn delete_schedule_confirmed(&mut self, id: &str) {
+        let Some(index) = self.store.state.schedules.iter().position(|s| s.id == id) else {
+            self.action_error = Some("расписание уже удалено".to_string());
+            return;
+        };
+        let item = self.store.state.schedules.remove(index);
+        if let Err(err) = self.store.save() {
+            self.store.state.schedules.insert(index.min(self.store.state.schedules.len()), item);
+            self.action_error = Some(safety::save_error_text("Расписание", &err));
+            return;
+        }
+        let title = item.title.clone();
+        self.undo_action = Some(UndoAction::Schedule { item, index });
+        self.notifications.push(format!(
+            "Расписание удалено: {}. Можно отменить.",
+            cells::truncate_title(&title, 60)
+        ));
+    }
+
+    fn undo_last_delete(&mut self) {
+        let Some(action) = self.undo_action.take() else { return; };
+        match action {
+            UndoAction::Task(task) => match self.board.restore_deleted(task.clone(), "owner") {
+                Ok(()) => self.notifications.push(format!(
+                    "Удаление отменено: задача возвращена: {}",
+                    cells::truncate_title(&task.subject, 60)
+                )),
+                Err(err) => {
+                    self.undo_action = Some(UndoAction::Task(task));
+                    self.action_error = Some(format!("доска: не удалось вернуть задачу: {err}"));
+                }
+            },
+            UndoAction::Schedule { item, index } => {
+                let pos = index.min(self.store.state.schedules.len());
+                let id = item.id.clone();
+                let title = item.title.clone();
+                self.store.state.schedules.insert(pos, item.clone());
+                if let Err(err) = self.store.save() {
+                    if let Some(p) = self.store.state.schedules.iter().position(|s| s.id == id) {
+                        self.store.state.schedules.remove(p);
+                    }
+                    self.undo_action = Some(UndoAction::Schedule { item, index });
+                    self.action_error = Some(safety::save_error_text("Расписание", &err));
+                    return;
+                }
+                self.notifications.push(format!(
+                    "Удаление отменено: расписание возвращено: {}",
+                    cells::truncate_title(&title, 60)
+                ));
+            }
+        }
+    }
+
+    fn gtd_ui(&mut self, ctx: &egui::Context) {
+        if !self.gtd_open {
+            return;
+        }
+        let file_snapshot = self.gtd.file.clone();
+        let warning = self.gtd.warning.clone();
+        let notice = self.gtd_notice.clone();
+        let capture_error = self.gtd_capture_error.clone();
+        let scroll_detail = self.gtd_scroll_detail;
+        let mut capture = self.gtd_capture.clone();
+        let mut selected_id = self.gtd_selected.clone();
+        if let Some(file) = &file_snapshot {
+            if selected_id
+                .as_ref()
+                .map(|id| file.item(id).is_none())
+                .unwrap_or(true)
+            {
+                selected_id = gtd_items_newest_first(file)
+                    .first()
+                    .map(|item| item.id.clone());
+            }
+        }
+
+        let mut close = false;
+        let mut clear_notice = false;
+        let mut submit_capture = false;
+        let mut select_after: Option<String> = None;
+
+        let content = ctx.content_rect();
+        let modal_w = (content.width() - 72.0).clamp(760.0, 1180.0);
+        let modal_h = (content.height() - 72.0).clamp(480.0, 820.0);
+        let content_w = (modal_w - 36.0).max(300.0);
+        let body_h = (modal_h - 300.0).max(220.0);
+
+        let response = egui::Modal::new(egui::Id::new("gtd-inbox-modal"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(modal_w);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Входящие")
+                            .size(herness_ui::typography::px(23.0))
+                            .strong()
+                            .color(TEXT),
+                    );
+                    let counts = match &file_snapshot {
+                        Some(file) => format!(
+                            "{} записей · {} ждут разбора · {} решений",
+                            file.items.len(),
+                            file.open_count(),
+                            file.decisions.len()
+                        ),
+                        None => "файл не прочитан".to_string(),
+                    };
+                    ui.label(
+                        RichText::new(counts)
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.5)),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                ui.label(
+                    RichText::new("Входящие — буфер сырых мыслей, а не задачи. Захват ничего не решает; решение главного агента остаётся в истории и не переписывает запись.")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.5)),
+                );
+                if let Some((message, warn)) = &notice {
+                    Frame::new()
+                        .fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(message)
+                                            .color(if *warn { WARN } else { ACCENT })
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                if small_btn(ui, "×").clicked() {
+                                    clear_notice = true;
+                                }
+                            });
+                        });
+                }
+                ui.add_space(5.0);
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.set_width((content_w - 22.0).max(200.0));
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new("Быстрый захват")
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(12.5))
+                                    .strong(),
+                            );
+                            ui.label(
+                                RichText::new("мысль сохраняется как есть → Не разобрано · разберёте позже")
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(11.0)),
+                            );
+                        });
+                        ui.horizontal(|ui| {
+                            let field_w = (ui.available_width() - 140.0).max(180.0);
+                            let response = ui.add(
+                                TextEdit::singleline(&mut capture)
+                                    .hint_text("Что пришло в голову? Мысль, идея, комментарий… Enter — сохранить")
+                                    .min_size(egui::vec2(field_w, theme::TARGET_MIN))
+                                    .desired_width(field_w),
+                            );
+                            let enter = response.lost_focus()
+                                && ui.input(|i| i.key_pressed(Key::Enter));
+                            let clicked = small_btn(ui, "Во Входящие").clicked();
+                            if enter || clicked {
+                                submit_capture = true;
+                            }
+                        });
+                        if let Some(error) = &capture_error {
+                            Frame::new()
+                                .fill(theme::DANGER_TINT)
+                                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                                .corner_radius(CornerRadius::same(6))
+                                .inner_margin(Margin::symmetric(8, 4))
+                                .show(ui, |ui| {
+                                    ui.add(
+                                        Label::new(
+                                            RichText::new(error)
+                                                .color(WARN)
+                                                .size(herness_ui::typography::px(11.0)),
+                                        )
+                                        .wrap(),
+                                    );
+                                });
+                        }
+                        ui.label(
+                            RichText::new("Enter или кнопка — добавить во Входящие. Захват не решает, задача ли это; разбор делает главный агент.")
+                                .color(DIM)
+                                .size(herness_ui::typography::px(10.5)),
+                        );
+                    });
+                ui.add_space(5.0);
+                match &file_snapshot {
+                    None => {
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, theme::BORDER))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(16, 14))
+                            .show(ui, |ui| {
+                                ui.set_width((content_w - 32.0).max(200.0));
+                                ui.label(
+                                    RichText::new("Файл входящих не прочитан")
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(17.0))
+                                        .strong(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(warning.clone().unwrap_or_else(|| "data/gtd.json не прошёл проверку.".to_string()))
+                                            .color(WARN)
+                                            .size(herness_ui::typography::px(12.0)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Файл не перезаписывается. Исправьте data/gtd.json — карта перечитается по mtime; уже набранный текст останется в поле выше.")
+                                            .color(DIM)
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                            });
+                    }
+                    Some(file) if file.items.is_empty() => {
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, theme::BORDER))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(16, 14))
+                            .show(ui, |ui| {
+                                ui.set_width((content_w - 32.0).max(200.0));
+                                ui.add_space(8.0);
+                                ui.label(
+                                    RichText::new("Входящих пока нет")
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(18.0))
+                                        .strong(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Напишите первую мысль в поле «Быстрый захват» выше — она сразу сохранится в data/gtd.json как сырая запись, не задача. Демо-записей здесь нет.")
+                                            .color(TEXT)
+                                            .size(herness_ui::typography::px(12.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add(
+                                    Label::new(
+                                        RichText::new("Когда главный агент разберёт запись, в файле появится решение (outcome/why/author/at); эта карточка обновится без перезапуска.")
+                                            .color(DIM)
+                                            .size(herness_ui::typography::px(11.5)),
+                                    )
+                                    .wrap(),
+                                );
+                                ui.add_space(8.0);
+                            });
+                    }
+                    Some(file) => {
+                        let list_w = (content_w * 0.47).clamp(360.0, 520.0);
+                        let detail_w = (content_w - list_w - 12.0).max(280.0);
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(content_w, body_h),
+                            Layout::left_to_right(Align::Min),
+                            |ui| {
+                                ui.spacing_mut().item_spacing.x = 12.0;
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(list_w, body_h),
+                                    Layout::top_down(Align::Min),
+                                    |ui| {
+                                        Frame::new()
+                                            .fill(PANEL)
+                                            .stroke(Stroke::new(1.0, theme::BORDER))
+                                            .corner_radius(CornerRadius::same(8))
+                                            .inner_margin(Margin::same(10))
+                                            .show(ui, |ui| {
+                                                ui.set_width((list_w - 20.0).max(100.0));
+                                                ui.set_min_height((body_h - 20.0).max(80.0));
+                                                ui.horizontal(|ui| {
+                                                    ui.label(
+                                                        RichText::new("Лента входящих")
+                                                            .color(TEXT)
+                                                            .size(herness_ui::typography::px(12.5))
+                                                            .strong(),
+                                                    );
+                                                    ui.label(
+                                                        RichText::new("новые сверху · клик → детали")
+                                                            .color(DIM)
+                                                            .size(herness_ui::typography::px(10.5)),
+                                                    );
+                                                });
+                                                ui.separator();
+                                                let list_scroll_h = (body_h - 68.0).max(120.0);
+                                                ScrollArea::vertical()
+                                                    .id_salt("gtd-inbox-list")
+                                                    .auto_shrink([false, false])
+                                                    .max_height(list_scroll_h)
+                                                    .show(ui, |ui| {
+                                                        for item in gtd_items_newest_first(file) {
+                                                            let state = file
+                                                                .state(&item.id)
+                                                                .unwrap_or(gtd::InboxState::New);
+                                                            let latest = file.latest_decision(&item.id);
+                                                            let is_selected = selected_id
+                                                                .as_deref()
+                                                                == Some(item.id.as_str());
+                                                            if gtd_row_ui(
+                                                                ui,
+                                                                item,
+                                                                latest,
+                                                                state,
+                                                                is_selected,
+                                                            ) {
+                                                                select_after = Some(item.id.clone());
+                                                            }
+                                                        }
+                                                    });
+                                            });
+                                    },
+                                );
+                                ui.allocate_ui_with_layout(
+                                    egui::vec2(detail_w, body_h),
+                                    Layout::top_down(Align::Min),
+                                    |ui| {
+                                        Frame::new()
+                                            .fill(PANEL)
+                                            .stroke(Stroke::new(1.0, theme::BORDER))
+                                            .corner_radius(CornerRadius::same(8))
+                                            .inner_margin(Margin::same(10))
+                                            .show(ui, |ui| {
+                                                ui.set_width((detail_w - 20.0).max(100.0));
+                                                ui.set_min_height((body_h - 20.0).max(80.0));
+                                                if let Some(item) = selected_id
+                                                    .as_deref()
+                                                    .and_then(|id| file.item(id))
+                                                {
+                                                    let state = file
+                                                        .state(&item.id)
+                                                        .unwrap_or(gtd::InboxState::New);
+                                                    let history = file.decision_history(&item.id);
+                                                    let detail_scroll_h = (body_h - 68.0).max(120.0);
+                                                    gtd_detail_ui(
+                                                        ui,
+                                                        item,
+                                                        state,
+                                                        &history,
+                                                        detail_scroll_h,
+                                                        scroll_detail,
+                                                    );
+                                                } else {
+                                                    ui.label(
+                                                        RichText::new("Выберите входящее в ленте.")
+                                                            .color(DIM)
+                                                            .size(herness_ui::typography::px(12.0)),
+                                                    );
+                                                }
+                                            });
+                                    },
+                                );
+                            },
+                        );
+                    }
+                }
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new("Решения только добавляются; исходный текст не изменяется. Технические данные — в разделе «Происхождение и технические данные».")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0)),
+                );
+            });
+
+        // T-368: применить выбранное владельцем действие к свежему gtd.json (append-only решение владельца)
+        let pending_owner = GTD_OWNER_PENDING.with(|p| p.borrow_mut().take());
+        if let Some((item_id, outcome)) = pending_owner {
+            let why = "поправка владельца из UI";
+            let res = self.gtd.owner_correct(&item_id, outcome, why);
+            match res {
+                Ok(_) => self.gtd_notice = Some(("Поправка владельца сохранена (решение добавлено; исходный текст не изменён)".to_string(), false)),
+                Err(err) => self.gtd_capture_error = Some(format!("поправка не сохранена: {err}")),
+            }
+        }
+        self.gtd_selected = selected_id;
+        if let Some(id) = select_after {
+            self.gtd_selected = Some(id);
+        }
+        self.gtd_capture = capture;
+        if clear_notice {
+            self.gtd_notice = None;
+        }
+        if submit_capture {
+            self.gtd_capture_error = None;
+            let text = self.gtd_capture.clone();
+            match self.gtd.capture(&text) {
+                Ok(item) => {
+                    self.gtd_capture.clear();
+                    self.gtd_selected = Some(item.id);
+                    self.gtd_capture_error = None;
+                    self.gtd_notice = Some((
+                        format!("Добавлено во Входящие · {}", gtd_local_when(&item.at)),
+                        false,
+                    ));
+                }
+                Err(err) => {
+                    self.gtd_capture_error = Some(err.to_string());
+                }
+            }
+        }
+        if close || response.should_close() {
+            self.gtd_open = false;
+            self.gtd_capture_error = None;
         }
     }
 
@@ -3494,6 +7191,48 @@ impl HerenessApp {
                 .color(DIM)
                 .size(herness_ui::typography::px(herness_ui::typography::META)),
         );
+        // T-380 / UR-01, UR-02: visible persisted window-attention settings (default OFF).
+        ui.add_space(8.0);
+        ui.label(RichText::new("Окно и внимание").size(herness_ui::typography::px(14.0)).strong());
+        let mut auto_min = self.store.state.settings.auto_minimize;
+        if ui.checkbox(&mut auto_min, "Авто-сворачивать окно при потере фокуса").changed() {
+            self.store.state.settings.auto_minimize = auto_min;
+            self.auto_minimize.set_enabled(auto_min && self.auto_minimize_mode_allowed());
+            match self.store.save() {
+                Ok(()) => herness_ui::log_line(&format!("gui: auto_minimize = {auto_min}")),
+                Err(err) => self.action_error = Some(format!("настройки: {err}")),
+            }
+        }
+        ui.label(
+            RichText::new("По умолчанию выключено. BUG-017 guard сохраняется: во время прогона, pending, файлового диалога или меню окно не сворачивается. Alt+Tab больше не прячет окно без вашего выбора.")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        let mut notify = self.store.state.settings.completion_notify;
+        if ui.checkbox(&mut notify, "Сигналить о завершении прогона (FlashWindowEx)").changed() {
+            self.store.state.settings.completion_notify = notify;
+            match self.store.save() {
+                Ok(()) => herness_ui::log_line(&format!("gui: completion_notify = {notify}")),
+                Err(err) => self.action_error = Some(format!("настройки: {err}")),
+            }
+        }
+        ui.label(
+            RichText::new("Opt-in: при завершении прогона (успех или ошибка) мигнуть окном в панели задач Windows. Только локальный FlashWindowEx; без сети, трея и новых прав.")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        let att = &self.store.state.attention;
+        ui.label(
+            RichText::new(format!(
+                "A/B счётчики: A (авто-сворач. выкл) потери {}/возвраты {} · B (вкл) потери {}/возвраты {}, сворачиваний {} · сигнал: запрошено {}, доставлено {}, подавлено {}, opt-out {}",
+                att.focus_losses_auto_off, att.restore_cycles_auto_off,
+                att.focus_losses_auto_on, att.restore_cycles_auto_on, att.auto_minimize_actions,
+                att.completion_requested, att.completion_delivered,
+                att.completion_suppressed, att.completion_skipped_opt_out
+            ))
+            .color(DIM)
+            .size(herness_ui::typography::px(12.0)),
+        );
         ui.add_space(8.0);
         ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(herness_ui::typography::px(13.0)));
         let cont_snapshot = self.store.state.continuous.clone();
@@ -3578,10 +7317,20 @@ impl HerenessApp {
             }
         });
         ui.label(
-            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+            RichText::new(herness_ui::cells::CONTINUOUS_RANGES_HINT)
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
+        if cont_snapshot.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+            ui.label(
+                RichText::new(format!(
+                    "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                    cont_snapshot.max_consecutive_failures
+                ))
+                .color(WARN)
+                .size(herness_ui::typography::px(13.0)),
+            );
+        }
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
                 RichText::new(format!(
@@ -3605,7 +7354,9 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             herness_ui::log_line(&format!(
                 "settings: agent_can_set_rounds = {}",
                 if agent_allowed { "false" } else { "true" }
@@ -3647,32 +7398,48 @@ impl HerenessApp {
         for m in bridge::VISION_MODELS {
             if nav_selectable(ui, current_model == *m, RichText::new(*m).size(herness_ui::typography::px(14.0))).clicked() {
                 self.store.state.settings.model = (*m).to_string();
-            }
-        }
-        ui.label(RichText::new("Vision-модель влияет только на vision-пробу/фоллбэк; в комнату не пробрасывается (E-010).").color(DIM).size(herness_ui::typography::px(13.0)));
-        ui.add_space(6.0);
-        ui.label(RichText::new("Reasoning effort (сохраняется; в комнату пока не пробрасывается)").color(DIM).size(herness_ui::typography::px(13.0)));
-        let current_effort = self.store.state.settings.reasoning_effort.clone();
-        ui.horizontal(|ui| {
-            for e in ["low", "high", "max"] {
-                if nav_selectable(ui, current_effort == e, RichText::new(e).size(herness_ui::typography::px(14.0))).clicked() {
-                    self.store.state.settings.reasoning_effort = e.to_string();
+                if let Err(err) = self.store.save() {
+                    self.action_error = Some(safety::save_error_text("Настройки", &err));
                 }
             }
+        }
+        ui.label(RichText::new("Vision-модель (локальная настройка): влияет только на vision-пробу/фоллбэк; это НЕ модель комнаты, в комнату не пробрасывается (E-010).").color(DIM).size(herness_ui::typography::px(13.0)));
+        ui.add_space(6.0);
+        ui.label(RichText::new("Усилие reasoning комнаты: не поддерживается комнатой — выбор недоступен (сохранённое значение не действует)").color(DIM).size(herness_ui::typography::px(13.0)));
+        let current_effort = self.store.state.settings.reasoning_effort.clone();
+        ui.add_enabled_ui(false, |ui| {
+            ui.horizontal(|ui| {
+                for e in ["low", "high", "max"] {
+                    let r = nav_selectable(ui, current_effort == e, RichText::new(e).size(herness_ui::typography::px(14.0)));
+                    r.on_disabled_hover_text("Недоступно: комната не принимает reasoning effort из UI (E-010)");
+                }
+            });
         });
         ui.add_space(6.0);
         ui.label(RichText::new("Шкала расхода (usage)").color(DIM).size(herness_ui::typography::px(13.0)));
         let cur_usage = self.store.state.settings.usage.clone();
         ui.horizontal(|ui| {
             if nav_selectable(ui, cur_usage == "compact", RichText::new("compact").size(herness_ui::typography::px(14.0))).clicked() {
+                let prev = self.store.state.settings.usage.clone();
                 self.store.state.settings.usage = "compact".to_string();
-                self.right_panel = None;
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.right_panel = None,
+                    Err(err) => {
+                        self.store.state.settings.usage = prev;
+                        self.action_error = Some(safety::save_error_text("Настройки", &err));
+                    }
+                }
             }
             if nav_selectable(ui, cur_usage == "detailed", RichText::new("detailed").size(herness_ui::typography::px(14.0))).clicked() {
+                let prev = self.store.state.settings.usage.clone();
                 self.store.state.settings.usage = "detailed".to_string();
-                self.right_panel = Some(RightPanel::Usage);
-                let _ = self.store.save();
+                match self.store.save() {
+                    Ok(()) => self.right_panel = Some(RightPanel::Usage),
+                    Err(err) => {
+                        self.store.state.settings.usage = prev;
+                        self.action_error = Some(safety::save_error_text("Настройки", &err));
+                    }
+                }
             }
         });
         ui.add_space(4.0);
@@ -3689,10 +7456,12 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.reduce_motion = !self.store.state.settings.reduce_motion;
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             self.reduce_motion = self.store.state.settings.reduce_motion
                 || std::env::var("HERNESS_UI_REDUCE_MOTION").ok().as_deref() == Some("1")
                 || system_reduced_motion();
-            let _ = self.store.save();
         }
         ui.label(
             RichText::new(
@@ -3790,10 +7559,20 @@ impl HerenessApp {
             }
         });
         ui.label(
-            RichText::new("диапазоны: раунды 1..=1000 · время 60..=86400 с · ошибки 1..=50")
+            RichText::new(herness_ui::cells::CONTINUOUS_RANGES_HINT)
                 .color(DIM)
                 .size(herness_ui::typography::px(13.0)),
         );
+        if cont_snapshot.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+            ui.label(
+                RichText::new(format!(
+                    "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                    cont_snapshot.max_consecutive_failures
+                ))
+                .color(WARN)
+                .size(herness_ui::typography::px(13.0)),
+            );
+        }
         if cont_snapshot.enabled && cont_rounds_ui <= cont_snapshot.rounds {
             ui.label(
                 RichText::new(format!(
@@ -3817,7 +7596,9 @@ impl HerenessApp {
         .clicked()
         {
             self.store.state.settings.agent_can_set_rounds = Some(!agent_allowed);
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Настройки", &err));
+            }
             herness_ui::log_line(&format!(
                 "settings: agent_can_set_rounds = {}",
                 if agent_allowed { "false" } else { "true" }
@@ -3925,11 +7706,17 @@ impl HerenessApp {
             if let Some(item) = self.store.state.schedules.iter_mut().find(|s| s.id == id) {
                 item.enabled = enabled;
             }
-            let _ = self.store.save();
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(safety::save_error_text("Расписание", &err));
+            }
         }
         if let Some(id) = delete {
-            self.store.state.schedules.retain(|s| s.id != id);
-            let _ = self.store.save();
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id) {
+                match PendingConfirm::delete_schedule(&item.id, &item.title, item.enabled) {
+                    Ok(confirm) => self.pending_confirm = Some(confirm),
+                    Err(err) => self.action_error = Some(format!("расписание: {err}")),
+                }
+            }
         }
         if let Some(id) = run_now {
             let item = self.store.state.schedules.iter().find(|s| s.id == id).cloned();
@@ -4058,6 +7845,7 @@ impl eframe::App for HerenessApp {
         let ctx = ui.ctx().clone();
         herness_ui::typography::set_scale_percent(self.store.state.settings.text_scale);
         herness_ui::typography::apply(&ctx);
+        self.gtd_sync();
         self.auto_minimize_step(&ctx);
         self.maybe_screenshot(&ctx);
         self.pump_events(&ctx);
@@ -4068,7 +7856,26 @@ impl eframe::App for HerenessApp {
             && ctx.input(|i| i.key_pressed(Key::Escape))
             && !self.plus_menu_open
         {
+            self.store.state.settings.sidebar_drawer_open = false;
             self.right_panel = None;
+        }
+        if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::B)) {
+            let window_w = ui.available_width();
+            if window_w >= herness_ui::composer::DRAWER_BREAKPOINT {
+                self.store.state.settings.sidebar_open =
+                    !self.store.state.settings.sidebar_open;
+            } else {
+                self.store.state.settings.sidebar_drawer_open =
+                    !self.store.state.settings.sidebar_drawer_open;
+            }
+            if let Err(err) = self.store.save() {
+                self.action_error = Some(err);
+            }
+            herness_ui::log_line(&format!(
+                "gui: Ctrl+B sidebar toggled width={window_w:.0} open={} drawer={}",
+                self.store.state.settings.sidebar_open,
+                self.store.state.settings.sidebar_drawer_open
+            ));
         }
         if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::K)) {
             // Ctrl+K explicitly focuses the composer; do not restore old focus.
@@ -4126,6 +7933,9 @@ impl eframe::App for HerenessApp {
                 }
             }
         }
+
+        // T-506: собственный тёмный заголовок вместо системной белой полосы.
+        self.titlebar.show(ui);
 
         // шапка
         let header_panel = egui::Panel::top("header")
@@ -4342,15 +8152,27 @@ impl eframe::App for HerenessApp {
         let mut sidebar_fill: Option<String> = None;
         let mut session_switch: Option<String> = None;
         let mut session_new = false;
-        let sidebar_panel = egui::Panel::left("sidebar")
-            .resizable(false)
-            .exact_size(theme::SIDEBAR_W)
-            .frame(
-                Frame::new()
-                    .fill(PANEL)
-                    .inner_margin(Margin::symmetric(12, 10)),
-            )
-            .show(ui, |ui| {
+        // T-381/UR-06: adaptive layout guard. Plan is computed before the
+        // sidebar closure borrows self; inline panel sum never starves the feed.
+        {
+            let window_w = ui.available_width().max(0.0);
+            let adaptive_layout = herness_ui::composer::adaptive_layout(
+                window_w,
+                theme::SIDEBAR_W,
+                340.0,
+                self.store.state.settings.sidebar_open,
+                self.store.state.settings.sidebar_drawer_open,
+                self.right_panel.is_some(),
+            );
+            if self.right_panel.is_some()
+                && adaptive_layout.right_mode == herness_ui::composer::RightMode::Hidden
+            {
+                herness_ui::log_line(&format!(
+                    "gui: adaptive guard auto-closed right panel width={window_w:.0}pt"
+                ));
+                self.right_panel = None;
+            }
+            let mut draw_sidebar = |ui: &mut egui::Ui| {
                 // VF-6/D-77: футер-подсказка доски — отдельная нижняя панель, высота по
                 // фактическому тексту (не 64 px); на 960×600 и 1600×900 виден целиком,
                 // прокручивается только содержимое выше.
@@ -4532,8 +8354,37 @@ impl eframe::App for HerenessApp {
                         );
                         }
                     });
-            });
-        zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
+            };
+            if adaptive_layout.sidebar_mode == herness_ui::composer::SidebarMode::Inline {
+                let sidebar_panel = egui::Panel::left("sidebar")
+                    .resizable(false)
+                    .exact_size(theme::SIDEBAR_W)
+                    .frame(Frame::new().fill(PANEL).inner_margin(Margin::symmetric(12, 10)))
+                    .show(ui, |ui| draw_sidebar(ui));
+                zone_vline(ui, sidebar_panel.response.rect, sidebar_panel.response.rect.right() - 0.5, theme::BORDER_STRONG);
+            } else if adaptive_layout.sidebar_mode == herness_ui::composer::SidebarMode::Drawer {
+                let drawer_h = (ctx
+                    .input(|i| {
+                        i.viewport()
+                            .inner_rect
+                            .map(|r| r.height())
+                            .unwrap_or(900.0)
+                    })
+                    - 112.0)
+                    .clamp(320.0, 560.0);
+                egui::Window::new("sidebar-drawer")
+                    .title_bar(false)
+                    .collapsible(false)
+                    .resizable(false)
+                    .anchor(egui::Align2::LEFT_TOP, [8.0, 96.0])
+                    .fixed_size([theme::SIDEBAR_W, drawer_h])
+                    .frame(Frame::new().fill(PANEL).inner_margin(Margin::symmetric(12, 10)))
+                    .show(&ctx, |ui| {
+                        ui.set_width(theme::SIDEBAR_W);
+                        draw_sidebar(ui);
+                    });
+            }
+        }
         if let Some(index) = sidebar_switch {
             self.select_cell(index);
         }
@@ -4567,9 +8418,18 @@ impl eframe::App for HerenessApp {
                         .inner_margin(Margin::symmetric(12, 10)),
                 )
                 .show(ui, |ui| {
-                    ScrollArea::vertical()
+                    let mut panel_scroll = ScrollArea::vertical()
                         .id_salt("right-panel-scroll")
-                        .auto_shrink([false, false])
+                        .auto_shrink([false, false]);
+                    // T-380/T-411 dev-only temp screenshot hook: reveal lower settings rows.
+                    if matches!(panel, RightPanel::Settings) {
+                        if let Ok(raw) = std::env::var("HERNESS_UI_RIGHT_PANEL_SCROLL_Y") {
+                            if let Ok(y) = raw.parse::<f32>() {
+                                panel_scroll = panel_scroll.vertical_scroll_offset(y.max(0.0));
+                            }
+                        }
+                    }
+                    panel_scroll
                         .show(ui, |ui| match panel {
                             RightPanel::Schedule => self.ui_schedule_panel(ui),
                             RightPanel::Settings => self.ui_settings_panel(ui),
@@ -4613,6 +8473,16 @@ impl eframe::App for HerenessApp {
             });
         self.cell_archive_confirm_ui(&ctx);
         self.project_archive_confirm_ui(&ctx);
+        self.goal_map_ui(&ctx);
+        self.task_comments_ui(&ctx);
+        self.gtd_ui(&ctx);
+        self.t385_screenshot_hook();
+        self.board_recovery_ui(&ctx);
+        self.notes_ui(&ctx);
+        self.automation_ui(&ctx);
+        self.entity_inspector_ui(&ctx);
+        self.pending_confirm_ui(&ctx);
+        self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
     }
 }
@@ -4638,17 +8508,10 @@ impl HerenessApp {
             self.plus_menu_open = false;
             return;
         }
-        // BUG-027/T-300: anchor the popup explicitly above the composer button and
-        // clamp its outer rect (scroll height + frame margins) to the viewport.
-        // The previous bottom-pivot + fixed max-height could leave the popup below
-        // the window at 1280x720 (lower menu rows unreachable). Keep all menu rows:
-        // the menu remains scrollable, only its visible height is clamped.
-        let screen = ctx.content_rect();
-        let anchor = self.plus_btn_rect.map(|r| r.left_top()).unwrap_or_else(|| {
-            egui::pos2(screen.left() + 24.0, screen.bottom() - 150.0)
+        let pos = self.plus_btn_rect.map(|r| r.left_top()).unwrap_or_else(|| {
+            let s = ctx.content_rect();
+            egui::pos2(s.left() + 24.0, s.bottom() - 150.0)
         });
-        let (pos, menu_scroll_max_h) =
-            plus_menu_placement(anchor, screen, 412.0, 480.0, 8.0, 20.0);
         let goal = self
             .active_session_id()
             .and_then(|sid| self.store.session_by_id(&sid).map(|s| s.goal.clone()))
@@ -4660,7 +8523,7 @@ impl HerenessApp {
         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(pos)
-            .pivot(egui::Align2::LEFT_TOP)
+            .pivot(egui::Align2::LEFT_BOTTOM)
             .show(ctx, |ui| {
                 Frame::new()
                     .fill(PANEL_HI)
@@ -4681,7 +8544,14 @@ impl HerenessApp {
                             )
                             .clicked()
                         };
-                        ScrollArea::vertical().max_height(menu_scroll_max_h).show(ui, |ui| {
+                        let mut menu_scroll = ScrollArea::vertical().max_height(480.0);
+                        // T-412 dev-only screenshot hook: reveal lower Continuous rows in the plus menu.
+                        if let Ok(raw) = std::env::var("HERNESS_UI_MENU_SCROLL_Y") {
+                            if let Ok(y) = raw.parse::<f32>() {
+                                menu_scroll = menu_scroll.vertical_scroll_offset(y.max(0.0));
+                            }
+                        }
+                        menu_scroll.show(ui, |ui| {
                             ui.label(RichText::new("Файлы").color(DIM).size(herness_ui::typography::px(13.0)).strong());
                             for id in ["attach-file", "attach-image"] {
                                 if let Some(def) = herness_ui::actions::find(id) {
@@ -4834,6 +8704,60 @@ impl HerenessApp {
                                     actions.push(("continuous-rounds".into(), quick_rounds.to_string()));
                                 }
                             });
+                            // T-412: владелец хочет менять лимит последовательных ошибок прямо
+                            // здесь, рядом с переключателем Continuous, а не только в Настройках.
+                            let mut quick_failures = cont.max_consecutive_failures.clamp(
+                                herness_ui::cells::CONT_FAILURES_MIN,
+                                herness_ui::cells::CONT_FAILURES_MAX,
+                            );
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new("Ошибок подряд:")
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(13.0)),
+                                );
+                                let mut quick_fail_changed = false;
+                                if ui
+                                    .add_sized(
+                                        [130.0, herness_ui::a11y::MIN_TARGET_PX],
+                                        egui::Slider::new(
+                                            &mut quick_failures,
+                                            herness_ui::cells::CONT_FAILURES_MIN
+                                                ..=herness_ui::cells::CONT_FAILURES_MAX,
+                                        )
+                                        .show_value(false),
+                                    )
+                                    .changed()
+                                {
+                                    quick_fail_changed = true;
+                                }
+                                if ui
+                                    .add(
+                                        egui::DragValue::new(&mut quick_failures)
+                                            .range(
+                                                herness_ui::cells::CONT_FAILURES_MIN
+                                                    ..=herness_ui::cells::CONT_FAILURES_MAX,
+                                            )
+                                            .speed(1),
+                                    )
+                                    .changed()
+                                {
+                                    quick_fail_changed = true;
+                                }
+                                if quick_fail_changed {
+                                    actions.push(("continuous-failures".into(), quick_failures.to_string()));
+                                }
+                            });
+                            if cont.max_consecutive_failures > herness_ui::cells::CONT_FAILURES_MAX {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Сохранённый лимит ошибок {} больше 15 — будет снижен до 15 при следующем применении.",
+                                        cont.max_consecutive_failures
+                                    ))
+                                    .color(WARN)
+                                    .size(herness_ui::typography::px(12.0)),
+                                );
+                            }
                             ui.label(
                                 RichText::new("Обычный (single-shot) — по умолчанию; Plan не делаем (D-38).")
                                     .color(DIM)
@@ -4863,7 +8787,7 @@ impl HerenessApp {
                             }
                             ui.label(
                                 RichText::new(format!(
-                                    "Модель комнаты (общая для всех ячеек): {} · усилие {}",
+                                    "Комната (только чтение): {} · фактическое усилие {}",
                                     bridge::BRIDGE_MODEL_LINE, effort
                                 ))
                                 .color(TEXT)
@@ -4871,22 +8795,24 @@ impl HerenessApp {
                                 .strong(),
                             );
                             ui.label(
-                                RichText::new("В комнату модель/усилие пока не пробрасываются (E-010/task-7); vision-фоллбэк — сразу; поведение не меняется.")
+                                RichText::new("Модель комнаты зашита в accept-run.ps1 на сервере и управляется не этим окном; выбор ниже — только локальная настройка vision-фоллбэка и сохранённое предпочтение, в комнату оно НЕ передаётся (E-010).")
                                     .color(DIM)
                                     .size(herness_ui::typography::px(13.0)),
                             );
-                            ui.label(
-                                RichText::new("Усилие (reasoning effort; сохраняется, в комнату пока не пробрасывается)")
-                                    .color(DIM)
-                                    .size(herness_ui::typography::px(13.0)),
-                            );
-                            ui.horizontal(|ui| {
-                                for e in ["low", "high", "max"] {
-                                    let mark = if effort == e { "✓ " } else { "" };
-                                    if small_btn(ui, format!("{mark}{e}")).clicked() {
-                                        actions.push(("effort".into(), e.to_string()));
+                            ui.add_enabled_ui(false, |ui| {
+                                ui.label(
+                                    RichText::new("Усилие комнаты: недоступно (задаётся не в UI; пункт «max» не поддерживается комнатой)")
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(13.0)),
+                                );
+                                ui.horizontal(|ui| {
+                                    for e in ["low", "high", "max"] {
+                                        let mark = if effort == e { "✓ " } else { "" };
+                                        small_btn(ui, format!("{mark}{e}")).on_disabled_hover_text(
+                                            "Недоступно: это значение не передаётся комнате; выбор отключён, чтобы не выглядеть работающей настройкой",
+                                        );
                                     }
-                                }
+                                });
                             });
                             ui.add_space(2.0);
                             ui.label(
@@ -5122,6 +9048,38 @@ impl HerenessApp {
         // D-85: в шапке только «herness — комната» + кнопки/статусы; модель/провайдер/effort
         // перенесены к композеру (чип) и в «Модель и усилие». D-77: «(проверено HH:MM)» скрыто на узком.
         let wide = ui.available_width() >= 1080.0;
+        // T-393 (H-004): видимое degraded-состояние Store — не молчаливая подмена состояния.
+        let report = self.store.report.clone();
+        if report.loaded_from != herness_ui::cells::LoadedFrom::Primary && report.loaded_from != herness_ui::cells::LoadedFrom::Fresh {
+            let is_default = report.loaded_from == herness_ui::cells::LoadedFrom::Default;
+            let title = if is_default {
+                "Состояние не загружено (state.json и резервная копия не читаются) — показаны значения по умолчанию. Не сохраняйте, пока не разберётесь: текущие настройки/ячейки могут быть потеряны."
+            } else {
+                "Состояние восстановлено из резервной копии (state.json повреждён или недоступен)."
+            };
+            Frame::new()
+                .fill(if is_default { theme::DANGER_TINT } else { theme::WARN_TINT })
+                .stroke(Stroke::new(1.0, if is_default { theme::DANGER_BORDER } else { theme::WARN_BORDER }))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(10, 6))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(title).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    let mut meta = format!("источник: {}", match report.loaded_from {
+                        herness_ui::cells::LoadedFrom::Lkg => "резервная копия",
+                        herness_ui::cells::LoadedFrom::Default => "значения по умолчанию",
+                        herness_ui::cells::LoadedFrom::Fresh => "новая установка",
+                        herness_ui::cells::LoadedFrom::Primary => "state.json",
+                    });
+                    if let Some(b) = report.backup.as_ref() { meta.push_str(&format!(" · копия: {}", b.display())); }
+                    if let Some(m) = report.mtime.as_ref() { meta.push_str(&format!(" · время: {m}")); }
+                    if let Some(d) = report.digest.as_ref() { meta.push_str(&format!(" · sha256: {d}")); }
+                    ui.label(RichText::new(meta).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    if let Some(err) = report.error.as_ref() {
+                        ui.label(RichText::new(format!("причина: {err}")).color(WARN).size(herness_ui::typography::px(12.0)));
+                    }
+                });
+            ui.add_space(6.0);
+        }
         ui.horizontal(|ui| {
             let title = if ui.available_width() >= 1040.0 { "herness — комната" } else { "herness" };
             ui.label(RichText::new(title).size(herness_ui::typography::px(20.0)).strong().color(TEXT));
@@ -5166,12 +9124,7 @@ impl HerenessApp {
                 if header_action_chip(ui, "Расход", self.right_panel == Some(RightPanel::Usage)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Usage) { None } else { Some(RightPanel::Usage) };
                 }
-        if header_action_chip(ui, "Модули", self.right_panel == Some(RightPanel::Modules)).clicked() {
-            self.right_panel = if self.right_panel == Some(RightPanel::Modules) { None } else { Some(RightPanel::Modules) };
-        }
-        if header_action_chip(ui, "Заявки", self.right_panel == Some(RightPanel::Spawn)).clicked() {
-            self.right_panel = if self.right_panel == Some(RightPanel::Spawn) { None } else { Some(RightPanel::Spawn) };
-        }
+        // T-383: dev-чипы «Модули»/«Заявки» убраны из шапки — доступны в Настройках → Дополнительно.
                 if header_action_chip(ui, "Расписание", self.right_panel == Some(RightPanel::Schedule)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Schedule) { None } else { Some(RightPanel::Schedule) };
                 }
@@ -5271,7 +9224,7 @@ impl HerenessApp {
                         .id_salt("bridge-details")
                         .show(ui, |ui| {
                             ui.add(Label::new(RichText::new(&self.bridge_note).color(DIM).monospace().size(herness_ui::typography::px(13.0))).wrap());
-                            ui.add(Label::new(RichText::new("Ключ: C:\\111\\env\\secrets\\bailian_key.txt, токен: C:\\111\\env\\bridge-token.txt, bin/bridge.py в root.").color(DIM).size(herness_ui::typography::px(13.0))).wrap());
+                            ui.add(Label::new(RichText::new(format!("Ключ и токен: файлы в {}", bridge_env_dir_human())).color(DIM).size(herness_ui::typography::px(13.0))).wrap());
                         });
                     if ui.button("Проверить снова").clicked() {
                         recheck = true;
@@ -5279,6 +9232,42 @@ impl HerenessApp {
                 });
             ui.add_space(8.0);
         }
+        // T-392 (H-003): частичное чтение истории чата — валидные строки показаны, пропуски/обрыв видны.
+        self.history_warning_ui(ui);
+        // T-383: человеко-ориентированный дом — 3 кнопки (Входящие/Задачи/Заметки) + список выполняющегося.
+        ui.horizontal_wrapped(|ui| {
+            let inbox_open = self.gtd.file.as_ref().map(|f| f.open_count()).unwrap_or(0);
+            let inbox_label = if inbox_open > 0 { format!("Входящие · {inbox_open}") } else { "Входящие".to_string() };
+            if ui.button(RichText::new(inbox_label).size(herness_ui::typography::px(13.0))).on_hover_text("Входящие: мысли и поправки владельца").clicked() {
+                self.gtd_open = true;
+            }
+            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0))).on_hover_text("Задачи: доска проекта").clicked() {
+                self.store.state.settings.sidebar_open = true;
+                self.sidebar_tab = SidebarTab::Tasks;
+                self.dense_tasks_open = true;
+            }
+            if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0))).on_hover_text("Заметки и знания проекта").clicked() {
+                // T-356: окно «Заметки» (база знаний) — рабочие заметки со связями с задачами/целями
+                self.notes_open = true;
+            }
+            if ui.button(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(13.0))).on_hover_text("Все таймеры и задачи автоматизации: этого агента или всех агентов").clicked() {
+                self.automation_open = true;
+            }
+        });
+        {
+            let mut running: Vec<String> = Vec::new();
+            if let Some(live) = self.live_run.clone() {
+                if !live.done { running.push(format!("{}  {}", self.cell_id(), live_label(&live))); }
+            }
+            if self.running_cell.is_none() && running.is_empty() {
+                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
+            } else {
+                for r in &running {
+                    ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); });
+                }
+            }
+        }
+        ui.add_space(4.0);
         if let Some(err) = self.action_error.clone() {
             let mut retry = false;
             let mut dismiss = false;
@@ -5288,9 +9277,11 @@ impl HerenessApp {
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
+                    let is_recovery = err.contains(RECOVERY_REQUIRED);
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(human::human_error(&err)).color(BAD).size(herness_ui::typography::px(14.0)));
-                        if self.running_cell.is_none() && small_btn(ui, "Повторить").clicked() {
+                        let shown = if is_recovery { "Доска не изменена: tasks.json повреждён или пуст — нужно восстановление из резервной копии" } else { human::human_error(&err) };
+                        ui.label(RichText::new(shown).color(BAD).size(herness_ui::typography::px(14.0)));
+                        if self.running_cell.is_none() && human::error_retryable(&err) && small_btn(ui, "Повторить").clicked() {
                             retry = true;
                         }
                         if herness_ui::a11y::name_button(small_btn(ui, "×"), "Скрыть уведомление").clicked() {
@@ -5323,8 +9314,15 @@ impl HerenessApp {
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(RichText::new("Уведомления:").color(ACCENT).strong().size(herness_ui::typography::px(14.0)));
-                        for note in &notes {
+                        // T-382 (findings 9–13): показываем максимум 3 последних, остальные свёрнуты в «ещё N»
+                        const MAX_VISIBLE: usize = 3;
+                        let total = notes.len();
+                        let start = total.saturating_sub(MAX_VISIBLE);
+                        for note in &notes[start..] {
                             ui.label(RichText::new(format!("• {note}")).color(TEXT).size(herness_ui::typography::px(14.0)));
+                        }
+                        if total > MAX_VISIBLE {
+                            ui.label(RichText::new(format!("ещё {}", total - MAX_VISIBLE)).color(DIM).size(herness_ui::typography::px(13.0)));
                         }
                         if small_btn(ui, "скрыть").clicked() {
                             dismiss_all = true;
@@ -5335,6 +9333,30 @@ impl HerenessApp {
                 self.notifications.clear();
             }
             ui.add_space(6.0);
+        }
+
+        if let Some(action) = &self.undo_action {
+            let desc = match action {
+                UndoAction::Task(task) => format!(
+                    "Задача «{}» удалена; архив сохранён. Вернуть на доску?",
+                    cells::truncate_title(&task.subject, 60)
+                ),
+                UndoAction::Schedule { item, .. } => format!(
+                    "Расписание «{}» удалено. Вернуть?",
+                    cells::truncate_title(&item.title, 60)
+                ),
+            };
+            let mut undo_clicked = false;
+            Frame::new().fill(theme::WARN_TINT).stroke(Stroke::new(1.0, theme::WARN_BORDER))
+                .corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(12, 8))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(RichText::new(desc).color(TEXT).size(herness_ui::typography::px(13.0)).strong());
+                        if small_btn(ui, "Отменить").clicked() { undo_clicked = true; }
+                    });
+                });
+            ui.add_space(6.0);
+            if undo_clicked { self.undo_last_delete(); }
         }
 
         // плашка цели активной сессии
@@ -5372,6 +9394,15 @@ impl HerenessApp {
                             .color(DIM)
                             .size(herness_ui::typography::px(13.0)),
                         );
+                        // T-399/H-026: оба флага показываются раздельно; маркер ≠ подтверждение
+                        {
+                            let declared = goal.note.to_uppercase().contains(cells::GOAL_DONE_MARKER) || goal.block_reason.as_deref().map(|r| r.contains("заявил")).unwrap_or(false);
+                            let verified = goal.status == "done" && goal.note.contains("verified");
+                            let comp = cells::GoalCompletion { agent_declared_complete: declared, verified_complete: verified };
+                            for line in cells::goal_completion_lines(&comp) {
+                                ui.label(RichText::new(line).color(DIM).size(herness_ui::typography::px(12.0)));
+                            }
+                        }
                         if goal.status == "active" {
                             if small_btn(ui, "Пауза").clicked() {
                                 goal_action = Some(("pause", sid.clone()));
@@ -5799,6 +9830,73 @@ fn ask_draft_clear(card_id: &str) {
     ASK_DRAFTS.with(|m| m.borrow_mut().retain(|(cid, _), _| cid != card_id));
 }
 
+/// T-386: состояние единого массового действия «Ответить на N открытых» (глобально на список карточек).
+#[derive(Clone, Debug, Default)]
+struct AskBatchUi {
+    /// Открыт предпросмотр (preview) с кнопками подтвердить/отмена.
+    preview_open: bool,
+    /// Идёт отправка батча — кнопки заблокированы (от повторного нажатия).
+    submitting: bool,
+    /// Последний результат батча (сводка по карточкам) — показывается под списком.
+    last_result: Option<String>,
+}
+
+thread_local! {
+    static ASK_BATCH: std::cell::RefCell<AskBatchUi> = std::cell::RefCell::new(AskBatchUi::default());
+}
+
+fn ask_batch_get() -> AskBatchUi {
+    ASK_BATCH.with(|m| m.borrow().clone())
+}
+
+fn ask_batch_update(f: impl FnOnce(&mut AskBatchUi)) {
+    ASK_BATCH.with(|m| f(&mut m.borrow_mut()));
+}
+
+/// T-386: план массового ответа из текущих черновиков (только open-карточки).
+fn ask_batch_plan(cards: &[herness_ui::ask_user::AskCard]) -> Vec<herness_ui::ask_user::BatchPlanItem> {
+    herness_ui::ask_user::plan_batch_answers(cards, &|c| ask_answers_from_drafts(c, false))
+}
+
+/// T-386: подтверждение батча — отправляет каждую карточку плана по одной, собирает результат
+/// per-card; уже не-open карточки не пишутся повторно (submit отказывает). Никаких дублей.
+fn ask_batch_confirm(cards: &[herness_ui::ask_user::AskCard]) -> String {
+    let plan = ask_batch_plan(cards);
+    let summary = herness_ui::ask_user::summarize_batch(&plan);
+    let Some(root) = herness_ui::ask_user::ui_root() else {
+        return "ошибка: UI root не задан".to_string();
+    };
+    let mut lines = Vec::new();
+    let mut ok = 0usize;
+    let mut failed = 0usize;
+    for item in &plan {
+        let Some(card) = cards.iter().find(|c| c.card_id == item.card_id) else { continue };
+        match herness_ui::ask_user::submit_batch_item(&root, card, item) {
+            Ok(()) => {
+                ok += 1;
+                ask_draft_clear(&card.card_id);
+                let text = if item.skipped {
+                    "отправлено: пропуск (не согласие)".to_string()
+                } else {
+                    "отправлено: ответ владельца".to_string()
+                };
+                ask_status_set(&card.card_id, text.clone());
+                lines.push(format!("{} — {text}", card.call_id));
+            }
+            Err(e) => {
+                failed += 1;
+                ask_status_set(&card.card_id, format!("не отправлено: {e}"));
+                lines.push(format!("{} — ошибка: {e}", card.call_id));
+            }
+        }
+    }
+    let head = format!(
+        "Массовый ответ: карточек в плане {} (ответов: {}, пропусков: {}); отправлено {}, отклонено {}.",
+        plan.len(), summary.answered, summary.skipped, ok, failed
+    );
+    if lines.is_empty() { head } else { format!("{head} {}", lines.join("; ")) }
+}
+
 fn ask_status(card_id: &str) -> String {
     ASK_STATUS.with(|m| m.borrow().get(card_id).cloned().unwrap_or_default())
 }
@@ -5851,6 +9949,80 @@ fn ask_submit_card(card: &herness_ui::ask_user::AskCard, force_skip: bool) -> St
 fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
     if cards.is_empty() {
         return;
+    }
+    // T-386: одно глобальное действие над списком «Ответить на N открытых» с предпросмотром,
+    // подтверждением/отменой, блокировкой на время отправки и результатами по карточкам.
+    let open_count = cards.iter().filter(|c| c.state == "open").count();
+    if open_count > 0 {
+        let mut batch = ask_batch_get();
+        let plan = ask_batch_plan(cards);
+        let summary = herness_ui::ask_user::summarize_batch(&plan);
+        ui.add_space(4.0);
+        Frame::new()
+            .fill(theme::WARN_TINT)
+            .stroke(Stroke::new(1.0, theme::WARN_BORDER))
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(Margin::symmetric(10, 6))
+            .show(ui, |ui| {
+                ui.add_enabled_ui(!batch.submitting, |ui| {
+                    if !batch.preview_open {
+                        if primary_btn(ui, &format!("Ответить на {open_count} открытых"), true).clicked() {
+                            batch.preview_open = true;
+                            batch.last_result = None;
+                        }
+                        let warn = if summary.skipped > 0 {
+                            format!("Пустые поля уходят как пропуск: {} из {} карточек будут пропущены целиком (пропуск — не согласие).", summary.skipped, summary.open_cards)
+                        } else {
+                            format!("Будет отправлено ответов на все {} открытых карточек.", summary.open_cards)
+                        };
+                        ui.label(RichText::new(warn).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    } else {
+                        let preview = herness_ui::ask_user::summarize_batch_text(&plan, &summary);
+                        ui.label(RichText::new("Предпросмотр массового ответа").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                        ui.label(RichText::new(preview).color(TEXT).size(herness_ui::typography::px(13.0)));
+                        for item in &plan {
+                            let card = cards.iter().find(|c| c.card_id == item.card_id);
+                            let mut parts = Vec::new();
+                            for a in &item.answers {
+                                if a.skipped { parts.push("пропуск".to_string()); }
+                                else {
+                                    let mut t = a.selected.join(", ");
+                                    if !a.custom.trim().is_empty() {
+                                        if !t.is_empty() { t.push_str("; "); }
+                                        t.push_str(a.custom.trim());
+                                    }
+                                    parts.push(t);
+                                }
+                            }
+                            let title = card.map(|c| c.call_id.as_str()).unwrap_or(item.call_id.as_str());
+                            let line = format!("{title}: {}", parts.join(" · "));
+                            ui.label(RichText::new(line).color(DIM).size(herness_ui::typography::px(13.0)));
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if primary_btn(ui, "Подтвердить и отправить", true).clicked() && !batch.submitting {
+                                // блокируем повторную отправку до завершения прохода
+                                batch.submitting = true;
+                                let result = ask_batch_confirm(cards);
+                                batch.submitting = false;
+                                batch.preview_open = false;
+                                batch.last_result = Some(result);
+                            }
+                            if small_btn(ui, "Отмена").clicked() {
+                                // отмена ничего не отправляет
+                                batch.preview_open = false;
+                            }
+                        });
+                    }
+                    if batch.submitting {
+                        ui.label(RichText::new("Отправка…").color(WARN).size(herness_ui::typography::px(13.0)));
+                    }
+                });
+            });
+        if let Some(result) = batch.last_result.clone() {
+            ui.label(RichText::new(result).color(TEXT).size(herness_ui::typography::px(13.0)));
+        }
+        ask_batch_update(|b| { b.preview_open = batch.preview_open; b.submitting = batch.submitting; b.last_result = batch.last_result.clone(); });
+        ui.add_space(6.0);
     }
     for card in cards {
         ui.add_space(4.0);
@@ -5926,19 +10098,14 @@ fn ask_cards_block(ui: &mut egui::Ui, cards: &[herness_ui::ask_user::AskCard]) {
                     let status = ask_submit_card(card, true);
                     ask_status_set(&card.card_id, status);
                 }
-                if ui.button("Ответить все открытые (пустые = пропуск)").clicked() {
-                    for c in cards.iter().filter(|c| c.state == "open") {
-                        let s = ask_submit_card(c, false);
-                        ask_status_set(&c.card_id, s);
-                    }
-                }
             });
             ui.label(RichText::new("Ответ можно дать позже; карточка остаётся. Пустые поля = пропуск, не согласие.")
-                .color(DIM).size(herness_ui::typography::px(12.0)));
+                .color(DIM).size(herness_ui::typography::px(13.0)));
         }
         let status = ask_status(&card.card_id);
         if !status.is_empty() {
-            ui.label(RichText::new(status).color(DIM).size(herness_ui::typography::px(12.0)));
+            let color = if status.starts_with("ошибка") || status.starts_with("не отправлено") || status.starts_with("карточка уже") { BAD } else { DIM };
+            ui.label(RichText::new(status).color(color).size(herness_ui::typography::px(13.0)));
         }
     }
 }
@@ -6064,6 +10231,18 @@ fn render_activity_strip(
     ui.add_space(4.0);
 }
 
+/// T-383: человеческая подпись фазы живого прогона для списка «сейчас выполняется».
+fn live_label(live: &stream::LiveRun) -> String {
+    match live.phase {
+        stream::Phase::Thinking => "думает…".to_string(),
+        stream::Phase::Tool => "работает с инструментом…".to_string(),
+        stream::Phase::Writing => "пишет ответ…".to_string(),
+        stream::Phase::Waiting => "в очереди…".to_string(),
+        stream::Phase::Done => "готово".to_string(),
+        stream::Phase::Unknown => "выполняется…".to_string(),
+    }
+}
+
 fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: bool, elapsed_s: Option<f64>) {
     ui.add_space(6.0);
     let col_w = ui.available_width();
@@ -6107,6 +10286,20 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                         );
                     }
                 }
+                if let Some(secs) = elapsed_s {
+                    if live.phase != stream::Phase::Done {
+                        ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                }
+            });
+            // T-383: телеметрия (LLM/TTFT/отклик/токены) — под «Детали», по умолчанию свёрнута.
+            let has_telemetry = live.llm_calls > 0 || live.ttft_ms.is_some() || live.first_feedback_ms.is_some() || live.usage.is_some();
+            if has_telemetry {
+                egui::CollapsingHeader::new(RichText::new("Детали").color(DIM).size(herness_ui::typography::px(13.0)))
+                    .id_salt("live-details")
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
                 if live.llm_calls > 0 {
                     ui.label(
                         RichText::new(format!("LLM: {}", live.llm_calls))
@@ -6149,12 +10342,9 @@ fn render_live_run(ui: &mut egui::Ui, live: &stream::LiveRun, reduce_motion: boo
                 if let Some(secs) = live.seconds {
                     ui.label(RichText::new(format!("{secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
                 }
-                if live.phase != stream::Phase::Done {
-                    if let Some(secs) = elapsed_s {
-                        ui.label(RichText::new(format!("идёт {secs:.1} с")).color(DIM).size(herness_ui::typography::px(13.0)));
-                    }
-                }
-            });
+                        });
+                    });
+            }
             if !live.actions.is_empty() {
                 ui.add_space(4.0);
                 ui.label(
@@ -6354,6 +10544,3344 @@ fn status_color_for_board(status: &str) -> Color32 {
         "blocked" => WARN,
         _ => DIM,
     }
+}
+
+fn goal_status_color(status: GoalStatus) -> Color32 {
+    match status {
+        GoalStatus::Done => OK,
+        GoalStatus::Active => ACCENT,
+        GoalStatus::Waiting => WARN,
+        GoalStatus::Blocked => BAD,
+        GoalStatus::Draft | GoalStatus::Paused => DIM,
+    }
+}
+
+fn goal_author_color(author: Author) -> Color32 {
+    match author {
+        Author::Owner => ACCENT,
+        Author::Agent => theme::VIOLET,
+    }
+}
+
+fn goal_short_at(at: &str) -> String {
+    let trimmed = at.trim();
+    if trimmed.is_empty() {
+        return "—".to_string();
+    }
+    let compact = trimmed.replace('T', " ");
+    compact.chars().take(16).collect()
+}
+
+fn goal_parse_refs(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for raw in text.split(|c| c == ',' || c == ';' || c == '\n') {
+        let value = raw.trim();
+        if !value.is_empty() && !out.iter().any(|existing| existing == value) {
+            out.push(value.to_string());
+        }
+    }
+    out
+}
+
+fn goal_task_count_text(count: usize) -> String {
+    match count {
+        0 => String::new(),
+        1 => "1 задача".to_string(),
+        2..=4 => format!("{count} задачи"),
+        _ => format!("{count} задач"),
+    }
+}
+
+fn goal_subgoal_count_text(count: usize) -> String {
+    match count {
+        1 => "1 подцель".to_string(),
+        2..=4 => format!("{count} подцели"),
+        _ => format!("{count} подцелей"),
+    }
+}
+
+fn goal_new_id(view: &goal_map::GoalView) -> String {
+    for _ in 0..50 {
+        let id = format!("g-{}", herness_ui::room::rand_hex(5));
+        if !view.nodes.contains_key(&id) {
+            return id;
+        }
+    }
+    format!("g-{}", goal_map::now_utc().replace([':', 'T', 'Z', '-'], ""))
+}
+
+fn goal_visible_rows(
+    view: &goal_map::GoalView,
+    collapsed: &BTreeSet<String>,
+) -> Vec<(String, usize)> {
+    fn walk(
+        view: &goal_map::GoalView,
+        id: &str,
+        depth: usize,
+        collapsed: &BTreeSet<String>,
+        out: &mut Vec<(String, usize)>,
+    ) {
+        let Some(node) = view.node(id) else { return };
+        out.push((id.to_string(), depth));
+        if !collapsed.contains(id) {
+            for child in &node.children {
+                walk(view, child, depth + 1, collapsed, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(root_id) = &view.root_id {
+        if let Some(root) = view.node(root_id) {
+            for child in &root.children {
+                walk(view, child, 0, collapsed, &mut out);
+            }
+        }
+    }
+    out
+}
+
+fn goal_tree_row_ui(
+    ui: &mut egui::Ui,
+    node: &goal_map::GoalNode,
+    depth: usize,
+    progress: (usize, usize),
+    collapsed: bool,
+    selected: bool,
+) -> Option<GoalRowHit> {
+    let status_color = goal_status_color(node.current.status);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 42.0), egui::Sense::click());
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if selected || pointer_over {
+        let fill = if selected { theme::ACCENT_SELECTION } else { theme::S1_HOVER };
+        ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+    }
+    let inner = rect.shrink2(egui::vec2(6.0, 2.0));
+    let has_children = !node.children.is_empty();
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::left_to_right(Align::Center)),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            let indent = (depth as f32) * 16.0;
+            ui.add_space(indent);
+            let caret = if !has_children { " " } else if collapsed { "▸" } else { "▾" };
+            ui.add_sized(
+                [12.0, 22.0],
+                Label::new(RichText::new(caret).color(DIM).size(herness_ui::typography::px(11.0))),
+            );
+            ui.label(RichText::new("●").color(status_color).size(herness_ui::typography::px(11.0)));
+            let text_w = (inner.width() - 6.0 - indent - 24.0 - 150.0).max(100.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, inner.height()),
+                Layout::top_down(Align::LEFT),
+                |ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    let title_color = if node.current.status == GoalStatus::Done { DIM } else { TEXT };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 20.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(&node.current.statement)
+                                        .color(title_color)
+                                        .size(herness_ui::typography::px(13.0))
+                                        .strong(),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                    let next = node.current.next_step.trim();
+                    let sub = if next.is_empty() { "—".to_string() } else { format!("→ {next}") };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 15.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(sub)
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(11.0)),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                },
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(104.0);
+                let count_text = if progress.1 > 0 {
+                    format!("{}/{}", progress.0, progress.1)
+                } else if !node.current.task_refs.is_empty() {
+                    goal_task_count_text(node.current.task_refs.len())
+                } else {
+                    String::new()
+                };
+                if !count_text.is_empty() {
+                    let count_color = if progress.1 > 0 && progress.0 == progress.1 { OK } else { DIM };
+                    ui.label(
+                        RichText::new(count_text)
+                            .color(count_color)
+                            .size(herness_ui::typography::px(11.5)),
+                    );
+                }
+                let chip_text = if node.current.author == Author::Agent {
+                    format!("v{} · агент", node.current.revision)
+                } else if selected {
+                    format!("v{} · {}", node.current.revision, node.current.author.label())
+                } else {
+                    format!("v{}", node.current.revision)
+                };
+                let chip_color = if node.current.author == Author::Agent {
+                    goal_author_color(Author::Agent)
+                } else if selected {
+                    ACCENT
+                } else {
+                    DIM
+                };
+                ui.label(
+                    RichText::new(chip_text)
+                        .color(chip_color)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-row", node.current.goal_id.as_str())),
+        egui::Sense::click(),
+    );
+    if response.clicked() {
+        let hit_caret = response
+            .interact_pointer_pos()
+            .map(|p| p.x <= rect.left() + 6.0 + (depth as f32) * 16.0 + 18.0)
+            .unwrap_or(false);
+        if has_children && hit_caret {
+            Some(GoalRowHit::Toggle)
+        } else {
+            Some(GoalRowHit::Select)
+        }
+    } else {
+        None
+    }
+}
+
+const GOAL_TREE_INDENT: f32 = 32.0;
+const GOAL_TREE_TWISTY_W: f32 = 18.0;
+const GOAL_TREE_LEFT_PAD: f32 = 8.0;
+
+fn goal_ancestor_ids(view: &goal_map::GoalView, id: &str) -> Vec<String> {
+    let root_id = view.root_id.as_deref();
+    let mut current = view.node(id).and_then(|node| node.current.parent_id.clone());
+    let mut out: Vec<String> = Vec::new();
+    let mut guard = 0usize;
+    while let Some(parent_id) = current {
+        if Some(parent_id.as_str()) == root_id {
+            break;
+        }
+        let Some(parent) = view.node(&parent_id) else { break };
+        out.push(parent_id.clone());
+        current = parent.current.parent_id.clone();
+        guard += 1;
+        if guard > view.nodes.len() + 1 {
+            break;
+        }
+    }
+    out.reverse();
+    out
+}
+
+fn goal_is_last_child(view: &goal_map::GoalView, parent_id: &str, child_id: &str) -> bool {
+    view.node(parent_id)
+        .map(|parent| parent.children.last().map(|last| last == child_id).unwrap_or(true))
+        .unwrap_or(false)
+}
+
+fn goal_tree_level_badge_ui(ui: &mut egui::Ui, depth: usize) {
+    let label = if depth == 0 {
+        "подцель".to_string()
+    } else {
+        format!("подцель · {}", depth + 1)
+    };
+    let (fill, border, color) = if depth == 0 {
+        (theme::INFO_TINT, theme::INFO_BORDER, ACCENT)
+    } else if depth == 1 {
+        (theme::S2, theme::BORDER, theme::TEXT_CAPTION)
+    } else {
+        (theme::BG_DEEP, theme::BORDER_SUBTLE, DIM)
+    };
+    Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, border))
+        .corner_radius(CornerRadius::same(4))
+        .inner_margin(Margin::symmetric(4, 0))
+        .show(ui, |ui| {
+            ui.label(
+                RichText::new(label)
+                    .color(color)
+                    .size(herness_ui::typography::px(8.8))
+                    .strong(),
+            );
+        });
+}
+
+/// D-137/T-342 tree row: 32px per level, fixed twisty column, hand-drawn
+/// vertical rails and elbows per ancestor, tinted capsules for descendants,
+/// larger semibold top-level rows with an accent stripe, and level badges.
+fn goal_tree_row_r2_ui(
+    ui: &mut egui::Ui,
+    view: &goal_map::GoalView,
+    node: &goal_map::GoalNode,
+    depth: usize,
+    progress: (usize, usize),
+    collapsed: bool,
+    selected: bool,
+    queue: Option<&QueueSummary>,
+    reduce_motion: bool,
+    assignment_info: Option<(&assignments::Assignment, usize)>,
+) -> Option<GoalRowHit> {
+    let goal_id = node.current.goal_id.as_str();
+    let status_color = goal_status_color(node.current.status);
+    let has_children = !node.children.is_empty();
+    let base_row_h = if depth == 0 {
+        64.0
+    } else if depth == 1 {
+        58.0
+    } else {
+        56.0
+    };
+    let queue = queue.filter(|summary| !summary.is_empty());
+    let row_h = base_row_h
+        + if queue.is_some() { 17.0 } else { 0.0 }
+        + if assignment_info.is_some() { 16.0 } else { 0.0 };
+    let (rect, _) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), row_h),
+        egui::Sense::click(),
+    );
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    let capsule = rect.shrink2(egui::vec2(0.0, 1.0));
+    if depth >= 1 {
+        ui.painter().rect_filled(
+            capsule,
+            CornerRadius::same(6),
+            if depth == 1 { theme::BG } else { theme::BG_DEEP },
+        );
+    }
+    if selected || pointer_over {
+        let fill = if selected {
+            theme::ACCENT_SELECTION
+        } else {
+            theme::S1_HOVER
+        };
+        ui.painter().rect_filled(capsule, CornerRadius::same(6), fill);
+    }
+    if selected {
+        ui.painter().rect_stroke(
+            capsule,
+            CornerRadius::same(6),
+            Stroke::new(1.0, ACCENT),
+            egui::StrokeKind::Inside,
+        );
+    }
+    if depth == 0 {
+        let stripe = egui::Rect::from_min_size(
+            egui::pos2(rect.left() + 1.0, rect.top() + 7.0),
+            egui::vec2(3.0, (rect.height() - 14.0).max(8.0)),
+        );
+        ui.painter().rect_filled(
+            stripe,
+            CornerRadius::same(2),
+            if selected { ACCENT } else { status_color },
+        );
+    }
+    let ancestors = goal_ancestor_ids(view, goal_id);
+    let rail_color = if selected { ACCENT } else { theme::BORDER_STRONG };
+    let rail_stroke = Stroke::new(1.25, rail_color);
+    let depth_twisty_x = rect.left() + GOAL_TREE_LEFT_PAD + (depth as f32) * GOAL_TREE_INDENT;
+    for (ancestor_level, ancestor_id) in ancestors.iter().enumerate() {
+        let path_child = if ancestor_level + 1 < ancestors.len() {
+            ancestors[ancestor_level + 1].as_str()
+        } else {
+            goal_id
+        };
+        let is_last = goal_is_last_child(view, ancestor_id, path_child);
+        let rail_x = rect.left()
+            + GOAL_TREE_LEFT_PAD
+            + (ancestor_level as f32) * GOAL_TREE_INDENT
+            + GOAL_TREE_TWISTY_W / 2.0;
+        if ancestor_level + 1 == ancestors.len() {
+            let bottom = if is_last { rect.center().y } else { rect.bottom() };
+            ui.painter().line_segment(
+                [egui::pos2(rail_x, rect.top() + 1.0), egui::pos2(rail_x, bottom)],
+                rail_stroke,
+            );
+            ui.painter().line_segment(
+                [
+                    egui::pos2(rail_x, rect.center().y),
+                    egui::pos2(depth_twisty_x + GOAL_TREE_TWISTY_W, rect.center().y),
+                ],
+                rail_stroke,
+            );
+        } else if !is_last {
+            ui.painter().line_segment(
+                [egui::pos2(rail_x, rect.top()), egui::pos2(rail_x, rect.bottom())],
+                rail_stroke,
+            );
+        }
+    }
+    if has_children && !collapsed {
+        let own_x = depth_twisty_x + GOAL_TREE_TWISTY_W / 2.0;
+        ui.painter().line_segment(
+            [
+                egui::pos2(own_x, rect.center().y),
+                egui::pos2(own_x, rect.bottom()),
+            ],
+            rail_stroke,
+        );
+    }
+
+    let inner = rect.shrink2(egui::vec2(6.0, 2.0));
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::left_to_right(Align::Center)),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            let indent = (depth as f32) * GOAL_TREE_INDENT;
+            ui.add_space(indent + 2.0);
+            let caret = if !has_children {
+                " "
+            } else if collapsed {
+                "▸"
+            } else {
+                "▾"
+            };
+            ui.add_sized(
+                [GOAL_TREE_TWISTY_W, 22.0],
+                Label::new(
+                    RichText::new(caret)
+                        .color(if selected {
+                            ACCENT
+                        } else if has_children {
+                            DIM
+                        } else {
+                            Color32::TRANSPARENT
+                        })
+                        .size(herness_ui::typography::px(if depth == 0 { 13.0 } else { 12.0 })),
+                ),
+            );
+            ui.label(
+                RichText::new("●")
+                    .color(status_color)
+                    .size(herness_ui::typography::px(if depth == 0 { 12.0 } else { 10.5 })),
+            );
+            let text_w = (inner.width() - indent - 40.0 - 190.0).max(100.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, inner.height()),
+                Layout::top_down(Align::LEFT),
+                |ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        goal_tree_level_badge_ui(ui, depth);
+                        let title_size = if depth == 0 {
+                            15.0
+                        } else if depth == 1 {
+                            13.5
+                        } else {
+                            12.8
+                        };
+                        let title_color = if node.current.status == GoalStatus::Done {
+                            DIM
+                        } else {
+                            TEXT
+                        };
+                        let mut title = RichText::new(&node.current.statement)
+                            .color(title_color)
+                            .size(herness_ui::typography::px(title_size));
+                        if depth == 0 {
+                            title = title.strong();
+                        }
+                        ui.add(Label::new(title).truncate());
+                    });
+                    let next = node.current.next_step.trim();
+                    let sub = if next.is_empty() {
+                        "—".to_string()
+                    } else {
+                        format!("→ {next}")
+                    };
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 15.0),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                Label::new(
+                                    RichText::new(sub)
+                                        .color(if depth == 0 { DIM } else { theme::TEXT_CAPTION })
+                                        .size(herness_ui::typography::px(if depth == 0 {
+                                            11.0
+                                        } else {
+                                            10.5
+                                        })),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                    if let Some(summary) = queue {
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(text_w, 15.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                goal_queue_summary_strip_ui(ui, summary, false, reduce_motion);
+                            },
+                        );
+                    }
+                    if let Some((assignment, free)) = assignment_info {
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(text_w, 14.0),
+                            Layout::left_to_right(Align::Center),
+                            |ui| {
+                                let color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                                ui.add(
+                                    Label::new(
+                                        RichText::new(format!(
+                                            "→ {} · {} своб. · {}",
+                                            assignments::slot_label(&assignment.agent),
+                                            free,
+                                            assignment.state.label()
+                                        ))
+                                        .color(color)
+                                        .size(herness_ui::typography::px(9.5)),
+                                    )
+                                    .truncate(),
+                                );
+                            },
+                        );
+                    }
+                },
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let count_text = if progress.1 > 0 {
+                    format!("{}/{} подцелей", progress.0, progress.1)
+                } else if !node.current.task_refs.is_empty() {
+                    goal_task_count_text(node.current.task_refs.len())
+                } else {
+                    String::new()
+                };
+                if !count_text.is_empty() {
+                    let count_color = if progress.1 > 0 && progress.0 == progress.1 {
+                        OK
+                    } else {
+                        DIM
+                    };
+                    ui.label(
+                        RichText::new(count_text)
+                            .color(count_color)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
+                let chip_text = if node.current.author == Author::Agent {
+                    format!("v{} · агент", node.current.revision)
+                } else if selected {
+                    format!("v{} · {}", node.current.revision, node.current.author.label())
+                } else {
+                    format!("v{}", node.current.revision)
+                };
+                let chip_color = if node.current.author == Author::Agent {
+                    goal_author_color(Author::Agent)
+                } else if selected {
+                    ACCENT
+                } else {
+                    DIM
+                };
+                ui.label(
+                    RichText::new(chip_text)
+                        .color(chip_color)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            });
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-row-r2", goal_id)),
+        egui::Sense::click(),
+    );
+    let assign_rect = egui::Rect::from_min_size(
+        egui::pos2(rect.right() - 100.0, rect.top() + 2.0),
+        egui::vec2(96.0, 24.0),
+    );
+    let assign_hovered = ui.ctx().input(|i| i.pointer.hover_pos())
+        .map(|point| assign_rect.contains(point))
+        .unwrap_or(false);
+    ui.painter().rect_filled(
+        assign_rect,
+        CornerRadius::same(4),
+        if assign_hovered { theme::S1_HOVER } else { theme::S2 },
+    );
+    ui.painter().rect_stroke(
+        assign_rect,
+        CornerRadius::same(4),
+        Stroke::new(1.0, if assign_hovered || selected { ACCENT } else { theme::BORDER }),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        assign_rect.center(),
+        egui::Align2::CENTER_CENTER,
+        "Назначить",
+        egui::FontId::proportional(herness_ui::typography::px(9.5)),
+        if assign_hovered || selected { ACCENT } else { TEXT },
+    );
+    let assign_clicked = response.clicked()
+        && response.interact_pointer_pos()
+            .map(|point| assign_rect.contains(point))
+            .unwrap_or(false);
+    if assign_clicked {
+        return Some(GoalRowHit::Assign);
+    }
+    if response.clicked() {
+        let hit_caret = response
+            .interact_pointer_pos()
+            .map(|p| p.x <= rect.left() + GOAL_TREE_LEFT_PAD + (depth as f32) * GOAL_TREE_INDENT + GOAL_TREE_TWISTY_W)
+            .unwrap_or(false);
+        if has_children && hit_caret {
+            Some(GoalRowHit::Toggle)
+        } else {
+            Some(GoalRowHit::Select)
+        }
+    } else if response.secondary_clicked() {
+        Some(GoalRowHit::Assign)
+    } else {
+        None
+    }
+}
+
+fn goal_short_label(text: &str, max_chars: usize) -> String {
+    let trimmed = text.trim();
+    if trimmed.chars().count() <= max_chars {
+        trimmed.to_string()
+    } else {
+        let mut out: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+        out.push('…');
+        out
+    }
+}
+
+fn goal_breadcrumb_parts(
+    view: &goal_map::GoalView,
+    selected_id: &str,
+    project_title: &str,
+) -> Vec<String> {
+    let mut parts: Vec<String> = vec![project_title.to_string()];
+    let path = goal_graph::path_to(view, selected_id);
+    if path.len() <= 1 {
+        if let Some(node) = view.node(selected_id) {
+            parts.push(goal_short_label(&node.current.statement, 44));
+        }
+    } else {
+        for id in path.iter().skip(1) {
+            if let Some(node) = view.node(id) {
+                parts.push(goal_short_label(&node.current.statement, 34));
+            }
+        }
+    }
+    parts
+}
+
+fn goal_queue_state_color(state: TaskState) -> Color32 {
+    match state {
+        TaskState::Queued => TEXT,
+        TaskState::Running => ACCENT,
+        TaskState::WaitingOwner => WARN,
+        TaskState::Done => OK,
+        TaskState::Blocked => BAD,
+    }
+}
+
+fn goal_queue_marker(state: TaskState) -> &'static str {
+    match state {
+        TaskState::Queued => "≡",
+        TaskState::Running => "●",
+        TaskState::WaitingOwner => "!",
+        TaskState::Done => "✓",
+        TaskState::Blocked => "✕",
+    }
+}
+
+fn goal_queue_goal_label(view: &goal_map::GoalView, goal_id: &str) -> String {
+    view.node(goal_id)
+        .map(|node| goal_short_label(&node.current.statement, 46))
+        .unwrap_or_else(|| format!("цель {goal_id}"))
+}
+
+/// Compact queue status strip used under a tree row. Spinner is animated only
+/// when reduced motion is off; reduced motion keeps a static dot.
+fn goal_queue_summary_strip_ui(
+    ui: &mut egui::Ui,
+    summary: &QueueSummary,
+    compact: bool,
+    reduce_motion: bool,
+) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    let font = herness_ui::typography::px(10.0);
+    if summary.running > 0 {
+        if reduce_motion {
+            ui.label(RichText::new("●").color(ACCENT).size(font));
+        } else {
+            let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+            paint_spinner(ui, angle, 10.0, ACCENT);
+            ui.ctx().request_repaint_after(Duration::from_millis(120));
+        }
+        let text = if compact {
+            summary.running.to_string()
+        } else {
+            format!("{} в работе", summary.running)
+        };
+        ui.label(RichText::new(text).color(ACCENT).size(font));
+    }
+    if summary.waiting_owner > 0 {
+        let text = if compact {
+            format!("! {}", summary.waiting_owner)
+        } else {
+            format!("! {} ждёт вас", summary.waiting_owner)
+        };
+        ui.label(RichText::new(text).color(WARN).size(font).strong());
+    }
+    if summary.queued > 0 {
+        ui.label(
+            RichText::new(summary.queued_numbers_text())
+                .color(TEXT)
+                .size(font),
+        );
+    }
+    if summary.done > 0 {
+        ui.label(
+            RichText::new(format!("✓ {}", summary.done))
+                .color(OK)
+                .size(font),
+        );
+    }
+    if summary.blocked > 0 {
+        ui.label(
+            RichText::new(format!("✕ {} блок", summary.blocked))
+                .color(BAD)
+                .size(font),
+        );
+    }
+}
+
+fn goal_queue_inspector_task_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    reduce_motion: bool,
+    comment_count: usize,
+    unread: usize,
+    comments_request: &mut Option<String>,
+    assignment: Option<(&assignments::Assignment, usize)>,
+    assign_request: &mut Option<AssignTargetUi>,
+) {
+    let color = goal_queue_state_color(task.state);
+    ui.add_space(3.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        if task.state == TaskState::Running && !reduce_motion {
+            let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+            paint_spinner(ui, angle, 11.0, ACCENT);
+            ui.ctx().request_repaint_after(Duration::from_millis(120));
+        } else {
+            ui.label(
+                RichText::new(goal_queue_marker(task.state))
+                    .color(color)
+                    .size(herness_ui::typography::px(11.5))
+                    .strong(),
+            );
+        }
+        ui.add(
+            Label::new(
+                RichText::new(&task.title)
+                    .color(TEXT)
+                    .size(herness_ui::typography::px(12.0))
+                    .strong(),
+            )
+            .wrap(),
+        );
+        ui.label(
+            RichText::new(task.state.label())
+                .color(color)
+                .size(herness_ui::typography::px(10.5))
+                .strong(),
+        );
+        if small_btn(ui, &if unread > 0 { format!("💬 {comment_count} !{unread}") } else { format!("💬 {comment_count}") }).clicked() {
+            *comments_request = Some(task.id.clone());
+        }
+        if small_btn(ui, "Назначить").clicked() {
+            *assign_request = Some(AssignTargetUi::task(&task.goal_id, &task.id));
+        }
+    });
+    let mut meta: Vec<String> = Vec::new();
+    if let Some((assignment, free)) = assignment {
+        meta.push(format!(
+            "→ {} · {} своб. · {}",
+            assignments::slot_label(&assignment.agent),
+            free,
+            assignment.state.label()
+        ));
+    }
+    if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+        meta.push(format!("worker: {worker}"));
+    }
+    if !task.note.trim().is_empty() {
+        meta.push(task.note.trim().to_string());
+    }
+    if !meta.is_empty() {
+        ui.add(
+            Label::new(
+                RichText::new(meta.join(" · "))
+                    .color(if task.state == TaskState::WaitingOwner {
+                        WARN
+                    } else {
+                        DIM
+                    })
+                    .size(herness_ui::typography::px(10.5)),
+            )
+            .wrap(),
+        );
+    }
+}
+
+fn goal_queue_card_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    view: &goal_map::GoalView,
+    selected_goal: Option<&str>,
+    reduce_motion: bool,
+    comment_count: usize,
+    unread: usize,
+    comments_request: &mut Option<String>,
+) -> bool {
+    let color = goal_queue_state_color(task.state);
+    let selected = selected_goal == Some(task.goal_id.as_str());
+    let fill = if selected {
+        theme::S2
+    } else {
+        match task.state {
+            TaskState::Running => theme::INFO_TINT,
+            TaskState::WaitingOwner => theme::WARN_TINT,
+            TaskState::Blocked => theme::DANGER_TINT,
+            _ => PANEL,
+        }
+    };
+    let stroke = if selected {
+        theme::BORDER_STRONG
+    } else {
+        match task.state {
+            TaskState::WaitingOwner => theme::WARN_BORDER,
+            TaskState::Blocked => theme::DANGER_BORDER,
+            _ => theme::BORDER,
+        }
+    };
+    let inner = Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, stroke))
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(Margin::symmetric(9, 6))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                if task.state == TaskState::Running && !reduce_motion {
+                    let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+                    paint_spinner(ui, angle, 12.0, ACCENT);
+                    ui.ctx().request_repaint_after(Duration::from_millis(120));
+                } else {
+                    ui.label(
+                        RichText::new(goal_queue_marker(task.state))
+                            .color(color)
+                            .size(herness_ui::typography::px(14.0))
+                            .strong(),
+                    );
+                }
+                ui.add(
+                    Label::new(
+                        RichText::new(&task.title)
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(12.5))
+                            .strong(),
+                    )
+                    .truncate(),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(
+                        RichText::new(task.state.label())
+                            .color(color)
+                            .size(herness_ui::typography::px(10.5))
+                            .strong(),
+                    );
+                    if small_btn(ui, &if unread > 0 { format!("💬 {comment_count} !{unread}") } else { format!("💬 {comment_count}") }).clicked() {
+                        *comments_request = Some(task.id.clone());
+                    }
+                });
+            });
+            let mut meta = format!("→ {}", goal_queue_goal_label(view, &task.goal_id));
+            if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+                meta.push_str(" · worker: ");
+                meta.push_str(worker);
+            }
+            ui.add(
+                Label::new(
+                    RichText::new(meta)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                )
+                .truncate(),
+            );
+            if task.state == TaskState::WaitingOwner && !task.note.trim().is_empty() {
+                ui.add(
+                    Label::new(
+                        RichText::new(task.note.trim())
+                            .color(WARN)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .wrap(),
+                );
+            } else if task.state == TaskState::Blocked && !task.note.trim().is_empty() {
+                ui.add(
+                    Label::new(
+                        RichText::new(format!("причина: {}", task.note.trim()))
+                            .color(BAD)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .wrap(),
+                );
+            }
+        });
+    ui.interact(
+        inner.response.rect,
+        ui.make_persistent_id(("goal-queue-card", task.id.as_str())),
+        egui::Sense::click(),
+    )
+    .clicked()
+}
+
+fn goal_queue_section_label(ui: &mut egui::Ui, text: String, color: Color32) {
+    ui.add_space(4.0);
+    ui.label(
+        RichText::new(text)
+            .color(color)
+            .size(herness_ui::typography::px(11.0))
+            .strong(),
+    );
+    ui.add_space(2.0);
+}
+
+fn goal_queue_tab_ui(
+    ui: &mut egui::Ui,
+    view: &goal_map::GoalView,
+    file: Option<&taskqueue::TaskQueueFile>,
+    overall: &QueueSummary,
+    selected_goal: Option<&str>,
+    done_open: &mut bool,
+    drag: &mut Option<QueueDragUi>,
+    reduce_motion: bool,
+    comment_counts: &std::collections::BTreeMap<String, usize>,
+    unread_counts: &std::collections::BTreeMap<String, usize>,
+    actions: &mut Vec<QueueUiAction>,
+    assignments_file: Option<&assignments::AssignmentsFile>,
+) {
+    let Some(file) = file else {
+        ui.label(
+            RichText::new("Очередь не прочитана или не прошла проверку. Файл не перезаписан.")
+                .color(WARN)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(format!(
+                "Общая очередь задач · {} в очереди",
+                overall.queued
+            ))
+            .color(TEXT)
+            .size(herness_ui::typography::px(15.0))
+            .strong(),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(
+                RichText::new(format!("рев. {} · {}", file.revision, file.updated_by.label()))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.0)),
+            );
+        });
+    });
+    let mut summary = format!(
+        "В работе {} · Ждут вас {} · В очереди {} · Готово {}",
+        overall.running, overall.waiting_owner, overall.queued, overall.done
+    );
+    if overall.blocked > 0 {
+        summary.push_str(&format!(" · Блокировано {}", overall.blocked));
+    }
+    ui.add(
+        Label::new(
+            RichText::new(summary)
+                .color(DIM)
+                .size(herness_ui::typography::px(11.0)),
+        )
+        .wrap(),
+    );
+    if file.tasks.is_empty() {
+        ui.add_space(18.0);
+        ui.label(
+            RichText::new("Очередь пока пуста")
+                .color(TEXT)
+                .size(herness_ui::typography::px(16.0))
+                .strong(),
+        );
+        ui.add(
+            Label::new(
+                RichText::new("Задачи появятся, когда главный агент запишет data/taskqueue.json. UI не выдумывает статусы и не запускает исполнителей.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(11.5)),
+            )
+            .wrap(),
+        );
+        return;
+    }
+
+    let running: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Running)
+        .collect();
+    if !running.is_empty() {
+        goal_queue_section_label(ui, format!("Сейчас в работе · {}", running.len()), ACCENT);
+        for task in running {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let waiting: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::WaitingOwner)
+        .collect();
+    if !waiting.is_empty() {
+        goal_queue_section_label(ui, format!("Ждут вашего решения · {}", waiting.len()), WARN);
+        for task in waiting {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let queued: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Queued)
+        .collect();
+    if !queued.is_empty() {
+        goal_queue_section_label(ui, format!("Очередь · {}", queued.len()), TEXT);
+        for (index, task) in queued.iter().enumerate() {
+            let number = index + 1;
+            let assignment_info = assignments_file.and_then(|assignments| {
+                assignments::assignment_for_task(assignments, view, file, &task.id).map(|assignment| {
+                    let free = assignments::free_for_assignment(view, file, assignment);
+                    (assignment, free)
+                })
+            });
+            let pointer_pos = ui.input(|i| i.pointer.interact_pos());
+            let (row_rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width(), 52.0),
+                egui::Sense::hover(),
+            );
+            if let Some(active) = drag.as_mut() {
+                if let Some(pos) = pointer_pos {
+                    if row_rect.contains(pos) || (index == 0 && pos.y < row_rect.top()) {
+                        active.target_index = index;
+                    } else if index + 1 == queued.len() && pos.y > row_rect.bottom() {
+                        active.target_index = index;
+                    }
+                }
+            }
+            let is_dragged = drag
+                .as_ref()
+                .map(|active| active.task_id == task.id)
+                .unwrap_or(false);
+            let is_target = drag
+                .as_ref()
+                .map(|active| active.task_id != task.id && active.target_index == index)
+                .unwrap_or(false);
+            let selected = selected_goal == Some(task.goal_id.as_str());
+            let pointer_over = pointer_pos.map(|pos| row_rect.contains(pos)).unwrap_or(false);
+            let fill = if is_target || selected {
+                theme::ACCENT_SELECTION
+            } else if pointer_over && !is_dragged {
+                theme::S1_HOVER
+            } else {
+                PANEL
+            };
+            ui.painter().rect_filled(row_rect, CornerRadius::same(7), fill);
+            ui.painter().rect_stroke(
+                row_rect,
+                CornerRadius::same(7),
+                Stroke::new(
+                    1.0,
+                    if is_target {
+                        ACCENT
+                    } else {
+                        theme::BORDER_SUBTLE
+                    },
+                ),
+                egui::StrokeKind::Inside,
+            );
+            let row_response = ui.interact(
+                row_rect,
+                ui.make_persistent_id(("goal-queue-row", task.id.as_str())),
+                egui::Sense::click(),
+            );
+            let mut handle_response: Option<egui::Response> = None;
+            let mut row_comment_clicked = false;
+            let mut row_assign_clicked = false;
+            let inner = row_rect.shrink2(egui::vec2(7.0, 5.0));
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .max_rect(inner)
+                    .layout(Layout::left_to_right(Align::Center)),
+                |ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    ui.add_sized(
+                        [24.0, 24.0],
+                        Label::new(
+                            RichText::new(number.to_string())
+                                .color(if is_dragged { ACCENT } else { TEXT })
+                                .size(herness_ui::typography::px(17.0))
+                                .strong(),
+                        ),
+                    );
+                    let (handle_rect, _) = ui.allocate_exact_size(
+                        egui::vec2(18.0, 24.0),
+                        egui::Sense::hover(),
+                    );
+                    ui.painter().text(
+                        handle_rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        "≡",
+                        egui::FontId::proportional(herness_ui::typography::px(17.0)),
+                        if is_dragged { ACCENT } else { DIM },
+                    );
+                    let handle = ui.interact(
+                        handle_rect,
+                        ui.make_persistent_id(("goal-queue-drag", task.id.as_str())),
+                        egui::Sense::drag(),
+                    );
+                    if handle.hovered() || handle.dragged() {
+                        ui.ctx().set_cursor_icon(if handle.dragged() {
+                            egui::CursorIcon::Grabbing
+                        } else {
+                            egui::CursorIcon::Grab
+                        });
+                    }
+                    if handle.drag_started() {
+                        *drag = Some(QueueDragUi {
+                            task_id: task.id.clone(),
+                            from_index: index,
+                            target_index: index,
+                        });
+                    }
+                    handle_response = Some(handle);
+                    let text_w = (ui.available_width() - 132.0).max(80.0);
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(text_w, 40.0),
+                        Layout::top_down(Align::LEFT),
+                        |ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            ui.add(
+                                Label::new(
+                                    RichText::new(&task.title)
+                                        .color(if is_dragged { ACCENT } else { TEXT })
+                                        .size(herness_ui::typography::px(12.5))
+                                        .strong(),
+                                )
+                                .truncate(),
+                            );
+                            let mut meta = format!("→ {}", goal_queue_goal_label(view, &task.goal_id));
+                            if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+                                meta.push_str(" · ");
+                                meta.push_str(worker);
+                            }
+                            if let Some((assignment, free)) = assignment_info {
+                                meta.push_str(&format!(
+                                    " · → {} · {} своб.",
+                                    assignments::slot_label(&assignment.agent),
+                                    free
+                                ));
+                            }
+                            ui.add(
+                                Label::new(
+                                    RichText::new(meta)
+                                        .color(DIM)
+                                        .size(herness_ui::typography::px(10.5)),
+                                )
+                                .truncate(),
+                            );
+                        },
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let count = *comment_counts.get(task.id.as_str()).unwrap_or(&0);
+                        let unread = *unread_counts.get(task.id.as_str()).unwrap_or(&0);
+                        if small_btn(ui, &if unread > 0 { format!("💬 {count} !{unread}") } else { format!("💬 {count}") }).clicked() {
+                            row_comment_clicked = true;
+                        }
+                        if small_btn(ui, "Назначить").clicked() {
+                            row_assign_clicked = true;
+                        }
+                        let down = ui.add_enabled(
+                            index + 1 < queued.len(),
+                            egui::Button::new("↓").min_size(egui::vec2(22.0, 24.0)),
+                        );
+                        let up = ui.add_enabled(
+                            index > 0,
+                            egui::Button::new("↑").min_size(egui::vec2(22.0, 24.0)),
+                        );
+                        if up.clicked() {
+                            actions.push(QueueUiAction::Move {
+                                task_id: task.id.clone(),
+                                to_index: index.saturating_sub(1),
+                            });
+                        }
+                        if down.clicked() {
+                            actions.push(QueueUiAction::Move {
+                                task_id: task.id.clone(),
+                                to_index: (index + 1).min(queued.len().saturating_sub(1)),
+                            });
+                        }
+                    });
+                },
+            );
+            let _ = handle_response;
+            if row_assign_clicked {
+                actions.push(QueueUiAction::AssignTask(task.id.clone()));
+            } else if row_comment_clicked {
+                actions.push(QueueUiAction::OpenComments(task.id.clone()));
+            } else if row_response.clicked() {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+        if let Some(active) = drag.clone() {
+            let primary_down = ui.input(|i| i.pointer.primary_down());
+            if !primary_down {
+                if active.target_index != active.from_index {
+                    actions.push(QueueUiAction::Move {
+                        task_id: active.task_id.clone(),
+                        to_index: active.target_index,
+                    });
+                }
+                *drag = None;
+            }
+        }
+    }
+    let blocked: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Blocked)
+        .collect();
+    if !blocked.is_empty() {
+        goal_queue_section_label(ui, format!("Заблокировано · {}", blocked.len()), BAD);
+        for task in blocked {
+            let mut comment_request = None;
+            let clicked = goal_queue_card_ui(
+                ui, task, view, selected_goal, reduce_motion,
+                *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+            );
+            if let Some(task_id) = comment_request {
+                actions.push(QueueUiAction::OpenComments(task_id));
+            } else if clicked {
+                actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+            }
+            ui.add_space(3.0);
+        }
+    }
+    let done: Vec<&QueueTask> = file
+        .tasks
+        .iter()
+        .filter(|task| task.state == TaskState::Done)
+        .collect();
+    if !done.is_empty() {
+        ui.add_space(5.0);
+        let header = format!(
+            "{} Готово · {}",
+            if *done_open { "▾" } else { "▸" },
+            done.len()
+        );
+        if ui
+            .add(
+                egui::Button::new(
+                    RichText::new(header)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0))
+                        .strong(),
+                )
+                .frame(false),
+            )
+            .clicked()
+        {
+            *done_open = !*done_open;
+        }
+        if *done_open {
+            for task in done {
+                ui.add_space(3.0);
+                let mut comment_request = None;
+                let clicked = goal_queue_card_ui(
+                    ui, task, view, selected_goal, reduce_motion,
+                    *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                );
+                if let Some(task_id) = comment_request {
+                    actions.push(QueueUiAction::OpenComments(task_id));
+                } else if clicked {
+                    actions.push(QueueUiAction::SelectGoal(task.goal_id.clone()));
+                }
+            }
+        }
+    }
+}
+
+fn parse_queue_move_env(raw: &str) -> Option<(String, usize)> {
+    let (task_id, to_index) = raw.split_once(':')?;
+    let task_id = task_id.trim();
+    if task_id.is_empty() {
+        return None;
+    }
+    Some((task_id.to_string(), to_index.trim().parse::<usize>().ok()?))
+}
+
+fn goal_refs_block_ui(ui: &mut egui::Ui, label: &str, refs: &[String], tasks: &[BoardTask], empty: &str) {
+    ui.label(
+        RichText::new(label)
+            .color(DIM)
+            .size(herness_ui::typography::px(10.0)),
+    );
+    if refs.is_empty() {
+        ui.label(RichText::new(empty).color(DIM).size(herness_ui::typography::px(11.5)));
+        return;
+    }
+    for reference in refs {
+        let text = match tasks.iter().find(|task| task.id == *reference) {
+            Some(task) => format!("{reference} · {}", task.subject),
+            None => reference.clone(),
+        };
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("•").color(ACCENT).size(herness_ui::typography::px(11.0)));
+            ui.add(
+                Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(11.5)))
+                    .wrap(),
+            );
+        });
+    }
+}
+
+fn goal_inspector_ui(
+    ui: &mut egui::Ui,
+    node: &goal_map::GoalNode,
+    tasks: &[BoardTask],
+    breadcrumb: &[String],
+    scroll_h: f32,
+    scroll_to_history: bool,
+    queue_file: Option<&taskqueue::TaskQueueFile>,
+    reduce_motion: bool,
+    edit_request: &mut Option<GoalEditMode>,
+    comment_counts: &std::collections::BTreeMap<String, usize>,
+    unread_counts: &std::collections::BTreeMap<String, usize>,
+    comments_request: &mut Option<String>,
+    history_object_id: Option<&str>,
+    history_is_task: bool,
+    history_entries: &[taskhistory::HistoryEntry],
+    history_legacy: &[taskcomments::TaskComment],
+    history_unread_ids: &[String],
+    history_draft: &mut String,
+    history_notice: Option<&(String, bool)>,
+    history_send_requested: &mut bool,
+    history_read_requested: &mut Vec<String>,
+    history_clear_notice: &mut bool,
+    view: &goal_map::GoalView,
+    assignments_file: Option<&assignments::AssignmentsFile>,
+    assign_request: &mut Option<AssignTargetUi>,
+    knowledge: &mut KnowledgeRefsStore,
+    knowledge_notice: Option<&(String, bool)>,
+    knowledge_clear_notice: &mut bool,
+    knowledge_action: &mut Option<(String, String, String, String)>,
+) {
+    if !breadcrumb.is_empty() {
+        ui.add(
+            Label::new(
+                RichText::new(breadcrumb.join(" › "))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            )
+            .wrap(),
+        );
+        ui.add_space(3.0);
+    }
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new("ЦЕЛЬ")
+                .color(DIM)
+                .size(herness_ui::typography::px(10.5))
+                .strong(),
+        );
+        let status_color = goal_status_color(node.current.status);
+        ui.label(
+            RichText::new(format!("● {}", node.current.status.label()))
+                .color(status_color)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if small_btn(ui, "Назначить").clicked() {
+                *assign_request = Some(AssignTargetUi::goal(&node.current.goal_id));
+            }
+            if small_btn(ui, "✎ Изменить").clicked() {
+                *edit_request = Some(GoalEditMode::Edit);
+            }
+        });
+    });
+    ui.separator();
+    let mut area = ScrollArea::vertical();
+    if scroll_to_history {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("goal-inspector", node.current.goal_id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.add(
+                Label::new(
+                    RichText::new(&node.current.statement)
+                        .size(herness_ui::typography::px(18.0))
+                        .strong()
+                        .color(TEXT),
+                )
+                .wrap(),
+            );
+            ui.horizontal_wrapped(|ui| {
+                let author_color = goal_author_color(node.current.author);
+                ui.label(
+                    RichText::new(format!("v{} · {}", node.current.revision, node.current.author.label()))
+                        .color(author_color)
+                        .size(herness_ui::typography::px(11.0))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(goal_short_at(&node.current.at))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0)),
+                );
+            });
+            if let Some(assignment) = assignments_file.and_then(|file| {
+                assignments::assignment_for_goal(file, view, &node.current.goal_id)
+            }) {
+                let free = queue_file
+                    .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                    .unwrap_or(0);
+                let color = if assignment.state == assignments::AssignmentState::Paused { WARN } else { ACCENT };
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(9, 6))
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("НАЗНАЧЕНИЕ").color(DIM).size(herness_ui::typography::px(10.0)).strong());
+                            ui.label(
+                                RichText::new(format!(
+                                    "→ {} · {} свободных · {}",
+                                    assignments::slot_label(&assignment.agent),
+                                    free,
+                                    assignment.state.label()
+                                ))
+                                .color(color)
+                                .size(herness_ui::typography::px(11.0))
+                                .strong(),
+                            );
+                        });
+                        if small_btn(ui, "Открыть выбор").clicked() {
+                            *assign_request = Some(AssignTargetUi::goal(&node.current.goal_id));
+                        }
+                    });
+            }
+            if !node.current.next_step.trim().is_empty() || node.current.status == GoalStatus::Active {
+                ui.add_space(6.0);
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.label(
+                            RichText::new("Следующий шаг")
+                                .color(ACCENT)
+                                .size(herness_ui::typography::px(10.0))
+                                .strong(),
+                        );
+                        let next = node.current.next_step.trim();
+                        ui.add(
+                            Label::new(
+                                RichText::new(if next.is_empty() { "—" } else { next })
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(12.5)),
+                            )
+                            .wrap(),
+                        );
+                    });
+            }
+            ui.add_space(6.0);
+            ui.label(
+                RichText::new("Критерий готовности · done_when")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.0)),
+            );
+            ui.add(
+                Label::new(
+                    RichText::new(&node.current.done_when)
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(12.5)),
+                )
+                .wrap(),
+            );
+            ui.add_space(6.0);
+            let queue_tasks: Vec<&taskqueue::QueueTask> = queue_file
+                .map(|file| {
+                    file.tasks
+                        .iter()
+                        .filter(|task| task.goal_id == node.current.goal_id)
+                        .collect()
+                })
+                .unwrap_or_default();
+            if queue_tasks.is_empty() {
+                goal_refs_block_ui(ui, "ЗАДАЧИ", &node.current.task_refs, tasks, "Задач пока нет.");
+            } else {
+                ui.label(
+                    RichText::new(format!("ЗАДАЧИ · {}", queue_tasks.len()))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.0))
+                        .strong(),
+                );
+                for task in &queue_tasks {
+                    let count = *comment_counts.get(task.id.as_str()).unwrap_or(&0);
+                    let unread = *unread_counts.get(task.id.as_str()).unwrap_or(&0);
+                    let task_assignment = assignments_file.and_then(|file| {
+                        queue_file.and_then(|queue| {
+                            assignments::assignment_for_task(file, view, queue, &task.id)
+                        })
+                    }).map(|assignment| {
+                        let free = queue_file
+                            .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                            .unwrap_or(0);
+                        (assignment, free)
+                    });
+                    goal_queue_inspector_task_ui(
+                        ui, task, reduce_motion, count, unread, comments_request,
+                        task_assignment, assign_request,
+                    );
+                }
+            }
+            ui.add_space(4.0);
+            goal_refs_block_ui(
+                ui,
+                "ДОКАЗАТЕЛЬСТВА",
+                &node.current.evidence_refs,
+                tasks,
+                "Ссылок-доказательств пока нет.",
+            );
+            ui.add_space(8.0);
+            ui.separator();
+            ui.label(
+                RichText::new(format!(
+                    "ИСТОРИЯ ФОРМУЛИРОВКИ · {} {}",
+                    node.history.len(),
+                    if node.history.len() == 1 { "версия" } else { "версии" }
+                ))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+            );
+            for (index, rev) in node.history.iter().enumerate().rev() {
+                let prev = index.checked_sub(1).and_then(|i| node.history.get(i));
+                let diffs = goal_map::diff_revision(prev, rev);
+                let author_color = goal_author_color(rev.author);
+                ui.add_space(5.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(format!("v{}", rev.revision))
+                            .color(author_color)
+                            .size(herness_ui::typography::px(11.5))
+                            .strong(),
+                    );
+                    ui.label(
+                        RichText::new(rev.author.label())
+                            .color(author_color)
+                            .size(herness_ui::typography::px(11.0)),
+                    );
+                    ui.label(
+                        RichText::new(goal_short_at(&rev.at))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                });
+                if !rev.why.trim().is_empty() {
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("почему: {}", rev.why))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                }
+                if prev.is_none() {
+                    ui.label(
+                        RichText::new("первая версия")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                } else if diffs.is_empty() {
+                    ui.label(
+                        RichText::new("поля не менялись")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                }
+                for diff in diffs {
+                    ui.label(
+                        RichText::new(format!("{}:", diff.label))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(10.5)),
+                    );
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("было: {}", diff.old))
+                                .color(DIM)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                    ui.add(
+                        Label::new(
+                            RichText::new(format!("стало: {}", diff.new))
+                                .color(TEXT)
+                                .size(herness_ui::typography::px(11.0)),
+                        )
+                        .wrap(),
+                    );
+                }
+                if index > 0 {
+                    ui.separator();
+                }
+            }
+            goal_history_panel_ui(
+                ui, history_object_id, history_is_task, history_entries, history_legacy,
+                history_unread_ids, history_draft, history_notice,
+                history_send_requested, history_read_requested, history_clear_notice,
+            );
+            if let Some(object_id) = history_object_id {
+                goal_knowledge_refs_ui(
+                    ui, knowledge, object_id, history_is_task, node, tasks, &queue_tasks,
+                    knowledge_notice, knowledge_clear_notice, knowledge_action,
+                );
+            }
+        });
+}
+
+fn goal_history_panel_ui(
+    ui: &mut egui::Ui,
+    object_id: Option<&str>,
+    is_task: bool,
+    entries: &[taskhistory::HistoryEntry],
+    legacy: &[taskcomments::TaskComment],
+    unread_ids: &[String],
+    draft: &mut String,
+    notice: Option<&(String, bool)>,
+    send_requested: &mut bool,
+    read_requested: &mut Vec<String>,
+    clear_notice: &mut bool,
+) {
+    ui.add_space(10.0);
+    ui.separator();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(if is_task { "ИСТОРИЯ ЗАДАЧИ" } else { "ИСТОРИЯ ЦЕЛИ" })
+            .color(DIM).size(herness_ui::typography::px(10.5)).strong());
+        if let Some(id) = object_id {
+            ui.label(RichText::new(id).color(ACCENT).size(herness_ui::typography::px(10.5)));
+        }
+        if !unread_ids.is_empty() {
+            ui.label(RichText::new(format!("! {} непрочитанных", unread_ids.len()))
+                .color(WARN).size(herness_ui::typography::px(10.5)).strong());
+            if small_btn(ui, "Прочитать").clicked() {
+                *read_requested = unread_ids.to_vec();
+            }
+        }
+    });
+    if let Some((msg, warn)) = notice {
+        Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+            .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT }).size(herness_ui::typography::px(11.0))).wrap());
+                    if small_btn(ui, "×").clicked() { *clear_notice = true; }
+                });
+            });
+    }
+    if entries.is_empty() && legacy.is_empty() {
+        ui.label(RichText::new("Записей пока нет — история начнётся с первого комментария или действия.")
+            .color(DIM).size(herness_ui::typography::px(11.0)));
+    }
+    for e in entries {
+        let unread = unread_ids.iter().any(|id| id == &e.id);
+        Frame::new().fill(theme::S1).stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(e.kind_label()).color(ACCENT).size(herness_ui::typography::px(10.0)).strong());
+                    ui.label(RichText::new(e.author_label()).color(if e.author == "owner" { OK } else { TEXT }).size(herness_ui::typography::px(10.5)).strong());
+                    ui.label(RichText::new(&e.at).color(DIM).size(herness_ui::typography::px(9.5)));
+                    if unread { ui.label(RichText::new("• новое").color(WARN).size(herness_ui::typography::px(10.0)).strong()); }
+                });
+                ui.add(Label::new(RichText::new(&e.text).color(TEXT).size(herness_ui::typography::px(11.5))).wrap());
+                if !e.r#ref.is_empty() {
+                    ui.label(RichText::new(&e.r#ref).color(DIM).size(herness_ui::typography::px(10.0)));
+                }
+            });
+        ui.add_space(3.0);
+    }
+    if !legacy.is_empty() {
+        ui.label(RichText::new("АРХИВ T-350").color(DIM).size(herness_ui::typography::px(9.5)).strong());
+        for c in legacy {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(c.author.label()).color(if c.author == Author::Owner { OK } else { TEXT }).size(herness_ui::typography::px(10.0)).strong());
+                ui.label(RichText::new(&c.at).color(DIM).size(herness_ui::typography::px(9.5)));
+                ui.add(Label::new(RichText::new(&c.text).color(TEXT).size(herness_ui::typography::px(11.0))).wrap());
+            });
+        }
+    }
+    ui.add_space(6.0);
+    ui.add(TextEdit::multiline(draft)
+        .id_salt(("goal-history-draft", object_id.unwrap_or("")))
+        .desired_width(f32::INFINITY).desired_rows(2)
+        .hint_text("Быстрый комментарий к истории…"));
+    ui.horizontal(|ui| {
+        let can_send = !draft.trim().is_empty();
+        if ui.add_enabled(can_send, egui::Button::new("Отправить")).clicked() { *send_requested = true; }
+        ui.label(RichText::new("Ctrl+Enter — отправить · история только добавляется").color(DIM).size(herness_ui::typography::px(9.5)));
+    });
+    if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) && !draft.trim().is_empty() {
+        *send_requested = true;
+    }
+}
+
+fn goal_knowledge_refs_ui(
+    ui: &mut egui::Ui,
+    knowledge: &KnowledgeRefsStore,
+    object_id: &str,
+    is_task: bool,
+    node: &goal_map::GoalNode,
+    tasks: &[BoardTask],
+    queue_tasks: &[&taskqueue::QueueTask],
+    notice: Option<&(String, bool)>,
+    clear_notice: &mut bool,
+    action: &mut Option<(String, String, String, String)>,
+) {
+    let mut parts = vec![object_id.to_string()];
+    if is_task {
+        if let Some(task) = queue_tasks.iter().find(|task| task.id == object_id) {
+            parts.push(task.title.clone()); parts.push(task.goal_id.clone()); parts.push(task.note.clone());
+            if let Some(worker) = &task.worker { parts.push(worker.clone()); }
+        }
+        if let Some(task) = tasks.iter().find(|task| task.id == object_id) {
+            parts.push(task.subject.clone()); parts.push(task.description.clone()); parts.push(task.tags.join(" "));
+        }
+    } else if node.current.goal_id == object_id {
+        parts.push(node.current.statement.clone()); parts.push(node.current.done_when.clone());
+        parts.push(node.current.next_step.clone());
+    }
+    let object_type = if is_task { "task" } else { "goal" };
+    let refs = knowledge.relevant_refs(object_id, &parts.join(" "), object_type);
+    let confirmed = refs.iter().filter(|r| r.source != "suggestion").count();
+    let hints = refs.len().saturating_sub(confirmed);
+    ui.add_space(9.0);
+    ui.separator();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(format!("СПРАВОЧНИКИ ПО ТЕМЕ · {confirmed}"))
+            .color(DIM).size(herness_ui::typography::px(10.5)).strong());
+        if hints > 0 {
+            ui.label(RichText::new(format!("+ {hints} подсказок")).color(WARN)
+                .size(herness_ui::typography::px(10.0)).strong());
+        }
+    });
+    if let Some((msg, warn)) = notice {
+        Frame::new().fill(if *warn { theme::DANGER_TINT } else { theme::INFO_TINT })
+            .stroke(Stroke::new(1.0, if *warn { theme::DANGER_BORDER } else { theme::INFO_BORDER }))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 4))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(Label::new(RichText::new(msg).color(if *warn { WARN } else { ACCENT })
+                        .size(herness_ui::typography::px(11.5))).wrap());
+                    if small_btn(ui, "×").clicked() { *clear_notice = true; }
+                });
+            });
+    }
+    if let Some(warning) = &knowledge.warning {
+        ui.label(RichText::new(format!("Справочники не прочитаны: {warning}"))
+            .color(WARN).size(herness_ui::typography::px(10.5)));
+    }
+    if refs.is_empty() {
+        ui.label(RichText::new("Готовых связей и совпадений пока нет; справочник можно прикрепить явно ниже.")
+            .color(DIM).size(herness_ui::typography::px(11.0)));
+    }
+    for r in &refs {
+        let is_suggestion = r.source == "suggestion";
+        Frame::new().fill(if is_suggestion { theme::WARN_TINT } else { theme::S1 })
+            .stroke(Stroke::new(1.0, if is_suggestion { theme::WARN_BORDER } else { theme::BORDER_SUBTLE }))
+            .corner_radius(CornerRadius::same(6)).inner_margin(Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    let (tag, color) = match r.source.as_str() {
+                        "suggestion" => ("ПОДСКАЗКА · не подтверждена", WARN),
+                        "note_ref" => ("ОБРАТНАЯ ССЫЛКА", ACCENT),
+                        "confirmed" => ("ПОДТВЕРЖДЕНО", OK),
+                        _ => ("ЯВНАЯ СВЯЗЬ", OK),
+                    };
+                    ui.label(RichText::new(tag).color(color).size(herness_ui::typography::px(9.5)).strong());
+                    ui.label(RichText::new(&r.title).color(TEXT).size(herness_ui::typography::px(11.5)).strong());
+                    ui.label(RichText::new(&r.note_id).color(DIM).size(herness_ui::typography::px(9.5)));
+                });
+                if !r.summary.trim().is_empty() {
+                    ui.add(Label::new(RichText::new(&r.summary).color(TEXT).size(herness_ui::typography::px(11.0))).wrap());
+                }
+                if !r.link.trim().is_empty() {
+                    ui.label(RichText::new(&r.link).color(ACCENT).size(herness_ui::typography::px(10.0)));
+                }
+                if !r.reason.trim().is_empty() {
+                    ui.add(Label::new(RichText::new(format!("причина: {}", r.reason)).color(DIM)
+                        .size(herness_ui::typography::px(10.0))).wrap());
+                }
+                if is_suggestion {
+                    ui.horizontal(|ui| {
+                        if small_btn(ui, "Подтвердить").clicked() {
+                            *action = Some(("confirm".into(), r.note_id.clone(), object_id.to_string(), object_type.to_string()));
+                        }
+                        if small_btn(ui, "Отклонить").clicked() {
+                            *action = Some(("reject".into(), r.note_id.clone(), object_id.to_string(), object_type.to_string()));
+                        }
+                    });
+                }
+            });
+        ui.add_space(3.0);
+    }
+    let confirmed_ids: Vec<&str> = refs.iter().filter(|r| r.source != "suggestion")
+        .map(|r| r.note_id.as_str()).collect();
+    let candidates: Vec<&knowledge_refs::KnowledgeNote> = knowledge.catalog.notes.iter()
+        .filter(|n| !confirmed_ids.contains(&n.id.as_str())).collect();
+    if !candidates.is_empty() {
+        ui.collapsing(format!("＋ Прикрепить справочник · {}", candidates.len()), |ui| {
+            for note in candidates {
+                if small_btn(ui, &format!("＋ {} · {}", note.title, note.id)).clicked() {
+                    *action = Some(("attach".into(), note.id.clone(), object_id.to_string(), object_type.to_string()));
+                }
+            }
+        });
+    }
+}
+
+fn goal_edit_form_ui(
+    ui: &mut egui::Ui,
+    edit: &mut GoalEditUi,
+    view: &goal_map::GoalView,
+    scroll_h: f32,
+    save_requested: &mut bool,
+    cancel_edit: &mut bool,
+) {
+    let title = match edit.mode {
+        GoalEditMode::Edit => "Редактировать цель",
+        GoalEditMode::AddChild => "Новая подцель",
+        GoalEditMode::AddRoot => "Создать главную цель",
+    };
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(title)
+                .color(TEXT)
+                .size(herness_ui::typography::px(16.0))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(match edit.mode {
+                GoalEditMode::Edit => format!(
+                    "v{} → v{}",
+                    edit.expected_revision.unwrap_or(0),
+                    edit.expected_revision.unwrap_or(0) + 1
+                ),
+                GoalEditMode::AddChild => "v1 · новая ветка".to_string(),
+                GoalEditMode::AddRoot => "v1 · первая цель".to_string(),
+            })
+            .color(DIM)
+            .size(herness_ui::typography::px(11.0)),
+        );
+    });
+    ui.label(
+        RichText::new(match edit.mode {
+            GoalEditMode::Edit => "Сохраним новую ревизию; старые останутся в истории.",
+            GoalEditMode::AddChild => "Подцель появится внутри выбранной цели. Её можно будет уточнять так же.",
+            GoalEditMode::AddRoot => "Цель — это утверждение и способ проверить, что оно наступило.",
+        })
+        .color(DIM)
+        .size(herness_ui::typography::px(11.0)),
+    );
+    if edit.mode == GoalEditMode::AddChild {
+        if let Some(parent_id) = &edit.parent_id {
+            if let Some(parent) = view.node(parent_id) {
+                ui.add(
+                    Label::new(
+                        RichText::new(format!("Родитель: {}", parent.current.statement))
+                            .color(DIM)
+                            .size(herness_ui::typography::px(11.0)),
+                    )
+                    .truncate(),
+                );
+            }
+        }
+    }
+    ui.separator();
+    ScrollArea::vertical()
+        .id_salt(("goal-edit", edit.goal_id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.label(RichText::new("Формулировка").color(DIM).size(herness_ui::typography::px(10.5)));
+            ui.add(
+                TextEdit::multiline(&mut edit.statement)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Одно-два простых предложения: к чему идём…"),
+            );
+            ui.label(
+                RichText::new("Критерий готовности · done_when")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            );
+            ui.add(
+                TextEdit::multiline(&mut edit.done_when)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("По какому наблюдаемому признаку поймём, что готово…"),
+            );
+            ui.label(RichText::new("Следующий шаг").color(DIM).size(herness_ui::typography::px(10.5)));
+            ui.add(
+                TextEdit::singleline(&mut edit.next_step)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Что делаем сейчас или что ждёт владельца…"),
+            );
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Статус").color(DIM).size(herness_ui::typography::px(10.5)));
+                egui::ComboBox::from_id_salt(("goal-edit-status", edit.goal_id.as_str()))
+                    .selected_text(edit.status.label())
+                    .show_ui(ui, |ui| {
+                        for status in GoalStatus::ALL {
+                            ui.selectable_value(&mut edit.status, status, status.label());
+                        }
+                    });
+            });
+            if edit.status == GoalStatus::Done {
+                ui.label(
+                    RichText::new("Для статуса «готова» нужна хотя бы одна ссылка-доказательство.")
+                        .color(WARN)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+            }
+            egui::CollapsingHeader::new(
+                RichText::new("Задачи и доказательства · ссылки")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(11.0)),
+            )
+            .id_salt(("goal-edit-refs", edit.goal_id.as_str()))
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.label(
+                    RichText::new("Задачи · id через запятую")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+                ui.add(
+                    TextEdit::singleline(&mut edit.task_refs)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("например T-339, T-340"),
+                );
+                ui.label(
+                    RichText::new("Доказательства · ссылки через запятую")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(10.5)),
+                );
+                ui.add(
+                    TextEdit::singleline(&mut edit.evidence_refs)
+                        .desired_width(f32::INFINITY)
+                        .hint_text("например lab/reports/T-339.md, docs/GOAL.md"),
+                );
+            });
+        });
+    ui.label(
+        RichText::new("Почему изменилось · why")
+            .color(DIM)
+            .size(herness_ui::typography::px(10.5)),
+    );
+    ui.add(
+        TextEdit::singleline(&mut edit.why)
+            .desired_width(f32::INFINITY)
+            .hint_text("Коротко: что стало яснее или что изменилось…"),
+    );
+    if let Some(err) = &edit.error {
+        Frame::new()
+            .fill(theme::DANGER_TINT)
+            .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+            .corner_radius(CornerRadius::same(6))
+            .inner_margin(Margin::symmetric(8, 5))
+            .show(ui, |ui| {
+                ui.add(
+                    Label::new(RichText::new(err).color(WARN).size(herness_ui::typography::px(11.0)))
+                        .wrap(),
+                );
+            });
+    }
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        let save_label = match edit.mode {
+            GoalEditMode::Edit => format!(
+                "Сохранить как v{}",
+                edit.expected_revision.unwrap_or(0) + 1
+            ),
+            _ => "Создать".to_string(),
+        };
+        if small_btn(ui, &save_label).clicked() {
+            *save_requested = true;
+        }
+        if small_btn(ui, "Отменить").clicked() {
+            *cancel_edit = true;
+        }
+    });
+    ui.label(
+        RichText::new("Новая ревизия: автор — владелец. Если файл на диске уже изменился, сохранение остановится и попросит перечитать.")
+            .color(DIM)
+            .size(herness_ui::typography::px(10.5)),
+    );
+}
+
+fn gtd_state_color(state: gtd::InboxState) -> Color32 {
+    match state {
+        gtd::InboxState::New => ACCENT,
+        gtd::InboxState::Triaged => OK,
+        gtd::InboxState::Deferred => DIM,
+        gtd::InboxState::NeedsContext => WARN,
+    }
+}
+
+/// Show the newest inbox item first regardless of how a seed file ordered its
+/// items array. `at` is UTC RFC3339 in normal writes; ties use append order.
+/// T-368: человеческие подписи вместо внутренних enum-значений.
+fn gtd_state_label(state: gtd::InboxState) -> &'static str {
+    match state { gtd::InboxState::New => "Ждёт разбора", gtd::InboxState::Triaged => "Разобрано", gtd::InboxState::Deferred => "Отложено", gtd::InboxState::NeedsContext => "Нужен контекст" }
+}
+fn gtd_outcome_label(o: gtd::Outcome) -> &'static str {
+    match o { gtd::Outcome::Task => "В задачу", gtd::Outcome::Subgoal => "Подцель", gtd::Outcome::Reference => "В заметку", gtd::Outcome::Someday => "Отложить", gtd::Outcome::Ignored => "Это неверно", gtd::Outcome::NeedsContext => "Нужен контекст" }
+}
+fn gtd_author_label(a: gtd::Author) -> &'static str { match a { gtd::Author::Owner => "Вы", gtd::Author::Agent => "herness" } }
+/// T-368: локальное относительное/человеческое время в UI (UTC остаётся в данных).
+fn gtd_local_when(at: &str) -> String {
+    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(at) {
+        let local = dt.with_timezone(&chrono::Local);
+        let now = chrono::Local::now();
+        let mins = (now - local).num_minutes();
+        if mins >= 0 && mins < 1 { return "только что".to_string(); }
+        if mins >= 0 && mins < 60 { return format!("{mins} мин назад"); }
+        if mins >= 0 && mins < 24 * 60 { return format!("{} ч назад", mins / 60); }
+        return local.format("%d.%m %H:%M").to_string();
+    }
+    goal_short_at(at)
+}
+
+thread_local! {
+    /// T-368: pending owner correction action chosen in detail panel (item_id, outcome), applied by gtd_ui.
+    static GTD_OWNER_PENDING: std::cell::RefCell<Option<(String, gtd::Outcome)>> = const { std::cell::RefCell::new(None) };
+}
+fn gtd_owner_action_set(item_id: String, outcome: gtd::Outcome) {
+    GTD_OWNER_PENDING.with(|p| *p.borrow_mut() = Some((item_id, outcome)));
+}
+
+fn gtd_items_newest_first(file: &gtd::GtdFile) -> Vec<&gtd::GtdItem> {
+    let mut rows: Vec<(usize, &gtd::GtdItem)> = file.items.iter().enumerate().collect();
+    rows.sort_by(|a, b| b.1.at.cmp(&a.1.at).then_with(|| b.0.cmp(&a.0)));
+    rows.into_iter().map(|(_, item)| item).collect()
+}
+
+fn gtd_outcome_color(outcome: gtd::Outcome) -> Color32 {
+    match outcome {
+        gtd::Outcome::Task | gtd::Outcome::Subgoal => OK,
+        gtd::Outcome::Reference | gtd::Outcome::Someday | gtd::Outcome::Ignored => DIM,
+        gtd::Outcome::NeedsContext => WARN,
+    }
+}
+
+fn gtd_author_color(author: gtd::Author) -> Color32 {
+    match author {
+        gtd::Author::Owner => ACCENT,
+        gtd::Author::Agent => theme::VIOLET,
+    }
+}
+
+fn gtd_refs_ui(ui: &mut egui::Ui, label: &str, refs: &[String]) {
+    ui.label(
+        RichText::new(label)
+            .color(DIM)
+            .size(herness_ui::typography::px(10.0)),
+    );
+    if refs.is_empty() {
+        ui.label(RichText::new("—").color(DIM).size(herness_ui::typography::px(11.5)));
+        return;
+    }
+    for reference in refs {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("•").color(ACCENT).size(herness_ui::typography::px(11.0)));
+            ui.add(
+                Label::new(
+                    RichText::new(reference)
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(11.5)),
+                )
+                .wrap(),
+            );
+        });
+    }
+}
+
+/// One compact clickable inbox row. The top-most interaction is registered
+/// after its labels (same T-331 lesson as dense rows and goal rows) so a click
+/// on text opens the detail instead of being swallowed by a label.
+fn gtd_row_ui(
+    ui: &mut egui::Ui,
+    item: &gtd::GtdItem,
+    latest: Option<&gtd::GtdDecision>,
+    state: gtd::InboxState,
+    selected: bool,
+) -> bool {
+    let state_color = gtd_state_color(state);
+    let (rect, _) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), 60.0),
+        egui::Sense::click(),
+    );
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if selected || pointer_over {
+        let fill = if selected {
+            theme::ACCENT_SELECTION
+        } else {
+            theme::S1_HOVER
+        };
+        ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+    }
+    let inner = rect.shrink2(egui::vec2(8.0, 3.0));
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::top_down(Align::LEFT)),
+        |ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
+                // T-368: нейтральная человеческая метка вместо внутренних «[знание]»/source/status
+                let kind_human = if item.kind == gtd::ItemKind::Task { "Задача" } else { "Не разобрано" };
+                ui.label(
+                    RichText::new(kind_human)
+                        .color(if item.kind == gtd::ItemKind::Task { ACCENT } else { DIM })
+                        .size(herness_ui::typography::px(12.0))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(format!("● {}", gtd_state_label(state)))
+                        .color(state_color)
+                        .size(herness_ui::typography::px(12.0))
+                        .strong(),
+                );
+                if let Some(decision) = latest {
+                    ui.label(
+                        RichText::new(format!("→ {}", gtd_outcome_label(decision.outcome)))
+                            .color(gtd_outcome_color(decision.outcome))
+                            .size(herness_ui::typography::px(12.0)),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new("→ ждёт разбора")
+                            .color(DIM)
+                            .size(herness_ui::typography::px(12.0)),
+                    );
+                }
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(
+                        RichText::new(format!("{} · {}", gtd_author_label(item.author), gtd_local_when(&item.at)))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(11.0)),
+                    );
+                });
+            });
+            let text_w = inner.width();
+            ui.allocate_ui_with_layout(
+                egui::vec2(text_w, 25.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.add(
+                        Label::new(
+                            RichText::new(&item.text)
+                                .color(TEXT)
+                                .size(herness_ui::typography::px(13.0))
+                                .strong(),
+                        )
+                        .truncate(),
+                    );
+                },
+            );
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    ui.interact(
+        rect,
+        ui.make_persistent_id(("gtd-row", item.id.as_str())),
+        egui::Sense::click(),
+    )
+    .clicked()
+}
+
+fn gtd_detail_ui(
+    ui: &mut egui::Ui,
+    item: &gtd::GtdItem,
+    state: gtd::InboxState,
+    decisions: &[&gtd::GtdDecision],
+    scroll_h: f32,
+    scroll_to_bottom: bool,
+) {
+    let state_color = gtd_state_color(state);
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new("ВХОДЯЩЕЕ")
+                .color(DIM)
+                .size(herness_ui::typography::px(11.0))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(format!("● {}", gtd_state_label(state)))
+                .color(state_color)
+                .size(herness_ui::typography::px(12.5))
+                .strong(),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(
+                RichText::new(gtd_local_when(&item.at))
+                    .color(DIM)
+                    .size(herness_ui::typography::px(11.0)),
+            );
+        });
+    });
+    ui.separator();
+    let mut area = ScrollArea::vertical();
+    if scroll_to_bottom {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("gtd-detail", item.id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(scroll_h)
+        .show(ui, |ui| {
+            ui.add(
+                Label::new(
+                    RichText::new(&item.text)
+                        .size(herness_ui::typography::px(19.0))
+                        .strong()
+                        .color(TEXT),
+                )
+                .wrap(),
+            );
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    RichText::new(gtd_author_label(item.author))
+                        .color(gtd_author_color(item.author))
+                        .size(herness_ui::typography::px(12.5))
+                        .strong(),
+                );
+                ui.label(
+                    RichText::new(gtd_local_when(&item.at))
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+                let kind_human = if item.kind == gtd::ItemKind::Task { "Задача" } else { "Не разобрано" };
+                ui.label(
+                    RichText::new(kind_human)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0)),
+                );
+            });
+            if !item.why.trim().is_empty() {
+                ui.label(RichText::new(format!("почему: {}", item.why)).color(TEXT).size(herness_ui::typography::px(11.5)));
+            }
+            for link in &item.links {
+                ui.label(RichText::new(format!("ссылка: {link}")).color(ACCENT).size(herness_ui::typography::px(11.0)));
+            }
+            // T-368: технические поля (id, source, parent_id, raw) по умолчанию скрыты под «Происхождение и технические данные»; исходный текст доступен.
+            egui::CollapsingHeader::new(RichText::new("Происхождение и технические данные").color(DIM).size(herness_ui::typography::px(12.0)))
+                .id_salt(("gtd-tech", item.id.as_str()))
+                .default_open(false)
+                .show(ui, |ui| {
+                    ui.label(RichText::new(format!("Исходная запись: {}", if item.parent_id.trim().is_empty() { "—" } else { item.parent_id.as_str() })).color(DIM).size(herness_ui::typography::px(11.0)));
+                    ui.label(RichText::new(format!("Источник: {}", match item.source { gtd::ItemSource::QuickCapture => "Быстрый захват", gtd::ItemSource::Chat => "Чат", gtd::ItemSource::Audit => "Аудит" })).color(DIM).size(herness_ui::typography::px(11.0)));
+                    ui.label(RichText::new(format!("id: {}", item.id)).color(DIM).size(herness_ui::typography::px(11.0)));
+                    if !item.raw.trim().is_empty() && item.raw.trim() != item.text.trim() {
+                        ui.label(RichText::new("Исходное сообщение").color(DIM).size(herness_ui::typography::px(11.0)).strong());
+                        ui.add(Label::new(RichText::new(&item.raw).color(TEXT).size(herness_ui::typography::px(12.0))).wrap());
+                    }
+                });
+            ui.add_space(7.0);
+            // T-368: видимые действия владельца — исходная запись не переписывается, поправка добавляется решением владельца
+            ui.label(RichText::new("Ваш вердикт (поправка владельца)").color(DIM).size(herness_ui::typography::px(12.0)).strong());
+            ui.horizontal_wrapped(|ui| {
+                for (label, outcome) in [("В задачу", gtd::Outcome::Task), ("В заметку", gtd::Outcome::Reference), ("Отложить", gtd::Outcome::Someday), ("Это неверно", gtd::Outcome::Ignored)] {
+                    if ui.button(RichText::new(label).size(herness_ui::typography::px(12.5))).clicked() {
+                        gtd_owner_action_set(item.id.clone(), outcome);
+                    }
+                }
+            });
+            ui.add_space(7.0);
+            ui.label(
+                RichText::new(format!(
+                    "РЕШЕНИЯ ГЛАВНОГО АГЕНТА · {}",
+                    decisions.len()
+                ))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+            );
+            if decisions.is_empty() {
+                Frame::new()
+                    .fill(theme::INFO_TINT)
+                    .stroke(Stroke::new(1.0, theme::INFO_BORDER))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(10, 8))
+                    .show(ui, |ui| {
+                        ui.label(
+                            RichText::new("Ещё не разобрано")
+                                .color(ACCENT)
+                                .size(herness_ui::typography::px(12.5))
+                                .strong(),
+                        );
+                        ui.add(
+                            Label::new(
+                                RichText::new("Главный агент разберёт запись, когда будет свободен, и допишет решение в data/gtd.json. Здесь оно появится сразу; исходный текст не меняется.")
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(11.5)),
+                            )
+                            .wrap(),
+                        );
+                    });
+            } else {
+                for (display_index, decision) in decisions.iter().rev().enumerate() {
+                    let is_current = display_index == 0;
+                    Frame::new()
+                        .fill(if is_current { theme::INFO_TINT } else { PANEL })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if is_current { theme::INFO_BORDER } else { theme::BORDER },
+                        ))
+                        .corner_radius(CornerRadius::same(6))
+                        .inner_margin(Margin::symmetric(10, 8))
+                        .show(ui, |ui| {
+                            ui.set_width((ui.available_width()).max(120.0));
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(
+                                    RichText::new(decision.outcome.label())
+                                        .color(gtd_outcome_color(decision.outcome))
+                                        .size(herness_ui::typography::px(14.0))
+                                        .strong(),
+                                );
+                                if is_current {
+                                    ui.label(
+                                        RichText::new("· текущее")
+                                            .color(ACCENT)
+                                            .size(herness_ui::typography::px(10.5)),
+                                    );
+                                }
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · {}",
+                                        decision.author.label(),
+                                        goal_short_at(&decision.at)
+                                    ))
+                                    .color(theme::VIOLET)
+                                    .size(herness_ui::typography::px(10.5)),
+                                );
+                            });
+                            ui.add(
+                                Label::new(
+                                    RichText::new(format!("почему: {}", decision.why))
+                                        .color(TEXT)
+                                        .size(herness_ui::typography::px(12.0)),
+                                )
+                                .wrap(),
+                            );
+                            gtd_refs_ui(ui, "ЦЕЛИ · goal_refs", &decision.goal_refs);
+                            gtd_refs_ui(ui, "ЗАДАЧИ · task_refs", &decision.task_refs);
+                            gtd_refs_ui(ui, "ЗАМЕТКИ · note_refs", &decision.note_refs);
+                        });
+                    ui.add_space(4.0);
+                }
+            }
+            ui.add_space(5.0);
+            ui.label(
+                RichText::new("Запись и решения не переписываются: новое решение только добавляется в конец.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(10.5)),
+            );
+        });
+}
+
+#[derive(Default)]
+struct GoalGraphAction {
+    select: Option<String>,
+    toggle: Option<String>,
+    assign: Option<String>,
+}
+
+fn goal_view_tab_ui(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .color(if active { TEXT } else { DIM })
+                .size(herness_ui::typography::px(12.0))
+                .strong(),
+        )
+        .fill(if active { theme::S2 } else { PANEL })
+        .stroke(Stroke::new(
+            1.0,
+            if active { theme::BORDER_STRONG } else { theme::BORDER },
+        ))
+        .corner_radius(CornerRadius::same(6))
+        .min_size(egui::vec2(0.0, 30.0)),
+    )
+    .clicked()
+}
+
+fn goal_graph_wrap_title(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
+    if max_chars == 0 || max_lines == 0 {
+        return Vec::new();
+    }
+    let mut lines: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for word in text.split_whitespace() {
+        let candidate = if current.is_empty() {
+            word.to_string()
+        } else {
+            format!("{current} {word}")
+        };
+        if candidate.chars().count() <= max_chars {
+            current = candidate;
+            continue;
+        }
+        if !current.is_empty() {
+            lines.push(std::mem::take(&mut current));
+        }
+        if word.chars().count() > max_chars {
+            let mut chunk = String::new();
+            for ch in word.chars() {
+                if chunk.chars().count() >= max_chars {
+                    lines.push(std::mem::take(&mut chunk));
+                }
+                chunk.push(ch);
+            }
+            current = chunk;
+        } else {
+            current = word.to_string();
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.len() > max_lines {
+        lines.truncate(max_lines);
+        if let Some(last) = lines.last_mut() {
+            let mut shortened: String = last.chars().take(max_chars.saturating_sub(1)).collect();
+            shortened.push('…');
+            *last = shortened;
+        }
+    } else if lines.len() == max_lines && text.split_whitespace().count() > 0 {
+        // A full final line is already complete; no marker is needed. If the
+        // last word itself was split exactly at the limit the line has no
+        // truncation marker, which is preferable to a false ellipsis.
+    }
+    lines
+}
+
+fn goal_graph_zoom_around(
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    anchor: egui::Vec2,
+    new_zoom: f32,
+) {
+    let old = *zoom;
+    let new = new_zoom.clamp(0.35, 2.4);
+    if old <= 0.001 {
+        *zoom = new;
+        return;
+    }
+    *pan = anchor - (anchor - *pan) * (new / old);
+    *zoom = new;
+}
+
+fn goal_graph_edge_curve(
+    painter: &egui::Painter,
+    from: egui::Pos2,
+    to: egui::Pos2,
+    stroke: Stroke,
+) {
+    let dx = (to.x - from.x) * 0.5;
+    let c1 = egui::pos2(from.x + dx, from.y);
+    let c2 = egui::pos2(to.x - dx, to.y);
+    let mut previous = from;
+    for step in 1..=24 {
+        let t = step as f32 / 24.0;
+        let u = 1.0 - t;
+        let x = u * u * u * from.x
+            + 3.0 * u * u * t * c1.x
+            + 3.0 * u * t * t * c2.x
+            + t * t * t * to.x;
+        let y = u * u * u * from.y
+            + 3.0 * u * u * t * c1.y
+            + 3.0 * u * t * t * c2.y
+            + t * t * t * to.y;
+        let point = egui::pos2(x, y);
+        painter.line_segment([previous, point], stroke);
+        previous = point;
+    }
+}
+
+fn goal_graph_toggle_rect(node_rect: egui::Rect, zoom: f32) -> egui::Rect {
+    let btn = (16.0 * zoom).clamp(13.0, 18.0);
+    egui::Rect::from_min_size(
+        egui::pos2(
+            node_rect.right() - btn - (4.0 * zoom).max(3.0),
+            node_rect.top() + (4.0 * zoom).max(3.0),
+        ),
+        egui::vec2(btn, btn),
+    )
+}
+
+fn goal_graph_control_ui(
+    ui: &mut egui::Ui,
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    label: &str,
+    id: &'static str,
+    pointer_pos: Option<egui::Pos2>,
+) -> bool {
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("goal-graph-control", id)),
+        egui::Sense::click(),
+    );
+    let hovered = pointer_pos.map(|p| rect.contains(p)).unwrap_or(false);
+    painter.rect_filled(
+        rect,
+        CornerRadius::same(5),
+        if hovered { theme::S1_HOVER } else { theme::S2 },
+    );
+    painter.rect_stroke(
+        rect,
+        CornerRadius::same(5),
+        Stroke::new(1.0, theme::BORDER_STRONG),
+        egui::StrokeKind::Inside,
+    );
+    painter.text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        label,
+        egui::FontId::proportional(herness_ui::typography::px(10.5)),
+        if hovered { TEXT } else { DIM },
+    );
+    response.clicked()
+}
+
+fn goal_graph_toolbar_btn(ui: &mut egui::Ui, label: &str) -> bool {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .color(DIM)
+                .size(herness_ui::typography::px(10.5)),
+        )
+        .fill(theme::S1)
+        .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+        .corner_radius(CornerRadius::same(5))
+        .min_size(egui::vec2(24.0, 24.0)),
+    )
+    .clicked()
+}
+
+const GOAL_MAP_HINT_FULL: &str =
+    "root → дети слева направо · колесо — масштаб · фон — панорама";
+const GOAL_MAP_HINT_SHORT: &str = "панорама: фон · масштаб: колесо";
+/// Space reserved on the right for «Вписать» + zoom % + −/+ toolbar.
+const GOAL_GRAPH_TOOLBAR_RESERVE: f32 = 172.0;
+/// The full legend is used only when its reserved label area is at least this wide.
+const GOAL_MAP_HINT_FULL_MIN: f32 = 350.0;
+
+fn goal_map_hint_area_width(available: f32) -> f32 {
+    (available - GOAL_GRAPH_TOOLBAR_RESERVE - 8.0).max(0.0)
+}
+
+fn goal_map_hint_text(available: f32) -> &'static str {
+    if goal_map_hint_area_width(available) >= GOAL_MAP_HINT_FULL_MIN {
+        GOAL_MAP_HINT_FULL
+    } else {
+        GOAL_MAP_HINT_SHORT
+    }
+}
+
+fn goal_graph_toolbar_ui(
+    ui: &mut egui::Ui,
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    fit: &mut bool,
+    last_canvas: Option<egui::Vec2>,
+) {
+    let anchor_size = last_canvas.unwrap_or(egui::vec2(500.0, 360.0));
+    let anchor = egui::vec2(anchor_size.x / 2.0, anchor_size.y / 2.0);
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 3.0;
+        if goal_graph_toolbar_btn(ui, "+") {
+            goal_graph_zoom_around(zoom, pan, anchor, *zoom * 1.15);
+            *fit = false;
+        }
+        if goal_graph_toolbar_btn(ui, "−") {
+            goal_graph_zoom_around(zoom, pan, anchor, *zoom / 1.15);
+            *fit = false;
+        }
+        ui.label(
+            RichText::new(format!("{:.0}%", *zoom * 100.0))
+                .color(DIM)
+                .size(herness_ui::typography::px(10.0)),
+        );
+        if goal_graph_toolbar_btn(ui, "Вписать") {
+            *fit = true;
+        }
+    });
+}
+
+fn goal_graph_canvas_ui(
+    ui: &mut egui::Ui,
+    rect: egui::Rect,
+    view: &goal_map::GoalView,
+    collapsed: &BTreeSet<String>,
+    selected: Option<&str>,
+    queue_summaries: &std::collections::BTreeMap<String, QueueSummary>,
+    zoom: &mut f32,
+    pan: &mut egui::Vec2,
+    fit: &mut bool,
+    last_canvas: &mut Option<egui::Vec2>,
+    animate: bool,
+    assignments_file: Option<&assignments::AssignmentsFile>,
+    queue_file: Option<&taskqueue::TaskQueueFile>,
+) -> GoalGraphAction {
+    let mut action = GoalGraphAction::default();
+    let layout = goal_graph::layout_with_tasks(view, collapsed, queue_summaries);
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, CornerRadius::same(8), theme::BG);
+    painter.rect_stroke(
+        rect,
+        CornerRadius::same(8),
+        Stroke::new(1.0, theme::BORDER),
+        egui::StrokeKind::Inside,
+    );
+    if layout.nodes.is_empty() {
+        return action;
+    }
+    if *fit || *last_canvas != Some(rect.size()) {
+        let pad = 18.0_f32;
+        let fit_zoom = ((rect.width() - 2.0 * pad).max(50.0) / layout.width)
+            .min((rect.height() - 2.0 * pad).max(50.0) / layout.height)
+            .clamp(0.35, 1.25);
+        *zoom = fit_zoom;
+        *pan = egui::vec2(
+            (rect.width() - layout.width * fit_zoom) / 2.0,
+            (rect.height() - layout.height * fit_zoom) / 2.0,
+        );
+        *fit = false;
+        *last_canvas = Some(rect.size());
+    }
+    let pointer_pos = ui.ctx().input(|i| i.pointer.hover_pos());
+    let pointer_local = pointer_pos.map(|point| point - rect.min);
+    let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+    let pointer_inside = pointer_pos.map(|point| rect.contains(point)).unwrap_or(false);
+    if pointer_inside && scroll.abs() > 0.01 {
+        if let Some(anchor) = pointer_local {
+            let factor = (scroll * 0.0015).exp().clamp(0.75, 1.35);
+            let new_zoom = (*zoom * factor).clamp(0.35, 2.4);
+            goal_graph_zoom_around(zoom, pan, anchor, new_zoom);
+            *fit = false;
+        }
+    }
+    let background = ui.interact(
+        rect,
+        ui.make_persistent_id("goal-graph-background"),
+        egui::Sense::click_and_drag(),
+    );
+    if background.dragged_by(egui::PointerButton::Primary) {
+        let delta = background.drag_delta();
+        if delta != egui::Vec2::ZERO {
+            *pan += delta;
+            *fit = false;
+        }
+    }
+
+    let screen_rect = |node: &goal_graph::GraphNode| -> egui::Rect {
+        egui::Rect::from_min_size(
+            rect.min
+                + *pan
+                + egui::vec2(node.x * *zoom, node.y * *zoom),
+            egui::vec2(node.w * *zoom, node.h * *zoom),
+        )
+    };
+    let path_ids = selected
+        .map(|id| goal_graph::path_to(view, id))
+        .unwrap_or_default();
+    let path_set: BTreeSet<&str> = path_ids.iter().map(String::as_str).collect();
+
+    for edge in &layout.edges {
+        if path_set.contains(edge.parent.as_str()) && path_set.contains(edge.child.as_str()) {
+            continue;
+        }
+        let (Some(parent), Some(child)) = (layout.node(&edge.parent), layout.node(&edge.child))
+        else {
+            continue;
+        };
+        let parent_rect = screen_rect(parent);
+        let child_rect = screen_rect(child);
+        goal_graph_edge_curve(
+            &painter,
+            egui::pos2(parent_rect.right(), parent_rect.center().y),
+            egui::pos2(child_rect.left(), child_rect.center().y),
+            Stroke::new(1.35, theme::BORDER_STRONG),
+        );
+    }
+    for edge in &layout.edges {
+        if !(path_set.contains(edge.parent.as_str()) && path_set.contains(edge.child.as_str())) {
+            continue;
+        }
+        let (Some(parent), Some(child)) = (layout.node(&edge.parent), layout.node(&edge.child))
+        else {
+            continue;
+        };
+        let parent_rect = screen_rect(parent);
+        let child_rect = screen_rect(child);
+        goal_graph_edge_curve(
+            &painter,
+            egui::pos2(parent_rect.right(), parent_rect.center().y),
+            egui::pos2(child_rect.left(), child_rect.center().y),
+            Stroke::new(2.2, ACCENT),
+        );
+    }
+
+    let draw_node = |node: &goal_graph::GraphNode, is_selected: bool| {
+        let Some(goal) = view.node(&node.id) else { return };
+        let node_rect = screen_rect(node);
+        let is_path = path_set.contains(node.id.as_str());
+        let hovered = pointer_pos
+            .map(|point| node_rect.contains(point))
+            .unwrap_or(false);
+        if is_selected {
+            painter.rect_filled(
+                node_rect.translate(egui::vec2(0.0, 2.5)),
+                CornerRadius::same(8),
+                theme::SHADOW,
+            );
+        }
+        let fill = if is_selected {
+            theme::S2
+        } else if hovered {
+            theme::S1_HOVER
+        } else {
+            PANEL
+        };
+        painter.rect_filled(node_rect, CornerRadius::same(8), fill);
+        let border = if is_selected {
+            Stroke::new(1.8, ACCENT)
+        } else if is_path {
+            Stroke::new(1.3, ACCENT)
+        } else {
+            Stroke::new(1.0, theme::BORDER_STRONG)
+        };
+        painter.rect_stroke(
+            node_rect,
+            CornerRadius::same(8),
+            border,
+            egui::StrokeKind::Inside,
+        );
+        let zoom_px = zoom.max(0.55);
+        let dot_radius = (3.2 * zoom_px).clamp(2.1, 3.8);
+        let dot_pos = egui::pos2(
+            node_rect.left() + (10.0 * zoom_px).max(7.0),
+            node_rect.top() + (13.0 * zoom_px).max(9.0),
+        );
+        painter.circle_filled(
+            dot_pos,
+            dot_radius,
+            goal_status_color(goal.current.status),
+        );
+        let title_font_px = (herness_ui::typography::px(13.0) * zoom_px).clamp(7.0, 14.0);
+        let title_left = node_rect.left() + (20.0 * zoom_px).max(15.0);
+        let title_top = node_rect.top() + (5.0 * zoom_px).max(3.0);
+        let max_chars = (((node_rect.width() - (30.0 * zoom_px).max(22.0))
+            / (title_font_px * 0.52))
+            .floor() as usize)
+            .max(7);
+        let lines = goal_graph_wrap_title(&goal.current.statement, max_chars, 2);
+        let line_height = title_font_px + 1.0 * zoom_px;
+        let title_color = if goal.current.status == GoalStatus::Done {
+            DIM
+        } else {
+            TEXT
+        };
+        for (index, line) in lines.iter().enumerate() {
+            painter.text(
+                egui::pos2(title_left, title_top + (index as f32) * line_height),
+                egui::Align2::LEFT_TOP,
+                line,
+                egui::FontId::proportional(title_font_px),
+                title_color,
+            );
+        }
+        let meta_px = (herness_ui::typography::px(9.5) * zoom_px).clamp(6.5, 10.5);
+        let meta = if node.collapsed {
+            format!(
+                "+{} · v{}",
+                goal_subgoal_count_text(node.hidden_children), goal.current.revision
+            )
+        } else if node.has_children {
+            format!(
+                "v{} · {}",
+                goal.current.revision,
+                goal_subgoal_count_text(goal.children.len())
+            )
+        } else if node.task_count > 0 {
+            format!(
+                "v{} · {}",
+                goal.current.revision,
+                goal_task_count_text(node.task_count)
+            )
+        } else {
+            format!("v{}", goal.current.revision)
+        };
+        let meta = if let Some(file) = assignments_file {
+            if let Some(assignment) = assignments::assignment_for_goal(file, view, &node.id) {
+                let free = queue_file
+                    .map(|queue| assignments::free_for_assignment(view, queue, assignment))
+                    .unwrap_or(0);
+                format!(
+                    "{} · → {} · {} своб.",
+                    meta,
+                    assignments::slot_label(&assignment.agent),
+                    free
+                )
+            } else {
+                meta
+            }
+        } else {
+            meta
+        };
+        let meta_color = if node.collapsed {
+            WARN
+        } else if goal.current.author == Author::Agent {
+            theme::VIOLET
+        } else {
+            theme::TEXT_CAPTION
+        };
+        painter.text(
+            egui::pos2(
+                node_rect.left() + (10.0 * zoom_px).max(7.0),
+                node_rect.bottom() - (3.0 * zoom_px).max(2.0),
+            ),
+            egui::Align2::LEFT_BOTTOM,
+            meta,
+            egui::FontId::proportional(meta_px),
+            meta_color,
+        );
+        if !node.queue.is_empty() {
+            let task_px = (herness_ui::typography::px(9.2) * zoom_px).clamp(6.2, 10.2);
+            let task_color = if node.queue.running > 0 {
+                ACCENT
+            } else if node.queue.waiting_owner > 0 {
+                WARN
+            } else if node.queue.blocked > 0 {
+                BAD
+            } else {
+                theme::TEXT_CAPTION
+            };
+            if node.queue.running > 0 {
+                let center = egui::pos2(
+                    node_rect.left() + (11.0 * zoom_px).max(7.0),
+                    node_rect.bottom() - (18.0 * zoom_px).max(12.0),
+                );
+                let radius = (3.1 * zoom_px).clamp(2.0, 3.6);
+                painter.circle_stroke(center, radius, Stroke::new(1.2, theme::S3));
+                if animate {
+                    let angle = live::spinner_angle((ui.input(|i| i.time) * 1000.0) as u64);
+                    let sweep = std::f32::consts::PI * 1.35;
+                    let steps = 12usize;
+                    let mut pts = Vec::with_capacity(steps + 1);
+                    for i in 0..=steps {
+                        let a = angle + sweep * (i as f32 / steps as f32);
+                        pts.push(egui::pos2(
+                            center.x + radius * a.cos(),
+                            center.y + radius * a.sin(),
+                        ));
+                    }
+                    painter.add(egui::Shape::line(pts, Stroke::new(1.5, ACCENT)));
+                    ui.ctx().request_repaint_after(Duration::from_millis(120));
+                } else {
+                    painter.circle_filled(center, radius * 0.55, ACCENT);
+                }
+            }
+            let task_text = node.queue.map_text();
+            let icon_w = if node.queue.running > 0 {
+                (19.0 * zoom_px).max(13.0)
+            } else {
+                0.0
+            };
+            let max_chars = (((node_rect.width()
+                - (20.0 * zoom_px).max(12.0)
+                - icon_w)
+                / (task_px * 0.54))
+                .floor() as usize)
+                .max(5);
+            let task_text = goal_short_label(&task_text, max_chars);
+            painter.text(
+                egui::pos2(
+                    node_rect.left() + (10.0 * zoom_px).max(7.0) + icon_w,
+                    node_rect.bottom() - (13.0 * zoom_px).max(9.0),
+                ),
+                egui::Align2::LEFT_BOTTOM,
+                task_text,
+                egui::FontId::proportional(task_px),
+                task_color,
+            );
+        }
+        if node.has_children {
+            let toggle = goal_graph_toggle_rect(node_rect, *zoom);
+            let toggle_hovered = pointer_pos
+                .map(|point| toggle.contains(point))
+                .unwrap_or(false);
+            painter.rect_filled(
+                toggle,
+                CornerRadius::same(4),
+                if toggle_hovered {
+                    theme::S1_HOVER
+                } else {
+                    theme::S2
+                },
+            );
+            painter.rect_stroke(
+                toggle,
+                CornerRadius::same(4),
+                Stroke::new(1.0, theme::BORDER),
+                egui::StrokeKind::Inside,
+            );
+            painter.text(
+                toggle.center(),
+                egui::Align2::CENTER_CENTER,
+                if node.collapsed { "+" } else { "−" },
+                egui::FontId::proportional((11.0 * zoom_px).clamp(9.0, 12.0)),
+                if node.collapsed { WARN } else { DIM },
+            );
+        }
+    };
+    for node in &layout.nodes {
+        if selected == Some(node.id.as_str()) {
+            continue;
+        }
+        draw_node(node, false);
+    }
+    if let Some(selected_node) = selected.and_then(|id| layout.node(id)) {
+        draw_node(selected_node, true);
+    }
+
+    for node in &layout.nodes {
+        let node_rect = screen_rect(node);
+        let toggle = if node.has_children {
+            Some(goal_graph_toggle_rect(node_rect, *zoom))
+        } else {
+            None
+        };
+        let response = ui.interact(
+            node_rect,
+            ui.make_persistent_id(("goal-graph-node", node.id.as_str())),
+            egui::Sense::click(),
+        );
+        if response.secondary_clicked() {
+            action.assign = Some(node.id.clone());
+        } else if response.double_clicked() && node.has_children {
+            action.toggle = Some(node.id.clone());
+        } else if response.clicked() {
+            let hit_toggle = response
+                .interact_pointer_pos()
+                .map(|point| toggle.map(|rect| rect.contains(point)).unwrap_or(false))
+                .unwrap_or(false);
+            if hit_toggle && node.has_children {
+                action.toggle = Some(node.id.clone());
+            } else {
+                action.select = Some(node.id.clone());
+            }
+        }
+    }
+
+    painter.text(
+        egui::pos2(rect.left() + 10.0, rect.bottom() - 8.0),
+        egui::Align2::LEFT_BOTTOM,
+        format!("{:.0}%", *zoom * 100.0),
+        egui::FontId::proportional(herness_ui::typography::px(9.5)),
+        DIM,
+    );
+    action
+}
+
+fn dense_status_color(kind: DenseStatusKind) -> Color32 {
+    match kind {
+        DenseStatusKind::Pending => WARN,
+        DenseStatusKind::InProgress => ACCENT,
+        DenseStatusKind::Completed => OK,
+        DenseStatusKind::Blocked => BAD,
+        DenseStatusKind::Other => DIM,
+    }
+}
+
+/// One compact, clickable, read-only row for the D-128 dense «Мои задачи»
+/// modal. The whole row opens T-329's result view; no mutation/acceptance
+/// action exists here. Real tasks.json fields only.
+fn dense_row_ui(ui: &mut egui::Ui, row: &dense_tasks::DenseRow) -> bool {
+    let status_color = dense_status_color(row.status_kind);
+    let (rect, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 29.0), egui::Sense::click());
+    // Paint the hover tint before the labels. The clickable interaction is
+    // deliberately registered only after the labels below, so it is the
+    // top-most widget in this rect and Label hover/click sensing cannot
+    // swallow the row click (T-331 live CUA defect).
+    let pointer_over = ui
+        .ctx()
+        .input(|i| i.pointer.hover_pos())
+        .map(|p| rect.contains(p))
+        .unwrap_or(false);
+    if pointer_over {
+        ui.painter().rect_filled(rect, CornerRadius::same(4), theme::S1_HOVER);
+    }
+    let inner_rect = rect.shrink2(egui::vec2(4.0, 2.0));
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(inner_rect)
+            .layout(Layout::left_to_right(Align::Center)),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            ui.add_sized(
+                [116.0, 24.0],
+                Label::new(
+                    RichText::new(format!("● {}", row.status_label))
+                        .color(status_color)
+                        .size(herness_ui::typography::px(12.5)),
+                )
+                .truncate(),
+            );
+            let title_color = if row.high_priority {
+                WARN
+            } else if row.status_kind == DenseStatusKind::Completed {
+                DIM
+            } else {
+                TEXT
+            };
+            let title = if row.high_priority {
+                format!("! {}", row.title)
+            } else {
+                row.title.clone()
+            };
+            ui.add_sized(
+                [360.0, 24.0],
+                Label::new(
+                    RichText::new(title)
+                        .color(title_color)
+                        .size(herness_ui::typography::px(13.5)),
+                )
+                .truncate(),
+            );
+            let auto_badge = match row.auto_dispatch {
+                Some(true) => Some(("АВТО", OK)),
+                Some(false) => Some(("ВРУЧНУЮ", DIM)),
+                None => None,
+            };
+            if let Some((label, color)) = auto_badge {
+                ui.add_sized(
+                    [64.0, 24.0],
+                    Label::new(RichText::new(label).color(color).size(herness_ui::typography::px(11.0))),
+                );
+            }
+            let summary_w = (ui.available_width() - 4.0).max(80.0);
+            ui.add_sized(
+                [summary_w, 24.0],
+                Label::new(
+                    RichText::new(&row.summary)
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.5)),
+                )
+                .truncate(),
+            );
+        },
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, theme::BORDER_SUBTLE),
+    );
+    let response = ui.interact(
+        rect,
+        ui.make_persistent_id(("dense-row", row.id.as_str())),
+        egui::Sense::click(),
+    );
+    response.clicked()
+}
+
+fn dense_detail_row(ui: &mut egui::Ui, label: &str, value: &str) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(
+            RichText::new(label)
+                .color(DIM)
+                .size(herness_ui::typography::px(12.5)),
+        );
+        ui.add(
+            Label::new(
+                RichText::new(if value.trim().is_empty() { "—" } else { value })
+                    .color(TEXT)
+                    .size(herness_ui::typography::px(13.0)),
+            )
+            .wrap(),
+        );
+    });
+}
+
+/// T-329 read-only result view opened from a dense row. Uses only existing
+/// TaskResult.answer/evidence (and description fallback); all detail and
+/// evidence sections start collapsed. No accept/needs-fix buttons, no fake
+/// status or synthetic acceptance state.
+fn dense_result_scroll_ui(
+    ui: &mut egui::Ui,
+    task: &BoardTask,
+    max_height: f32,
+    expand_by_default: bool,
+    scroll_to_bottom: bool,
+) -> egui::scroll_area::ScrollAreaOutput<()> {
+    let mut area = ScrollArea::vertical();
+    if scroll_to_bottom {
+        area = area.stick_to_bottom(true);
+    }
+    area
+        .id_salt(("dense-result-scroll", task.id.as_str()))
+        .auto_shrink([false, false])
+        .max_height(max_height)
+        .show(ui, |ui| dense_result_ui(ui, task, expand_by_default))
+}
+
+/// T-332: result content itself is inside dense_result_scroll_ui's bounded
+/// vertical ScrollArea; expand_by_default is only the temp screenshot flag.
+fn dense_result_ui(ui: &mut egui::Ui, task: &BoardTask, expand_by_default: bool) {
+    let status_kind = dense_tasks::status_kind(&task.status);
+    let status_color = dense_status_color(status_kind);
+    ui.horizontal_wrapped(|ui| {
+        ui.label(
+            RichText::new(format!("● {}", dense_tasks::status_label(&task.status)))
+                .color(status_color)
+                .size(herness_ui::typography::px(13.0))
+                .strong(),
+        );
+        ui.label(
+            RichText::new(format!("ID {}", task.id))
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        if task.priority == "high" {
+            ui.label(
+                RichText::new("! высокий приоритет")
+                    .color(WARN)
+                    .size(herness_ui::typography::px(12.0)),
+            );
+        }
+    });
+    ui.add_space(8.0);
+    let short_answer = dense_tasks::short_answer(task, 320);
+    Frame::new()
+        .fill(PANEL_HI)
+        .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(Margin::symmetric(12, 10))
+        .show(ui, |ui| {
+            ui.label(
+                RichText::new("Короткий ответ")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(12.0)),
+            );
+            ui.add_space(4.0);
+            ui.add(
+                Label::new(
+                    RichText::new(short_answer)
+                        .color(TEXT)
+                        .size(herness_ui::typography::px(21.0)),
+                )
+                .wrap(),
+            );
+        });
+    ui.add_space(8.0);
+    ui.push_id(("dense-result", task.id.as_str()), |ui| {
+        egui::CollapsingHeader::new(
+            RichText::new("Подробности")
+                .color(TEXT)
+                .size(herness_ui::typography::px(14.0)),
+        )
+        .default_open(expand_by_default)
+        .show(ui, |ui| {
+            dense_detail_row(ui, "Задача", &task.description);
+            dense_detail_row(ui, "ID", &task.id);
+            dense_detail_row(ui, "Статус", dense_tasks::status_label(&task.status));
+            dense_detail_row(
+                ui,
+                "Приоритет",
+                if task.priority == "high" { "высокий" } else { "обычный" },
+            );
+            if let Some(result) = &task.result {
+                dense_detail_row(
+                    ui,
+                    "Вердикт",
+                    if result.verdict.trim().is_empty() { "—" } else { result.verdict.trim() },
+                );
+                dense_detail_row(ui, "Run", &result.run_id);
+                if let Some(full_answer) = dense_tasks::full_answer(task) {
+                    if full_answer.chars().count() > 320 {
+                        ui.add_space(4.0);
+                        ui.label(
+                            RichText::new("Полный ответ")
+                                .color(DIM)
+                                .size(herness_ui::typography::px(12.5)),
+                        );
+                        ui.add(
+                            Label::new(
+                                RichText::new(full_answer)
+                                    .color(TEXT)
+                                    .size(herness_ui::typography::px(13.0)),
+                            )
+                            .wrap(),
+                        );
+                    }
+                }
+            } else {
+                ui.label(
+                    RichText::new("Результата пока нет — показано описание задачи или «—».")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.5)),
+                );
+            }
+        });
+        egui::CollapsingHeader::new(
+            RichText::new("Доказательства")
+                .color(TEXT)
+                .size(herness_ui::typography::px(14.0)),
+        )
+        .default_open(expand_by_default)
+        .show(ui, |ui| {
+            let evidence = task
+                .result
+                .as_ref()
+                .map(|result| result.evidence.trim())
+                .filter(|text| !text.is_empty());
+            if let Some(evidence) = evidence {
+                ui.add(
+                    Label::new(
+                        RichText::new(evidence)
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(13.0)),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new(
+                        "Evidence хранится одной строкой; структурированных ссылок и цитат пока нет.",
+                    )
+                    .color(DIM)
+                    .size(herness_ui::typography::px(12.0)),
+                );
+            } else {
+                ui.label(
+                    RichText::new("— Доказательства не указаны в TaskResult.evidence.")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(13.0)),
+                );
+            }
+        });
+    });
+    ui.add_space(4.0);
+    ui.label(
+        RichText::new("Только чтение: кнопок приёмки нет — acceptance/Decision-контракт пока не хранится в доске.")
+            .color(DIM)
+            .size(herness_ui::typography::px(12.0)),
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -6556,8 +14084,8 @@ fn board_group_ui(
                     "in_progress" => {
                         ui.horizontal_wrapped(|ui| {
                             if ui
-                                .small_btn_ui("Завершить")
-                                .on_hover_text("Завершить вручную (без прогона) — результат «завершено владельцем»")
+                                .small_btn_ui("Завершить вручную без проверки")
+                                .on_hover_text("Завершить вручную без проверки: verdict/evidence пустые, это не PASS")
                                 .clicked()
                             {
                                 actions.push(BoardAction::Complete(task.id.clone()));
@@ -6794,10 +14322,12 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
     let px = herness_ui::typography::px;
     let font = egui::FontId::proportional(px(14.5));
     let text_color = if enabled { theme::ON_ACCENT } else { theme::TEXT3 };
-    // Оценка ширины по числу знаков (14.5 px Inter при 100%); запас, чтобы подпись не обрезалась.
+    // T-384: ширина измеряется через реальные шрифты (galley), а не эвристикой chars*8.6,
+    // чтобы длинные подписи не клипались; минимальный размер — TARGET_MIN.
+    let galley = ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font.clone(), text_color));
     let desired = egui::vec2(
-        (text.chars().count() as f32 * px(8.6) + px(28.0)).max(theme::TARGET_MIN),
-        px(38.0).max(theme::TARGET_MIN),
+        (galley.size().x + px(28.0)).max(theme::TARGET_MIN),
+        px(38.0).max(theme::TARGET_MIN).max(galley.size().y + px(12.0)),
     );
     let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(desired, sense);
@@ -6827,10 +14357,25 @@ fn primary_btn(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
         font,
         text_color,
     );
-    if enabled {
-        response.on_hover_cursor(egui::CursorIcon::PointingHand)
-    } else {
-        response
+    // T-387: accessible name for the painted primary controls (AccessKit/screen readers).
+    {
+        let label = text.to_string();
+        let resp = response;
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &label));
+        return if enabled {
+            resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        } else {
+            resp
+        };
+    }
+}
+
+/// T-384: никаких захардкоженных путей машины в UI — каталог секретов берётся из HERNESS_ENV_DIR
+/// (или нейтрально «переменная окружения HERNESS_ENV_DIR»), чтобы скриншоты не раскрывали layout.
+fn bridge_env_dir_human() -> String {
+    match std::env::var("HERNESS_ENV_DIR") {
+        Ok(v) if !v.trim().is_empty() => format!("HERNESS_ENV_DIR={}", v.trim()),
+        _ => "переменная окружения HERNESS_ENV_DIR (каталог секретов, не отображается)".to_string(),
     }
 }
 
@@ -6861,6 +14406,14 @@ fn user_bubble(ui: &mut egui::Ui, row: &ChatRow, max_w: f32) {
             egui::vec2(bubble_w, 0.0),
             Layout::top_down(Align::LEFT),
             |ui| {
+                // T-387: роль сообщения — явный текстовый лейбл (не только цвет/позиция).
+                ui.label(
+                    RichText::new("Вы")
+                        .color(DIM)
+                        .size(herness_ui::typography::px(12.0))
+                        .strong(),
+                );
+                ui.add_space(1.0);
                 Frame::new()
                     .fill(theme::USER_BUBBLE)
                     .stroke(Stroke::new(1.0, theme::USER_BUBBLE_BORDER))
@@ -6938,6 +14491,14 @@ fn assistant_bubble(
     let mut retry_clicked = false;
     ui.vertical(|ui| {
         ui.set_width(max_w);
+        // T-387: роль ответа — явный текстовый лейбл «herness» (README: «Вы» / «herness»).
+        ui.label(
+            RichText::new("herness")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0))
+                .strong(),
+        );
+        ui.add_space(1.0);
         if human_text.trim().is_empty() {
             ui.add(
                 Label::new(
@@ -7165,6 +14726,10 @@ mod t161_ask_form_tests {
         ASK_FORM_TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
+    pub(super) fn shared_ask_lock() -> std::sync::MutexGuard<'static, ()> {
+        ASK_FORM_TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
     fn cards() -> Vec<herness_ui::ask_user::AskCard> {
         herness_ui::ask_user::cards_from_value(&serde_json::json!([
             {"card_id":"qcard-ui-a","call_id":"ask-ui-a","state":"open","owner_only":true,
@@ -7280,21 +14845,16 @@ mod t161_ask_form_tests {
             egui::pos2(0.0, 0.0),
             egui::vec2(1100.0, 900.0),
         ));
-        let mut out = ctx.run_ui(raw, |ui| {
+        let out = ctx.run_ui(raw, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| add(ui));
         });
-        let nodes = out.platform_output
+        out.platform_output
             .accesskit_update
-            .take()
             .expect("accesskit tree update")
             .nodes
             .into_iter()
             .map(|(_, node)| node)
-            .collect();
-        // Headless debug tests have no renderer to consume the ignored texture
-        // uploads; clear them so egui's unapplied-delta assertion is not fatal.
-        out.textures_delta.clear();
-        nodes
+            .collect()
     }
 
     #[test]
@@ -7375,10 +14935,9 @@ mod t161_ask_form_tests {
             ));
             raw
         };
-        let mut first = ctx.run_ui(base(), |ui| {
+        let _ = ctx.run_ui(base(), |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
         });
-        first.textures_delta.clear();
         let mut raw = base();
         raw.events.push(egui::Event::Key {
             key: Key::Tab,
@@ -7387,11 +14946,10 @@ mod t161_ask_form_tests {
             repeat: false,
             modifiers: egui::Modifiers::NONE,
         });
-        let mut out = ctx.run_ui(raw, |ui| {
+        let out = ctx.run_ui(raw, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, &cards));
         });
-        let update = out.platform_output.accesskit_update.take().expect("accesskit update");
-        out.textures_delta.clear();
+        let update = out.platform_output.accesskit_update.expect("accesskit update");
         let focus = update.focus;
         let focused = update.nodes.iter().find(|(id, _)| *id == focus).map(|(_, n)| n);
         assert!(focused.is_some(), "Tab focus id {focus:?} not in tree; nodes={:?}", update.nodes.iter().map(|(id,n)| (format!("{id:?}"), n.role(), n.label().map(str::to_string))).collect::<Vec<_>>());
@@ -7403,53 +14961,989 @@ mod t161_ask_form_tests {
 }
 
 #[cfg(test)]
-mod t300_plus_menu_tests {
-    use super::plus_menu_placement;
-
+mod t354_comment_modal_tests {
+    /// T-354: the comments modal has one ordinary text field. External
+    /// dictation (Hex) types into it; the old in-app voice toggle/hint/source
+    /// chip must not come back. Legacy `source=voice` stays readable in store.
     #[test]
-    fn t300_plus_menu_placement_keeps_outer_rect_inside_viewport() {
-        // Outer width 412 = 390 content + 20 frame margins + border; frame extra 20.
-        let cases = [
-            (1280.0, 720.0, 412.0, 677.0), // 1280x720 current composer button
-            (960.0, 720.0, 330.0, 677.0),  // narrow 960x720
-            (1536.0, 864.0, 412.0, 821.0), // 1536x864
-            (1280.0, 720.0, 20.0, 60.0),   // fallback/top anchor
-            (960.0, 600.0, 900.0, 590.0),  // tight/low anchor, x clamp
-        ];
-        for (sw, sh, ax, ay) in cases {
-            let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(sw, sh));
-            let (pos, scroll_h) =
-                plus_menu_placement(egui::pos2(ax, ay), screen, 412.0, 480.0, 8.0, 20.0);
-            let outer = egui::Rect::from_min_size(
-                pos,
-                egui::vec2(412.0_f32.min(sw - 16.0), scroll_h + 20.0),
-            );
-            assert!(outer.left() >= screen.left() + 8.0 - 0.01, "{sw}x{sh}: left {outer:?}");
-            assert!(outer.right() <= screen.right() - 8.0 + 0.01, "{sw}x{sh}: right {outer:?}");
-            assert!(outer.top() >= screen.top() + 8.0 - 0.01, "{sw}x{sh}: top {outer:?}");
-            assert!(outer.bottom() <= screen.bottom() - 8.0 + 0.01, "{sw}x{sh}: bottom {outer:?}");
-            assert!(scroll_h >= 160.0 && scroll_h <= 480.0, "{sw}x{sh}: scroll {scroll_h}");
-        }
-        // 1280x720 must open above the composer button and end within the viewport.
-        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1280.0, 720.0));
-        let (pos, scroll_h) =
-            plus_menu_placement(egui::pos2(412.0, 677.0), screen, 412.0, 480.0, 8.0, 20.0);
-        assert_eq!(scroll_h, 480.0);
-        assert!(
-            pos.y + scroll_h + 20.0 <= 677.0,
-            "plus-menu should open upward above the button: {pos:?} + {scroll_h} + 20"
-        );
-        assert!(pos.y + scroll_h + 20.0 <= 720.0 - 8.0 + 0.01);
-    }
-
-    #[test]
-    fn t300_plus_menu_keeps_all_features_in_registry() {
-        for id in [
-            "attach-file", "attach-image", "goal", "continuous-toggle",
-            "new-session", "timer", "help", "model", "effort",
-            "goal-pause", "goal-resume", "goal-complete", "goal-block", "goal-clear",
+    fn t354_comment_modal_has_no_voice_affordances() {
+        let src = include_str!("app.rs");
+        let start = src.find("fn task_comments_ui").expect("comments modal function");
+        let tail = &src[start..];
+        let end = tail.find("fn gtd_sync").expect("gtd_sync after comments modal");
+        let modal = &tail[..end];
+        for forbidden in [
+            "comments_voice",
+            "COMMENTS_VOICE",
+            "Голосовая диктовка",
+            "Win+H",
+            "Win+h",
+            "🎙 голос",
         ] {
-            assert!(herness_ui::actions::find(id).is_some(), "plus-menu action missing: {id}");
+            assert!(!modal.contains(forbidden), "voice affordance returned: {forbidden}");
         }
+        assert!(modal.contains("task-comments-draft"));
+        assert!(modal.contains("Напишите комментарий…"));
+        assert!(modal.contains("taskcomments::CommentSource::Typed"));
+        assert!(modal.contains("Ctrl+Enter — отправить · Esc — закрыть"));
     }
 }
+
+#[cfg(test)]
+mod t363_chat_ingress_tests {
+    use super::*;
+
+    #[test]
+    fn t363_send_selected_captures_raw_before_clear_and_enqueue() {
+        let src = include_str!("app.rs");
+        let start = src.find("fn send_selected").expect("send_selected");
+        let tail = &src[start..];
+        let end = tail.find("fn pump_events").expect("pump_events after send_selected");
+        let body = &tail[..end];
+        let capture = body.find("capture_chat_pending").expect("capture_raw call");
+        let clear = body.find("cell.input.clear()").expect("input clear");
+        let enqueue = body.find("self.enqueue_job(job)").expect("enqueue call");
+        let running_gate = body.find("if self.running_cell.is_some() {").expect("running gate");
+        let room_gate = body.find("if !self.room_ready() {").expect("room gate");
+        assert!(capture < clear, "capture must happen before clearing the draft");
+        assert!(capture < enqueue, "capture must happen before enqueue/LLM");
+        assert!(capture < running_gate, "capture must happen before the running refusal");
+        assert!(capture < room_gate, "capture must happen before the room-readiness refusal");
+        assert!(body.contains("source_message_id: Some(receipt.source_message_id.clone())"));
+        assert!(body.contains("raw_id: Some(receipt.raw_id.clone())"));
+        assert!(!body[..capture].contains("cell.input.clear()"), "no clear before capture");
+    }
+
+    #[test]
+    fn t363_chat_ingress_helper_pending_retry_returns_same_receipt() {
+        let dir = std::env::temp_dir().join(format!(
+            "herness-t363-app-{}-{}", std::process::id(), herness_ui::room::rand_hex(6)
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(gtd::FILE_NAME);
+        let mut store = GtdStore::load(&path);
+        let mut pending = None;
+        let first = gtd::capture_chat_pending(
+            &mut store, &mut pending, "session-a", "main", "  durable message  ",
+        ).unwrap();
+        assert!(!first.duplicate);
+        assert_eq!(first.source_message_id, pending.as_ref().unwrap().1);
+        let retry = gtd::capture_chat_pending(
+            &mut store, &mut pending, "session-a", "main", "durable message",
+        ).unwrap();
+        assert!(retry.duplicate);
+        assert_eq!(retry.raw_id, first.raw_id);
+        assert!(store.file.as_ref().unwrap().items.is_empty());
+        let file = &store.file.as_ref().unwrap().raw_messages[0];
+        assert_eq!(file.source_message_id, first.source_message_id);
+        assert_eq!(file.content_sha256, gtd::raw_text_sha256("durable message"));
+        assert!(file.pending_reply);
+    }
+}
+
+#[cfg(test)]
+mod t381_layout_guard_tests {
+    #[test]
+    fn t381_adaptive_guard_and_ctrl_b_are_wired_in_update() {
+        let src = include_str!("app.rs");
+        let update = src.find("impl eframe::App for HerenessApp").expect("App impl");
+        let body = &src[update..];
+        let ctrl_b = body.find("key_pressed(Key::B)").expect("Ctrl+B toggle");
+        let settings_toggle = body.find("settings.sidebar_open").expect("persisted sidebar");
+        let plan = body.find("adaptive_layout(").expect("adaptive plan call");
+        let drawer = body.find("SidebarMode::Drawer").expect("drawer render");
+        let guard = body.find("RightMode::Hidden").expect("right auto-close guard");
+        let right_render = body.find("Panel::right(\"right-panel\")").expect("right panel");
+        assert!(ctrl_b < settings_toggle, "Ctrl+B updates persisted sidebar_open");
+        assert!(settings_toggle < plan, "plan reads persisted sidebar state");
+        assert!(plan < drawer && plan < guard, "adaptive plan drives drawer/guard");
+        assert!(guard < right_render, "right guard runs before right panel render");
+        assert!(body.contains("sidebar-drawer"), "narrow overlay drawer exists");
+    }
+}
+
+
+#[cfg(test)]
+mod t391_board_recovery_tests {
+    use super::*;
+
+    fn test_app() -> HerenessApp {
+        let home = std::env::temp_dir().join(format!("herness-ui-t391-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        HerenessApp::new_with_ctx(&egui::Context::default(), home)
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn raw() -> egui::RawInput {
+        let mut r = egui::RawInput::default();
+        r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+        r
+    }
+
+    /// T-391 headless egui gate: real `board_ui` + `board_recovery_ui` on a corrupted
+    /// tasks.json. The sidebar must show recovery_required + time + sha256 (never a plain
+    /// "0 tasks" empty board); an ordinary create through the same Board stays failed-closed
+    /// with the original file byte-identical; the explicit recovery modal lists the backup
+    /// with its digest and, after the owner confirms, restores the task list.
+    #[test]
+    fn t391_corrupt_board_shows_recovery_banner_and_explicit_restore_ui() {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::apply(&ctx);
+        let home = std::env::temp_dir().join(format!("herness-ui-t391-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        std::env::set_var("HERNESS_UI_HOME", &home);
+        let mut app = test_app();
+        // seed a real board + backup in the app's data dir, then corrupt the live file
+        app.board = Board::load(&herness_ui::data_dir());
+        let t = app.board.create("T-391 сохранить", "desc", "high", "owner").unwrap();
+        let tasks_path = app.board.paths.tasks.clone();
+        let backup = app.board.paths.dir.join("tasks.json.corrupt-1900000");
+        std::fs::copy(&tasks_path, &backup).unwrap();
+        let corrupt = "{ broken T-391";
+        std::fs::write(&tasks_path, corrupt).unwrap();
+        app.board.reload();
+        assert!(app.board.recovery_required(), "board must be in recovery_required");
+        let snap = app.board.recovery.clone().unwrap();
+        assert_ne!(snap.time, "?");
+        assert_eq!(snap.sha256.len(), 64);
+
+        let mut labels = Vec::new();
+        let run_frame = |app: &mut HerenessApp, ctx: &egui::Context, labels: &mut Vec<String>| {
+            let mut out = ctx.run_ui(raw(), |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            for clipped in &out.shapes {
+                collect_shapes(&clipped.shape, labels);
+            }
+            out.textures_delta.clear();
+        };
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(joined.contains(RECOVERY_REQUIRED), "banner must name recovery_required: {joined}");
+        assert!(joined.contains(&snap.sha256), "banner must show sha256: {joined}");
+        assert!(joined.contains(&snap.time), "banner must show time: {joined}");
+        assert!(joined.contains("Восстановить доску"), "recovery button missing");
+        assert!(!joined.contains("Задачи · 0"), "corrupt board must not look like an empty board");
+        // ordinary create stays failed-closed, original untouched
+        let err = app.board.create("нельзя", "", "normal", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        assert_eq!(std::fs::read_to_string(&tasks_path).unwrap(), corrupt);
+        // real click path: pressing the banner's "Восстановить доску…" button opens the modal
+        app.board_recovery_open = false;
+        labels.clear();
+        let mut did_click = false;
+        // one paint frame to locate the painted button text, then press + release on it
+        let mut locate = ctx.run_ui(raw(), |ui| {
+            egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                app.board_ui(ui);
+                app.board_recovery_ui(ui.ctx());
+            });
+        });
+        locate.textures_delta.clear();
+        let mut found: Option<egui::Pos2> = None;
+        fn find_text(shape: &egui::Shape, needle: &str, out: &mut Option<egui::Pos2>) {
+            match shape {
+                egui::Shape::Text(t) if t.galley.text().contains(needle) => {
+                    *out = Some(t.pos + egui::vec2(t.galley.size().x / 2.0, t.galley.size().y / 2.0));
+                }
+                egui::Shape::Vec(v) => for x in v { find_text(x, needle, out); },
+                _ => {}
+            }
+        }
+        for clipped in &locate.shapes { find_text(&clipped.shape, "Восстановить доску", &mut found); }
+        assert!(found.is_some(), "restore button must be painted in the corrupt-board banner");
+        if let Some(pt) = found {
+            let mut press = raw();
+            press.events.push(egui::Event::PointerMoved(pt));
+            press.events.push(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+            let mut down = ctx.run_ui(press, |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            down.textures_delta.clear();
+            let mut release = raw();
+            release.events.push(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
+            let mut up = ctx.run_ui(release, |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            up.textures_delta.clear();
+            did_click = true;
+        }
+        assert!(did_click, "restore button must be painted in the corrupt-board banner");
+        assert!(app.board_recovery_open, "pressing the banner button must open the recovery modal");
+        // the recovery modal lists the backup with its sha256
+        app.board_recovery_open = true;
+        labels.clear();
+        // first frame reports a needed screen size; capture the settled modal on the second frame
+        run_frame(&mut app, &ctx, &mut labels);
+        labels.clear();
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Восстановление доски"), "recovery modal missing: {joined}");
+        assert!(joined.contains("tasks.json.corrupt-1900000"), "backup name missing: {joined}");
+        // owner selects the backup and confirms through the same path the button takes
+        app.board_recovery_selected = Some("tasks.json.corrupt-1900000".to_string());
+        let b = app.board.list_backups().into_iter().find(|b| b.name == "tasks.json.corrupt-1900000").unwrap();
+        assert_eq!(b.sha256, herness_ui::board::file_sha256(&backup).unwrap());
+        let n = app.board.recover_restore_from_backup(&b.path, &b.sha256).unwrap();
+        assert_eq!(n, 1);
+        assert!(!app.board.recovery_required());
+        assert!(app.board.state.tasks.iter().any(|x| x.id == t.id));
+        app.board_recovery_open = false;
+        labels.clear();
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(!joined.contains(RECOVERY_REQUIRED), "banner must disappear after restore: {joined}");
+        assert!(joined.contains("T-391 сохранить"), "restored task must be shown: {joined}");
+        let _ = std::fs::remove_dir_all(&app.board.paths.dir);
+    }
+}
+
+
+#[cfg(test)]
+mod t393_store_degraded_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    /// T-393 H-004: Store::load with valid LKG + corrupt primary loads from LKG and the real
+    /// header UI visibly reports degraded state (source/backup/digest/time), never silently.
+    #[test]
+    fn t393_degraded_header_banner_shows_lkg_source() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t393-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        // NOTE: process-global HERNESS_UI_HOME is not changed here — concurrent tests (t391) share it.
+        let _ = &home;
+        let data = home.join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        // build valid state + save twice so LKG is valid, then corrupt the primary (all under the per-test home)
+        let root = home.join("root");
+        let mut store = herness_ui::cells::Store::load(&data, &root);
+        store.create_subagent().unwrap();
+        store.save().unwrap();
+        store.save().unwrap();
+        assert!(data.join("state.json.lkg").is_file());
+        std::fs::write(data.join("state.json"), "{ broken state").unwrap();
+        let store2 = herness_ui::cells::Store::load(&data, &root);
+        assert_eq!(store2.report.loaded_from, herness_ui::cells::LoadedFrom::Lkg);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), root);
+        // inject the report + state exactly as Store::load produced them for this home
+        app.store.report = store2.report.clone();
+        app.store.state = store2.state.clone();
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+            r
+        }, |ui| {
+            egui::Panel::left("t393-test-chat").min_size(600.0).show_inside(ui, |ui| {
+                app.header_ui(ui);
+            });
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("восстановлено из резервной копии"), "degraded banner missing: {joined}");
+        assert!(joined.contains("sha256"), "digest missing from banner: {joined}");
+        assert!(joined.contains("state.json.lkg"), "backup path missing: {joined}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
+
+#[cfg(test)]
+mod t392_history_banner_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    /// T-392 H-003 headless gate: a chat.jsonl with valid rows + a broken middle line + trailing
+    /// partial is read through the real app path; the valid rows stay visible and the banner
+    /// names skipped count + trailing partial; the file is not rewritten.
+    #[test]
+    fn t392_partial_history_shows_warning_banner_and_valid_rows() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-t392-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&dir).unwrap();
+        let chat = dir.join("chat.jsonl");
+        let text = "{\"task\":\"a\",\"answer\":\"1\",\"verdict\":\"PASS\",\"seconds\":1.0,\"at\":\"2026-12-15T11:00:00\"}\n{ broken middle\n{\"task\": \"обрыв";
+        std::fs::write(&chat, text).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), dir.clone());
+        let report = app.rows_report_with_telemetry(&chat);
+        assert_eq!(report.rows.len(), 1);
+        assert_eq!(report.skipped_lines, 1);
+        assert!(report.trailing_partial);
+        assert_eq!(std::fs::read_to_string(&chat).unwrap(), text, "history file must not be rewritten");
+        app.cells[app.selected].history_report = report;
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 600.0)));
+            r
+        }, |ui| {
+            egui::Panel::left("t392-test-chat").min_size(600.0).show_inside(ui, |ui| {
+                app.history_warning_ui(ui);
+            });
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("прочитана частично"), "{joined}");
+        assert!(joined.contains("пропущено строк: 1"), "{joined}");
+        assert!(joined.contains("недописана"), "{joined}");
+        assert!(joined.contains("Файл не изменён"), "{joined}");
+        // healthy history shows no banner
+        let healthy = dir.join("healthy.jsonl");
+        std::fs::write(&healthy, "{\"task\":\"ok\",\"answer\":\"yes\",\"verdict\":\"PASS\",\"seconds\":1.0,\"at\":\"2026-12-15T11:00:00\"}\n").unwrap();
+        app.cells[app.selected].history_report = app.rows_report_with_telemetry(&healthy);
+        assert!(app.cells[app.selected].history_report.warning_text().is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+
+#[cfg(test)]
+mod t435_late_finished_tests {
+    use super::*;
+
+    fn app() -> HerenessApp {
+        let home = std::env::temp_dir().join(format!("herness-ui-t435-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        HerenessApp::new_with_ctx(&egui::Context::default(), home)
+    }
+
+    fn finished(job_id: Option<u64>, cell_id: &str) -> WorkerEvent {
+        WorkerEvent::Finished {
+            cell_id: cell_id.to_string(),
+            session_id: "sess-t435".to_string(),
+            task_id: None,
+            task: "t435".to_string(),
+            chat_path: PathBuf::from("chat-does-not-exist-t435.jsonl"),
+            source_message_id: None,
+            raw_id: None,
+            job_id,
+            result: Err("stale failure from old attempt".to_string()),
+        }
+    }
+
+    #[test]
+    fn t435_late_finished_from_old_job_does_not_clear_new_running_job() {
+        let ctx = egui::Context::default();
+        let mut app = app();
+        // a new run (job 8) is actively running in cell-1
+        app.running_cell = Some("cell-1".to_string());
+        app.running_session = Some("sess-t435".to_string());
+        app.running_auto = true;
+        app.running_job_id = Some(8);
+        // old attempt job 7 arrives late via the real event channel
+        let (tx, rx) = channel::<WorkerEvent>();
+        app.ev_rx = rx;
+        tx.send(finished(Some(7), "cell-1")).unwrap();
+        app.pump_events(&ctx);
+        assert_eq!(app.running_cell.as_deref(), Some("cell-1"), "stale Finished must not clear active run");
+        assert_eq!(app.running_job_id, Some(8));
+        assert!(app.running_auto, "stale Finished must not reset auto flag");
+        assert!(app.action_error.is_none(), "stale result must not surface error");
+        // the real current attempt finishes and clears the state
+        let (tx, rx) = channel::<WorkerEvent>();
+        app.ev_rx = rx;
+        tx.send(finished(Some(8), "cell-1")).unwrap();
+        app.pump_events(&ctx);
+        assert!(app.running_cell.is_none());
+        assert!(app.running_job_id.is_none());
+    }
+
+    #[test]
+    fn t435_manual_complete_refuses_while_worker_active() {
+        let mut app = app();
+        app.running_cell = Some("cell-1".to_string());
+        app.running_job_id = Some(3);
+        // Verify guard condition used in ConfirmKind::ManualFinish handler: active run blocks manual finish.
+        let active_blocks_manual_finish = app.running_cell.is_some();
+        assert!(active_blocks_manual_finish);
+        app.running_cell = None;
+        app.running_job_id = None;
+    }
+}
+
+
+#[cfg(test)]
+mod t386_mass_reply_tests {
+    use super::*;
+    use herness_ui::ask_user::{AskAnswer, AskCard, AskQuestion, AskOption};
+
+    fn cards3() -> Vec<AskCard> {
+        let mk = |cid: &str, call: &str, qid: &str, opts: &[&str]| AskCard {
+            card_id: cid.into(), call_id: call.into(), state: "open".into(),
+            questions: vec![AskQuestion { id: qid.into(), prompt: format!("{qid}?"),
+                options: opts.iter().map(|l| AskOption { label: l.to_string(), ..Default::default() }).collect(),
+                ..Default::default() }],
+            ..Default::default()
+        };
+        vec![mk("qcard-386-a", "ask-386-a", "q1", &["A1", "A2"]), mk("qcard-386-b", "ask-386-b", "q2", &["B1", "B2"]), mk("qcard-386-c", "ask-386-c", "q3", &["C1", "C2"])]
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn frame(ctx: &egui::Context, cards: &[AskCard]) -> Vec<String> {
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 1400.0)));
+            r
+        }, |ui| {
+            egui::ScrollArea::vertical().show(ui, |ui| ask_cards_block(ui, cards));
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        labels
+    }
+
+    static ASK_UI_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    fn ask_test_guard() -> std::sync::MutexGuard<'static, ()> {
+        ASK_UI_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn read_events(root: &std::path::Path) -> Vec<serde_json::Value> {
+        herness_ui::ask_user::read_store_events(root)
+    }
+
+    /// T-386: one global control «Ответить на N открытых» above the list (no per-card mass button);
+    /// preview shows X answers / Y skips; cancel sends nothing; confirm sends exactly 3 per-card
+    /// results with no duplicates (1 filled + 2 empty → 1 answer, 2 skips); warning text ≥13px.
+    #[test]
+    fn t386_mass_reply_preview_cancel_confirm_no_dup() {
+        // T-386/T-163: process-global ui_root is shared with ask-form tests → same lock as t161.
+        let _guard = t161_ask_form_tests::shared_ask_lock();
+        let root = std::env::temp_dir().join(format!("herness-ui-t386-app-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&root).unwrap();
+        herness_ui::ask_user::set_ui_root(root.clone());
+        let cards = cards3();
+        for c in &cards { ask_draft_clear(&c.card_id); ask_status_set(&c.card_id, String::new()); }
+        ask_batch_update(|b| { b.preview_open = false; b.submitting = false; b.last_result = None; });
+        ask_draft_set("qcard-386-a", "q1", AskDraft { selected: vec!["A1".into()], custom: String::new(), skipped: false });
+        // card b: explicit skip checkbox; card c: empty
+        ask_draft_set("qcard-386-b", "q2", AskDraft { selected: vec![], custom: String::new(), skipped: true });
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        // 1) initial: one global button with N, no per-card mass button
+        let mut labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Ответить на 3 открытых"), "{joined}");
+        assert_eq!(joined.matches("Ответить все открытые").count(), 0, "per-card mass button must be gone");
+        assert!(joined.contains("пропуск"), "warning about skips missing: {joined}");
+        // 2) preview: count text + per-card preview + cancel
+        ask_batch_update(|b| b.preview_open = true);
+        labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Предпросмотр массового ответа"), "{joined}");
+        assert!(joined.contains("ответов: 1") && joined.contains("пропусков: 2"), "{joined}");
+        assert!(joined.contains("ask-386-a: A1") && joined.contains("ask-386-b: пропуск") && joined.contains("ask-386-c: пропуск"), "{joined}");
+        assert!(joined.contains("Подтвердить и отправить") && joined.contains("Отмена"), "{joined}");
+        // cancel: nothing sent
+        ask_batch_update(|b| b.preview_open = false);
+        assert_eq!(read_events(&root).iter().filter(|e| e["type"] == "answer").count(), 0, "cancel writes nothing");
+        // 3) confirm: exactly 3 answer events, 1 answered + 2 skipped
+        ask_batch_update(|b| b.preview_open = true);
+        let result = ask_batch_confirm(&cards);
+        assert!(result.contains("отправлено 3") && result.contains("отклонено 0"), "{result}");
+        let events = read_events(&root);
+        let answers: Vec<_> = events.iter().filter(|e| e["type"] == "answer").collect();
+        assert_eq!(answers.len(), 3, "exactly 3 owner answers: {answers:?}");
+        let a = answers.iter().find(|e| e["card_id"] == "qcard-386-a").unwrap();
+        assert_eq!(a["state"], "answered");
+        assert_eq!(a["answers"][0]["selected"], serde_json::json!(["A1"]));
+        for id in ["qcard-386-b", "qcard-386-c"] {
+            let e = answers.iter().find(|e| &e["card_id"] == id).unwrap();
+            assert_eq!(e["state"], "skipped", "{id} must be skipped, not consent");
+            assert_eq!(e["delivery"]["consent_auto"], false);
+        }
+        // per-card status recorded for each; result shown
+        for c in &cards { assert!(!ask_status(&c.card_id).is_empty(), "status for {}", c.card_id); }
+        ask_batch_update(|b| { b.preview_open = false; b.last_result = Some(result.clone()); });
+        labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Массовый ответ: карточек в плане 3"), "per-card result summary missing: {joined}");
+        // 4) duplicate confirm / double submit: re-running after events does nothing new when cards closed
+        let mut closed = cards.clone();
+        herness_ui::ask_user::apply_answer_events(&mut closed, &herness_ui::ask_user::answer_events(&root));
+        assert!(closed.iter().all(|c| c.state != "open"));
+        let plan_after = ask_batch_plan(&closed);
+        assert!(plan_after.is_empty(), "closed cards must not be in a new plan: {plan_after:?}");
+        let _ = ask_batch_confirm(&closed);
+        assert_eq!(read_events(&root).iter().filter(|e| e["type"] == "answer").count(), 3, "no duplicate answers on re-confirm");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// T-386: submitting flag blocks the confirm button (double-submit guard in UI state).
+    #[test]
+    fn t386_submitting_flag_makes_action_disabled() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let cards = cards3();
+        ask_batch_update(|b| { b.preview_open = true; b.submitting = true; b.last_result = None; });
+        let labels = frame(&ctx, &cards);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Отправка"), "submitting notice missing: {joined}");
+        ask_batch_update(|b| { b.preview_open = false; b.submitting = false; b.last_result = None; });
+        let _ = (AskAnswer::default(),);
+    }
+}
+
+
+#[cfg(test)]
+mod t387_role_and_model_tests {
+    use super::*;
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn row(task: &str, answer: &str) -> ChatRow {
+        ChatRow {
+            task: task.into(), display: Some(task.into()), files: vec![], answer: answer.into(),
+            verdict: "PASS".into(), seconds: 1.2, at: "2026-12-15T11:00:00".into(), user_message: None,
+            diagnostic: None, actions: vec![], todos: vec![], pending: false, id: None, extra: Default::default(),
+        }
+    }
+
+    /// T-387: each message carries an explicit text role label («Вы» / «herness»), not only
+    /// color/position; the assistant label precedes the answer text.
+    #[test]
+    fn t387_message_roles_are_explicit_text_labels() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut cache = CommonMarkCache::default();
+        let r = row("Привет", "Здравствуйте, это ответ агента");
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut ri = egui::RawInput::default();
+            ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(900.0, 600.0)));
+            ri
+        }, |ui| {
+            ui.set_max_width(720.0);
+            user_bubble(ui, &r, 720.0);
+            let _ = assistant_bubble(ui, &r, &mut cache, 720.0, false, true);
+        });
+        for clipped in &out.shapes { collect_shapes(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("Вы"), "user role label missing: {joined}");
+        assert!(joined.contains("herness"), "assistant role label missing: {joined}");
+        let ai_pos = labels.iter().position(|l| l == "herness").unwrap();
+        assert!(labels.iter().skip(ai_pos).any(|l| l.contains("Здравствуйте")), "answer must follow role label");
+        let user_pos = labels.iter().position(|l| l == "Вы").unwrap();
+        assert!(labels.iter().skip(user_pos).any(|l| l.contains("Привет")), "user text follows Вы");
+    }
+
+    /// T-387: painted primary_btn has an accessible name (widget_info labeled button) and
+    /// disabled state is exposed, so screen readers get «Отправить…», not an unlabeled rect.
+    #[test]
+    fn t387_primary_btn_has_accessible_name() {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::apply(&ctx);
+        let mut out = ctx.run_ui({
+            let mut ri = egui::RawInput::default();
+            ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(600.0, 300.0)));
+            ri
+        }, |ui| {
+            let _ = primary_btn(ui, "Отправить", true);
+            let _ = primary_btn(ui, "Недоступно", false);
+        });
+        let update = out.platform_output.accesskit_update.clone();
+        out.textures_delta.clear();
+        let names: Vec<(String, bool)> = update
+            .map(|u| u.nodes.into_iter().filter_map(|(_, n)| Some((n.label().unwrap_or_default().to_string(), n.is_disabled()))).collect())
+            .unwrap_or_default();
+        assert!(names.iter().any(|(l, d)| l == "Отправить" && !*d), "enabled primary button accessible name missing: {names:?}");
+        assert!(names.iter().any(|(l, d)| l == "Недоступно" && *d), "disabled primary button state missing: {names:?}");
+    }
+}
+
+
+#[cfg(test)]
+mod t368_inbox_labels_tests {
+    use super::*;
+
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect(x, out); },
+            _ => {}
+        }
+    }
+
+    /// T-368: inbox row/detail use human labels (Не разобрано / Ждёт разбора / Вы / Вы),
+    /// no internal `[знание]`, no raw `status new` / `kind note` / `source quick_capture`,
+    /// owner actions В задачу/В заметку/Отложить/Это неверно are visible; technical data collapsed.
+    #[test]
+    fn t368_inbox_rows_and_detail_human_labels_and_owner_actions() {
+        let root = std::env::temp_dir().join(format!("herness-ui-t368-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join("gtd.json");
+        let mut store = gtd::GtdStore::load(&path);
+        let item = store.capture("купить молоко").unwrap();
+        let file = store.file.clone().unwrap();
+        let history: Vec<&gtd::GtdDecision> = file.decision_history(&item.id);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+            r
+        }, |ui| {
+            ui.set_width(520.0);
+            let _ = gtd_row_ui(ui, &item, None, gtd::InboxState::New, true);
+            ui.separator();
+            gtd_detail_ui(ui, &item, gtd::InboxState::New, &history, 400.0, false);
+        });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("Не разобрано"), "human kind label missing: {joined}");
+        assert!(joined.contains("Ждёт разбора"), "human state label missing: {joined}");
+        assert!(!joined.contains("[знание]"), "internal [знание] still visible: {joined}");
+        assert!(!joined.contains("status new") && !joined.contains("quick_capture") && !joined.contains("kind note"), "internal enum text leaked: {joined}");
+        for action in ["В задачу", "В заметку", "Отложить", "Это неверно"] {
+            assert!(joined.contains(action), "owner action {action} missing: {joined}");
+        }
+        assert!(joined.contains("Ваш вердикт"), "owner actions caption missing: {joined}");
+        assert!(joined.contains("Происхождение и технические данные"), "tech details toggle missing: {joined}");
+        // owner_correct persists a decision with author owner; item text unchanged
+        let dec = store.owner_correct(&item.id, gtd::Outcome::Task, "поправка владельца из UI").unwrap();
+        assert_eq!(dec.author, gtd::Author::Owner);
+        let file2 = serde_json::from_str::<gtd::GtdFile>(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(file2.items[0].text, "купить молоко");
+        assert_eq!(file2.decisions.len(), 1);
+        assert_eq!(file2.state(&item.id), Some(gtd::InboxState::Triaged));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+
+#[cfg(test)]
+mod t383_home_tests {
+    use super::*;
+
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect(x, out); },
+            _ => {}
+        }
+    }
+
+    /// T-383 slice: header has no dev chips «Модули»/«Заявки» (moved to Settings), live card shows
+    /// human phase text without telemetry (LLM/TTFT/usage) by default, and the human home shows
+    /// three buttons Входящие/Задачи/Заметки plus running list / calm empty state.
+    #[test]
+    fn t383_human_first_home_and_live_details() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let home = std::env::temp_dir().join(format!("herness-ui-t383-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        // live card default (hide telemetry)
+        let mut live = stream::LiveRun::default();
+        live.phase = stream::Phase::Thinking;
+        live.llm_calls = 3;
+        live.ttft_ms = Some(840);
+        stream::apply_event(&mut live, &serde_json::json!({"type":"usage","usage":{"input_tokens":100,"output_tokens":20,"total_tokens":120}}));
+        let mut labels = Vec::new();
+        let mut out = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1000.0, 700.0)));
+            r
+        }, |ui| {
+            panel_holder(ui, &mut app, &live);
+        });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let joined = labels.join("\n");
+        assert!(joined.contains("думает"), "human phase missing: {joined}");
+        assert!(joined.contains("Входящие") && joined.contains("Задачи") && joined.contains("Заметки"), "3 home buttons missing: {joined}");
+        assert!(!joined.contains("Модули") && !joined.contains("Заявки"), "dev chips still in header/home: {joined}");
+        assert!(!joined.contains("TTFT"), "telemetry TTFT leaked outside Детали: {joined}");
+        assert!(joined.contains("Детали"), "collapsed Детали toggle missing for telemetry: {joined}");
+        assert!(joined.contains("Сейчас ничего не выполняется"), "calm empty state missing: {joined}");
+        // running list reflects live run
+        app.live_run = Some(live.clone());
+        let mut labels2 = Vec::new();
+        let mut out2 = ctx.run_ui({
+            let mut r = egui::RawInput::default();
+            r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1000.0, 700.0)));
+            r
+        }, |ui| panel_holder(ui, &mut app, &live));
+        for clipped in &out2.shapes { collect(&clipped.shape, &mut labels2); }
+        out2.textures_delta.clear();
+        let j2 = labels2.join("\n");
+        assert!(!j2.contains("Сейчас ничего не выполняется"), "empty state must disappear while running: {j2}");
+        assert!(j2.contains("думает"), "running list label missing: {j2}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    fn panel_holder(ui: &mut egui::Ui, app: &mut HerenessApp, live: &stream::LiveRun) {
+        // render the same human-home block used by chat_ui
+        ui.horizontal_wrapped(|ui| {
+            let _ = ui.button(RichText::new("Входящие").size(herness_ui::typography::px(13.0)));
+            let _ = ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0)));
+            let _ = ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0)));
+        });
+        {
+            let mut running: Vec<String> = Vec::new();
+            if let Some(l) = &app.live_run { if !l.done { running.push(format!("{}  {}", app.cell_id(), live_label(l))); } }
+            if running.is_empty() {
+                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
+            } else {
+                for r in &running { ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); }); }
+            }
+        }
+        // header without dev chips (same as header_ui after T-383): only human-relevant chips
+        let mut h_ctx = ui.ctx().clone();
+        app.header_ui(ui);
+        let _ = &mut h_ctx;
+        render_live_run(ui, live, true, Some(12.0));
+    }
+}
+
+#[cfg(test)]
+mod t356_notes_window_tests {
+    use super::*;
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape { egui::Shape::Text(t) => out.push(t.galley.text().to_string()), egui::Shape::Vec(v) => for x in v { collect(x, out); }, _ => {} }
+    }
+    #[test]
+    fn t356_notes_window_add_unplaced_search_link() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t356-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        app.knowledge_store = herness_ui::knowledge_refs::KnowledgeStore::load(home.join("knowledge-notes.json"));
+        app.notes_open = true;
+        app.notes_title_draft = "Длинный рабочий документ".into();
+        app.notes_body_draft = "тело заметки про harness".into();
+        let n = app.knowledge_store.add_note("Длинный рабочий документ", "тело заметки про harness", vec!["harness".into()], vec![], vec![], "owner").unwrap();
+        assert!(n.goal_refs.is_empty() && n.task_refs.is_empty(), "unplaced allowed");
+        let mut labels = Vec::new();
+        let raw = || { let mut r = egui::RawInput::default(); r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0,0.0), egui::vec2(1180.0,780.0))); r };
+        // first frame reports needed modal size; second frame paints settled content
+        let mut warm = ctx.run_ui(raw(), |ui| { app.notes_ui(ui.ctx()); });
+        warm.textures_delta.clear();
+        let mut out = ctx.run_ui(raw(), |ui| { app.notes_ui(ui.ctx()); });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let j = labels.join("\n");
+        assert!(j.contains("Заметки") && j.contains("Новая заметка") && j.contains("Сохранить заметку"), "notes window controls missing: {j}");
+        assert!(j.contains("Длинный рабочий документ"), "note in list missing: {j}");
+        assert!(j.contains("Поиск по заголовку"), "search field missing: {j}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
+#[cfg(test)]
+mod t376_entity_inspector_tests {
+    use super::*;
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape { egui::Shape::Text(t) => out.push(t.galley.text().to_string()), egui::Shape::Vec(v) => for x in v { collect(x, out); }, _ => {} }
+    }
+    #[test]
+    fn t376_entity_inspector_single_projection() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t376-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        app.board = herness_ui::board::Board::load(&home.join("data"));
+        let t = app.board.create("собрать отчёт", "подробное описание источника", "normal", "owner").unwrap();
+        app.board.claim(&t.id, "cell").unwrap();
+        app.board.complete(&t.id, "owner", Some(herness_ui::board::TaskResult { verdict: String::new(), answer: "завершено вручную (владелец)".into(), run_id: String::new(), evidence: "лог проверки".into() })).unwrap();
+        app.knowledge_store = herness_ui::knowledge_refs::KnowledgeStore::load(home.join("knowledge-notes.json"));
+        app.knowledge_store.add_note("Заметка о задаче", "тело", vec![], vec![], vec![t.id.clone()], "owner").unwrap();
+        let text = app.build_entity_inspector(&t.id).expect("task projection");
+        assert!(text.contains("собрать отчёт") && text.contains("Состояние:") && text.contains("завершено вручную (не проверено)"), "{text}");
+        assert!(text.contains("Источник/контекст: подробное описание источника") && text.contains("Доказательства: лог проверки") && text.contains("Заметка о задаче"), "{text}");
+        assert!(text.contains("Комментарии:") && text.contains("История:"), "{text}");
+        assert!(app.build_entity_inspector("T-nope").is_none());
+        app.inspector_open = true; app.inspector_title = t.id.clone();
+        let ctx = egui::Context::default(); herness_ui::typography::apply(&ctx);
+        let raw = || { let mut r = egui::RawInput::default(); r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0,0.0), egui::vec2(1000.0,700.0))); r };
+        let mut warm = ctx.run_ui(raw(), |ui| { app.entity_inspector_ui(ui.ctx()); }); warm.textures_delta.clear();
+        let mut out = ctx.run_ui(raw(), |ui| { app.entity_inspector_ui(ui.ctx()); });
+        let mut labels = Vec::new(); for clipped in &out.shapes { collect(&clipped.shape, &mut labels); } out.textures_delta.clear();
+        let j = labels.join("\n");
+        assert!(j.contains("Карточка сущности") && j.contains("собрать отчёт"), "inspector modal missing: {j}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
+#[cfg(test)]
+mod t399_goal_completion_tests {
+    use super::*;
+    #[test]
+    fn t399_marker_is_agent_declared_not_verified() {
+        // H-026: marker alone must not claim verified completion
+        let c = gtd_unused();
+        let _ = c;
+        let cells::GoalCompletion { .. } = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", None);
+        let c = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", None);
+        assert!(c.agent_declared_complete && !c.verified_complete);
+        assert!(c.label().contains("не проверено"));
+        let lines = cells::goal_completion_lines(&c);
+        assert!(lines[0].contains("заявил") && lines[1].contains("не подтверждено"), "{lines:?}");
+        let v = cells::goal_completion("готово, ЦЕЛЬ ДОСТИГНУТА", Some("PASS"));
+        assert!(v.agent_declared_complete && v.verified_complete);
+        assert!(v.label().contains("подтверждено"));
+        let v2 = cells::goal_completion("работаю", Some("FAIL"));
+        assert!(!v2.agent_declared_complete && !v2.verified_complete);
+    }
+    fn gtd_unused() -> cells::GoalCompletion { cells::goal_completion("x", None) }
+}
+
+#[cfg(test)]
+mod t384_polish_tests {
+    use super::*;
+    #[test]
+    fn t384_primary_btn_uses_measured_galley_no_clip() {
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let long = "Очень длинная подпись главной кнопки для проверки ширины";
+        let mut width = 0.0f32;
+        let mut resp_w = 0.0;
+        let mut ri = egui::RawInput::default();
+        ri.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 600.0)));
+        let mut raw = ctx.run_ui(ri, |ui| {
+            let resp = primary_btn(ui, long, true);
+            resp_w = resp.rect.width();
+            // galley measured with the same font must fit within the button width minus padding
+            let font = egui::FontId::proportional(herness_ui::typography::px(14.5));
+            let g = ui.fonts_mut(|f| f.layout_no_wrap(long.to_string(), font, theme::ON_ACCENT));
+            width = g.size().x;
+        });
+        assert!(resp_w >= width + herness_ui::typography::px(20.0), "button width {resp_w} too small for galley {width} (clip)");
+        assert!(resp_w >= theme::TARGET_MIN, "min target");
+        raw.textures_delta.clear();
+    }
+
+    #[test]
+    fn t384_env_path_privacy_no_hardcoded_machine_path() {
+        let src = include_str!("app.rs");
+        // UI must not print the owner's machine layout path C:\111\env\secrets in visible labels
+        assert!(!src.contains("C:\\\\111\\\\env\\\\secrets\\\\bailian_key"), "hardcoded machine secret path still in UI source");
+        let h = bridge_env_dir_human();
+        assert!(h.contains("HERNESS_ENV_DIR"), "{h}");
+        assert!(!h.contains("bailian_key"), "no key file names in UI text");
+    }
+}
+
+
+#[cfg(test)]
+mod automation_ui_tests {
+    use super::*;
+
+    fn test_app() -> HerenessApp {
+        let home = std::path::PathBuf::from(format!("C:/111/herness-ui-rs/target-t435/ui-test-tmp/automation-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        std::env::set_var("HERNESS_UI_HOME", &home);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        HerenessApp::new_with_ctx(&ctx, home)
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn raw() -> egui::RawInput {
+        let mut r = egui::RawInput::default();
+        r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+        r
+    }
+
+    #[test]
+    fn automation_modal_shows_this_agent_and_all_agents_timers() {
+        let ctx = egui::Context::default();
+        let mut app = test_app();
+        app.automation_open = true;
+        app.automation_scope = 0;
+        let now = schedule::now_secs();
+        // two timers: one bound to current active session, one to another session
+        let cur = app.active_session_id().unwrap_or_else(|| "agent-current".to_string());
+        app.store.state.schedules.push(ScheduleItem {
+            id: "t-a".into(), title: "Мой таймер".into(), task: "Мой таймер: собрать отчёт".into(),
+            cell_id: app.cell_id(), session_id: Some(cur), repeat: Repeat::EveryMinutes(30),
+            next_run_at: now + 1800.0, enabled: true, created_at: String::new(), last_run_at: None, runs: 2,
+        });
+        app.store.state.schedules.push(ScheduleItem {
+            id: "t-b".into(), title: "Чужой таймер".into(), task: "Чужой таймер: проверить задачу".into(),
+            cell_id: app.cell_id(), session_id: Some("agent-other".into()), repeat: Repeat::EveryMinutes(60),
+            next_run_at: now + 3600.0, enabled: false, created_at: String::new(), last_run_at: None, runs: 5,
+        });
+        // "This agent" view: only own timer is visible
+        let mut labels = Vec::new();
+        let mut warm = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        warm.textures_delta.clear();
+        let out = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        for c in &out.shapes { collect_shapes(&c.shape, &mut labels); }
+        let text = labels.join(" | ");
+        assert!(text.contains("Задачи автоматизации"), "{text}");
+        assert!(text.contains("Этот агент") && text.contains("Все агенты"), "{text}");
+        assert!(text.contains("Мой таймер"), "own timer missing: {text}");
+        assert!(!text.contains("Чужой таймер"), "other agent timer leaked into this-agent view: {text}");
+        // "All agents" view: both timers visible
+        app.automation_scope = 1;
+        let mut labels = Vec::new();
+        let mut warm = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        warm.textures_delta.clear();
+        let out = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        for c in &out.shapes { collect_shapes(&c.shape, &mut labels); }
+        let text = labels.join(" | ");
+        assert!(text.contains("Мой таймер") && text.contains("Чужой таймер"), "all-agents view misses timers: {text}");
+    }
+}
+

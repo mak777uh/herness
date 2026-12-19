@@ -50,6 +50,21 @@ pub fn tail_text(text: &str, max_chars: usize) -> String {
     }
 }
 
+#[cfg(test)]
+mod t363_ingress_tests {
+    use super::*;
+
+    #[test]
+    fn t363_room_row_carries_raw_capture_identity() {
+        let extra = capture_extra_fields(Some("chat-msg-1"), Some("raw-abc"));
+        assert_eq!(extra.get("source_message_id").and_then(|v| v.as_str()), Some("chat-msg-1"));
+        assert_eq!(extra.get("raw_id").and_then(|v| v.as_str()), Some("raw-abc"));
+        // No capture identity for auto/board jobs; old behavior unchanged.
+        assert!(capture_extra_fields(None, None).is_empty());
+        assert!(capture_extra_fields(Some(" "), Some("")).is_empty());
+    }
+}
+
 pub fn find_in_path(file_name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path) {
@@ -550,161 +565,6 @@ pub fn read_user_message(root: &Path, since: SystemTime) -> Option<String> {
     None
 }
 
-pub const DELIVERY_FAILURE_TEXT: &str =
-    "Не удалось доставить результат прогона в интерфейс. Проверьте соединение и повторите попытку; подробности — в «Деталях».";
-pub const FINALIZATION_FAILURE_CODE: &str = "FINALIZATION_FAILURE";
-
-/// T-274: display-safe view of finalization.json / exit7 / FINALIZATION_FAILURE.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct FinalizationUi {
-    pub delivery_failed: bool,
-    pub telemetry_failed: bool,
-    pub recovered: bool,
-    pub verdict: Option<String>,
-    pub source: String,
-    pub diagnostic: Option<String>,
-}
-
-fn exit_display(exit_code: Option<i32>) -> String {
-    exit_code
-        .map(|code| code.to_string())
-        .unwrap_or_else(|| "?".to_string())
-}
-
-fn diagnostic_fragment(value: Option<&str>) -> String {
-    value
-        .unwrap_or("")
-        .replace(['\n', '\r'], " ")
-        .trim()
-        .chars()
-        .take(300)
-        .collect()
-}
-
-fn read_finalization_json(root: &Path, run_id: &str, since: SystemTime) -> Option<serde_json::Value> {
-    let path = root.join("runs").join("accept").join("finalization.json");
-    let meta = fs::metadata(&path).ok()?;
-    if let Ok(modified) = meta.modified() {
-        if modified + Duration::from_secs(2) < since {
-            return None;
-        }
-    }
-    let text = fs::read_to_string(&path).ok()?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    if !value.is_object() {
-        return None;
-    }
-    if let Some(run) = value.get("run").and_then(|v| v.as_str()) {
-        if !run.is_empty() && run != run_id {
-            return None;
-        }
-    }
-    Some(value)
-}
-
-fn stdout_reason(stdout: &str) -> Option<serde_json::Value> {
-    let mut found = None;
-    for line in stdout.lines() {
-        let trimmed = line.trim();
-        if let Some(rest) = trimmed.strip_prefix("причина:") {
-            if let Ok(value) = serde_json::from_str::<serde_json::Value>(rest.trim()) {
-                if value.is_object() {
-                    found = Some(value);
-                }
-            }
-        }
-    }
-    found
-}
-
-/// T-274: separate delivery failure from telemetry-only failure and from generic
-/// UNKNOWN. Structured finalization.json is authoritative when it has delivery.ok;
-/// missing/corrupt file falls back to exit7 or FINALIZATION_FAILURE in stdout.
-pub fn inspect_finalization(
-    root: &Path,
-    run_id: &str,
-    since: SystemTime,
-    exit_code: Option<i32>,
-    stdout: &str,
-    verdict_hint: &str,
-) -> FinalizationUi {
-    let mut out = FinalizationUi::default();
-    let data = read_finalization_json(root, run_id, since);
-    let reason = stdout_reason(stdout);
-    if let Some(data) = &data {
-        if let Some(v) = data
-            .get("verdict")
-            .and_then(|v| v.as_str())
-            .or_else(|| data.pointer("/execution/verdict").and_then(|v| v.as_str()))
-            .map(str::trim)
-            .filter(|v| !v.is_empty())
-        {
-            out.verdict = Some(v.to_string());
-        }
-        if let Some(tok) = data.pointer("/telemetry/ok").and_then(|v| v.as_bool()) {
-            out.telemetry_failed = !tok;
-        }
-        if let Some(delivery_ok) = data.pointer("/delivery/ok").and_then(|v| v.as_bool()) {
-            out.source = "finalization.json".to_string();
-            out.recovered = data
-                .pointer("/delivery/recovered")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(false);
-            out.delivery_failed = !delivery_ok;
-            if out.delivery_failed {
-                let effective = if !verdict_hint.trim().is_empty() {
-                    verdict_hint.trim()
-                } else {
-                    out.verdict.as_deref().unwrap_or("—")
-                };
-                let status = data
-                    .pointer("/delivery/status")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("failed");
-                let err = diagnostic_fragment(data.pointer("/delivery/error").and_then(|v| v.as_str()));
-                let mut diag = format!(
-                    "Доставка ответа не подтверждена: {FINALIZATION_FAILURE_CODE} \
-                     (exit={}; источник: finalization.json; delivery={status}; recovered={}). \
-                     Исходный вердикт сохранён: {effective}.",
-                    exit_display(exit_code),
-                    out.recovered,
-                );
-                if !err.is_empty() {
-                    diag.push_str(&format!(" Ошибка доставки: {err}"));
-                }
-                out.diagnostic = Some(diag);
-            }
-            return out;
-        }
-    }
-    let code = reason
-        .as_ref()
-        .and_then(|r| r.get("code"))
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
-    if exit_code == Some(7) || code == FINALIZATION_FAILURE_CODE {
-        out.delivery_failed = true;
-        out.source = if code == FINALIZATION_FAILURE_CODE {
-            "stdout_reason".to_string()
-        } else {
-            "exit_code".to_string()
-        };
-        let effective = if !verdict_hint.trim().is_empty() {
-            verdict_hint.trim()
-        } else {
-            out.verdict.as_deref().unwrap_or("—")
-        };
-        out.diagnostic = Some(format!(
-            "Доставка ответа не подтверждена: {FINALIZATION_FAILURE_CODE} \
-             (exit={}; источник: {}; finalization.json отсутствует, повреждён или не содержит delivery.ok). \
-             Исходный вердикт сохранён: {effective}.",
-            exit_display(exit_code),
-            out.source,
-        ));
-    }
-    out
-}
-
 /// D-67: prestart тёплого демона при старте GUI/readiness (`python bin/warm_room.py
 /// --prestart`); не блокирует UI, daemon сам держит QEMU/idle/fallback. Нет скрипта → no-op.
 pub fn warm_prestart(root: &Path, runtime: &Path) -> Result<bool, String> {
@@ -785,6 +645,36 @@ pub fn run_task_ex(
     runtime: &Path,
     effort: &str,
 ) -> Result<RunOutcome, String> {
+    run_task_ex_with_capture(root, task, display, files, chat_path, runtime, effort, None, None)
+}
+
+/// T-363: same room run, carrying the durable raw-capture identity into the
+/// outcome row and done JSON. No LLM/provider/tool changes.
+pub fn capture_extra_fields(
+    source_message_id: Option<&str>,
+    raw_id: Option<&str>,
+) -> std::collections::HashMap<String, serde_json::Value> {
+    let mut extra = std::collections::HashMap::new();
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        extra.insert("source_message_id".to_string(), json!(value));
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        extra.insert("raw_id".to_string(), json!(value));
+    }
+    extra
+}
+
+pub fn run_task_ex_with_capture(
+    root: &Path,
+    task: &str,
+    display: Option<String>,
+    files: Vec<String>,
+    chat_path: &Path,
+    runtime: &Path,
+    effort: &str,
+    source_message_id: Option<&str>,
+    raw_id: Option<&str>,
+) -> Result<RunOutcome, String> {
     crate::ensure_runtime(runtime)?;
     let task = task.trim();
     if task.is_empty() {
@@ -847,6 +737,12 @@ pub fn run_task_ex(
         // D-96: backend читает HS_REASONING_EFFORT (warm_room/HttpBridge); без этого чип effort — ложный.
         cmd.env("HS_REASONING_EFFORT", effort);
     }
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        cmd.env("HS_SOURCE_MESSAGE_ID", value);
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        cmd.env("HS_RAW_MESSAGE_ID", value);
+    }
 
     crate::log_line(&format!(
         "run: старт id={id} root={} task_len={}",
@@ -889,19 +785,6 @@ pub fn run_task_ex(
             verdict = rest.trim().to_string();
         }
     }
-    let finalization = inspect_finalization(
-        root,
-        &id,
-        run_started_sys,
-        output.status.code(),
-        &stdout,
-        &verdict,
-    );
-    if verdict.is_empty() {
-        if let Some(v) = &finalization.verdict {
-            verdict = v.clone();
-        }
-    }
     let mut diagnostic: Option<String> = None;
     if timed_out {
         diagnostic = Some(format!(
@@ -918,30 +801,14 @@ pub fn run_task_ex(
         ));
     }
     let answer = journal_answer(root).unwrap_or_default();
-    let mut user_message = read_user_message(root, run_started_sys);
+    let user_message = read_user_message(root, run_started_sys);
     if answer.is_empty() && verdict == "PASS" {
         diagnostic = Some(
             "вердикт PASS, но в runs/accept/journal.bin нет события run/end — ответ пуст"
                 .to_string(),
         );
     }
-    // T-274: delivery failure is separate from execution verdict and from
-    // telemetry-only failure. The original verdict stays in `row.verdict`;
-    // main bubble gets an explicit human message with a next step, details
-    // get the structured finalization diagnostic.
-    if finalization.delivery_failed {
-        user_message = Some(DELIVERY_FAILURE_TEXT.to_string());
-        diagnostic = Some(
-            finalization
-                .diagnostic
-                .clone()
-                .unwrap_or_else(|| format!("Доставка ответа не подтверждена: {FINALIZATION_FAILURE_CODE}")),
-        );
-    }
-    let mut extra = std::collections::HashMap::new();
-    if finalization.delivery_failed {
-        extra.insert("delivery_failed".to_string(), json!(true));
-    }
+    let capture_extra = capture_extra_fields(source_message_id, raw_id);
     let row = ChatRow {
         task: task.to_string(),
         display,
@@ -956,7 +823,7 @@ pub fn run_task_ex(
         todos: Vec::new(),
         pending: false,
         id: Some(id.clone()),
-        extra,
+        extra: capture_extra,
     };
     crate::log_line(&format!(
         "run: финиш id={id} verdict={verdict} seconds={seconds} answer_len={} diagnostic={}",
@@ -982,6 +849,12 @@ pub fn run_task_ex(
     }
     if let Some(diag) = &row.diagnostic {
         done["diagnostic"] = json!(diag);
+    }
+    if let Some(value) = source_message_id.filter(|v| !v.trim().is_empty()) {
+        done["source_message_id"] = json!(value);
+    }
+    if let Some(value) = raw_id.filter(|v| !v.trim().is_empty()) {
+        done["raw_id"] = json!(value);
     }
     let _ = fs::write(
         done_dir.join(format!("{id}.json")),
@@ -1129,116 +1002,6 @@ mod tests {
             None,
             "stale user-message.json не принимается"
         );
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn t274_structured_delivery_failure_is_human_visible_and_distinct() {
-        let dir = std::env::temp_dir().join(format!("herness-ui-test-finalization-{}", rand_hex(6)));
-        let runs = dir.join("runs").join("accept");
-        fs::create_dir_all(&runs).unwrap();
-        let run = "T-274";
-        let since = SystemTime::now() - Duration::from_secs(5);
-        let value = json!({
-            "run": run,
-            "verdict": "FAIL",
-            "execution": {"status": "completed", "verdict": "FAIL"},
-            "delivery": {
-                "ok": false, "status": "failed", "recovered": false,
-                "error": "OSError: simulated delivery failure"
-            },
-            "telemetry": {"ok": true, "status": "ok", "rc": 0, "error": null},
-            "exit_code": 7
-        });
-        fs::write(runs.join("finalization.json"), value.to_string()).unwrap();
-        let f = inspect_finalization(
-            &dir, run, since, Some(7),
-            "итог: FAIL\nпричина: {\"code\":\"FINALIZATION_FAILURE\",\"stage\":\"delivery\",\"retry\":false}\n",
-            "FAIL",
-        );
-        assert!(f.delivery_failed);
-        assert!(!f.telemetry_failed);
-        assert_eq!(f.source, "finalization.json");
-        assert_eq!(f.verdict.as_deref(), Some("FAIL"));
-        let d = f.diagnostic.as_deref().unwrap_or("");
-        assert!(d.contains("FINALIZATION_FAILURE"), "{d}");
-        assert!(d.contains("delivery=failed") && d.contains("exit=7"), "{d}");
-        assert!(d.contains("finalization.json") && d.contains("FAIL"), "{d}");
-
-        let mut row = ChatRow::default();
-        row.task = "Прочитай missing.txt".to_string();
-        row.verdict = "FAIL".to_string();
-        row.answer = "ждёт человека".to_string();
-        row.user_message = Some(DELIVERY_FAILURE_TEXT.to_string());
-        row.diagnostic = Some(d.to_string());
-        let bubble = crate::human::human_answer(&row);
-        assert_eq!(bubble, DELIVERY_FAILURE_TEXT);
-        assert!(bubble.contains("Не удалось доставить результат"));
-        assert!(!bubble.contains("Не удалось проверить результат"));
-        assert!(crate::human::retry_text(&row).is_some(), "next step: retry");
-        assert!(crate::human::details_text(&row).contains("FINALIZATION_FAILURE"));
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn t274_telemetry_only_failure_is_not_delivery_failure() {
-        let dir = std::env::temp_dir().join(format!("herness-ui-test-finalization-tel-{}", rand_hex(6)));
-        let runs = dir.join("runs").join("accept");
-        fs::create_dir_all(&runs).unwrap();
-        let run = "T-274-TEL";
-        let value = json!({
-            "run": run, "verdict": "FAIL",
-            "execution": {"status": "completed", "verdict": "FAIL"},
-            "delivery": {"ok": true, "status": "delivered", "recovered": false, "error": null},
-            "telemetry": {"ok": false, "status": "failed", "rc": null, "error": "RuntimeError: telemetry disk full"},
-            "exit_code": 0
-        });
-        fs::write(runs.join("finalization.json"), value.to_string()).unwrap();
-        let f = inspect_finalization(
-            &dir, run, SystemTime::now() - Duration::from_secs(5), Some(0), "итог: FAIL\n", "FAIL",
-        );
-        assert!(!f.delivery_failed, "telemetry-only failure must not show delivery error");
-        assert!(f.telemetry_failed);
-        assert!(f.diagnostic.is_none());
-        assert_eq!(f.verdict.as_deref(), Some("FAIL"));
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn t274_missing_and_corrupt_finalization_fall_back_to_exit7_or_reason() {
-        let dir = std::env::temp_dir().join(format!("herness-ui-test-finalization-fb-{}", rand_hex(6)));
-        let runs = dir.join("runs").join("accept");
-        fs::create_dir_all(&runs).unwrap();
-        let run = "T-274-FB";
-        let since = SystemTime::now() - Duration::from_secs(5);
-        let stdout = "итог: PASS\nпричина: {\"code\":\"FINALIZATION_FAILURE\",\"stage\":\"delivery\",\"retry\":false}\n";
-        let missing = inspect_finalization(&dir, run, since, Some(7), stdout, "PASS");
-        assert!(missing.delivery_failed);
-        assert_eq!(missing.source, "stdout_reason");
-        let md = missing.diagnostic.as_deref().unwrap_or("");
-        assert!(md.contains("FINALIZATION_FAILURE") && md.contains("exit=7") && md.contains("PASS"), "{md}");
-        assert!(md.contains("отсутствует") || md.contains("повреждён"), "{md}");
-        // corrupt file + exit 7 without reason
-        fs::write(runs.join("finalization.json"), "{broken json").unwrap();
-        let corrupt = inspect_finalization(&dir, run, since, Some(7), "итог: FAIL\n", "FAIL");
-        assert!(corrupt.delivery_failed);
-        assert_eq!(corrupt.source, "exit_code");
-        let cd = corrupt.diagnostic.as_deref().unwrap_or("");
-        assert!(cd.contains("FINALIZATION_FAILURE") && cd.contains("exit=7") && cd.contains("повреждён"), "{cd}");
-        // no failure when exit0 and no finalization
-        let normal = inspect_finalization(&dir, run, since, Some(0), "итог: PASS\n", "PASS");
-        assert!(!normal.delivery_failed && normal.diagnostic.is_none());
-        // structured file is authoritative even when exit code is 0, and can supply verdict
-        fs::write(
-            runs.join("finalization.json"),
-            json!({"run": run, "verdict": "PASS",
-                   "delivery": {"ok": false, "status": "failed", "recovered": false},
-                   "telemetry": {"ok": true}}).to_string(),
-        ).unwrap();
-        let structured = inspect_finalization(&dir, run, since, Some(0), "", "");
-        assert!(structured.delivery_failed);
-        assert_eq!(structured.verdict.as_deref(), Some("PASS"));
-        assert!(structured.diagnostic.as_deref().unwrap_or("").contains("finalization.json"));
         let _ = fs::remove_dir_all(&dir);
     }
 

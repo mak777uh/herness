@@ -113,6 +113,13 @@ pub fn rel_luminance(c: Color32) -> f64 {
     0.2126 * f(c.r()) + 0.7152 * f(c.g()) + 0.0722 * f(c.b())
 }
 
+/// T-378: source-over compositing полупрозрачного tint на непрозрачную подложку (WCAG blended contrast).
+pub fn blend_over(fg: Color32, bg: Color32) -> Color32 {
+    let a = fg.a() as f64 / 255.0;
+    let ch = |f: u8, b: u8| (f as f64 * a + b as f64 * (1.0 - a)).round().clamp(0.0, 255.0) as u8;
+    Color32::from_rgb(ch(fg.r(), bg.r()), ch(fg.g(), bg.g()), ch(fg.b(), bg.b()))
+}
+
 /// Контраст пары цветов (1..21).
 pub fn contrast_ratio(a: Color32, b: Color32) -> f64 {
     let (la, lb) = (rel_luminance(a), rel_luminance(b));
@@ -216,5 +223,70 @@ mod tests {
         assert_eq!(SUCCESS, Color32::from_rgb(0x8f, 0xb7, 0x9a));
         assert_eq!(ACCENT_STRONG, TEXT);
         assert_eq!(ON_ACCENT, Color32::from_rgb(0x15, 0x15, 0x17));
+    }
+}
+
+#[cfg(test)]
+mod t378_blended_tint_contrast_tests {
+    use super::*;
+
+    fn tint_pairs() -> Vec<(&'static str, Color32, &'static str, Color32, f64)> {
+        vec![
+            // (name, tint, surface, text, required)
+            ("danger tint on BG + TEXT", DANGER_TINT, "BG", TEXT, 4.5),
+            ("danger tint + DANGER text", DANGER_TINT, "BG", DANGER, 3.0),
+            ("warn tint + TEXT", WARN_TINT, "BG", TEXT, 4.5),
+            ("info tint + TEXT", INFO_TINT, "BG", TEXT, 4.5),
+            ("info tint + ACCENT", INFO_TINT, "BG", ACCENT, 3.0),
+            ("success tint + TEXT", SUCCESS_TINT, "BG", TEXT, 4.5),
+            ("violet tint + TEXT", VIOLET_TINT, "BG", TEXT, 4.5),
+            ("selection + TEXT", ACCENT_SELECTION, "BG", TEXT, 4.5),
+            ("danger tint on S1 + TEXT", DANGER_TINT, "S1", TEXT, 4.5),
+            ("warn tint on S1 + TEXT", WARN_TINT, "S1", TEXT, 4.5),
+            ("info tint on S1(pis) + TEXT", INFO_TINT, "S1", TEXT, 4.5),
+            ("danger tint on S2 + DANGER", DANGER_TINT, "S2", DANGER, 3.0),
+            ("warn tint on S2 + WARN", WARN_TINT, "S2", WARN, 3.0),
+            ("info tint on S2 + ACCENT", INFO_TINT, "S2", ACCENT, 3.0),
+            ("success tint on S2 + SUCCESS", SUCCESS_TINT, "S2", SUCCESS, 3.0),
+        ]
+    }
+
+    fn surface(name: &str) -> Color32 {
+        match name { "BG" => BG, "S1" => S1, "S2" => S2, "S3" => S3, "PANEL" => S1, _ => BG }
+    }
+
+    /// T-378: blended alpha-tint contrast (theme.rs) — tints must stay ≥4.5 for text and ≥3.0 for
+    /// component/status tokens on every surface they are used on; no regression from palette changes.
+    #[test]
+    fn t378_blended_tint_contrast_measured() {
+        let mut report = Vec::new();
+        for (name, tint, surf, text, req) in tint_pairs() {
+            let blended = blend_over(tint, surface(surf));
+            let ratio = contrast_ratio(text, blended);
+            report.push(format!("{name}: {ratio:.3} (required >= {req:.1})"));
+            assert!(ratio >= req, "{name}: contrast {ratio:.3} < {req} on blended {:?}", blended);
+        }
+        // sanity: unblended S3 caption fails conventional check (documented limitation, not PASS claim)
+        assert!(contrast_ratio(TEXT_CAPTION, S3) < 4.5);
+        assert!(contrast_ratio(TEXT_CAPTION, BG) >= 4.5);
+        let _ = report;
+    }
+
+    #[test]
+    fn t378_focus_ring_and_composer_border_measurement() {
+        // Focus ring (OPAQUE FOCUS #9BB1CC) non-text contrast ≥3:1 vs surfaces
+        for surf in [BG, S1, S2] {
+            let r = contrast_ratio(FOCUS, surf);
+            assert!(r >= 3.0, "focus ring contrast {r:.3} on {surf:?}");
+        }
+        // Focus neutral ring is a translucent hairline; blended on PANEL measured (honest low ratio documented)
+        let blended_ring = blend_over(FOCUS_NEUTRAL, S1);
+        let r = contrast_ratio(blended_ring, S1);
+        // record realistic value: translucent hairline intentionally subtle; we assert it is measured, not WCAG-pass
+        assert!(r > 0.0 && r < 3.0, "translucent focus hairline ratio {r:.3} expected below 3.0 (measured gap)");
+        // Composer focus vs non-focus borders: measured values (no claim of 3:1)
+        let non_focus = contrast_ratio(blend_over(BORDER, BG), BG);
+        let focus = contrast_ratio(blend_over(FOCUS_NEUTRAL, BG), BG);
+        assert!(focus > non_focus, "focus border must be stronger than idle border: {focus:.3} > {non_focus:.3}");
     }
 }

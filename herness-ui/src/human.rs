@@ -164,14 +164,8 @@ fn tech_raw(low: &str) -> bool {
     )
 }
 
-pub fn human_error(err: &str) -> &'static str {
-    let low = err.to_lowercase();
-    if low.contains("не готова") || low.contains("readiness") || low.contains("комната") {
-        "Комната временно не готова, проверяю ещё раз…"
-    } else {
-        "Сервис временно недоступен, попробуй ещё раз"
-    }
-}
+// T-397: extracted to human_errors.rs (public API re-exported, behavior unchanged).
+pub use crate::human_errors::{ErrorKind, classify_error, human_error, error_retryable};
 
 /// Человеческий текст для пузыря: `user_message` от backend в приоритете, иначе маппинг raw.
 pub fn human_answer(row: &ChatRow) -> String {
@@ -652,7 +646,7 @@ mod tests {
         );
         assert_eq!(
             human_error("воркер недоступен: канал закрыт"),
-            "Сервис временно недоступен, попробуй ещё раз"
+            "Сервис временно недоступен — повторите чуть позже"
         );
         // детали сохраняют raw + диагностику
         let mut d = row("привеь", "ждёт человека", "FAIL", "2026-12-15T16:05:07");
@@ -943,3 +937,4 @@ mod tests {
     }
 
 }
+

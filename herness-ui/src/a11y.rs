@@ -276,7 +276,7 @@ mod tests {
     ) -> (egui::FullOutput, ShortcutsKeyOutcome, Option<egui::Id>) {
         let mut outcome = ShortcutsKeyOutcome::None;
         let mut close_id = None;
-        let mut out = ctx.run_pass(raw, |ctx| {
+        let out = ctx.run_pass(raw, |ctx| {
             ctx.root_ui(|ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
                     let r = ui.button("Фон");
@@ -291,10 +291,6 @@ mod tests {
                 close_id = id;
             }
         });
-        // Headless debug tests have no renderer to consume the ignored texture
-        // uploads; clear them so egui's unapplied-delta debug assertion does not
-        // turn a successful focus check into a test failure.
-        out.textures_delta.clear();
         (out, outcome, close_id)
     }
 

@@ -22,6 +22,14 @@ pub const INPUT_MAX_ROWS: usize = 6;
 /// Высота строки ввода (px) и максимальная высота поля (6 строк + внутренние поля).
 pub const INPUT_ROW_HEIGHT: f32 = 20.0;
 pub const INPUT_MAX_HEIGHT: f32 = INPUT_ROW_HEIGHT * INPUT_MAX_ROWS as f32 + 10.0;
+/// UR-08: оценка CPL для Inter ~8.66px @16 (760px → 88 CPL; 680px → 79 CPL).
+pub const PROSE_CHAR_PX: f32 = 8.66;
+/// Ширина, при которой проза укладывается в ~79 CPL (кодовые блоки могут быть шире).
+pub const PROSE_COMFORT_WIDTH: f32 = 680.0;
+
+pub fn estimated_cpl(width_px: f32) -> f32 {
+    (width_px / PROSE_CHAR_PX).round()
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Layout {
@@ -78,6 +86,81 @@ pub fn layout_with_right(content_avail: f32, sidebar_w: f32, right_w: f32) -> La
     let max_left = (content_avail - width).max(0.0);
     let left = (chat_center - width / 2.0).clamp(0.0, max_left);
     Layout { width, left, side: col.side }
+}
+
+/// UR-06/T-381: минимальная ширина центральной ленты до relief-режима.
+pub const MIN_FEED_CENTRAL: f32 = 200.0;
+/// Ниже этой логической ширины sidebar — overlay/drawer, а не inline-панель.
+pub const DRAWER_BREAKPOINT: f32 = 1100.0;
+
+/// Raw central width (может быть отрицательной — именно этот дефект ловит relief).
+pub fn central_width(window_w: f32, sidebar_w: f32, right_w: f32) -> f32 {
+    window_w - sidebar_w - right_w
+}
+
+/// UR-06: нужен relief (overlay/drawer/auto-close), если центральная лента <200pt.
+pub fn feed_needs_relief(window_w: f32, sidebar_w: f32, right_w: f32) -> bool {
+    central_width(window_w, sidebar_w, right_w) < MIN_FEED_CENTRAL
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SidebarMode {
+    Hidden,
+    Inline,
+    Drawer,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RightMode {
+    Hidden,
+    Inline,
+}
+
+/// T-381 adaptive layout plan (pure, no egui): inline widths never consume the
+/// feed below 200pt; narrow sidebar is an overlay drawer (0 inline width), and
+/// the right panel is auto-closed when its inline width would starve the feed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AdaptiveLayout {
+    pub sidebar_mode: SidebarMode,
+    pub right_mode: RightMode,
+    /// Inline width participating in panel sum (Drawer/Hidden = 0).
+    pub inline_sidebar_w: f32,
+    pub inline_right_w: f32,
+    pub feed_w: f32,
+}
+
+pub fn adaptive_layout(
+    window_w: f32,
+    sidebar_w: f32,
+    right_w: f32,
+    sidebar_open: bool,
+    drawer_open: bool,
+    right_open: bool,
+) -> AdaptiveLayout {
+    let window_w = window_w.max(0.0);
+    let wide = window_w >= DRAWER_BREAKPOINT;
+    let (sidebar_mode, inline_sidebar_w) = if wide && sidebar_open {
+        (SidebarMode::Inline, sidebar_w)
+    } else if !wide && drawer_open {
+        (SidebarMode::Drawer, 0.0)
+    } else {
+        (SidebarMode::Hidden, 0.0)
+    };
+    let right_fits = right_open
+        && !feed_needs_relief(window_w, inline_sidebar_w, right_w);
+    let (right_mode, inline_right_w) = if right_fits {
+        (RightMode::Inline, right_w.min((window_w - inline_sidebar_w).max(0.0)))
+    } else {
+        (RightMode::Hidden, 0.0)
+    };
+    let feed_w = (window_w - inline_sidebar_w - inline_right_w).max(0.0);
+    AdaptiveLayout {
+        sidebar_mode,
+        right_mode,
+        inline_sidebar_w,
+        inline_right_w,
+        feed_w,
+    }
 }
 
 
@@ -265,4 +348,168 @@ mod tests {
         assert_eq!(model_chip_label("only-model", "high", 760.0), "only-model · effort high");
     }
 
+}
+
+#[cfg(test)]
+mod ur06_tests {
+    use super::*;
+
+    #[test]
+    fn ur06_narrow_zoom_matrix() {
+        // main.rs min_inner_size=900; zoom 1.5 → 600pt; sidebar 300 + right 340.
+        assert!(feed_needs_relief(600.0, 300.0, 340.0)); // -40
+        assert!(feed_needs_relief(640.0, 300.0, 340.0)); // 960@150% → 0
+        assert!(feed_needs_relief(768.0, 300.0, 340.0)); // 1152@150% → 128
+        assert!(!feed_needs_relief(853.0, 300.0, 340.0)); // 1280@150% → 213
+        assert!(!feed_needs_relief(900.0, 300.0, 0.0)); // без правой панели
+        assert_eq!(central_width(640.0, 300.0, 340.0), 0.0);
+    }
+
+    #[test]
+    fn ur06_headless_layout_gate_960_1024_1280_at_150_percent() {
+        // Physical viewport widths at 150% → logical points. Gate: panel sum
+        // never exceeds width and feed stays >0 (in fact >=200pt) for every
+        // sidebar/right/drawer combination, including T-375 merged tabs state
+        // (tabs are top panels and never consume horizontal width).
+        for physical in [960.0_f32, 1024.0, 1280.0] {
+            let logical = physical / 1.5;
+            for sidebar_open in [false, true] {
+                for drawer_open in [false, true] {
+                    for right_open in [false, true] {
+                        let p = adaptive_layout(
+                            logical, 300.0, 340.0, sidebar_open, drawer_open, right_open,
+                        );
+                        let panel_sum = p.inline_sidebar_w + p.inline_right_w;
+                        assert!(
+                            panel_sum <= logical + 0.01,
+                            "physical={physical} logical={logical} panels={panel_sum}"
+                        );
+                        assert!(
+                            p.feed_w > 0.0 && p.feed_w >= MIN_FEED_CENTRAL - 0.01,
+                            "physical={physical} logical={logical} mode=({:?},{:?}) feed={}",
+                            p.sidebar_mode, p.right_mode, p.feed_w
+                        );
+                        assert!(
+                            p.inline_sidebar_w + p.inline_right_w + p.feed_w <= logical + 0.01
+                        );
+                        // 960/1024 logical are below drawer breakpoint; only inline ≤1100pt.
+                        if logical < DRAWER_BREAKPOINT {
+                            assert_ne!(p.sidebar_mode, SidebarMode::Inline);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn ur06_kill_criterion_900x600_at_150_percent_feed_ge_200() {
+        let logical = 900.0 / 1.5; // 600pt
+        for sidebar_open in [false, true] {
+            for drawer_open in [false, true] {
+                for right_open in [false, true] {
+                    let p = adaptive_layout(
+                        logical, 300.0, 340.0, sidebar_open, drawer_open, right_open,
+                    );
+                    assert!(
+                        p.feed_w >= 200.0,
+                        "kill criterion: 900x600@150% feed {}pt <200 (right={right_open}, drawer={drawer_open})",
+                        p.feed_w
+                    );
+                    assert!(p.feed_w > 0.0);
+                }
+            }
+        }
+        let open_right = adaptive_layout(logical, 300.0, 340.0, true, false, true);
+        assert_eq!(open_right.sidebar_mode, SidebarMode::Hidden);
+        assert_eq!(open_right.right_mode, RightMode::Inline);
+        assert_eq!(open_right.feed_w, 260.0);
+    }
+
+    #[test]
+    fn ur06_wide_sidebar_inline_and_collapsible_state() {
+        let wide = adaptive_layout(1280.0, 300.0, 340.0, true, false, true);
+        assert_eq!(wide.sidebar_mode, SidebarMode::Inline);
+        assert_eq!(wide.right_mode, RightMode::Inline);
+        assert_eq!(wide.feed_w, 640.0);
+        let collapsed = adaptive_layout(1280.0, 300.0, 340.0, false, false, true);
+        assert_eq!(collapsed.sidebar_mode, SidebarMode::Hidden);
+        assert_eq!(collapsed.feed_w, 940.0);
+        let narrow_drawer = adaptive_layout(900.0, 300.0, 340.0, true, true, false);
+        assert_eq!(narrow_drawer.sidebar_mode, SidebarMode::Drawer);
+        assert_eq!(narrow_drawer.inline_sidebar_w, 0.0);
+        assert_eq!(narrow_drawer.feed_w, 900.0);
+        // Extreme narrow with both overlays: inline sum still leaves positive feed.
+        let tiny = adaptive_layout(400.0, 300.0, 340.0, true, true, true);
+        assert_eq!(tiny.sidebar_mode, SidebarMode::Drawer);
+        assert_eq!(tiny.right_mode, RightMode::Hidden);
+        assert_eq!(tiny.feed_w, 400.0);
+    }
+
+    #[test]
+    fn ur08_estimated_cpl_at_760_and_680() {
+        assert_eq!(estimated_cpl(MAX_WIDTH), 88.0);
+        assert_eq!(estimated_cpl(PROSE_COMFORT_WIDTH), 79.0);
+        assert!(PROSE_COMFORT_WIDTH < MAX_WIDTH);
+    }
+
+    #[test]
+    fn ur06_egui_headless_panels_never_starve_feed() {
+        // Actual egui headless pass: inline panel widths from the guard leave a
+        // central feed; this is the runtime-panel part of the layout gate.
+        for physical in [960.0_f32, 1024.0, 1280.0] {
+            let logical = physical / 1.5;
+            for sidebar_open in [false, true] {
+                for right_open in [false, true] {
+                    let plan = adaptive_layout(
+                        logical, 300.0, 340.0, sidebar_open, false, right_open,
+                    );
+                    let ctx = egui::Context::default();
+                    let mut raw = egui::RawInput::default();
+                    raw.screen_rect = Some(egui::Rect::from_min_size(
+                        egui::pos2(0.0, 0.0),
+                        egui::vec2(logical, 600.0),
+                    ));
+                    let mut panel_sum = 0.0_f32;
+                    let mut feed_w = 0.0_f32;
+                    let out = ctx.run_ui(raw, |ui| {
+                        if plan.sidebar_mode == SidebarMode::Inline {
+                            let p = egui::Panel::left("gate-sidebar")
+                                .resizable(false)
+                                .exact_size(plan.inline_sidebar_w)
+                                .show(ui, |ui| {
+                                    ui.label("sidebar");
+                                });
+                            panel_sum += p.response.rect.width();
+                        }
+                        if plan.right_mode == RightMode::Inline {
+                            let p = egui::Panel::right("gate-right")
+                                .resizable(false)
+                                .exact_size(plan.inline_right_w)
+                                .show(ui, |ui| {
+                                    ui.label("right");
+                                });
+                            panel_sum += p.response.rect.width();
+                        }
+                        let _ = egui::CentralPanel::default().show(ui, |ui| {
+                            feed_w = ui.available_width();
+                        });
+                    });
+                    out.drop_without_applying_deltas();
+                    assert!(
+                        panel_sum <= logical + 0.5,
+                        "headless physical={physical} logical={logical} panels={panel_sum}"
+                    );
+                    assert!(
+                        feed_w > 0.0,
+                        "headless feed must be positive physical={physical} logical={logical}"
+                    );
+                    assert!(
+                        feed_w >= 100.0,
+                        "headless feed unexpectedly tiny: {feed_w} ({physical}@{sidebar_open},{right_open})"
+                    );
+                }
+            }
+        }
+    }
 }

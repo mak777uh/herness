@@ -16,8 +16,8 @@ D-44. Это **временная иконка**, не финальный бре
 ## Шрифты (task-16, D-40)
 
 - `fonts/Inter-Regular.ttf`, `Inter-Medium.ttf`, `Inter-SemiBold.ttf` — Inter 4.0 (rsms/inter),
-  SIL Open Font License 1.1 → `herness-ui/LICENSES/Inter-OFL.txt`.
+  SIL Open Font License 1.1 → `LICENSES/Inter-OFL.txt`.
 - `fonts/JetBrainsMono-Regular.ttf`, `JetBrainsMono-Bold.ttf` — JetBrains Mono 2.304
-  (JetBrains/JetBrainsMono), SIL OFL 1.1 → `herness-ui/LICENSES/JetBrainsMono-OFL.txt`.
+  (JetBrains/JetBrainsMono), SIL OFL 1.1 → `LICENSES/JetBrainsMono-OFL.txt`.
 - В UI: Inter — Proportional (400/500 зарегистрированы), JetBrains Mono — Monospace.
 - Кириллица поддерживается обоими; эмодзи/редкие символы — фоллбэк Segoe UI Symbol (Windows).
