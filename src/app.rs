@@ -1,6 +1,8 @@
 //! GUI herness-клиента на eframe/egui (тёмный чат, сайдбар, вкладки-ячейки, сессии, goal,
 //! расписание, вложения, настройки; task-4 + task-6).
 
+mod titlebar;
+
 use std::path::PathBuf;
 use std::collections::BTreeSet;
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -888,6 +890,7 @@ pub struct HerenessApp {
     native_dialog_open: bool,
     /// BUG-010/task-51: авто-сворачивание при потере фокуса (D-77).
     auto_minimize: herness_ui::focus::AutoMinimize,
+    titlebar: titlebar::RoomTitleBar,
     /// T-380: A/B focus/restore counter machine + attention metrics in state.
     attention_experiment: attention::AttentionExperiment,
     /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
@@ -1242,6 +1245,7 @@ impl HerenessApp {
             pending_logged: false,
             native_dialog_open: false,
             auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
+            titlebar: titlebar::RoomTitleBar,
             attention_experiment: attention::AttentionExperiment::default(),
             reduce_motion,
             queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
@@ -7929,6 +7933,9 @@ impl eframe::App for HerenessApp {
                 }
             }
         }
+
+        // T-506: собственный тёмный заголовок вместо системной белой полосы.
+        self.titlebar.show(ui);
 
         // шапка
         let header_panel = egui::Panel::top("header")
