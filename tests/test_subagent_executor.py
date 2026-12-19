@@ -295,6 +295,29 @@ class ExecutorTests(unittest.TestCase):
         self.assertTrue(out.get("assigned"))
         self.assertEqual(out["task_id"], "T-961")
 
+    def test_other_executor_can_claim_task_after_owner_stale_claim_released(self):
+        # Regression (2026-12-19): claim_next()'s `taken` set subtracted only closed
+        # assignments, so a released stale task stayed invisible to all other executors.
+        write_board(self.fx.board, [
+            make_task("T-981", status="open", owner=None, impact=5, kind="research", title="research survey evidence"),
+        ])
+        cfg = ex.load_executors(self.fx.config)
+        first = ex.claim_next(self.fx.board, ex.get_executor(cfg, "executor-code"),
+                              assignments_path=self.fx.assignments, config=cfg)
+        self.assertTrue(first["assigned"])
+        self.assertEqual(first["task_id"], "T-981")
+        # stale claim released by executor-research/lead at a later time; task back to open.
+        res = ex.release_stale(self.fx.board, stale_seconds=3600,
+                               assignments_path=self.fx.assignments, now="2099-01-02T00:00:00Z")
+        self.assertEqual([x["task_id"] for x in res["released"]], ["T-981"])
+        self.assertEqual(TaskBoard.load(self.fx.board).task("T-981").status, "open")
+        # executor-research (different executor family) must now see and claim the released task.
+        second = ex.claim_next(self.fx.board, ex.get_executor(cfg, "executor-research"),
+                               assignments_path=self.fx.assignments, config=cfg)
+        self.assertTrue(second["assigned"], second)
+        self.assertEqual(second["task_id"], "T-981")
+        self.assertEqual(second["executor"], "executor-research")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
