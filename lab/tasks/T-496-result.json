@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-496 goal round 4/256: pure schedule semantics module core/schedule_semantics.py (DSH schedule.md principles) — versioned storage/reject-before-activation, targets session/new_once/new with reservation persisted across retry/restart, fixed-rate every anchor rules/coalescing downtime, due_occurrence one catch-up, missing target visible, at/after/daily/weekly/cron/rrule validation; tests 5/5 OK; NOT wired into herness-ui ScheduleItem/runtime timer",
+  "agent_impact": "yes",
+  "agent_note": "new pure module core/schedule_semantics.py; no existing contract/UI/runtime changed (separate additive helper); herness-ui schedule.rs untouched; tests temp stdlib only",
+  "agent_evidence": [
+    "contract: core/schedule_semantics.py functions load_store/validate_store/dump_store/create_task/edit_task/reserve_session/due_occurrence/acknowledge/missing_target_visible; dict store unit schedule v2 compatibleVersions [1,2]; kinds after/at/every/daily/weekly/cron/rrule (cron/rrule expression stored+validated non-empty only)",
+    "schema: store {unit:{name:schedule,version:2},compatibleVersions:[1,2],tasks:{id:row}}; row fields id/title/prompt/kind/target/time_zone/enabled/createdAt/lastDelivery + timing; dump_store stable sorted json",
+    "positive: tests/test_t496_schedule_semantics.py 5/5 OK — absent/malformed/unsupported reject; new_once reservation kept on retry/dump/load; new pendingDelivery reuse; every anchor=acceptance, name/prompt edit keeps anchor, every_seconds change resets anchor to edit time; due_occurrence returns ONE latest missed coalesced (1360 not list), acknowledge moves anchor; at/after due and disable; missing target visible; dump/load stable",
+    "negative: malformed JSON, wrong unit version 999, key mismatch, invalid kind → ScheduleError codes malformed-storage/unsupported-version/invalid-row before activation; reading never creates/activates sessions; disabled row not due"
+  ],
+  "reason": "Implemented pure schedule semantics slice for T-496 parts A storage/versioning/reject-before-activation and B delivery targets/reservation + every anchor/coalescing from DSH docs/subsystems/schedule.md. Added core/schedule_semantics.py and tests (5/5 OK). T-496 claimed lead -> PARTIAL (not wired to UI/runtime; cron/rrule actual occurrence computation not implemented, daily/weekly due_occurrence stubbed True placeholders; no persistence layer; not full DSH semantics).",
+  "limitations": "Pure helper NOT wired to herness-ui ScheduleItem / runtime timer (which still has Once/EveryMinutes/Daily only). cron/rrule only expression validation; next-occurrence computation absent. daily/weekly due_occurrence returns True placeholder. No storage file I/O (caller passes dict/JSON string). Reservation is only logical id strings (no actual session creation). No delivery execution/receipts persistence beyond lastDelivery field. Goal says part C separately; this is A+B + every coalescing.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/schedule_semantics.py",
+      "sha256": "13ac182ce2965585c7e6bcf085e45ff56e171c77a62f5e3a8166609db4692ee0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t496_schedule_semantics.py",
+      "sha256": "943862bc04ccd8c1162e921012a036df730f6fc4f1cdeb7b3060fff23339016b"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t496_schedule_semantics.py -> 5 tests OK",
+      "rc": 0
+    }
+  ]
+}
