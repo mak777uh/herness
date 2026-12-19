@@ -1003,6 +1003,10 @@ pub struct HerenessApp {
     notes_title_draft: String,
     notes_body_draft: String,
     notes_notice: Option<String>,
+    /// Automation tasks window: all timers (this agent / all agents).
+    automation_open: bool,
+    /// 0 — current agent session timers, 1 — all agents.
+    automation_scope: u8,
     /// T-376: единый инспектор сущности (задача/цель) — одна проекция без дублирования данных.
     inspector_open: bool,
     inspector_title: String,
@@ -1382,6 +1386,8 @@ impl HerenessApp {
             notes_title_draft: String::new(),
             notes_body_draft: String::new(),
             notes_notice: None,
+            automation_open: false,
+            automation_scope: 0,
             inspector_open: false,
             inspector_title: String::new(),
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
@@ -4271,6 +4277,138 @@ impl HerenessApp {
                 ui.add(Label::new(RichText::new(text).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
             });
         if close { self.inspector_open = false; }
+    }
+
+    /// Задачи автоматизации (таймеры): окно со списком таймеров этого агента
+    /// (текущей сессии) или всех агентов. Удобная сводка: что за задача, когда
+    /// следующий запуск, включена ли, сколько запусков; действия вкл/выкл,
+    /// запустить сейчас (по требованию) и удалить с подтверждением.
+    fn automation_ui(&mut self, ctx: &egui::Context) {
+        if !self.automation_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let w = (content.width() - 96.0).clamp(560.0, 900.0);
+        let h = (content.height() - 88.0).clamp(380.0, 700.0);
+        let now = schedule::now_secs();
+        let active_sid = self.active_session_id();
+        let mut close = false;
+        let mut toggle: Option<(String, bool)> = None;
+        let mut delete: Option<String> = None;
+        let mut run_now: Option<String> = None;
+        let mut open_right_schedule = false;
+        let mut scope_this = self.automation_scope == 0;
+        let all_items: Vec<ScheduleItem> = self.store.state.schedules.clone();
+        let this_items: Vec<ScheduleItem> = all_items
+            .iter()
+            .filter(|s| match (&s.session_id, &active_sid) {
+                (Some(a), Some(b)) => a == b,
+                _ => s.session_id.is_none(),
+            })
+            .cloned()
+            .collect();
+        egui::Modal::new(egui::Id::new("automation-timers-modal"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("таймеров: {}", all_items.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                ui.label(RichText::new("Таймеры привязаны к агенту (сессии). Здесь видно, что и когда запустится; включить/выключить, запустить сейчас или удалить.").color(DIM).size(herness_ui::typography::px(12.5)));
+                ui.horizontal(|ui| {
+                    if ui.selectable_label(scope_this, RichText::new("Этот агент").size(herness_ui::typography::px(13.0))).clicked() {
+                        self.automation_scope = 0;
+                        scope_this = true;
+                    }
+                    if ui.selectable_label(self.automation_scope == 1, RichText::new("Все агенты").size(herness_ui::typography::px(13.0))).clicked() {
+                        self.automation_scope = 1;
+                        scope_this = false;
+                    }
+                    if ui.button(RichText::new("Открыть расписание").size(herness_ui::typography::px(12.5))).clicked() {
+                        open_right_schedule = true;
+                    }
+                });
+                ui.separator();
+                let shown: &Vec<ScheduleItem> = if self.automation_scope == 1 { &all_items } else { &this_items };
+                ScrollArea::vertical().id_salt("automation-timers-list").max_height((h - 150.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    if shown.is_empty() {
+                        let msg = if self.automation_scope == 1 { "Таймеров пока нет ни у одного агента." } else { "У этого агента пока нет таймеров. Добавьте их в расписании или командой /timer." };
+                        ui.label(RichText::new(msg).color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                    for item in shown {
+                        let agent = item.session_id.as_ref()
+                            .and_then(|sid| self.store.session_by_id(sid))
+                            .map(|s| if s.title.trim().is_empty() { format!("агент {}", s.id) } else { s.title.clone() })
+                            .or_else(|| item.session_id.clone())
+                            .unwrap_or_else(|| "общий таймер".to_string());
+                        Frame::new()
+                            .fill(PANEL)
+                            .stroke(Stroke::new(1.0, LINE))
+                            .corner_radius(CornerRadius::same(8))
+                            .inner_margin(Margin::symmetric(8, 6))
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(RichText::new(cells::truncate_title(&item.task, 70)).color(if item.enabled { TEXT } else { DIM }).strong().size(herness_ui::typography::px(14.0)));
+                                    ui.label(RichText::new(format!("· {}", cells::truncate_title(&agent, 28))).color(ACCENT).size(herness_ui::typography::px(12.5)));
+                                });
+                                ui.label(
+                                    RichText::new(format!(
+                                        "{} · следующее: {}{} · запусков: {}{}",
+                                        item.repeat.label(item.next_run_at),
+                                        if item.enabled { schedule::format_time(item.next_run_at) } else { "—".to_string() },
+                                        if item.enabled && item.next_run_at <= now { " (уже пора)" } else { "" },
+                                        item.runs,
+                                        if item.enabled { "" } else { " · выключен" }
+                                    ))
+                                    .color(DIM)
+                                    .size(herness_ui::typography::px(12.5))
+                                );
+                                ui.horizontal(|ui| {
+                                    if small_btn(ui, if item.enabled { "включён (выключить)" } else { "выключен (включить)" }).clicked() {
+                                        toggle = Some((item.id.clone(), !item.enabled));
+                                    }
+                                    if small_btn(ui, "Запустить сейчас").clicked() { run_now = Some(item.id.clone()); }
+                                    if small_btn(ui, "Удалить").clicked() { delete = Some(item.id.clone()); }
+                                });
+                            });
+                        ui.add_space(3.0);
+                    }
+                });
+                ui.separator();
+                ui.label(RichText::new("Сейчас: главный агент и его субагенты — это отдельные агенты (сессии), у каждого свои таймеры. Вкладка «Все агенты» показывает сводку по всем.").color(DIM).size(herness_ui::typography::px(12.0)));
+            });
+        if let Some((id, enabled)) = toggle {
+            if let Some(item) = self.store.state.schedules.iter_mut().find(|s| s.id == id) {
+                item.enabled = enabled;
+            }
+            if let Err(err) = self.store.save() { self.action_error = Some(safety::save_error_text("Расписание", &err)); }
+        }
+        if let Some(id) = delete {
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id) {
+                match PendingConfirm::delete_schedule(&item.id, &item.title, item.enabled) {
+                    Ok(confirm) => self.pending_confirm = Some(confirm),
+                    Err(err) => self.action_error = Some(format!("расписание: {err}")),
+                }
+            }
+        }
+        if let Some(id) = run_now {
+            if let Some(item) = self.store.state.schedules.iter().find(|s| s.id == id).cloned() {
+                if let Some(sid) = item.session_id.clone().filter(|s| self.store.session_by_id(s).is_some()) {
+                    if let Some((cell_id, chat_path)) = self.store.session_chat_path(&self.data_dir, &self.root, &sid) {
+                        let job = self.plain_job(&cell_id, &sid, chat_path, item.task.clone(), Some(format!("[расписание] {}", item.task)), false);
+                        self.enqueue_job(job);
+                    }
+                } else {
+                    self.action_error = Some("сессия расписания не найдена — удалите/пересоздайте".to_string());
+                }
+            }
+        }
+        if open_right_schedule { self.right_panel = Some(RightPanel::Schedule); self.automation_open = false; }
+        if close { self.automation_open = false; }
     }
 
     /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
@@ -8332,6 +8470,7 @@ impl eframe::App for HerenessApp {
         self.t385_screenshot_hook();
         self.board_recovery_ui(&ctx);
         self.notes_ui(&ctx);
+        self.automation_ui(&ctx);
         self.entity_inspector_ui(&ctx);
         self.pending_confirm_ui(&ctx);
         self.dense_tasks_ui(&ctx);
@@ -9101,6 +9240,9 @@ impl HerenessApp {
             if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0))).on_hover_text("Заметки и знания проекта").clicked() {
                 // T-356: окно «Заметки» (база знаний) — рабочие заметки со связями с задачами/целями
                 self.notes_open = true;
+            }
+            if ui.button(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(13.0))).on_hover_text("Все таймеры и задачи автоматизации: этого агента или всех агентов").clicked() {
+                self.automation_open = true;
             }
         });
         {
@@ -15714,3 +15856,74 @@ mod t384_polish_tests {
         assert!(!h.contains("bailian_key"), "no key file names in UI text");
     }
 }
+
+
+#[cfg(test)]
+mod automation_ui_tests {
+    use super::*;
+
+    fn test_app() -> HerenessApp {
+        let home = std::path::PathBuf::from(format!("C:/111/herness-ui-rs/target-t435/ui-test-tmp/automation-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        std::env::set_var("HERNESS_UI_HOME", &home);
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        HerenessApp::new_with_ctx(&ctx, home)
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn raw() -> egui::RawInput {
+        let mut r = egui::RawInput::default();
+        r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+        r
+    }
+
+    #[test]
+    fn automation_modal_shows_this_agent_and_all_agents_timers() {
+        let ctx = egui::Context::default();
+        let mut app = test_app();
+        app.automation_open = true;
+        app.automation_scope = 0;
+        let now = schedule::now_secs();
+        // two timers: one bound to current active session, one to another session
+        let cur = app.active_session_id().unwrap_or_else(|| "agent-current".to_string());
+        app.store.state.schedules.push(ScheduleItem {
+            id: "t-a".into(), title: "Мой таймер".into(), task: "Мой таймер: собрать отчёт".into(),
+            cell_id: app.cell_id(), session_id: Some(cur), repeat: Repeat::EveryMinutes(30),
+            next_run_at: now + 1800.0, enabled: true, created_at: String::new(), last_run_at: None, runs: 2,
+        });
+        app.store.state.schedules.push(ScheduleItem {
+            id: "t-b".into(), title: "Чужой таймер".into(), task: "Чужой таймер: проверить задачу".into(),
+            cell_id: app.cell_id(), session_id: Some("agent-other".into()), repeat: Repeat::EveryMinutes(60),
+            next_run_at: now + 3600.0, enabled: false, created_at: String::new(), last_run_at: None, runs: 5,
+        });
+        // "This agent" view: only own timer is visible
+        let mut labels = Vec::new();
+        let mut warm = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        warm.textures_delta.clear();
+        let out = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        for c in &out.shapes { collect_shapes(&c.shape, &mut labels); }
+        let text = labels.join(" | ");
+        assert!(text.contains("Задачи автоматизации"), "{text}");
+        assert!(text.contains("Этот агент") && text.contains("Все агенты"), "{text}");
+        assert!(text.contains("Мой таймер"), "own timer missing: {text}");
+        assert!(!text.contains("Чужой таймер"), "other agent timer leaked into this-agent view: {text}");
+        // "All agents" view: both timers visible
+        app.automation_scope = 1;
+        let mut labels = Vec::new();
+        let mut warm = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        warm.textures_delta.clear();
+        let out = ctx.run_ui(raw(), |ui| app.automation_ui(ui.ctx()));
+        for c in &out.shapes { collect_shapes(&c.shape, &mut labels); }
+        let text = labels.join(" | ");
+        assert!(text.contains("Мой таймер") && text.contains("Чужой таймер"), "all-agents view misses timers: {text}");
+    }
+}
+
