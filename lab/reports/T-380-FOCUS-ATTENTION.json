@@ -1,0 +1,35 @@
+{
+  "task": "T-380 / UI P1 focus/window autonomy + completion signal",
+  "status": "PASS tested UI slice; ui_impact=yes; 2 temp-home screenshots + 4 red→green tests; live CUA after deploy pending lead; no active prod/root",
+  "ui_base": "c8e2a7f",
+  "implemented": [
+    "Settings auto_minimize:bool default false persisted/visible; completion_notify:bool default false persisted/visible; legacy JSON OFF",
+    "AutoMinimize::set_enabled resets tracking; BUG-017 guard unchanged and blocks running/pending/menu/native dialog even when ON",
+    "opt-in FlashWindowEx completion signal on run success or error; truthful delivered/suppressed counters; no tray/network/new dependency",
+    "AttentionCounters persisted in StateFile.attention and visible A/B focus/restore/minimize/completion counters",
+    "save errors visible in action_error"
+  ],
+  "tests": {
+    "red": "t380-red.log unresolved import herness_ui::attention and missing Settings fields",
+    "green": "195 lib + 18 bin + 4 t380_attention + 6 t385_safety integration passed, 0 failed",
+    "build": "cargo build --release --target-dir target-t360 succeeded; exe sha in capture-manifest.json"
+  },
+  "screenshots": [
+    "screens/settings-attention-off.png",
+    "screens/settings-attention-on.png"
+  ],
+  "proof": "capture-manifest.json: OFF case settings auto_minimize/completion_notify absent (=default false) and counters zero; ON case persisted true/true and sample A/B counters shown; synthetic temp-home only",
+  "not_claimed": [
+    "live CUA after deploy (lead pending)",
+    "live OS FlashWindowEx delivery observed",
+    "toast/tray UI",
+    "CI green",
+    "active prod/root or T-347/T-385/T-379 changes",
+    "randomized A/B trial",
+    "multiple simultaneous herness windows disambiguation"
+  ],
+  "ui_evidence": "(T-380: lab/reports/T-380-FOCUS-ATTENTION.md; 2 temp-home screenshots + capture-manifest.json; live CUA by lead after deploy pending)",
+  "qf_hold": "T-317 NO-GO; T-318 blocked",
+  "ui_commit": "f71d2de",
+  "exe_sha256": "4A926186212B1238A6BD7B3EF3ECDEBAD73D587DFF6ABDE1CCA67DF27597F24F"
+}

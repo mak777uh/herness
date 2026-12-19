@@ -1,0 +1,8 @@
+{
+  "task": "T-380 UI P1 focus/window autonomy + completion signal",
+  "verdict": "PASS tested UI slice; ui_impact=yes; UI f71d2de on c8e2a7f; 4 red→green tests; 2 temp-home screenshots; live CUA after deploy pending lead",
+  "ui_commit": "f71d2de",
+  "exe_sha256": "4A926186212B1238A6BD7B3EF3ECDEBAD73D587DFF6ABDE1CCA67DF27597F24F",
+  "tests": "195 lib +18 bin +4 t380 +6 t385 integration passed",
+  "implemented": "auto_minimize/completion_notify default OFF persisted visible settings; BUG-017 guard preserved; opt-in FlashWindowEx on run finish success/error with truthful counters; persisted A/B focus/restore/minimize/completion counters visible"
+}

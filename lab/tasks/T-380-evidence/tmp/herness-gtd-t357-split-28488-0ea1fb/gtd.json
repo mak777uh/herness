@@ -1,0 +1,47 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-e1880",
+      "text": "Сделать обзор до вечера",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "status": "new",
+      "kind": "task",
+      "raw": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "parent_id": "raw-5631e5",
+      "source": "chat",
+      "why": "владелец просит результат сегодня",
+      "links": [
+        "docs/report.md"
+      ],
+      "linked_goal": "",
+      "linked_note": ""
+    },
+    {
+      "id": "in-486f9",
+      "text": "Владелец любит короткие отчёты",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "parent_id": "raw-5631e5",
+      "source": "chat",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-5631e5",
+      "text": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "source": "chat"
+    }
+  ]
+}

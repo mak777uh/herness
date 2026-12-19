@@ -1,0 +1,5 @@
+{
+          "schema":"herness.gtd.r1",
+          "items":[{"id":"in-old","text":"Старая мысль","author":"owner","at":"2026-12-18T15:00:00Z","status":"new"}],
+          "decisions":[{"item_id":"in-old","outcome":"reference","why":"старое решение","author":"agent","at":"2026-12-18T15:01:00Z"}]
+        }

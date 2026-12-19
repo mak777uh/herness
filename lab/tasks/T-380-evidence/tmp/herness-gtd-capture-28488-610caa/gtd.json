@@ -1,0 +1,37 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-52d14",
+      "text": "Первая идея для входящих",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Первая идея для входящих",
+      "parent_id": "",
+      "source": "quick_capture",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    },
+    {
+      "id": "in-05874",
+      "text": "Вторая мысль",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Вторая мысль",
+      "parent_id": "",
+      "source": "quick_capture",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [],
+  "raw_messages": []
+}

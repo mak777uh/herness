@@ -1,0 +1,60 @@
+{
+  "captured_at_utc": "2026-12-19T03:00:05.218330+00:00",
+  "task": "T-380 / UI P1 focus/window autonomy + completion signal screenshots",
+  "ui_worktree_head": "c8e2a7f99f77f8e9fca4b82d77aacba999403376",
+  "exe": "C:\\111\\herness-ui-rs\\target-t360\\release\\herness-ui.exe",
+  "exe_sha256": "4a926186212b1238a6bd7b3ef3ecdebad73d587dff6abde1cca67df27597f24f",
+  "fixture": "synthetic T-345 temp-home/root; open settings panel; no production data; auto_minimize/completion_notify absent (=default OFF) in off case, true + sample A/B counters in on case",
+  "cases": [
+    {
+      "name": "settings-attention-off",
+      "file": "screens/settings-attention-off.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "exit": 0,
+      "elapsed_s": 4.57,
+      "bytes": 460283,
+      "sha256": "03884416d10e082c54e6f2b01815fdd3435cf1a6f1da611df534937bee768049",
+      "settings": {
+        "auto_minimize": null,
+        "completion_notify": null
+      },
+      "attention": null,
+      "stderr_tail": ""
+    },
+    {
+      "name": "settings-attention-on",
+      "file": "screens/settings-attention-on.png",
+      "width": 1280,
+      "height": 800,
+      "raw_size": [
+        1600,
+        1000
+      ],
+      "exit": 0,
+      "elapsed_s": 4.55,
+      "bytes": 459834,
+      "sha256": "f7b06a571e3c9174ccc762b27b9214744612639ea1ec141d2ecfcb78ad1fd96d",
+      "settings": {
+        "auto_minimize": true,
+        "completion_notify": true
+      },
+      "attention": {
+        "focus_losses_auto_off": 2,
+        "restore_cycles_auto_off": 2,
+        "focus_losses_auto_on": 1,
+        "restore_cycles_auto_on": 1,
+        "auto_minimize_actions": 1,
+        "completion_requested": 3,
+        "completion_delivered": 2,
+        "completion_suppressed": 1,
+        "completion_skipped_opt_out": 4
+      },
+      "stderr_tail": ""
+    }
+  ]
+}

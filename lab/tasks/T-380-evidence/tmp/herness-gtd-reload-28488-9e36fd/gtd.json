@@ -1,0 +1,37 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-699c4",
+      "text": "Позвонить мастеру",
+      "author": "owner",
+      "at": "2026-12-19T02:54:29Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Позвонить мастеру",
+      "parent_id": "",
+      "source": "quick_capture",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [
+    {
+      "item_id": "in-699c4",
+      "outcome": "task",
+      "why": "одно конкретное действие",
+      "goal_refs": [
+        "g-root"
+      ],
+      "task_refs": [
+        "T-340"
+      ],
+      "note_refs": [],
+      "author": "agent",
+      "at": "2026-12-18T15:05:00Z"
+    }
+  ],
+  "raw_messages": []
+}
