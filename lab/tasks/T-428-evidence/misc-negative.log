@@ -1,0 +1,7 @@
+[ok] junction target with valid base hash -> SYMLINK_ESCAPE: SYMLINK_ESCAPE
+[ok] file used as directory -> NOT_A_FILE: NOT_A_FILE
+[ok] foreign change between re-check and rename -> CONFLICT: CONFLICT
+[ok] after refused race our data never written; file is pre-race base (temp removed): base
+
+[ok] no temp leftover after race refusal: OK
+misc negative controls: 5 checks ok

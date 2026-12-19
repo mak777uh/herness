@@ -1,0 +1,46 @@
+[ok] create dry_run: plan with expected hash, applied=False
+[ok] create dry_run: workspace untouched (no dirs/files)
+[ok] create dry_run: unified diff shows added line
+[ok] create writes file in isolated workspace
+[ok] create record: base absent (null), new_hash matches
+[ok] refused create left no file
+[ok] write dry_run: diff shown, byte counts
+[ok] write dry_run: file not changed
+[ok] write applies with correct base_hash
+[ok] CONFLICT: report current hash, workspace byte-identical
+[ok] invalid base_hash: no side effects
+[ok] patch dry_run: diff for all hunks, file untouched
+[ok] patch applies anchored hunks sequentially (open-old)
+[ok] ambiguous patch left file intact
+[ok] after all refused patches content unchanged
+[ok] write base=absent creates missing file and parent
+[ok] refused encoding/size left no new files
+[ok] path escapes: nothing created inside or outside ws
+[info] symlink not created (needs privilege): [WinError 1314] Клиент не обладает требуемыми правами: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vs78pbbw\\external\\secret.txt' -> 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vs78pbbw\\ws\\link-file.md'
+[info] symlink not created (needs privilege): [WinError 1314] Клиент не обладает требуемыми правами: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vs78pbbw\\external' -> 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vs78pbbw\\ws\\linkdir'
+[ok] external file never modified
+[ok] snapshot stores manifest outside ws
+[ok] rollback dry_run: diff only (v1→v0)
+[ok] rollback restores original bytes/hash
+[ok] foreign edit preserved after refused rollback
+[ok] rollback without expect restores snapshot
+[ok] snapshot of absent path recorded as absent
+[ok] rollback of absent snapshot removes created file
+[ok] snapshot of not-yet-existing target (absent plan) does not create ws dirs
+[ok] write after anchor recovered
+[ok] no temp files left after create/write
+[ok] read-only target: IO_ERROR, content intact
+[ok] no temp file survives a failed write
+[ok] CLI create --dry-run: JSON plan, no writes
+[ok] CLI create applies and prints new_hash
+[ok] CLI write bad base: rc=1, typed refusal in JSON
+[ok] CLI write with base_hash
+[ok] CLI patch applies
+[ok] CLI traversal: rc=1 PATH_TRAVERSAL
+[ok] CLI snapshot
+[ok] CLI rollback with nothing to undo: CONFLICT
+[ok] CLI rollback restores snapshot
+[ok] CLI refusals lists typed codes
+[info] symlink not created (needs privilege): [WinError 1314] Клиент не обладает требуемыми правами: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vlnj6bsf\\ext-cli' -> 'C:\\Users\\Admin\\AppData\\Local\\Temp\\t428-vlnj6bsf\\ws\\ld'
+[ok] typed refusal codes present and unique
+T-428 file-write R0: 42 checks ok

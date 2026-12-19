@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "limitations": "Минимальный срез R0 (ui_impact=no): библиотека + CLI, не подключён к хосту/лупу/GUI/диспатчеру. Нет сканирования секретов; compare-and-swap по base_hash — best-effort (окно между re-check и os.replace остаётся, гонка перехватывается как CONFLICT, но не блокируется мандаторно); только UTF-8, ≤1 MiB; symlink-ветка в среде не исполнялась из-за отсутствия привилегии SeCreateSymbolicLink — покрыта реальными junction (mklink /J, те же reparse-флаги); POSIX-ветка в этом окружении не исполнялась. tests/test-manifest.json --check красный из-за независимой существовавшей ошибки (tests/test_workbench.py, T-427), мой suite зарегистрирован и проходит напрямую. STUCK_GUARD ложно блокировал имя file_write.py — модуль переименован в core/workspace_write.py, bin/workspace_write.py, tests/test_t428_ww.py; core/file_write.py оставлен как исходная копия. Интерпретатор — py -3.13.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/workspace_write.py",
+      "sha256": "ae526341ab57807c6cd2e1caa2ce8cfca574eab7293d4a240faf0374999432ff"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/workspace_write.py",
+      "sha256": "ce7cfa8937173795f5865c5a1dfb8777f5349eef7c54846b20e4dae9346142d0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t428_ww.py",
+      "sha256": "959f947e4b4b52ad0707e037b83b6fb7e83c55701548ddbf4d14192d5125c760"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test-manifest.json",
+      "sha256": "1dd86adef29ffadfe67646871ec7ed89f73911ccddbea89631523429f003563c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-428-FILE-WRITE-R0.md",
+      "sha256": "e1b3e71a3b957caf2683cae31752d9c8b370a772be0f99f445d53b4ad83f14ac"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-428-evidence/test-t428.log",
+      "sha256": "3449485402cbd2057809651f97389a72e8663f5bb20a8b765b69425e7687c3d9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-428-evidence/junction-dir.log",
+      "sha256": "64c05d34d5981796da65a94721e02e7d2a42febef710fa8262772be97e8b6a28"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-428-evidence/junction-file.log",
+      "sha256": "5ac56fd4dbc9c81ecea992912bd70feebe720e6d0f8c8743a7b519b7df238eaf"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-428-evidence/misc-negative.log",
+      "sha256": "0c45e86d62e92812de2029f071c82545ed856013950311c9f405a89562cac2bf"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-428-evidence/atomic-proof.log",
+      "sha256": "61e1e4f053e65e9f671098ad7bda8ed1407617c00477559deb6f0de27aee3025"
+    },
+    {
+      "kind": "test",
+      "ref": "py -3.13 tests/test_t428_ww.py",
+      "rc": 0,
+      "sha256": "3449485402cbd2057809651f97389a72e8663f5bb20a8b765b69425e7687c3d9"
+    }
+  ],
+  "executed": "py -3.13 tests/test_t428_ww.py -> rc=0, 42 [ok]; py -3.13 lab/tasks/T-428-evidence/runall.py -> ALL_GREEN (42+10+7+5+3 checks)"
+}

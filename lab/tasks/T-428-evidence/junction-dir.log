@@ -1,0 +1,12 @@
+mklink: 0 Junction created for C:\Users\Admin\AppData\Local\Temp\t428j-an0boa8g\ws\jdir <<===>> C:\Users\Admin\AppData\Local\Temp\t428j-an0boa8g\external 
+[ok] junction created inside ws pointing to external dir
+[ok] create through junction refused (SYMLINK_ESCAPE)
+[ok] write through junction refused before hash (SYMLINK_ESCAPE)
+[ok] patch through junction refused (SYMLINK_ESCAPE)
+[ok] snapshot through junction refused (SYMLINK_ESCAPE)
+[ok] external dir untouched through junction
+[ok] nested junction on path refused
+[ok] external dir still untouched
+[ok] normal write beside junction still works
+[ok] external dir survived junction removal
+junction negative controls: 10 checks ok

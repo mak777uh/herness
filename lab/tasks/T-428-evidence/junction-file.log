@@ -1,0 +1,9 @@
+mklink file-junction: 0 Junction created for C:\Users\Admin\AppData\Local\Temp\t428jf-lssvkli0\ws\jfile.md <<===>> C:\Users\Admin\AppData\Local\Temp\t428jf-lssvkli0\external
+[ok] junction named like a file created (points to external dir)
+[ok] create over junction-object as target refused (reparse) (SYMLINK_ESCAPE)
+[ok] write over junction-object refused (reparse) (SYMLINK_ESCAPE)
+[ok] patch over junction-object refused (reparse) (SYMLINK_ESCAPE)
+[ok] external file untouched
+[ok] normal write beside junction object works
+[ok] external dir survived cleanup
+junction file negative controls: 7 checks ok
