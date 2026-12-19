@@ -995,6 +995,14 @@ pub struct HerenessApp {
     /// D-135/T-340: GTD «Входящие» — persistent inbox and triage records.
     gtd: GtdStore,
     gtd_open: bool,
+    /// T-356: «Заметки» — база знаний (рабочие заметки с тегами и связями с задачами/целями).
+    knowledge_store: herness_ui::knowledge_refs::KnowledgeStore,
+    notes_open: bool,
+    notes_query: String,
+    notes_selected: Option<String>,
+    notes_title_draft: String,
+    notes_body_draft: String,
+    notes_notice: Option<String>,
     gtd_selected: Option<String>,
     gtd_capture: String,
     gtd_notice: Option<(String, bool)>,
@@ -1363,6 +1371,14 @@ impl HerenessApp {
         assign_autosend: std::env::var("HERNESS_UI_ASSIGN_AUTOSEND").ok().as_deref() == Some("1"),
         gtd,
         gtd_open: std::env::var("HERNESS_UI_GTD").ok().as_deref() == Some("1"),
+
+            knowledge_store: herness_ui::knowledge_refs::KnowledgeStore::load(herness_ui::data_dir().join("knowledge-notes.json")),
+            notes_open: std::env::var("HERNESS_UI_NOTES").ok().as_deref() == Some("1"),
+            notes_query: String::new(),
+            notes_selected: None,
+            notes_title_draft: String::new(),
+            notes_body_draft: String::new(),
+            notes_notice: None,
         gtd_selected: std::env::var("HERNESS_UI_GTD_SELECT")
             .ok()
             .filter(|id| !id.trim().is_empty()),
@@ -4207,6 +4223,91 @@ impl HerenessApp {
     /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
     /// same `Board` as the existing sidebar and offers only real statuses;
     /// no new fields/actions/powers and the old task UI stays the default.
+    /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
+    /// целями (необязательны — unplaced allowed). Когда открыто окно, дом-кнопка «Заметки» его открывает.
+    fn notes_ui(&mut self, ctx: &egui::Context) {
+        if !self.notes_open {
+            return;
+        }
+        let content = ctx.content_rect();
+        let w = (content.width() - 96.0).clamp(640.0, 1000.0);
+        let h = (content.height() - 88.0).clamp(420.0, 720.0);
+        let mut close = false;
+        let mut add = false;
+        egui::Modal::new(egui::Id::new("t356-notes-modal"))
+            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
+            .show(ctx, |ui| {
+                ui.set_width(w);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Заметки").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
+                    ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                    });
+                });
+                if let Some(w) = self.knowledge_store.warning.clone() {
+                    ui.label(RichText::new(format!("Заметки: {w}")).color(WARN).size(herness_ui::typography::px(13.0)));
+                }
+                if let Some(n) = self.notes_notice.clone() {
+                    ui.label(RichText::new(n).color(OK).size(herness_ui::typography::px(13.0)));
+                }
+                ui.add(TextEdit::singleline(&mut self.notes_query).hint_text("Поиск по заголовку, тексту, тегам…").desired_width(w - 120.0));
+                ui.separator();
+                ui.label(RichText::new("Новая заметка").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                ui.add(TextEdit::singleline(&mut self.notes_title_draft).hint_text("Заголовок заметки").desired_width(w - 60.0));
+                ui.add(TextEdit::multiline(&mut self.notes_body_draft).hint_text("Текст заметки…").desired_rows(2).desired_width(w - 60.0));
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Сохранить заметку", !self.notes_title_draft.trim().is_empty()).clicked() { add = true; }
+                    ui.label(RichText::new("Теги и связи с задачей/целью можно добавить позже").color(DIM).size(herness_ui::typography::px(12.0)));
+                });
+                ui.separator();
+                ScrollArea::vertical().id_salt("t356-notes-list").max_height((h - 230.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                    let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
+                    if found.is_empty() {
+                        ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
+                    }
+                    for note in &found {
+                        let is_sel = self.notes_selected.as_deref() == Some(note.id.as_str());
+                        ui.horizontal_wrapped(|ui| {
+                            if nav_selectable(ui, is_sel, RichText::new(&note.title).color(TEXT).size(herness_ui::typography::px(14.0)).strong()).clicked() {
+                                self.notes_selected = Some(note.id.clone());
+                            }
+                            for t in &note.tags { ui.label(RichText::new(format!("#{t}")).color(ACCENT).size(herness_ui::typography::px(12.0))); }
+                            if !note.goal_refs.is_empty() { ui.label(RichText::new(format!("цели: {}", note.goal_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                            if !note.task_refs.is_empty() { ui.label(RichText::new(format!("задачи: {}", note.task_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                            if small_btn(ui, "Связать с целью…").clicked() {
+                                // T-356: связь с текущей основной целью (если есть) без обязательности
+                                let gid = self.board.state.tasks.first().map(|t| t.main_id.clone()).unwrap_or_default();
+                                if gid.is_empty() { self.notes_notice = Some("Связь: целей нет — заметка остаётся без привязки (это допустимо)".into()); }
+                                else if self.knowledge_store.link_goal(&note.id, &gid).is_ok() { self.notes_notice = Some(format!("Заметка связана с целью {gid}")); }
+                            }
+                            if small_btn(ui, "Связать с задачей…").clicked() {
+                                let tid = self.board.state.tasks.first().map(|t| t.id.clone()).unwrap_or_default();
+                                if tid.is_empty() { self.notes_notice = Some("Связь: задач на доске нет — заметка остаётся без привязки (это допустимо)".into()); }
+                                else if self.knowledge_store.link_task(&note.id, &tid).is_ok() { self.notes_notice = Some(format!("Заметка связана с задачей {tid}")); }
+                            }
+                        });
+                        if is_sel {
+                            ui.add(Label::new(RichText::new(&note.body).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                        }
+                    }
+                });
+            });
+        if add {
+            let title = self.notes_title_draft.clone();
+            let body = self.notes_body_draft.clone();
+            match self.knowledge_store.add_note(&title, &body, Vec::new(), Vec::new(), Vec::new(), "owner") {
+                Ok(n) => {
+                    self.notes_title_draft.clear(); self.notes_body_draft.clear();
+                    self.notes_selected = Some(n.id.clone());
+                    self.notes_notice = Some(format!("Заметка сохранена: {}", cells::truncate_title(&n.title, 50)));
+                }
+                Err(e) => self.notes_notice = Some(format!("Заметка не сохранена: {e}")),
+            }
+        }
+        if close { self.notes_open = false; }
+    }
+
     /// T-391/F-65: явное восстановление битой/пустой доски.
     /// Показывает резервные копии (имя, время, размер, sha256), позволяет выбрать одну и
     /// подтвердить восстановление; либо owner-confirmed пустой сброс с точной фразой.
@@ -8180,6 +8281,7 @@ impl eframe::App for HerenessApp {
         self.gtd_ui(&ctx);
         self.t385_screenshot_hook();
         self.board_recovery_ui(&ctx);
+        self.notes_ui(&ctx);
         self.pending_confirm_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
@@ -8946,9 +9048,8 @@ impl HerenessApp {
                 self.dense_tasks_open = true;
             }
             if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0))).on_hover_text("Заметки и знания проекта").clicked() {
-                // «Заметки»: открыть «Мои задачи» как ближайшую ленту заметок/результатов (отдельного Knowledge-панели пока нет)
-                self.dense_tasks_open = true;
-                self.dense_filter = DenseFilter::All;
+                // T-356: окно «Заметки» (база знаний) — рабочие заметки со связями с задачами/целями
+                self.notes_open = true;
             }
         });
         {
@@ -15412,5 +15513,40 @@ mod t383_home_tests {
         app.header_ui(ui);
         let _ = &mut h_ctx;
         render_live_run(ui, live, true, Some(12.0));
+    }
+}
+
+#[cfg(test)]
+mod t356_notes_window_tests {
+    use super::*;
+    fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape { egui::Shape::Text(t) => out.push(t.galley.text().to_string()), egui::Shape::Vec(v) => for x in v { collect(x, out); }, _ => {} }
+    }
+    #[test]
+    fn t356_notes_window_add_unplaced_search_link() {
+        let home = std::env::temp_dir().join(format!("herness-ui-t356-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let ctx = egui::Context::default();
+        herness_ui::typography::apply(&ctx);
+        let mut app = HerenessApp::new_with_ctx(&egui::Context::default(), home.clone());
+        app.knowledge_store = herness_ui::knowledge_refs::KnowledgeStore::load(home.join("knowledge-notes.json"));
+        app.notes_open = true;
+        app.notes_title_draft = "Длинный рабочий документ".into();
+        app.notes_body_draft = "тело заметки про harness".into();
+        let n = app.knowledge_store.add_note("Длинный рабочий документ", "тело заметки про harness", vec!["harness".into()], vec![], vec![], "owner").unwrap();
+        assert!(n.goal_refs.is_empty() && n.task_refs.is_empty(), "unplaced allowed");
+        let mut labels = Vec::new();
+        let raw = || { let mut r = egui::RawInput::default(); r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0,0.0), egui::vec2(1180.0,780.0))); r };
+        // first frame reports needed modal size; second frame paints settled content
+        let mut warm = ctx.run_ui(raw(), |ui| { app.notes_ui(ui.ctx()); });
+        warm.textures_delta.clear();
+        let mut out = ctx.run_ui(raw(), |ui| { app.notes_ui(ui.ctx()); });
+        for clipped in &out.shapes { collect(&clipped.shape, &mut labels); }
+        out.textures_delta.clear();
+        let j = labels.join("\n");
+        assert!(j.contains("Заметки") && j.contains("Новая заметка") && j.contains("Сохранить заметку"), "notes window controls missing: {j}");
+        assert!(j.contains("Длинный рабочий документ"), "note in list missing: {j}");
+        assert!(j.contains("Поиск по заголовку"), "search field missing: {j}");
+        let _ = std::fs::remove_dir_all(&home);
     }
 }

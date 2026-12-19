@@ -152,6 +152,112 @@ impl KnowledgeCatalog {
     }
 }
 
+pub const KNOWLEDGE_SCHEMA: &str = "herness.knowledge.r1";
+
+/// T-356: working note body (long working docs, not only atomic cards) — additive fields for KB R1.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct WorkingNoteDoc {
+    #[serde(default)] pub schema: String,
+    #[serde(default)] pub notes: Vec<serde_json::Value>,
+}
+
+/// T-356 (D-143): заметка как рабочий документ — заголовок + тело; связи с целями/задачами
+/// опциональны (unplaced allowed — min-1-link revoked owner decision 19.12). Управляет
+/// data/knowledge-notes.json (append/upsert), не переписывая чужой каталог knowledge.json.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct WorkingNote {
+    pub id: String,
+    pub title: String,
+    #[serde(default)] pub summary: String,
+    #[serde(default)] pub body: String,
+    #[serde(default)] pub tags: Vec<String>,
+    #[serde(default)] pub goal_refs: Vec<String>,
+    #[serde(default)] pub task_refs: Vec<String>,
+    pub author: String,
+    pub created_at: String,
+    #[serde(default)] pub revisions: Vec<NoteRevision>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct NoteRevision {
+    pub at: String,
+    pub title: String,
+    pub body: String,
+}
+
+pub struct KnowledgeStore {
+    pub path: PathBuf,
+    pub notes: Vec<WorkingNote>,
+    pub warning: Option<String>,
+}
+
+impl KnowledgeStore {
+    pub fn load(path: impl AsRef<Path>) -> Self {
+        let path = path.as_ref().to_path_buf();
+        match fs::read_to_string(&path) {
+            Ok(text) => match serde_json::from_str::<Vec<WorkingNote>>(&text) {
+                Ok(notes) => {
+                    let mut seen = BTreeSet::new();
+                    for n in &notes {
+                        if n.id.trim().is_empty() || n.title.trim().is_empty() {
+                            return Self { path, notes: Vec::new(), warning: Some("knowledge-notes.json: пустой id/заголовок".into()) };
+                        }
+                        if !seen.insert(n.id.clone()) {
+                            return Self { path, notes: Vec::new(), warning: Some(format!("knowledge-notes.json: дублируется id {}", n.id)) };
+                        }
+                    }
+                    Self { path, notes, warning: None }
+                }
+                Err(e) => Self { path, notes: Vec::new(), warning: Some(format!("knowledge-notes.json не разобран: {e}")) },
+            },
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Self { path, notes: Vec::new(), warning: None },
+            Err(e) => Self { notes: Vec::new(), warning: Some(format!("не прочитать {}: {e}", path.display())), path },
+        }
+    }
+
+    fn persist(&self) -> Result<(), String> {
+        let text = serde_json::to_string_pretty(&self.notes).map_err(|e| e.to_string())?;
+        if let Some(parent) = self.path.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+        let tmp = self.path.with_extension(format!("json.{}.tmp", crate::room::rand_hex(6)));
+        fs::write(&tmp, text).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, &self.path).map_err(|e| { let _ = fs::remove_file(&tmp); e.to_string() })
+    }
+
+    /// Новая рабочая заметка: связи с целью/задачей НЕ обязательны (unplaced allowed).
+    pub fn add_note(&mut self, title: &str, body: &str, tags: Vec<String>, goal_refs: Vec<String>, task_refs: Vec<String>, author: &str) -> Result<WorkingNote, String> {
+        let title = title.trim();
+        if title.is_empty() { return Err("заголовок заметки пустой".into()); }
+        let id = format!("note-{}", crate::room::rand_hex(6));
+        let now = crate::cells::now_local();
+        let note = WorkingNote { id, title: title.to_string(), summary: String::new(), body: body.trim().to_string(), tags, goal_refs, task_refs, author: if author.trim().is_empty() { "owner".into() } else { author.trim().to_string() }, created_at: now.clone(), revisions: vec![NoteRevision { at: now, title: title.to_string(), body: body.trim().to_string() }] };
+        self.notes.push(note.clone());
+        self.persist()?;
+        Ok(note)
+    }
+
+    /// Связать заметку с целью/задачей (добавляет ссылки; пустое допустимо).
+    pub fn link_goal(&mut self, note_id: &str, goal_id: &str) -> Result<(), String> {
+        let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
+        if !goal_id.trim().is_empty() && !n.goal_refs.iter().any(|g| g == goal_id) { n.goal_refs.push(goal_id.to_string()); }
+        self.persist()
+    }
+    pub fn link_task(&mut self, note_id: &str, task_id: &str) -> Result<(), String> {
+        let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
+        if !task_id.trim().is_empty() && !n.task_refs.iter().any(|t| t == task_id) { n.task_refs.push(task_id.to_string()); }
+        self.persist()
+    }
+
+    pub fn search(&self, query: &str) -> Vec<&WorkingNote> {
+        let q = query.trim().to_lowercase();
+        if q.is_empty() { return self.notes.iter().collect(); }
+        self.notes.iter().filter(|n| n.title.to_lowercase().contains(&q) || n.body.to_lowercase().contains(&q) || n.tags.iter().any(|t| t.to_lowercase().contains(&q))).collect()
+    }
+}
+
+impl Default for KnowledgeStore { fn default() -> Self { Self { path: PathBuf::new(), notes: Vec::new(), warning: None } } }
+
 impl KnowledgeNote {
     pub fn terms(&self) -> Vec<String> {
         let mut terms = Vec::new();
@@ -514,6 +620,47 @@ mod tests {
         store.append_explicit(&r, "k-other", "T-1", "task", "owner", "прикреплено владельцем").unwrap();
         let after_attach = KnowledgeRefsStore::load(&k, &r);
         assert!(after_attach.links_for_object("T-1").iter().any(|l| l.note_id == "k-other"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod t356_working_notes_tests {
+    use super::*;
+    #[test]
+    fn t356_working_note_unplaced_then_links_and_search() {
+        let dir = std::env::temp_dir().join(format!("herness-ui-t356-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("knowledge-notes.json");
+        let mut store = KnowledgeStore::load(&path);
+        assert!(store.notes.is_empty());
+        // unplaced allowed: no goal/task links required
+        let note = store.add_note("Длинный рабочий документ", "тело заметки про harness", vec!["harness".into()], vec![], vec![], "owner").unwrap();
+        assert!(note.goal_refs.is_empty() && note.task_refs.is_empty());
+        assert_eq!(note.revisions.len(), 1);
+        // persisted and reloadable with strict fields
+        let re = KnowledgeStore::load(&path);
+        assert_eq!(re.notes.len(), 1);
+        assert_eq!(re.notes[0].title, "Длинный рабочий документ");
+        assert!(re.warning.is_none());
+        // links to task and goal are optional additions
+        let mut store = re;
+        store.link_goal(&note.id, "g-1").unwrap();
+        store.link_task(&note.id, "T-1").unwrap();
+        store.link_goal(&note.id, "g-1").unwrap(); // idempotent, no dup
+        assert_eq!(store.notes[0].goal_refs, vec!["g-1".to_string()]);
+        assert_eq!(store.notes[0].task_refs, vec!["T-1".to_string()]);
+        // search by title/body/tag
+        assert_eq!(store.search("harness").len(), 1);
+        assert_eq!(store.search("рабочий").len(), 1);
+        assert_eq!(store.search("").len(), 1);
+        assert!(store.search("нет такого").is_empty());
+        // empty title rejected
+        assert!(store.add_note("  ", "x", vec![], vec![], vec![], "owner").is_err());
+        // unknown strict field rejected on load
+        fs::write(&path, r#"[{"id":"n1","title":"t","body":"b","author":"a","created_at":"now","revisions":[],"bogus":1}]"#).unwrap();
+        let bad = KnowledgeStore::load(&path);
+        assert!(bad.warning.is_some() && bad.notes.is_empty());
         let _ = fs::remove_dir_all(&dir);
     }
 }
