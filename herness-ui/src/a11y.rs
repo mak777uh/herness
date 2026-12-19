@@ -132,7 +132,7 @@ pub fn render_shortcuts_overlay_with_id(
     });
     let mut close = false;
     let mut close_id = None;
-    egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    let help_area = egui::Area::new(egui::Id::new("herness-shortcuts-help"))
         .order(egui::Order::Foreground)
         .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
         .show(ctx, |ui| {
@@ -202,6 +202,10 @@ pub fn render_shortcuts_overlay_with_id(
                     }
                 });
         });
+    // Владелец 20.12.2026: клик по пустому месту вне окна закрывает подсказку клавиш.
+    if ctx.input(|i| i.pointer.any_click() && i.pointer.interact_pos().map(|pos| !help_area.response.rect.contains(pos)).unwrap_or(false)) {
+        close = true;
+    }
     (close, close_id)
 }
 
