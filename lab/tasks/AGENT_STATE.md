@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:25:31Z`; задач: 143; open: 10; active: 3; blocked: 62; done: 68; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:29:07Z`; задач: 143; open: 9; active: 3; blocked: 62; done: 69; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-420` — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check

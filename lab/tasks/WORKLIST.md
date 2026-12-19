@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:25:31Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:29:07Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 10; active: 3; blocked: 62; done: 68
+- open: 9; active: 3; blocked: 62; done: 69
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -28,8 +28,6 @@
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-408` · impact 3 · M · tie 961 — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
-- `T-423` · impact 3 · M · tie 960 — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-410` · impact 3 · M · tie 959 — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-384` · impact 3 · M · tie 958 — UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state
@@ -172,6 +170,7 @@
 
 ## Закрытые (последние)
 
+- `T-423` — PASS · 2026-12-19T11:29:07Z — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
 - `T-399` — PARTIAL · 2026-12-19T11:25:31Z — P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)
 - `T-378` — PARTIAL · 2026-12-19T11:22:39Z — Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap
 - `T-359` — PARTIAL · 2026-12-19T11:19:49Z — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
@@ -191,7 +190,6 @@
 - `T-387` — PASS · 2026-12-19T10:34:37Z — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
 - `T-405` — PARTIAL · 2026-12-19T10:33:43Z — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
 - `T-386` — PASS · 2026-12-19T10:31:57Z — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
-- `T-436` — PASS · 2026-12-19T10:31:23Z — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
 
 ## Stuck-guard
 

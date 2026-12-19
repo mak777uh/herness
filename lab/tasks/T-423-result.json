@@ -1,0 +1,38 @@
+{
+  "verdict": "PASS",
+  "reason": "Test-only slice (F-24/F-61): added canonical Rust stream fixtures with exact expected events for todo_write (call c1) and ask_user positive controls plus malformed/unpaired tool_result cases without misattribution; 3 new tests pass and stream regressions green. No production projection behavior changed (normal path not a confirmed defect).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-423-evidence/lib-t423.log",
+      "rc": 0,
+      "sha256": "7b3eaa0b48b55f470d643de48bd2f0b1867924266491544a70f549b3f674d0c7"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-423-evidence/lib-stream-reg.log",
+      "rc": 0,
+      "sha256": "5c229e0e7986d3e1f5dde1c4ec3c91ce6164c337eb7cb265f65fe1f2d0f5b34c"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\stream.rs",
+      "sha256": "84792e4d0ef7b6c32965bc4eee367553b0543fed6ae1823ea2a6b27027efa86d"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-423-EXECUTOR.md",
+      "sha256": "ce0a2bc5665681d2133dfdf1fdcc50a40f089af38192a2beabdfbedd66bd42e5"
+    }
+  ],
+  "limitations": "Test-only in Rust; Python plan_cases noncanonical fixture not edited; no last_tool field in Rust; gnu toolchain TEMP=target/tmp/t391; no UI/live CUA applicable.",
+  "agent_impact": "yes",
+  "agent_note": "test oracle for stream event projection contract (stable JSON stream events/types) — only tests added, no production contract changed",
+  "agent_evidence": [
+    "canonical Rust fixture {name,args} for todo_write/ask_user covered by t423 tests + exact expected event list",
+    "malformed/unpaired negative cases (orphan, nameless, missing ok, numeric args)",
+    "lib-t423.log 3/3 + lib-stream-reg.log green"
+  ],
+  "ui_evidence": "Test-only stream oracle (no UI rendering change): Visual/Interaction/Usability not applicable — no visible change; tests lib-t423.log 3/3 rc0 + lib-stream-reg.log; report lab/reports/T-423-EXECUTOR.md; source C:/111/herness-ui-rs/src/stream.rs.",
+  "commit": "2898d6a"
+}

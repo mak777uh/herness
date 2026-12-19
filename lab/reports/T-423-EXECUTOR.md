@@ -1,0 +1,19 @@
+# T-423 — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
+
+**Verdict: PASS (engineering test slice; no UI rendering changed, no live CUA applicable).** herness-ui-rs commit `2898d6a`, `src/stream.rs` tests only (no production logic changed — per F-24 normal path confirmed safe-looking).
+
+## What was added (tests)
+- `stream::t423_oracle_tests` (3 tests, `use serde_json::json`):
+  - `t423_canonical_positive_controls_exact_events`: canonical Rust stream — `llm_start` → `tool_call todo_write args JSON` → `tool_result ok` → `todo_write` whole-list → `tool_call ask_user` → `tool_result` → `ask_user_card`: asserts exact ordered tool actions `[(todo_write, Done), (ask_user, Done)]`, projected todos (2, first in_progress), card `qcard-423`, phase Thinking.
+  - `t423_malformed_unpaired_tool_result_not_misattributed`: unpaired result by name (`read` fail while `search` running) marks only matching running action; orphan result for never-called name adds tolerant row without touching running `search`; tool_call without name → «инструмент» and nameless result resolves it (Failed); missing `ok` treated as Done tolerant; numeric `args` (12345) → args None safely; nameless result after nameless call resolves to Done.
+  - `t423_canonical_todo_write_fixture_exact_expected_events`: canonical name/args fixture for `todo_write` with call c1 (not the old noncanonical journal text) → exact projected state: llm_calls 2, phase Done, exactly one tool action `(todo_write, Done)`, todos [in_progress "one", pending "two"], 2 model actions; ask_user stream positive control: no todos touched, exactly 1 action ask_user, 1 card.
+
+## Evidence (lab/tasks/T-423-evidence)
+- `lib-t423.log` — `cargo test --lib t423_oracle_tests`: **3 passed**.
+- `lib-stream-reg.log` — `cargo test --lib stream::`: regression green (see log).
+- Touch: only tests in `src/stream.rs`; no runtime behavior change (F-24 normal misattribution not «fixed» — not confirmed as defect).
+
+## Limitations
+- Tests added in Rust only; Python-side canonical fixture tests/plan_cases.py (noncanonical `tool/call c1 todo_write` journal string) not edited here (out of herness-ui-rs; lead may align Python test fixture separately).
+- No `last_tool` field exists in Rust projection; tests cover per-name pairing semantics and unpaired/malformed cases around tool state.
+- No UI/live CUA (test-only). Tests run TEMP=target/tmp/t391, RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu.
