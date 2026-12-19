@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:03:17Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:05:38Z`.
 
 ## Сводка
 - всего задач: 136
-- open: 41; active: 1; blocked: 62; done: 32
+- open: 40; active: 2; blocked: 62; done: 32
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
-  - goal: Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.
-  - acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
+- `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
+  - goal: F-41/F-42/F-43/F-51/F-52/F-53/F-54/F-60/F-63. Proof states asserted/stored/hash-verified/reproduced/accepted; Evidence.validate checks files/digests/content presence, not only format; corrections supersedes with old_hash/author/reason/evidence (T-195/T-196 narrative PASS vs PARTIAL); verification_record includes artifact digest/commit/controls; verify_claims not-runnable UNKNOWN nonzero; verify_journal external signed head/event count/mixed legacy+chained/torn tail/missing nonzero; missing cryptography suites SKIP distinct nonzero not PASS (T-402 anchor exists now); portable content-addressed refs for 298 abs/30 dup audit; publish/honest gap for T-338-result.json. Coordinate T-364/T-402, no silent rewrite of history.  Wide audit v2 §12.7/12.9: preregistered independent review sampling; recover_delivery positive pattern as projection without warm_room/accept/LLM; all four crash windows execute→submit→verify→accept→integrate→notify; proof state denominators (176 PASS ≠ reproduced).
+  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-252` · impact 5 · M · tie 997 — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
-  - acceptance: Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).
 - `T-424` · impact 5 · L · tie 960 — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-391` · impact 4 · M · tie 987 — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
@@ -101,6 +99,7 @@
 
 ## Активные
 
+- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages) · owner: qwen-dev · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы

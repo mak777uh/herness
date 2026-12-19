@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T08:03:17Z",
+"updated_at": "2026-12-19T08:05:38Z",
 "tasks": [
 {
 "id": "T-201",
@@ -1359,13 +1359,13 @@
 "kind": "build",
 "goal": "Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.",
 "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "qwen-dev",
 "impact": 5,
 "cost": "M",
 "tie": 997,
 "created_at": "2026-12-15T22:40:16Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T08:05:38Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
