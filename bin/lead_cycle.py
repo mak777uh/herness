@@ -13,6 +13,7 @@ check_plan, доску, процесс активного GUI, свежесть 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -32,7 +33,7 @@ if str(ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(ROOT_DEFAULT))
 
 from core.lead_cycle import Check, render_markdown, summarize  # noqa: E402
-from core.task_protocol import TaskBoard, TaskProtocolError  # noqa: E402
+from core.task_protocol import TaskBoard, WIP_STATUSES, TaskProtocolError  # noqa: E402
 from core.coordination import sync as coordination_sync  # noqa: E402
 
 
@@ -156,18 +157,149 @@ def _check_ui_impact(root: Path, checks: list[Check]) -> None:
         ))
 
 
-def _last_e2e(lab: Path) -> tuple[str | None, float | None]:
-    best: tuple[float, Path] | None = None
-    for path in (lab / "results" / "E2E-PERIODIC").glob("*/result.json"):
-        try:
-            mtime = path.stat().st_mtime
-        except OSError:
+# T-422 (F-35/F-36): честная оценка E2E-результатов. mtime больше не является
+# единственным критерием: кандидат обязан иметь content-verdict/run identity/свежесть,
+# а свежий FAIL (или неподтверждённый/неизвестный результат) НЕ даёт зелёного цикла.
+E2E_FRESH_HOURS = 2.0
+# Основные имена результатов; прочие *result*.json (aborted-result и т.п.) оцениваются наравне.
+def _e2e_results(lab: Path) -> list[Path]:
+    out = []
+    base = lab / "results" / "E2E-PERIODIC"
+    if not base.is_dir():
+        return out
+    for path in base.glob("*/*.json"):
+        name = path.name.lower()
+        if "user-message" in name:
             continue
-        if best is None or mtime > best[0]:
-            best = (mtime, path)
-    if best:
-        return best[1].parent.name, best[0]
-    return None, None
+        if "result" in name:
+            out.append(path)
+    return out
+
+
+def _e2e_file_identity(path: Path) -> dict:
+    """Идентичность прогона из содержимого: stamp/run_id/trace_id и стабильный digest."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"ok": False, "error": f"json не прочитан: {e}", "path": str(path), "name": path.name, "stamp_dir": path.parent.name, "stamp": path.parent.name}
+    if not isinstance(data, dict):
+        return {"ok": False, "error": "result.json не объект", "path": str(path), "name": path.name, "stamp_dir": path.parent.name, "stamp": path.parent.name}
+    stamp = str(data.get("stamp") or path.parent.name)
+    run_id = str(data.get("run_id") or data.get("run") or data.get("result_id") or "")
+    if not run_id:
+        # fallback: stamp + первый row run/trace (формальная идентичность прогона)
+        for r in (data.get("rows") or []):
+            t = r.get("telemetry") or {}
+            run_id = str(t.get("run") or t.get("trace_id") or r.get("run_id") or "")
+            if run_id:
+                break
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    return {"ok": True, "data": data, "stamp": stamp, "run_id": run_id, "sha256": sha,
+            "path": str(path), "name": path.name, "stamp_dir": path.parent.name}
+
+
+def _e2e_verdict(ident: dict, now: float) -> dict:
+    """Оценка одного результата: status/verdict, строки, свежесть, согласованность."""
+    if not ident.get("ok"):
+        return {"ok": False, "severity": "fail", "reason": "unreadable", "ident": ident}
+    data = ident["data"]
+    path = Path(ident["path"])
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return {"ok": False, "severity": "fail", "reason": "stat failed", "ident": ident}
+    age_h = max(0.0, (now - mtime) / 3600.0)
+    fresh = age_h <= E2E_FRESH_HOURS
+    raw_status = str(data.get("status") or "").strip().upper()
+    raw_verdict = str(data.get("verdict") or "").strip().upper()
+    rows = data.get("rows") or []
+    row_verdicts = [str(r.get("verdict") or "").strip().upper() for r in rows if isinstance(r, dict)]
+    row_kinds = [str(r.get("kind") or "").strip().lower() for r in rows if isinstance(r, dict)]
+    reasons = []
+    ok = True
+    # aborted / explicit non-success status
+    if raw_status.startswith("ABORT") or raw_status in ("FAIL", "FAILED", "ERROR") or raw_verdict in ("FAIL", "FAILED", "ERROR"):
+        ok = False
+        reasons.append(f"status={raw_status or raw_verdict}")
+    elif raw_verdict and raw_verdict not in ("PASS", "OK"):
+        ok = False
+        reasons.append(f"verdict={raw_verdict}")
+    # rows must exist for a meaningful run
+    if not rows:
+        ok = False
+        reasons.append("нет строк (rows=0)")
+    for idx, r in enumerate(rows):
+        rv = row_verdicts[idx] if idx < len(row_verdicts) else ""
+        rk = row_kinds[idx] if idx < len(row_kinds) else ""
+        if rv and rv not in ("PASS", "OK"):
+            ok = False
+            reasons.append(f"row {idx}: verdict={rv}")
+        if rk and rk not in ("ok",):
+            ok = False
+            reasons.append(f"row {idx}: kind={rk}")
+        if bool(r.get("delivery_failed")) is True:
+            ok = False
+            reasons.append(f"row {idx}: delivery_failed")
+    # content vs file identity: stamp mismatch
+    if ident["stamp"] and ident["stamp"] != ident["stamp_dir"] and data.get("stamp"):
+        ok = False
+        reasons.append("stamp не совпадает с каталогом")
+    if raw_verdict == "" and raw_status == "":
+        # старые e2e-результаты без глобального verdict: доверяем только строкам с PASS;
+        # без строк это уже отмечено выше
+        if rows and all(v in ("PASS", "OK") for v in row_verdicts if v):
+            reasons.append("нет глобального verdict — оценено по строкам")
+    return {"ok": ok, "fresh": fresh, "age_h": age_h, "mtime": mtime, "verdict": raw_verdict or raw_status or "unknown",
+            "rows": len(rows), "reasons": reasons, "ident": ident}
+
+
+def _e2e_overall(lab: Path) -> dict:
+    """T-422: единая честная сводка E2E: свежий FAIL → незелёный; неподтверждённый/старый → degraded."""
+    now = datetime.now(timezone.utc).timestamp()
+    idents = []
+    for p in _e2e_results(lab):
+        idents.append(_e2e_file_identity(p))
+    evaluated = [_e2e_verdict(i, now) for i in idents]
+    if not evaluated:
+        return {"status": "not_run", "fresh": False, "degraded": True, "ok": False, "results": [],
+                "reason": "нет результатов E2E-PERIODIC"}
+    # свежие результаты приоритетны; среди них FAIL имеет приоритет над PASS
+    fresh = [e for e in evaluated if e.get("fresh")]
+    pool = fresh if fresh else evaluated
+    # детерминированный tie-break: сначала ok=False, затем самые новые, затем path
+    # mtime для битых/нечитаемых неизвестен — берём их первыми по пути, свежесть оцениваем по каталогу результата
+    for e in evaluated:
+        if e.get("reason") == "unreadable":
+            try:
+                e["mtime"] = Path(e["ident"].get("path", "")).stat().st_mtime
+                e["fresh"] = max(0.0, (now - e["mtime"]) / 3600.0) <= E2E_FRESH_HOURS
+                e["age_h"] = max(0.0, (now - e["mtime"]) / 3600.0)
+            except OSError:
+                e["fresh"] = False
+    fresh = [e for e in evaluated if e.get("fresh")]
+    pool = fresh if fresh else evaluated
+    pool_sorted = sorted(pool, key=lambda e: (1 if e.get("ok") else 0, e.get("mtime", 0.0), e.get("ident", {}).get("path", "")))
+    chosen = pool_sorted[-1] if pool_sorted and all(e.get("ok") for e in pool_sorted) else pool_sorted[0]
+    any_fail = any(not e.get("ok") for e in evaluated if e.get("ident", {}).get("ok"))
+    fresh_fail = any(not e.get("ok") for e in fresh)
+    fresh_ok = [e for e in fresh if e.get("ok")]
+    unreadable_fresh = [e for e in fresh if not e.get("ok") and e.get("reason") == "unreadable"]
+    if fresh_fail:
+        status = "fail"
+    elif fresh_ok and not unreadable_fresh:
+        status = "ok"
+    elif unreadable_fresh:
+        # битый/нечитаемый result.json рядом со старым PASS — не доказательство зелёного прогона
+        status = "fail"
+    elif any_fail:
+        status = "stale_fail"
+    else:
+        status = "stale"
+    # Дополнительно: если во всех результатах нет глобального verdict/абсорбирован rows-оценкой
+    return {"status": status, "fresh": bool(fresh), "degraded": status != "ok", "ok": status == "ok",
+            "chosen": chosen, "results": evaluated, "fresh_count": len(fresh), "total": len(evaluated),
+            "fresh_fail": fresh_fail, "stale_fail": any_fail and not fresh_fail,
+            "identities": [{"stamp": i.get("stamp"), "run_id": i.get("run_id"), "sha256": i.get("sha256"), "path": i.get("path")} for i in idents if i.get("ok")]}
 
 
 def _check_coordination(root: Path, lab: Path, checks: list[Check], write: bool) -> None:
@@ -238,7 +370,8 @@ def main(argv: list[str] | None = None) -> int:
         counts = {
             "total": len(board.tasks),
             "done": sum(1 for t in board.tasks if t.status == "done"),
-            "active": sum(1 for t in board.tasks if t.status in ("claimed", "running", "review")),
+            # T-421/F-34: shared WIP classes (claimed/running/review/submitted/verified/needs_revision)
+            "active": sum(1 for t in board.tasks if t.status in WIP_STATUSES),
             "open": sum(1 for t in board.tasks if t.status == "open"),
             "blocked": sum(1 for t in board.tasks if t.status == "blocked"),
         }
@@ -251,14 +384,35 @@ def main(argv: list[str] | None = None) -> int:
 
     _check_ui(args, checks, root)
     _check_ui_impact(root, checks)
+    # T-422 (F-36 / wide audit §12.11): lead_cycle — не release gate; зелёный цикл не означает
+    # «задеплоено/принято». Явно фиксируем, что фактический release channel/artifact не проверялись.
+    checks.append(Check("release-channel", False, "warn",
+                        "release gate НЕ проверен: lead_cycle оценивает локальное дерево/артефакты, а не фактический release channel/artifact; accepted≠integrated≠released"))
 
-    e2e_stamp, e2e_ts = _last_e2e(lab)
-    if e2e_stamp:
-        age_h = (datetime.now(timezone.utc).timestamp() - e2e_ts) / 3600.0
-        checks.append(Check("e2e", age_h <= 2.0, "warn" if age_h > 2.0 else "info",
-                            f"последний {e2e_stamp}, {age_h:.1f} ч назад"))
+    # T-422 (F-35/F-36): E2E оценивается по СОДЕРЖИМОМУ (verdict/строки/идентичность/свежесть); свежий
+    # FAIL/abort/пустой результат — fail (не зелёный), старый PASS — warn (не «свежая» проверка).
+    e2e = _e2e_overall(lab)
+    if e2e["status"] == "ok":
+        chosen = e2e.get("chosen") or {}
+        ident = chosen.get("ident", {})
+        checks.append(Check("e2e", True, "info",
+                            f"свежий PASS: {ident.get('stamp_dir')}/{ident.get('name')} run={ident.get('run_id') or '?'} sha256={str(ident.get('sha256'))[:12]} {chosen.get('age_h', 0):.1f} ч назад, строк {chosen.get('rows')}"))
+    elif e2e["status"] == "fail":
+        chosen = e2e.get("chosen") or {}
+        ident = chosen.get("ident", {})
+        checks.append(Check("e2e", False, "fail",
+                            f"свежий результат не PASS: {ident.get('stamp_dir')}/{ident.get('name')} status={chosen.get('verdict')} reasons={'; '.join(chosen.get('reasons') or [])[:240]}"))
+    elif e2e["status"] == "stale_fail":
+        chosen = e2e.get("chosen") or {}
+        ident = chosen.get("ident", {})
+        checks.append(Check("e2e", False, "warn",
+                            f"только старый/неподтверждённый FAIL: {ident.get('stamp_dir')}/{ident.get('name')} reasons={'; '.join(chosen.get('reasons') or [])[:200]}"))
+    elif e2e["status"] == "stale":
+        chosen = e2e.get("chosen") or {}
+        ident = chosen.get("ident", {})
+        checks.append(Check("e2e", False, "warn", f"последний {ident.get('stamp_dir')}/{ident.get('name')} устарел ({chosen.get('age_h', 0):.1f} ч назад > {E2E_FRESH_HOURS:.0f} ч) — не свежая проверка"))
     else:
-        checks.append(Check("e2e", False, "warn", "нет записей E2E-PERIODIC"))
+        checks.append(Check("e2e", False, "warn", "нет результатов E2E-PERIODIC (not_run)"))
 
     try:
         import subprocess as _sp, json as _js
@@ -313,13 +467,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"LEAD-CYCLE: {'OK' if result['ok'] else 'FAIL'} · проверок {result['total']} · "
+        print(f"LEAD-CYCLE: {result.get('status') or ('OK' if result['ok'] else 'FAIL')} · проверок {result['total']} · "
               f"fail {len(result['failures'])} · warn {len(result['warnings'])}")
         for check in result["checks"]:
             if not check["ok"]:
                 print(f"  [{check['severity']}] {check['id']}: {check['detail']}")
         print(f"отчёт: {lab / 'ops' / 'LEAD-CYCLE.md'}")
-    return 0 if result["ok"] else 1
+    # T-422: зелёный только при отсутствии fail и warn (DEGRADED не выдаём за готово)
+    return 0 if result.get("green", result["ok"]) else 1
 
 
 if __name__ == "__main__":
