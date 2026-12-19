@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: agent_impact additive field/gate in Task (legacy/unknown/yes/no) + agent_note/agent_evidence rules, pre-policy legacy compat, finish gate blocks unknown/yes-without-evidence; unittest 4/4 incl. real board load. Not done: policy doc, checklist/prompt integration, claim/assign gating, T-373 naturalness exam.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-359-evidence/unittest-t359-agent-impact.log",
+      "rc": 0,
+      "sha256": "b84bd3b199a65e8e4bb66b7721c40c9c22da3a869e21a091687b1ca35b79a932"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-359-evidence/board-load-compat.log",
+      "rc": 0,
+      "sha256": "9f067d441d81b374e0272ebcdea99fb9eb2724580cc3de61e3d0fa004579f4f0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\task_protocol.py",
+      "sha256": "e51126272416431b33ce258fe0f80af17a4a1a688f18e03a1b9e93dc9af19218"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-359-EXECUTOR.md",
+      "sha256": "278dd3c2a5a5117ddafa318efd85dbcb9843d9b5a0c0c7c2573499d0471a2aca"
+    }
+  ],
+  "limitations": "Gate wired only in finish; no docs/prompt checklist; T-373 exam not implemented; no UI changes.",
+  "ui_evidence": "Non-UI protocol slice: unittests lab/tasks/T-359-evidence/unittest-t359-agent-impact.log (4/4) and board-load-compat.log; report lab/reports/T-359-EXECUTOR.md; source C:/111/herness/core/task_protocol.py.",
+  "commit": "ff5a5847"
+}

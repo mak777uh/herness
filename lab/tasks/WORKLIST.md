@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:17:11Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:19:49Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 12; active: 4; blocked: 62; done: 65
+- open: 12; active: 3; blocked: 62; done: 66
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -43,7 +43,6 @@
 
 ## Активные
 
-- `T-359` — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact · owner: executor-ui · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
@@ -177,6 +176,7 @@
 
 ## Закрытые (последние)
 
+- `T-359` — PARTIAL · 2026-12-19T11:19:49Z — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
 - `T-409` — PARTIAL · 2026-12-19T11:17:11Z — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
 - `T-377` — PARTIAL · 2026-12-19T11:16:30Z — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
 - `T-376` — PARTIAL · 2026-12-19T11:11:37Z — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
@@ -196,7 +196,6 @@
 - `T-436` — PASS · 2026-12-19T10:31:23Z — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
 - `T-392` — PASS · 2026-12-19T10:18:59Z — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 - `T-435` — PARTIAL · 2026-12-19T10:16:54Z — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
-- `T-414` — PASS · 2026-12-19T09:42:10Z — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
 
 ## Stuck-guard
 

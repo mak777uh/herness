@@ -1,0 +1,9 @@
+test_board_load_without_agent_impact_stays_backward_compatible (__main__.T359.test_board_load_without_agent_impact_stays_backward_compatible) ... ok
+test_legacy_task_without_field_defaults_unknown_new_and_legacy_old_allowed (__main__.T359.test_legacy_task_without_field_defaults_unknown_new_and_legacy_old_allowed) ... ok
+test_unknown_blocks_finish_via_domain_gate (__main__.T359.test_unknown_blocks_finish_via_domain_gate) ... ok
+test_yes_needs_note_and_evidence_at_close_and_no_needs_reason (__main__.T359.test_yes_needs_note_and_evidence_at_close_and_no_needs_reason) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.051s
+
+OK

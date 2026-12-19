@@ -1,0 +1,36 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Implemented enforceable UI acceptance level gate in core.task_protocol: ui_impact=yes PASS requires explicit Visual/Interaction/Usability levels with evidence plus live CUA claim; screenshot/unit-only PASS rejected; PARTIAL/FAIL/VOID and non-UI unaffected. Standalone classifier + unittests 5/5 and protocol 4/4 pass. Not done: merged T-389 UI-review tool artifact, docs schema checklist extension, CI wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-377-evidence/unittest-t377-levels.log",
+      "rc": 0,
+      "sha256": "b3c77576be78cc0cc11349c3fe15d7dbc7169ace9b1dda8ba875003968ba8b08"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-377-evidence/unittest-t377-protocol.log",
+      "rc": 0,
+      "sha256": "bcd17b00b51208d0e9b883dc8808fe41b45145bfefc5072d75499defb1cbf28b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-377-evidence/ui_acceptance_gate.py",
+      "sha256": "8c17dc80fa2afdf2f7e370c6d0ef78c450fcd7dfffb9896d3355f2bd90024448"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\task_protocol.py",
+      "sha256": "574a95a8e7dfa6e52ce549a0d7c143d1eeb32cc6207c9f357def9d9a52544f2e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-377-EXECUTOR.md",
+      "sha256": "3a43237e77e071b5c5ec588eeb2d721d8dbc18e51096c16d4566bc23ac1a67ce"
+    }
+  ],
+  "limitations": "Lexical gate only (does not verify actual screenshots/CUA); T-389 review-tool integration, docs schema checklist and CI not done; contracts custom runner not executed via unittest.",
+  "ui_evidence": "Policy/gate slice (no UI rendering change): Visual: gate requirement checked in unittest (missing visual rejected); Interaction: unit-only PASS rejected (headless not accepted as full); Usability: full PASS requires scenario level — unittest-t377-levels.log 5/5 + unittest-t377-protocol.log 4/4; live CUA not applicable/not run (policy code) limitation. Report lab/reports/T-377-EXECUTOR.md; source C:/111/herness/core/task_protocol.py.",
+  "commit": "81cf8de2"
+}

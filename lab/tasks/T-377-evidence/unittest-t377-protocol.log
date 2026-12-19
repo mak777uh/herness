@@ -1,0 +1,9 @@
+test_finish_enforces_new_pass_gate (__main__.T377Proto.test_finish_enforces_new_pass_gate) ... ok
+test_historical_pass_still_validates_on_load (__main__.T377Proto.test_historical_pass_still_validates_on_load) ... ok
+test_partial_and_fail_pass_payload_unrestricted (__main__.T377Proto.test_partial_and_fail_pass_payload_unrestricted) ... ok
+test_require_t377_pass_blocks_new_pass_without_levels_or_live_cua (__main__.T377Proto.test_require_t377_pass_blocks_new_pass_without_levels_or_live_cua) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
