@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:05:40Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:06:07Z`.
 
 ## Сводка
-- всего задач: 208
-- open: 6; active: 4; blocked: 63; done: 135
+- всего задач: 211
+- open: 9; active: 4; blocked: 63; done: 135
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,6 +18,12 @@
 
 - `T-502` · impact 3 · S · tie 985 — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
   - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-511` · impact 3 · M · tie 980 — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
+  - acceptance: Research doc with pinned commit/license, threat model, applicability to herness (default none / opt-in), pure test prototype if useful; no weights downloaded, no live network; evidence/commit; honest PASS/PARTIAL/REJECT.
+- `T-512` · impact 3 · M · tie 975 — Idea from the-shop/pi-browser-search: smooth weighted round-robin query fan-out + cross-engine corroboration ranking + degraded engine reporting
+  - acceptance: Design note pinned upstream commit/license + pure offline tests for weighted scheduler/corroboration/degraded detection; integration proposal for T-457 pipeline with no runtime network; evidence/commit honest PARTIAL/PASS.
+- `T-513` · impact 2 · S · tie 965 — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
+  - acceptance: Pinned upstream commit + license notices; vendored skills (if kept) validated with node scripts (validators pass) or explicit reject; evidence+commit; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 - `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
