@@ -82,12 +82,23 @@ def agent_quota_blocked(agent: str) -> str | None:
     # main checkout's marker disable assignments in isolated test boards.
     marker = _Path(__file__).resolve().parents[1] / "lab" / "tasks" / f"agent-quota-blocked.{agent}.txt"
     if marker.exists():
-        import sys as _sys
-        argv = _sys.argv
-        is_main_cli = bool(argv) and "task_dispatch.py" in str(argv[0]).replace("\\", "/")
-        has_isolated_board = any(a == "--board" and i + 1 < len(argv) and str(_Path(argv[i + 1]).resolve()) != str(marker.parents[1].joinpath("board.json").resolve()) for i, a in enumerate(argv))
-        if is_main_cli and not has_isolated_board:
-            return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
+        # Block only assignments to this workspace's real board. Isolated test boards
+        # (tempfile) must not inherit the operator's quota marker.
+        try:
+            from .task_protocol import TaskBoard as _TB
+            _board_arg = None
+            import sys as _sys
+            for i, a in enumerate(_sys.argv):
+                if a == "--board" and i + 1 < len(_sys.argv):
+                    _board_arg = _sys.argv[i + 1]
+            if _board_arg is not None:
+                _bp = _Path(_board_arg).resolve()
+                _is_real = str(_bp).lower() == str(marker.parents[1].joinpath("board.json").resolve()).lower()
+                if not _is_real:
+                    return None
+        except Exception:
+            pass
+        return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
     return None
 
 
