@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T04:13:53Z",
+  "generated_at": "2026-12-19T04:35:06Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-402",
-      "title": "P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative",
-      "goal": "P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
+      "task_id": "T-403",
+      "title": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first",
+      "goal": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
       "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-402 (owner=herness-dev, status=claimed).\n\nЗаголовок: P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative\nЦель: P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).\nAcceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Security/cryptographic anchor backend; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-402 --owner herness-dev --result lab/tasks/T-402-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-3101d881754f0ed05837914a929e9019d53ac39204710721bbb88f6436d15146"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-403 (owner=herness-dev, status=claimed).\n\nЗаголовок: P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first\nЦель: P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).\nAcceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Security egress enforcement; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-403 --owner herness-dev --result lab/tasks/T-403-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-396bfcee8c90fe2c2b97a4920b61c64c9b5e1b1f4dbd29c73d02f42739ffefda"
     }
   ],
-  "remaining_open": 37,
+  "remaining_open": 36,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }

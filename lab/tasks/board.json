@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T04:34:45Z",
+"updated_at": "2026-12-19T04:35:06Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3864,13 +3864,13 @@
 "kind": "build",
 "goal": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 993,
 "created_at": "2026-12-19T02:03:09Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T04:35:06Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
