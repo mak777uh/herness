@@ -64,47 +64,47 @@ def _message(task, agent: str) -> str:
     )
 
 
-def agent_quota_blocked(agent: str) -> str | None:
+def agent_quota_blocked(agent: str, board_path=None) -> str | None:
     """Return a reason if an agent is known to be quota-blocked (owner policy).
 
-    The durable marker is an operator-owned file in the workspace: an env var
-    HERNESS_AGENT_QUOTA_BLOCKED (comma-separated agent ids) or a file at
-    lab/tasks/agent-quota-blocked.<agent>.txt.  It is not a new power: dispatch
-    simply skips assigning tasks to an agent that cannot run until the operator
-    clears the marker after switching the provider.
+    The durable marker is an operator-owned file in the workspace:
+    lab/tasks/agent-quota-blocked.<agent>.txt (or env
+    HERNESS_AGENT_QUOTA_BLOCKED).  It applies only to this workspace's real
+    board (lab/tasks/board.json), never to isolated test/temporary boards.
     """
     import os
     from pathlib import Path as _Path
     env = os.environ.get("HERNESS_AGENT_QUOTA_BLOCKED", "").strip()
     if agent in {piece.strip() for piece in env.split(",") if piece.strip()}:
         return "HERNESS_AGENT_QUOTA_BLOCKED"
-    # Markers are operator-scoped to a real workspace board; do not let the
-    # main checkout's marker disable assignments in isolated test boards.
     marker = _Path(__file__).resolve().parents[1] / "lab" / "tasks" / f"agent-quota-blocked.{agent}.txt"
-    if marker.exists():
-        # Block only assignments to this workspace's real board. Isolated test boards
-        # (tempfile) must not inherit the operator's quota marker.
+    if not marker.exists():
+        return None
+    if board_path is not None:
+        real_board = marker.parent / "board.json"
         try:
-            from .task_protocol import TaskBoard as _TB
-            _board_arg = None
-            import sys as _sys
-            for i, a in enumerate(_sys.argv):
-                if a == "--board" and i + 1 < len(_sys.argv):
-                    _board_arg = _sys.argv[i + 1]
-            if _board_arg is not None:
-                _bp = _Path(_board_arg).resolve()
-                _is_real = str(_bp).lower() == str(marker.parent.joinpath("board.json").resolve()).lower()
-                if not _is_real:
-                    return None
-        except Exception:
-            pass
-        return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
-    return None
+            if _Path(board_path).resolve().as_posix().lower() != real_board.resolve().as_posix().lower():
+                return None
+        except OSError:
+            return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
+    return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
 
 
 def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: int) -> list[dict]:
     """Claim ready open tasks in-memory and return assignment rows (no IO)."""
-    blocked_reasons = {agent: agent_quota_blocked(agent) for agent in agent_list}
+    board_path = None
+    try:
+        # Only the real workspace board is subject to operator quota markers.
+        # Tests/temp boards pass through untouched.
+        import inspect as _inspect
+        callers = _inspect.stack()
+        for frame in callers:
+            if frame.function == "dispatch" and "board_path" in frame.frame.f_locals:
+                board_path = frame.frame.f_locals.get("board_path")
+                break
+    except Exception:
+        board_path = None
+    blocked_reasons = {agent: agent_quota_blocked(agent, board_path=board_path) for agent in agent_list}
     agent_list = [agent for agent in agent_list if not blocked_reasons.get(agent)]
 
     done_ids = {task.id for task in board.tasks if task.status in CLOSED_STATUSES}
