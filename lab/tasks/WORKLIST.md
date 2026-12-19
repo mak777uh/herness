@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T13:15:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T13:47:31Z`.
 
 ## Сводка
 - всего задач: 146
-- open: 2; active: 3; blocked: 62; done: 79
+- open: 1; active: 3; blocked: 62; done: 80
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-438` — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
-  - goal: Rebuild dispatch projection from live lab/tasks/board.json with source revision/stamp; verify open==remaining_open and timestamps; add check/CLI tests; it is currently stale board open 0 vs dispatch 44.
+- `T-439` — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
+  - goal: External audit PR #5 + T-434 limitations: implement next minimal tested slice(s) beyond N-PY-02 claim blocker guard. Re-verify on HEAD; wrap finish gates; tests/evidence; honest PARTIAL if not all done.
   - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-438` · impact 4 · S · tie 1002 — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
-  - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 - `T-439` · impact 4 · M · tie 1001 — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
   - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
@@ -156,6 +154,7 @@
 
 ## Закрытые (последние)
 
+- `T-438` — PARTIAL · 2026-12-19T13:47:31Z — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
 - `T-437` — PASS · 2026-12-19T13:15:53Z — External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks
 - `T-410` — PARTIAL · 2026-12-19T11:49:48Z — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
 - `T-408` — PARTIAL · 2026-12-19T11:46:37Z — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
@@ -175,7 +174,6 @@
 - `T-376` — PARTIAL · 2026-12-19T11:11:37Z — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
 - `T-356` — PARTIAL · 2026-12-19T11:09:48Z — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
 - `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
-- `T-383` — PARTIAL · 2026-12-19T11:02:47Z — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
 
 ## Stuck-guard
 

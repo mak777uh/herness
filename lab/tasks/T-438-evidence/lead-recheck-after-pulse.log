@@ -1,0 +1,14 @@
+lead recheck 2026-12-19 16:49 after executor-ui pulse claimed T-439: rc=1
+{
+  "fresh": false,
+  "issues": [
+    "source_revision mismatch: projection='2026-12-19T13:46:16Z' live='2026-12-19T13:47:31Z'",
+    "source_sha256 mismatch: board changed after projection generated",
+    "remaining_open stale: projection=1 live open=0",
+    "timestamp mismatch: generated_at 2026-12-19T13:47:21Z < board updated_at 2026-12-19T13:47:31Z"
+  ],
+  "projection_open": 1,
+  "live_open": 0,
+  "remaining_open": 1,
+  "source_revision": "2026-12-19T13:47:31Z"
+}

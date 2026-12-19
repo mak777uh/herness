@@ -1,0 +1,15 @@
+{
+  "fresh": false,
+  "issues": [
+    "schema missing/old: dispatch.json not stamped by T-438 generator",
+    "source_revision mismatch: projection=None live='2026-12-19T13:46:16Z'",
+    "source_sha256 mismatch: board changed after projection generated",
+    "open != remaining_open: open=None remaining_open=7",
+    "remaining_open stale: projection=7 live open=1",
+    "timestamp mismatch: generated_at 2026-12-19T11:37:00Z < board updated_at 2026-12-19T13:46:16Z"
+  ],
+  "projection_open": null,
+  "live_open": 1,
+  "remaining_open": 7,
+  "source_revision": "2026-12-19T13:46:16Z"
+}

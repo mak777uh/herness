@@ -1,10 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T13:15:53Z`; задач: 146; open: 2; active: 3; blocked: 62; done: 79; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T13:47:31Z`; задач: 146; open: 1; active: 3; blocked: 62; done: 80; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-438` — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
+- `T-439` — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
 - acceptance: Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.
 
 ## Активные
