@@ -1,0 +1,26 @@
+test_board_helpers (__main__.BoardSizeGate.test_board_helpers) ... ok
+test_live_board_fits_gate (__main__.BoardSizeGate.test_live_board_fits_gate) ... ok
+test_oversized_board_save_rejected_and_existing_bytes_intact (__main__.BoardSizeGate.test_oversized_board_save_rejected_and_existing_bytes_intact) ... ok
+test_small_board_saves_and_health_metric (__main__.BoardSizeGate.test_small_board_saves_and_health_metric) ... ok
+test_aging_oldest_eligible_first_within_same_priority (__main__.EligibilityFairness.test_aging_oldest_eligible_first_within_same_priority) ... ok
+test_blocked_by_closed_archive_or_done (__main__.EligibilityFairness.test_blocked_by_closed_archive_or_done) ... ok
+test_eligibility_before_priority (__main__.EligibilityFairness.test_eligibility_before_priority) ... ok
+test_nothing_eligible_returns_none (__main__.EligibilityFairness.test_nothing_eligible_returns_none) ... ok
+test_live_health_metric (__main__.LiveExitCodes.test_live_health_metric) ... ok
+test_only_done_is_zero (__main__.LiveExitCodes.test_only_done_is_zero) ... ok
+test_block_reason_typed (__main__.QuestionLifecycle.test_block_reason_typed) ... ok
+test_not_applicable_requires_reason_and_no_reclose (__main__.QuestionLifecycle.test_not_applicable_requires_reason_and_no_reclose) ... ok
+test_outcome_validation_rejects_answer_on_closed_and_fields_on_open (__main__.QuestionLifecycle.test_outcome_validation_rejects_answer_on_closed_and_fields_on_open) ... ok
+test_stuck_guard_uses_typed_block_reason (__main__.QuestionLifecycle.test_stuck_guard_uses_typed_block_reason) ... ok
+test_superseded_with_reason_and_link (__main__.QuestionLifecycle.test_superseded_with_reason_and_link) ... ok
+test_unblock_after_closed_question (__main__.QuestionLifecycle.test_unblock_after_closed_question) ... ok
+test_explicit_resubmit_path (__main__.RejectedResubmit.test_explicit_resubmit_path) ... ok
+test_resubmit_requires_rejected_and_ui_classified (__main__.RejectedResubmit.test_resubmit_requires_rejected_and_ui_classified) ... ok
+test_task_loop_refuses_when_staged_wip_present (__main__.WipClasses.test_task_loop_refuses_when_staged_wip_present) ... ok
+test_wip_counts_shared_by_lead_cycle_and_task_loop (__main__.WipClasses.test_wip_counts_shared_by_lead_cycle_and_task_loop) ... ok
+test_wip_includes_staged_waiting_and_rework (__main__.WipClasses.test_wip_includes_staged_waiting_and_rework) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.124s
+
+OK

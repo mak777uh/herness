@@ -1876,11 +1876,16 @@ class QuestionQueue:
         question = self.by_id(qid)
         if question.status != "open":
             raise TaskProtocolError(f"{qid}: вопрос уже {question.status}, повторное закрытие запрещено")
-        question.status = status
-        question.closed_by = _text(by, f"{qid}.closed_by")
-        question.closed_at = at or utc_now()
-        question.close_reason = _text(reason, f"{qid}.close_reason")
-        question.validate()
+        # T-421: validate on a COPY first — a rejected close must leave the open
+        # question untouched (no half-closed status without reason/actor).
+        from dataclasses import replace as _dc_replace
+        closed = _dc_replace(question, status=status, closed_by=_text(by, f"{qid}.closed_by"),
+                             closed_at=at or utc_now(), close_reason=_text(reason, f"{qid}.close_reason"))
+        closed.validate()
+        question.status = closed.status
+        question.closed_by = closed.closed_by
+        question.closed_at = closed.closed_at
+        question.close_reason = closed.close_reason
         if self.path is not None:
             self.save()
         return question

@@ -1,0 +1,10 @@
+[ok] load sets private digest but never serializes it
+[ok] stale second writer is refused (no lost update)
+[ok] concurrent same-task claims: exactly one rc0, board valid
+[ok] concurrent different-task claims: all succeed and all are claimed
+[ok] crash before replace leaves original board bytes intact
+[ok] crash leaves no temp files and releases lock
+[ok] after crash lock is released and a fresh writer succeeds
+[ok] locked mutate retries optimistic conflict and returns result
+
+T-346 lifecycle: 8/8 ok; провалов: 0

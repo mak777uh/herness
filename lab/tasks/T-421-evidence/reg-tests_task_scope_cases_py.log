@@ -1,0 +1,22 @@
+[ok] opt-in OFF: original task unchanged, decomposed=false, no subtasks
+[ok] B1 split: 2 subtasks, <=3, parent_task preserved/hash
+[ok] B1 subtasks scope: one file each, explicit ONLY/no-reread/DONE
+[ok] B5 split: 2 subtasks covering both files, parent preserved
+[ok] deterministic provenance: same task → same parent/subtask ids
+[ok] >3 files: at most 3 subtasks, all files covered once
+[ok] one file / no explicit file / no read verb: no split, original unchanged
+[ok] 2 files but no read request verb: no split (conservative opt-in)
+[ok] env HERNESS_TASK_DECOMPOSE=1 opt-in works, reversible when unset
+[ok] env unset: default OFF returns original
+[ok] synthesize all PASS: verdict PASS, answer contains both parts in order, provenance ids
+[ok] synthesize one FAIL → PARTIAL, never PASS
+[ok] synthesize stop_reason stall/steps/truncated → not PASS
+[ok] synthesize missing/empty answer → no false PASS
+[ok] synthesize all FAIL → FAIL; non-decomposed plan refused
+[ok] synthesize non-decomposed plan → ValueError (no silent split)
+[ok] subtask prompt does not claim a fresh read of other files (scope override present)
+[ok] CLI default is off (original task, decomposed=false)
+[ok] CLI --enable-decomposition emits 2 bounded subtasks
+[ok] CLI synthesize writes PASS synth with provenance; no active paths
+
+T-172 task_scope: 20/20 ok; провалов: 0

@@ -1,0 +1,14 @@
+1. oversized save: ACCEPTED, bytes = 65034
+Traceback (most recent call last):
+  File "C:\111\herness\lab\tasks\T-421-evidence\t421_probe.py", line 48, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\111\herness\lab\tasks\T-421-evidence\t421_probe.py", line 32, in main
+    b2.add_task(Task(id="T-1", title="a", kind="experiment", goal="g", acceptance="a", status="review", owner="u", impact=5, cost="S", ui_impact="no", ui_note="no UI", created_at="2026-12-19T09:00:00Z"))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\core\task_protocol.py", line 747, in add_task
+    task.validate()
+    ~~~~~~~~~~~~~^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\core\task_protocol.py", line 283, in validate
+    raise TaskProtocolError(f"task.id: ожидался T-NNN, получено {self.id!r}")
+core.task_protocol.TaskProtocolError: task.id: ожидался T-NNN, получено 'T-1'

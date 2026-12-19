@@ -1,0 +1,66 @@
+{
+  "tool": "verify_release.ps1",
+  "repo": "mak777uh/herness",
+  "tag": "ui-v0.2.7",
+  "started_at": "2026-12-19T06:26:09.8714795Z",
+  "temp": "C:\\Users\\Admin\\AppData\\Local\\Temp\\herness-verify-herness-ui-v0.2.7-6061a299",
+  "checks": [
+    {
+      "name": "ассеты скачаны",
+      "ok": true,
+      "detail": "файлов: 4"
+    },
+    {
+      "name": "SHA256SUMS.txt есть",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SHA256SUMS читается",
+      "ok": true,
+      "detail": "строк: 3"
+    },
+    {
+      "name": "SHA256 всех перечисленных файлов совпадает",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zip-ассет найден",
+      "ok": true,
+      "detail": "herness-ui-ui-v0.2.7-windows-x64.zip"
+    },
+    {
+      "name": "в zip нет запрещённых файлов",
+      "ok": true,
+      "detail": "записей: 7; плохих: 0"
+    },
+    {
+      "name": "состав UI-архива",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "herness-cli --help в UI-архиве rc=0",
+      "ok": true,
+      "detail": "herness-cli [--root <path>] [--check [--fast|--deep]] [--bridge] [--ask \"<задача>\"] [--vision <png> [--prompt <текст>] [--model <имя>]]"
+    },
+    {
+      "name": "UI exe/CLI есть в корне zip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI запуск окна не выполняется в этом гейте (проверка запуска — G3/UI-smoke)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ключей/секретов нет среди скачанных ассетов",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "result": "PASS",
+  "finished_at": "2026-12-19T06:26:24.8727487Z"
+}

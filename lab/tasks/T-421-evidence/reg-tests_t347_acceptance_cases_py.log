@@ -1,0 +1,27 @@
+[ok] submit: claimed -> submitted, no closure fields
+[ok] submitted state round-trips through JSON
+[ok] independent verifier: submitted -> verified with separate evidence
+[ok] accept: verified -> accepted only by authorized lead
+[ok] accepted is terminal: no second accept/verify/finish
+[ok] executor cannot accept own task even as lead
+[ok] owner can accept a self-submitted routine task
+[ok] important decision/impact>=5/owner-marked refuses lead acceptance
+[ok] owner may accept important/routine tasks
+[ok] non-lead actor cannot claim lead acceptance role
+[ok] routine technical work may be accepted by main agent lead
+[ok] verifier cannot be the executor
+[ok] verifier must supply evidence
+[ok] verifier PASS needs successful evidence
+[ok] NEEDS_REVISION returns ownership without closing
+[ok] resubmit after NEEDS_REVISION is allowed and clears old decision
+[ok] verifier FAIL -> REJECTED terminal with finished_at
+[ok] rejected cannot resubmit or be accepted
+[ok] accept before verified is refused
+[ok] UI PASS without ui_evidence is refused at submit
+[ok] UI staged acceptance keeps the hashed-report link and reaches accepted
+[ok] legacy finish()->done is preserved
+[ok] accepted and done both satisfy blocked_by; next_task sees dependent T-911
+[ok] legacy as_dict has no staged fields for old tasks
+[ok] CLI submit/verify/accept rc0 and persists accepted
+
+T-347 acceptance: 25/25 ok; провалов: 0

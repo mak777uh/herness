@@ -1,0 +1,20 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-421 governance/lifecycle automation F-19/F-20/F-31/F-34/F-49/F-62: executor-research advanced implementation through STUCK_GUARD; lead finished remaining test fixture last fields (limitations/verification) and reran tests/test_t421_governance.py 21/21 OK. Changes: core/board_gate.py 1MiB board save gate before write (lead verified oversize 1565610 bytes rejected, temp board bytes unchanged), TaskBoard.save rejects >1MiB, WIP_STATUSES shared wip eligibility, QuestionQueue.close validates on copy before mutate, is_eligible_for_dispatch/aging_priority, hs live_exit_code/live_health, lead_cycle/task_loop use WIP.",
+  "limitations": "Unit/script tests only (21/21); runtime integration/hs live budget/large live board untouched; executor-research had STUCK_GUARD after test fixes; lead finished fixture fields but did not modify runtime logic beyond prior agent work. Some sibling regression scripts not all rerun.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tests/test_t421_governance.py",
+      "sha256": "a2677de8662801ff1913e8eccb1d89217dcbd30e2f4f36ad34d3119b487f67df"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-421-evidence/unittest-t421.log",
+      "sha256": "69efc14641a38e5a16cdc3eac80f0329af6d6c917e31e4aca3e18175c59abada",
+      "rc": 0
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "не влияет: core board save gate/WIP governance changes only backend internal helpers; existing task contract semantics preserved, 21/21 + regressions t417 32/32 t415 16/16 t352 22/22"
+}
