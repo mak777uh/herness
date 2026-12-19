@@ -1,0 +1,22 @@
+{
+  "verdict": "PARTIAL",
+  "limitations": "prototype only; triad/experiment.py, tools.json, run_experiment.py, tests, full experiment not completed due STUCK_GUARD; source probes metadata-only unverified; no winner selected; offline FakeWeb synthetic latency for prototypes, not production",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "triad/variants.py"
+    },
+    {
+      "kind": "file",
+      "ref": "triad/schema.py"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-430-evidence/live-science-probe.json"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-430-evidence/live-market-probe.json"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "fetched_at_utc": "2026-12-19T08:37:30Z",
+  "sources": [
+    {
+      "label": "anthropic_text_editor_docs",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 321166,
+      "contains": {
+        "view": true,
+        "create": true,
+        "str_replace": false,
+        "insert": false,
+        "sandbox": true,
+        "tools/call": false,
+        "edit_file": false,
+        "write_file": false,
+        "search_replace": false,
+        "run_command": false
+      }
+    },
+    {
+      "label": "openai_code_interpreter_docs",
+      "url": "https://developers.openai.com/api/docs/guides/tools-code-interpreter",
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    {
+      "label": "mcp_tools_spec",
+      "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "label": "aider_editblock_docs",
+      "url": "https://aider.chat/docs/more/edit-formats.html",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 30474,
+      "contains": {
+        "view": true,
+        "create": false,
+        "str_replace": false,
+        "insert": false,
+        "sandbox": false,
+        "tools/call": false,
+        "edit_file": false,
+        "write_file": false,
+        "search_replace": false,
+        "run_command": false
+      }
+    },
+    {
+      "label": "aider_repo_map_docs",
+      "url": "https://aider.chat/docs/repomap.html",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 30519,
+      "contains": {
+        "view": true,
+        "create": true,
+        "str_replace": false,
+        "insert": false,
+        "sandbox": false,
+        "tools/call": false,
+        "edit_file": false,
+        "write_file": false,
+        "search_replace": false,
+        "run_command": false
+      }
+    },
+    {
+      "label": "browser_use_github",
+      "url": "https://api.github.com/repos/browser-use/browser-use",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 6807,
+      "description": "Stealth browser infrastructure for AI agents. 90.5% through bot walls on Stealth Bench V2, #1 of 7.",
+      "stars": 123873,
+      "license": "MIT",
+      "language": "Python"
+    },
+    {
+      "label": "playwright_mcp_github",
+      "url": "https://api.github.com/repos/microsoft/playwright-mcp",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 6625,
+      "description": "Playwright MCP server",
+      "stars": 41226,
+      "license": "Apache-2.0",
+      "language": "TypeScript"
+    },
+    {
+      "label": "gemini_cli_github",
+      "url": "https://api.github.com/repos/google-gemini/gemini-cli",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 7011,
+      "description": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
+      "stars": 110070,
+      "license": "Apache-2.0",
+      "language": "TypeScript"
+    },
+    {
+      "label": "serena_github",
+      "url": "https://api.github.com/repos/oraios/serena",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 6102,
+      "description": "A powerful MCP toolkit for coding, providing semantic retrieval and editing capabilities  - the IDE for your agent",
+      "stars": 32365,
+      "license": "NOASSERTION",
+      "language": "Python"
+    },
+    {
+      "label": "openhands_github",
+      "url": "https://api.github.com/repos/All-Hands-AI/OpenHands",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 6369,
+      "description": "🙌 OpenHands: AI-Driven Development",
+      "stars": 95860,
+      "license": "MIT",
+      "language": "TypeScript"
+    },
+    {
+      "label": "claude_code_best_practices",
+      "url": "https://www.anthropic.com/engineering/claude-code-best-practices",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 400000,
+      "contains": {
+        "view": true,
+        "create": true,
+        "str_replace": false,
+        "insert": false,
+        "sandbox": true,
+        "tools/call": false,
+        "edit_file": false,
+        "write_file": false,
+        "search_replace": false,
+        "run_command": false
+      }
+    }
+  ],
+  "note": "Live metadata probe. External content untrusted; presence flags only, not endorsement."
+}

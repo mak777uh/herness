@@ -1,0 +1,128 @@
+{
+  "fetched_at_utc": "2026-12-19T08:36:02Z",
+  "queries": [
+    {
+      "label": "arxiv:ractive",
+      "url": "https://export.arxiv.org/api/query?search_query=ti:direct%20instruction%20tuning%20optimizing&max_results=3",
+      "http_status": 200,
+      "bytes": 7843,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2402.11690v1",
+          "title": "Vision-Flan: Scaling Human-Labeled Tasks in Visual Instruction Tuning",
+          "published": "2024-02-18T19:38:44Z",
+          "authors": [
+            "Zhiyang Xu",
+            "Chao Feng",
+            "Rulin Shao",
+            "Trevor Ashby"
+          ]
+        },
+        {
+          "id": "http://arxiv.org/abs/2312.10793v3",
+          "title": "Demystifying Instruction Mixing for Fine-tuning Large Language Models",
+          "published": "2023-12-17T18:44:26Z",
+          "authors": [
+            "Renxi Wang",
+            "Haonan Li",
+            "Minghao Wu",
+            "Yuxia Wang"
+          ]
+        },
+        {
+          "id": "http://arxiv.org/abs/2310.04793v2",
+          "title": "FinGPT: Instruction Tuning Benchmark for Open-Source Large Language Models in Financial Datasets",
+          "published": "2023-10-07T12:52:58Z",
+          "authors": [
+            "Neng Wang",
+            "Hongyang Yang",
+            "Christina Dan Wang"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:self-rag",
+      "url": "https://export.arxiv.org/api/query?search_query=ti:self-rag%20learning%20to%20retrieve&max_results=3",
+      "http_status": 200,
+      "bytes": 7573,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2302.08893v4",
+          "title": "Active learning for data streams: a survey",
+          "published": "2023-02-17T14:24:13Z",
+          "authors": [
+            "Davide Cacciarelli",
+            "Murat Kulahci"
+          ]
+        },
+        {
+          "id": "http://arxiv.org/abs/2506.09781v2",
+          "title": "On the Similarities of Embeddings in Contrastive Learning",
+          "published": "2025-06-11T14:21:05Z",
+          "authors": [
+            "Chungpa Lee",
+            "Sehee Lim",
+            "Kibok Lee",
+            "Jy-yong Sohn"
+          ]
+        },
+        {
+          "id": "http://arxiv.org/abs/1905.07435v1",
+          "title": "Alpha MAML: Adaptive Model-Agnostic Meta-Learning",
+          "published": "2019-05-17T18:45:25Z",
+          "authors": [
+            "Harkirat Singh Behl",
+            "Atılım Güneş Baydin",
+            "Philip H. S. Torr"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "openalex:test-time-scaling",
+      "url": "https://api.openalex.org/works?search=test-time%20scaling%20compute-optimal%20search&per-page=3&select=id,doi,title,publication_year",
+      "http_status": 200,
+      "bytes": 1804,
+      "returned": 3
+    },
+    {
+      "label": "openalex:SWE-bench",
+      "url": "https://api.openalex.org/works?search=SWE-bench%20resolving%20real-world%20github%20issues&per-page=3&select=id,doi,title,publication_year",
+      "http_status": 200,
+      "bytes": 1704,
+      "returned": 3
+    },
+    {
+      "label": "crossref:bincode",
+      "url": "https://api.crossref.org/works?query.bibliographic=bincode%20automatic%20incremental%20code%20editing&rows=2&select=DOI,title,published",
+      "http_status": 200,
+      "bytes": 522,
+      "titles": [
+        {
+          "doi": "10.1007/978-981-99-6589-2_3",
+          "title": "Applying Incremental Learning to Post-editing Systems: Towards Online Adaptation for Automatic Post-editing Models",
+          "published": {
+            "date-parts": [
+              [
+                2023
+              ]
+            ]
+          }
+        },
+        {
+          "doi": "10.1007/978-1-4842-9484-0_3",
+          "title": "Language Support and Code Editing Features",
+          "published": {
+            "date-parts": [
+              [
+                2023
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "note": "Metadata-only live probe. Results are external, unverified by reading full text; do not treat as scientific evidence of superiority."
+}

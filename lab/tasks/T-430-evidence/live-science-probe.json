@@ -1,0 +1,120 @@
+{
+  "fetched_at_utc": "2026-12-19T08:36:17Z",
+  "queries": [
+    {
+      "label": "arxiv:ractive",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22Direct%20Instruction%20Tuning%20Optimizing%22&max_results=2",
+      "http_status": 200,
+      "titles": []
+    },
+    {
+      "label": "arxiv:selfrag",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22Self-RAG%20Learning%20to%20Retrieve%20Generate%20and%20Critique%22&max_results=2",
+      "http_status": 200,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2310.11511v1",
+          "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+          "published": "2023-10-17T18:18:32Z",
+          "authors": [
+            "Akari Asai",
+            "Zeqiu Wu",
+            "Yizhong Wang",
+            "Avirup Sil"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:react",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22ReAct%20Synergizing%20Reasoning%20and%20Acting%22&max_results=2",
+      "http_status": 200,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2210.03629v3",
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "published": "2022-10-06T01:00:32Z",
+          "authors": [
+            "Shunyu Yao",
+            "Jeffrey Zhao",
+            "Dian Yu",
+            "Nan Du"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:toolformer",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22Toolformer%20Language%20Models%20Can%20Teach%20Themselves%22&max_results=2",
+      "http_status": 200,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2302.04761v1",
+          "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+          "published": "2023-02-09T16:49:57Z",
+          "authors": [
+            "Timo Schick",
+            "Jane Dwivedi-Yu",
+            "Roberto Dessì",
+            "Roberta Raileanu"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:swebench",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22SWE-bench%20Can%20Language%20Models%20Resolve%20Real-World%20GitHub%20Issues%22&max_results=2",
+      "http_status": 200,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2310.06770v3",
+          "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+          "published": "2023-10-10T16:47:29Z",
+          "authors": [
+            "Carlos E. Jimenez",
+            "John Yang",
+            "Alexander Wettig",
+            "Shunyu Yao"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:agentless",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22Agentless%20Demystifying%20LLM-based%20Software%20Engineering%20Agents%22&max_results=2",
+      "http_status": 200,
+      "titles": [
+        {
+          "id": "http://arxiv.org/abs/2407.01489v2",
+          "title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+          "published": "2024-07-01T17:24:45Z",
+          "authors": [
+            "Chunqiu Steven Xia",
+            "Yinlin Deng",
+            "Soren Dunn",
+            "Lingming Zhang"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arxiv:mempalace",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22Benchmarking%20Memory%20Systems%20in%20Large%20Language%20Models%22&max_results=2",
+      "http_status": 200,
+      "titles": []
+    },
+    {
+      "label": "arxiv:bincode",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22BingCode%20Incremental%20Patch%20Editing%22&max_results=2",
+      "http_status": 200,
+      "titles": []
+    },
+    {
+      "label": "arxiv:patchdiff",
+      "url": "https://export.arxiv.org/api/query?search_query=ti%3A%22PatchDiff%20Cost-Aware%20Patch%20Verification%22&max_results=2",
+      "http_status": 200,
+      "titles": []
+    }
+  ],
+  "note": "Metadata only; not read in full; arXiv title search returns approximate matches. Unverified."
+}
