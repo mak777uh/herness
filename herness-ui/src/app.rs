@@ -2,6 +2,7 @@
 //! расписание, вложения, настройки; task-4 + task-6).
 
 mod titlebar;
+mod auto_triage;
 
 use std::path::PathBuf;
 use std::collections::BTreeSet;
@@ -66,6 +67,57 @@ enum BgEvent {
         checked_at: String,
     },
 }
+
+
+/// Владелец 20.12.2026: детерминированная двухслойная раскладка графа «заметки → цели» (чистая, тестируемая).
+#[derive(Clone, Debug)]
+struct NotesGraphNodeView { id: String, label: String, pos: egui::Pos2, is_note: bool, selected: bool }
+#[derive(Clone, Debug)]
+struct NotesGraphView { nodes: Vec<NotesGraphNodeView>, edges: Vec<(egui::Pos2, egui::Pos2)>, height: f32 }
+fn notes_graph_layout(notes: &[herness_ui::knowledge_refs::WorkingNote], goals: &[(String, String)]) -> NotesGraphView {
+    let mut nodes = Vec::new();
+    let mut positions: std::collections::HashMap<String, egui::Pos2> = std::collections::HashMap::new();
+    for (i, n) in notes.iter().enumerate() {
+        let pos = egui::pos2(90.0, 34.0 + (i as f32) * 54.0);
+        positions.insert(format!("note:{}", n.id), pos);
+        nodes.push(NotesGraphNodeView { id: n.id.clone(), label: n.title.clone(), pos, is_note: true, selected: false });
+    }
+    for (i, (gid, label)) in goals.iter().enumerate() {
+        let pos = egui::pos2(340.0, 34.0 + (i as f32) * 54.0);
+        positions.insert(format!("goal:{gid}"), pos);
+        nodes.push(NotesGraphNodeView { id: gid.clone(), label: label.clone(), pos, is_note: false, selected: false });
+    }
+    let mut edges = Vec::new();
+    for n in notes {
+        if let Some(a) = positions.get(&format!("note:{}", n.id)) {
+            for g in &n.goal_refs {
+                if let Some(b) = positions.get(&format!("goal:{g}")) { edges.push((*a, *b)); }
+            }
+        }
+    }
+    let rows = notes.len().max(goals.len()).max(1);
+    let height = (64.0 + rows as f32 * 54.0).max(120.0);
+    NotesGraphView { nodes, edges, height }
+}
+
+
+#[cfg(test)]
+mod notes_graph_tests {
+    use super::*;
+    #[test]
+    fn notes_graph_layout_links_only_existing_goals() {
+        use herness_ui::knowledge_refs::WorkingNote;
+        let mut n = WorkingNote { id: "note-1".into(), title: "Idea".into(), summary: String::new(), body: "b".into(), tags: vec![], goal_refs: vec!["g1".into(), "missing".into()], task_refs: vec![], author: "owner".into(), created_at: "t".into(), revisions: vec![] };
+        let goals = vec![("g1".into(), "Goal one".into())];
+        let g = notes_graph_layout(&[n.clone()], &goals);
+        assert_eq!(g.nodes.len(), 2);
+        assert_eq!(g.edges.len(), 1);
+        n.goal_refs.clear();
+        let g2 = notes_graph_layout(&[n], &goals);
+        assert_eq!(g2.edges.len(), 0);
+    }
+}
+
 
 #[cfg(test)]
 mod t331_dense_row_click_tests {
@@ -1006,6 +1058,10 @@ pub struct HerenessApp {
     notes_open: bool,
     notes_query: String,
     notes_selected: Option<String>,
+    /// Владелец 20.12.2026: граф заметок (вкладка в окне «Заметки», открыта по умолчанию).
+    notes_view_graph: bool,
+    /// Выбранная цель (реальная вершина goalmap) для новой заметки.
+    notes_goal_pick: Option<String>,
     notes_title_draft: String,
     notes_body_draft: String,
     notes_notice: Option<String>,
@@ -1394,6 +1450,8 @@ impl HerenessApp {
             notes_open: std::env::var("HERNESS_UI_NOTES").ok().as_deref() == Some("1"),
             notes_query: String::new(),
             notes_selected: None,
+            notes_view_graph: true,
+            notes_goal_pick: None,
             notes_title_draft: String::new(),
             notes_body_draft: String::new(),
             notes_notice: None,
@@ -2137,7 +2195,7 @@ impl HerenessApp {
                 herness_ui::log_line("auto-ask: комната не готова — прогон не запущен");
                 self.auto_ask.cancel();
                 self.action_error =
-                    Some("auto-ask: комната не готова — см. сообщение выше".to_string());
+                    Some("auto-ask: комната не готова — см. статус слева".to_string());
             }
             return;
         }
@@ -2805,6 +2863,45 @@ impl HerenessApp {
         None
     }
 
+    /// Владелец 20.12.2026: автоматический разбор сообщений владельца —
+    /// что в заметки, что в задачи, а что незначимо (игнор). Чистая эвристика;
+    /// результат применяется после raw capture: заметка → knowledge_store (связь с целью опциональна),
+    /// для задач/справки/игнора — запись решения во входящие GTD (последнее слово за владельцем).
+    fn auto_triage_user_message(&mut self, text: &str, receipt_raw_id: &str, receipt_source_id: &str) {
+        let out = auto_triage::classify_message(text);
+        let kind_lbl = match out.kind { auto_triage::TriageKind::Task => "задача", auto_triage::TriageKind::Note => "заметка", auto_triage::TriageKind::Ignore => "игнор" };
+        herness_ui::log_line(&format!("auto-triage: kind={kind_lbl} reason={} title={:?}", out.reason, cells::truncate_title(&out.title, 60)));
+        match out.kind {
+            auto_triage::TriageKind::Note => {
+                let title = if out.title.trim().is_empty() { "Заметка из чата".to_string() } else { out.title.trim().to_string() };
+                match self.knowledge_store.add_note(&title, text, vec!["auto-triage".to_string()], Vec::new(), vec![receipt_source_id.to_string()], "auto-triage") {
+                    Ok(note) => {
+                        self.notes_notice = Some(format!("Авторазбор: сообщение сохранено как заметка «{}» (тег #auto-triage)", cells::truncate_title(&note.title, 46)));
+                        self.notes_selected = Some(note.id);
+                    }
+                    Err(e) => herness_ui::log_line(&format!("auto-triage: заметка не сохранена: {e}")),
+                }
+            }
+            auto_triage::TriageKind::Task => {
+                let item_id = self.gtd.file.as_ref().and_then(|f| f.items.iter().rev().find(|i| i.parent_id == receipt_raw_id || i.parent_id == receipt_source_id || i.id == receipt_raw_id || i.id == receipt_source_id).map(|i| i.id.clone()));
+                if let Some(item_id) = item_id {
+                    match self.gtd.owner_correct(&item_id, gtd::Outcome::Task, "авторазбор: похоже на задачу (маркер императива)") {
+                        Ok(_) => self.notes_notice = Some(format!("Авторазбор: задача/решение добавлено во Входящие ({item_id}) — проверьте в «Входящих»")),
+                        Err(e) => herness_ui::log_line(&format!("auto-triage: решение task не записано: {e}")),
+                    }
+                } else {
+                    herness_ui::log_line("auto-triage: item для задачи не найден во входящих (raw сохранён)");
+                }
+            }
+            auto_triage::TriageKind::Ignore => {
+                let item_id = self.gtd.file.as_ref().and_then(|f| f.items.iter().rev().find(|i| i.parent_id == receipt_raw_id || i.parent_id == receipt_source_id || i.id == receipt_raw_id || i.id == receipt_source_id).map(|i| i.id.clone()));
+                if let Some(item_id) = item_id {
+                    let _ = self.gtd.owner_correct(&item_id, gtd::Outcome::Ignored, "авторазбор: низкая значимость/подтверждение (можно переоткрыть как задачу)");
+                }
+            }
+        }
+    }
+
     fn send_selected(&mut self) {
         let raw = self
             .cells
@@ -2876,6 +2973,12 @@ impl HerenessApp {
             }
         };
         self.pending_chat_capture = pending_capture;
+        if !receipt.duplicate {
+            let triage_text = user_text.clone();
+            let raw_id = receipt.raw_id.clone();
+            let source_id = receipt.source_message_id.clone();
+            self.auto_triage_user_message(&triage_text, &raw_id, &source_id);
+        }
         if self.running_cell.is_some() {
             herness_ui::log_line(&format!(
                 "gui: send_selected отклонено: уже выполняется {} (raw сохранён)",
@@ -2887,7 +2990,7 @@ impl HerenessApp {
             herness_ui::log_line("gui: send_selected отклонено: комната не готова (raw сохранён)");
             if let Some(cell) = self.cells.get_mut(self.selected) {
                 cell.last_error = Some(
-                    "комната не готова — задача не запущена; сообщение сохранено во Входящие как pending; причина в сообщении выше (или нажмите «Проверить снова»)".to_string(),
+                    "комната не готова — задача не запущена; сообщение сохранено во Входящие как pending; причина — в статусе слева (или нажмите «Проверить снова»)".to_string(),
                 );
             }
             return;
@@ -4429,11 +4532,26 @@ impl HerenessApp {
         if !self.notes_open {
             return;
         }
+        // Свежие цели текущего проекта для привязки (реальные вершины goalmap.json).
+        let _ = self.goal_map.sync_from_disk();
+        let project_id = self.current_main_id();
+        let goal_list: Vec<(String, String)> = match self.goal_map.view(&project_id) {
+            Ok(view) => view
+                .nodes
+                .values()
+                .map(|n| {
+                    let stmt: String = n.current.statement.chars().take(60).collect();
+                    (n.current.goal_id.clone(), format!("{stmt} ({})", n.current.goal_id))
+                })
+                .collect(),
+            Err(_) => Vec::new(),
+        };
         let content = ctx.content_rect();
         let w = (content.width() - 96.0).clamp(640.0, 1000.0);
         let h = (content.height() - 88.0).clamp(420.0, 720.0);
         let mut close = false;
         let mut add = false;
+        let mut pick_goal: Option<String> = None;
         egui::Modal::new(egui::Id::new("t356-notes-modal"))
             .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(12)).inner_margin(Margin::symmetric(16, 12)))
             .show(ctx, |ui| {
@@ -4441,6 +4559,8 @@ impl HerenessApp {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Заметки").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
                     ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                    if ui.selectable_label(!self.notes_view_graph, RichText::new("Список").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = false; }
+                    if ui.selectable_label(self.notes_view_graph, RichText::new("Граф заметок").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = true; }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if small_btn(ui, "Закрыть").clicked() { close = true; }
                     });
@@ -4453,56 +4573,134 @@ impl HerenessApp {
                 }
                 ui.add(TextEdit::singleline(&mut self.notes_query).hint_text("Поиск по заголовку, тексту, тегам…").desired_width(w - 120.0));
                 ui.separator();
-                ui.label(RichText::new("Новая заметка").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Новая заметка").strong().color(TEXT).size(herness_ui::typography::px(14.0)));
+                    if !goal_list.is_empty() {
+                        let label = match &self.notes_goal_pick {
+                            Some(id) => goal_list.iter().find(|(g, _)| g == id).map(|(_, lab)| format!("Цель: {}", lab.chars().take(42).collect::<String>())).unwrap_or_else(|| "Цель: (выберите)".into()),
+                            None => "Цель: без привязки (необязательно)".to_string(),
+                        };
+                        egui::ComboBox::from_id_salt("notes-new-goal-pick").selected_text(label).width(300.0).show_ui(ui, |ui| {
+                            if ui.selectable_label(self.notes_goal_pick.is_none(), "без привязки").clicked() { self.notes_goal_pick = None; }
+                            for (gid, lab) in &goal_list {
+                                if ui.selectable_label(self.notes_goal_pick.as_deref() == Some(gid.as_str()), lab).clicked() { self.notes_goal_pick = Some(gid.clone()); }
+                            }
+                        });
+                    } else {
+                        ui.label(RichText::new("Целей на карте пока нет — заметку можно сохранить без привязки").color(DIM).size(herness_ui::typography::px(11.5)));
+                    }
+                });
                 ui.add(TextEdit::singleline(&mut self.notes_title_draft).hint_text("Заголовок заметки").desired_width(w - 60.0));
                 ui.add(TextEdit::multiline(&mut self.notes_body_draft).hint_text("Текст заметки…").desired_rows(2).desired_width(w - 60.0));
                 ui.horizontal(|ui| {
                     if primary_btn(ui, "Сохранить заметку", !self.notes_title_draft.trim().is_empty()).clicked() { add = true; }
-                    ui.label(RichText::new("Теги и связи с задачей/целью можно добавить позже").color(DIM).size(herness_ui::typography::px(12.0)));
+                    ui.label(RichText::new("Привязку к цели можно выбрать выше или добавить позже").color(DIM).size(herness_ui::typography::px(12.0)));
                 });
                 ui.separator();
-                ScrollArea::vertical().id_salt("t356-notes-list").max_height((h - 230.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                if self.notes_view_graph {
                     let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
-                    if found.is_empty() {
-                        ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
-                    }
-                    for note in &found {
-                        let is_sel = self.notes_selected.as_deref() == Some(note.id.as_str());
-                        ui.horizontal_wrapped(|ui| {
-                            if nav_selectable(ui, is_sel, RichText::new(&note.title).color(TEXT).size(herness_ui::typography::px(14.0)).strong()).clicked() {
-                                self.notes_selected = Some(note.id.clone());
-                            }
-                            for t in &note.tags { ui.label(RichText::new(format!("#{t}")).color(ACCENT).size(herness_ui::typography::px(12.0))); }
-                            if !note.goal_refs.is_empty() { ui.label(RichText::new(format!("цели: {}", note.goal_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
-                            if !note.task_refs.is_empty() { ui.label(RichText::new(format!("задачи: {}", note.task_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
-                            if small_btn(ui, "Связать с целью…").clicked() {
-                                // T-356: связь с текущей основной целью (если есть) без обязательности
-                                let gid = self.board.state.tasks.first().map(|t| t.main_id.clone()).unwrap_or_default();
-                                if gid.is_empty() { self.notes_notice = Some("Связь: целей нет — заметка остаётся без привязки (это допустимо)".into()); }
-                                else if self.knowledge_store.link_goal(&note.id, &gid).is_ok() { self.notes_notice = Some(format!("Заметка связана с целью {gid}")); }
-                            }
-                            if small_btn(ui, "Связать с задачей…").clicked() {
-                                let tid = self.board.state.tasks.first().map(|t| t.id.clone()).unwrap_or_default();
-                                if tid.is_empty() { self.notes_notice = Some("Связь: задач на доске нет — заметка остаётся без привязки (это допустимо)".into()); }
-                                else if self.knowledge_store.link_task(&note.id, &tid).is_ok() { self.notes_notice = Some(format!("Заметка связана с задачей {tid}")); }
-                            }
-                        });
-                        if is_sel {
-                            ui.add(Label::new(RichText::new(&note.body).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                    ui.label(RichText::new("Граф заметок → цели: клик по заметке открывает текст, ниже — привязка к цели").color(DIM).size(herness_ui::typography::px(12.0)));
+                    let selected_for_graph = self.notes_selected.clone();
+                    ScrollArea::vertical().id_salt("t356-notes-graph").max_height((h - 310.0).max(150.0)).auto_shrink([false, false]).show(ui, |ui| {
+                        if found.is_empty() {
+                            ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
                         }
+                        let mut graph = notes_graph_layout(&found, &goal_list);
+                        for nd in &mut graph.nodes { nd.selected = nd.is_note && selected_for_graph.as_deref() == Some(nd.id.as_str()); }
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().max(380.0), graph.height), egui::Sense::hover());
+                        let painter = ui.painter_at(rect);
+                        painter.rect_filled(rect, CornerRadius::same(8), theme::BG_DEEP);
+                        for edge in &graph.edges {
+                            painter.line_segment([edge.0, edge.1], Stroke::new(1.2, theme::BORDER_STRONG));
+                        }
+                        for nd in &graph.nodes {
+                            let is_note = nd.is_note;
+                            let col = if is_note { PANEL_HI } else { theme::INFO_TINT };
+                            let stroke = if nd.selected { Stroke::new(1.6, ACCENT) } else { Stroke::new(1.0, theme::BORDER_STRONG) };
+                            let r = egui::Rect::from_center_size(nd.pos, if is_note { egui::vec2(150.0, 34.0) } else { egui::vec2(190.0, 30.0) });
+                            painter.rect_filled(r, CornerRadius::same(10), col);
+                            painter.rect_stroke(r, CornerRadius::same(10), stroke, egui::StrokeKind::Inside);
+                            let text_col = if is_note { TEXT } else { ACCENT };
+                            painter.text(r.center(), egui::Align2::CENTER_CENTER, cells::truncate_title(&nd.label, if is_note { 20 } else { 25 }), egui::FontId::proportional(herness_ui::typography::px(11.5)), text_col);
+                            let resp = ui.interact(r, egui::Id::new(("notes-graph-node", &nd.id)), if is_note { egui::Sense::click() } else { egui::Sense::hover() });
+                            if is_note && resp.clicked() { self.notes_selected = Some(nd.id.clone()); }
+                        }
+                        if let Some(sel) = self.notes_selected.as_deref().and_then(|id| self.knowledge_store.notes.iter().find(|n| n.id == id)) {
+                            ui.add_space(6.0);
+                            ui.add(Label::new(RichText::new(format!("{}: {}", sel.title, sel.body)).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                        }
+                    });
+                    ui.separator();
+                    if let Some(note) = self.notes_selected.as_deref().and_then(|id| self.knowledge_store.notes.iter().find(|n| n.id == id)).cloned() {
+                        ui.label(RichText::new(format!("Связать «{}» с целью:", cells::truncate_title(&note.title, 40))).strong().size(herness_ui::typography::px(13.0)));
+                        if goal_list.is_empty() {
+                            ui.label(RichText::new("Целей нет — можно оставить заметку без привязки.").color(DIM).size(herness_ui::typography::px(12.0)));
+                        } else {
+                            ui.horizontal_wrapped(|ui| {
+                                for (gid, lab) in &goal_list {
+                                    let already = note.goal_refs.iter().any(|g| g == gid);
+                                    let btn = ui.add(egui::Button::new(RichText::new(if already { format!("✓ {}", lab.chars().take(40).collect::<String>()) } else { lab.chars().take(40).collect::<String>() }).size(herness_ui::typography::px(11.5))).fill(if already { theme::INFO_TINT } else { PANEL_HI }).stroke(Stroke::new(1.0, theme::BORDER_STRONG)));
+                                    if btn.clicked() && !already { pick_goal = Some(gid.clone()); }
+                                }
+                            });
+                        }
+                    } else {
+                        ui.label(RichText::new("Кликните вершину заметки на графе, чтобы увидеть текст и привязать к цели.").color(DIM).size(herness_ui::typography::px(12.0)));
                     }
-                });
+                } else {
+                    ScrollArea::vertical().id_salt("t356-notes-list").max_height((h - 230.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
+                        let found: Vec<herness_ui::knowledge_refs::WorkingNote> = self.knowledge_store.search(&self.notes_query).into_iter().cloned().collect();
+                        if found.is_empty() {
+                            ui.label(RichText::new("Заметок пока нет — сохраните первую.").color(DIM).size(herness_ui::typography::px(13.0)));
+                        }
+                        for note in &found {
+                            let is_sel = self.notes_selected.as_deref() == Some(note.id.as_str());
+                            ui.horizontal_wrapped(|ui| {
+                                if nav_selectable(ui, is_sel, RichText::new(&note.title).color(TEXT).size(herness_ui::typography::px(14.0)).strong()).clicked() {
+                                    self.notes_selected = Some(note.id.clone());
+                                }
+                                for t in &note.tags { ui.label(RichText::new(format!("#{t}")).color(ACCENT).size(herness_ui::typography::px(12.0))); }
+                                if !note.goal_refs.is_empty() { ui.label(RichText::new(format!("цели: {}", note.goal_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                                if !note.task_refs.is_empty() { ui.label(RichText::new(format!("задачи: {}", note.task_refs.join(", "))).color(DIM).size(herness_ui::typography::px(12.0))); }
+                                if small_btn(ui, "Связать с задачей…").clicked() {
+                                    let tid = self.board.state.tasks.first().map(|t| t.id.clone()).unwrap_or_default();
+                                    if tid.is_empty() { self.notes_notice = Some("Связь: задач на доске нет — заметка остаётся без привязки (это допустимо)".into()); }
+                                    else if self.knowledge_store.link_task(&note.id, &tid).is_ok() { self.notes_notice = Some(format!("Заметка связана с задачей {tid}")); }
+                                }
+                            });
+                            if is_sel {
+                                ui.add(Label::new(RichText::new(&note.body).color(TEXT).size(herness_ui::typography::px(13.0))).wrap());
+                                if !goal_list.is_empty() {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(RichText::new("Цель:").color(DIM).size(herness_ui::typography::px(11.5)));
+                                        for (gid, lab) in &goal_list {
+                                            let already = note.goal_refs.iter().any(|g| g == gid);
+                                        if ui.add(egui::Button::new(RichText::new(lab.chars().take(36).collect::<String>()).size(herness_ui::typography::px(11.0))).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).clicked() && !already { pick_goal = Some(gid.clone()); }
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    });
+                }
             });
         if add {
             let title = self.notes_title_draft.clone();
             let body = self.notes_body_draft.clone();
-            match self.knowledge_store.add_note(&title, &body, Vec::new(), Vec::new(), Vec::new(), "owner") {
+            let goals: Vec<String> = self.notes_goal_pick.iter().cloned().collect();
+            match self.knowledge_store.add_note(&title, &body, Vec::new(), goals, Vec::new(), "owner") {
                 Ok(n) => {
                     self.notes_title_draft.clear(); self.notes_body_draft.clear();
                     self.notes_selected = Some(n.id.clone());
                     self.notes_notice = Some(format!("Заметка сохранена: {}", cells::truncate_title(&n.title, 50)));
                 }
                 Err(e) => self.notes_notice = Some(format!("Заметка не сохранена: {e}")),
+            }
+        }
+        if let (Some(note_id), Some(gid)) = (self.notes_selected.clone(), pick_goal) {
+            match self.knowledge_store.link_goal(&note_id, &gid) {
+                Ok(_) => self.notes_notice = Some(format!("Заметка связана с целью {gid}")),
+                Err(e) => self.notes_notice = Some(format!("Связь не сохранена: {e}")),
             }
         }
         if close { self.notes_open = false; }
@@ -8176,6 +8374,7 @@ impl eframe::App for HerenessApp {
             })
             .unwrap_or_default();
         let stats = self.cells.get(self.selected).map(|c| c.stats()).unwrap_or((0, 0.0, 0, 0, 0, 0));
+        let mut sidebar_room_recheck = false;
         let mut sidebar_switch: Option<usize> = None;
         let mut sidebar_create = false;
         let mut sidebar_archive: Option<String> = None;
@@ -8232,6 +8431,11 @@ impl eframe::App for HerenessApp {
                     .id_salt("sidebar-scroll")
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
+                        // Владелец 20.12.2026: статус готовности комнаты и кнопка перепроверки — здесь, слева,
+                        // а не в чате (чат остаётся только перепиской и её служебными элементами).
+                        if self.room_notice_side_ui(ui) {
+                            sidebar_room_recheck = true;
+                        }
                         // D-94: сегментированный переключатель «Задачи / История» — своя полоса.
                         Frame::new()
                             .fill(PANEL_HI)
@@ -8414,6 +8618,9 @@ impl eframe::App for HerenessApp {
                         draw_sidebar(ui);
                     });
             }
+        }
+        if sidebar_room_recheck {
+            self.start_recheck();
         }
         if let Some(index) = sidebar_switch {
             self.select_cell(index);
@@ -9177,6 +9384,60 @@ impl HerenessApp {
         });
     }
 
+    /// Владелец 20.12.2026: уведомление о неготовности комнаты — в левой панели (интерфейс состояния),
+    /// не в ленте чата. Возвращает true, если нажата «Проверить снова».
+    fn room_notice_side_ui(&mut self, ui: &mut egui::Ui) -> bool {
+        let mut do_recheck = false;
+        if self.room.is_none() {
+            Frame::new()
+                .fill(PANEL_HI)
+                .stroke(Stroke::new(1.0, theme::BORDER_SUBTLE))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 6))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(RichText::new("Комната: проверяю готовность…").color(DIM).size(herness_ui::typography::px(12.0)));
+                    });
+                });
+            ui.add_space(6.0);
+        }
+        if let Some(check) = &self.room {
+            if !check.ok {
+                let room_text = if self.room_checking {
+                    "Комната: проверяю ещё раз…"
+                } else {
+                    "Комната временно не готова"
+                };
+                Frame::new()
+                    .fill(theme::DANGER_TINT)
+                    .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(8, 6))
+                    .show(ui, |ui| {
+                        ui.add(Label::new(RichText::new(room_text).color(BAD).strong().size(herness_ui::typography::px(13.0))).wrap());
+                        egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(12.0)))
+                            .id_salt("room-problems-details-side")
+                            .show(ui, |ui| {
+                                for problem in &check.problems {
+                                    ui.add(Label::new(RichText::new(format!("• {problem}")).color(DIM).size(herness_ui::typography::px(12.0))).wrap());
+                                }
+                                if !check.hints.is_empty() {
+                                    for hint in &check.hints {
+                                        ui.add(Label::new(RichText::new(format!("→ {hint}")).color(DIM).size(herness_ui::typography::px(12.0))).wrap());
+                                    }
+                                }
+                            });
+                        if !self.room_checking && ui.small_button("Проверить снова").clicked() {
+                            do_recheck = true;
+                        }
+                    });
+                ui.add_space(6.0);
+            }
+        }
+        do_recheck
+    }
+
     fn chat_ui(&mut self, ui: &mut egui::Ui) {
         let mut recheck = false;
 
@@ -9200,59 +9461,6 @@ impl HerenessApp {
             ui.add_space(6.0);
         }
 
-        if self.room.is_none() {
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.label(RichText::new("Проверяется готовность комнаты…").color(DIM).size(herness_ui::typography::px(14.0)));
-            });
-            ui.add_space(6.0);
-        }
-
-        if let Some(check) = &self.room {
-            if !check.ok {
-                let room_text = if self.room_checking {
-                    "Комната временно не готова, проверяю ещё раз…"
-                } else {
-                    "Комната временно не готова — попробуй ещё раз"
-                };
-                let mut do_recheck = false;
-                Frame::new()
-                    .fill(theme::DANGER_TINT)
-                    .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
-                    .corner_radius(CornerRadius::same(10))
-                    .inner_margin(Margin::symmetric(12, 10))
-                    .show(ui, |ui| {
-                        ui.label(RichText::new(room_text).color(BAD).strong());
-                        egui::CollapsingHeader::new(RichText::new("Подробности").color(DIM).size(herness_ui::typography::px(13.0)))
-                            .id_salt("room-problems-details")
-                            .show(ui, |ui| {
-                                for problem in &check.problems {
-                                    ui.add(
-                                        Label::new(RichText::new(format!("• {problem}")).color(DIM).size(herness_ui::typography::px(13.0)))
-                                            .wrap(),
-                                    );
-                                }
-                                if !check.hints.is_empty() {
-                                    ui.add_space(2.0);
-                                    for hint in &check.hints {
-                                        ui.add(
-                                            Label::new(RichText::new(format!("→ {hint}")).color(DIM).size(herness_ui::typography::px(13.0)))
-                                                .wrap(),
-                                        );
-                                    }
-                                }
-                            });
-                        if !self.room_checking && ui.button("Проверить снова").clicked() {
-                            do_recheck = true;
-                        }
-                    });
-                ui.add_space(8.0);
-                if do_recheck {
-                    recheck = true;
-                }
-            }
-        }
         if !self.bridge_ok && self.bridge_probed && !self.bridge_note.is_empty() {
             Frame::new()
                 .fill(theme::WARN_TINT)
@@ -9606,7 +9814,7 @@ impl HerenessApp {
         let blocked_reason: Option<String> = if let Some(name) = &running_name {
             Some(format!("комната занята — дождись ответа в «{name}»"))
         } else if !room_ready {
-            Some("комната не готова — см. сообщение выше".to_string())
+            Some("комната не готова — см. статус слева".to_string())
         } else {
             None
         };
