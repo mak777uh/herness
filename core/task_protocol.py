@@ -219,6 +219,13 @@ def ui_acceptance_levels_missing(ui_evidence: str) -> list[str]:
     return issues
 
 
+def require_t377_pass(ui_evidence: str | None) -> None:
+    """T-377: проверка только при новом закрытии PASS (finish/submit); исторические задачи не перепроверяются."""
+    issues = ui_acceptance_levels_missing(ui_evidence or "")
+    if issues:
+        raise TaskProtocolError("T-377: ui_evidence PASS неполный: " + "; ".join(issues))
+
+
 def _text(value: object, where: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise TaskProtocolError(f"{where}: требуется непустая строка")
@@ -539,9 +546,8 @@ class Task:
                     f"{self.id}: ui_evidence должен ссылаться на конкретный file/report "
                     "из evidence с SHA-256"
                 )
-            _t377_issues = ui_acceptance_levels_missing(self.ui_evidence or "")
-            if _t377_issues:
-                raise TaskProtocolError(f"{self.id}: ui_evidence PASS неполный: " + "; ".join(_t377_issues))
+            # T-377 gate применяется только при новом закрытии PASS (finish/submit) через require_t377_pass;
+            # общий validate() при загрузке доски/архива исторические PASS не перепроверяет (обратная совместимость).
         if self.plan is not None:
             try:
                 validate_plan(self.plan)
@@ -956,6 +962,8 @@ class TaskBoard:
             task.finished_at = result.get("finished_at") or utc_now()
             task.status = "done"
             self.updated_at = utc_now()
+            if task.verdict == "PASS" and task.ui_impact == "yes":
+                require_t377_pass(task.ui_evidence)
             task.validate()
         except Exception:
             # T-417/F-08: restore every field (including prereg/controls,
@@ -1014,6 +1022,8 @@ class TaskBoard:
             task.acceptance_record = None
             task.status = "submitted"
             self.updated_at = utc_now()
+            if task.verdict == "PASS" and task.ui_impact == "yes":
+                require_t377_pass(task.ui_evidence)
             task.validate()
         except Exception:
             _restore_task(task, before)
