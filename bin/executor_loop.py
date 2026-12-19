@@ -25,7 +25,9 @@ ASSIGN = ROOT / "lab/tasks/executor-assignments.jsonl"
 def now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-def load_assignments(path=ASSIGN):
+def load_assignments(path=None):
+    # Default resolved at call time so tests can redirect ASSIGN to a temp file.
+    if path is None: path = ASSIGN
     if not path.exists(): return []
     out=[]
     for line in path.read_text(encoding="utf-8").splitlines():
