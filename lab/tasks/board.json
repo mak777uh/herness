@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T00:40:19Z",
+"updated_at": "2026-12-19T00:45:07Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19441,13 +19441,13 @@
 "kind": "build",
 "goal": "D-142: every owner message is automatically split into atomic task/note cards into one Inbox with labels and provenance; never silently lost; owner can quick-capture too. When owner present: listen/reply, accumulate; when absent: dispatch ready tasks first, then triage Inbox (task→goal, note→knowledge), state explicit. Extend gtd.json with kind task|note, raw message/parent id, source, status, linked goal/note. Smallest tested slice + clear contract; no new powers/auto execution without owner gates.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 84,
 "created_at": "2026-12-19T00:20:28Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T00:45:07Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
