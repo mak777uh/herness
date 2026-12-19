@@ -1,0 +1,11 @@
+test_declared_executors_include_configured_names (__main__.T441.test_declared_executors_include_configured_names) ... ok
+test_load_archive_tasks_reads_files (__main__.T441.test_load_archive_tasks_reads_files) ... ok
+test_missing_and_active_blocked_stay_unresolved (__main__.T441.test_missing_and_active_blocked_stay_unresolved) ... ok
+test_resolver_active_done_satisfies_blocked_dependency (__main__.T441.test_resolver_active_done_satisfies_blocked_dependency) ... ok
+test_resolver_archive_closed_pass_counts_satisfied (__main__.T441.test_resolver_archive_closed_pass_counts_satisfied) ... ok
+test_skipped_agent_reasons_structured (__main__.T441.test_skipped_agent_reasons_structured) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK

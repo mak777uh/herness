@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T15:45:31Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T15:46:13Z`.
 
 ## Сводка
 - всего задач: 148
-- open: 0; active: 4; blocked: 62; done: 82
+- open: 0; active: 3; blocked: 62; done: 83
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,7 +21,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
-- `T-441` — P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19) · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -152,6 +151,7 @@
 
 ## Закрытые (последние)
 
+- `T-441` — PARTIAL · 2026-12-19T15:46:13Z — P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19)
 - `T-440` — PARTIAL · 2026-12-19T15:16:22Z — P1 T-434 follow-up: two-phase idempotent side-effect apply(op_id, input_hash, journal) — N-PY-09/10/13/14 identity+unread-first guards
 - `T-439` — PARTIAL · 2026-12-19T13:48:37Z — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
 - `T-438` — PARTIAL · 2026-12-19T13:47:31Z — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
@@ -171,7 +171,6 @@
 - `T-359` — PARTIAL · 2026-12-19T11:19:49Z — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
 - `T-409` — PARTIAL · 2026-12-19T11:17:11Z — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
 - `T-377` — PARTIAL · 2026-12-19T11:16:30Z — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
-- `T-376` — PARTIAL · 2026-12-19T11:11:37Z — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
 
 ## Stuck-guard
 

@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Helper module core/board_resolver.py implements archive-aware blocked_by resolution (active/archive satisfied, blocked/missing unresolved), declared executors registry from executors.json, structured skipped_agent reasons; 6/6 temp tests. Not wired into task_protocol next/claim/context or dispatcher output.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-441-evidence/unittest-t441.log",
+      "rc": 0,
+      "sha256": "ee3f5ec5c9a668c362d546117101e59631ec82d18f3fb4ec85ad2b0dbbef2689"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-441-evidence/test_t441_resolver.py",
+      "sha256": "a5afe0a57156661265573a880a243e7ebcb7701a2f0569f93a8ba050f1b4b949"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\board_resolver.py",
+      "sha256": "b1ec39f38d8d5d00be0885402e1b79ebb9e15768591aa374936c4de20246b36c"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-441-EXECUTOR.md",
+      "sha256": "bb4279664919cf0b42c612327c9fa15b61f9aec8a8095167b222c45e2574e793"
+    }
+  ],
+  "limitations": "Standalone helpers only; integration into next_task/claim/context and skipped_agents dispatch output pending; no live board changes.",
+  "ui_evidence": "Backend resolver/registry slice (no UI): unittest-t441.log 6/6 rc0; source C:/111/herness/core/board_resolver.py; report lab/reports/T-441-EXECUTOR.md.",
+  "commit": "95982a6e",
+  "agent_impact": "no",
+  "agent_note": "не влияет: новый helper; существующие контракты задач/диспетчера не менялись"
+}
