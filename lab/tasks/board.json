@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T15:16:22Z",
+"updated_at": "2026-12-19T15:45:31Z",
 "tasks": [
 {
 "id": "T-201",
@@ -7619,6 +7619,32 @@
 "ui_evidence": "Backend idempotency helper (no UI): unittest-t440.log 5/5 rc0; source C:/111/herness/core/side_effect_apply.py; report lab/reports/T-440-EXECUTOR.md.",
 "agent_impact": "no",
 "agent_note": "не влияет: новый локальный helper, существующие контракты не изменены"
+},
+{
+"id": "T-441",
+"title": "P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19)",
+"kind": "fix",
+"goal": "Audit N-PY-04/18/19: (1) one helper core.board_resolver or in task_dispatch that resolves blocker IDs across active + archive consistently for next_task/claim/context; archive closed PASS counts satisfied, blocked/missing stays unresolved; (2) declare configured executor names (executor-code/ui/research from lab/tasks/executors.json) as explicit allowed agents in task_dispatch registry or documented extension point so new subagents are known; (3) dispatcher reports structured skipped_agents reasons (quota/disabled/unknown) instead of silent drop; temp tests; evidence/report; no secrets/active root.",
+"acceptance": "Targeted tests temp fixtures; evidence/report/commit; honest PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 990,
+"created_at": "2026-12-19T15:45:30Z",
+"claimed_at": "2026-12-19T15:45:31Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend dispatch; no UI"
 }
 ]
 }

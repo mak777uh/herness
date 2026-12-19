@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T15:16:22Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T15:45:31Z`.
 
 ## Сводка
-- всего задач: 147
-- open: 0; active: 3; blocked: 62; done: 82
+- всего задач: 148
+- open: 0; active: 4; blocked: 62; done: 82
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,6 +21,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
+- `T-441` — P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19) · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
