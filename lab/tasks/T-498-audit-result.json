@@ -1,0 +1,46 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "Task board full audit + auto-dispatch flag. Applies: auto flag (T-498 partial), deprioritization, T-447 superseded->T-491, T-479 note superseded T-476, T-496 split note, T-502 cache core split, audit report docs/audits/TASKS-FULL-AUDIT-20261219.md; 206→207 tasks; tests 7/7; executor loop rc0; no live activations",
+  "agent_impact": "yes",
+  "agent_note": "TaskBoard optional auto flag (bool|None) with validate/serialize; subagent_executor.eligible honors auto=False as manual_only; board flags applied; queue unchanged except new T-502",
+  "agent_evidence": [
+    "contract: core/task_protocol.py Task.auto optional bool|None (None legacy eligible); as_dict emits only when not None; from_dict parses bool else None; validate rejects non-bool; bin/subagent_executor.py eligible() returns auto:manual_only when task.auto is False",
+    "schema: auto key omitted for legacy tasks; board fields intact; 207 tasks validated",
+    "positive: tests/test_t497_task_revision_cas.py 7/7 OK incl auto serialization and eligibility false->manual_only/true->eligible; executor_loop --once rc0; board load/save validates",
+    "negative: auto=False manual-only (not dispatchable); legacy None unchanged; T-447 blocked with question superseded by T-491; auto flag tested with rejected non-bool in validate"
+  ],
+  "reason": "Owner requested full task audit + auto-dispatch marking if possible. Audited 206 tasks: 128 done (74 PASS, 54 PARTIAL), 12 open, 4 claimed, 62 blocked (59 without blocked_by — legacy backlog; 6 MERGED tombstones). Wrote docs/audits/TASKS-FULL-AUDIT-20261219.md: drop/deprioritize (legacy blocked without deps, MERGED tombstones), merges (T-447->T-491, T-479->T-476), split T-496 into A/B/C parts, split T-450 into cache core T-502, reprioritized research (T-492 Dexter to impact2/tie960, T-494 to 2/930, T-498/499/500/501 to impact2; T-485 tie999), redefined ordering P0 T-486/487/490/491/488, P1 T-450/502, T-485, T-496 then research. Implemented Task.auto optional bool|None + eligible() manual-only if auto=False; set auto True for T-450, T-485, T-486, T-487, T-488, T-490, T-491, T-496, T-498, T-502; auto False for T-447, T-492, T-494, T-499, T-500, T-501; T-447 marked blocked/superseded by T-491 with question; T-479 note superseded by T-476; T-496 goal annotated split; T-502 created. Tests test_t497_task_revision_cas.py 7/7 OK; executor_loop --once rc0 (3 executors busy, nothing newly assigned); worklist regenerated. No existing claims force-released; no live/network action.",
+  "limitations": "Audit is based on board snapshots and spot checks, not deep code review of all 206 tasks; some statuses from concurrent executors may change after this snapshot (T-450/T-485/T-486 still claimed without result at 22:20). Auto flag is task-pool gate only — actual dispatch still requires lead wake/DSH schedule timer and send_message to non-resident subagents (DSH); auto True is not a live guarantee. T-447 blocked requires question and was handled; not all 59 legacy blocked tasks cleaned (recommended backlog). T-361 remains claimed by room-ui (not in executors) deliberately left for owner/next lead. Only lead edits applied; no task deletion.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/audits/TASKS-FULL-AUDIT-20261219.md",
+      "sha256": "5f3b0c5ed5de828e96ee16a56afe9dc8fc5ae2a7d1d133cd7bee17c0f88fe9b2"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "f6840f255322d2956172ef8563703a06e113374c3c3884b5814e1858119b7b8d"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/subagent_executor.py",
+      "sha256": "d9f88943bdd79f16c2e4d2a89596df0827802c7e7d1acaa9dab4a1d441757b7a"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t497_task_revision_cas.py",
+      "sha256": "60077318b46653b584a71d498fc19bcdf6cf2b8539702d6aed751d0570de05ea"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t497_task_revision_cas.py -> 7 tests OK",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/board.json",
+      "sha256": "2abc328b92ce4e693e5de860649253a9fea2b3f243280c5921689675d077c5fe"
+    }
+  ]
+}

@@ -112,6 +112,10 @@ def eligible(task, *, done_ids: set[str], family: str | None = None) -> tuple[bo
         return False, "excluded:T-361"
     if task.status != "open":
         return False, f"status:{task.status}"
+    # T-498: explicit auto dispatch consent. Tasks marked auto=False are manual-only
+    # (owner-gated/risky); default None keeps legacy behaviour for old tasks.
+    if getattr(task, "auto", None) is False:
+        return False, "auto:manual_only"
     if task.ui_impact == "unknown":
         return False, "ui_impact:unknown"
     if task.question:

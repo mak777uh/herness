@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:08:49Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:11:26Z`.
 
 ## Сводка
-- всего задач: 206
-- open: 12; active: 4; blocked: 62; done: 128
+- всего задач: 207
+- open: 12; active: 4; blocked: 63; done: 128
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -24,22 +24,22 @@
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 - `T-491` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)
   - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
-- `T-447` · impact 4 · M · tie 990 — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics
-  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.
-- `T-492` · impact 4 · M · tie 990 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
-  - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
+- `T-502` · impact 3 · S · tie 985 — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
+  - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-496` · impact 3 · M · tie 980 — P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-498` · impact 3 · M · tie 978 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
+- `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
+  - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
+- `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-494` · impact 3 · M · tie 940 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
+- `T-499` · impact 2 · M · tie 950 — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-500` · impact 2 · M · tie 945 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-501` · impact 2 · M · tie 940 — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
+  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-494` · impact 2 · M · tie 930 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
   - acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
-- `T-499` · impact 2 · M · tie 970 — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-500` · impact 2 · M · tie 968 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-501` · impact 2 · M · tie 966 — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 
 ## Активные
 
@@ -174,6 +174,8 @@
   - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
 - `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
   - вопрос не в очереди: QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload
+- `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics
+  - вопрос не в очереди: superseded by T-491
 
 ## Закрытые (последние)
 

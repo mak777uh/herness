@@ -62,5 +62,17 @@ class T497(unittest.TestCase):
             t.validate()
 
 
+    def test_auto_flag_serialization_and_eligibility(self):
+        from bin.subagent_executor import eligible
+        t = mk("T-996"); t.auto = False
+        t.validate()
+        self.assertIn("auto", t.as_dict()); self.assertIs(t.as_dict()["auto"], False)
+        self.assertEqual(TaskBoard.from_dict(TaskBoard(tasks=[t]).as_dict()).task("T-996").auto, False)
+        ok, why = eligible(t, done_ids=set()); self.assertFalse(ok); self.assertEqual(why, "auto:manual_only")
+        t.auto = True; t.status = "open"
+        b = TaskBoard(tasks=[t])
+        ok, why = eligible(t, done_ids=set()); self.assertTrue(ok, why)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

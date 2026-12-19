@@ -402,6 +402,9 @@ class Task:
     # Absent on legacy tasks (0) so board payloads stay byte-compatible until touched.
     revision: int = 0
     write_scopes: tuple[str, ...] = ()
+    # T-498: explicit auto-dispatch marker; None = legacy/eligible if other gates pass,
+    # False = manual-only (owner/research/risky), True = opted-in for automatic executor pulse.
+    auto: bool | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -550,6 +553,8 @@ class Task:
             _text(blocker, f"{self.id}.blocked_by")
         if isinstance(self.revision, bool) or not isinstance(self.revision, int) or self.revision < 0:
             raise TaskProtocolError(f"{self.id}.revision: ожидалось целое >= 0")
+        if self.auto is not None and not isinstance(self.auto, bool):
+            raise TaskProtocolError(f"{self.id}.auto: ожидалось true/false или отсутствует")
         if isinstance(self.write_scopes, str):
             raise TaskProtocolError(f"{self.id}.write_scopes: ожидался список строк")
         for scope in self.write_scopes:
@@ -722,6 +727,8 @@ class Task:
             result["revision"] = self.revision
         if self.write_scopes:
             result["write_scopes"] = list(self.write_scopes)
+        if self.auto is not None:
+            result["auto"] = self.auto
         return result
 
     @classmethod
@@ -787,6 +794,7 @@ class Task:
             heartbeat_at=_optional_text(data.get("heartbeat_at"), "task.heartbeat_at") if data.get("heartbeat_at") is not None else None,
             revision=data.get("revision", 0),
             write_scopes=tuple(data.get("write_scopes", [])) if isinstance(data.get("write_scopes", []), list) else (),
+            auto=data.get("auto") if isinstance(data.get("auto"), bool) else None,
         )
 
 
