@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T02:17:14Z",
+"updated_at": "2026-12-19T02:21:06Z",
 "tasks": [
 {
 "id": "T-101",
@@ -20738,13 +20738,13 @@
 "kind": "build",
 "goal": "System audit H-001: 9 link problems plus oversized files. Two T-361 raw removed c7a3c64f; board T-379 open. Fix only new broken refs: absolute C:/111/herness paths, knowledge://, missing data/gtd.json/src/gtd.rs/docs/INBOX-R2.md references; use repo-relative or external-evidence manifest; preserve compressed evidence + SHA of removed raw; do not merely delete proof; rerun gates --profile auto and obtain success; do not claim N/A green. Full audit F-01/F-03/F-13: green gate, broken refs, no gate weakening; N-01..04 statuses in registry.\n[MERGED T-369] INBOX audit §1/repro: public commits lack UI source because herness-ui-rs remote is 403/archived. Produce immutable source patch or snapshot for claimed UI commits 67ffc3e with sha256, attach to evidence/report; verify links/metadata; no product behavior change, no secrets/keys. Reference T-354/T-355/T-357/T-360/T-361 UI evidence.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 999,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T02:21:06Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
