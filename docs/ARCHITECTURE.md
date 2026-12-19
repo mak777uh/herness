@@ -1,6 +1,6 @@
 # Как устроен herness
 
-> **Рамка 18.12.2026:** это описание текущего базового среза, не целевой life-объект. Выбор владельца D-119 — «живой организм», но QF-ворота T-317 дали NO-GO/BLOCKED 0/4, поэтому QO/T-318, новые способности и life-object остановлены; удерживается sober read-only harness. Актуальная картина и очередь — в [HERNESS-OPTIMAL-PLAN-2026-12-18.md](HERNESS-OPTIMAL-PLAN-2026-12-18.md). Активных инструментов 3/8: read/list/search; head — candidate; write/seal/netprobe — quarantine; net — вне активного реестра. HSJ3 — CRC-цепочка; host anchor/pre-post evidence пока не реализованы.
+> **Рамка 18.12.2026:** это описание текущего базового среза, не целевой life-объект. Выбор владельца D-119 — «живой организм», но QF-ворота T-317 дали NO-GO/BLOCKED 0/4, поэтому QO/T-318, новые способности и life-object остановлены; удерживается sober read-only harness. Актуальная картина и очередь — в [HERNESS-OPTIMAL-PLAN-2026-12-18.md](HERNESS-OPTIMAL-PLAN-2026-12-18.md). Активных инструментов 3/8: read/list/search; head — candidate; write/seal/netprobe — quarantine; net — вне активного реестра. HSJ3 — CRC-цепочка; **минимальный T-402 host anchor/pre-post слой** реализован в коде (owner-signed Merkle checkpoint, внешний verifier, evidence-помощники), но production-ключ/кастоди, постоянная служба и S2 не заявлены (см. docs/HOST-ANCHOR-R1.md).
 
 Это техническая карта для тех, кому мало README. Она отвечает на три вопроса: что именно изолировано, кто принимает решения и что можно проверить. Кратко и по-человечески — в [README](../README.md).
 
@@ -64,7 +64,7 @@ Linux-цель и текущий Windows-хост — разные субстр�
 
 ## Журнал и приёмка
 
-- **Журнал HSJ3** — append-only; CRC покрывает `len`, `seq`, `prev_crc`, `kind` и payload (цепочка HSJ3); подмена `Data↔Commit` и обрыв/порча хвоста заметны, хвост карантинится (ADR-0056, F-0086). HSJ2-файлы отвергаются; T-302: это CRC-цепь, не доказательство против adversarially пересчитанной цепи (host anchor/pre-post — только проект T-309).
+- **Журнал HSJ3** — append-only; CRC покрывает `len`, `seq`, `prev_crc`, `kind` и payload (цепочка HSJ3); подмена `Data↔Commit` и обрыв/порча хвоста заметны, хвост карантинится (ADR-0056, F-0086). HSJ2-файлы отвергаются; T-302: это CRC-цепь, не доказательство против adversarially пересчитанной цепи. **T-402 минимальный host anchor:** owner-signed Merkle head + prereg digests + внешний verifier + `evidence ` pre/post helpers (docs/HOST-ANCHOR-R1.md); ключ/кастоди, постоянная служба и S2 остаются открытыми, внешний witness не заявлен.
 - **Приёмка** — read-only, с копии образа: SHA-256 до == после; критерий объявляется **до** прогона; историческая живая приёмка комнаты HSJ2 (F-0085, F-0087) сохранена как история; HSJ3 — текущий формат (T-302). Запуск: `pwsh core-rs/accept-run.ps1` в живой среде.
 - **Гейты** — два контура: механизм и целостность; число гейтов и знаменатель — в блоке чисел README. Запуск: `python bin/hs.py gates`.
 - **Пробы гейтов** — явный probe-runner: подложенный дефект обязан быть пойман; `python bin/gate_probe.py --profile full`.

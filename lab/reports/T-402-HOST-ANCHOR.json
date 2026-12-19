@@ -1,0 +1,20 @@
+{
+ "task":"T-402 P0 host anchor T-309 minimal implementation",
+ "status":"PASS tested minimal implementation slice; ui_impact=no; no production owner key/service/S2/S4/network/write/shell; no new powers",
+ "implemented":{
+  "verifier":"bin/host_anchor_verify.py standalone (stdlib+PyNaCl or cryptography Ed25519); HSJ3 exact prefix; domain-separated Merkle leaves/root; real Ed25519 owner signature; anchor_id canonical; prereg_digests; verifier_sha256 pinned; ledger chain; typed failure codes",
+  "boundary":"agent-root check: VERIFIER_INSIDE_AGENT_WRITABLE / TRUST_INSIDE_AGENT_WRITABLE; signer refuses ledger/seed inside root; host verifier copy outside via install-verifier; path-level contract not OS ACL",
+  "signer":"bin/host_anchor.py sign/install-verifier; temporary test keys only; no keys committed; ledger append-only with prev chain",
+  "prepost":"HSJ3 evidence payload helpers build/append pre/post, pre_seq/pre_evidence_digest/post_hash and verify_evidence_pairs; additive Data payload; existing HSJ3 unchanged; no active loop wiring",
+  "docs":"docs/HOST-ANCHOR-R1.md; ARCHITECTURE/README minimal truthful statement"
+ },
+ "tests":{
+  "windows":"tests/t402_host_anchor_cases.py 15/15 ok (PyNaCl backend)",
+  "wsl":"tests/t402_host_anchor_cases.py 15/15 ok (cryptography backend)",
+  "negative":"rewritten valid CRC history -> ANCHOR_MISMATCH; rollback -> ROLLBACK_DETECTED; self-hash/forged signature -> ANCHOR_INVALID; prereg mismatch/missing; verifier/trust inside agent root refused; tampered earlier ledger -> ANCHOR_INVALID; pre without post -> EVIDENCE_INCOMPLETE",
+  "contracts":"full tests/test_contracts.py stops at unrelated T-263 9/10 before new case; no full-suite green claim"
+ },
+ "evidence":["lab/reports/T-402-HOST-ANCHOR.md","lab/reports/T-402-HOST-ANCHOR.json","lab/tasks/T-402-evidence/t402-host-anchor-cases.log","lab/tasks/T-402-evidence/t402-wsl.log","lab/tasks/T-402-evidence/test-contracts.log"],
+ "not_claimed":["real owner key/custody/production signing","continuous anchor daemon/service","OS ACL/TPM/HSM/host compromise protection","external independent witness","full T-314 atomic ledger protocol","HSJ4/action-cert/tool pipeline wiring","S2/S4/network/write/shell/new powers","CI green","no separate red-before log (tests after implementation)"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

@@ -1,0 +1,17 @@
+[ok] T-402 install-verifier copies pinned verifier outside agent root
+[ok] T-402 HSJ3 pre/post evidence appended in sequence with digests
+[ok] T-402 owner-signed checkpoint is real Ed25519, not self-hash
+[ok] T-402 external verifier: valid signed Merkle anchor + prereg + pre/post passes
+[ok] T-402 rewritten HSJ3 CRCs are individually valid
+[ok] T-402 rewritten CRC history fails with ANCHOR_MISMATCH
+[ok] T-402 older valid prefix fails ROLLBACK_DETECTED
+[ok] T-402 self-hash/forged signature fails ANCHOR_INVALID
+[ok] T-402 prereg digest mismatch/missing fails closed
+[ok] T-402 verifier inside agent-writable root is refused
+[ok] T-402 trust material inside agent-writable root is refused
+[ok] T-402 signer refuses a ledger path inside agent-writable root
+[ok] T-402 second checkpoint chains prev_anchor_digest and verifies latest
+[ok] T-402 tampered earlier ledger checkpoint fails ANCHOR_INVALID
+[ok] T-402 pre without post fails EVIDENCE_INCOMPLETE
+
+T-402 host anchor: 15/15 ok; провалов: 0

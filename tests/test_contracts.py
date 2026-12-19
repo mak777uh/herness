@@ -1414,6 +1414,16 @@ def _():
     assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
 
 
+@case("T-402: host anchor — owner-signed Merkle head, prereg digests, external verify, HSJ3 pre/post, rewritten CRC negative", False)
+def _():
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("t402_host_anchor_cases.py"))],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+
+
 @case("T-131: lead_cycle — fail делает цикл красным, warn не валит, отчёт содержит итог", False)
 def _():
     red = summarize([

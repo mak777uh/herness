@@ -1,0 +1,7 @@
+{
+  "task": "T-402 host anchor T-309 minimal slice",
+  "verdict": "PASS tested minimal implementation; ui_impact=no; no production key/service/S2/S4/network/write/shell; no new powers",
+  "tests": "T-402 15/15 Windows PyNaCl + 15/15 WSL cryptography; negative controls fail closed",
+  "implemented": "standalone owner-signed Merkle checkpoint verifier, prereg_digests, verifier_sha256, ledger chain, agent-root boundary refusal, HSJ3 evidence pre/post helpers",
+  "not_claimed": "no real owner key/custody; no OS ACL/host compromise protection; no external witness; no full T-314 atomic protocol; no S2/write/network; no CI green; tests authored after implementation (no red-before log)"
+}

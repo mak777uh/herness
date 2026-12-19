@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/t402_host_anchor_cases.py 15/15 ok on Windows (PyNaCl) and WSL (cryptography): owner-signed Merkle+prereg+external verify+pre/post positive; rewritten CRC ANCHOR_MISMATCH, rollback, forged/self-hash, prereg, boundary, ledger, incomplete evidence negatives",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-402-HOST-ANCHOR.md",
+      "sha256": "09ae43d8f593a2067645e3c8bed5d97597d5e03cea5de967ca9e9e74ba06f002"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-402-HOST-ANCHOR.json",
+      "sha256": "b6552dba1f50464a9115fa8bad24d88bc9a64d02b06ca4eadaa07fb4605fe044"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-402-evidence/summary.json",
+      "sha256": "db920283a6abf630438568d6bbae326a688f00ce16de6868c0d252d73f8e67f2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-402-evidence/T-402-HOST-ANCHOR.md",
+      "sha256": "09ae43d8f593a2067645e3c8bed5d97597d5e03cea5de967ca9e9e74ba06f002"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-402-evidence/t402-host-anchor-cases.log",
+      "sha256": "2fd0819df5437a9aba4f58b68bc0c00c8ca94f2413f45f2a15b976b9b12b05fa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-402-evidence/t402-wsl.log",
+      "sha256": "2fd0819df5437a9aba4f58b68bc0c00c8ca94f2413f45f2a15b976b9b12b05fa"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-402-evidence/test-contracts.log",
+      "sha256": "130e187fbb28c9454a4957a0e3bcd0163a2c5d028e073125a0da5d80726f3701"
+    }
+  ],
+  "limitations": "Tested minimal T-309/T-314 slice only; no production owner key/custody/signing, no continuous anchor daemon, no OS ACL/TPM/HSM/host-compromise protection, no external independent witness, no complete T-314 atomic ledger protocol, no HSJ4/action-cert/tool-loop wiring, no S2/S4/network/write/shell/new powers. Verify is standalone external copy with path-level agent-root refusal; owner seed/ledger/verifier hash pinned; prereg digests required by signer. HSJ3 evidence helpers additive API only, no active mutating operations. Full test_contracts stops at unrelated T-263 9/10; direct T-402 15/15 Windows+WSL; no CI claim. No separate red-before log (tests authored after implementation)."
+}
