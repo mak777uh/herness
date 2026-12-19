@@ -8446,6 +8446,7 @@ impl eframe::App for HerenessApp {
                         if self.room_notice_side_ui(ui) {
                             sidebar_room_recheck = true;
                         }
+                        self.home_buttons_side_ui(ui);
                         // D-94: сегментированный переключатель «Задачи / История» — своя полоса.
                         Frame::new()
                             .fill(PANEL_HI)
@@ -9394,6 +9395,43 @@ impl HerenessApp {
         });
     }
 
+    /// Владелец 20.12.2026 (скриншот): кнопки «Входящие/Задачи/Заметки/Задачи автоматизации» и строка
+    /// «Сейчас ничего не выполняется» — в левой панели (меню), НЕ в чате.
+    fn home_buttons_side_ui(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            let inbox_open = self.gtd.file.as_ref().map(|f| f.open_count()).unwrap_or(0);
+            let inbox_label = if inbox_open > 0 { format!("Входящие · {inbox_open}") } else { "Входящие".to_string() };
+            if ui.button(RichText::new(inbox_label).size(herness_ui::typography::px(12.5))).on_hover_text("Входящие: мысли и поправки владельца").clicked() {
+                self.gtd_open = true;
+            }
+            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(12.5))).on_hover_text("Задачи: доска проекта").clicked() {
+                self.store.state.settings.sidebar_open = true;
+                self.sidebar_tab = SidebarTab::Tasks;
+                self.dense_tasks_open = true;
+            }
+            if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(12.5))).on_hover_text("Заметки и знания проекта").clicked() {
+                self.notes_open = true;
+            }
+            if ui.button(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(12.5))).on_hover_text("Все таймеры и задачи автоматизации").clicked() {
+                self.automation_open = true;
+            }
+        });
+        {
+            let mut running: Vec<String> = Vec::new();
+            if let Some(live) = self.live_run.clone() {
+                if !live.done { running.push(format!("{}  {}", self.cell_id(), live_label(&live))); }
+            }
+            if self.running_cell.is_none() && running.is_empty() {
+                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.0)));
+            } else {
+                for r in &running {
+                    ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(12.5))); });
+                }
+            }
+        }
+        ui.add_space(4.0);
+    }
+
     /// Владелец 20.12.2026: уведомление о неготовности комнаты — в левой панели (интерфейс состояния),
     /// не в ленте чата. Возвращает true, если нажата «Проверить снова».
     fn room_notice_side_ui(&mut self, ui: &mut egui::Ui) -> bool {
@@ -9494,39 +9532,6 @@ impl HerenessApp {
         }
         // T-392 (H-003): частичное чтение истории чата — валидные строки показаны, пропуски/обрыв видны.
         self.history_warning_ui(ui);
-        // T-383: человеко-ориентированный дом — 3 кнопки (Входящие/Задачи/Заметки) + список выполняющегося.
-        ui.horizontal_wrapped(|ui| {
-            let inbox_open = self.gtd.file.as_ref().map(|f| f.open_count()).unwrap_or(0);
-            let inbox_label = if inbox_open > 0 { format!("Входящие · {inbox_open}") } else { "Входящие".to_string() };
-            if ui.button(RichText::new(inbox_label).size(herness_ui::typography::px(13.0))).on_hover_text("Входящие: мысли и поправки владельца").clicked() {
-                self.gtd_open = true;
-            }
-            if ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0))).on_hover_text("Задачи: доска проекта").clicked() {
-                self.store.state.settings.sidebar_open = true;
-                self.sidebar_tab = SidebarTab::Tasks;
-                self.dense_tasks_open = true;
-            }
-            if ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0))).on_hover_text("Заметки и знания проекта").clicked() {
-                // T-356: окно «Заметки» (база знаний) — рабочие заметки со связями с задачами/целями
-                self.notes_open = true;
-            }
-            if ui.button(RichText::new("Задачи автоматизации").size(herness_ui::typography::px(13.0))).on_hover_text("Все таймеры и задачи автоматизации: этого агента или всех агентов").clicked() {
-                self.automation_open = true;
-            }
-        });
-        {
-            let mut running: Vec<String> = Vec::new();
-            if let Some(live) = self.live_run.clone() {
-                if !live.done { running.push(format!("{}  {}", self.cell_id(), live_label(&live))); }
-            }
-            if self.running_cell.is_none() && running.is_empty() {
-                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
-            } else {
-                for r in &running {
-                    ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); });
-                }
-            }
-        }
         ui.add_space(4.0);
         if let Some(err) = self.action_error.clone() {
             let mut retry = false;
@@ -15926,6 +15931,22 @@ mod t368_inbox_labels_tests {
 
 #[cfg(test)]
 mod t383_home_tests {
+    #[test]
+    fn chat_ui_does_not_render_home_menu_or_readiness_card() {
+        let src = include_str!("app.rs");
+        let start = src.find("fn chat_ui(&mut self").expect("chat_ui");
+        let end = src[start..].find("fn composer_ui(&mut self").map(|n| start + n).expect("composer_ui after chat_ui");
+        let chat = &src[start..end];
+        for forbidden in ["Задачи автоматизации", "Сейчас ничего не выполняется", "Комната временно не готова", "Проверяется готовность комнаты"] {
+            assert!(!chat.contains(forbidden), "forbidden UI in chat: {forbidden}");
+        }
+        let side = src.find("fn home_buttons_side_ui(&mut self").expect("home_buttons_side_ui");
+        let side_tail = &src[side..side + 3000];
+        for required in ["Входящие", "Задачи", "Заметки", "Задачи автоматизации", "Сейчас ничего не выполняется"] {
+            assert!(side_tail.contains(required), "missing sidebar home label: {required}");
+        }
+    }
+
     use super::*;
 
     fn collect(shape: &egui::Shape, out: &mut Vec<String>) {
@@ -15986,25 +16007,10 @@ mod t383_home_tests {
     }
 
     fn panel_holder(ui: &mut egui::Ui, app: &mut HerenessApp, live: &stream::LiveRun) {
-        // render the same human-home block used by chat_ui
-        ui.horizontal_wrapped(|ui| {
-            let _ = ui.button(RichText::new("Входящие").size(herness_ui::typography::px(13.0)));
-            let _ = ui.button(RichText::new("Задачи").size(herness_ui::typography::px(13.0)));
-            let _ = ui.button(RichText::new("Заметки").size(herness_ui::typography::px(13.0)));
-        });
-        {
-            let mut running: Vec<String> = Vec::new();
-            if let Some(l) = &app.live_run { if !l.done { running.push(format!("{}  {}", app.cell_id(), live_label(l))); } }
-            if running.is_empty() {
-                ui.label(RichText::new("Сейчас ничего не выполняется").color(DIM).size(herness_ui::typography::px(12.5)));
-            } else {
-                for r in &running { ui.horizontal(|ui| { ui.spinner(); ui.label(RichText::new(r).color(TEXT).size(herness_ui::typography::px(13.0))); }); }
-            }
-        }
-        // header without dev chips (same as header_ui after T-383): only human-relevant chips
-        let mut h_ctx = ui.ctx().clone();
+        // Владелец 20.12.2026: меню «Входящие/Задачи/Заметки/Задачи автоматизации» и строка выполнения перенесены
+        // в левую панель (home_buttons_side_ui), а не в chat_ui. Тест проверяет реальный метод.
+        app.home_buttons_side_ui(ui);
         app.header_ui(ui);
-        let _ = &mut h_ctx;
         render_live_run(ui, live, true, Some(12.0));
     }
 }
