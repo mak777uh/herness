@@ -1,0 +1,23 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-506 UI window chrome: custom graphite titlebar with minimize/maximize-restore/fullscreen/close buttons, drag/double-click; main window starts maximized (work area, not borderless fullscreen), native system decorations removed to eliminate white strip; titlebar tests 3/3; gnu release built; offscreen screenshot verified; live candidate launched and verified maximized with buttons via CUA; deployed next2 exe because running old exe is locked; original process untouched",
+  "agent_impact": "no",
+  "agent_note": "UI-only change in C:/111/herness-ui-rs commit 242afd4 (src/main.rs, src/app.rs, src/app/titlebar.rs); root herness contracts unaffected",
+  "reason": "Owner reported white strip on top and no minimize/maximize buttons, and said herness always starts minimized, wanted full screen default and all herness colors. Implemented own in-app graphite titlebar (theme::BG) with buttons Свернуть/Развернуть-Восстановить/Полный экран/Закрыть using ViewportCommand; drag bar/double-click; main.rs .with_decorations(false).with_resizable(true).with_maximized(true) for normal launch (screenshot and HERNESS_UI_WINDOWED=1 keep windowed size). Note maximized is windowed full work-area (1920x1020) not borderless fullscreen; fullscreen toggle button remains. Built release rc0; titlebar unit tests 3/3 passed; offscreen screenshot verified graphite titlebar dark, no white strip, buttons visible. Launched staged herness-ui-next2.exe (hash 9643...) in background; CUA verified window bounds 1920x1020 maximized by default with titlebar buttons and no white strip; temporary test instances 27376/3124 then stopped, original user process 28848 untouched. Tried deploying to C:/Users/Admin/herness-ui/herness-ui.exe but in use; latest candidate available at herness-ui-next2.exe (identical build hash).",
+  "limitations": "Running original process 28848 still old binary (locked) — needs restart to load new UI. New exe staged at C:/Users/Admin/herness-ui/herness-ui-next2.exe (copy latest hash), original herness-ui.exe remains old until restart/replacement. herness-ui repo archived on GitHub (push 403) so commit local only. Interactive click tests on custom titlebar not executed via real mouse (CUA getApp timed out after direct launch; read-bound verification succeeded on two test instances); tested command mapping unit + visual via screenshots + native maximize/restore button accessibility. Fullscreen default NOT chosen (chose maximized work area for OS buttons/taskbar), explicit fullscreen toggle exists. Auto-minimize setting was already false in state, no evidence of forced startup minimize from code; reported always minimized may be window hidden/behind/white chrome; maximized default fixes sizing. Other pre-existing UI tests had 13 temp PermissionDenied failures due environment temp dir; not caused by this change.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app/titlebar.rs"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/main.rs"
+    },
+    {
+      "kind": "test",
+      "ref": "cargo gnu test --release --bin herness-ui titlebar -> 3 passed; release build rc0; offscreen screenshot C:/111/herness-lab/tmp/t506-shot/shot.png; live next2 bounds 1920x1020 maximized accessible buttons Восстановить/Свернуть/Закрыть",
+      "rc": 0
+    }
+  ]
+}
