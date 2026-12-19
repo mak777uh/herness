@@ -1,0 +1,29 @@
+{
+  "put_returned": 10,
+  "sink_buf_hex": "6162636465666768696a",
+  "snapshot": {
+    "schema": "herness.bounded-write-queue.v1",
+    "max_bytes": 100,
+    "max_items": 5,
+    "pending_bytes": 0,
+    "pending_items": 0,
+    "total_written": 10,
+    "total_rejected": 0,
+    "sink_calls": 3,
+    "partial_writes": 2,
+    "closed": false,
+    "closed_reason": ""
+  },
+  "errors": {
+    "overflow": {
+      "type": "QueueFullError",
+      "code": "bytes",
+      "msg": "bytes: byte budget 4 exceeded (pending 4, need 1)"
+    },
+    "closed": {
+      "type": "QueueClosedError",
+      "code": "closed",
+      "msg": "closed: done"
+    }
+  }
+}

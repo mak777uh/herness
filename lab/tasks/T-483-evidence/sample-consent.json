@@ -1,0 +1,75 @@
+{
+  "schema": "herness.lease-consent.v1",
+  "samples": {
+    "ask": {
+      "status": "pending",
+      "record": {
+        "agent": "agent-1",
+        "cell": "web",
+        "capability": "web.fetch",
+        "status": "pending",
+        "granted_at": 0.0,
+        "expires_at": 0.0,
+        "granted_by": "",
+        "reason": "search",
+        "generation": 0,
+        "asked_at": 1000.0,
+        "revoked_at": 0.0,
+        "revoked_by": ""
+      }
+    },
+    "check_pending": {
+      "allowed": false,
+      "code": "consent-pending",
+      "generation": 0,
+      "expires_at": null
+    },
+    "grant": {
+      "agent": "agent-1",
+      "cell": "web",
+      "capability": "web.fetch",
+      "status": "granted",
+      "granted_at": 1000.0,
+      "expires_at": 1100.0,
+      "granted_by": "owner:alice",
+      "reason": "search",
+      "generation": 1,
+      "asked_at": 1000.0,
+      "revoked_at": 0.0,
+      "revoked_by": ""
+    },
+    "check_granted_ok": {
+      "allowed": true,
+      "code": "ok",
+      "generation": 1,
+      "expires_at": 1100.0
+    },
+    "check_no_lease": {
+      "allowed": false,
+      "code": "lease-required",
+      "generation": 1,
+      "expires_at": 1100.0
+    },
+    "revoke": {
+      "agent": "agent-1",
+      "cell": "web",
+      "capability": "web.fetch",
+      "status": "revoked",
+      "granted_at": 1000.0,
+      "expires_at": 1100.0,
+      "granted_by": "owner:alice",
+      "reason": "search",
+      "generation": 2,
+      "asked_at": 1000.0,
+      "revoked_at": 1000.0,
+      "revoked_by": "owner:alice"
+    },
+    "check_revoked": {
+      "allowed": false,
+      "code": "consent-revoked",
+      "generation": 2,
+      "expires_at": 1100.0
+    },
+    "jsonl_lines": 3
+  }
+}

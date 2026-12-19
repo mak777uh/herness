@@ -1,0 +1,14 @@
+{
+  "task": "T-483",
+  "date": "2026-12-19",
+  "tests": "8/8 OK",
+  "grant_generation": 2,
+  "revoke_generation": 2,
+  "jsonl_lines": 3,
+  "sha256": {
+    "core/lease_consent.py": "b8195d83c3627a75261bb23f3cb6e6ef7ac8c152a2416ab1cb5ceff0fc056139",
+    "tests/test_t483_lease_consent.py": "c4190ff47178fdf060752a15ff4002e64422ff5bb1c677b088b061c0fe15a60c",
+    "lab/tasks/T-483-evidence/unittest-t483.log": "d8ddb7256e68f9708a970c31250c2b3ff3667dc98a8f251d07ba7241b03a6869",
+    "lab/tasks/T-483-evidence/sample-consent.json": "e0e13bd0f50a75e16a3d1b654171006a6affc6c69665faa6c23c40f298efb7c9"
+  }
+}

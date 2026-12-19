@@ -1,0 +1,11 @@
+{
+  "task": "T-482",
+  "date": "2026-12-19",
+  "tests": "10 ran: 9 OK + 1 skipped (symlink creation not permitted); junction test executed (log)",
+  "sha256": {
+    "core/process_containment.py": "7d0dbf226d116632f751aab65e74c071fb50ada817741760736edad81fef8112",
+    "tests/test_t482_process_containment.py": "2365e40da8c936d9760b66809df3ab8cc90c6a113abe5a7b470074d13d0acd50",
+    "lab/tasks/T-482-evidence/unittest-t482.log": "aad1d111ef6a87da31fc9da59c2745407795592bd4c86898bc0da90eb653ee8d",
+    "lab/tasks/T-482-evidence/sample-containment.json": "f8be533f21ba875c4a8518b278ecb3719ec9a964346176971cd5780cff1e3fc2"
+  }
+}

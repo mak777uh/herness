@@ -1,0 +1,96 @@
+{
+  "schema": "herness.tool-cell-manifest.v1",
+  "samples": {
+    "data_ok": {
+      "ok": true,
+      "manifest": {
+        "schema": "herness.tool-cell-manifest.v1",
+        "manifest_version": 1,
+        "cell_id": "data-metrics",
+        "version": 1,
+        "execution_profile": "data",
+        "capabilities": [
+          "data.read",
+          "data.metrics"
+        ],
+        "limits": {
+          "max_calls": 3,
+          "max_bytes": 65536,
+          "ttl_s": 3600
+        },
+        "trust": "untrusted_cell",
+        "description": "",
+        "secrets": false
+      }
+    },
+    "trusted_ok": {
+      "ok": true,
+      "manifest": {
+        "schema": "herness.tool-cell-manifest.v1",
+        "manifest_version": 1,
+        "cell_id": "web-fetch",
+        "version": 1,
+        "execution_profile": "trusted-worker",
+        "capabilities": [
+          "web.fetch",
+          "web.search"
+        ],
+        "limits": {
+          "max_calls": 5,
+          "max_bytes": 4096,
+          "ttl_s": 60
+        },
+        "trust": "agent_local",
+        "description": "",
+        "secrets": true
+      }
+    },
+    "secrets_bad": {
+      "ok": false,
+      "code": "secrets-not-allowed",
+      "message": "secrets-not-allowed: secrets=True is not allowed in profile 'sandboxed-ui'"
+    },
+    "cap_outside_profile": {
+      "ok": false,
+      "code": "capability-outside-profile",
+      "message": "capability-outside-profile: capability 'web.fetch' exceeds profile 'data'"
+    },
+    "unknown_key": {
+      "ok": false,
+      "code": "unknown-key",
+      "message": "unknown-key: unknown manifest keys: ['extra']"
+    },
+    "trusted_untrusted": {
+      "ok": false,
+      "code": "profile-trust-mismatch",
+      "message": "profile-trust-mismatch: trusted-worker requires trust=agent_local (untrusted_cell cannot request full authority)"
+    },
+    "register": {
+      "base_cells": [
+        "web",
+        "browser",
+        "code",
+        "files"
+      ],
+      "new_cells": [
+        "web",
+        "browser",
+        "code",
+        "files",
+        "web-fetch"
+      ],
+      "new_cell": {
+        "name": "web-fetch",
+        "kind": "web",
+        "trust": "agent_local",
+        "capabilities": [
+          "web.fetch",
+          "web.search"
+        ],
+        "max_result_bytes": 65536,
+        "max_calls": 3,
+        "shared": false
+      }
+    }
+  }
+}

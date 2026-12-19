@@ -1,0 +1,13 @@
+test_append_only_jsonl_and_replay (__main__.ConsentTests.test_append_only_jsonl_and_replay) ... ok
+test_ask_pending_then_grant_requires_owner (__main__.ConsentTests.test_ask_pending_then_grant_requires_owner) ... ok
+test_check_requires_valid_lease_too (__main__.ConsentTests.test_check_requires_valid_lease_too) ... ok
+test_corrupt_log_and_bad_inputs (__main__.ConsentTests.test_corrupt_log_and_bad_inputs) ... ok
+test_double_grant_and_ask_states (__main__.ConsentTests.test_double_grant_and_ask_states) ... ok
+test_expiry (__main__.ConsentTests.test_expiry) ... ok
+test_record_and_records_dict (__main__.ConsentTests.test_record_and_records_dict) ... ok
+test_revoke_increments_generation_and_blocks (__main__.ConsentTests.test_revoke_increments_generation_and_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.052s
+
+OK

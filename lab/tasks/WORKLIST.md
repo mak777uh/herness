@@ -1,34 +1,26 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:01:06Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:05:21Z`.
 
 ## Сводка
 - всего задач: 188
-- open: 3; active: 4; blocked: 62; done: 119
+- open: 0; active: 3; blocked: 62; done: 123
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-481` — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
-  - goal: From ORCA T-470 (AcpWriteQueue): pure core/bounded_write_queue.py: BoundedWriteQueue(max_bytes, max_items): put/write with byte budget, pending bytes accounting, overflow typed QueueFullError (not waiting forever), closed typed QueueClosedError, flush/drain, snapshot; thread-safe lock; deterministic tests with fake sink incl partial writes; no sockets/real stdio; evidence/report.
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-481` · impact 4 · M · tie 940 — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
-- `T-482` · impact 4 · M · tie 940 — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
-- `T-483` · impact 4 · M · tie 940 — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-480` — P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -159,6 +151,10 @@
 
 ## Закрытые (последние)
 
+- `T-483` — PASS · 2026-12-19T18:05:21Z — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
+- `T-482` — PASS · 2026-12-19T18:03:46Z — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
+- `T-481` — PASS · 2026-12-19T18:02:49Z — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
+- `T-480` — PASS · 2026-12-19T18:02:09Z — P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests
 - `T-478` — PASS · 2026-12-19T18:00:32Z — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
 - `T-477` — PASS · 2026-12-19T17:59:53Z — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
 - `T-475` — PASS · 2026-12-19T17:59:01Z — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
@@ -175,10 +171,6 @@
 - `T-466` — PARTIAL · 2026-12-19T17:44:22Z — P0 EONP audit: canonical R0 network search inventory — one canonical module/CLI/API contract, test manifest, deprecated paths, fix contradictory docs
 - `T-465` — PASS · 2026-12-19T17:43:15Z — web_search audit F5 P0: tool_cells scaffold is not a verified/authenticated bridge — rename/doc-honesty + minimal authenticated capability lease + budget record BEFORE handler (call id, (lease,agent,cell) key) tests
 - `T-461` — PASS · 2026-12-19T17:41:34Z — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
-- `T-464` — PASS · 2026-12-19T17:40:45Z — web_search audit F2 P0: publish missing test helper(s) so clean checkout unittest tests.test_web_search_r0 collects (currently cannot import _web_r0_imports) — verify from temp copy
-- `T-460` — PASS · 2026-12-19T17:37:13Z — P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests
-- `T-459` — PASS · 2026-12-19T17:33:54Z — P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests
-- `T-463` — PARTIAL · 2026-12-19T17:33:53Z — External audit intake (network-search): preserve raw + triage F1-F8 and 25 recommendations as plan (input accepted, no activation)
 
 ## Stuck-guard
 

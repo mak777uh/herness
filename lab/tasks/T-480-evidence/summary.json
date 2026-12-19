@@ -1,0 +1,25 @@
+{
+  "task": "T-480",
+  "date": "2026-12-19",
+  "tests": "11/11 OK",
+  "profiles": [
+    "data",
+    "declarative",
+    "sandboxed-ui",
+    "trusted-worker"
+  ],
+  "registered_cells": [
+    "web",
+    "browser",
+    "code",
+    "files",
+    "web-fetch"
+  ],
+  "sha256": {
+    "core/tool_cell_manifest.py": "577a90e621b0e6e9d4bdda2133e4a761c24c5aaa3ccbe6761e3fe50cdc5ac63d",
+    "tests/test_t480_tool_cell_manifest.py": "b8df258127d3de785b4b4428a11f5a4a1b7e846424e3204743c1e0b5a7f71096",
+    "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md": "f0af4e1821f011c11070167dce2375d114b7693378e2a3cd741a046beac1e4b2",
+    "lab/tasks/T-480-evidence/unittest-t480.log": "7d7988db729681f6c4210661d688cd7d51059fdbd8eb815cd81bb5d2d36c80e8",
+    "lab/tasks/T-480-evidence/sample-manifest.json": "3b15d9d29ec327c963018f7b06741999a4a20de8047832e20c691a841381eac9"
+  }
+}

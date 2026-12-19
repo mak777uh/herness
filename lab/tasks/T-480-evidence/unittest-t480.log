@@ -1,0 +1,16 @@
+test_bad_ids_versions_profiles (__main__.ManifestTests.test_bad_ids_versions_profiles) ... ok
+test_capabilities_validation (__main__.ManifestTests.test_capabilities_validation) ... ok
+test_capability_outside_profile (__main__.ManifestTests.test_capability_outside_profile) ... ok
+test_limits_validation (__main__.ManifestTests.test_limits_validation) ... ok
+test_profiles_enum (__main__.ManifestTests.test_profiles_enum) ... ok
+test_secrets_not_allowed_untrusted_profiles (__main__.ManifestTests.test_secrets_not_allowed_untrusted_profiles) ... ok
+test_strict_unknown_keys (__main__.ManifestTests.test_strict_unknown_keys) ... ok
+test_terminal_only_trusted_worker (__main__.ManifestTests.test_terminal_only_trusted_worker) ... ok
+test_to_tool_cell_and_register (__main__.ManifestTests.test_to_tool_cell_and_register) ... ok
+test_trusted_worker_requires_agent_local (__main__.ManifestTests.test_trusted_worker_requires_agent_local) ... ok
+test_valid_all_profiles (__main__.ManifestTests.test_valid_all_profiles) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.050s
+
+OK

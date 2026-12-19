@@ -1,0 +1,17 @@
+test_block_with_timeout_backpressure (__main__.QueueTests.test_block_with_timeout_backpressure) ... ok
+test_byte_budget_overflow_typed_not_waiting (__main__.QueueTests.test_byte_budget_overflow_typed_not_waiting) ... ok
+test_closed_state_typed_errors (__main__.QueueTests.test_closed_state_typed_errors) ... ok
+test_empty_and_type (__main__.QueueTests.test_empty_and_type) ... ok
+test_invalid_ctor (__main__.QueueTests.test_invalid_ctor) ... ok
+test_item_capacity_overflow (__main__.QueueTests.test_item_capacity_overflow) ... ok
+test_no_timeout_block_refuses_in_typed_error (__main__.QueueTests.test_no_timeout_block_refuses_in_typed_error) ... ok
+test_partial_writes_keep_remainder_and_flush (__main__.QueueTests.test_partial_writes_keep_remainder_and_flush) ... ok
+test_put_accounting_without_sink (__main__.QueueTests.test_put_accounting_without_sink) ... ok
+test_sink_failure_typed_and_item_preserved (__main__.QueueTests.test_sink_failure_typed_and_item_preserved) ... ok
+test_sink_full_write_and_snapshot (__main__.QueueTests.test_sink_full_write_and_snapshot) ... ok
+test_thread_safety_producers_budget (__main__.QueueTests.test_thread_safety_producers_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.161s
+
+OK

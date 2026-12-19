@@ -1,0 +1,22 @@
+{
+  "schema": "herness.process-containment.v1",
+  "samples": {
+    "read": {
+      "path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\t482-sample-9w22537d\\ws\\src\\a.txt",
+      "bytes": "hello",
+      "fd_closed_after": false
+    },
+    "traversal": {
+      "ok": false,
+      "code": "traversal"
+    },
+    "protected": {
+      "ok": false,
+      "code": "protected-path"
+    },
+    "missing": {
+      "ok": false,
+      "code": "not-exists"
+    }
+  }
+}

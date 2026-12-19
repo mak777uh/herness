@@ -1,0 +1,15 @@
+test_absolute_traversal_protected_refused (__main__.ContainmentTests.test_absolute_traversal_protected_refused) ... ok
+test_append_works_and_file_unchanged_on_read (__main__.ContainmentTests.test_append_works_and_file_unchanged_on_read) ... ok
+test_hardlink_to_outside_refused (__main__.ContainmentTests.test_hardlink_to_outside_refused) ... ok
+test_junction_component_refused (__main__.ContainmentTests.test_junction_component_refused) ... ok
+test_missing_and_create_flags (__main__.ContainmentTests.test_missing_and_create_flags) ... ok
+test_safe_read_and_context_close (__main__.ContainmentTests.test_safe_read_and_context_close) ... ok
+test_symlink_component_refused (__main__.ContainmentTests.test_symlink_component_refused) ... skipped 'symlink creation not permitted'
+test_toctou_swap_detected_via_fstat_vs_lstat (__main__.ContainmentTests.test_toctou_swap_detected_via_fstat_vs_lstat) ... ok
+test_unsupported_mode_and_bad_input (__main__.ContainmentTests.test_unsupported_mode_and_bad_input) ... ok
+test_write_and_read_functions (__main__.ContainmentTests.test_write_and_read_functions) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.237s
+
+OK (skipped=1)

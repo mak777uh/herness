@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T18:01:06Z",
+"updated_at": "2026-12-19T18:05:21Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10110,25 +10110,80 @@
 "kind": "fix",
 "goal": "From ORCA T-468/T-469 adoption (T-461 lease + T-465 policy-envelope): pure core/tool_cell_manifest.py: ManifestProfile enum data|declarative|sandboxed-ui|trusted-worker; CapabilityManifest(cell_id,version,execution_profile,capabilities[],limits{max_calls,max_bytes,ttl_s},trust,description,secrets:bool); validate_manifest(...) rejects unknown keys, bad ids, secrets=True in data/declarative profiles, operations outside profile (terminal only trusted-worker etc. per design doc); manifest → ToolMap/ToolCell registration helper; deterministic tests; docs note; no runtime wiring; evidence/report.",
 "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-19T18:01:06Z",
 "claimed_at": "2026-12-19T18:01:06Z",
-"finished_at": null,
+"finished_at": "2026-12-19T18:02:09Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t480_tool_cell_manifest.py: 11/11 OK (ManifestProfile enum data/declarative/sandboxed-ui/trusted-worker; strict unknown keys top+limits; bad cell/version/profile; secrets denied for untrusted profiles; capability outside profile; terminal only trusted-worker; trusted-worker needs agent_local; limits validation; to_tool_cell + register_manifest new ToolMap copy incl replace no dup + invalid refused)",
+"rc": 0,
+"sha256": "7d7988db729681f6c4210661d688cd7d51059fdbd8eb815cd81bb5d2d36c80e8"
+},
+{
+"kind": "command",
+"ref": "sample: data_ok/trusted_ok validated; error codes secrets-not-allowed/capability-outside-profile/unknown-key/profile-trust-mismatch; register web-fetch adds 5th cell to default ToolMap copy",
+"rc": 0,
+"sha256": "3b15d9d29ec327c963018f7b06741999a4a20de8047832e20c691a841381eac9"
+},
+{
+"kind": "file",
+"ref": "core/tool_cell_manifest.py",
+"sha256": "577a90e621b0e6e9d4bdda2133e4a761c24c5aaa3ccbe6761e3fe50cdc5ac63d"
+},
+{
+"kind": "file",
+"ref": "tests/test_t480_tool_cell_manifest.py",
+"sha256": "b8df258127d3de785b4b4428a11f5a4a1b7e846424e3204743c1e0b5a7f71096"
+},
+{
+"kind": "file",
+"ref": "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md",
+"sha256": "f0af4e1821f011c11070167dce2375d114b7693378e2a3cd741a046beac1e4b2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-480-evidence/unittest-t480.log",
+"sha256": "7d7988db729681f6c4210661d688cd7d51059fdbd8eb815cd81bb5d2d36c80e8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-480-evidence/sample-manifest.json",
+"sha256": "3b15d9d29ec327c963018f7b06741999a4a20de8047832e20c691a841381eac9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-480-evidence/summary.json",
+"sha256": "0cda0074000e72268a4605667886dc12c4fc7619f75d3bf88bff2d6a2be399bc"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-480-EXECUTOR.md",
+"sha256": "77af65b1c9e2cf36450ba23da701a7d2ed9ea1bc224aa2d9e8e9c9b7ef056cc5"
+}
+],
+"limitations": "Pure in-memory helper not wired into ToolRouter/runtime/T-461 lease/T-465 bridge; kind derived heuristically from cell_id prefix/capabilities; authority levels static table not cryptographic; register_manifest builds in-memory ToolMap copy only; no disk/network/secrets.",
+"reason": "Implemented core/tool_cell_manifest.py: ManifestProfile enum data|declarative|sandboxed-ui|trusted-worker; CapabilityManifest with capabilities vocabulary, limits(max_calls,max_bytes,ttl_s), trust, secrets; strict validation rejecting unknown keys, bad ids, secrets=True in untrusted profiles, capability/terminal outside profile, trusted-worker requires agent_local; to_tool_cell + register_manifest ToolMap copy helper; docs note appended; 11/11 deterministic tests + samples.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Pure Python manifest helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing tool-cell manifest contract (herness.tool-cell-manifest.v1): CapabilityManifest with execution profiles data/declarative/sandboxed-ui/trusted-worker, strict unknown-key validation, secrets denied outside trusted-worker, limits; to_tool_cell/register_manifest copy helper — not wired to runtime.",
+"agent_evidence": [
+"core/tool_cell_manifest.py ManifestProfile/CapabilityManifest/validate_manifest/register_manifest/ManifestError",
+"tests/test_t480_tool_cell_manifest.py 11/11: positive all profiles + negative unknown keys/bad ids/secrets untrusted/capability outside profile/terminal rule/limits; register copy",
+"lab/tasks/T-480-evidence/sample-manifest.json"
+]
 },
 {
 "id": "T-481",
@@ -10136,25 +10191,75 @@
 "kind": "fix",
 "goal": "From ORCA T-470 (AcpWriteQueue): pure core/bounded_write_queue.py: BoundedWriteQueue(max_bytes, max_items): put/write with byte budget, pending bytes accounting, overflow typed QueueFullError (not waiting forever), closed typed QueueClosedError, flush/drain, snapshot; thread-safe lock; deterministic tests with fake sink incl partial writes; no sockets/real stdio; evidence/report.",
 "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-19T18:01:06Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T18:02:09Z",
+"finished_at": "2026-12-19T18:02:49Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t481_bounded_write_queue.py: 12/12 OK (byte budget + item capacity typed QueueFullError, timeout backpressure + consumer wake, closed QueueClosedError, sink full/partial writes/zero progress, SinkError typed with item preserved, snapshot accounting, 8 threads budget respecting, drain/empty/type)",
+"rc": 0,
+"sha256": "94bbdc11e651bd2e4dfed94e5428640da316f110d78cd881817382ce745d4ef9"
+},
+{
+"kind": "command",
+"ref": "sample: put 10B sink chunk 4 -> all written partial_writes; overflow code=bytes; closed code=closed",
+"rc": 0,
+"sha256": "09dd2faffa0601d96a8a5be589a63b680338441790a839f2df37f319a8641f72"
+},
+{
+"kind": "file",
+"ref": "core/bounded_write_queue.py",
+"sha256": "f4413e7e32080f6abf7afb9f828afbe96d507f63560fd030b11f4b8e09aed815"
+},
+{
+"kind": "file",
+"ref": "tests/test_t481_bounded_write_queue.py",
+"sha256": "58700a47cedacc92b3e334ba09a546201cb8a0ccc553165da23f291a6a41e79a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-481-evidence/unittest-t481.log",
+"sha256": "94bbdc11e651bd2e4dfed94e5428640da316f110d78cd881817382ce745d4ef9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-481-evidence/sample-queue.json",
+"sha256": "09dd2faffa0601d96a8a5be589a63b680338441790a839f2df37f319a8641f72"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-481-evidence/summary.json",
+"sha256": "8f348cbdfec01dbbb94acda4aa162ffc58f5d1c5f0772cc276414acdca7dbd71"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-481-EXECUTOR.md",
+"sha256": "8a5f65a6d6587b4fb432f09fd372385e5dcb674c004545c5abf53c5bc91f928c"
+}
+],
+"limitations": "Pure in-memory queue not wired to ACP/stdio/socket runtime; synchronous sink called while lock held (slow sink backpressures producers); block=True timeout=None waits at most 30s then typed QueueFullError; no async; no network/secrets.",
+"reason": "Implemented core/bounded_write_queue.py: BoundedWriteQueue(max_bytes, max_items, sink) with put/write byte+item budgets, typed QueueFullError(bytes/capacity/timeout), QueueClosedError, SinkError; partial-write offsets against fake sink, zero-progress flush timeout, drain, snapshot, thread-safe Condition; 12/12 deterministic tests + samples.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Pure Python queue helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing bounded write queue contract (herness.bounded-write-queue.v1): byte/item budgets, typed QueueFullError/QueueClosedError/SinkError, partial-write offsets, backpressure timeout, snapshot — not wired to runtime.",
+"agent_evidence": [
+"core/bounded_write_queue.py BoundedWriteQueue/QueueFullError/QueueClosedError/SinkError",
+"tests/test_t481_bounded_write_queue.py 12/12: positive put/partial sink + negative overflow/capacity/timeout/closed/sink failure, thread budget",
+"lab/tasks/T-481-evidence/sample-queue.json"
+]
 },
 {
 "id": "T-482",
@@ -10162,25 +10267,75 @@
 "kind": "fix",
 "goal": "From ORCA T-470 scratch-edit approval boundary + T-475 follow-up: pure helper core/process_containment.py: safe_open_under_root(root, rel, mode, *, flags) using canonical root + lstat check no symlink at each component, reject .git/.ssh/.env/secrets, reject hard links outside root, TOCTOU mitigation via open + fstat on open fd (verify inode/dev matches lstat), typed errors; deterministic tests incl junctions/symlink skip if unsupported; no runtime wiring; evidence/report.",
 "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-19T18:01:06Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T18:02:50Z",
+"finished_at": "2026-12-19T18:03:46Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t482_process_containment.py: 10 ran, 9 OK + 1 skipped (symlink creation not permitted); junction-refused ok; absolute/traversal/protected refused; create xb exclusive already-exists; missing not-exists; TOCTOU swapped open -> toctou-mismatch; hardlink refused (nlink>1); ab append; read_contained_text max_bytes",
+"rc": 0,
+"sha256": "aad1d111ef6a87da31fc9da59c2745407795592bd4c86898bc0da90eb653ee8d"
+},
+{
+"kind": "command",
+"ref": "sample containment: read ok; traversal/protected/missing typed codes",
+"rc": 0,
+"sha256": "f8be533f21ba875c4a8518b278ecb3719ec9a964346176971cd5780cff1e3fc2"
+},
+{
+"kind": "file",
+"ref": "core/process_containment.py",
+"sha256": "7d0dbf226d116632f751aab65e74c071fb50ada817741760736edad81fef8112"
+},
+{
+"kind": "file",
+"ref": "tests/test_t482_process_containment.py",
+"sha256": "2365e40da8c936d9760b66809df3ab8cc90c6a113abe5a7b470074d13d0acd50"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-482-evidence/unittest-t482.log",
+"sha256": "aad1d111ef6a87da31fc9da59c2745407795592bd4c86898bc0da90eb653ee8d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-482-evidence/sample-containment.json",
+"sha256": "f8be533f21ba875c4a8518b278ecb3719ec9a964346176971cd5780cff1e3fc2"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-482-evidence/summary.json",
+"sha256": "6cf8627b43bf0d471d7b816ead87175af681a69cef36af55998c9b9c73e66606"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-482-EXECUTOR.md",
+"sha256": "d694b2e737d71fc9697d30298a46ded7821612f7e55733d3801513bbeff1ebfa"
+}
+],
+"limitations": "Symlink-component test skipped in this environment (symlink creation not permitted); junction (mklink /J) exercised ok; hardlink test may skip if OS disallows; TOCTOU check is fstat(open fd) vs pre-open lstat dev/ino (swap between those detected in test via monkeypatch); hardlinks conservatively refused on nlink>1; no runtime wiring; Windows 8.3/Unicode normalization not tested; no network.",
+"reason": "Implemented core/process_containment.py: safe_open_under_root(root, rel, mode) with canonical root, lstat each component refusing symlink/junction, protected .git/.ssh/.env/*.pem/*.key/credentials/secrets, hardlink refusal (nlink>1), O_NOFOLLOW/O_CLOEXEC, O_CREAT|O_EXCL for create/xb, fstat-vs-lstat (dev,ino) TOCTOU detection typed toctou-mismatch, read_contained_text/write_contained_text; tests 9 OK + 1 skipped symlink privilege; no runtime wiring.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Pure Python containment helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing contained-open contract (herness.process-containment.v1): safe_open_under_root canonical root + lstat each component refusing symlink/junction/protected/hardlink, TOCTOU fstat vs lstat dev/ino check, typed ContainmentError codes, read/write helpers; not wired to runtime.",
+"agent_evidence": [
+"core/process_containment.py safe_open_under_root/read_contained_text/write_contained_text/ContainmentError",
+"tests/test_t482_process_containment.py 10 ran: 9 OK + 1 skipped symlink privilege; negative traversal/protected/symlink-skip/junction/hardlink/toctou + positive read/create/append",
+"lab/tasks/T-482-evidence/sample-containment.json"
+]
 },
 {
 "id": "T-483",
@@ -10188,25 +10343,75 @@
 "kind": "fix",
 "goal": "From ORCA plugin capability+consent: pure core/lease_consent.py: ConsentRecord(agent, cell, capability, granted_at, expires_at, granted_by, reason, generation), ConsentStore append-only JSONL: ask() returns pending, grant() only explicit owner id string, revoke increments generation; check(lease/capability) requires valid unexpired consent + T-461-like lease; deterministic tests, no secrets; evidence/report.",
 "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-19T18:01:06Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T18:03:46Z",
+"finished_at": "2026-12-19T18:05:21Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t483_lease_consent.py: 8/8 OK (ask pending -> grant requires explicit owner id (system/auto/agent/self/empty refused); check requires unexpired consent AND valid lease (no lease lease-required, denied code passthrough, exception contained); expiry; revoke generation++; double grant already-granted; append-only JSONL replay restores state; corrupt-log; record/records)",
+"rc": 0,
+"sha256": "d8ddb7256e68f9708a970c31250c2b3ff3667dc98a8f251d07ba7241b03a6869"
+},
+{
+"kind": "command",
+"ref": "sample consent: ask pending, grant generation 1, check ok with lease, no-lease lease-required, revoke generation 2 consent-revoked, 3 JSONL lines",
+"rc": 0,
+"sha256": "e0e13bd0f50a75e16a3d1b654171006a6affc6c69665faa6c23c40f298efb7c9"
+},
+{
+"kind": "file",
+"ref": "core/lease_consent.py",
+"sha256": "b8195d83c3627a75261bb23f3cb6e6ef7ac8c152a2416ab1cb5ceff0fc056139"
+},
+{
+"kind": "file",
+"ref": "tests/test_t483_lease_consent.py",
+"sha256": "c4190ff47178fdf060752a15ff4002e64422ff5bb1c677b088b061c0fe15a60c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-483-evidence/unittest-t483.log",
+"sha256": "d8ddb7256e68f9708a970c31250c2b3ff3667dc98a8f251d07ba7241b03a6869"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-483-evidence/sample-consent.json",
+"sha256": "e0e13bd0f50a75e16a3d1b654171006a6affc6c69665faa6c23c40f298efb7c9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-483-evidence/summary.json",
+"sha256": "dd1d4a2165f7552b0317ac16135ffbb432ef1081c03d55d127b9809bcdf5e91f"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-483-EXECUTOR.md",
+"sha256": "b6fb68c95d043db2f64b87be428e46192712129fda2fa48b4d9d1f649d11185d"
+}
+],
+"limitations": "Pure helper not wired to runtime ToolRouter; lease integration via caller-provided lease_check/lease object adapter (e.g. T-461 LeaseTable.check wrapper); granted_by is a declared string not cryptographic authentication; JSONL has no signature/HMAC so external tampering not detectable; grant without prior ask allowed with explicit owner id; no network/secrets.",
+"reason": "Implemented core/lease_consent.py: ConsentRecord + ConsentStore append-only JSONL (ask pending, grant only explicit owner id rejecting system/auto/agent/self/empty, expires_at/ttl, revoke increments generation, replay restores, corrupt-log), check requires valid unexpired consent AND valid lease (lease_check/lease object; consent alone -> lease-required), pending/records; 8/8 deterministic tests + samples.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Pure Python consent store helper only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing consent contract (herness.lease-consent.v1): ConsentRecord/ConsentStore ask->pending, grant requires explicit owner id string, revoke increments generation, check requires unexpired consent AND valid lease evidence (lease_check or lease dict/object), append-only JSONL replay — not wired to runtime.",
+"agent_evidence": [
+"core/lease_consent.py ConsentRecord/ConsentStore/ConsentError",
+"tests/test_t483_lease_consent.py 8/8: explicit owner validation, expiry/revoke generation, check lease-required/lease-expired/ok, append-only JSONL replay/corrupt-log",
+"lab/tasks/T-483-evidence/sample-consent.json"
+]
 }
 ]
 }

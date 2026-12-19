@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python manifest helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing tool-cell manifest contract (herness.tool-cell-manifest.v1): CapabilityManifest with execution profiles data/declarative/sandboxed-ui/trusted-worker, strict unknown-key validation, secrets denied outside trusted-worker, limits; to_tool_cell/register_manifest copy helper — not wired to runtime.",
+  "agent_evidence": [
+    "core/tool_cell_manifest.py ManifestProfile/CapabilityManifest/validate_manifest/register_manifest/ManifestError",
+    "tests/test_t480_tool_cell_manifest.py 11/11: positive all profiles + negative unknown keys/bad ids/secrets untrusted/capability outside profile/terminal rule/limits; register copy",
+    "lab/tasks/T-480-evidence/sample-manifest.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t480_tool_cell_manifest.py: 11/11 OK (ManifestProfile enum data/declarative/sandboxed-ui/trusted-worker; strict unknown keys top+limits; bad cell/version/profile; secrets denied for untrusted profiles; capability outside profile; terminal only trusted-worker; trusted-worker needs agent_local; limits validation; to_tool_cell + register_manifest new ToolMap copy incl replace no dup + invalid refused)",
+      "rc": 0,
+      "sha256": "7d7988db729681f6c4210661d688cd7d51059fdbd8eb815cd81bb5d2d36c80e8"
+    },
+    {
+      "kind": "command",
+      "ref": "sample: data_ok/trusted_ok validated; error codes secrets-not-allowed/capability-outside-profile/unknown-key/profile-trust-mismatch; register web-fetch adds 5th cell to default ToolMap copy",
+      "rc": 0,
+      "sha256": "3b15d9d29ec327c963018f7b06741999a4a20de8047832e20c691a841381eac9"
+    },
+    {
+      "kind": "file",
+      "ref": "core/tool_cell_manifest.py",
+      "sha256": "577a90e621b0e6e9d4bdda2133e4a761c24c5aaa3ccbe6761e3fe50cdc5ac63d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t480_tool_cell_manifest.py",
+      "sha256": "b8df258127d3de785b4b4428a11f5a4a1b7e846424e3204743c1e0b5a7f71096"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/tool-architecture/TRIAD-TOOL-CELLS-R0.md",
+      "sha256": "f0af4e1821f011c11070167dce2375d114b7693378e2a3cd741a046beac1e4b2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-480-evidence/unittest-t480.log",
+      "sha256": "7d7988db729681f6c4210661d688cd7d51059fdbd8eb815cd81bb5d2d36c80e8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-480-evidence/sample-manifest.json",
+      "sha256": "3b15d9d29ec327c963018f7b06741999a4a20de8047832e20c691a841381eac9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-480-evidence/summary.json",
+      "sha256": "0cda0074000e72268a4605667886dc12c4fc7619f75d3bf88bff2d6a2be399bc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-480-EXECUTOR.md",
+      "sha256": "77af65b1c9e2cf36450ba23da701a7d2ed9ea1bc224aa2d9e8e9c9b7ef056cc5"
+    }
+  ],
+  "limitations": "Pure in-memory helper not wired into ToolRouter/runtime/T-461 lease/T-465 bridge; kind derived heuristically from cell_id prefix/capabilities; authority levels static table not cryptographic; register_manifest builds in-memory ToolMap copy only; no disk/network/secrets.",
+  "reason": "Implemented core/tool_cell_manifest.py: ManifestProfile enum data|declarative|sandboxed-ui|trusted-worker; CapabilityManifest with capabilities vocabulary, limits(max_calls,max_bytes,ttl_s), trust, secrets; strict validation rejecting unknown keys, bad ids, secrets=True in untrusted profiles, capability/terminal outside profile, trusted-worker requires agent_local; to_tool_cell + register_manifest ToolMap copy helper; docs note appended; 11/11 deterministic tests + samples."
+}

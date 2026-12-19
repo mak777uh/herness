@@ -1,0 +1,14 @@
+{
+  "task": "T-481",
+  "date": "2026-12-19",
+  "tests": "12/12 OK",
+  "sample_put": 10,
+  "overflow_code": "bytes",
+  "closed_code": "closed",
+  "sha256": {
+    "core/bounded_write_queue.py": "f4413e7e32080f6abf7afb9f828afbe96d507f63560fd030b11f4b8e09aed815",
+    "tests/test_t481_bounded_write_queue.py": "58700a47cedacc92b3e334ba09a546201cb8a0ccc553165da23f291a6a41e79a",
+    "lab/tasks/T-481-evidence/unittest-t481.log": "94bbdc11e651bd2e4dfed94e5428640da316f110d78cd881817382ce745d4ef9",
+    "lab/tasks/T-481-evidence/sample-queue.json": "09dd2faffa0601d96a8a5be589a63b680338441790a839f2df37f319a8641f72"
+  }
+}
