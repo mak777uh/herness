@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T11:03:55Z",
+"updated_at": "2026-12-19T11:11:42Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2407,25 +2407,66 @@
 "kind": "build",
 "goal": "D-142: curated project knowledge base separate from journals; knowledge.json herness.knowledge.r1 notes with id/title/summary/body/tags/links/goal_refs/source_refs/author/revisions; strict validation; list+search/tags, node-link graph with zoom/pan/fit/selection; notes linkable to one/many goals; agent-readable context/search; UI consistent with Goal Map. No arbitrary dump; knowledge enters via Inbox triage. Design + smallest tested slice. D-143: two structures (nested tree/list + graph) over same data; tags & backlinks; long working docs (harness lists) not only atomic cards; new working notes may be saved unlinked/unplaced (owner decision 19.12: min-1-link revoked); fast structured add for agents. Insight/scientific graph deferred. AUDIT 19.12: schema/API/read first (stable ids, revisions, source_refs, tags/aliases, links/backlinks, goal_refs/task_refs), then human views (nested outline+graph); epistemic_status for claims (fact/hypothesis/opinion/decision/assumption/unknown/conflicted, no pseudo confidence); owner decision 19.12: unplaced allowed; min-1-link revoked for working notes; no vector search R1. INBOX audit: knowledge fields candidate|accepted|deprecated, author/source, scope, validity_start/end, supersedes/superseded_by, observation/preference/decision/verified claim; reference existing CLAIMS/NOT-CLAIMED/ASSUMPTIONS/ADR by stable ID without parallel truth; links optional; raw capture unaffected. INBOX-R2: knowledge = claim + validity context + provenance; source_refs may point to inbox raw envelope; agent push into ContextPack with ack, human pull via graph/list; conflicts explicit COMPATIBLE<RESOLVED<UNDETERMINED<CONFLICT and supersedes; NOT-KNOWN register; no silent overwrite. OWNER 19.12.2026: видимой «системы знаний»/кнопки пока нет; T-360 — только provisional knowledge refs в инспекторе. Полная система «Заметки» остаётся T-356 open (не потеряна, стоит в R2-плане).",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 971,
 "created_at": "2026-12-19T00:20:28Z",
 "claimed_at": "2026-12-19T11:03:01Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:09:48Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-356-evidence/lib-t356.log",
+"rc": 0,
+"sha256": "6ba502bb9a7e0cbe684de3d985a44fe926a9aa47b36dc3a0b259380befb455fe"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-356-evidence/lib-knowledge-refs.log",
+"rc": 0,
+"sha256": "cc7a877db2622d6e4a5efcd21605c971cceb3b6491f1e848bec2eef96052fdac"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-356-evidence/bin-t356-ui.log",
+"rc": 0,
+"sha256": "3e369d32d7d1eec231faa6e27d48387a4ae4f46a484fb88e6e2751ca6b5acd05"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-356-evidence/build-bins.log",
+"rc": 0,
+"sha256": "b512efd559e623dbd772af9a0824de23d143db87387f2200275e143e75c4a37d"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\knowledge_refs.rs",
+"sha256": "63621d82426159dec227ea3c9e39a65e03977762fa43df32b8a788295422e089"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "9e91eddbbd6ad5b032c7dbc70bdd01e6332e5863e56223c37df050dfd960286d"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-356-EXECUTOR.md",
+"sha256": "7cc4bd12a46b55cc8f63fa2135a2f5068d85828d0ec2bebf2593dbd19ecc2624"
+}
+],
+"limitations": "PARTIAL; graph/outline/backlinks/Inbox-triage not implemented; link buttons pick first task/main as goal heuristic; no live CUA; tests with TEMP=target/tmp/t391 and gnu toolchain.",
+"reason": "Slice 1: WorkingNote/KnowledgeStore with unplaced notes, search, optional task/goal links, strict load + headless «Заметки» window (list/search/add/link hints) and home button wiring; lib 1/1+5/5 and t356 UI 1/1 pass. Not done: graph/outline/zoom, backlinks UI, Inbox-triage creation, agent-readable context, live screenshots.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "New «Знания» window with list and graph views."
+"ui_note": "New «Знания» window with list and graph views.",
+"ui_evidence": "Headless egui gate cargo test --bin herness-ui t356 rc 0 (lab/tasks/T-356-evidence/bin-t356-ui.log): notes modal paints «Заметки», «Новая заметка», «Сохранить заметку», search hint, note title from store; lib-t356.log 1/1. Report lab/reports/T-356-EXECUTOR.md; sources C:/111/herness-ui-rs/src/knowledge_refs.rs, C:/111/herness-ui-rs/src/app.rs."
 },
 {
 "id": "T-358",
@@ -3328,25 +3369,49 @@
 "kind": "build",
 "goal": "UI audit §5: one working entity across tree, queue, history, Inbox source, comments, evidence, context; unify inspectors and cross-links without duplicate data; not four new buttons; reduce navigation; reuse T-355/T-360/T-366/T-368; design + smallest safe UI slice, live CUA. System audit H-028: Entity Inspector / Work View is highest-value UI feature; human meaning compact, agent typed pack, one state; not internal table. Full audit F-18/I-6: UI pure projection ledger equality gate; owner-accepted metric; Entity Inspector.  Wide audit F-68: completed mixes manual owner assertion and verified result; keep manual as explicit owner assertion not independent verification; coordinate T-368/T-399.",
 "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 970,
 "created_at": "2026-12-19T01:20:57Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T11:09:55Z",
+"finished_at": "2026-12-19T11:11:37Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-376-evidence/bin-t376-ui.log",
+"rc": 0,
+"sha256": "56a3faa7f20590288d18d5b3dadff9b2bb85a982ce1fec915ddb32bf477a28c1"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-376-evidence/check-bins.log",
+"rc": 0,
+"sha256": "ebaf321e0285d9e2ea1403a79dd5c618ab024839af42fff42c8eca9332cbb210"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "3219bcca5312db15ce1516f34a04fb5edea9854be780cbc7cb9c158c28d0da70"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-376-EXECUTOR.md",
+"sha256": "4efdfce8de413b3491f0a72f23971d5b21ad6933d12b9c3adc8760cb4679d863"
+}
+],
+"limitations": "PARTIAL: inspector has no UI trigger button wired yet (state-driven modal); goal side and cross-view navigation missing; tests gnu toolchain TEMP=target/tmp/t391.",
+"reason": "Slice 1: read-only unified entity inspector projection + modal (state, manual vs checked verdict, context/source, comments/history counts, knowledge notes, evidence) tested headless. Not done: view triggers/cross-links, goal inspector, agent typed pack, live CUA.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Unified task/goal inspector/work entity view."
+"ui_note": "Unified task/goal inspector/work entity view.",
+"ui_evidence": "Headless egui gate cargo test --bin herness-ui t376 rc 0 (lab/tasks/T-376-evidence/bin-t376-ui.log): projection contains task title, queue state, manual-not-checked verdict, context, evidence, linked note; modal paints «Карточка сущности». Report lab/reports/T-376-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
 },
 {
 "id": "T-377",
@@ -3354,13 +3419,13 @@
 "kind": "build",
 "goal": "UI audit §7: three mandatory levels (Visual screens multiple sizes; Interaction real clicks/input/scroll/open/close/save/reopen; Usability periodic selected important work scenarios). Screenshot + unit tests cannot replace live CUA; evidence says which levels covered; usability not huge research per task. Policy text added 19.12; implement checklist/gate/schema + tests without making impossible evidence requirements.\n[MERGED T-389] Integrate owner UI-Review artifact (herness-ui-rs docs/UI-REVIEW-2026-12-19.md, tools/ui_style_check.py, baseline docs/ui-review-2026-12-19.json). Apply candidate P1 theme.blend_over blended contrast test, P2 composer central_width/feed_needs_relief+ur06_tests, P3 primary_btn galley measured width; add --inject mandatory; parity vectors; nightly non-blocking then CI after UR-06/UR-14 fixes; baseline overall FAIL census 476/234 contrast PASS layout FAIL2 WARN7 font FAIL 8.66 cpl88 clip-31.9; no silent gate. UI changes require live CUA. System audit closes with H-001 P0; all gates green before further layers; do not enable non-blocking style gate before fixes. Full audit F-18: style tool not impact; owner-accepted; UI==projection equality gate.",
 "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 966,
 "created_at": "2026-12-19T01:20:57Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:11:42Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,

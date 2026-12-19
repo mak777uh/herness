@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:03:55Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:11:37Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 16; active: 4; blocked: 62; done: 61
+- open: 15; active: 3; blocked: 62; done: 63
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,8 +18,6 @@
 
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-376` · impact 4 · L · tie 970 — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
-  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-409` · impact 4 · L · tie 969 — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
@@ -51,7 +49,6 @@
 
 ## Активные
 
-- `T-356` — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed) · owner: executor-ui · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
@@ -185,6 +182,8 @@
 
 ## Закрытые (последние)
 
+- `T-376` — PARTIAL · 2026-12-19T11:11:37Z — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
+- `T-356` — PARTIAL · 2026-12-19T11:09:48Z — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
 - `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
 - `T-383` — PARTIAL · 2026-12-19T11:02:47Z — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
 - `T-382` — PARTIAL · 2026-12-19T10:56:59Z — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
@@ -203,8 +202,6 @@
 - `T-414` — PASS · 2026-12-19T09:42:10Z — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
 - `T-393` — PASS · 2026-12-19T09:37:29Z — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
 - `T-434` — PASS · 2026-12-19T09:27:27Z — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
-- `T-400` — PASS · 2026-12-19T09:27:07Z — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
-- `T-391` — PASS · 2026-12-19T09:25:31Z — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
 
 ## Stuck-guard
 

@@ -1,0 +1,37 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: removed header dev chips Модули/Заявки; added human home buttons Входящие/Задачи/Заметки with running list/calm empty state; live card telemetry moved under collapsed Детали with human phase label. Headless t383 test passes. Remaining T-383 scope (flat plus-menu, history click scroll/insert, four-zone compare, live CUA) not done; STUCK_GUARD on repeated pwsh shape - stopped.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-383-evidence/bin-t383-ui.log",
+      "rc": 0,
+      "sha256": "4da1e58b8230757a7de0e26e2e987998d06913241dd85432273a60dcb8c1d353"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-383-evidence/bin-t381-reg.log",
+      "rc": 0,
+      "sha256": "c0ea5e08443f8fe506a8575391a4c8d07a4a38f0f1ddfde0510f462b5c57b7e3"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-383-evidence/check-bins.log",
+      "rc": 0,
+      "sha256": "25599db5d6b7c37abe6552007461d9ebca3985cb34942f4063a66fbc601882cc"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "beae7201eb3f969a7dc684fc3a2fa5ebe7c15c03de4961465ff189f12281c5d6"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-383-EXECUTOR.md",
+      "sha256": "3d07163074607a2a7536f01de82dfd872da3700cc0a4d05d1a536f92705b45f8"
+    }
+  ],
+  "limitations": "Partial due time and STUCK_GUARD; test renders reproduced home markup helper, not full chat_ui; Заметки opens dense tasks list as fallback; no live screenshots; gnu toolchain.",
+  "ui_evidence": "Headless egui gate cargo test --bin herness-ui t383 rc 0 (lab/tasks/T-383-evidence/bin-t383-ui.log): contains Входящие/Задачи/Заметки, no Модули/Заявки in header, live phase «думает», no TTFT outside collapsed Детали, calm empty and running label. Report lab/reports/T-383-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs.",
+  "commit": "e4447f4"
+}

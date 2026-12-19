@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Slice 1: read-only unified entity inspector projection + modal (state, manual vs checked verdict, context/source, comments/history counts, knowledge notes, evidence) tested headless. Not done: view triggers/cross-links, goal inspector, agent typed pack, live CUA.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-376-evidence/bin-t376-ui.log",
+      "rc": 0,
+      "sha256": "56a3faa7f20590288d18d5b3dadff9b2bb85a982ce1fec915ddb32bf477a28c1"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-376-evidence/check-bins.log",
+      "rc": 0,
+      "sha256": "ebaf321e0285d9e2ea1403a79dd5c618ab024839af42fff42c8eca9332cbb210"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "3219bcca5312db15ce1516f34a04fb5edea9854be780cbc7cb9c158c28d0da70"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-376-EXECUTOR.md",
+      "sha256": "4efdfce8de413b3491f0a72f23971d5b21ad6933d12b9c3adc8760cb4679d863"
+    }
+  ],
+  "limitations": "PARTIAL: inspector has no UI trigger button wired yet (state-driven modal); goal side and cross-view navigation missing; tests gnu toolchain TEMP=target/tmp/t391.",
+  "ui_evidence": "Headless egui gate cargo test --bin herness-ui t376 rc 0 (lab/tasks/T-376-evidence/bin-t376-ui.log): projection contains task title, queue state, manual-not-checked verdict, context, evidence, linked note; modal paints «Карточка сущности». Report lab/reports/T-376-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs.",
+  "commit": "38fba5f"
+}
