@@ -1,0 +1,3 @@
+ok T-350: task comments — append-only contract, voice/text source, unknown task, executor context pack
+ok T-355: unified goal/task history — all entry kinds, receipts, legacy comments migration, unread-first context + ack gate
+ok T-360: task/goal ↔ knowledge refs — explicit both sides, deterministic tag/alias matches, backlinks, executor context + CLI

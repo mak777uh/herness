@@ -1,0 +1,69 @@
+{
+  "schema": "herness.knowledge.r1",
+  "notes": [
+    {
+      "id": "k-harness",
+      "title": "Харнесы",
+      "summary": "Справочник по интерфейсу харнесов: вкладки, инспектор, история.",
+      "tags": [
+        "harness",
+        "интерфейс",
+        "цели",
+        "дерево"
+      ],
+      "aliases": [
+        "интерфейс harness"
+      ],
+      "topic_tags": [
+        "ui"
+      ],
+      "link": "notes/harness.md",
+      "task_refs": [],
+      "goal_refs": []
+    },
+    {
+      "id": "k-narrow",
+      "title": "Узкий экран 900×700",
+      "summary": "Требования к узкому окну: инспектор не должен терять историю и комментарий.",
+      "tags": [
+        "узкий",
+        "экран",
+        "900"
+      ],
+      "aliases": [
+        "узкий экран"
+      ],
+      "link": "notes/narrow.md",
+      "task_refs": [],
+      "goal_refs": []
+    },
+    {
+      "id": "k-garden",
+      "title": "Садоводство",
+      "summary": "Грядки и полив — не связанная тема.",
+      "tags": [
+        "сад",
+        "полив"
+      ],
+      "aliases": [
+        "огород"
+      ],
+      "link": "notes/garden.md",
+      "task_refs": [],
+      "goal_refs": []
+    },
+    {
+      "id": "k-explicit-note",
+      "title": "Явная заметка владельца",
+      "summary": "Связана с целью явной ссылкой note.goal_refs (обратная сторона).",
+      "tags": [],
+      "aliases": [],
+      "topic_tags": [],
+      "link": "notes/explicit.md",
+      "task_refs": [],
+      "goal_refs": [
+        "g-root"
+      ]
+    }
+  ]
+}

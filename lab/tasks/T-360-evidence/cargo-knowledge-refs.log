@@ -1,0 +1,64 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: unused import: `PathBuf`
+  --> src\knowledge_refs.rs:10:23
+   |
+10 | use std::path::{Path, PathBuf};
+   |                       ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:31
+    |
+135 |     egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:475:10
+    |
+475 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:804:13
+    |
+804 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:313:8
+    |
+211 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+313 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `herness-ui` (lib test) generated 6 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 4 suggestions)
+    Finished `release` profile [optimized] target(s) in 42.14s
+     Running unittests src\lib.rs (target\release\deps\herness_ui-02f6589aab61f885.exe)
+
+running 4 tests
+test knowledge_refs::tests::deterministic_tag_alias_match_no_false_positive ... ok
+test knowledge_refs::tests::bad_catalog_or_links_visible_warning_no_panics ... ok
+test knowledge_refs::tests::explicit_and_note_side_refs_with_reasons ... ok
+test knowledge_refs::tests::owner_confirm_reject_attach_and_state_persist ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 189 filtered out; finished in 0.07s
+

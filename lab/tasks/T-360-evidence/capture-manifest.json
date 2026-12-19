@@ -1,0 +1,91 @@
+{
+  "captured_at_utc": "2026-12-19T01:32:57.008243+00:00",
+  "task": "T-360 / D-143 task/goal knowledge refs inspector screenshots",
+  "ui_worktree_head": "111253191ecac16122d339ad874b9b641fcf73ef",
+  "exe": "C:\\111\\herness-ui-rs\\target-t360\\release\\herness-ui.exe",
+  "exe_sha256": "c6ec16fc8ec353406af2fb7fd7830e887b7e5bdec549a4d47d07ce3f94a2bdfa",
+  "fixture": "T-345 temp template + synthetic knowledge.json (k-harness, k-narrow, k-garden, k-explicit-note) + knowledgerefs.json explicit k-harness↔g-root; goal g-root explicit+auto, task tq-1 auto k-narrow by title; no production data",
+  "cases": [
+    {
+      "name": "knowledge-goal-1280x720",
+      "file": "screens/knowledge-goal-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_SELECT": "g-root",
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "exit": 0,
+      "elapsed_s": 7.74,
+      "bytes": 357858,
+      "sha256": "f7d0e70b5795a8e787956f2faa5170948c7f2c7a2b5589551a54ef8518b40bfd",
+      "stderr_tail": ""
+    },
+    {
+      "name": "knowledge-goal-900x700",
+      "file": "screens/knowledge-goal-900x700.png",
+      "width": 900,
+      "height": 700,
+      "raw_size": [
+        1125,
+        875
+      ],
+      "logical_size": "900x700",
+      "env": {
+        "HERNESS_UI_GOALMAP_SELECT": "g-root",
+        "HERNESS_UI_GOALMAP_VIEW": "tree"
+      },
+      "exit": 0,
+      "elapsed_s": 5.43,
+      "bytes": 305258,
+      "sha256": "f420d3461ffba93ee46f05604e1f7578f46bb9cb8b9ef22dbbe86bb373fe0a99",
+      "stderr_tail": ""
+    },
+    {
+      "name": "knowledge-task-1280x720",
+      "file": "screens/knowledge-task-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_SELECT": "g-1-3",
+        "HERNESS_UI_GOALMAP_VIEW": "queue",
+        "HERNESS_UI_HISTORY_TASK": "tq-1"
+      },
+      "exit": 0,
+      "elapsed_s": 5.45,
+      "bytes": 385673,
+      "sha256": "2948bbd78c475ae20587f62a8be7b1e3caab00fc6a00abd1db49a61e3e9d9b4a",
+      "stderr_tail": ""
+    },
+    {
+      "name": "knowledge-task-map-1280x720",
+      "file": "screens/knowledge-task-map-1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "raw_size": [
+        1600,
+        900
+      ],
+      "logical_size": "1280x720",
+      "env": {
+        "HERNESS_UI_GOALMAP_SELECT": "g-root",
+        "HERNESS_UI_GOALMAP_VIEW": "map"
+      },
+      "exit": 0,
+      "elapsed_s": 5.25,
+      "bytes": 358931,
+      "sha256": "3a6d598c613a5f09a5140bb24904a62e7ae70b8f22d13e3870c45795b4eb7c6b",
+      "stderr_tail": ""
+    }
+  ]
+}

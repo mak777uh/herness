@@ -1,0 +1,159 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "yes",
+  "ui_note": "Task/goal inspector «Справочники по теме»: explicit/note_ref/suggestion labels, match reasons, confirm/reject, owner attach list; 4 screenshots + UI action proof; manual live CUA pending.",
+  "ui_evidence": "(T-360 knowledge refs inspector: lab/reports/T-360-KNOWLEDGE-REFS-R1.md; 4 screenshots + ui-knowledge-actions-proof.json; UI commits 3c943c7/1112531)",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "T-360 PASS design+slice: task/goal knowledge refs read boundary + knowledgerefs.json explicit links/backlinks, deterministic suggestions with match_reason and suggested|confirmed|rejected states (not bare links), explicit authoritative; context pack explicit knowledge_refs + optional knowledge_suggestions; inspector Справочники по теме with confirm/reject/attach owner path; 26/26 Python, UI 193 lib+18 bin, Rust 4; 4 screenshots + proof; T-356 provisional dependency, no graph/new powers",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-360-KNOWLEDGE-REFS-R1.md",
+      "sha256": "236e55e7c3bb9ed20d289810d6fdffdbf0f4cbae89b46c3b3b349df505f060cd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-360-KNOWLEDGE-REFS-R1.json",
+      "sha256": "8d7febdc3ef6c2e3bf3ce7787da55b1c4d2915ace47e5860723b3b6e073bffd3"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/KNOWLEDGE-REFS-R1.md",
+      "sha256": "843e8b2853955def5a01608054e3dfa5ce36b4316147e458d689d7c9197ab170"
+    },
+    {
+      "kind": "file",
+      "ref": "core/knowledge_refs.py",
+      "sha256": "d7435e82d3e90218722d84b2bfc5c4dcc1b310fe201710b022ca0035149cedbb"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/knowledge_refs.py",
+      "sha256": "7dd90032f2fc0d7a863417f0c7fac38205ded7ccc547c3accefe46775c356fdb"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_loop.py",
+      "sha256": "3b5d8ce26b84bedc8703cc582a824f702c56c20a672c2fb66d3e842c0857966a"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/task_loop.py",
+      "sha256": "c61eb378c0535ada3da07273be05ecc41932547c8abbf461e29ff538f7bf83a3"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/t360_knowledge_refs_cases.py",
+      "sha256": "bc598bef39650055147b6fa28eb817d8301dc1544c746539c058d5e9d89ec295"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_contracts.py",
+      "sha256": "147d6ff6918969eea1c097ead6fda3eec723ec468e5dd4a90b34f7dbc9a8b88c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/summary.json",
+      "sha256": "39e751323298f8f9c8bb7f7507c6dbd34fd89b842ba79b8e09b072c162cccbf1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/fixture-knowledge.json",
+      "sha256": "2354f256c0127ca0e2e26f656ac841c51126bc855f7baf585a6f173c6513b6fd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/fixture-knowledgerefs.json",
+      "sha256": "607d2cfe11b1b24359247c1149dc2afee9a42804849a8302ddc7c2a939ce3074"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/KNOWLEDGE-REFS-R1.md",
+      "sha256": "843e8b2853955def5a01608054e3dfa5ce36b4316147e458d689d7c9197ab170"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/capture-manifest.json",
+      "sha256": "71792fa938542bc5ff903b0dd2af9f03d523322147a46ddda8bc4115d391348c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/capture.log",
+      "sha256": "3dc54426c28bf9e4e7675b47f4411bb20f0332f363d5264d976eab8b2c55e69d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/capture_t360.py",
+      "sha256": "fce0b2c08b310df17e9a1aa2724c8b9774ceb3bd42249e899f0e40387ea90105"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/cargo-knowledge-refs.log",
+      "sha256": "bc79d48086496cee764dff5b16f640104acccc130eeb30e93e2db9bc11e83ff3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/cargo-test-release.log",
+      "sha256": "2a7b8f06a5dd37a22d53f1c6e11b4aca1a153d1eb9d99ad44d5c19b2284280cd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/cargo-build-release.log",
+      "sha256": "0d3d165df0f0667abf109bc5874b4ba0c7992400274276780ad4077f5231b3bc"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/t360-knowledge-refs-cases.log",
+      "sha256": "f75bdb491fd6ee4004d2dbd6d0aec9220936f24c3cd2275a4f16be0352a32e2c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/t350-regression.log",
+      "sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/t355-regression.log",
+      "sha256": "78b66391c5b1ed6e925ec0f28fa7a720cd7a2ec8a2832e0019eb989ab5f43bd5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/verify_ui_knowledge_actions.py",
+      "sha256": "ac1675c3c700862e7464361069b7db632735a09c75b618036d3f22bbbb6a2276"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/ui-knowledge-actions-proof.json",
+      "sha256": "ca42ea83231963af49dde92c6795659ffe44c6c6c8953d3908bb0cb8162fa0ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/ui-knowledge-actions.log",
+      "sha256": "ca42ea83231963af49dde92c6795659ffe44c6c6c8953d3908bb0cb8162fa0ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/screens/knowledge-goal-1280x720.png",
+      "sha256": "f7d0e70b5795a8e787956f2faa5170948c7f2c7a2b5589551a54ef8518b40bfd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/screens/knowledge-goal-900x700.png",
+      "sha256": "f420d3461ffba93ee46f05604e1f7578f46bb9cb8b9ef22dbbe86bb373fe0a99"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/screens/knowledge-task-1280x720.png",
+      "sha256": "2948bbd78c475ae20587f62a8be7b1e3caab00fc6a00abd1db49a61e3e9d9b4a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-360-evidence/screens/knowledge-task-map-1280x720.png",
+      "sha256": "3a6d598c613a5f09a5140bb24904a62e7ae70b8f22d13e3870c45795b4eb7c6b"
+    }
+  ],
+  "limitations": "T-356 knowledge base is open/unimplemented: this is a provisional prerequisite read boundary (knowledge.json notes id/title/summary/tags/aliases/topic_tags/link/task_refs/goal_refs; unknown fields tolerated) + separate knowledgerefs.json explicit side index/backlinks; no full schema/writer/graph/tree/editor; after T-356 schema-first this writer must be canonical, not second truth. Explicit refs authoritative; auto matches separate suggestions with state suggested|confirmed|rejected and match_reason (rejected suppressed, confirm appends explicit link+state); context pack knowledge_refs explicit only, knowledge_suggestions optional hints only. Owner path in inspector confirm/reject/attach from task list/queue or goal; two-way note_ref/central backlinks. CLI/API both sides. Tests 26/26; UI 193 lib + 18 bin (Rust 4); T-350/T-355 kept; 4 synthetic screenshots + UI confirm/attach proof (dev hook same handler); manual live CUA pending; T-361 was not broken; no new powers/agents/LLM/network; no Task/goal schema changes; local full test_contracts stops at unrelated T-263; CI pending."
+}

@@ -1,0 +1,11 @@
+{
+ "task":"T-360 / D-143 task/goal ↔ knowledge references — provisional prerequisite slice",
+ "status":"PASS design + smallest tested slice; ui_impact=yes 4 screenshots + owner action proof; manual live CUA/lead review pending; T-356 open dependency; no graph/new powers",
+ "ui":{"repo":"herness-ui-rs","commit":"3c943c7","note":"T-360 app.rs hunks landed with concurrent T-361 commit 1112531; module/final wiring 3c943c7","exe_sha256":"c6ec16fc8ec353406af2fb7fd7830e887b7e5bdec549a4d47d07ce3f94a2bdfa"},
+ "tests":{"python":"26/26","ui":"193 lib + 18 bin","rust_knowledge_refs":"4","regressions":"T-350/T-355 ok"},
+ "boundary":"T-356 open: minimal read-contract knowledge.json notes + provisional side index knowledgerefs.json; no full T-356 schema/writer/graph/tree/editor; same writer becomes canonical after T-356 schema-first",
+ "model":"explicit refs/note_ref authoritative; deterministic suggestions source=suggestion state=suggested with match_reason; confirm -> explicit link+confirmed state; reject -> rejected state with reason, suppressed; suggestion_states append-only; context knowledge_refs explicit only + knowledge_suggestions optional hints",
+ "owner_path":"inspector Справочники по теме: confirm/reject suggestion buttons, attach any catalog note explicitly from task/goal list, two-way backlinks via central link/note refs",
+ "not_claimed":["T-356 knowledge base/graph/tree/editor","full canonical knowledge schema","new agents/LLM/network/powers","auto execution","manual live CUA"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

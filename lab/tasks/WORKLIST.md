@@ -1,29 +1,61 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T00:56:22Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T01:36:24Z`.
 
 ## Сводка
-- всего задач: 256
-- open: 4; active: 1; blocked: 56; done: 195
+- всего задач: 273
+- open: 20; active: 1; blocked: 56; done: 196
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-360` — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
-  - goal: D-143: task about Harness interface automatically pulls relevant knowledge notes/reference links. Add many-to-many task_refs/knowledge_refs; backlinks; deterministic topic/tag/alias matching plus explicit links; show reference block in task/goal inspector (title, id, short summary, link to note) and include in executor context pack; agent can add from either side via structured API. Source/reason visible, no invented links. Integrates with T-356 knowledge; UI evidence.
-  - acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
+- `T-362` — Agent Environment R0 Phase 0: coverage audit, call graph, authoritative writers and T-*/tq-* identity/dependency reconciliation
+  - goal: AUDIT HERNESS-AGENT-ENVIRONMENT-R0-20261219 Phase 0 (docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md): no runtime code. Call graph chat ingress→LLM→tools→GtdStore→task creation→history→dispatch→worker→accept; raw-before-LLM check; T-355/T-357/T-352/T-353/T-347 functions; owner data/writers board/goalmap/taskqueue/gtd/taskhistory/outbox/lease audit; concurrency history/gtd; T-* vs tq-* ID; T-356/358/359/360/361 state; I-01..I-14 coverage with file:function:test; exact recommendation for next code slice. No runtime/owner queue/gate changes. INBOX audit P0: capability matrix per axis (store_contract/synthetic_ui/ingress_automation/idle_scheduler/live_cua/ci), verify reproducible UI source snapshot availability; 6 open questions ownership decisions.
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-360` · impact 4 · M · tie 82 — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
-  - acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
+- `T-362` · impact 5 · M · tie 99 — Agent Environment R0 Phase 0: coverage audit, call graph, authoritative writers and T-*/tq-* identity/dependency reconciliation
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-371` · impact 5 · M · tie 92 — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
+  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
+- `T-363` · impact 5 · L · tie 98 — Durable chat ingress capture before LLM (Agent Environment R0 Phase 1; D-145)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-365` · impact 5 · L · tie 95 — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-366` · impact 5 · L · tie 93 — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
+- `T-375` · impact 4 · M · tie 96 — UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-370` · impact 4 · M · tie 94 — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
+  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
+- `T-372` · impact 4 · M · tie 91 — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
+  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
+- `T-374` · impact 4 · M · tie 90 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-373` · impact 4 · M · tie 78 — Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)
+  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
+- `T-368` · impact 4 · L · tie 97 — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
+  - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
+- `T-364` · impact 4 · L · tie 96 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-356` · impact 4 · L · tie 86 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; min 1 link
   - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-376` · impact 4 · L · tie 85 — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-367` · impact 4 · L · tie 80 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
+  - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-358` · impact 3 · S · tie 70 — Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)
   - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-377` · impact 3 · M · tie 91 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
+- `T-378` · impact 3 · M · tie 82 — Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-359` · impact 3 · M · tie 75 — Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact
   - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
+- `T-369` · impact 2 · S · tie 87 — Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)
+  - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
 
 ## Активные
 
@@ -146,6 +178,7 @@
 
 ## Закрытые (последние)
 
+- `T-360` — PASS · 2026-12-19T01:36:24Z — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
 - `T-357` — PASS · 2026-12-19T00:56:22Z — Unified Inbox R1: task|note atoms, auto-split owner chat/audit messages, Inbox triage flow; tasks first then knowledge (D-142)
 - `T-354` — PASS · 2026-12-19T00:52:10Z — D-139 follow-up: remove in-app voice-dictation toggle/hint from comments — owner uses external Hex dictation into any field
 - `T-355` — PASS · 2026-12-19T00:40:19Z — Goal/task history + quick comments with read/unread receipts in the same inspector (D-142)
@@ -165,7 +198,6 @@
 - `T-340` — PASS · 2026-12-18T15:26:51Z — D-135 R1: GTD «Входящие» — quick capture, persistent inbox, main-agent triage records, UI
 - `T-339` — PASS · 2026-12-18T06:39:25Z — D-131 R1: goal map in herness-ui — real persisted tree + owner edit/revisions + agent-visible contract
 - `T-338` — PASS · 2026-12-18T05:39:28Z — D-132: non-currency blockchain audit R0 — 3 external models + literature; what (if anything) to test
-- `T-337` — PASS · 2026-12-18T04:46:19Z — D-131: Goal map UI directions — living tree, owner+agent edits, formulation revisions (design only)
 
 ## Stuck-guard
 

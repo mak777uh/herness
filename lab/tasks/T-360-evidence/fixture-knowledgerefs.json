@@ -1,0 +1,17 @@
+{
+  "schema": "herness.knowledgerefs.r1",
+  "revision": 1,
+  "updated_at": "2026-12-19T04:10:00Z",
+  "updated_by": "owner",
+  "links": [
+    {
+      "id": "kr-360-1",
+      "note_id": "k-harness",
+      "object_id": "g-root",
+      "object_type": "goal",
+      "author": "owner",
+      "at": "2026-12-19T04:10:00Z",
+      "reason": "явная связь: корневая цель про интерфейс Harness"
+    }
+  ]
+}

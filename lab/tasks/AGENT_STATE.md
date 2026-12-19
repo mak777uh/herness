@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T00:56:22Z`; задач: 256; open: 4; active: 1; blocked: 56; done: 195; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T01:36:24Z`; задач: 273; open: 20; active: 1; blocked: 56; done: 196; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-360` — Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context
-- acceptance: Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.
+- `T-362` — Agent Environment R0 Phase 0: coverage audit, call graph, authoritative writers and T-*/tq-* identity/dependency reconciliation
+- acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 

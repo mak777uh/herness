@@ -47,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stuck")
     parser.add_argument("--comments", help="taskcomments.json (default: рядом с board или HERNESS_TASK_COMMENTS)")
     parser.add_argument("--history", help="T-355 taskhistory.json (default: рядом с board)")
+    parser.add_argument("--knowledge", help="T-360 knowledge.json note catalog (default: рядом с board)")
+    parser.add_argument("--knowledge-refs", help="T-360 knowledgerefs.json (default: рядом с board)")
     parser.add_argument("--out-dir")
     parser.add_argument("--workdir", help="рабочий каталог executor")
     parser.add_argument("--timeout", type=int, default=600, help="секунд на один запуск executor")
@@ -66,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
         lock=Path(args.lock),
         comments=comments_path,
         history=Path(args.history) if args.history else None,
+        knowledge=Path(args.knowledge) if args.knowledge else None,
+        knowledge_refs=Path(args.knowledge_refs) if args.knowledge_refs else None,
     )
     executor = SubprocessExecutor(args.executor, Path(args.workdir) if args.workdir else None, args.timeout)
     try:

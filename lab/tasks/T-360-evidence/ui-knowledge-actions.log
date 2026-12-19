@@ -1,0 +1,650 @@
+{
+  "task": "T-360 UI owner confirm-suggestion / attach-reference proof",
+  "exe_sha256": "c6ec16fc8ec353406af2fb7fd7830e887b7e5bdec549a4d47d07ce3f94a2bdfa",
+  "confirm": {
+    "exit": 0,
+    "new_explicit_link": true,
+    "state": [
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-c45dfe80",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-6dab31d2",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-c71427ff",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-3797bea5",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-514fc1d5",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-5c59b2fe",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-21344466",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-4c6eb8ee",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-08bb240b",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-4acf5517",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:58Z",
+        "author": "owner",
+        "id": "ks-ui-70d7f8c4",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-549ea76e",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-d77503b1",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-ca36e6b8",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-c730ba70",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-fbb7f6fa",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-374ded40",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-cd17ca7b",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-5a701612",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-530f2080",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-bc442fa8",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-6fb6b1c7",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-baa33bf4",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-73d88ac0",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-f29553d0",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-e3a8a8e2",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-52f525e0",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-f27be5cc",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-ad5e0545",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-418b8674",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-0570d711",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-6e9e1551",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-1c58ed2d",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-2f3953dd",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:32:59Z",
+        "author": "owner",
+        "id": "ks-ui-79d77dac",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-050106f1",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-968060c3",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-1d080625",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-3daf7f10",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-dd742215",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-13d0da81",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-e5e884cd",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-a4154b54",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-dc70e5a1",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-dee7ffcb",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-db02412c",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-366d75e5",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-80a0b9c5",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:00Z",
+        "author": "owner",
+        "id": "ks-ui-0d57fb9a",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-a9051048",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-087f5b93",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-179842a4",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-8c677a5c",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-882033f2",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-fa84db1c",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-7d65baaa",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:01Z",
+        "author": "owner",
+        "id": "ks-ui-9aee8f73",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-170f0bbb",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-d4330cdd",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-714c35ff",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-28463aa6",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-228ed011",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      },
+      {
+        "at": "2026-12-19T01:33:02Z",
+        "author": "owner",
+        "id": "ks-ui-7d66fadc",
+        "note_id": "k-narrow",
+        "object_id": "tq-1",
+        "object_type": "task",
+        "reason": "подтверждено владельцем в инспекторе",
+        "state": "confirmed"
+      }
+    ],
+    "old_links_preserved": true
+  },
+  "attach": {
+    "exit": 0,
+    "new_explicit_link": true,
+    "reason_next": [
+      "прикреплено владельцем из инспектора"
+    ],
+    "old_links_preserved": true
+  },
+  "pass": true
+}

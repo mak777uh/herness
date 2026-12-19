@@ -1,0 +1,28 @@
+[ok] timeline stores all kinds on a high-level goal
+[ok] legacy tq-* keys and board task ids are separate timelines
+[ok] empty/unknown kind rejected
+[ok] unknown author rejected
+[ok] source only allowed for comments
+[ok] unknown object rejected when known ids supplied
+[ok] legacy source=voice remains readable
+[ok] unknown fields fail closed
+[ok] duplicate entry ids rejected
+[ok] owner own comment is not unread for owner
+[ok] new owner comment is unread for a named executor
+[ok] receipt is idempotent per reader and clears only that reader
+[ok] receipt for another reader is separate
+[ok] receipt for unknown entry rejected
+[ok] receipts/entries round-trip and append-only guard blocks edit
+[ok] history append-only guard refuses rewritten entry
+[ok] migration preview does not write and preserves ids/tq/source
+[ok] migration applies idempotently and old file untouched
+[ok] migration conflict fails closed
+[ok] context pack unread keys are first and include all task fields/history
+[ok] claim context puts unread comments first + includes all fields
+[ok] executor without ack cannot finish work; ack on retry finishes + writes receipt
+[ok] CLI add goal comment works
+[ok] CLI unread lists goal comment
+[ok] CLI mark-read appends receipt
+[ok] CLI migrate apply works
+
+T-355 history: 26/26 ok; провалов: 0

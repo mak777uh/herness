@@ -24,6 +24,9 @@ from core.task_comments import TaskCommentsError, TaskCommentsStore, build_conte
 from core.task_history import (
     TaskHistoryError, TaskHistoryStore, build_context_pack as build_history_context_pack,
 )
+from core.knowledge_refs import (
+    KnowledgeCatalog, KnowledgeRefsError, KnowledgeRefsStore, explicit_refs, suggestions,
+)
 
 
 class LoopError(ValueError):
@@ -44,6 +47,8 @@ class LoopPaths:
     lock: Path | None = None
     comments: Path | None = None
     history: Path | None = None
+    knowledge: Path | None = None
+    knowledge_refs: Path | None = None
 
 
 Executor = Callable[[dict], dict]
@@ -162,6 +167,16 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                 TaskHistoryStore.load(history_path)
             except TaskHistoryError as error:
                 raise LoopError(f"taskhistory: {error}") from error
+        knowledge_path = paths.knowledge if paths.knowledge is not None else paths.board.parent / "knowledge.json"
+        refs_path = (paths.knowledge_refs if paths.knowledge_refs is not None
+                     else paths.board.parent / "knowledgerefs.json")
+        knowledge_active = knowledge_path.exists() or paths.knowledge is not None
+        if knowledge_active:
+            try:
+                KnowledgeCatalog.load(knowledge_path)
+                KnowledgeRefsStore.load(refs_path)
+            except KnowledgeRefsError as error:
+                raise LoopError(f"knowledge_refs: {error}") from error
         added = ensure_questions(board, questions)
         if added:
             questions.save(paths.questions)
@@ -233,6 +248,23 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                 if history_active:
                     context.update({"history": history_entries, "history_file": str(history_path),
                                     "unread_comment_ids": context_pack.get("unread_comment_ids", [])})
+                if knowledge_active:
+                    try:
+                        catalog = KnowledgeCatalog.load(knowledge_path)
+                        refs_store = KnowledgeRefsStore.load(refs_path)
+                        text = " ".join(str(task_dict.get(k, "") or "") for k in
+                                        ("id", "title", "goal", "acceptance", "ui_note", "kind"))
+                        knowledge_rows = [r.as_dict() for r in explicit_refs(
+                            catalog, refs_store, task.id, object_type="task")]
+                        suggestion_rows = [r.as_dict() for r in suggestions(
+                            catalog, refs_store, task.id, text, object_type="task")]
+                    except KnowledgeRefsError as error:
+                        raise LoopError(f"knowledge_refs: {error}") from error
+                    context_pack["knowledge_refs"] = knowledge_rows
+                    context["knowledge_refs"] = knowledge_rows
+                    # Audit rule: auto matches are optional hints, never confirmed refs.
+                    context_pack["knowledge_suggestions"] = suggestion_rows
+                    context["knowledge_suggestions"] = suggestion_rows
                 response = _call_executor(executor, context)
                 action = response.get("action")
                 if action is None:
@@ -392,6 +424,8 @@ class SubprocessExecutor:
                 "HERNESS_CONTEXT_PACK_JSON": json.dumps(context.get("context_pack") or {}, ensure_ascii=False),
                 "HERNESS_UNREAD_COMMENTS_JSON": json.dumps(context.get("unread_comments") or [], ensure_ascii=False),
                 "HERNESS_TASK_HISTORY_JSON": json.dumps(context.get("history") or [], ensure_ascii=False),
+                "HERNESS_KNOWLEDGE_REFS_JSON": json.dumps(context.get("knowledge_refs") or [], ensure_ascii=False),
+                "HERNESS_KNOWLEDGE_SUGGESTIONS_JSON": json.dumps(context.get("knowledge_suggestions") or [], ensure_ascii=False),
             })
             proc = subprocess.run(
                 self.command, cwd=self.workdir, env=env, capture_output=True, text=True,

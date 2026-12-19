@@ -1,0 +1,12 @@
+{
+  "task": "T-360 / D-143 task/goal ↔ knowledge references (provisional prerequisite)",
+  "verdict": "PASS design + smallest tested reference-side slice; ui_impact=yes 4 screenshots + owner action proof; manual live CUA pending; T-356 open dependency; no graph/new powers",
+  "ui": {
+    "repo": "herness-ui-rs",
+    "commit": "3c943c7",
+    "also": "T-360 app.rs hunks landed with concurrent T-361 commit 1112531; module/final wiring 3c943c7",
+    "exe_sha256": "c6ec16fc8ec353406af2fb7fd7830e887b7e5bdec549a4d47d07ce3f94a2bdfa"
+  },
+  "tests": "Python 26/26; UI 193 lib + 18 bin; Rust knowledge_refs 4; T-350/T-355 regressions ok",
+  "dependency": "T-356 open: read contract notes + knowledgerefs.json provisional; T-356 schema-first must make this writer canonical"
+}
