@@ -77,7 +77,7 @@ pwsh core-rs/accept-run.ps1 -Mode loop-bridge -Kernel vmlinuz-own-hardened2 -Net
 pwsh core-rs/crash-resume.ps1 -KillAfterSec 30
 ```
 
-Токен моста скрипты читают в рантайме из файла вне репозитория; значение не попадает в контекст и git. `guestfwd`/`restrict=on` на Windows канал не поднимает (`F-0084`) — изоляция сети обеспечивается SSRF-фильтром и проверкой адреса, а не `restrict=on`.
+Токен моста скрипты читают в рантайме из файла вне репозитория; значение не попадает в контекст и git. `guestfwd`/`restrict=on` на Windows канал не поднимает (`F-0084`) — **Windows-uid не является сетевой границей**; SSRF-фильтр и проверка адреса — defense-in-depth, а не замена границе (NC-017/NC-018). Сетевые S4-ворота остаются закрытыми; см. [ARCHITECTURE.md](ARCHITECTURE.md#два-субстрата-и-verified-on-для-граничных-утверждений).
 
 ## herness verify (первый внешний инструмент)
 

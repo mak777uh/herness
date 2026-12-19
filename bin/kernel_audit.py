@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -90,6 +91,72 @@ def audit(path: Path) -> tuple[list[tuple[str, str, str]], list[tuple[str, str, 
             missing.append((name, why, actual or "нет"))
     return ok, missing
 
+# T-401 / F-01: a statement that Landlock restricts the process may only stand
+# when the same source actually applies a ruleset. ABI probing alone is not
+# enforcement (NOT-CLAIMED NC-030).
+LANDLOCK_CLAIM_RE = re.compile(
+    r"(?i)landlock[^.!?\n]{0,120}"
+    r"(?:ограничива(?:ет|ют|ются)|защища(?:ет|ют)|изолиру(?:ет|ют)|"
+    r"контролиру(?:ет|ют)|применя(?:ет|ется|ются)|активен\b|действует\b)"
+)
+LANDLOCK_NEGATION_RE = re.compile(
+    r"(?i)(?:не\s+(?:ограничивает|ограничивают|защищает|защищают|изолирует|"
+    r"изолируют|контролирует|контролируют|применяется|применяются|активен|"
+    r"активируется|действует)|лишь\s+проверяется|только\s+проверяется|"
+    r"не\s+включает|не\s+ставит|не\s+применяет)"
+)
+
+
+def landlock_application_present(root: Path = ROOT) -> bool:
+    """True only if core source actually applies a Landlock ruleset.
+
+    A probe call `landlock_create_ruleset(NULL, 0, VERSION_FLAG)` is not
+    enough: restrict_self must be present in non-comment source.
+    """
+    for rel in ("core-rs/src/main.rs", "core-rs/src/sandbox.rs", "core-rs/src/lib.rs"):
+        path = root / rel
+        if not path.exists():
+            continue
+        code = "\n".join(line.split("//", 1)[0] for line in
+                         path.read_text(encoding="utf-8", errors="replace").splitlines())
+        if "landlock_restrict_self" in code:
+            return True
+    return False
+
+
+def landlock_claim_problems(text: str, application_present: bool | None = None) -> list[str]:
+    """Flags a non-negated Landlock enforcement claim without restrict_self.
+
+    Negative control: "Landlock ограничивает ..." with no
+    `landlock_restrict_self` in source returns at least one problem.
+    """
+    if application_present is None:
+        application_present = landlock_application_present()
+    if application_present:
+        return []
+    problems = []
+    for sentence in re.split(r"[.!?\n]+", text):
+        if not LANDLOCK_CLAIM_RE.search(sentence):
+            continue
+        if LANDLOCK_NEGATION_RE.search(sentence):
+            continue
+        snippet = " ".join(sentence.split())[:180]
+        problems.append(
+            f"docs/ARCHITECTURE.md: заявление об ограничении Landlock без "
+            f"landlock_restrict_self в core-rs: «{snippet}» (NC-030)"
+        )
+    return problems
+
+
+def architecture_landlock_problems(root: Path = ROOT) -> list[str]:
+    arch = root / "docs" / "ARCHITECTURE.md"
+    if not arch.exists():
+        return ["docs/ARCHITECTURE.md отсутствует"]
+    return landlock_claim_problems(
+        arch.read_text(encoding="utf-8", errors="replace"),
+        landlock_application_present(root),
+    )
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="аудит стен ядра")
@@ -122,12 +189,20 @@ def main(argv: list[str] | None = None) -> int:
             lines.append("все стены на месте")
             lines.append("")
     lines.append(f"всего недостающих стен: {total_missing}")
+    claim_problems = architecture_landlock_problems(ROOT)
+    lines.append("")
+    lines.append("## Заявление о Landlock (docs/ARCHITECTURE.md)")
+    if claim_problems:
+        for problem in claim_problems:
+            lines.append(f"[FAIL] {problem}")
+    else:
+        lines.append("честно: процесс не применяет Landlock (ABI-проба — не граница; NC-030)")
     text = "\n".join(lines) + "\n"
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 1 if claim_problems else 0
 
 
 if __name__ == "__main__":

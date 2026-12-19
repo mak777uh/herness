@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T03:41:09Z",
+"updated_at": "2026-12-19T03:57:46Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3664,18 +3664,79 @@
 "kind": "build",
 "goal": "P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
 "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 997,
 "created_at": "2026-12-19T02:03:09Z",
 "claimed_at": "2026-12-19T03:41:09Z",
-"finished_at": null,
+"finished_at": "2026-12-19T03:57:46Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "test_kernel_profile.py 8 checks 0 failures (T-401 Landlock negative control + verified-on gate); WSL cargo test --release --test t349_landlock_boundary: 5 passed, 0 failed; claim_boundaries --check 4 ok; gate_claims 0; pointers.py 0",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-401-ARCHITECTURE-TRUTH.md",
+"sha256": "13453f366a7de9d1c6366ee7a77cf12d2a8e7646e9658c8988444de1b3ec65b0"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-401-ARCHITECTURE-TRUTH.json",
+"sha256": "058e0069bdb3884b53e99acd5fdb6b73547dcb5aeaaa54b8f4836ce7ffc1f979"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/summary.json",
+"sha256": "176688da5b69ba3d4e1b92625c070f4768c7d3e438b5e0d3f380021c228a7dc5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/T-401-ARCHITECTURE-TRUTH.md",
+"sha256": "13453f366a7de9d1c6366ee7a77cf12d2a8e7646e9658c8988444de1b3ec65b0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/kernel-audit-after.log",
+"sha256": "d46d15212baca0549c95fbaa0132bee35e92542a5d2028ba72f0d7096441918f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/landlock-negative-control.log",
+"sha256": "5eb097bcab9317ef77212fe95152a14e42e5ad51aa56e6ec1848fd23551c2c70"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/boundary-claims-check.log",
+"sha256": "8373d7b0ee35b97ce6592415c0d393dab3ba45887d63dc1b9f68114f9257c436"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/gate-claims-check.log",
+"sha256": "118b05eac65aedc83a39117da1a0c9285c2670bb784aac64308ccd9d6838682c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/t349-rust-test.log",
+"sha256": "57667513218227ae2667ce25cf6127313c1a558852efd0df4c8e5476db82de08"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/test-kernel-profile-after.log",
+"sha256": "bf20076c882c94cbfca9d8ec52065fa1e837d88e9aca5746e1e58283a7d280a1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-401-evidence/gates-auto.log",
+"sha256": "1b3485a51e915fac5ba72c6b1fd94fcb353c9b68dfb1980f93631bf3ba7daa40"
+}
+],
+"limitations": "Docs/claims/tests slice only; no Landlock ruleset added or activated, no new sandbox/powers/network/transport; S4 network gates remain closed; ARCHITECTURE truthful; Windows-uid is explicitly not a network boundary; verified-on enum and registry with gate_claims integration, no new gate count; t349 5 passed in WSL and test_kernel_profile 8/8; gates auto local only ignored runs/accept index limitation, no CI-green claim; no active root/prod; T-379/T-380/T-411 untouched; verified-on values grounded in recorded T-349/F-0084/NC-017/018 evidence, CI-Linux allowed enum not an independent rerun claim.",
 "reason": null,
 "question": null,
 "controls": null,

@@ -71,3 +71,46 @@ fn t349_not_claimed_states_the_boundary_and_actual_layers() {
     assert!(row.contains("landlock_add_rule"));
     assert!(row.contains("landlock_restrict_self"));
 }
+
+#[test]
+fn t401_architecture_states_probe_only_and_actual_boundary() {
+    let arch = include_str!("../../docs/ARCHITECTURE.md");
+    assert!(arch.contains("Landlock только проверяется, не применяется"));
+    assert!(arch.contains("landlock_restrict_self"));
+    assert!(arch.contains("landlock_add_rule"));
+    assert!(arch.contains("openat2"));
+    assert!(arch.contains("RESOLVE_BENEATH"));
+    assert!(arch.contains("seccomp-BPF"));
+    assert!(arch.contains("PR_SET_NO_NEW_PRIVS"));
+    assert!(arch.contains("verified-on"));
+    assert!(arch.contains("Windows-uid"));
+    assert!(arch.contains("WSL-root"));
+    assert!(!arch.contains("namespaces, cgroups, Landlock и seccomp"));
+}
+
+#[test]
+fn t401_boundary_claims_carry_verified_on_and_existing_evidence() {
+    let raw = include_str!("../../lab/boundary-claims.json");
+    let data: serde_json::Value = serde_json::from_str(raw).expect("boundary claims JSON");
+    assert_eq!(data["schema"], "herness.boundary-claims.r1");
+    let claims = data["claims"].as_array().expect("claims array");
+    assert!(!claims.is_empty());
+    for claim in claims {
+        let id = claim["id"].as_str().unwrap_or("?");
+        let values = claim["verified-on"].as_array().unwrap_or_else(|| panic!("{id}: verified-on missing"));
+        assert!(!values.is_empty(), "{id}: verified-on empty");
+        for value in values {
+            assert!(["WSL-root", "Windows-uid", "CI-Linux"].contains(&value.as_str().unwrap_or("")),
+                    "{id}: unknown verified-on {value}");
+        }
+        let evidence = claim["evidence"].as_array().unwrap_or_else(|| panic!("{id}: evidence missing"));
+        assert!(!evidence.is_empty(), "{id}: evidence empty");
+        for reference in evidence {
+            let rel = reference.as_str().unwrap_or("");
+            assert!(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel).is_file(),
+                "{id}: evidence not found {rel}"
+            );
+        }
+    }
+}

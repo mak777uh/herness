@@ -26,6 +26,7 @@ cargo/lake не нужны; VM НЕ загружается).
 from __future__ import annotations
 
 import json
+import importlib.util
 import re
 import subprocess
 import sys
@@ -168,6 +169,49 @@ def main() -> int:
     check(ok_manifest,
           f"манифест: test_kernel_profile.py custom-main minimum_checks 6, "
           f"Python {count}/151")
+
+    # 7. T-401 / F-01: Landlock wording without restrict_self is caught red.
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "kernel_audit_t401", ROOT / "bin" / "kernel_audit.py")
+        ka = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ka)
+        claim_red = bool(ka.landlock_claim_problems(
+            "Landlock ограничивает файлы процесса.", application_present=False))
+        honest_green = not ka.landlock_claim_problems(
+            "Landlock только проверяется, не применяется: ABI-проба; "
+            "openat2 + seccomp-BPF.", application_present=False)
+        app_ok = not ka.landlock_claim_problems(
+            "Landlock ограничивает файлы процесса.", application_present=True)
+        arch_ok = not ka.architecture_landlock_problems(ROOT)
+        check(claim_red and honest_green and app_ok and arch_ok,
+              f"T-401 Landlock claim: «Landlock ограничивает» без restrict_self → "
+              f"RED ({claim_red}); честная формулировка → GREEN ({honest_green}); "
+              f"с application token не ложно-красный ({app_ok}); ARCHITECTURE → GREEN ({arch_ok})")
+    except (AttributeError, ImportError, OSError) as exc:
+        check(False, f"T-401 Landlock claim negative control: {type(exc).__name__}: {exc}")
+
+    # 8. T-401 / F-05: boundary claim without verified-on → red; valid registry → green.
+    try:
+        positive = subprocess.run(
+            [sys.executable, str(ROOT / "bin" / "claim_boundaries.py"), "--check"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        boundary = json.loads((ROOT / "lab" / "boundary-claims.json").read_text(encoding="utf-8"))
+        broken = json.loads(json.dumps(boundary))
+        broken["claims"][0].pop("verified-on", None)
+        with tempfile.TemporaryDirectory(prefix="bc-suite-") as base0:
+            bad = Path(base0) / "boundary-bad.json"
+            bad.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
+            negative = subprocess.run(
+                [sys.executable, str(ROOT / "bin" / "claim_boundaries.py"),
+                 "--check", "--file", str(bad)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        missing_red = negative.returncode == 1 and "verified-on" in negative.stdout
+        check(positive.returncode == 0 and missing_red,
+              f"T-401 verified-on gate: реестр GREEN ({(positive.stdout or '').strip()[:90]}); "
+              f"без verified-on → RED ({missing_red})")
+    except (json.JSONDecodeError, KeyError, OSError, IndexError) as exc:
+        check(False, f"T-401 verified-on gate: {type(exc).__name__}: {exc}")
 
     failed = sum(0 if flag else 1 for flag, _ in RESULTS)
     for flag, message in RESULTS:

@@ -1,0 +1,18 @@
+{
+ "task":"T-401 P0 truth in architecture — Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field",
+ "status":"PASS docs/claims/tests slice; ui_impact=no; no active root/prod; no new powers",
+ "fixes":{
+  "F-01":"ARCHITECTURE.md now says Landlock ABI is only probed, not applied (NC-030); actual boundary openat2 RESOLVE_BENEATH/NO_SYMLINKS/NO_MAGICLINKS/NO_XDEV + seccomp-BPF + PR_SET_NO_NEW_PRIVS; kernel_audit audits misleading Landlock claim when landlock_restrict_self is absent; t349 original+2 T-401 tests pass",
+  "F-05":"ARCHITECTURE.md two-substrate table Windows-uid / WSL-root / CI-Linux; lab/boundary-claims.json with required verified-on enum and existing evidence; bin/claim_boundaries.py --check integrated into gate_claims; S4 network gates remain closed",
+  "negative_control":"«Landlock ограничивает файлы процесса.» without restrict_self → 1 problem; with restrict_self → 0; honest wording/current ARCHITECTURE → 0",
+  "t349":"WSL cargo test --release --test t349_landlock_boundary: 5 passed, 0 failed (3 existing + 2 T-401)"
+ },
+ "tests":{
+  "python":"tests/test_kernel_profile.py 8 checks, 0 failures (T-401 Landlock and verified-on checks added, original 6 still pass; manifest count 151 unchanged)",
+  "boundary":"bin/claim_boundaries.py --check → [ok] boundary claims: 4; missing verified-on temp negative → rc1",
+  "gate":"gate_claims direct 0 problems; pointers.py --check 0; gates --profile auto only ignored local runs/accept index fails (not a tracked-tree claim)"
+ },
+ "evidence":["lab/reports/T-401-ARCHITECTURE-TRUTH.md","lab/reports/T-401-ARCHITECTURE-TRUTH.json","lab/tasks/T-401-evidence/kernel-audit-after.log","lab/tasks/T-401-evidence/landlock-negative-control.log","lab/tasks/T-401-evidence/boundary-claims-check.log","lab/tasks/T-401-evidence/t349-rust-test.log","lab/tasks/T-401-evidence/test-kernel-profile-after.log","lab/tasks/T-401-evidence/gate-claims-check.log","lab/tasks/T-401-evidence/gates-auto.log"],
+ "not_claimed":["no Landlock ruleset added/activated","no new sandbox/powers/network/transport","no live QEMU Windows-uid boundary test","CI-Linux allowed enum not proof every entry was rerun in CI","no CI green claim","no active prod/root; no T-379/T-380/T-411 changes"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

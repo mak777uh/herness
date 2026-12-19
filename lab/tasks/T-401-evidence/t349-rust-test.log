@@ -1,0 +1,31 @@
+warning: field `citation` is never read
+    --> src/loopmod.rs:1878:5
+     |
+1877 | struct CitationCheck {
+     |        ------------- field in this struct
+1878 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `claim_citation` is never used
+    --> src/loopmod.rs:2063:4
+     |
+2063 | fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+     |    ^^^^^^^^^^^^^^
+
+warning: `hs-core` (lib) generated 2 warnings
+   Compiling hs-core v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/core-rs)
+    Finished `release` profile [optimized] target(s) in 4.01s
+     Running tests/t349_landlock_boundary.rs (target/release/deps/t349_landlock_boundary-85fc0904c848eff9)
+
+running 5 tests
+test t349_negative_control_application_token_is_caught ... ok
+test t349_not_claimed_states_the_boundary_and_actual_layers ... ok
+test t401_architecture_states_probe_only_and_actual_boundary ... ok
+test t349_core_rs_landlock_is_version_probe_only_not_enforcement ... ok
+test t401_boundary_claims_carry_verified_on_and_existing_evidence ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

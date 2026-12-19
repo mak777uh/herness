@@ -1,0 +1,5 @@
+planted: Landlock ограничивает файлы процесса.
+problems_without_restrict_self: 1
+problems_with_restrict_self: 0
+honest_wording_problems: 0
+current_architecture_problems: 0

@@ -748,6 +748,21 @@ def gate_claims(root: Path) -> list[str]:
             problems.append(f"CLAIMS.md:{lineno}: {cid} неизвестный тип '{ctype}'")
         if ctype != "proof" and re.search(r"(?i)доказан|гарантир|всегда", text):
             problems.append(f"CLAIMS.md:{lineno}: {cid} формулировка сильнее типа ({ctype})")
+    # T-401 / F-05: boundary claims need first-class verified-on (substrate).
+    boundary_script = root / "bin" / "claim_boundaries.py"
+    if not boundary_script.exists():
+        problems.append("нет bin/claim_boundaries.py (verified-on gate)")
+    else:
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(boundary_script), "--check",
+             "--file", str(root / "lab" / "boundary-claims.json")],
+            capture_output=True, text=True, encoding="utf-8", cwd=root, env=gate_env(),
+        )
+        if result.returncode != 0:
+            lines = [line.strip() for line in (result.stdout or "").splitlines()
+                     if line.strip().startswith("[FAIL]")]
+            problems.extend(lines or ["boundary claims: verified-on gate failed"])
     return problems
 
 
@@ -2918,8 +2933,6 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-
-
 
 
 

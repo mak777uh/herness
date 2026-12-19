@@ -8,12 +8,24 @@
 
 Агент не работает на вашем рабочем столе. Он получает **комнату** — небольшой Linux, запущенный в QEMU.
 
-- Своё ядро Linux 6.18.60, конфигурация `tinyconfig`, без загружаемых модулей; namespaces, cgroups, Landlock и seccomp; по конфигурации закрыто 25 стен из 29. Проверка: `python bin/kernel_audit.py`.
+- Своё ядро Linux 6.18.60, конфигурация `tinyconfig`, без загружаемых модулей; в конфиге ядра включены namespaces, cgroups, Landlock LSM (ABI 7) и seccomp; по конфигурации закрыто 25 стен из 29. **Landlock только проверяется, не применяется:** `main.rs::landlock_abi` спрашивает ABI (`landlock_create_ruleset(NULL, 0, VERSION_FLAG)`), но вызовов `landlock_add_rule` и `landlock_restrict_self` нет (NC-030). Фактическая граница файловых путей — `openat2` с `RESOLVE_BENEATH`/`RESOLVE_NO_SYMLINKS`/`RESOLVE_NO_MAGICLINKS`/`RESOLVE_NO_XDEV`; сокетов — seccomp-BPF плюс `PR_SET_NO_NEW_PRIVS`. Проверка конфига: `python bin/kernel_audit.py`; проверка границы: `python bin/closure_probe.py`.
 - В комнате нет shell и coreutils; там только свой init/PID1 на Rust и инструменты herness. Инструменты не выходят за пределы `/mnt`.
 - Запись в файлы ограничена: `openat2` + `RESOLVE_BENEATH`/`RESOLVE_NO_SYMLINKS` — символическая ссылка наружу не проходит (находка F-0083). Проверка: `python bin/closure_probe.py`.
-- Сеть ограничена: SSRF-фильтр исходящих адресов; `netprobe` проверяет адрес. На Windows канал `guestfwd`/`restrict=on` не поднимается (F-0084), поэтому сеть ограничивается фильтром и проверкой адреса. Проверка: `python bin/net_policy.py`.
+- **Сеть и два субстрата.** Проверяемый исходящий SSRF-фильтр и проверка адреса (`netprobe`) — это фильтр, а не сетевая граница. На Windows-субстрате комната **не является сетевой границей**: канал `guestfwd`/`restrict=on` на Windows не поднимается (F-0084), а low-IL закрывает только PEB medium-родителя; token-файл в argv доступен same-uid (NC-017). Поэтому сетевые S4-ворота (транспорт/egress) остаются **закрытыми** до отдельного owner-approved транспорта; эта страница не открывает их и не заявляет сетевую изоляцию Windows-uid. Проверка: `python bin/net_policy.py`.
 
 Образ комнаты собирается из манифеста `lab/room.json` через `python bin/build_room.py --build`; проверка совпадения состава и SHA-256 — `--check`. Агент видит только то, что объявлено в манифесте.
+
+### Два субстрата и `verified-on` для граничных утверждений
+
+Linux-цель и текущий Windows-хост — разные субстраты; свидетельство одного не переносится на другой.
+
+| субстрат | что проверяется | чего это не доказывает |
+|---|---|---|
+| **Windows-uid** (хост владельца) | QEMU-комната, хост-фильтр адресов/политика, low-IL помощник | Не сетевая граница: F-0084, NC-017/NC-018 (low-IL не закрывает token-файл/argv, WSL-проверки под root — не пользовательская граница). |
+| **WSL-root** | Rust-тесты и статические проверки границы в Linux-госте/WSL под root | Не граница пользователя Windows-uid; root в WSL не равен непривилегированному Windows-процессу. |
+| **CI-Linux** | Статические проверки/сборка на Linux CI | Не живой QEMU-прогон и не Windows-хост. |
+
+Граничные утверждения перечислены в `lab/boundary-claims.json`. У каждого обязательно поле **`verified-on`** — непустой список значений из `WSL-root`, `Windows-uid`, `CI-Linux`; свидетельства указываются путями, которые должны существовать. Валидатор `python bin/claim_boundaries.py --check` входит в гейт утверждений: утверждение без `verified-on`, с неизвестным субстратом или без свидетельства — красное. `Windows-uid` нельзя подменять `WSL-root`.
 
 ## Инструменты и их замыкания
 

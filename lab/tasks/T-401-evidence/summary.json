@@ -1,0 +1,11 @@
+{
+  "task": "T-401 P0 truth in architecture — Landlock mismatch + two-substrate + verified-on",
+  "verdict": "PASS docs/claims/tests; F-01 ARCHITECTURE honest (Landlock ABI probe only, actual openat2 RESOLVE_* + seccomp-BPF + PR_SET_NO_NEW_PRIVS); F-05 two substrates + verified-on registry/gate; negative control; t349 5 passed WSL; no active root/prod; no new powers",
+  "verified_on": [
+    "WSL-root",
+    "Windows-uid",
+    "CI-Linux"
+  ],
+  "boundary_claims": 4,
+  "tests": "test_kernel_profile.py 8 checks 0 failures; WSL t349 5 passed; claim_boundaries 4 ok; gate_claims 0; pointers 0"
+}

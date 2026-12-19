@@ -1,0 +1,35 @@
+{
+  "schema": "herness.boundary-claims.r1",
+  "description": "T-401: boundary claims are explicitly tied to the substrate where their evidence was verified. Missing or unknown verified-on makes the claims gate red; Windows-uid is never substituted by WSL-root.",
+  "verified-on-values": ["WSL-root", "Windows-uid", "CI-Linux"],
+  "claims": [
+    {
+      "id": "BC-001",
+      "claim": "core-rs only probes the Landlock ABI; it does not apply a Landlock ruleset (NC-030).",
+      "verified-on": ["WSL-root"],
+      "evidence": ["core-rs/tests/t349_landlock_boundary.rs", "lab/reports/T-349-LANDLOCK-BOUNDARY.md", "NOT-CLAIMED.md"],
+      "limitation": "ABI 7 being available in the kernel is not Landlock enforcement. Static/source assertions plus the T-349 report; no live Landlock activation."
+    },
+    {
+      "id": "BC-002",
+      "claim": "The actual core-rs file/socket boundary is openat2 with RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_XDEV plus the seccomp-BPF socket filter and PR_SET_NO_NEW_PRIVS — not Landlock.",
+      "verified-on": ["WSL-root"],
+      "evidence": ["core-rs/tests/t349_landlock_boundary.rs", "lab/reports/T-349-LANDLOCK-BOUNDARY.md", "NOT-CLAIMED.md"],
+      "limitation": "Not a claim of completeness of seccomp/path coverage and not K9; T-349 source assertions and guest/WSL evidence only."
+    },
+    {
+      "id": "BC-003",
+      "claim": "Windows-uid is not a network boundary: QEMU guestfwd/restrict=on does not come up on Windows (F-0084); low-IL closes only the medium-integrity parent's PEB and the token file in argv is accessible to same-uid (NC-017/NC-018). Network S4 gates remain closed.",
+      "verified-on": ["Windows-uid"],
+      "evidence": ["NOT-CLAIMED.md", "lab/reports/AUDIT-2-CODE-SECURITY-20261217.md", "docs/ARCHITECTURE.md"],
+      "limitation": "The host SSRF/address filter and low-IL helper are defense-in-depth, not a Windows network boundary. No claim of Windows-uid network isolation."
+    },
+    {
+      "id": "BC-004",
+      "claim": "The configured kernel includes Landlock LSM and seccomp walls; kernel_audit checks configuration, not process application of Landlock.",
+      "verified-on": ["Windows-uid"],
+      "evidence": ["lab/tasks/T-401-evidence/kernel-audit-after.log", "bin/kernel_audit.py"],
+      "limitation": "Static config audit on the current host; does not assert Landlock enforcement or replace t349 source assertions."
+    }
+  ]
+}
