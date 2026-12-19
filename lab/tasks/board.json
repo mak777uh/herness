@@ -2938,12 +2938,7 @@
 {
 "kind": "file",
 "ref": "docs/BOARD-ARCHIVE.md",
-"sha256": "58bc5a699906b80373744b9038a9f04600d9d6b39304d2b47e9466db86c74895"
-},
-{
-"kind": "file",
-"ref": "lab/tasks/board.json",
-"sha256": "584ad1900718a6aa9b4c42447d43120449ad840815cd661cac0b712175e0818b"
+"sha256": "2394acde4f46f76ec6ab41b7a30636aa713d960efbb1edfa08bbd19ec7a3bc5b"
 },
 {
 "kind": "file",

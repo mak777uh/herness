@@ -28,3 +28,6 @@
 - `tests/test_contracts.py`: 86/87 pass; one unrelated pre-existing-looking failure in `T-263` saved-row strict projection (`20261217-063253`) — TaskBoard tests all pass. Not hidden; no evidence this archive change touches T-263.
 - This is a storage/integrity change, `ui_impact=no`. Archive is not part of worklist iteration; archived task mutation is read-only by convention. The archive carries closed tasks only; restoring to active board is not implemented (future explicit operation).
 - No new powers, no evidence deletion, no board schema change.
+
+
+**Final evidence save (T-379 completion):** the finish operation added its evidence metadata, so the board is **247,677 bytes** after completion (exact hash changes with evidence metadata; no self-hash pin), still ~800 KB below 1 MiB. `archive-result.json` records the immediate-after-archive 246,136 / `584ad190…` snapshot; board.json is intentionally not an evidence file (it mutates on completion).
