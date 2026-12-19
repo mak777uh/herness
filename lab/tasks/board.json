@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T13:47:31Z",
+"updated_at": "2026-12-19T13:48:37Z",
 "tasks": [
 {
 "id": "T-201",
@@ -7528,25 +7528,45 @@
 "kind": "fix",
 "goal": "External audit PR #5 + T-434 limitations: implement next minimal tested slice(s) beyond N-PY-02 claim blocker guard. Re-verify on HEAD; wrap finish gates; tests/evidence; honest PARTIAL if not all done.",
 "acceptance": "Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1001,
 "created_at": "2026-12-19T13:45:43Z",
 "claimed_at": "2026-12-19T13:47:31Z",
-"finished_at": null,
+"finished_at": "2026-12-19T13:48:37Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-439-evidence/unittest-t439.log",
+"rc": 0,
+"sha256": "4d25e99233353c6c4c0cd7f529cf4e66541bc88d6d71ac8ab80087c9a4a7ef97"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\core\\task_dispatch.py",
+"sha256": "bbb4d0bd93fc2efe8acb00ea89bcb5c1be3a9df89d331694d645e8e54b510915"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-439-EXECUTOR.md",
+"sha256": "b296a886921030dfd15936b8b269748458926b898a878531322e40d3803206ab"
+}
+],
+"limitations": "Only dispatch projection revision invariant integrated; remaining P1 invariants pending; test uses temp board fixture only.",
+"reason": "Slice 1: T-438 dispatch projection stamping integrated into core.task_dispatch._write_dispatch_file; dispatch in temp fixture produces stamped fresh projection (schema r1, source revision+sha256, open==remaining_open); 1/1 test pass. Other T-434 P1 invariants (FAIL precondition, watcher idempotency, archive ID collision, run_id/attempt identity, unread-first, requeue actor+append-only, evidence digest regen) not done.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/projection; no UI"
+"ui_note": "Backend/projection; no UI",
+"ui_evidence": "Backend dispatch slice (no UI): unittest-t439.log 1/1 rc0; source C:/111/herness/core/task_dispatch.py; report lab/reports/T-439-EXECUTOR.md.",
+"agent_impact": "no",
+"agent_note": "не влияет: только внутренний формат файла dispatch projection (заголовок + отметка ревизии) в task_dispatch; агентские контракты задач не изменялись"
 }
 ]
 }
