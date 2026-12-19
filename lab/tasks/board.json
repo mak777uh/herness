@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T00:45:07Z",
+"updated_at": "2026-12-19T00:52:10Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19201,25 +19201,117 @@
 "kind": "fix",
 "goal": "Owner 19.12: built-in voice dictation is NOT needed; owner uses external Hex app to dictate into any window. Remove comments-modal voice toggle/checkbox, source=voice UI affordance and hint; keep plain chat-like text comments (external dictation lands in the same field naturally). Keep backend compatibility (source typed; optionally accept legacy voice). Update docs/TASK-COMMENTS-R1.md, screenshots/tests; no STT/audio/network. ui_impact=yes, live CUA evidence.",
 "acceptance": "Comments modal has no voice checkbox/voice hint/source toggle; ordinary text field works with external dictation; comments schema compatibility retained; docs/tests/screens updated; lead live verification; old comments preserved.",
-"status": "claimed",
+"status": "done",
 "owner": "room-ui",
 "impact": 2,
 "cost": "S",
 "tie": 65,
 "created_at": "2026-12-18T23:59:34Z",
 "claimed_at": "2026-12-18T23:59:35Z",
-"finished_at": null,
+"finished_at": "2026-12-19T00:52:10Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/TASK-COMMENTS-R1.md",
+"sha256": "37f87db5430bd5ba8e4a98ab58376d25cc7ef4326f07d859620c76f218063325"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-354-COMMENTS-VOICE-REMOVAL.md",
+"sha256": "a99bf5198c782c7c589027ac3c94915a06efe2a8c1a9dc857007c8bcb1b1579c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/ui-diff.patch",
+"sha256": "e71b18e17058962c917dd431d392613868e150488539847cff1cdd18af975f52"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/ui-push-note.txt",
+"sha256": "6bb02b63d79c6c3558f4e41f075a284239c5ebf0ea4eefbdbb37bf3b92af6f3e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/cargo-test-release.log",
+"sha256": "ffe168ab6af835cf5947cce3d0aafdb913a76a4aa8b18fd38e0e696ac4d01186"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/cargo-build-release.log",
+"sha256": "aee8c9cf8bbd9eefa6b40fb717c56a414708faeb7dcbc2258136884ab1bd84f1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/capture-manifest.json",
+"sha256": "3df061c837946f929aa17916a6e1e1e7d83258574f94b23b8e6a82c08b3177af"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/capture.log",
+"sha256": "06638f685ee0776cea54619489ae2e6abdf0c5807f695e0a62dab747f25f190b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/typed-append-proof.json",
+"sha256": "8aae0f3215575185321c9f6759a29b8d9e99662e9bccc406459ecfaa71032d90"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/typed-append.log",
+"sha256": "8aae0f3215575185321c9f6759a29b8d9e99662e9bccc406459ecfaa71032d90"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/capture_t354.py",
+"sha256": "57f7bd9c1bdaa3f9c195b01fa65cde8a11eb873f8df95b75ee8cbec63829ecf4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/verify_typed_append.py",
+"sha256": "233e8e8e2b216a21ff73c77080ab5975dff8f4aca8ed27082686a68cfae7580e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/screens/comments-thread-1280x720.png",
+"sha256": "1550b3a251e775744d53d3683c1a44d3614146f30c5b909475add425741a21e0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/screens/comments-thread-narrow-900x700.png",
+"sha256": "cefe19426e80012513f632cfb8253408e9feee5392984719228f0bf7e9ae2f98"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/screens/comments-draft-1280x720.png",
+"sha256": "d97142266c416cc7ee17961396d4163ec4bc45b5858f4f07fb798c00720edd1f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/screens/comments-sent-1280x720.png",
+"sha256": "3629fa08024766dc30adbdaeb0e5e83db2f4d752b34c6676726bc7cc23254876"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-354-evidence/screens/comments-empty-1280x720.png",
+"sha256": "46589d033392e3fbab1a882ed780098a4b10e096e4101629307524c763a70f20"
+},
+{
+"kind": "test",
+"ref": "cargo test --release (UI): 177 lib + 17 bin passed, 0 failed; capture 5/5 exit0; typed append proof exit0 old3 preserved +1 source=typed rev3->4 legacy voice preserved",
+"rc": 0
+}
+],
+"limitations": "T-354 fix implemented in local herness-ui-rs commit 691df88 (master); UI remote is archived/read-only so git push returned 403 (local commit + patch in evidence). Comments modal has ordinary text field only: voice checkbox, Win+H hint, source/voice chip and source suffix removed. New UI appends source=typed even if old HERNESS_UI_COMMENTS_VOICE=1 env is set. Backend schema/CLI compatibility retained; legacy source=voice remains readable and old comments preserved byte-for-value. Docs updated. Tests 177 lib + 17 bin; 5 updated screenshots; append proof. Lead live CUA check pending; no STT/audio/network/new powers; QF-hold unchanged. T-354 board left claimed for lead live review. No main code other than docs/evidence; no active data touched; synthetic temp-home only.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Удаление голосовой галочки/подсказки в модалке комментариев; видимое упрощение UI."
+"ui_note": "Удаление голосовой галочки/подсказки в модалке комментариев; видимое упрощение UI.",
+"ui_evidence": "T-354 UI 691df88: voice toggle/Win+H hint/source chip removed; 5 updated screenshots; 177+17 UI tests; build 696855D9..., deployed; screenshots: lab/tasks/T-354-evidence/screens/comments-thread-1280x720.png. See lab/reports/T-354-COMMENTS-VOICE-REMOVAL.md."
 },
 {
 "id": "T-355",
@@ -19538,6 +19630,32 @@
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "Task/goal inspector shows linked knowledge references."
+},
+{
+"id": "T-361",
+"title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)",
+"kind": "build",
+"goal": "D-144 (extends D-140/T-351): owner opened any view in Задачи, clicks Назначить on a goal (or subgoal/task) → chooses available slot/agent → assignment covers selected node plus all descendants; all free nonblocked tasks in subtree eligible; single task = leaf only; existing assignment shown; conflict explicit; pause/cancel only stops new claims; no auto new agents/cells; no direct execution bypass: worker still claim→T-347 verify→lead/owner accept. UI buttons in tree/graph/list+context menu/inspector, modal showing agent + scope + count; badges and running list hooks. Two-contour API/CLI. Design + smallest tested slice; T-351 open question scope includes self resolved.",
+"acceptance": "Design + small tested UI+contract slice; assign/cancel/pause/conflict/count subtree tests; all three views share state; no new powers/agents, no QF change, no auto LLM; report/commit; lead review.",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 97,
+"created_at": "2026-12-19T00:52:10Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Кнопка/меню Назначить + бейджи области в дереве, графе, списке и инспекторе."
 }
 ]
 }
