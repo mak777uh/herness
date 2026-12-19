@@ -78,9 +78,16 @@ def agent_quota_blocked(agent: str) -> str | None:
     env = os.environ.get("HERNESS_AGENT_QUOTA_BLOCKED", "").strip()
     if agent in {piece.strip() for piece in env.split(",") if piece.strip()}:
         return "HERNESS_AGENT_QUOTA_BLOCKED"
+    # Markers are operator-scoped to a real workspace board; do not let the
+    # main checkout's marker disable assignments in isolated test boards.
     marker = _Path(__file__).resolve().parents[1] / "lab" / "tasks" / f"agent-quota-blocked.{agent}.txt"
     if marker.exists():
-        return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
+        import sys as _sys
+        argv = _sys.argv
+        is_main_cli = bool(argv) and "task_dispatch.py" in str(argv[0]).replace("\\", "/")
+        has_isolated_board = any(a == "--board" and i + 1 < len(argv) and str(_Path(argv[i + 1]).resolve()) != str(marker.parents[1].joinpath("board.json").resolve()) for i, a in enumerate(argv))
+        if is_main_cli and not has_isolated_board:
+            return marker.read_text(encoding="utf-8", errors="replace").strip() or "quota-blocked marker"
     return None
 
 
