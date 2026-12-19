@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "audit intake only",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs and triage only, no code/runtime changed",
+  "reason": "External network-search audit from owner preserved verbatim (114980 B, sha256 5f3f3ac7..., same as Downloads). Triage written: F1-F8 factual findings, 25 question recommendations table, priority plan (P0: unify three network paths into one policy broker; fix publication of test harness missing helper _web_r0_imports; honestly rename tool-cells scaffold not a verified bridge. P1: F3 control-flow bug in core/web_search_r0.py:667-682; F4 redirect fallback conflict; F6 host-only fetch separate policy; F7 fixture-aware metrics. P2: cache off-by-default until contractual rights etc.). Cross-refs to N-008/N-012/N-005 and proposed follow-up tasks.",
+  "limitations": "Intake/triage only — F1-F8 were not independently re-run by lead; audit claims documented as external (CODE/TEST/REPORTED). No code fixes done: F1/F2/F3/F4/F5/F6/F7 still open. Contractual statements (Brave terms) from audit REPORTED, need actual provider terms for operations. No live network, no activation.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/external-audits/HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md",
+      "sha256": "5f3f3ac75c63a685ddc33e016fbb15eedcc6abf902d2a4f6be2be363a427c925"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/audit-triages/HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19-TRIAGE.md",
+      "sha256": "9f91fb9ddcd32686f3668ddcd8285e9bd0d69ca147cc463f05f62eda5254b270"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-463-evidence/intake.txt",
+      "sha256": "a6bc55e7503825c0731031b36f402e19420e7d039a6d2bc0ac6f3a2cb6a98a96"
+    }
+  ]
+}

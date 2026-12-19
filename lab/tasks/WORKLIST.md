@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:31:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:33:54Z`.
 
 ## Сводка
-- всего задач: 168
-- open: 4; active: 4; blocked: 62; done: 98
+- всего задач: 169
+- open: 3; active: 3; blocked: 62; done: 101
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,8 +18,6 @@
 
 - `T-462` · impact 4 · S · tie 960 — AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate
   - acceptance: tests rc0, evidence/report, honest PARTIAL.
-- `T-459` · impact 4 · M · tie 960 — P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests
-  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 - `T-460` · impact 4 · M · tie 960 — P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests
   - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 - `T-461` · impact 4 · M · tie 960 — P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests
@@ -30,7 +28,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-458` — P1 web_search Q13: query/provider privacy scrubbing helper core/web_privacy.py — remove PII (email/phone/paths/tokens/hostnames) before egress with provenance flags and tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -161,6 +158,9 @@
 
 ## Закрытые (последние)
 
+- `T-459` — PASS · 2026-12-19T17:33:54Z — P1 web_search Q14: provenance record + verification helper core/web_provenance.py — record(url,final_url,fetched_at,sha256,peer,redirects,query_hash), verify quote appears in stored bytes normalized, tamper detection tests
+- `T-463` — PARTIAL · 2026-12-19T17:33:53Z — External audit intake (network-search): preserve raw + triage F1-F8 and 25 recommendations as plan (input accepted, no activation)
+- `T-458` — PASS · 2026-12-19T17:33:06Z — P1 web_search Q13: query/provider privacy scrubbing helper core/web_privacy.py — remove PII (email/phone/paths/tokens/hostnames) before egress with provenance flags and tests
 - `T-456` — PARTIAL · 2026-12-19T17:24:21Z — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
 - `T-457` — PARTIAL · 2026-12-19T17:24:05Z — P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests
 - `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
@@ -178,9 +178,6 @@
 - `T-445` — PASS · 2026-12-19T16:53:11Z — N-012 untrusted-content prompt-injection corpus: planted pages/documents trying read/write/approve/spawn/exfiltrate; pre-effect refusal + positive controls
 - `T-441` — PARTIAL · 2026-12-19T15:46:13Z — P2 T-436 follow-up: unified archive-aware blocked_by resolver + declared executor AGENTS registry + skipped_agents reasons (N-PY-04/18/19)
 - `T-440` — PARTIAL · 2026-12-19T15:16:22Z — P1 T-434 follow-up: two-phase idempotent side-effect apply(op_id, input_hash, journal) — N-PY-09/10/13/14 identity+unread-first guards
-- `T-439` — PARTIAL · 2026-12-19T13:48:37Z — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
-- `T-438` — PARTIAL · 2026-12-19T13:47:31Z — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
-- `T-437` — PASS · 2026-12-19T13:15:53Z — External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks
 
 ## Stuck-guard
 
