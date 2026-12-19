@@ -1,0 +1,14 @@
+test_blocked_and_unknown_and_question_skip (tests.test_subagent_executor.ExecutorTests.test_blocked_and_unknown_and_question_skip) ... ok
+test_cli_json_next_and_run_one_wait (tests.test_subagent_executor.ExecutorTests.test_cli_json_next_and_run_one_wait) ... ok
+test_concurrent_claim_race_through_lock (tests.test_subagent_executor.ExecutorTests.test_concurrent_claim_race_through_lock) ... ok
+test_evidence_required_finish (tests.test_subagent_executor.ExecutorTests.test_evidence_required_finish) ... ok
+test_filter_family_and_priority (tests.test_subagent_executor.ExecutorTests.test_filter_family_and_priority) ... ok
+test_pulse_all_assigns_idle_only_and_no_duplicate (tests.test_subagent_executor.ExecutorTests.test_pulse_all_assigns_idle_only_and_no_duplicate) ... ok
+test_record_result_cli_fail_closed (tests.test_subagent_executor.ExecutorTests.test_record_result_cli_fail_closed) ... ok
+test_single_claim_idempotency_and_no_duplicate_assignment (tests.test_subagent_executor.ExecutorTests.test_single_claim_idempotency_and_no_duplicate_assignment) ... ok
+test_t361_excluded_and_question_rejected (tests.test_subagent_executor.ExecutorTests.test_t361_excluded_and_question_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 6.226s
+
+OK

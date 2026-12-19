@@ -1,0 +1,13 @@
+{
+  "bin/subagent_executor.py": "16c2138c7e3db086bddd0b92b0759e99e6af4d2a6d22506604a64b565bc82d4d",
+  "bin/subagent_pulse.py": "305caa8db4c4166a070fc9134140908deda41ee430dcbc59615cfd3c9e5be56d",
+  "tests/test_subagent_executor.py": "ed2f3f7a9e4bb085b0972a63f826377c70047658e24b11d9b13bb69334f09279",
+  "docs/SUBAGENT-EXECUTORS.md": "4ca28528bd4d497c558b54fceaaa5973c054d3a12a90d4940dfa6f0f98d28cf3",
+  "lab/tasks/executors.json": "4007cfdc585eac624c035b4fe449140035f388576fd7cdd3c65f5e65fc2ba2fc",
+  "lab/tasks/executor-prompts/executor-code.md": "1384de47606d95ee89332a0ab20dac61eb96f3650374a4e5a9e977be804f5cc6",
+  "lab/tasks/executor-prompts/executor-ui.md": "0f5f6fc7949fdca3a95eddb1474a5f579137fcdcc4cd0498dce1ee3c610fba38",
+  "lab/tasks/executor-prompts/executor-research.md": "ba94281f2a449d87e0703b94f93aa97be1e4549349077f8d66ec52c82b69037a",
+  "lab/tasks/T-431-evidence/unittest.log": "439579c02f5b0012b3b0ec3959359cf929b3e9eba9c50bd4767f2f8849434fb7",
+  "lab/tasks/T-431-evidence/smoke-live.txt": "afe44c0aa001e0ff80ca341a1c8c672190d9d100f27a1947566ddeaa376dbc5f",
+  "lab/tasks/T-431-evidence/candidates-live.json": "2b97177df2ad402045067cc95b6068726f79d8a61c924c525b458e3be3997aef"
+}

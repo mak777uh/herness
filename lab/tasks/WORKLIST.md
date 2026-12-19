@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:56:45Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:04:56Z`.
 
 ## Сводка
 - всего задач: 138
-- open: 39; active: 2; blocked: 62; done: 35
+- open: 39; active: 1; blocked: 62; done: 36
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -98,7 +98,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-431` — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors · owner: qwen-orchestrator · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -229,6 +228,7 @@
 
 ## Закрытые (последние)
 
+- `T-431` — PARTIAL · 2026-12-19T09:04:56Z — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors
 - `T-430` — PARTIAL · 2026-12-19T08:54:24Z — Triad research contour R0 — auto loop for new tools: market/harness scan + science scan + first-principles experiments with prereg/negative controls, scoring and winner selection; starting tools search/web/file-write/coding
 - `T-407` — PARTIAL · 2026-12-19T08:29:50Z — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair
 - `T-252` — PASS · 2026-12-19T08:11:15Z — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
@@ -248,7 +248,6 @@
 - `T-402` — PASS · 2026-12-19T04:34:45Z — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
 - `T-371` — PASS · 2026-12-19T04:12:54Z — Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account
 - `T-401` — PASS · 2026-12-19T03:57:46Z — P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field
-- `T-412` — PASS · 2026-12-19T03:38:41Z — Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings
 
 ## Stuck-guard
 

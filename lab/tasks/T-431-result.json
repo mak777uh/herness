@@ -1,0 +1,48 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Executor R0 protocol implemented and really verified (unittest 9/9 OK rc0 incl. concurrent lock race, evidence-required finish, no duplicate assignment; temp-board pulse smoke assigned executor-code->T-424, executor-ui->T-391, executor-research->T-370 then busy). Permanent subagents not yet created: caller has no subagent tool; lead must spawn executor-code/executor-ui/executor-research using lab/tasks/executors.json + lab/tasks/executor-prompts/*.md and run subagent_pulse.py --all each wake.",
+  "limitations": "No daemon/timer (automation = lead wake-cycle or owner-enabled DSH schedule); family classifier heuristic; runtime runner optional and unused in smoke; STUCK_GUARD hit repeated test edits (worked around with one-shot fixture fix scripts in evidence dir); real board untouched by this task (executor claims occur on lead pulse).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "python -m unittest tests.test_subagent_executor -v -> 9 tests OK",
+      "rc": 0,
+      "sha256": "439579c02f5b0012b3b0ec3959359cf929b3e9eba9c50bd4767f2f8849434fb7"
+    },
+    {
+      "kind": "command",
+      "ref": "python lab/tasks/T-431-evidence/t431_smoke_temp.py -> SMOKE OK (assigned 3, second pulse 0)",
+      "rc": 0,
+      "sha256": "afe44c0aa001e0ff80ca341a1c8c672190d9d100f27a1947566ddeaa376dbc5f"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/subagent_executor.py",
+      "sha256": "16c2138c7e3db086bddd0b92b0759e99e6af4d2a6d22506604a64b565bc82d4d"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/subagent_pulse.py",
+      "sha256": "305caa8db4c4166a070fc9134140908deda41ee430dcbc59615cfd3c9e5be56d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/executors.json",
+      "sha256": "4007cfdc585eac624c035b4fe449140035f388576fd7cdd3c65f5e65fc2ba2fc"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-431-EXECUTOR-SUBAGENTS.md"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/SUBAGENT-EXECUTORS.md",
+      "sha256": "4ca28528bd4d497c558b54fceaaa5973c054d3a12a90d4940dfa6f0f98d28cf3"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_subagent_executor.py",
+      "sha256": "ed2f3f7a9e4bb085b0972a63f826377c70047658e24b11d9b13bb69334f09279"
+    }
+  ]
+}

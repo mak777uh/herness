@@ -1,0 +1,9 @@
+rc 0 
+assigned 3
+executor-code True T-424 A-T-424-executor-code-20261219T090432Z claimed
+executor-ui True T-391 A-T-391-executor-ui-20261219T090432Z claimed
+executor-research True T-370 A-T-370-executor-research-20261219T090432Z claimed
+second pulse assigned 0 ['busy', 'busy', 'busy']
+claimed owners in temp board: {'T-370': 'executor-research', 'T-391': 'executor-ui', 'T-424': 'executor-code'}
+assignment lines 3
+SMOKE OK (temp copy only; real board untouched)

@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T08:56:45Z`; задач: 138; open: 39; active: 2; blocked: 62; done: 35; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T09:04:56Z`; задач: 138; open: 39; active: 1; blocked: 62; done: 36; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
@@ -10,7 +10,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-431` — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors (owner: qwen-orchestrator)
 
 ## Вопросы, требующие ответа
 

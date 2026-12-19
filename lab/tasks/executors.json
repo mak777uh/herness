@@ -1,0 +1,36 @@
+{
+  "schema": "herness.executors.v1",
+  "task": "T-431",
+  "provider": "qwen",
+  "model": "deepseek-v4.1-flash-1214",
+  "note": "Постоянные исполнители DSH-сессии (субагенты lead). Автоматизм = wake-цикл lead + python bin/subagent_pulse.py --all; фонового демона нет.",
+  "executors": [
+    {
+      "name": "executor-code",
+      "send_to": "executor-code",
+      "role": "Backend/coding/file-write: core, bin, tests, scripts, devmode/workbench",
+      "families": ["code"],
+      "provider": "qwen",
+      "model": "deepseek-v4.1-flash-1214",
+      "prompt_file": "lab/tasks/executor-prompts/executor-code.md"
+    },
+    {
+      "name": "executor-ui",
+      "send_to": "executor-ui",
+      "role": "UI/GUI herness-ui-rs: доска, инспектор, recovery, доступность, evidence скриншотами",
+      "families": ["ui"],
+      "provider": "qwen",
+      "model": "deepseek-v4.1-flash-1214",
+      "prompt_file": "lab/tasks/executor-prompts/executor-ui.md"
+    },
+    {
+      "name": "executor-research",
+      "send_to": "executor-research",
+      "role": "Research/triad/evidence: prereg, замеры, обзоры, отчёты",
+      "families": ["research", "security"],
+      "provider": "qwen",
+      "model": "deepseek-v4.1-flash-1214",
+      "prompt_file": "lab/tasks/executor-prompts/executor-research.md"
+    }
+  ]
+}

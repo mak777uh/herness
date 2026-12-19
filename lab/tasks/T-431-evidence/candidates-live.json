@@ -1,0 +1,614 @@
+{
+  "family": "all",
+  "candidates": [
+    {
+      "id": "T-424",
+      "title": "Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result",
+      "impact": 5,
+      "cost": "L",
+      "tie": 960,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-391",
+      "title": "UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup",
+      "impact": 4,
+      "cost": "M",
+      "tie": 987,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-393",
+      "title": "UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract",
+      "impact": 4,
+      "cost": "M",
+      "tie": 986,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-392",
+      "title": "UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop",
+      "impact": 4,
+      "cost": "M",
+      "tie": 985,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-370",
+      "title": "Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)",
+      "impact": 4,
+      "cost": "M",
+      "tie": 984,
+      "family": "research",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-372",
+      "title": "Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)",
+      "impact": 4,
+      "cost": "M",
+      "tie": 983,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-386",
+      "title": "UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning",
+      "impact": 4,
+      "cost": "M",
+      "tie": 982,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-387",
+      "title": "UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard",
+      "impact": 4,
+      "cost": "M",
+      "tie": 981,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-374",
+      "title": "Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)",
+      "impact": 4,
+      "cost": "M",
+      "tie": 980,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-400",
+      "title": "Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)",
+      "impact": 4,
+      "cost": "M",
+      "tie": 978,
+      "family": "research",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-414",
+      "title": "GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-416",
+      "title": "Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-420",
+      "title": "Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-421",
+      "title": "Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-422",
+      "title": "Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-425",
+      "title": "Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball",
+      "impact": 4,
+      "cost": "M",
+      "tie": 960,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-364",
+      "title": "History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 977,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-394",
+      "title": "UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 976,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-368",
+      "title": "Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 975,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-382",
+      "title": "UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety",
+      "impact": 4,
+      "cost": "L",
+      "tie": 974,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-405",
+      "title": "P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup",
+      "impact": 4,
+      "cost": "L",
+      "tie": 973,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-383",
+      "title": "UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 972,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-356",
+      "title": "Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 971,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-376",
+      "title": "Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox",
+      "impact": 4,
+      "cost": "L",
+      "tie": 970,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-409",
+      "title": "P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval",
+      "impact": 4,
+      "cost": "L",
+      "tie": 969,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-367",
+      "title": "Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)",
+      "impact": 4,
+      "cost": "L",
+      "tie": 968,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-419",
+      "title": "Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope",
+      "impact": 4,
+      "cost": "L",
+      "tie": 960,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-396",
+      "title": "Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof",
+      "impact": 3,
+      "cost": "S",
+      "tie": 967,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-377",
+      "title": "UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema",
+      "impact": 3,
+      "cost": "M",
+      "tie": 966,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-359",
+      "title": "Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact",
+      "impact": 3,
+      "cost": "M",
+      "tie": 965,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-378",
+      "title": "Accessibility & motion measurement: WCAG 2.2 contrast 4.5/3, target sizes ≥24 aim 32–40, keyboard/focus, prefers-reduced-motion, screen-reader gap",
+      "impact": 3,
+      "cost": "M",
+      "tie": 964,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-406",
+      "title": "P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests",
+      "impact": 3,
+      "cost": "M",
+      "tie": 963,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-398",
+      "title": "P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest",
+      "impact": 3,
+      "cost": "M",
+      "tie": 962,
+      "family": "security",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-408",
+      "title": "P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine",
+      "impact": 3,
+      "cost": "M",
+      "tie": 961,
+      "family": "code",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-399",
+      "title": "P2 goal_step declaration vs verified completion (H-026 only; H-027 settings honesty in T-387)",
+      "impact": 3,
+      "cost": "M",
+      "tie": 960,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-423",
+      "title": "Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events",
+      "impact": 3,
+      "cost": "M",
+      "tie": 960,
+      "family": "ui",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-410",
+      "title": "P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research",
+      "impact": 3,
+      "cost": "M",
+      "tie": 959,
+      "family": "research",
+      "ui_impact": "no"
+    },
+    {
+      "id": "T-384",
+      "title": "UI P3 polish batch: type-scale gate, galley button width, Details width, env path privacy, copy/time, single live indicator, README/a11y name, slider presets, empty state",
+      "impact": 3,
+      "cost": "M",
+      "tie": 958,
+      "family": "ui",
+      "ui_impact": "yes"
+    },
+    {
+      "id": "T-397",
+      "title": "P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)",
+      "impact": 3,
+      "cost": "L",
+      "tie": 957,
+      "family": "ui",
+      "ui_impact": "no"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "T-201",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-202",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-203",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-204",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-205",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-206",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-207",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-208",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-209",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-210",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-211",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-212",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-213",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-214",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-215",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-216",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-217",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-218",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-219",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-220",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-221",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-222",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-223",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-224",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-225",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-226",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-227",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-228",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-229",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-230",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-231",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-232",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-233",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-234",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-236",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-237",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-238",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-239",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-241",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-242",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-243",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-244",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-245",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-246",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-247",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-248",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-249",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-250",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-251",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-253",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-139",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-146",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-149",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-316",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-318",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-358",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-361",
+      "reason": "excluded:T-361"
+    },
+    {
+      "id": "T-369",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-373",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-375",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-388",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-389",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-418",
+      "reason": "status:blocked"
+    },
+    {
+      "id": "T-431",
+      "reason": "status:claimed"
+    }
+  ]
+}
