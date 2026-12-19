@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T08:29:50Z`; задач: 136; open: 39; active: 1; blocked: 62; done: 34; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T08:54:24Z`; задач: 137; open: 39; active: 1; blocked: 62; done: 35; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result

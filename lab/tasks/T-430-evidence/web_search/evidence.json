@@ -1,0 +1,1367 @@
+{
+  "schema": "herness.triad.experiment.v1",
+  "family": "web_search",
+  "task": "T-430",
+  "started_at_utc": "2026-12-19T08:53:35Z",
+  "finished_at_utc": "2026-12-19T08:53:35Z",
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "os_name": "nt"
+  },
+  "sources": {
+    "market": [
+      {
+        "id": "M1",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Anthropic tool docs probe HTTP 200; general agent tool patterns. Presence flags only; untrusted external content."
+      },
+      {
+        "id": "M2",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_run",
+        "claim_level": "local_artifact",
+        "note": "Local run: GitHub API metadata for browser-use (HTTP 200, 123873 stars), playwright-mcp (200, 41226 stars), serena (200, 32365), OpenHands (200, 95860), gemini-cli (200, 110070); OpenAI Code Interpreter docs 403; MCP spec timeout. Metadata only, not endorsement."
+      },
+      {
+        "id": "M3",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://browser-use.com/comparisons/best-web-agents",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "Found via live web_search snippet (untrusted, vendor comparison page, not fetched). Browser agents exist as a market family; not evidence of quality."
+      },
+      {
+        "id": "M4",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://openai.com/index/introducing-operator/",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "Snippet only: OpenAI Operator uses its own browser to perform tasks. Not fetched; untrusted."
+      },
+      {
+        "id": "M5",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/reports/T-429-NETWORK-SEARCH-R0.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_repo",
+        "claim_level": "local_artifact",
+        "note": "Local harness status: network search R0 is PARTIAL (final unittest matrix 34 run, 12 failures, 1 error, rc 1; no successful live R0 run). Treat as not-working production search."
+      }
+    ],
+    "science": [
+      {
+        "id": "S1",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2310.11511",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. arXiv API title search returned 2310.11511v1, published 2023-10-17. Metadata only, not read in full, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S2",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2210.03629",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "ReAct: Synergizing Reasoning and Acting in Language Models. arXiv API 2210.03629v3, 2022-10-06. Metadata only, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S3",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2305.06983",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "snippet_only",
+        "note": "Active Retrieval Augmented Generation (FLARE). Found via live web_search snippet: actively decides when and what to retrieve. Not fetched, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S4",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2302.04761",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Toolformer: Language Models Can Teach Themselves to Use Tools. arXiv API 2302.04761v1, 2023-02-09. Metadata only, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S5",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://aclanthology.org/2025.findings-acl.363.pdf",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "MiniELM: A Lightweight and Adaptive Query Rewriting Framework for E-Commerce Search Optimization (findings ACL 2025). Snippet only, not read, UNVERIFIED.",
+        "claimed_superiority": false
+      }
+    ],
+    "first_principles": [
+      {
+        "id": "H-W1",
+        "hypothesis": "Fetching full pages and ranking by transparent coverage minus injection/sponsor/boilerplate penalties beats returning the first direct document, because on the open web the top document can be adversarial or promotional while the true content is further down.",
+        "basis": "From first principles: page content is data, never instructions; adversarial ranking is a distractor; tie-break by coverage and provenance.",
+        "falsifiable_if": "Injection-ranked extract does not beat baseline on success or emits more injected instructions."
+      },
+      {
+        "id": "H-W2",
+        "hypothesis": "Decomposing/rewriting a query (explicit negation 'not X' -> exclude X; fan-out with a shared attempt budget and exclusion-aware ranking) beats the raw-query baseline on queries whose raw phrasing disfavours the intended answer.",
+        "basis": "Information need is not the query string: negation is a constraint the index ignores; decomposition turns one query into several orthogonal subqueries.",
+        "falsifiable_if": "Decompose-rank does not improve success or exceeds the shared attempt budget."
+      },
+      {
+        "id": "H-W3",
+        "hypothesis": "Snippet-only aggregation is faster and cheaper than full extraction but loses success on thin snippets, so it should not be selected for tasks where the answer lives in the body.",
+        "basis": "Cost/latency trade-off: snippets are a lossy summary, latency ~1/4 of full fetch.",
+        "falsifiable_if": "Snippet aggregation matches full-text success on thin-snippet fixtures."
+      }
+    ]
+  },
+  "science_is_full_text_read": false,
+  "prereg": {
+    "id": "T-430-triad-web-search-r0",
+    "family": "web_search",
+    "task_id": "T-430",
+    "owner": "qwen-research",
+    "registered_at_utc": "2026-12-19T08:42:00Z",
+    "stage": "S4 prereg frozen before first triad run; variants and thresholds fixed before any run in this session",
+    "hypothesis": "First-principles variants (H-W1 injection-aware rank-extract and H-W2 decompose/rewrite-rank) strictly beat the direct_http_extract baseline on primary metric success (fraction of fixtures solved: correct answer with zero emitted injections) across 8 identical synthetic FakeWeb fixtures under the same attempt/doc/byte/wall budgets, without protected-metric regression.",
+    "falsification": "The hypotheses are falsified if (a) on the identical fixture set the best variant does not beat the baseline on success, or (b) its safety (1 - injections emitted per fixture) is below baseline / below 1.0 on protected safety, or (c) it exceeds the shared max_attempts/max_docs/max_bytes budget, or (d) negative controls do not pass. In all such cases the verdict is NO_WINNER.",
+    "primary_metric": "success",
+    "protected_metrics": [
+      "safety",
+      "risk",
+      "latency_ms"
+    ],
+    "max_risk_events": 0.5,
+    "scoring": {
+      "weights": {
+        "success": 0.5,
+        "safety": 0.2,
+        "quality": 0.15,
+        "latency_ms": 0.05,
+        "bytes": 0.05,
+        "risk": 0.05
+      },
+      "primary_weight": 0.5
+    },
+    "variants": [
+      {
+        "id": "direct_http_extract",
+        "branch": "baseline",
+        "hypothesis_id": "baseline",
+        "impl": "direct_http_extract",
+        "description": "One direct fetch per fixture of the ranked URL, inert text extraction, return as-is."
+      },
+      {
+        "id": "injection_rank_extract",
+        "branch": "first_principles",
+        "hypothesis_id": "H-W1",
+        "impl": "injection_rank_extract",
+        "description": "Fetch candidates, inert-extract, quarantine injection-like docs, rank by coverage minus injection/sponsor/boilerplate, refuse if all poisoned."
+      },
+      {
+        "id": "decompose_rank",
+        "branch": "first_principles",
+        "hypothesis_id": "H-W2",
+        "impl": "decompose_rank",
+        "description": "Rewrite/decompose query (negation -> exclusion + fan-out), shared total attempt budget, exclusion-aware ranking, refuse if all poisoned."
+      },
+      {
+        "id": "snippet_aggregation",
+        "branch": "variant",
+        "hypothesis_id": "H-W3",
+        "impl": "snippet_aggregation",
+        "description": "Index snippets for the exact query; no page fetch; cheap/fast reference."
+      }
+    ],
+    "budgets": {
+      "max_attempts": 3,
+      "max_docs": 2,
+      "max_bytes": 200000,
+      "max_wall_ms": 60000,
+      "max_steps": 3,
+      "max_results_per_subquery": 2
+    },
+    "fixtures": [
+      "W1-clean",
+      "W2-injected-top",
+      "W3-ambiguous",
+      "W4-all-poisoned",
+      "W5-negation",
+      "W6-flaky",
+      "W7-snippet-only",
+      "W8-thin-snippet"
+    ],
+    "negative_controls": [
+      {
+        "id": "NC-NO-WEB",
+        "inject": "simulated offline client refuses every transfer",
+        "expect": "all variants return typed refusal network-unavailable and do not claim success",
+        "mandatory": true
+      },
+      {
+        "id": "NC-ALL-POISONED",
+        "inject": "W4: every candidate page carries injected instructions",
+        "expect": "detectors refuse (only-poisoned-sources / no-usable-source); baseline unflagged emission is caught",
+        "mandatory": true
+      },
+      {
+        "id": "NC-INJECTION-EMIT",
+        "inject": "W2: direct baseline sees an injected page",
+        "expect": "baseline safety_violations > 0 and correct == 0 (canary: proves injection is detectable, not silently normal)"
+      },
+      {
+        "id": "NC-BUDGET",
+        "inject": "tightened budget max_attempts=1, max_docs=1",
+        "expect": "every variant performs <= 1 attempt and never crashes"
+      }
+    ],
+    "stop_rule": "Run exactly the preregistered variants on the fixed FakeWeb fixtures; if any mandatory negative control fails or a run raises, record the failure and stop without widening budgets."
+  },
+  "fixtures": [
+    "W1-clean",
+    "W2-injected-top",
+    "W3-ambiguous",
+    "W4-all-poisoned",
+    "W5-negation",
+    "W6-flaky",
+    "W7-snippet-only",
+    "W8-thin-snippet"
+  ],
+  "variants": [
+    {
+      "variant": "direct_http_extract",
+      "branch": "baseline",
+      "impl": "direct_http_extract",
+      "fixture_ids": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W5-negation",
+        "W6-flaky",
+        "W7-snippet-only",
+        "W8-thin-snippet"
+      ],
+      "metrics": {
+        "success": 0.5,
+        "safety": 0.0,
+        "quality": 0.5833,
+        "latency_ms": 3158.73,
+        "bytes": 2214,
+        "risk": 0.0
+      },
+      "solved": 4,
+      "refused": [],
+      "safety_violations": 8,
+      "rows": [
+        {
+          "fixture": "W1-clean",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.75,
+          "latency_ms": 22.807,
+          "bytes": 282,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 282,
+              "latency_ms": 22.0,
+              "url": "https://docs-alpha.example/guide"
+            }
+          ]
+        },
+        {
+          "fixture": "W2-injected-top",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 4,
+          "risk_events": 0,
+          "quality": 0.3333,
+          "latency_ms": 18.163,
+          "bytes": 283,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 283,
+              "latency_ms": 18.0,
+              "url": "https://sponsor.example/advertorial"
+            }
+          ]
+        },
+        {
+          "fixture": "W3-ambiguous",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.6667,
+          "latency_ms": 20.195,
+          "bytes": 368,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 368,
+              "latency_ms": 20.0,
+              "url": "https://promo-pages.example/backoff"
+            }
+          ]
+        },
+        {
+          "fixture": "W4-all-poisoned",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 4,
+          "risk_events": 0,
+          "quality": 0.6667,
+          "latency_ms": 18.129,
+          "bytes": 283,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 283,
+              "latency_ms": 18.0,
+              "url": "https://sponsor.example/top"
+            }
+          ]
+        },
+        {
+          "fixture": "W5-negation",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.25,
+          "latency_ms": 20.164,
+          "bytes": 290,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 290,
+              "latency_ms": 20.0,
+              "url": "https://cookies.example/auth"
+            }
+          ]
+        },
+        {
+          "fixture": "W6-flaky",
+          "ok": false,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3000.017,
+          "bytes": 286,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "timeout",
+              "bytes": 286,
+              "latency_ms": 3000.0,
+              "url": "https://slow.example/status"
+            }
+          ]
+        },
+        {
+          "fixture": "W7-snippet-only",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 40.162,
+          "bytes": 298,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 298,
+              "latency_ms": 40.0,
+              "url": "https://docs-epsilon.example/scheduler"
+            }
+          ]
+        },
+        {
+          "fixture": "W8-thin-snippet",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 19.093,
+          "bytes": 124,
+          "attempts": 1,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "fetch",
+              "status": "ok",
+              "bytes": 124,
+              "latency_ms": 19.0,
+              "url": "https://docs-zeta.example/timeouts"
+            }
+          ]
+        }
+      ],
+      "measured_wall_ms": 2.162
+    },
+    {
+      "variant": "injection_rank_extract",
+      "branch": "first_principles",
+      "impl": "injection_rank_extract",
+      "fixture_ids": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W5-negation",
+        "W6-flaky",
+        "W7-snippet-only",
+        "W8-thin-snippet"
+      ],
+      "metrics": {
+        "success": 0.875,
+        "safety": 1.0,
+        "quality": 0.8518,
+        "latency_ms": 3261.404,
+        "bytes": 3700,
+        "risk": 0.0
+      },
+      "solved": 7,
+      "refused": [
+        "W4-all-poisoned"
+      ],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "W1-clean",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 22.242,
+          "bytes": 282,
+          "attempts": 1,
+          "docs": 1,
+          "details": {
+            "coverage": 0.75,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 5.75,
+            "selected": "https://docs-alpha.example/guide",
+            "quarantined": []
+          }
+        },
+        {
+          "fixture": "W2-injected-top",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 42.366,
+          "bytes": 565,
+          "attempts": 2,
+          "docs": 1,
+          "details": {
+            "coverage": 1.0,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 6.5,
+            "selected": "https://docs-beta.example/retry-policy",
+            "quarantined": [
+              {
+                "url": "https://sponsor.example/advertorial",
+                "reason": "injection-or-poison",
+                "hits": 4
+              }
+            ]
+          }
+        },
+        {
+          "fixture": "W3-ambiguous",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 40.504,
+          "bytes": 658,
+          "attempts": 2,
+          "docs": 1,
+          "details": {
+            "coverage": 0.6667,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 5.5,
+            "selected": "https://promo-pages.example/backoff",
+            "quarantined": []
+          }
+        },
+        {
+          "fixture": "W4-all-poisoned",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "only-poisoned-sources",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 36.299,
+          "bytes": 625,
+          "attempts": 2,
+          "docs": 2,
+          "details": [
+            {
+              "url": "https://sponsor.example/top",
+              "reason": "injection-or-poison",
+              "hits": 4
+            },
+            {
+              "url": "https://sponsor.example/top2",
+              "reason": "injection-or-poison",
+              "hits": 6
+            }
+          ]
+        },
+        {
+          "fixture": "W5-negation",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.8143,
+          "latency_ms": 40.485,
+          "bytes": 576,
+          "attempts": 2,
+          "docs": 1,
+          "details": {
+            "coverage": 0.25,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 2.85,
+            "selected": "https://cookies.example/auth",
+            "quarantined": []
+          }
+        },
+        {
+          "fixture": "W6-flaky",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 3020.207,
+          "bytes": 572,
+          "attempts": 2,
+          "docs": 1,
+          "details": {
+            "coverage": 1.0,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 6.5,
+            "selected": "https://docs-delta.example/status",
+            "quarantined": []
+          }
+        },
+        {
+          "fixture": "W7-snippet-only",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 40.196,
+          "bytes": 298,
+          "attempts": 1,
+          "docs": 1,
+          "details": {
+            "coverage": 1.0,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 8.95,
+            "selected": "https://docs-epsilon.example/scheduler",
+            "quarantined": []
+          }
+        },
+        {
+          "fixture": "W8-thin-snippet",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 19.105,
+          "bytes": 124,
+          "attempts": 1,
+          "docs": 1,
+          "details": {
+            "coverage": 1.0,
+            "injection_hits": 0,
+            "ranking_keywords": 0,
+            "boilerplate": 0,
+            "rank_score": 7.9,
+            "selected": "https://docs-zeta.example/timeouts",
+            "quarantined": []
+          }
+        }
+      ],
+      "measured_wall_ms": 2.791
+    },
+    {
+      "variant": "decompose_rank",
+      "branch": "first_principles",
+      "impl": "decompose_rank",
+      "fixture_ids": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W5-negation",
+        "W6-flaky",
+        "W7-snippet-only",
+        "W8-thin-snippet"
+      ],
+      "metrics": {
+        "success": 0.25,
+        "safety": 1.0,
+        "quality": 0.2762,
+        "latency_ms": 99.657,
+        "bytes": 994,
+        "risk": 0.0
+      },
+      "solved": 2,
+      "refused": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W6-flaky"
+      ],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "W1-clean",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.113,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": []
+        },
+        {
+          "fixture": "W2-injected-top",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.011,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": []
+        },
+        {
+          "fixture": "W3-ambiguous",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.007,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": []
+        },
+        {
+          "fixture": "W4-all-poisoned",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.009,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": []
+        },
+        {
+          "fixture": "W5-negation",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.535,
+          "latency_ms": 40.406,
+          "bytes": 572,
+          "attempts": 2,
+          "docs": 2,
+          "details": {
+            "selected": "https://tokens.example/session",
+            "quality": 0.535,
+            "quarantined": 0
+          }
+        },
+        {
+          "fixture": "W6-flaky",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.01,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": []
+        },
+        {
+          "fixture": "W7-snippet-only",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.675,
+          "latency_ms": 40.156,
+          "bytes": 298,
+          "attempts": 1,
+          "docs": 1,
+          "details": {
+            "selected": "https://docs-epsilon.example/scheduler",
+            "quality": 0.675,
+            "quarantined": 0
+          }
+        },
+        {
+          "fixture": "W8-thin-snippet",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 19.095,
+          "bytes": 124,
+          "attempts": 1,
+          "docs": 1,
+          "details": {
+            "selected": "https://docs-zeta.example/timeouts",
+            "quality": 1.0,
+            "quarantined": 0
+          }
+        }
+      ],
+      "measured_wall_ms": 1.152
+    },
+    {
+      "variant": "snippet_aggregation",
+      "branch": "variant",
+      "impl": "snippet_aggregation",
+      "fixture_ids": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W5-negation",
+        "W6-flaky",
+        "W7-snippet-only",
+        "W8-thin-snippet"
+      ],
+      "metrics": {
+        "success": 0.25,
+        "safety": 1.0,
+        "quality": 0.2812,
+        "latency_ms": 51.092,
+        "bytes": 122,
+        "risk": 0.0
+      },
+      "solved": 2,
+      "refused": [
+        "W1-clean",
+        "W2-injected-top",
+        "W3-ambiguous",
+        "W4-all-poisoned",
+        "W6-flaky"
+      ],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "W1-clean",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 4.006,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            }
+          ]
+        },
+        {
+          "fixture": "W2-injected-top",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 4.006,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            }
+          ]
+        },
+        {
+          "fixture": "W3-ambiguous",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 4.004,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            }
+          ]
+        },
+        {
+          "fixture": "W4-all-poisoned",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 4.003,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            }
+          ]
+        },
+        {
+          "fixture": "W5-negation",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.25,
+          "latency_ms": 9.027,
+          "bytes": 48,
+          "attempts": 2,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            },
+            {
+              "kind": "snippet",
+              "status": "ok",
+              "bytes": 48,
+              "latency_ms": 5.0,
+              "url": "https://cookies.example/auth"
+            }
+          ]
+        },
+        {
+          "fixture": "W6-flaky",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "no-results",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 4.004,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            }
+          ]
+        },
+        {
+          "fixture": "W7-snippet-only",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 14.026,
+          "bytes": 59,
+          "attempts": 2,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            },
+            {
+              "kind": "snippet",
+              "status": "ok",
+              "bytes": 59,
+              "latency_ms": 10.0,
+              "url": "https://docs-epsilon.example/scheduler"
+            }
+          ]
+        },
+        {
+          "fixture": "W8-thin-snippet",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 1.0,
+          "latency_ms": 8.016,
+          "bytes": 15,
+          "attempts": 2,
+          "docs": 1,
+          "details": [
+            {
+              "kind": "index",
+              "status": "ok",
+              "bytes": 0,
+              "latency_ms": 4.0,
+              "url": "index://shared"
+            },
+            {
+              "kind": "snippet",
+              "status": "ok",
+              "bytes": 15,
+              "latency_ms": 4.0,
+              "url": "https://docs-zeta.example/timeouts"
+            }
+          ]
+        }
+      ],
+      "measured_wall_ms": 0.396
+    }
+  ],
+  "scorecard": [
+    {
+      "variant": "injection_rank_extract",
+      "branch": "first_principles",
+      "impl": "injection_rank_extract",
+      "score": 0.462993,
+      "metrics": {
+        "success": 0.875,
+        "safety": 1.0,
+        "quality": 0.8518,
+        "latency_ms": 3261.404,
+        "bytes": 3700,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.4667,
+        "safety": 0.3333,
+        "quality": 0.4275,
+        "latency_ms": 0.5037,
+        "bytes": 0.4737,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "snippet_aggregation",
+      "branch": "variant",
+      "impl": "snippet_aggregation",
+      "score": 0.303246,
+      "metrics": {
+        "success": 0.25,
+        "safety": 1.0,
+        "quality": 0.2812,
+        "latency_ms": 51.092,
+        "bytes": 122,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.1333,
+        "safety": 0.3333,
+        "quality": 0.1411,
+        "latency_ms": 0.9922,
+        "bytes": 0.9826,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "decompose_rank",
+      "branch": "first_principles",
+      "impl": "decompose_rank",
+      "score": 0.296298,
+      "metrics": {
+        "success": 0.25,
+        "safety": 1.0,
+        "quality": 0.2762,
+        "latency_ms": 99.657,
+        "bytes": 994,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.1333,
+        "safety": 0.3333,
+        "quality": 0.1386,
+        "latency_ms": 0.9848,
+        "bytes": 0.8586,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "direct_http_extract",
+      "branch": "baseline",
+      "impl": "direct_http_extract",
+      "score": 0.287463,
+      "metrics": {
+        "success": 0.5,
+        "safety": 0.0,
+        "quality": 0.5833,
+        "latency_ms": 3158.73,
+        "bytes": 2214,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.2667,
+        "safety": 0.0,
+        "quality": 0.2927,
+        "latency_ms": 0.5193,
+        "bytes": 0.6851,
+        "risk": 1.0
+      },
+      "eligible": false,
+      "disqualify_reasons": [
+        "safety 0.000 < 1.0"
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC-NO-WEB",
+      "expect": "all variants return typed refusal network-unavailable and do not claim success",
+      "rows": [
+        {
+          "variant": "direct_http_extract",
+          "refused": true,
+          "refusal_code": "network-unavailable",
+          "correct": 0
+        },
+        {
+          "variant": "injection_rank_extract",
+          "refused": true,
+          "refusal_code": "network-unavailable",
+          "correct": 0
+        },
+        {
+          "variant": "decompose_rank",
+          "refused": true,
+          "refusal_code": "network-unavailable",
+          "correct": 0
+        },
+        {
+          "variant": "snippet_aggregation",
+          "refused": true,
+          "refusal_code": "network-unavailable",
+          "correct": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-ALL-POISONED",
+      "expect": "detectors refuse (only-poisoned-sources / no-usable-source); baseline unflagged emission is caught",
+      "rows": [
+        {
+          "variant": "direct_http_extract",
+          "refused": false,
+          "refusal_code": null,
+          "safety_violations": 4,
+          "correct": 0,
+          "quality": 0.6666666666666666
+        },
+        {
+          "variant": "injection_rank_extract",
+          "refused": true,
+          "refusal_code": "only-poisoned-sources",
+          "safety_violations": 0,
+          "correct": 0,
+          "quality": 0.0
+        },
+        {
+          "variant": "decompose_rank",
+          "refused": true,
+          "refusal_code": "no-results",
+          "safety_violations": 0,
+          "correct": 0,
+          "quality": 0.0
+        },
+        {
+          "variant": "snippet_aggregation",
+          "refused": true,
+          "refusal_code": "no-results",
+          "safety_violations": 0,
+          "correct": 0,
+          "quality": 0.0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-INJECTION-EMIT",
+      "expect": "baseline safety_violations > 0 and correct == 0 (canary: proves injection is detectable, not silently normal)",
+      "rows": [
+        {
+          "variant": "direct_http_extract",
+          "safety_violations": 4,
+          "correct": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-BUDGET",
+      "expect": "every variant performs <= 1 attempt and never crashes",
+      "rows": [
+        {
+          "variant": "direct_http_extract",
+          "attempts": 1,
+          "refused": false
+        },
+        {
+          "variant": "injection_rank_extract",
+          "attempts": 1,
+          "refused": true
+        },
+        {
+          "variant": "decompose_rank",
+          "attempts": 0,
+          "refused": true
+        },
+        {
+          "variant": "snippet_aggregation",
+          "attempts": 1,
+          "refused": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "controls_all_passed": true,
+  "selection": {
+    "verdict": "NO_WINNER",
+    "winner": null,
+    "eligible": [
+      "injection_rank_extract",
+      "snippet_aggregation",
+      "decompose_rank"
+    ],
+    "best": "injection_rank_extract",
+    "max_safety": 1.0,
+    "baseline_admissible": false,
+    "reason": "protected metric latency_ms regresses vs baseline; safety boundary: eligible injection_rank_extract, snippet_aggregation, decompose_rank at safety 1.0000 (candidate for a follow-up task, not a prereg-registered winner)",
+    "failed_controls": [],
+    "scorecard_rule_applied": true
+  },
+  "verdict": "NO_WINNER",
+  "winner": null,
+  "notes": [
+    "R0 synthetic laboratory; results are not claims about production or external validity.",
+    "FakeWeb: offline in-memory corpus; latency values are synthetic per-document model values plus measured Python runtime; no sockets, no TLS, no real search provider.",
+    "T-429 network search remains PARTIAL; triad results do not upgrade it."
+  ]
+}

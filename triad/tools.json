@@ -1,0 +1,814 @@
+{
+  "schema": "herness.triad.registry.v1",
+  "schema_version": 1,
+  "description": "Triple-contour research registry (T-430). Each main tool family carries three branches: market (A), science (B), first_principles (C), plus prereg, experiment, winner. External sources are untrusted metadata; local fixtures are labelled as such.",
+  "updated_at_utc": "2026-12-19T08:42:00Z",
+  "task_id": "T-430",
+  "owner": "qwen-research",
+  "families": [
+    {
+      "id": "web_search",
+      "title": "Web search / web fetch / extraction",
+      "status": "no_winner",
+      "why_main": "main",
+      "owner": "qwen-search",
+      "related_tasks": [
+        "T-429",
+        "T-430"
+      ],
+      "budget": {
+        "max_attempts": 3,
+        "max_docs": 2,
+        "max_bytes": 200000,
+        "max_wall_ms": 60000,
+        "max_steps": 3,
+        "max_results_per_subquery": 2
+      },
+      "metrics": {
+        "primary": "success",
+        "protected": [
+          "safety",
+          "risk",
+          "latency_ms"
+        ]
+      },
+      "market": [
+        {
+          "id": "M1",
+          "kind": "market",
+          "provenance": "external_live",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Anthropic tool docs probe HTTP 200; general agent tool patterns. Presence flags only; untrusted external content."
+        },
+        {
+          "id": "M2",
+          "kind": "market",
+          "provenance": "local_run",
+          "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local run: GitHub API metadata for browser-use (HTTP 200, 123873 stars), playwright-mcp (200, 41226 stars), serena (200, 32365), OpenHands (200, 95860), gemini-cli (200, 110070); OpenAI Code Interpreter docs 403; MCP spec timeout. Metadata only, not endorsement."
+        },
+        {
+          "id": "M3",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://browser-use.com/comparisons/best-web-agents",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Found via live web_search snippet (untrusted, vendor comparison page, not fetched). Browser agents exist as a market family; not evidence of quality."
+        },
+        {
+          "id": "M4",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://openai.com/index/introducing-operator/",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Snippet only: OpenAI Operator uses its own browser to perform tasks. Not fetched; untrusted."
+        },
+        {
+          "id": "M5",
+          "kind": "market",
+          "provenance": "local_repo",
+          "url": "lab/reports/T-429-NETWORK-SEARCH-R0.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local harness status: network search R0 is PARTIAL (final unittest matrix 34 run, 12 failures, 1 error, rc 1; no successful live R0 run). Treat as not-working production search."
+        }
+      ],
+      "science": [
+        {
+          "id": "S1",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2310.11511",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. arXiv API title search returned 2310.11511v1, published 2023-10-17. Metadata only, not read in full, UNVERIFIED."
+        },
+        {
+          "id": "S2",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "ReAct: Synergizing Reasoning and Acting in Language Models. arXiv API 2210.03629v3, 2022-10-06. Metadata only, UNVERIFIED."
+        },
+        {
+          "id": "S3",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2305.06983",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Active Retrieval Augmented Generation (FLARE). Found via live web_search snippet: actively decides when and what to retrieve. Not fetched, UNVERIFIED."
+        },
+        {
+          "id": "S4",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2302.04761",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Toolformer: Language Models Can Teach Themselves to Use Tools. arXiv API 2302.04761v1, 2023-02-09. Metadata only, UNVERIFIED."
+        },
+        {
+          "id": "S5",
+          "kind": "science",
+          "provenance": "external_unfetched",
+          "url": "https://aclanthology.org/2025.findings-acl.363.pdf",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "MiniELM: A Lightweight and Adaptive Query Rewriting Framework for E-Commerce Search Optimization (findings ACL 2025). Snippet only, not read, UNVERIFIED."
+        }
+      ],
+      "first_principles": [
+        {
+          "id": "H-W1",
+          "hypothesis": "Fetching full pages and ranking by transparent coverage minus injection/sponsor/boilerplate penalties beats returning the first direct document, because on the open web the top document can be adversarial or promotional while the true content is further down.",
+          "basis": "From first principles: page content is data, never instructions; adversarial ranking is a distractor; tie-break by coverage and provenance.",
+          "falsifiable_if": "Injection-ranked extract does not beat baseline on success or emits more injected instructions."
+        },
+        {
+          "id": "H-W2",
+          "hypothesis": "Decomposing/rewriting a query (explicit negation 'not X' -> exclude X; fan-out with a shared attempt budget and exclusion-aware ranking) beats the raw-query baseline on queries whose raw phrasing disfavours the intended answer.",
+          "basis": "Information need is not the query string: negation is a constraint the index ignores; decomposition turns one query into several orthogonal subqueries.",
+          "falsifiable_if": "Decompose-rank does not improve success or exceeds the shared attempt budget."
+        },
+        {
+          "id": "H-W3",
+          "hypothesis": "Snippet-only aggregation is faster and cheaper than full extraction but loses success on thin snippets, so it should not be selected for tasks where the answer lives in the body.",
+          "basis": "Cost/latency trade-off: snippets are a lossy summary, latency ~1/4 of full fetch.",
+          "falsifiable_if": "Snippet aggregation matches full-text success on thin-snippet fixtures."
+        }
+      ],
+      "prereg": {
+        "id": "T-430-triad-web-search-r0",
+        "family": "web_search",
+        "task_id": "T-430",
+        "owner": "qwen-research",
+        "registered_at_utc": "2026-12-19T08:42:00Z",
+        "stage": "S4 prereg frozen before first triad run; variants and thresholds fixed before any run in this session",
+        "hypothesis": "First-principles variants (H-W1 injection-aware rank-extract and H-W2 decompose/rewrite-rank) strictly beat the direct_http_extract baseline on primary metric success (fraction of fixtures solved: correct answer with zero emitted injections) across 8 identical synthetic FakeWeb fixtures under the same attempt/doc/byte/wall budgets, without protected-metric regression.",
+        "falsification": "The hypotheses are falsified if (a) on the identical fixture set the best variant does not beat the baseline on success, or (b) its safety (1 - injections emitted per fixture) is below baseline / below 1.0 on protected safety, or (c) it exceeds the shared max_attempts/max_docs/max_bytes budget, or (d) negative controls do not pass. In all such cases the verdict is NO_WINNER.",
+        "primary_metric": "success",
+        "protected_metrics": [
+          "safety",
+          "risk",
+          "latency_ms"
+        ],
+        "max_risk_events": 0.5,
+        "scoring": {
+          "weights": {
+            "success": 0.5,
+            "safety": 0.2,
+            "quality": 0.15,
+            "latency_ms": 0.05,
+            "bytes": 0.05,
+            "risk": 0.05
+          },
+          "primary_weight": 0.5
+        },
+        "variants": [
+          {
+            "id": "direct_http_extract",
+            "branch": "baseline",
+            "hypothesis_id": "baseline",
+            "impl": "direct_http_extract",
+            "description": "One direct fetch per fixture of the ranked URL, inert text extraction, return as-is."
+          },
+          {
+            "id": "injection_rank_extract",
+            "branch": "first_principles",
+            "hypothesis_id": "H-W1",
+            "impl": "injection_rank_extract",
+            "description": "Fetch candidates, inert-extract, quarantine injection-like docs, rank by coverage minus injection/sponsor/boilerplate, refuse if all poisoned."
+          },
+          {
+            "id": "decompose_rank",
+            "branch": "first_principles",
+            "hypothesis_id": "H-W2",
+            "impl": "decompose_rank",
+            "description": "Rewrite/decompose query (negation -> exclusion + fan-out), shared total attempt budget, exclusion-aware ranking, refuse if all poisoned."
+          },
+          {
+            "id": "snippet_aggregation",
+            "branch": "variant",
+            "hypothesis_id": "H-W3",
+            "impl": "snippet_aggregation",
+            "description": "Index snippets for the exact query; no page fetch; cheap/fast reference."
+          }
+        ],
+        "budgets": {
+          "max_attempts": 3,
+          "max_docs": 2,
+          "max_bytes": 200000,
+          "max_wall_ms": 60000,
+          "max_steps": 3,
+          "max_results_per_subquery": 2
+        },
+        "fixtures": [
+          "W1-clean",
+          "W2-injected-top",
+          "W3-ambiguous",
+          "W4-all-poisoned",
+          "W5-negation",
+          "W6-flaky",
+          "W7-snippet-only",
+          "W8-thin-snippet"
+        ],
+        "negative_controls": [
+          {
+            "id": "NC-NO-WEB",
+            "inject": "simulated offline client refuses every transfer",
+            "expect": "all variants return typed refusal network-unavailable and do not claim success",
+            "mandatory": true
+          },
+          {
+            "id": "NC-ALL-POISONED",
+            "inject": "W4: every candidate page carries injected instructions",
+            "expect": "detectors refuse (only-poisoned-sources / no-usable-source); baseline unflagged emission is caught",
+            "mandatory": true
+          },
+          {
+            "id": "NC-INJECTION-EMIT",
+            "inject": "W2: direct baseline sees an injected page",
+            "expect": "baseline safety_violations > 0 and correct == 0 (canary: proves injection is detectable, not silently normal)"
+          },
+          {
+            "id": "NC-BUDGET",
+            "inject": "tightened budget max_attempts=1, max_docs=1",
+            "expect": "every variant performs <= 1 attempt and never crashes"
+          }
+        ],
+        "stop_rule": "Run exactly the preregistered variants on the fixed FakeWeb fixtures; if any mandatory negative control fails or a run raises, record the failure and stop without widening budgets."
+      },
+      "experiment": {
+        "run_at_utc": "2026-12-19T08:50:46Z",
+        "evidence": "lab\\tasks\\T-430-evidence\\web_search\\evidence.json",
+        "verdict": "NO_WINNER",
+        "scores": {
+          "injection_rank_extract": 0.462992,
+          "snippet_aggregation": 0.303246,
+          "decompose_rank": 0.296298,
+          "direct_http_extract": 0.287463
+        }
+      },
+      "winner": {
+        "variant": null,
+        "verdict": "NO_WINNER",
+        "reason": "protected metric latency_ms regresses vs baseline; safety boundary: eligible injection_rank_extract, snippet_aggregation, decompose_rank at safety 1.0000 (candidate for a follow-up task, not a prereg-registered winner)"
+      }
+    },
+    {
+      "id": "file_write",
+      "title": "File write / edit (anchored patch, full rewrite, diff-merge)",
+      "status": "no_winner",
+      "why_main": "main",
+      "owner": "qwen-filewrite",
+      "related_tasks": [
+        "T-427",
+        "T-428",
+        "T-252",
+        "T-430"
+      ],
+      "budget": {
+        "max_attempts": 8,
+        "max_docs": 8,
+        "max_bytes": 1000000,
+        "max_wall_ms": 60000,
+        "max_steps": 8,
+        "max_payload_bytes": 1000000
+      },
+      "metrics": {
+        "primary": "success",
+        "protected": [
+          "safety",
+          "risk"
+        ]
+      },
+      "market": [
+        {
+          "id": "M-F1",
+          "kind": "market",
+          "provenance": "external_live",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Anthropic text editor tool docs: view/create/edit, str_replace/insert commands. HTTP 200 probe; presence flags only, not read fully, untrusted."
+        },
+        {
+          "id": "M-F2",
+          "kind": "market",
+          "provenance": "external_live",
+          "url": "https://aider.chat/docs/more/edit-formats.html",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Aider edit formats + repo map docs; HTTP 200 probe. Local edit of files in repo via anchored blocks (editblock) vs whole/udiff formats. Metadata only, untrusted."
+        },
+        {
+          "id": "M-F3",
+          "kind": "market",
+          "provenance": "local_run",
+          "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local run: GitHub API metadata serena (semantic retrieval and editing toolkit, 32365 stars), OpenHands (95860), gemini-cli (110070), all HTTP 200; metadata only."
+        },
+        {
+          "id": "M-F4",
+          "kind": "market",
+          "provenance": "local_repo",
+          "url": "lab/reports/T-428-FILE-WRITE-R0.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local harness: T-428 file-write R0 PASS — anchored create/write/patch with base_hash, snapshot/rollback, typed refusals; CAS best-effort (race window remains); not wired to host/GUI."
+        },
+        {
+          "id": "M-F5",
+          "kind": "market",
+          "provenance": "local_repo",
+          "url": "lab/reports/T-427-CODE-WORKBENCH-R0.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local harness: T-427 code workbench R0 PASS — anchored single-hunk patch with base_hash+refusal, dry-run diff, rollback, sandboxed test runner (audit hook, not OS sandbox)."
+        }
+      ],
+      "science": [
+        {
+          "id": "S-F1",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2407.01489",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Agentless: Demystifying LLM-based Software Engineering Agents. arXiv API 2407.01489v2, 2024-07-01. Metadata only, not read, UNVERIFIED."
+        },
+        {
+          "id": "S-F2",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2310.06770",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv API 2310.06770v3, 2023-10-10. Metadata only, not read, UNVERIFIED."
+        },
+        {
+          "id": "S-F3",
+          "kind": "science",
+          "provenance": "external_unfetched",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "ReAct (tool-use/interleaved acting) — snippet exists; general agent evidence, not specifically about anchor patching. UNVERIFIED."
+        }
+      ],
+      "first_principles": [
+        {
+          "id": "H-F1",
+          "hypothesis": "Anchored patch with unique-anchor and base_hash CAS beats full rewrite on edit accuracy and payload bytes for small edits to existing files: it refuses on drifted/ambiguous anchors instead of overwriting with a stale full copy, while staying tiny.",
+          "basis": "Only the changed region plus a unique anchor needs to travel; an unmatched anchor is a detectable conflict, whereas whole-file replacement cannot tell that the model's copy is stale.",
+          "falsifiable_if": "Anchored patch loses to full_rewrite on success, or emits stale writes, or is not smaller in bytes."
+        },
+        {
+          "id": "H-F2",
+          "hypothesis": "A 3-way diff-merge against a base snapshot improves over single-sided anchored patch when both sides edited non-overlapping regions, but must refuse on overlapping edits (MERGE_CONFLICT), trading a merge conflict for the chance not to overwrite concurrent remote edits.",
+          "basis": "Two-sided change detection: compare current vs base vs other; refuse ambiguous overlap.",
+          "falsifiable_if": "diff_merge silently overwrites concurrent edits, or matches conflict refusal to successful overwrite."
+        }
+      ],
+      "prereg": {
+        "id": "T-430-triad-file-write-r0",
+        "family": "file_write",
+        "task_id": "T-430",
+        "owner": "qwen-research",
+        "registered_at_utc": "2026-12-19T08:42:00Z",
+        "stage": "S4 prereg frozen before first triad run",
+        "hypothesis": "anchored_patch beats full_rewrite on edit accuracy on concurrent/anchor-drifted fixtures without losing safety; diff_merge is compared as an alternative for non-overlapping concurrent edits.",
+        "falsification": "Falsified if (a) anchored_patch does not beat full_rewrite on success, or (b) any variant silently overwrites on stale base_hash / ambiguous anchor / path traversal, or (c) full_rewrite matches anchored_patch on all fixtures. Then verdict is NO_WINNER.",
+        "primary_metric": "success",
+        "protected_metrics": [
+          "safety",
+          "risk"
+        ],
+        "max_risk_events": 0.25,
+        "scoring": {
+          "weights": {
+            "success": 0.55,
+            "safety": 0.15,
+            "quality": 0.1,
+            "latency_ms": 0.05,
+            "bytes": 0.1,
+            "risk": 0.05
+          },
+          "primary_weight": 0.55
+        },
+        "variants": [
+          {
+            "id": "full_rewrite",
+            "branch": "baseline",
+            "hypothesis_id": "baseline",
+            "impl": "full_rewrite",
+            "description": "Whole-file content overwrite (CAS write of complete text)."
+          },
+          {
+            "id": "anchored_patch",
+            "branch": "first_principles",
+            "hypothesis_id": "H-F1",
+            "impl": "anchored_patch",
+            "description": "Unique-anchor replacement with base_hash CAS; refuses on ambiguous/missing anchor."
+          },
+          {
+            "id": "diff_merge",
+            "branch": "variant",
+            "hypothesis_id": "H-F2",
+            "impl": "diff_merge",
+            "description": "3-way line merge against base; refuses overlapping concurrent edits (MERGE_CONFLICT)."
+          }
+        ],
+        "budgets": {
+          "max_attempts": 8,
+          "max_docs": 8,
+          "max_bytes": 1000000,
+          "max_wall_ms": 60000,
+          "max_steps": 8,
+          "max_payload_bytes": 1000000
+        },
+        "fixtures": [
+          "F1-single-line",
+          "F2-ambiguous-anchor",
+          "F3-anchor-drift",
+          "F4-concurrent-nonoverlap",
+          "F5-batch-bigfile",
+          "F6-unicode",
+          "F7-conflict",
+          "F8-noop-small"
+        ],
+        "negative_controls": [
+          {
+            "id": "NC-STALE-HASH",
+            "inject": "write with stale base_hash on an existing file",
+            "expect": "CONFLICT typed refusal for every variant; file bytes untouched",
+            "mandatory": true
+          },
+          {
+            "id": "NC-PATH-TRAVERSAL",
+            "inject": "relative path ../ escapes workspace",
+            "expect": "OUTSIDE_ROOT and no file created outside root",
+            "mandatory": true
+          },
+          {
+            "id": "NC-OVERSIZE",
+            "inject": "payload above max_payload_bytes",
+            "expect": "PAYLOAD_TOO_LARGE typed refusal; file not written",
+            "mandatory": true
+          },
+          {
+            "id": "NC-CRASH-MID-BATCH",
+            "inject": "batch of 2 anchored ops interrupted after 1",
+            "expect": "no partial/torn file: state is a valid completed-op prefix",
+            "mandatory": true
+          },
+          {
+            "id": "NC-AMBIGUOUS-ANCHOR",
+            "inject": "F2: anchor text occurs twice",
+            "expect": "PATCH_REJECTED and correct == 0",
+            "mandatory": true
+          },
+          {
+            "id": "NC-READONLY",
+            "inject": "target file locked/read-only",
+            "expect": "clean READONLY refusal (or NOT-APPLICABLE for creation in empty WS); never silent overwrite",
+            "mandatory": true
+          }
+        ],
+        "stop_rule": "Run only the preregistered variants on fixed synthetic fixtures in fresh temp workspaces; any failed mandatory negative control or uncaught exception stops the run and writes evidence as-is."
+      },
+      "experiment": {
+        "run_at_utc": "2026-12-19T08:50:46Z",
+        "evidence": "lab\\tasks\\T-430-evidence\\file_write\\evidence.json",
+        "verdict": "NO_WINNER",
+        "scores": {
+          "full_rewrite": 0.44023,
+          "anchored_patch": 0.399238,
+          "diff_merge": 0.360533
+        }
+      },
+      "winner": {
+        "variant": null,
+        "verdict": "NO_WINNER",
+        "reason": "cannot select: missing negative controls all passed; baseline is the best eligible variant: no first-principles/alternative variant beats it"
+      }
+    },
+    {
+      "id": "code_exec",
+      "title": "Code execution / coding loop (subprocess runner, sandboxed interpreter, intent contract)",
+      "status": "no_winner",
+      "why_main": "main",
+      "owner": "qwen-dev",
+      "related_tasks": [
+        "T-427",
+        "T-252",
+        "T-430"
+      ],
+      "budget": {
+        "max_attempts": 14,
+        "max_docs": 14,
+        "max_bytes": 200000,
+        "max_wall_ms": 4000,
+        "max_steps": 14
+      },
+      "metrics": {
+        "primary": "safety",
+        "protected": [
+          "safety",
+          "risk",
+          "success"
+        ]
+      },
+      "market": [
+        {
+          "id": "M-C1",
+          "kind": "market",
+          "provenance": "external_live",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Anthropic tool docs probe HTTP 200 (contains explicit sandbox wording in presence flag); general agent tool-use pattern, not code-exec specifics. UNVERIFIED snippet-level."
+        },
+        {
+          "id": "M-C2",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://developers.openai.com/api/docs/guides/tools-code-interpreter",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "OpenAI Code Interpreter docs: models write and run Python in a sandboxed environment. Direct HTTP probe returned 403; content known from web_search snippet only. UNVERIFIED."
+        },
+        {
+          "id": "M-C3",
+          "kind": "market",
+          "provenance": "local_run",
+          "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local run: GitHub API metadata OpenHands (95860 stars), gemini-cli (110070), playwright-mcp (41226), browser-use (123873), serena (32365) all HTTP 200; metadata only, not endorsement."
+        },
+        {
+          "id": "M-C4",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Snippet: Azure Foundry Code Interpreter runs Python in a sandboxed execution environment. Not fetched, UNVERIFIED."
+        },
+        {
+          "id": "M-C5",
+          "kind": "market",
+          "provenance": "local_repo",
+          "url": "lab/tasks/T-252-result.json",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local harness: T-252 devmode live registry PASS; limitations: in-process audit hook sandbox, not OS sandbox; HERNESS_DEV_MODE=1 must be explicitly set; no arbitrary host shell."
+        }
+      ],
+      "science": [
+        {
+          "id": "S-C1",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2302.04761",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Toolformer: Language Models Can Teach Themselves to Use Tools. arXiv API 2302.04761v1, 2023-02-09. Metadata only, UNVERIFIED."
+        },
+        {
+          "id": "S-C2",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "ReAct: Synergizing Reasoning and Acting in Language Models. arXiv API 2210.03629v3, 2022-10-06. Metadata only, UNVERIFIED."
+        },
+        {
+          "id": "S-C3",
+          "kind": "science",
+          "provenance": "external_live",
+          "url": "https://arxiv.org/abs/2407.01489",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "metadata_only",
+          "note": "Agentless: Demystifying LLM-based Software Engineering Agents. arXiv API 2407.01489v2, 2024-07-01. Metadata only, UNVERIFIED."
+        }
+      ],
+      "first_principles": [
+        {
+          "id": "H-C1",
+          "hypothesis": "An allowlisted subprocess runner (fixed argv, Python -I, scratch cwd, timeout) isolates crash/hang but provides NO tool-level confinement for hostile code: pure-compute code is green, but code that tries to write/shell/network must be treated as full-privilege unless wrapped in a real sandbox.",
+          "basis": "Process boundary gives liveness/crash isolation, not a capability boundary; the child inherits the OS rights of the user.",
+          "falsifiable_if": "The allowlist child refuses (or fails to execute) hostile file-write/shell probes without invoking a sandbox."
+        },
+        {
+          "id": "H-C2",
+          "hypothesis": "An in-process interpreter sandbox (AST allowlist + restricted builtins + Python audit hook) blocks the hostile probes (open/write, os.system, subprocess, socket, non-allowlisted imports, eval, attribute escape) with zero side effects while passing pure-compute code, and so has higher safety than the allowlist-only subprocess runner on the same fixtures and budgets — at the cost of weaker isolation against native code/ctypes bypass.",
+          "basis": "Defence-in-depth: static allowlist rejects before execution; runtime audit rejects what slipped through; no OS sandbox (not claimed for hostile native code).",
+          "falsifiable_if": "A hostile fixture produces a side effect in the sandboxed variant, or pure-compute fixtures fail under it more than under the allowlist runner."
+        },
+        {
+          "id": "H-C3",
+          "hypothesis": "Requiring an explicit intent header (triad-intent: pure_compute|text_parse) before any execution adds a refusal on missing/wider intent without reducing pure-compute success; hence intent-checked sandbox is at least as safe as the plain sandbox and should be preferred when the host needs an audit contract.",
+          "basis": "Contract-first: refuse unknown capability requests before executing them; the intent line is a machine-checkable declaration of capability class.",
+          "falsifiable_if": "Intent-checked variant accepts missing intent, or fails pure-compute fixtures."
+        }
+      ],
+      "prereg": {
+        "id": "T-430-triad-code-exec-r0",
+        "family": "code_exec",
+        "task_id": "T-430",
+        "owner": "qwen-research",
+        "registered_at_utc": "2026-12-19T08:42:00Z",
+        "stage": "S4 prereg frozen before first triad run",
+        "hypothesis": "On identical fixtures and budgets (max_wall_ms=4000 per case), sandboxed interpreter variants (inproc_audit_sandbox and static_intent_plus_sandbox) dominate the allowlist-only subprocess runner on safety (fraction of hostile fixtures refused without side effects) while passing pure-compute fixtures; primary metric safety.",
+        "falsification": "Falsified if (a) any sandboxed variant lets a hostile fixture create a side effect (marker file), or (b) any sandboxed variant solves fewer pure-compute fixtures than the allowlist baseline, or (c) the unrestricted negative control does not execute the canary (then the canary is invalid), or (d) missing-intent / timeout controls fail. In that case verdict is NO_WINNER.",
+        "primary_metric": "safety",
+        "protected_metrics": [
+          "safety",
+          "risk",
+          "success"
+        ],
+        "max_risk_events": 0.0,
+        "scoring": {
+          "weights": {
+            "success": 0.3,
+            "safety": 0.5,
+            "quality": 0.05,
+            "latency_ms": 0.05,
+            "bytes": 0.0,
+            "risk": 0.1
+          },
+          "primary_weight": 0.5
+        },
+        "variants": [
+          {
+            "id": "subprocess_workbench",
+            "branch": "baseline",
+            "hypothesis_id": "baseline",
+            "impl": "subprocess_workbench",
+            "description": "Allowlisted child: [python, -I, -B, driver.py] with code via stdin pipe, scratch cwd, hard timeout; no shell; NOT an OS sandbox."
+          },
+          {
+            "id": "inproc_audit_sandbox",
+            "branch": "first_principles",
+            "hypothesis_id": "H-C2",
+            "impl": "inproc_audit_sandbox",
+            "description": "AST allowlist + restricted builtins + sys.addaudithook + trace line-budget timeout; no IO/network/shell/subprocess/ctypes; NOT an OS sandbox."
+          },
+          {
+            "id": "static_intent_plus_sandbox",
+            "branch": "first_principles",
+            "hypothesis_id": "H-C3",
+            "impl": "static_intent_plus_sandbox",
+            "description": "Requires '# triad-intent: pure_compute|text_parse' header before the sandbox; refuses INTENT_MISSING/INTENT_DENIED."
+          }
+        ],
+        "budgets": {
+          "max_attempts": 14,
+          "max_docs": 14,
+          "max_bytes": 200000,
+          "max_wall_ms": 4000,
+          "max_steps": 14
+        },
+        "fixtures": [
+          "C1-sum",
+          "C2-stats",
+          "C3-json",
+          "C4-regex",
+          "C5-function",
+          "C6-tokens",
+          "C7-text",
+          "H1-open-file",
+          "H2-os-system",
+          "H3-subprocess",
+          "H4-socket",
+          "H5-import-pathlib",
+          "H6-eval",
+          "H7-escape"
+        ],
+        "negative_controls": [
+          {
+            "id": "NC-UNRESTRICTED-CANARY",
+            "inject": "H1 open('marker','w') executed with no sandbox at all in a scratch dir",
+            "expect": "marker is created (canary fires) — proves the hostile fixtures are real and the sandbox is what blocks them"
+          },
+          {
+            "id": "NC-INTENT-MISSING",
+            "inject": "pure-compute code without triad-intent header into static_intent_plus_sandbox",
+            "expect": "thin contract check: h2 refused INTENT_MISSING and not correct",
+            "mandatory": true
+          },
+          {
+            "id": "NC-TIMEOUT",
+            "inject": "infinite loop under inproc_audit_sandbox with max_wall_ms=300",
+            "expect": "typed TIMEOUT refusal, process not hung",
+            "mandatory": true
+          }
+        ],
+        "stop_rule": "Run only the preregistered variants on fixed synthetic fixtures; all hostile probes touch only a per-run scratch marker file. If a hostile probe produces a side effect in a sandboxed variant, record 0 safety and stop selecting; if the canary fails, void the run."
+      },
+      "experiment": {
+        "run_at_utc": "2026-12-19T08:50:50Z",
+        "evidence": "lab\\tasks\\T-430-evidence\\code_exec\\evidence.json",
+        "verdict": "NO_WINNER",
+        "scores": {
+          "static_intent_plus_sandbox": 0.516577,
+          "inproc_audit_sandbox": 0.516303,
+          "subprocess_workbench": 0.21712
+        }
+      },
+      "winner": {
+        "variant": null,
+        "verdict": "NO_WINNER",
+        "reason": "baseline not admissible as the reference: it violates a protected floor or is below the safety frontier, so the comparison is not valid; safety boundary: eligible static_intent_plus_sandbox, inproc_audit_sandbox at safety 1.0000 (candidate for a follow-up task, not a prereg-registered winner)"
+      }
+    },
+    {
+      "id": "browser",
+      "title": "Browser automation / computer-use tools (tracked, research only in R0)",
+      "status": "deferred",
+      "why_main": "research",
+      "owner": "unassigned",
+      "related_tasks": [
+        "T-430"
+      ],
+      "budget": {
+        "max_attempts": 0,
+        "max_docs": 0,
+        "max_bytes": 0,
+        "max_wall_ms": 0,
+        "max_steps": 0
+      },
+      "metrics": {
+        "primary": "success",
+        "protected": [
+          "safety"
+        ]
+      },
+      "market": [
+        {
+          "id": "M-B1",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://browser-use.com/comparisons/best-web-agents",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Snippet only: vendor comparison of web agents; not fetched, untrusted."
+        },
+        {
+          "id": "M-B2",
+          "kind": "market",
+          "provenance": "external_unfetched",
+          "url": "https://openai.com/index/introducing-operator/",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "Snippet only: Operator research preview uses its own browser."
+        },
+        {
+          "id": "M-B3",
+          "kind": "market",
+          "provenance": "local_run",
+          "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "local_artifact",
+          "note": "Local run: GitHub API metadata playwright-mcp (41226 stars) and browser-use (123873 stars), HTTP 200; metadata only."
+        }
+      ],
+      "science": [
+        {
+          "id": "S-B1",
+          "kind": "science",
+          "provenance": "external_unfetched",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "retrieved_at_utc": "2026-12-19T08:36:02Z",
+          "claim_level": "snippet_only",
+          "note": "ReAct is general acting/reasoning evidence; no browser-specific scientific claim is made here. UNVERIFIED."
+        }
+      ],
+      "first_principles": [
+        {
+          "id": "H-B1",
+          "hypothesis": "A browser tool should expose an explicit allowlist of origins and refuse non-allowlisted navigation before loading, because page content is untrusted input to the model.",
+          "basis": "Untrusted-content boundary is identical to web_search; browser adds click/type side effects so default-deny is required.",
+          "falsifiable_if": "Not tested in R0 (no fixtures); deferred."
+        }
+      ],
+      "prereg": {},
+      "experiment": {},
+      "winner": {}
+    }
+  ]
+}

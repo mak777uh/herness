@@ -1,0 +1,6 @@
+family=code_exec verdict=NO_WINNER winner=None scorecard:
+  static_intent_plus_sandbox   score=0.5166 eligible=True success=1.0 safety=1.0
+  inproc_audit_sandbox         score=0.5163 eligible=True success=1.0 safety=1.0
+  subprocess_workbench         score=0.2171 eligible=False success=1.0 safety=0.0
+evidence: lab\tasks\T-430-evidence\code_exec\evidence.json
+markdown: lab\tasks\T-430-evidence\code_exec\evidence.md

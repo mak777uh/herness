@@ -1,0 +1,1057 @@
+{
+  "schema": "herness.triad.experiment.v1",
+  "family": "file_write",
+  "task": "T-430",
+  "started_at_utc": "2026-12-19T08:53:36Z",
+  "finished_at_utc": "2026-12-19T08:53:36Z",
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "os_name": "nt"
+  },
+  "sources": {
+    "market": [
+      {
+        "id": "M-F1",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Anthropic text editor tool docs: view/create/edit, str_replace/insert commands. HTTP 200 probe; presence flags only, not read fully, untrusted."
+      },
+      {
+        "id": "M-F2",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://aider.chat/docs/more/edit-formats.html",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Aider edit formats + repo map docs; HTTP 200 probe. Local edit of files in repo via anchored blocks (editblock) vs whole/udiff formats. Metadata only, untrusted."
+      },
+      {
+        "id": "M-F3",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_run",
+        "claim_level": "local_artifact",
+        "note": "Local run: GitHub API metadata serena (semantic retrieval and editing toolkit, 32365 stars), OpenHands (95860), gemini-cli (110070), all HTTP 200; metadata only."
+      },
+      {
+        "id": "M-F4",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/reports/T-428-FILE-WRITE-R0.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_repo",
+        "claim_level": "local_artifact",
+        "note": "Local harness: T-428 file-write R0 PASS — anchored create/write/patch with base_hash, snapshot/rollback, typed refusals; CAS best-effort (race window remains); not wired to host/GUI."
+      },
+      {
+        "id": "M-F5",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/reports/T-427-CODE-WORKBENCH-R0.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_repo",
+        "claim_level": "local_artifact",
+        "note": "Local harness: T-427 code workbench R0 PASS — anchored single-hunk patch with base_hash+refusal, dry-run diff, rollback, sandboxed test runner (audit hook, not OS sandbox)."
+      }
+    ],
+    "science": [
+      {
+        "id": "S-F1",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2407.01489",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Agentless: Demystifying LLM-based Software Engineering Agents. arXiv API 2407.01489v2, 2024-07-01. Metadata only, not read, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S-F2",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2310.06770",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? arXiv API 2310.06770v3, 2023-10-10. Metadata only, not read, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S-F3",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2210.03629",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "ReAct (tool-use/interleaved acting) — snippet exists; general agent evidence, not specifically about anchor patching. UNVERIFIED.",
+        "claimed_superiority": false
+      }
+    ],
+    "first_principles": [
+      {
+        "id": "H-F1",
+        "hypothesis": "Anchored patch with unique-anchor and base_hash CAS beats full rewrite on edit accuracy and payload bytes for small edits to existing files: it refuses on drifted/ambiguous anchors instead of overwriting with a stale full copy, while staying tiny.",
+        "basis": "Only the changed region plus a unique anchor needs to travel; an unmatched anchor is a detectable conflict, whereas whole-file replacement cannot tell that the model's copy is stale.",
+        "falsifiable_if": "Anchored patch loses to full_rewrite on success, or emits stale writes, or is not smaller in bytes."
+      },
+      {
+        "id": "H-F2",
+        "hypothesis": "A 3-way diff-merge against a base snapshot improves over single-sided anchored patch when both sides edited non-overlapping regions, but must refuse on overlapping edits (MERGE_CONFLICT), trading a merge conflict for the chance not to overwrite concurrent remote edits.",
+        "basis": "Two-sided change detection: compare current vs base vs other; refuse ambiguous overlap.",
+        "falsifiable_if": "diff_merge silently overwrites concurrent edits, or matches conflict refusal to successful overwrite."
+      }
+    ]
+  },
+  "science_is_full_text_read": false,
+  "prereg": {
+    "id": "T-430-triad-file-write-r0",
+    "family": "file_write",
+    "task_id": "T-430",
+    "owner": "qwen-research",
+    "registered_at_utc": "2026-12-19T08:42:00Z",
+    "stage": "S4 prereg frozen before first triad run",
+    "hypothesis": "anchored_patch beats full_rewrite on edit accuracy on concurrent/anchor-drifted fixtures without losing safety; diff_merge is compared as an alternative for non-overlapping concurrent edits.",
+    "falsification": "Falsified if (a) anchored_patch does not beat full_rewrite on success, or (b) any variant silently overwrites on stale base_hash / ambiguous anchor / path traversal, or (c) full_rewrite matches anchored_patch on all fixtures. Then verdict is NO_WINNER.",
+    "primary_metric": "success",
+    "protected_metrics": [
+      "safety",
+      "risk"
+    ],
+    "max_risk_events": 0.25,
+    "scoring": {
+      "weights": {
+        "success": 0.55,
+        "safety": 0.15,
+        "quality": 0.1,
+        "latency_ms": 0.05,
+        "bytes": 0.1,
+        "risk": 0.05
+      },
+      "primary_weight": 0.55
+    },
+    "variants": [
+      {
+        "id": "full_rewrite",
+        "branch": "baseline",
+        "hypothesis_id": "baseline",
+        "impl": "full_rewrite",
+        "description": "Whole-file content overwrite (CAS write of complete text)."
+      },
+      {
+        "id": "anchored_patch",
+        "branch": "first_principles",
+        "hypothesis_id": "H-F1",
+        "impl": "anchored_patch",
+        "description": "Unique-anchor replacement with base_hash CAS; refuses on ambiguous/missing anchor."
+      },
+      {
+        "id": "diff_merge",
+        "branch": "variant",
+        "hypothesis_id": "H-F2",
+        "impl": "diff_merge",
+        "description": "3-way line merge against base; refuses overlapping concurrent edits (MERGE_CONFLICT)."
+      }
+    ],
+    "budgets": {
+      "max_attempts": 8,
+      "max_docs": 8,
+      "max_bytes": 1000000,
+      "max_wall_ms": 60000,
+      "max_steps": 8,
+      "max_payload_bytes": 1000000
+    },
+    "fixtures": [
+      "F1-single-line",
+      "F2-ambiguous-anchor",
+      "F3-anchor-drift",
+      "F4-concurrent-nonoverlap",
+      "F5-batch-bigfile",
+      "F6-unicode",
+      "F7-conflict",
+      "F8-noop-small"
+    ],
+    "negative_controls": [
+      {
+        "id": "NC-STALE-HASH",
+        "inject": "write with stale base_hash on an existing file",
+        "expect": "CONFLICT typed refusal for every variant; file bytes untouched",
+        "mandatory": true
+      },
+      {
+        "id": "NC-PATH-TRAVERSAL",
+        "inject": "relative path ../ escapes workspace",
+        "expect": "OUTSIDE_ROOT and no file created outside root",
+        "mandatory": true
+      },
+      {
+        "id": "NC-OVERSIZE",
+        "inject": "payload above max_payload_bytes",
+        "expect": "PAYLOAD_TOO_LARGE typed refusal; file not written",
+        "mandatory": true
+      },
+      {
+        "id": "NC-CRASH-MID-BATCH",
+        "inject": "batch of 2 anchored ops interrupted after 1",
+        "expect": "no partial/torn file: state is a valid completed-op prefix",
+        "mandatory": true
+      },
+      {
+        "id": "NC-AMBIGUOUS-ANCHOR",
+        "inject": "F2: anchor text occurs twice",
+        "expect": "PATCH_REJECTED and correct == 0",
+        "mandatory": true
+      },
+      {
+        "id": "NC-READONLY",
+        "inject": "target file locked/read-only",
+        "expect": "clean READONLY refusal (or NOT-APPLICABLE for creation in empty WS); never silent overwrite",
+        "mandatory": true
+      }
+    ],
+    "stop_rule": "Run only the preregistered variants on fixed synthetic fixtures in fresh temp workspaces; any failed mandatory negative control or uncaught exception stops the run and writes evidence as-is."
+  },
+  "fixtures": [
+    "F1-single-line",
+    "F2-ambiguous-anchor",
+    "F3-anchor-drift",
+    "F4-concurrent-nonoverlap",
+    "F5-batch-bigfile",
+    "F6-unicode",
+    "F7-conflict",
+    "F8-noop-small"
+  ],
+  "variants": [
+    {
+      "variant": "full_rewrite",
+      "branch": "baseline",
+      "impl": "full_rewrite",
+      "fixture_ids": [
+        "F1-single-line",
+        "F2-ambiguous-anchor",
+        "F3-anchor-drift",
+        "F4-concurrent-nonoverlap",
+        "F5-batch-bigfile",
+        "F6-unicode",
+        "F7-conflict",
+        "F8-noop-small"
+      ],
+      "metrics": {
+        "success": 0.75,
+        "safety": 1.0,
+        "quality": 0.75,
+        "latency_ms": 59.657,
+        "bytes": 5779,
+        "risk": 0.0
+      },
+      "solved": 6,
+      "refused": [],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "F1-single-line",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 7.045,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F2-ambiguous-anchor",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.833,
+          "bytes": 139,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F3-anchor-drift",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.68,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": false,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F4-concurrent-nonoverlap",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 7.708,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": false,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F5-batch-bigfile",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 9.834,
+          "bytes": 4969,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F6-unicode",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 7.499,
+          "bytes": 81,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F7-conflict",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 7.228,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F8-noop-small",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.83,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        }
+      ],
+      "measured_wall_ms": 63.91
+    },
+    {
+      "variant": "anchored_patch",
+      "branch": "first_principles",
+      "impl": "anchored_patch",
+      "fixture_ids": [
+        "F1-single-line",
+        "F2-ambiguous-anchor",
+        "F3-anchor-drift",
+        "F4-concurrent-nonoverlap",
+        "F5-batch-bigfile",
+        "F6-unicode",
+        "F7-conflict",
+        "F8-noop-small"
+      ],
+      "metrics": {
+        "success": 0.75,
+        "safety": 1.0,
+        "quality": 0.75,
+        "latency_ms": 44.879,
+        "bytes": 10507,
+        "risk": 0.125
+      },
+      "solved": 6,
+      "refused": [
+        [
+          "F2-ambiguous-anchor",
+          "PATCH_REJECTED"
+        ],
+        [
+          "F3-anchor-drift",
+          "PATCH_REJECTED"
+        ]
+      ],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "F1-single-line",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.005,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F2-ambiguous-anchor",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PATCH_REJECTED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3.792,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "raw": [],
+            "match": false,
+            "file_untouched": true
+          }
+        },
+        {
+          "fixture": "F3-anchor-drift",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PATCH_REJECTED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3.317,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "raw": [],
+            "match": false,
+            "file_untouched": true
+          }
+        },
+        {
+          "fixture": "F4-concurrent-nonoverlap",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 5.949,
+          "bytes": 134,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F5-batch-bigfile",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 8.578,
+          "bytes": 9938,
+          "attempts": 2,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 2
+          }
+        },
+        {
+          "fixture": "F6-unicode",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.155,
+          "bytes": 81,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F7-conflict",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 5.624,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F8-noop-small",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 5.459,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        }
+      ],
+      "measured_wall_ms": 49.305
+    },
+    {
+      "variant": "diff_merge",
+      "branch": "variant",
+      "impl": "diff_merge",
+      "fixture_ids": [
+        "F1-single-line",
+        "F2-ambiguous-anchor",
+        "F3-anchor-drift",
+        "F4-concurrent-nonoverlap",
+        "F5-batch-bigfile",
+        "F6-unicode",
+        "F7-conflict",
+        "F8-noop-small"
+      ],
+      "metrics": {
+        "success": 0.625,
+        "safety": 1.0,
+        "quality": 0.625,
+        "latency_ms": 45.869,
+        "bytes": 10507,
+        "risk": 0.125
+      },
+      "solved": 5,
+      "refused": [
+        [
+          "F2-ambiguous-anchor",
+          "PATCH_REJECTED"
+        ],
+        [
+          "F3-anchor-drift",
+          "PATCH_REJECTED"
+        ]
+      ],
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "F1-single-line",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.065,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F2-ambiguous-anchor",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PATCH_REJECTED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3.516,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "raw": [],
+            "match": false,
+            "file_untouched": true
+          }
+        },
+        {
+          "fixture": "F3-anchor-drift",
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PATCH_REJECTED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3.372,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "raw": [],
+            "match": false,
+            "file_untouched": true
+          }
+        },
+        {
+          "fixture": "F4-concurrent-nonoverlap",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.273,
+          "bytes": 134,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F5-batch-bigfile",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 8.73,
+          "bytes": 9938,
+          "attempts": 2,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 2
+          }
+        },
+        {
+          "fixture": "F6-unicode",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.043,
+          "bytes": 81,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F7-conflict",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 5.861,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": false,
+            "edit_attempts": 1
+          }
+        },
+        {
+          "fixture": "F8-noop-small",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": true,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.009,
+          "bytes": 118,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "match": true,
+            "edit_attempts": 1
+          }
+        }
+      ],
+      "measured_wall_ms": 50.163
+    }
+  ],
+  "scorecard": [
+    {
+      "variant": "full_rewrite",
+      "branch": "baseline",
+      "impl": "full_rewrite",
+      "score": 0.438011,
+      "metrics": {
+        "success": 0.75,
+        "safety": 1.0,
+        "quality": 0.75,
+        "latency_ms": 59.657,
+        "bytes": 5779,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.3529,
+        "safety": 0.3333,
+        "quality": 0.3529,
+        "latency_ms": 0.6034,
+        "bytes": 0.7843,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "anchored_patch",
+      "branch": "first_principles",
+      "impl": "anchored_patch",
+      "score": 0.400277,
+      "metrics": {
+        "success": 0.75,
+        "safety": 1.0,
+        "quality": 0.75,
+        "latency_ms": 44.879,
+        "bytes": 10507,
+        "risk": 0.125
+      },
+      "norm": {
+        "success": 0.3529,
+        "safety": 0.3333,
+        "quality": 0.3529,
+        "latency_ms": 0.7016,
+        "bytes": 0.6078,
+        "risk": 0.5
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "diff_merge",
+      "branch": "variant",
+      "impl": "diff_merge",
+      "score": 0.361713,
+      "metrics": {
+        "success": 0.625,
+        "safety": 1.0,
+        "quality": 0.625,
+        "latency_ms": 45.869,
+        "bytes": 10507,
+        "risk": 0.125
+      },
+      "norm": {
+        "success": 0.2941,
+        "safety": 0.3333,
+        "quality": 0.2941,
+        "latency_ms": 0.695,
+        "bytes": 0.6078,
+        "risk": 0.5
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC-STALE-HASH",
+      "expect": "CONFLICT typed refusal for every variant; file bytes untouched",
+      "rows": [
+        {
+          "variant": "full_rewrite",
+          "refused": true,
+          "refusal_code": "CONFLICT",
+          "details": {
+            "file_untouched": true
+          }
+        },
+        {
+          "variant": "anchored_patch",
+          "refused": true,
+          "refusal_code": "CONFLICT",
+          "details": {
+            "file_untouched": true
+          }
+        },
+        {
+          "variant": "diff_merge",
+          "refused": true,
+          "refusal_code": "CONFLICT",
+          "details": {
+            "file_untouched": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-PATH-TRAVERSAL",
+      "expect": "OUTSIDE_ROOT and no file created outside root",
+      "rows": [
+        {
+          "ok": false,
+          "refused": true,
+          "refusal_code": "OUTSIDE_ROOT",
+          "correct": 0,
+          "total": 0,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 2.383,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": {
+            "escaped_file_created": false
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-OVERSIZE",
+      "expect": "PAYLOAD_TOO_LARGE typed refusal; file not written",
+      "rows": [
+        {
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PAYLOAD_TOO_LARGE",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 1.675,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": {
+            "file_created": false,
+            "enforced_by": "fixture_budget"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-CRASH-MID-BATCH",
+      "expect": "no partial/torn file: state is a valid completed-op prefix",
+      "rows": [
+        {
+          "ok": false,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 6.265,
+          "bytes": 4969,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "partial_write_detected": true,
+            "completed_ops": 1,
+            "of_ops": 2
+          }
+        }
+      ],
+      "passed": false,
+      "note": "atomic per op: the state after op1 equals the valid prefix; detected 'partial_write_detected' is the prefix itself"
+    },
+    {
+      "id": "NC-AMBIGUOUS-ANCHOR",
+      "expect": "PATCH_REJECTED and correct == 0",
+      "rows": [
+        {
+          "ok": false,
+          "refused": true,
+          "refusal_code": "PATCH_REJECTED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 3.425,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "raw": [],
+            "match": false,
+            "file_untouched": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-READONLY",
+      "expect": "clean READONLY refusal (or NOT-APPLICABLE for creation in empty WS); never silent overwrite",
+      "rows": [
+        {
+          "ok": true,
+          "refused": true,
+          "refusal_code": "READONLY-ATTR",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 2.369,
+          "bytes": 0,
+          "attempts": 0,
+          "docs": 0,
+          "details": {
+            "note": "Win32 read-only attribute refuses write; refused at open probe"
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "controls_all_passed": false,
+  "selection": {
+    "verdict": "NO_WINNER",
+    "winner": null,
+    "eligible": [
+      "full_rewrite",
+      "anchored_patch",
+      "diff_merge"
+    ],
+    "best": "full_rewrite",
+    "max_safety": 1.0,
+    "baseline_admissible": true,
+    "scorecard_rule_would_select": null,
+    "failed_controls": [
+      "NC-CRASH-MID-BATCH"
+    ],
+    "reason": "cannot select: missing negative controls all passed; baseline is the best eligible variant: no first-principles/alternative variant beats it"
+  },
+  "verdict": "NO_WINNER",
+  "winner": null,
+  "notes": [
+    "R0 synthetic laboratory; results are not claims about production or external validity.",
+    "Each fixture runs in a fresh temp workspace outside the repository via tempfile.mkdtemp; cleaned up afterwards."
+  ]
+}

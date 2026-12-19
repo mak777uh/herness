@@ -1,0 +1,7 @@
+family=web_search verdict=NO_WINNER winner=None scorecard:
+  injection_rank_extract       score=0.4630 eligible=True success=0.875 safety=1.0
+  snippet_aggregation          score=0.3032 eligible=True success=0.25 safety=1.0
+  decompose_rank               score=0.2963 eligible=True success=0.25 safety=1.0
+  direct_http_extract          score=0.2875 eligible=False success=0.5 safety=0.0
+evidence: lab\tasks\T-430-evidence\web_search\evidence.json
+markdown: lab\tasks\T-430-evidence\web_search\evidence.md

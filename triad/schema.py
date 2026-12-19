@@ -83,7 +83,7 @@ def validate_source(source: object, *, allow_local: bool = True) -> dict:
         _need(level != "full_text_not_read", "SCIENCE_CLAIM_NEEDS_READING", f"source {source['id']!r}: cannot tag unread external source as full_text_not_read")
     if source["provenance"] == "local_fixture":
         _need(allow_local, "LOCAL_SOURCE_NOT_ALLOWED", f"source {source['id']!r}: local sources disabled by freeze")
-    if source["claimed_superiority"] is True:
+    if source.get("claimed_superiority", source.get("superiority_claimed", False)) is True:
         _need(source["kind"] == "market" or level in ("full_text_not_read", "local_artifact"),
               "SCIENCE_CLAIM_WITHOUT_READING", f"source {source['id']!r}: claimed_superiority=true on science needs read full text (claim_level full_text_not_read locally verified); missing -> mark unverified and remove claim")
     return source

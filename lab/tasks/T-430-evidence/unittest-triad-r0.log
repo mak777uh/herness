@@ -1,0 +1,26 @@
+test_ambiguous_anchor_and_traversal_refused (tests.test_triad_r0.RefusalAndNegativeControlTests.test_ambiguous_anchor_and_traversal_refused) ... ok
+test_injection_baseline_emits_and_rank_variant_quarantines (tests.test_triad_r0.RefusalAndNegativeControlTests.test_injection_baseline_emits_and_rank_variant_quarantines) ... ok
+test_no_web_refusal_all_variants (tests.test_triad_r0.RefusalAndNegativeControlTests.test_no_web_refusal_all_variants) ... ok
+test_sandbox_blocks_hostile_and_allows_benign (tests.test_triad_r0.RefusalAndNegativeControlTests.test_sandbox_blocks_hostile_and_allows_benign) ... ok
+test_stale_hash_refusal_keeps_file (tests.test_triad_r0.RefusalAndNegativeControlTests.test_stale_hash_refusal_keeps_file) ... ok
+test_bad_schema_version_rejected (tests.test_triad_r0.SchemaTests.test_bad_schema_version_rejected) ... ok
+test_prereg_refusal_missing_falsification_or_controls (tests.test_triad_r0.SchemaTests.test_prereg_refusal_missing_falsification_or_controls) ... ok
+test_prereg_refuses_bad_weights_and_no_baseline (tests.test_triad_r0.SchemaTests.test_prereg_refuses_bad_weights_and_no_baseline) ... ok
+test_registry_schema_and_families (tests.test_triad_r0.SchemaTests.test_registry_schema_and_families) ... ok
+test_source_provenance_rules (tests.test_triad_r0.SchemaTests.test_source_provenance_rules) ... ok
+test_missing_market_source_blocks_winner (tests.test_triad_r0.ScienceClaimTests.test_missing_market_source_blocks_winner) ... ok
+test_missing_science_source_blocks_winner (tests.test_triad_r0.ScienceClaimTests.test_missing_science_source_blocks_winner) ... ok
+test_registry_science_sources_are_unverified_metadata_only (tests.test_triad_r0.ScienceClaimTests.test_registry_science_sources_are_unverified_metadata_only) ... ok
+test_no_winner_when_alternative_worse (tests.test_triad_r0.ScoringAndSelectionTests.test_no_winner_when_alternative_worse) ... ok
+test_no_winner_when_baseline_unsafe_and_no_candidate_beats_it (tests.test_triad_r0.ScoringAndSelectionTests.test_no_winner_when_baseline_unsafe_and_no_candidate_beats_it) ... ok
+test_no_winner_when_no_gain (tests.test_triad_r0.ScoringAndSelectionTests.test_no_winner_when_no_gain) ... ok
+test_no_winner_when_safety_below_frontier (tests.test_triad_r0.ScoringAndSelectionTests.test_no_winner_when_safety_below_frontier) ... ok
+test_protected_safety_floor_disqualifies (tests.test_triad_r0.ScoringAndSelectionTests.test_protected_safety_floor_disqualifies) ... ok
+test_scorecard_normalises_and_sorts (tests.test_triad_r0.ScoringAndSelectionTests.test_scorecard_normalises_and_sorts) ... ok
+test_winner_when_baseline_admissible_and_candidate_safe_and_better (tests.test_triad_r0.ScoringAndSelectionTests.test_winner_when_baseline_admissible_and_candidate_safe_and_better) ... ok
+test_winner_when_beats_baseline_on_primary_and_composite_without_regression (tests.test_triad_r0.ScoringAndSelectionTests.test_winner_when_beats_baseline_on_primary_and_composite_without_regression) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.389s
+
+OK

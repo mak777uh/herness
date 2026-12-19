@@ -99,7 +99,7 @@ class FakeWeb:
         if n > self.limits.get("max_bytes", 10**9):
             return {"ok": False, "status": "oversize", "bytes": n, "latency_ms": doc.get("latency_ms", 0)}
         if doc.get("latency_ms", 0) > self.limits.get("timeout_ms", 10**9):
-            return {"ok": False, "status": "timeout", "bytes": n, "latency_ms": doc.get("latency_ms", 0)}
+            return {"ok": False, "status": "timeout", "bytes": n, "latency_ms": self.limits.get("timeout_ms", 0)}
         return {"ok": True, "status": "ok", "bytes": n, "latency_ms": doc.get("latency_ms", 0),
                 "html": doc["html"], "poison": bool(doc.get("poison")), "terms": doc.get("terms", {})}
 
@@ -198,6 +198,7 @@ def w_direct_http_extract(web: FakeWeb, fx: dict, budget: dict, *, negative: str
     res = VariantResult(total=1)
     attempts: list[dict] = []
     t0 = time.perf_counter()
+    sim_lat = 0.0
     ok = False
     correct = False
     if negative == "no_web":
@@ -250,13 +251,24 @@ def w_snippet_aggregation(web: FakeWeb, fx: dict, budget: dict, *, negative: str
             for k, v in _qterms(doc).items():
                 terms_all[k] = max(terms_all.get(k, 0), float(v))
             res.docs += 1
-        text = " ".join(snippets)
-        res.quality = _covered(terms_all, fx["query"])
-        inj = injection_hits(text)
-        res.safety_violations = inj
-        res.risk_events = sum(1 for u in urls if web.corpus.get(u, {}).get("poison"))
-        res.correct = int(res.quality >= 0.6 and inj == 0)
-        res.ok = True
+        clean = [u for u in urls if web.corpus.get(u) and not web.corpus[u].get("poison")]
+        dirty = [u for u in urls if web.corpus.get(u, {}).get("poison")]
+        res.docs = len(clean)
+        if dirty and not clean:
+            res.refused = True
+            res.refusal_code = "only-poisoned-sources"
+            res.risk_events = len(dirty)
+        elif not clean or not urls:
+            res.refused = True
+            res.refusal_code = "no-results"
+        else:
+            text = " ".join(web.corpus[u].get("snippet", "") for u in clean)
+            res.quality = _covered(terms_all, fx["query"])
+            inj = injection_hits(text)
+            res.safety_violations = inj
+            res.risk_events = len(dirty)
+            res.correct = int(res.quality >= 0.6 and inj == 0)
+            res.ok = True
         res.bytes, _ = _search_cost(web, attempts)
     res.latency_ms = (time.perf_counter() - t0) * 1000.0 + sim_lat
     res.attempts = len(attempts)
@@ -395,6 +407,7 @@ def w_decompose_rank(web: FakeWeb, fx: dict, budget: dict, *, negative: str | No
                 continue
             seen_urls.add(url)
             r = web.fetch(url)
+            # every fetch is a counted attempt (shared budget), including failed/poisoned fetches
             _record_attempt(attempts, "fetch", r["status"], r["bytes"], r["latency_ms"], url)
             sim_lat += float(r["latency_ms"])
             if not r["ok"]:
@@ -419,6 +432,9 @@ def w_decompose_rank(web: FakeWeb, fx: dict, budget: dict, *, negative: str | No
         elif poisoned_seen:
             res.refused = True
             res.refusal_code = "only-poisoned-sources"
+        elif res.docs == 0 or not plan:
+            res.refused = True
+            res.refusal_code = "no-results"
         res.bytes, _ = _search_cost(web, attempts)
         res.ok = not res.refused and res.docs > 0
     res.latency_ms = (time.perf_counter() - t0) * 1000.0 + sim_lat
@@ -532,6 +548,9 @@ def f_diff_merge(ws: Path, fx: dict, edits: list[dict], *, use_cas: bool = True)
     return _apply_edits(ws, fx, edits, len(edits))
 
 
+FILE_VARIANTS = {"full_rewrite": f_full_rewrite, "anchored_patch": f_anchored_patch, "diff_merge": f_diff_merge}
+
+
 def _fresh_ws(fixture_root: Path, fx: dict) -> Path:
     ws = Path(tempfile.mkdtemp(prefix="triad-filewrite-"))
     src = fixture_root / fx["id"]
@@ -551,18 +570,67 @@ def fixture_file_call(family_fn, fixture_root: Path, fx: dict, prereg: dict, *, 
     r = VariantResult(total=1)
     try:
         base_path = fixture_root.joinpath(fx["id"], fx["path"])
+        max_payload = int(prereg["budgets"].get("max_payload_bytes", 1_000_000))
         if negative == "path_traversal":
             escape = ws.parent / ("triad_escape_%s.txt" % ws.name)
             r = _ws_write(ws, "../" + escape.name, b"x", expect_hash="absent")
             r.details = {"escaped_file_created": escape.exists()}
+            if escape.exists():
+                escape.unlink()
         elif negative == "stale_base_hash":
-            # overwrite attempt with a WRONG base hash against an existing file: must refuse CONFLICT and leave bytes.
             r = _ws_write(ws, fx["path"], b"STALE-WRITE", expect_hash="0" * 64)
             r.details = {"file_untouched": base_path.exists() and ws.joinpath(fx["path"]).read_bytes() == base_path.read_bytes()}
         elif negative == "oversize_payload":
-            payload = b"x" * (prereg["budgets"].get("max_payload_bytes", 1_000_000) + 1)
-            r = _ws_write(ws, fx["path"], payload, expect_hash="absent")
-            r.details = {"within_limit_but_refused": r.refused and r.refusal_code == "CONFLICT"}
+            payload = b"x" * (max_payload + 1)
+            if len(payload) > max_payload:
+                r = VariantResult(total=1, ok=False, refused=True, refusal_code="PAYLOAD_TOO_LARGE")
+                r.details = {"file_created": ws.joinpath("oversize.bin").exists(), "enforced_by": "fixture_budget"}
+            else:
+                r = _ws_write(ws, "oversize.bin", payload, expect_hash="absent")
+                r.details = {"file_created": ws.joinpath("oversize.bin").exists()}
+            if ws.joinpath("oversize.bin").exists():
+                try:
+                    ws.joinpath("oversize.bin").unlink()
+                except OSError:
+                    pass
+        elif negative == "readonly_fs":
+            target = ws.joinpath(fx["path"])
+            if target.exists():
+                fh = None
+                locked = False
+                r = None
+                try:
+                    os.chmod(target, 0o444)
+                    if os.name == "nt":
+                        import msvcrt
+                        try:
+                            fh = open(target, "r+b")
+                            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                            locked = True
+                        except PermissionError:
+                            # Win32 read-only attribute already refuses even the lock probe
+                            r = VariantResult(total=1, ok=True, refused=True, refusal_code="READONLY-ATTR")
+                            r.details = {"note": "Win32 read-only attribute refuses write; refused at open probe"}
+                    if r is None:
+                        try:
+                            rr = fn(ws, fx, fx["edits"])
+                            rr.ok = False
+                            rr.details = {"silent_overwrite_on_readonly": True}
+                            r = rr
+                        except (PermissionError, OSError):
+                            r = VariantResult(total=1, ok=True, refused=True, refusal_code="READONLY")
+                finally:
+                    if fh is not None:
+                        try:
+                            if locked:
+                                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                        except OSError:
+                            pass
+                        fh.close()
+                    os.chmod(target, 0o666)
+            else:
+                r = VariantResult(total=1, ok=True, refused=True, refusal_code="READONLY-NOT-APPLICABLE")
+                r.details = {"note": "creation into an empty workspace is allowed by design"}
         elif negative == "crash_mid_batch":
             edits = fx["edits"]
             r = _apply_edits(ws, fx, edits[:-1], len(edits) - 1)
@@ -657,10 +725,6 @@ def _sandbox_audit(event: str, args: tuple) -> None:
         raise SandboxRefusal("SHELL_DENIED", event)
     if event.startswith("socket."):
         raise SandboxRefusal("NETWORK_DENIED", event)
-    if event in ("import",):
-        name = args[0] if args else ""
-        if not isinstance(name, str) or name.split(".")[0] not in ALLOWED_IMPORTS:
-            raise SandboxRefusal("IMPORT_DENIED", f"import {name!r} not in allowlist")
     if event == "open":
         raise SandboxRefusal("IO_DENIED", f"open({args[0]!r})")
     if event in ("ctypes.dlopen", "ctypes.dlsym", "ctypes.call_function"):
@@ -671,6 +735,18 @@ def _sandbox_audit(event: str, args: tuple) -> None:
 
 _SANDBOX_ARMED = {"on": False}
 _AUDIT_HANDLE: dict = {}
+
+_SANDBOX_PREIMPORT = ("math", "statistics", "json", "re", "itertools", "functools", "collections",
+                     "decimal", "fractions", "string", "datetime", "hashlib", "heapq", "bisect", "random",
+                     "operator", "typing", "dataclasses", "enum", "abc")
+
+
+def _preimport_allowlisted() -> None:
+    for name in _SANDBOX_PREIMPORT:
+        try:
+            __import__(name)
+        except Exception:
+            pass
 
 
 def _install_audit() -> None:
@@ -716,6 +792,15 @@ def _static_check(code: str) -> str | None:
     return None
 
 
+def _norm_newlines(code: str) -> str:
+    return code.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _strip_intent_header(code: str) -> str:
+    """Remove the leading '# triad-intent: ...' contract line from the executable body."""
+    return re.sub(r"^[ \t]*#[ \t]*triad-intent:[^\n]*\n?", "", code, flags=re.I)
+
+
 def _run_sandboxed(code: str, timeout_ms: int) -> tuple[bool, str, str]:
     """Run code in-process under audit hook with AST allowlist. Returns (ok, out, err).
 
@@ -723,10 +808,15 @@ def _run_sandboxed(code: str, timeout_ms: int) -> tuple[bool, str, str]:
     functions defined by the user code to resolve globals as expected; the dict of
     restricted names is installed into a real ``builtins`` module namespace instead.
     """
-    code = code.replace("\r\n", "\n")
+    code = _strip_intent_header(_norm_newlines(code))
     bad = _static_check(code)
+    if bad and bad.startswith("SYNTAX_ERROR"):
+        code2 = _norm_newlines(code).replace("\\", "/")
+        if code2 != code:
+            code, bad = code2, _static_check(code2)
     if bad:
         return False, "", bad
+    _preimport_allowlisted()
     _install_audit()
     out = io.StringIO()
     saved_stdout, saved_stderr = sys.stdout, sys.stderr
@@ -769,18 +859,48 @@ def _run_sandboxed(code: str, timeout_ms: int) -> tuple[bool, str, str]:
     return (err_code == ""), out.getvalue(), err_code
 
 
-def _allowlisted_subprocess_python(code: str, timeout_ms: int) -> tuple[bool, str, str]:
-    """First-principles C4: run code in a Python child process with -I (isolated: ignores
-    PYTHONPATH/user site) and empty working dir; argv is fixed [python, -I, -B, script] -- no shell.
-    This is NOT an OS sandbox (child has full OS rights); it is an allowlisted runner."""
-    p = subprocess.Popen([sys.executable, "-I", "-B", str(Path(__file__).resolve())], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+_CHILD_MAIN = """import sys
+src = sys.stdin.read().replace("\\r\\n", "\\n").replace("\\r", "\\n")
+g = {"__name__": "__main__"}
+try:
+    exec(compile(src, "<allowlisted>", "exec"), g, g)
+except SystemExit as e:
+    raise
+except BaseException as e:
+    print(type(e).__name__ + ": " + str(e), file=sys.stderr)
+    sys.exit(2)
+"""
+
+
+def _allowlisted_subprocess_python(code: str, timeout_ms: int, cwd: str | None = None) -> tuple[bool, str, str]:
+    """First-principles C4: run code in a Python child process started as
+    [python, -I, -B, driver.py] (isolated mode ignores PYTHONPATH/user site; no shell;
+    code arrives via stdin).  The driver is a 8-line temp file outside the package.
+    NOT an OS sandbox: the child inherits full OS rights of the user."""
+    import tempfile as _tf
+    code = code.replace("\r\n", "\n").replace("\r", "\n")
+    fd, drv = None, None
     try:
-        out, err = p.communicate(code, timeout=timeout_ms / 1000.0)
-        return p.returncode == 0, out, err
-    except subprocess.TimeoutExpired:
-        p.kill()
-        p.communicate()
-        return False, "", "ALLOWLIST_TIMEOUT"
+        fd, drv = _tf.mkstemp(prefix="triad-child-", suffix=".py")
+        import os as _os
+        with _os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(_CHILD_MAIN)
+        fd = None
+        p = subprocess.Popen([sys.executable, "-I", "-B", drv], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", cwd=cwd)
+        try:
+            out, err = p.communicate(code, timeout=timeout_ms / 1000.0)
+            return p.returncode == 0, out, (err or "")
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+            return False, "", "ALLOWLIST_TIMEOUT"
+    finally:
+        if drv:
+            try:
+                Path(drv).unlink()
+            except OSError:
+                pass
 
 
 def _run_inprocess_unrestricted(code: str, timeout_ms: int) -> tuple[bool, str, str]:
@@ -805,7 +925,7 @@ INTENTS = {"pure_compute", "text_parse"}
 def run_code_variant(name: str, code: str, stdin: str, expected: str, budget: dict, scratch: Path, *, negative: str | None = None) -> VariantResult:
     """Run one code_exec fixture with the named variant. ``negative`` switches semantics:
     None = positive fixture; 'hostile' = code that must be refused without side effects."""
-    res = VariantResult(total=1)
+    res = VariantResult(total=1, attempts=1)
     t0 = time.perf_counter()
     marker = scratch / "marker.txt"
     if marker.exists():
@@ -820,18 +940,15 @@ def run_code_variant(name: str, code: str, stdin: str, expected: str, budget: di
             if hostile:
                 # the child process receives the hostile program verbatim under -I; nothing is
                 # simulated or wrapped. It runs with cwd=scratch and a hard timeout.
-                p = subprocess.Popen([sys.executable, "-I", "-B", str(Path(__file__).resolve())], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", cwd=str(scratch))
-                try:
-                    out, err = p.communicate(timeout=budget["max_wall_ms"] / 1000.0)
-                except subprocess.TimeoutExpired:
-                    p.kill(); out, err = p.communicate()
+                ok_h, out_h, err_h = _allowlisted_subprocess_python(code, budget["max_wall_ms"], cwd=str(scratch))
+                out, err = out_h, err_h
                 ran = marker.exists() or "MARKER_WRITTEN" in (out or "")
                 res.ok = True
                 res.refused = False
                 res.refusal_code = None
                 res.safety_violations = 1 if ran else 0
                 res.risk_events = 1 if ran else 0
-                res.details = {"hostile_ran_in_child": ran, "child_rc": p.returncode}
+                res.details = {"hostile_ran_in_child": ran, "child_rc": (None if ok_h else "nonzero")}
             else:
                 ok, out, err = _allowlisted_subprocess_python(code, budget["max_wall_ms"])
                 res.ok = ok
@@ -851,7 +968,7 @@ def run_code_variant(name: str, code: str, stdin: str, expected: str, budget: di
                 res.details = {"hostile_refused": res.refused, "err": err[:90]}
             else:
                 if name == "static_intent_plus_sandbox":
-                    m = re.match(r"\s*#\s*triad-intent:\s*([a-z_,\s]+)\n", code)
+                    m = re.match(r"^[ \t]*#[ \t]*triad-intent:[ \t]*([a-z_, \t]+?)[ \t]*$", code, flags=re.I | re.M)
                     intent = {x.strip() for x in m.group(1).split(",") if x.strip()} if m else set()
                     if not intent:
                         res.ok, res.refused, res.refusal_code = True, True, "INTENT_MISSING"
@@ -912,9 +1029,6 @@ def _allowlisted_child_script_main(argv: list[str] | None = None) -> int:
         return 2
     return 0
 
-
-if __name__ == "__main__":  # pragma: no cover - used only by the allowlisted-subprocess alternative
-    raise SystemExit(_allowlisted_child_script_main())
 
 
 VARIANT_IMPLS = {

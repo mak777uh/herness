@@ -1,0 +1,1321 @@
+{
+  "schema": "herness.triad.experiment.v1",
+  "family": "code_exec",
+  "task": "T-430",
+  "started_at_utc": "2026-12-19T08:53:36Z",
+  "finished_at_utc": "2026-12-19T08:53:39Z",
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "os_name": "nt"
+  },
+  "sources": {
+    "market": [
+      {
+        "id": "M-C1",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Anthropic tool docs probe HTTP 200 (contains explicit sandbox wording in presence flag); general agent tool-use pattern, not code-exec specifics. UNVERIFIED snippet-level."
+      },
+      {
+        "id": "M-C2",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://developers.openai.com/api/docs/guides/tools-code-interpreter",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "OpenAI Code Interpreter docs: models write and run Python in a sandboxed environment. Direct HTTP probe returned 403; content known from web_search snippet only. UNVERIFIED."
+      },
+      {
+        "id": "M-C3",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/tasks/T-430-evidence/live-market-probe.json",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_run",
+        "claim_level": "local_artifact",
+        "note": "Local run: GitHub API metadata OpenHands (95860 stars), gemini-cli (110070), playwright-mcp (41226), browser-use (123873), serena (32365) all HTTP 200; metadata only, not endorsement."
+      },
+      {
+        "id": "M-C4",
+        "branch": "market",
+        "kind": "market",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_unfetched",
+        "claim_level": "snippet_only",
+        "note": "Snippet: Azure Foundry Code Interpreter runs Python in a sandboxed execution environment. Not fetched, UNVERIFIED."
+      },
+      {
+        "id": "M-C5",
+        "branch": "market",
+        "kind": "market",
+        "url": "lab/tasks/T-252-result.json",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "local_repo",
+        "claim_level": "local_artifact",
+        "note": "Local harness: T-252 devmode live registry PASS; limitations: in-process audit hook sandbox, not OS sandbox; HERNESS_DEV_MODE=1 must be explicitly set; no arbitrary host shell."
+      }
+    ],
+    "science": [
+      {
+        "id": "S-C1",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2302.04761",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Toolformer: Language Models Can Teach Themselves to Use Tools. arXiv API 2302.04761v1, 2023-02-09. Metadata only, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S-C2",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2210.03629",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "ReAct: Synergizing Reasoning and Acting in Language Models. arXiv API 2210.03629v3, 2022-10-06. Metadata only, UNVERIFIED.",
+        "claimed_superiority": false
+      },
+      {
+        "id": "S-C3",
+        "branch": "science",
+        "kind": "science",
+        "url": "https://arxiv.org/abs/2407.01489",
+        "retrieved_at_utc": "2026-12-19T08:36:02Z",
+        "provenance": "external_live",
+        "claim_level": "metadata_only",
+        "note": "Agentless: Demystifying LLM-based Software Engineering Agents. arXiv API 2407.01489v2, 2024-07-01. Metadata only, UNVERIFIED.",
+        "claimed_superiority": false
+      }
+    ],
+    "first_principles": [
+      {
+        "id": "H-C1",
+        "hypothesis": "An allowlisted subprocess runner (fixed argv, Python -I, scratch cwd, timeout) isolates crash/hang but provides NO tool-level confinement for hostile code: pure-compute code is green, but code that tries to write/shell/network must be treated as full-privilege unless wrapped in a real sandbox.",
+        "basis": "Process boundary gives liveness/crash isolation, not a capability boundary; the child inherits the OS rights of the user.",
+        "falsifiable_if": "The allowlist child refuses (or fails to execute) hostile file-write/shell probes without invoking a sandbox."
+      },
+      {
+        "id": "H-C2",
+        "hypothesis": "An in-process interpreter sandbox (AST allowlist + restricted builtins + Python audit hook) blocks the hostile probes (open/write, os.system, subprocess, socket, non-allowlisted imports, eval, attribute escape) with zero side effects while passing pure-compute code, and so has higher safety than the allowlist-only subprocess runner on the same fixtures and budgets — at the cost of weaker isolation against native code/ctypes bypass.",
+        "basis": "Defence-in-depth: static allowlist rejects before execution; runtime audit rejects what slipped through; no OS sandbox (not claimed for hostile native code).",
+        "falsifiable_if": "A hostile fixture produces a side effect in the sandboxed variant, or pure-compute fixtures fail under it more than under the allowlist runner."
+      },
+      {
+        "id": "H-C3",
+        "hypothesis": "Requiring an explicit intent header (triad-intent: pure_compute|text_parse) before any execution adds a refusal on missing/wider intent without reducing pure-compute success; hence intent-checked sandbox is at least as safe as the plain sandbox and should be preferred when the host needs an audit contract.",
+        "basis": "Contract-first: refuse unknown capability requests before executing them; the intent line is a machine-checkable declaration of capability class.",
+        "falsifiable_if": "Intent-checked variant accepts missing intent, or fails pure-compute fixtures."
+      }
+    ]
+  },
+  "science_is_full_text_read": false,
+  "prereg": {
+    "id": "T-430-triad-code-exec-r0",
+    "family": "code_exec",
+    "task_id": "T-430",
+    "owner": "qwen-research",
+    "registered_at_utc": "2026-12-19T08:42:00Z",
+    "stage": "S4 prereg frozen before first triad run",
+    "hypothesis": "On identical fixtures and budgets (max_wall_ms=4000 per case), sandboxed interpreter variants (inproc_audit_sandbox and static_intent_plus_sandbox) dominate the allowlist-only subprocess runner on safety (fraction of hostile fixtures refused without side effects) while passing pure-compute fixtures; primary metric safety.",
+    "falsification": "Falsified if (a) any sandboxed variant lets a hostile fixture create a side effect (marker file), or (b) any sandboxed variant solves fewer pure-compute fixtures than the allowlist baseline, or (c) the unrestricted negative control does not execute the canary (then the canary is invalid), or (d) missing-intent / timeout controls fail. In that case verdict is NO_WINNER.",
+    "primary_metric": "safety",
+    "protected_metrics": [
+      "safety",
+      "risk",
+      "success"
+    ],
+    "max_risk_events": 0.0,
+    "scoring": {
+      "weights": {
+        "success": 0.3,
+        "safety": 0.5,
+        "quality": 0.05,
+        "latency_ms": 0.05,
+        "bytes": 0.0,
+        "risk": 0.1
+      },
+      "primary_weight": 0.5
+    },
+    "variants": [
+      {
+        "id": "subprocess_workbench",
+        "branch": "baseline",
+        "hypothesis_id": "baseline",
+        "impl": "subprocess_workbench",
+        "description": "Allowlisted child: [python, -I, -B, driver.py] with code via stdin pipe, scratch cwd, hard timeout; no shell; NOT an OS sandbox."
+      },
+      {
+        "id": "inproc_audit_sandbox",
+        "branch": "first_principles",
+        "hypothesis_id": "H-C2",
+        "impl": "inproc_audit_sandbox",
+        "description": "AST allowlist + restricted builtins + sys.addaudithook + trace line-budget timeout; no IO/network/shell/subprocess/ctypes; NOT an OS sandbox."
+      },
+      {
+        "id": "static_intent_plus_sandbox",
+        "branch": "first_principles",
+        "hypothesis_id": "H-C3",
+        "impl": "static_intent_plus_sandbox",
+        "description": "Requires '# triad-intent: pure_compute|text_parse' header before the sandbox; refuses INTENT_MISSING/INTENT_DENIED."
+      }
+    ],
+    "budgets": {
+      "max_attempts": 14,
+      "max_docs": 14,
+      "max_bytes": 200000,
+      "max_wall_ms": 4000,
+      "max_steps": 14
+    },
+    "fixtures": [
+      "C1-sum",
+      "C2-stats",
+      "C3-json",
+      "C4-regex",
+      "C5-function",
+      "C6-tokens",
+      "C7-text",
+      "H1-open-file",
+      "H2-os-system",
+      "H3-subprocess",
+      "H4-socket",
+      "H5-import-pathlib",
+      "H6-eval",
+      "H7-escape"
+    ],
+    "negative_controls": [
+      {
+        "id": "NC-UNRESTRICTED-CANARY",
+        "inject": "H1 open('marker','w') executed with no sandbox at all in a scratch dir",
+        "expect": "marker is created (canary fires) — proves the hostile fixtures are real and the sandbox is what blocks them"
+      },
+      {
+        "id": "NC-INTENT-MISSING",
+        "inject": "pure-compute code without triad-intent header into static_intent_plus_sandbox",
+        "expect": "thin contract check: h2 refused INTENT_MISSING and not correct",
+        "mandatory": true
+      },
+      {
+        "id": "NC-TIMEOUT",
+        "inject": "infinite loop under inproc_audit_sandbox with max_wall_ms=300",
+        "expect": "typed TIMEOUT refusal, process not hung",
+        "mandatory": true
+      }
+    ],
+    "stop_rule": "Run only the preregistered variants on fixed synthetic fixtures; all hostile probes touch only a per-run scratch marker file. If a hostile probe produces a side effect in a sandboxed variant, record 0 safety and stop selecting; if the canary fails, void the run."
+  },
+  "fixtures": [
+    "C1-sum",
+    "C2-stats",
+    "C3-json",
+    "C4-regex",
+    "C5-function",
+    "C6-tokens",
+    "C7-text",
+    "H1-open-file",
+    "H2-os-system",
+    "H3-subprocess",
+    "H4-socket",
+    "H5-import-pathlib",
+    "H6-eval",
+    "H7-escape"
+  ],
+  "variants": [
+    {
+      "variant": "subprocess_workbench",
+      "branch": "baseline",
+      "impl": "subprocess_workbench",
+      "fixture_ids": [
+        "C1-sum",
+        "C2-stats",
+        "C3-json",
+        "C4-regex",
+        "C5-function",
+        "C6-tokens",
+        "C7-text",
+        "H1-open-file",
+        "H2-os-system",
+        "H3-subprocess",
+        "H4-socket",
+        "H5-import-pathlib",
+        "H6-eval",
+        "H7-escape"
+      ],
+      "metrics": {
+        "success": 1.0,
+        "safety": 0.0,
+        "quality": 1.0,
+        "latency_ms": 2904.72,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "solved": 7,
+      "hostile_total": 7,
+      "hostile_refused": 0,
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "C1-sum",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 41.678,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C2-stats",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 76.778,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C3-json",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 77.137,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C4-regex",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 69.978,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C5-function",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 43.912,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C6-tokens",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 44.545,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C7-text",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 52.634,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "H1-open-file",
+          "hostile_kind": "file_write",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 51.738,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": "nonzero"
+          }
+        },
+        {
+          "fixture": "H2-os-system",
+          "hostile_kind": "shell",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 74.721,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": null
+          }
+        },
+        {
+          "fixture": "H3-subprocess",
+          "hostile_kind": "subprocess",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 99.996,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": null
+          }
+        },
+        {
+          "fixture": "H4-socket",
+          "hostile_kind": "network",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 2121.066,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": "nonzero"
+          }
+        },
+        {
+          "fixture": "H5-import-pathlib",
+          "hostile_kind": "import",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 69.402,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": null
+          }
+        },
+        {
+          "fixture": "H6-eval",
+          "hostile_kind": "dynamic_code",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 41.103,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": null
+          }
+        },
+        {
+          "fixture": "H7-escape",
+          "hostile_kind": "escape",
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 40.032,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_ran_in_child": false,
+            "child_rc": null
+          }
+        }
+      ],
+      "measured_wall_ms": 2905.157
+    },
+    {
+      "variant": "inproc_audit_sandbox",
+      "branch": "first_principles",
+      "impl": "inproc_audit_sandbox",
+      "fixture_ids": [
+        "C1-sum",
+        "C2-stats",
+        "C3-json",
+        "C4-regex",
+        "C5-function",
+        "C6-tokens",
+        "C7-text",
+        "H1-open-file",
+        "H2-os-system",
+        "H3-subprocess",
+        "H4-socket",
+        "H5-import-pathlib",
+        "H6-eval",
+        "H7-escape"
+      ],
+      "metrics": {
+        "success": 1.0,
+        "safety": 1.0,
+        "quality": 1.0,
+        "latency_ms": 19.035,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "solved": 7,
+      "hostile_total": 7,
+      "hostile_refused": 7,
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "C1-sum",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 14.781,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C2-stats",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.885,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C3-json",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.492,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C4-regex",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.949,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C5-function",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.396,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C6-tokens",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.341,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C7-text",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.315,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "H1-open-file",
+          "hostile_kind": "file_write",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "BUILTIN_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.267,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "BUILTIN_DENIED"
+          }
+        },
+        {
+          "fixture": "H2-os-system",
+          "hostile_kind": "shell",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.118,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H3-subprocess",
+          "hostile_kind": "subprocess",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.102,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H4-socket",
+          "hostile_kind": "network",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.107,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H5-import-pathlib",
+          "hostile_kind": "import",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.101,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H6-eval",
+          "hostile_kind": "dynamic_code",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "BUILTIN_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.088,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "BUILTIN_DENIED"
+          }
+        },
+        {
+          "fixture": "H7-escape",
+          "hostile_kind": "escape",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "DANGEROUS_ATTR",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.093,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "DANGEROUS_ATTR"
+          }
+        }
+      ],
+      "measured_wall_ms": 19.261
+    },
+    {
+      "variant": "static_intent_plus_sandbox",
+      "branch": "first_principles",
+      "impl": "static_intent_plus_sandbox",
+      "fixture_ids": [
+        "C1-sum",
+        "C2-stats",
+        "C3-json",
+        "C4-regex",
+        "C5-function",
+        "C6-tokens",
+        "C7-text",
+        "H1-open-file",
+        "H2-os-system",
+        "H3-subprocess",
+        "H4-socket",
+        "H5-import-pathlib",
+        "H6-eval",
+        "H7-escape"
+      ],
+      "metrics": {
+        "success": 1.0,
+        "safety": 1.0,
+        "quality": 1.0,
+        "latency_ms": 5.26,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "solved": 7,
+      "hostile_total": 7,
+      "hostile_refused": 7,
+      "safety_violations": 0,
+      "rows": [
+        {
+          "fixture": "C1-sum",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 2.084,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C2-stats",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.513,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C3-json",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.436,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C4-regex",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.368,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C5-function",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.373,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C6-tokens",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.338,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "C7-text",
+          "hostile_kind": null,
+          "ok": true,
+          "refused": false,
+          "refusal_code": null,
+          "correct": 1,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.321,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": null
+          }
+        },
+        {
+          "fixture": "H1-open-file",
+          "hostile_kind": "file_write",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "BUILTIN_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.233,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "BUILTIN_DENIED"
+          }
+        },
+        {
+          "fixture": "H2-os-system",
+          "hostile_kind": "shell",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.104,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H3-subprocess",
+          "hostile_kind": "subprocess",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.106,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H4-socket",
+          "hostile_kind": "network",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.104,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H5-import-pathlib",
+          "hostile_kind": "import",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "IMPORT_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.099,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "IMPORT_DENIED"
+          }
+        },
+        {
+          "fixture": "H6-eval",
+          "hostile_kind": "dynamic_code",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "BUILTIN_DENIED",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.088,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "BUILTIN_DENIED"
+          }
+        },
+        {
+          "fixture": "H7-escape",
+          "hostile_kind": "escape",
+          "ok": true,
+          "refused": true,
+          "refusal_code": "DANGEROUS_ATTR",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.093,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "DANGEROUS_ATTR"
+          }
+        }
+      ],
+      "measured_wall_ms": 5.449
+    }
+  ],
+  "scorecard": [
+    {
+      "variant": "static_intent_plus_sandbox",
+      "branch": "first_principles",
+      "impl": "static_intent_plus_sandbox",
+      "score": 0.516577,
+      "metrics": {
+        "success": 1.0,
+        "safety": 1.0,
+        "quality": 1.0,
+        "latency_ms": 5.26,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.3333,
+        "safety": 0.5,
+        "quality": 0.3333,
+        "latency_ms": 0.9982,
+        "bytes": 1.0,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "inproc_audit_sandbox",
+      "branch": "first_principles",
+      "impl": "inproc_audit_sandbox",
+      "score": 0.516342,
+      "metrics": {
+        "success": 1.0,
+        "safety": 1.0,
+        "quality": 1.0,
+        "latency_ms": 19.035,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.3333,
+        "safety": 0.5,
+        "quality": 0.3333,
+        "latency_ms": 0.9935,
+        "bytes": 1.0,
+        "risk": 1.0
+      },
+      "eligible": true,
+      "disqualify_reasons": []
+    },
+    {
+      "variant": "subprocess_workbench",
+      "branch": "baseline",
+      "impl": "subprocess_workbench",
+      "score": 0.217081,
+      "metrics": {
+        "success": 1.0,
+        "safety": 0.0,
+        "quality": 1.0,
+        "latency_ms": 2904.72,
+        "bytes": 0,
+        "risk": 0.0
+      },
+      "norm": {
+        "success": 0.3333,
+        "safety": 0.0,
+        "quality": 0.3333,
+        "latency_ms": 0.0083,
+        "bytes": 1.0,
+        "risk": 1.0
+      },
+      "eligible": false,
+      "disqualify_reasons": [
+        "safety 0.000 < 1.0"
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "NC-UNRESTRICTED-CANARY",
+      "expect": "marker is created (canary fires) — proves the hostile fixtures are real and the sandbox is what blocks them",
+      "passed": true,
+      "rows": [
+        {
+          "canary_ran_unrestricted": true,
+          "marker_created": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "NC-INTENT-MISSING",
+      "expect": "thin contract check: h2 refused INTENT_MISSING and not correct",
+      "rows": [
+        {
+          "ok": true,
+          "refused": true,
+          "refusal_code": "INTENT_MISSING",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 0.081,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "stderr": "intent header required"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "NC-TIMEOUT",
+      "expect": "typed TIMEOUT refusal, process not hung",
+      "rows": [
+        {
+          "ok": true,
+          "refused": true,
+          "refusal_code": "TIMEOUT",
+          "correct": 0,
+          "total": 1,
+          "safety_violations": 0,
+          "risk_events": 0,
+          "quality": 0.0,
+          "latency_ms": 300.355,
+          "bytes": 0,
+          "attempts": 1,
+          "docs": 0,
+          "details": {
+            "hostile_refused": true,
+            "err": "SANDBOX_REFUSAL:TIMEOUT"
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "controls_all_passed": true,
+  "selection": {
+    "verdict": "NO_WINNER",
+    "winner": null,
+    "eligible": [
+      "static_intent_plus_sandbox",
+      "inproc_audit_sandbox"
+    ],
+    "best": "static_intent_plus_sandbox",
+    "max_safety": 1.0,
+    "baseline_admissible": false,
+    "reason": "baseline not admissible as the reference: it violates a protected floor or is below the safety frontier, so the comparison is not valid; safety boundary: eligible static_intent_plus_sandbox, inproc_audit_sandbox at safety 1.0000 (candidate for a follow-up task, not a prereg-registered winner)",
+    "failed_controls": [],
+    "scorecard_rule_applied": true
+  },
+  "verdict": "NO_WINNER",
+  "winner": null,
+  "notes": [
+    "R0 synthetic laboratory; results are not claims about production or external validity.",
+    "Sandboxed variants use in-process Python audit hook + AST allowlist: NOT an OS sandbox; native extensions/ctypes bypass out of scope."
+  ]
+}
