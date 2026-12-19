@@ -15,7 +15,7 @@ use crate::room::{find_python, CREATE_NO_WINDOW};
 pub const BRIDGE_ADDR: &str = "127.0.0.1:8790";
 pub const BRIDGE_PORT: u16 = 8790;
 pub const UPSTREAM: &str =
-    "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1/chat/completions";
+    "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1";
 pub const MODEL: &str = "deepseek-v4.1-flash";
 pub const BRIDGE_MODEL_LINE: &str = "deepseek-v4.1-flash · Alibaba";
 /// Модель для vision-фоллбэка (прямая проба Alibaba; список vision-моделей — 1214/1017/4.1-flash/qwen…).
@@ -81,7 +81,8 @@ pub fn env_dir() -> PathBuf {
 }
 
 pub fn key_file() -> PathBuf {
-    env_dir().join("secrets").join("bailian_key.txt")
+    let qwen = env_dir().join("secrets").join("qwen_cloud_key.txt");
+    if qwen.is_file() { qwen } else { env_dir().join("secrets").join("bailian_key.txt") }
 }
 
 pub fn token_file() -> PathBuf {
@@ -172,9 +173,9 @@ pub fn ensure_key_file() -> Result<PathBuf, String> {
             path.display()
         )
     })?;
-    let key = parse_credential(&text, "BAILIAN_API_KEY").ok_or_else(|| {
+    let key = parse_credential(&text, "QWEN_TOKEN_PLAN_API_KEY").or_else(|| parse_credential(&text, "BAILIAN_API_KEY")).ok_or_else(|| {
         format!(
-            "BAILIAN_API_KEY не найден в {}; положите ключ в {}",
+            "QWEN_TOKEN_PLAN_API_KEY/BAILIAN_API_KEY не найден в {}; положите ключ в {}",
             cred.display(),
             path.display()
         )
