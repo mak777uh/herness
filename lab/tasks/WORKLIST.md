@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:56:59Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:03:55Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 19; active: 3; blocked: 62; done: 59
+- open: 16; active: 4; blocked: 62; done: 61
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,18 +18,12 @@
 
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-383` · impact 4 · L · tie 972 — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
-  - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-356` · impact 4 · L · tie 971 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
-  - acceptance: Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.
 - `T-376` · impact 4 · L · tie 970 — Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-409` · impact 4 · L · tie 969 — P1 evidence artifact store: 118MB PNG out of git to artifact store/orphan; git sha256+link+thumbnail; new binary gate >X KB owner approval
   - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-367` · impact 4 · L · tie 968 — Continuity Protocol R0: verified continuation state and handoff between executors (Phase 8; D-148)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
-- `T-419` · impact 4 · L · tie 960 — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-396` · impact 3 · S · tie 967 — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-377` · impact 3 · M · tie 966 — UI acceptance levels policy→gate: Visual / Interaction / Usability evidence, no screenshot=PASS; D-136 update to checklist/schema
@@ -57,6 +51,7 @@
 
 ## Активные
 
+- `T-356` — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed) · owner: executor-ui · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
@@ -190,6 +185,8 @@
 
 ## Закрытые (последние)
 
+- `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
+- `T-383` — PARTIAL · 2026-12-19T11:02:47Z — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
 - `T-382` — PARTIAL · 2026-12-19T10:56:59Z — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
 - `T-368` — PARTIAL · 2026-12-19T10:55:39Z — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
 - `T-394` — PASS · 2026-12-19T10:51:14Z — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
@@ -208,8 +205,6 @@
 - `T-434` — PASS · 2026-12-19T09:27:27Z — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
 - `T-400` — PASS · 2026-12-19T09:27:07Z — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
 - `T-391` — PASS · 2026-12-19T09:25:31Z — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
-- `T-372` — PARTIAL · 2026-12-19T09:25:29Z — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
-- `T-433` — PASS · 2026-12-19T09:23:19Z — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
 
 ## Stuck-guard
 

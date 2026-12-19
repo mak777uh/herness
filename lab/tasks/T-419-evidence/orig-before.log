@@ -1,0 +1,4 @@
+# Activation guard: механический consumer матрицы enforcement (W12, ACTIVATION-CLAIM-GUARD-R1)
+
+VOID: незакоммиченная инструментация (M bin/activation_guard.py); заявленный прогон — только на чистом дереве (--allow-dirty не заявляется)
+

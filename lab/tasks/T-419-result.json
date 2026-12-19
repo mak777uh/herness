@@ -1,0 +1,22 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-419 slice: bin/activation_guard.py load_matrix no longer compile()+exec()s audited bin/enforcement_matrix.py; AST literal parser extracts SEALED only, unknown code never executed; fail-closed _StaticMatrix audit returns red matrix (activation claims not evaluable). Original guard rc=2, patched guard rc=1 with explicit matrix load denied. Negative control: injected write_text call in fake matrix source is not executed (marker absent). NOTE: full enforcement matrix audit/activation green path is intentionally disabled until safe non-exec implementation exists: activation guard tests fail (known regression).",
+  "limitations": "Security slice only: AST parser supports literal assignments (SEALED etc.) and fails closed (guard permanently red matrix until audit is ported safely); no safe implementation of enforcement_matrix.audit; test_activation_guard tests now fail due fail-closed; runtime/output red by design; original script needed placing under bin/ to resolve ROOT, copied temporarily then removed; not OS sandbox, only removes compile-exec sink.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "bin/activation_guard.py",
+      "sha256": "1bd237a3b43acdca29b18e8fc6920204855e6e8bd4777b685b4fb27ba8a2c93b"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-419-evidence/orig-before.log",
+      "sha256": "65e23c533d353a3106461bcad278a351d1efcaace01f2dd83dc0c544379a3133"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-419-evidence/patched-after.log",
+      "sha256": "3a91af0f4a4db32e8c389ce749afc852539777e8186ad3513032b367ded38cf4"
+    }
+  ]
+}

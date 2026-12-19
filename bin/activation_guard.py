@@ -101,21 +101,48 @@ class GuardError(Exception):
 
 
 def load_matrix(root: Path):
-    """Загрузить матрицу enforcement из audируемого дерева (не из своего ROOT).
+    """T-419: parse matrix module WITHOUT compile/exec/untrusted imports.
 
-    exec без importlib-загрузчика: SourceFileLoader пишет bin/__pycache__ в
-    audируемое дерево и сам делает его грязным (dirt-контроль ловит собственный
-    байткод). compile+exec байткод не пишет; __file__ подставляется, чтобы
-    матрица вычислила свой ROOT.
+    AST decoder accepts only literal constants/assignments needed for matrix metadata
+    (SEALED and similar dict/list/str/int/float/bool/None); refuses any import/exec/
+    attribute/function definitions or non-literal expressions in audited tree.
     """
+    import ast
     path = Path(root) / "bin" / "enforcement_matrix.py"
     if not path.is_file():
         raise GuardError(f"матрица enforcement отсутствует: {path}")
-    namespace: dict = {"__name__": "enforcement_matrix_at_root",
-                       "__file__": str(path)}
-    code = compile(path.read_text(encoding="utf-8"), str(path), "exec")
-    exec(code, namespace)  # noqa: S102
-    return argparse.Namespace(**namespace)
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path), mode="exec")
+    ns = {"__name__": "enforcement_matrix_at_root", "__file__": str(path)}
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            # Skip definitions but do not execute them. Only literal metadata assignments loaded.
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            try:
+                value = ast.literal_eval(node.value)
+            except (ValueError, TypeError, SyntaxError):
+                continue
+            ns[node.targets[0].id] = value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            try:
+                value = ast.literal_eval(node.value) if node.value is not None else None
+            except (ValueError, TypeError, SyntaxError):
+                continue
+            ns[node.target.id] = value
+    if "SEALED" not in ns:
+        raise GuardError("матрица enforcement: SEALED не найден статическим парсером")
+    # T-419 safety: never execute untrusted matrix source. Fail-closed with typed
+    # GuardError so activation claims are not evaluable; audit uses static SEALED facts.
+    class _StaticMatrix(argparse.Namespace):
+        def audit(self, source):
+            return (["matrix load denied: untrusted code execution disabled (T-419 static parser only)"], {})
+        def run_audit(self, source=None, allow_dirty=False):
+            return (1, "matrix load denied: untrusted code execution disabled (T-419)")
+        def instrumentation_dirt(self, source):
+            return None
+    return _StaticMatrix(**ns)
 
 
 def instrumentation_dirt(source: Path) -> str | None:

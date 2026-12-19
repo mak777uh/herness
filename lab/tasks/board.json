@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T10:56:59Z",
+"updated_at": "2026-12-19T11:03:55Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2407,13 +2407,13 @@
 "kind": "build",
 "goal": "D-142: curated project knowledge base separate from journals; knowledge.json herness.knowledge.r1 notes with id/title/summary/body/tags/links/goal_refs/source_refs/author/revisions; strict validation; list+search/tags, node-link graph with zoom/pan/fit/selection; notes linkable to one/many goals; agent-readable context/search; UI consistent with Goal Map. No arbitrary dump; knowledge enters via Inbox triage. Design + smallest tested slice. D-143: two structures (nested tree/list + graph) over same data; tags & backlinks; long working docs (harness lists) not only atomic cards; new working notes may be saved unlinked/unplaced (owner decision 19.12: min-1-link revoked); fast structured add for agents. Insight/scientific graph deferred. AUDIT 19.12: schema/API/read first (stable ids, revisions, source_refs, tags/aliases, links/backlinks, goal_refs/task_refs), then human views (nested outline+graph); epistemic_status for claims (fact/hypothesis/opinion/decision/assumption/unknown/conflicted, no pseudo confidence); owner decision 19.12: unplaced allowed; min-1-link revoked for working notes; no vector search R1. INBOX audit: knowledge fields candidate|accepted|deprecated, author/source, scope, validity_start/end, supersedes/superseded_by, observation/preference/decision/verified claim; reference existing CLAIMS/NOT-CLAIMED/ASSUMPTIONS/ADR by stable ID without parallel truth; links optional; raw capture unaffected. INBOX-R2: knowledge = claim + validity context + provenance; source_refs may point to inbox raw envelope; agent push into ContextPack with ack, human pull via graph/list; conflicts explicit COMPATIBLE<RESOLVED<UNDETERMINED<CONFLICT and supersedes; NOT-KNOWN register; no silent overwrite. OWNER 19.12.2026: видимой «системы знаний»/кнопки пока нет; T-360 — только provisional knowledge refs в инспекторе. Полная система «Заметки» остаётся T-356 open (не потеряна, стоит в R2-плане).",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 971,
 "created_at": "2026-12-19T00:20:28Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T11:03:01Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -3703,25 +3703,55 @@
 "kind": "build",
 "goal": "UI code review findings 3–5: default live card human-first (“думает… 12с”); TTFT/LLM/usage/trace under Детали; dev chips «Модули/Заявки» → Настройки→Дополнительно; human home «мои дела ↔ что сделал агент» direction, chat drill-down; + menu flat command list (files/commands) with create-goal small dialog and Continuous limits only Settings (no duplicate 3×); history click=scroll-to-message, separate explicit insert button with tooltip; Esc/focus; no redesign. UI static audit 4.4: proposed four-zone home «Мои дела», «Результаты и решения», «Сейчас выполняется», «Детали» as hypothesis to compare on real owner scenarios; not redesign; telemetry/dev under details. UI-REVIEW artifact UR-03..05: human-first default, telemetry behind details, dev chips settings, plus-menu, history click; compare prototype on real owner scenarios.\n[MERGED T-358] D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence. D-143: below the buttons show live list of currently running tasks (title + spinner + worker/status), calm empty state; buttons order Входящие, Задачи, Заметки. AUDIT §10: human view shows plain provenance (message date, split count, source text, why) and hides technical IDs in expandable details; both projections share state; D-143 running list under buttons. UI audit 19.12: sidebar overload on 1280×720/900×700; replace with 3 buttons + visible summary/running list; summary counts visible; collapsible groups not fill screen; do not bring back the full sidebar.",
 "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "L",
 "tie": 972,
 "created_at": "2026-12-19T01:47:16Z",
 "claimed_at": "2026-12-19T10:56:59Z",
-"finished_at": null,
+"finished_at": "2026-12-19T11:02:47Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-383-evidence/bin-t383-ui.log",
+"rc": 0,
+"sha256": "4da1e58b8230757a7de0e26e2e987998d06913241dd85432273a60dcb8c1d353"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-383-evidence/bin-t381-reg.log",
+"rc": 0,
+"sha256": "c0ea5e08443f8fe506a8575391a4c8d07a4a38f0f1ddfde0510f462b5c57b7e3"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-383-evidence/check-bins.log",
+"rc": 0,
+"sha256": "25599db5d6b7c37abe6552007461d9ebca3985cb34942f4063a66fbc601882cc"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "beae7201eb3f969a7dc684fc3a2fa5ebe7c15c03de4961465ff189f12281c5d6"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-383-EXECUTOR.md",
+"sha256": "3d07163074607a2a7536f01de82dfd872da3700cc0a4d05d1a536f92705b45f8"
+}
+],
+"limitations": "Partial due time and STUCK_GUARD; test renders reproduced home markup helper, not full chat_ui; Заметки opens dense tasks list as fallback; no live screenshots; gnu toolchain.",
+"reason": "Slice 1: removed header dev chips Модули/Заявки; added human home buttons Входящие/Задачи/Заметки with running list/calm empty state; live card telemetry moved under collapsed Детали with human phase label. Headless t383 test passes. Remaining T-383 scope (flat plus-menu, history click scroll/insert, four-zone compare, live CUA) not done; STUCK_GUARD on repeated pwsh shape - stopped.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Main screen human-first flow, telemetry details, plus-menu, history click."
+"ui_note": "Main screen human-first flow, telemetry details, plus-menu, history click.",
+"ui_evidence": "Headless egui gate cargo test --bin herness-ui t383 rc 0 (lab/tasks/T-383-evidence/bin-t383-ui.log): contains Входящие/Задачи/Заметки, no Модули/Заявки in header, live phase «думает», no TTFT outside collapsed Детали, calm empty and running label. Report lab/reports/T-383-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
 },
 {
 "id": "T-384",
@@ -5827,25 +5857,41 @@
 "kind": "fix",
 "goal": "F-11/F-12/F-37/F-30/F-38/F-55/F-56/F-57/F-58/F-59. Owner-auth chmod errors/verify length/throttle; self-spawn lock/CAS+transaction; activation_guard untrusted parser no compile-exec; KeyBroker atomic nonce reserve, authenticated revoke, per-action capability; law_stack_digest include nomos/lexspec/provider code bytes; policy_evaluate capability_scope/evaluated_action/dry_run/authorization_granted:false. Crypto orchestration only; no production keys/new powers.  Wide audit v2 §12.1/12.11: authenticated principal/capability on verify/accept; caller-supplied lead/owner string never authority.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 4,
 "cost": "L",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T11:01:02Z",
+"finished_at": "2026-12-19T11:03:55Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "bin/activation_guard.py",
+"sha256": "1bd237a3b43acdca29b18e8fc6920204855e6e8bd4777b685b4fb27ba8a2c93b"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-419-evidence/orig-before.log",
+"sha256": "65e23c533d353a3106461bcad278a351d1efcaace01f2dd83dc0c544379a3133"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-419-evidence/patched-after.log",
+"sha256": "3a91af0f4a4db32e8c389ce749afc852539777e8186ad3513032b367ded38cf4"
+}
+],
+"limitations": "Security slice only: AST parser supports literal assignments (SEALED etc.) and fails closed (guard permanently red matrix until audit is ported safely); no safe implementation of enforcement_matrix.audit; test_activation_guard tests now fail due fail-closed; runtime/output red by design; original script needed placing under bin/ to resolve ROOT, copied temporarily then removed; not OS sandbox, only removes compile-exec sink.",
+"reason": "T-419 slice: bin/activation_guard.py load_matrix no longer compile()+exec()s audited bin/enforcement_matrix.py; AST literal parser extracts SEALED only, unknown code never executed; fail-closed _StaticMatrix audit returns red matrix (activation claims not evaluable). Original guard rc=2, patched guard rc=1 with explicit matrix load denied. Negative control: injected write_text call in fake matrix source is not executed (marker absent). NOTE: full enforcement matrix audit/activation green path is intentionally disabled until safe non-exec implementation exists: activation guard tests fail (known regression).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Security backend; no UI."
+"ui_note": "Security/trust boundary backend; no UI"
 },
 {
 "id": "T-420",
