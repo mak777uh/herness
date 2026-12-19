@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T06:44:09Z",
+"updated_at": "2026-12-19T06:54:08Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3729,18 +3729,74 @@
 "kind": "build",
 "goal": "System audit H-016: network currently inactive (only read/list/search). Before activation: N-01 resolve→verify IP→connect pinned with SNI/Host→verify peer every redirect; N-02 runs/net session per-run/cell not shared; N-03 browser_search copies Chrome Cookies/Login Data to C:/111/chrome-cdp — don’t connect to agent tool; owner-approved isolated temp profile, no personal profile copy by default; N-04 net.py vs core/webfetch.py differing HTTP policy — common adapter or host-only + unreachable test. No activation/new powers/QF. Tests. Full audit F-03: N-01..N-04 authoritative status closure artifacts; plan generated projection; no contradiction.  Wide audit F-04/F-22: CDP copies cookies/debug port explicit opt-in; webfetch unbounded max_bytes clamp; coordinate T-414.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 988,
 "created_at": "2026-12-19T01:58:30Z",
 "claimed_at": "2026-12-19T06:44:09Z",
-"finished_at": null,
+"finished_at": "2026-12-19T06:54:08Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/t395_net_security_cases.py 23/23 ok; test_webfetch 6/6; test_browser_search 6/6; test_net_fs_write_barrier PASS; py_compile ok",
+"rc": 0
+},
+{
+"kind": "test",
+"ref": "pytest unavailable in local Python: test_net_policy.py not rerun; net_policy untouched",
+"rc": 1
+},
+{
+"kind": "file",
+"ref": "docs/NET-PREACTIVATION-T395.md",
+"sha256": "2bd93b4f2b0b6be820c98a5d4219b4f02c7ec6e50a817c25094be92d2a7522b8"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-395-NET-SECURITY.md",
+"sha256": "be5573c8efd2ce9f81887d5c02042aa49f6c4d5f1ad2a6c09021fa05521b4a2d"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-395-NET-SECURITY.json",
+"sha256": "4d5b04bf808d8a31606775d812062383978c13d1e694794dd8754bf6d376e4a4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/summary.json",
+"sha256": "5f2de2c6c2d0bd4db002d3b6a8f863eb662255bcfb18a6846c3d01ad3d4468ca"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/net-security-tests.log",
+"sha256": "440bbc14e4bbcfbaa7a2fe573648f7cb007da76ed08eace4f23968e797b1090e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/webfetch-test.log",
+"sha256": "073c64636b954c216c6f4306cde123a84989f00d0e55bd22a50f783b3836bb0b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/browser-search-test.log",
+"sha256": "09a868d534a9d3a17e08e8fc3caa00f7662f91f45c74f2e744e76ec2ad6c282c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/net-barrier-test.log",
+"sha256": "99153593d3fdceb0c3a77bd1acb6224bbeb6ac74aad50682c62d8c725c6c79ab"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-395-evidence/existing-network-tests.log",
+"sha256": "46bc751add01e22696a9ed8213385776a31e626c4bf50d564a18c17d0acd607f"
+}
+],
+"limitations": "T-395 pre-activation hardening slice in core/net_security.py + bin/net.py + core/webfetch.py + core/browser_search.py + bin/_browser_cdp.py, bin/_cdp_live.py, bin/browser_chrome.ps1. N-01: plan_pinned_target from net_policy verified IP list keeps Host/SNI; verify_peer rejects non-pinned peer; PinnedHTTPConnection/PinnedHTTPSConnection connect pinned IP, SNI=host, getpeername verified; fetch_pinned follows redirects manually re-checking check_url and reconnecting/re-verifying peer each hop, byte cap; bin/net.py.fetch uses fetch_pinned. N-02: session_namespace -> runs/net/sessions/<run>/<cell>/{session.json,net.jsonl}, ids validated, resolve_namespace_identity requires explicit run_id/cell_id; net.py --run-id/--cell-id or env HERNESS_RUN_ID/HERNESS_CELL_ID; residual legacy no-id shared path remains when no identity (existing barrier fixture; network inactive), activation gate must require ids. N-03/F-04: browser_cdp_enabled requires HERNESS_BROWSER_ALLOW_CDP=1; validate_isolated_profile only fresh herness-browser-* under temp root, rejects personal Chrome path/shared C:/111/chrome-cdp; create/cleanup helpers; ensure_chrome/search default refuse; all personal-profile copy loops removed from browser_search.py/_browser_cdp.py/_cdp_live.py/browser_chrome.ps1. N-04: HTTP_PATH_MATRIX classifies net room_network, webfetch host_only (HOST_ONLY=True; not in core-rs KNOWN_TOOLS, test asserts unreachable from room), browser host_only_owner_cdp; webfetch/net clamp MAX_FETCH_BYTES=1_000_000. Tests: t395 23/23 ok (fake DNS/connect pin, Host/SNI, peer mismatch/rebinding direct+redirect, redirect recheck per hop, policy refusal before connector, clamp, namespace distinct/required/traversal, CDP opt-in/temp profile/personal refusal/no-copy scans, matrix/unreachable, net wiring); existing test_webfetch 6/6, test_browser_search 6/6, test_net_fs_write_barrier PASS, py_compile ok; pytest unavailable locally so test_net_policy not rerun (net_policy untouched); no live network/browser activation/new powers/agents/workers; active prod/root untouched.",
 "reason": null,
 "question": null,
 "controls": null,

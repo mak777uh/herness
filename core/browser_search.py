@@ -9,9 +9,9 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
-import shutil
 import subprocess
 import time
 import urllib.parse
@@ -19,6 +19,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from .mcp_client import MCPClient
+from . import net_security
 
 CLI = r"C:\111\browser-mcp\node_modules\@playwright\mcp\cli.js"
 ENDPOINT = "http://127.0.0.1:9222"
@@ -43,10 +44,6 @@ CHROME_PATHS = (
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
 )
-PROFILE_SRC = pathlib.Path.home() / "AppData/Local/Google/Chrome/User Data"
-PROFILE_DST = pathlib.Path(r"C:\111\chrome-cdp")
-
-
 def port_alive(port: int = 9222, timeout: float = 1.5) -> bool:
     """Отвечает ли Chrome по CDP. Локальные запросы идут мимо прокси из окружения."""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -57,38 +54,44 @@ def port_alive(port: int = 9222, timeout: float = 1.5) -> bool:
         return False
 
 
-def ensure_chrome(port: int = 9222, timeout: float = 25.0) -> tuple[bool, str]:
-    """Поднимает Chrome с CDP, если порт закрыт. Копирует cookie, когда они доступны."""
+def ensure_chrome(port: int = 9222, timeout: float = 25.0,
+                  *, isolated_profile: str | pathlib.Path | None = None) -> tuple[bool, str]:
+    """Owner-approved opt-in only: launch with a fresh isolated temp profile.
+
+    T-395/N-03/F-04: never copy personal browser cookies/credentials and never
+    launch a debug port silently. The profile is supplied explicitly by the
+    owner (or HERNESS_BROWSER_ISOLATED_PROFILE) and must validate as a fresh
+    herness-browser-* directory under the system temp root.
+    """
+    if not net_security.browser_cdp_enabled():
+        return False, (
+            f"CDP explicit opt-in required: {net_security.CDP_OPT_IN_ENV}=1 "
+            "and an owner-approved isolated temp profile"
+        )
+    profile_value = isolated_profile or os.environ.get(net_security.ISOLATED_PROFILE_ENV)
+    if not profile_value:
+        return False, "owner-approved isolated temp profile required; personal profile is never copied"
+    try:
+        profile = net_security.validate_isolated_profile(profile_value)
+    except net_security.NetSecurityError as error:
+        return False, f"profile refused: {error.code}: {error.message}"
     if port_alive(port):
-        return True, "Chrome уже слушает"
+        return True, "Chrome уже слушает (explicit CDP opt-in)"
 
     chrome = next((path for path in CHROME_PATHS if pathlib.Path(path).exists()), None)
     if chrome is None:
         return False, "Chrome не найден"
 
-    (PROFILE_DST / "Default" / "Network").mkdir(parents=True, exist_ok=True)
-    copied, locked = 0, 0
-    for rel in ("Local State", "Default/Preferences", "Default/Secure Preferences",
-                "Default/Network/Cookies", "Default/Login Data", "Default/Web Data"):
-        source = PROFILE_SRC / rel
-        if not source.exists():
-            continue
-        try:
-            shutil.copy2(source, PROFILE_DST / rel)
-            copied += 1
-        except Exception:  # noqa: BLE001
-            locked += 1
+    profile.mkdir(parents=True, exist_ok=True)
 
     subprocess.Popen([chrome, f"--remote-debugging-port={port}",
-                      f"--user-data-dir={PROFILE_DST}", "--no-first-run",
+                      f"--user-data-dir={profile}", "--no-first-run",
                       "--no-default-browser-check", "about:blank"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     deadline = time.time() + timeout
     while time.time() < deadline:
         if port_alive(port):
-            note = f"Chrome поднят (cookie скопировано {copied}"
-            note += f", занято {locked})" if locked else ")"
-            return True, note
+            return True, f"Chrome поднят (isolated profile {profile})"
         time.sleep(0.4)
     return False, "Chrome не поднялся за отведённое время"
 
@@ -191,6 +194,9 @@ def relevance(hits: list[Hit], query: str) -> float:
 
 def search(query: str, engine: str = "ddg", limit: int = 10,
            endpoint: str = ENDPOINT, wait: float = 8.0, ensure: bool = False) -> BrowserResult:
+    if not net_security.browser_cdp_enabled():
+        return BrowserResult(query, engine, "error",
+                             note=f"CDP explicit opt-in required: {net_security.CDP_OPT_IN_ENV}=1")
     if engine not in ENGINES:
         return BrowserResult(query, engine, "error", note=f"неизвестный движок {engine}")
     if ensure:

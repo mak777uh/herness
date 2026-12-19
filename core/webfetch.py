@@ -16,6 +16,12 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
+from .net_security import clamp_max_bytes
+
+# T-395 / N-04: this is a host-side surface only; room core-rs KNOWN_TOOLS
+# does not expose fetch/webfetch.  Caller-provided max_bytes is bounded by F-22.
+HOST_ONLY = True
+
 CAPTCHA_MARKERS = (
     "captcha", "just a moment", "cf-challenge", "challenge-platform",
     "attention required", "access denied", "robot check",
@@ -74,6 +80,7 @@ def _classify(status: int, body: str) -> str:
 def fetch(url: str, max_bytes: int = 200_000, timeout: int = 20,
           proxy: str | None = None, user_agent: str = "herness/1.0") -> WebResult:
     """Забирает URL с лимитом и классификацией результата."""
+    max_bytes = clamp_max_bytes(max_bytes)
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in ("http", "https"):
         return WebResult(url=url, status=0, kind="error", error="только http/https")

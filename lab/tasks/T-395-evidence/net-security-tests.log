@@ -1,0 +1,25 @@
+[ok] N-01 plan pins first verified IP, keeps Host/SNI/port
+[ok] N-01 peer in verified set accepted, other IP refused
+[ok] N-01 empty DNS set fails closed with no connection
+[ok] N-01 HTTPS connects to pinned IP, SNI=hostname, peer verified
+[ok] N-01 actual peer mismatch rejected (rebinding check-connect)
+[ok] N-01 HTTP pinned socket targets verified IP, not hostname
+[ok] N-01 redirect: check every hop, connect to each verified pin, Host original
+[ok] N-01 redirect peer mismatch refused (rebinding between hops)
+[ok] N-01 policy refusal happens before connector
+[ok] N-04/F-22 max_bytes clamp (webfetch and net paths)
+[ok] N-02 per-run/cell session paths are distinct and namespaced
+[ok] N-02 missing/invalid namespace ids fail closed
+[ok] N-02 explicit env identity resolves, no shared fallback
+[ok] N-03 CDP opt-in default off, explicit env enables
+[ok] N-03 isolated temp profile validates under temp root
+[ok] N-03 cleanup removes isolated profile without touching personal source
+[ok] N-03 personal/shared profile paths refused
+[ok] N-03 browser helpers contain no personal-profile copy code
+[ok] N-03 ensure_chrome default refuses without opt-in/profile (no launch/copy)
+[ok] N-03/F-04 browser search default refuses CDP until explicit opt-in
+[ok] N-04 HTTP matrix lists net/webfetch/browser paths and enforcement
+[ok] N-04 webfetch host-only unreachable from room core-rs KNOWN_TOOLS
+[ok] N-01/N-02 net.py wired to pinned adapter and namespaced flags
+
+T-395 net security: 23/23 ok; провалов: 0

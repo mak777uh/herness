@@ -1,61 +1,53 @@
-"""Копия cookie из живого профиля, запуск Chrome с CDP и проверка обхода Cloudflare."""
+"""T-395: explicit owner-approved isolated-profile CDP live helper.
 
-import shutil
+No personal browser profile is copied. Requires HERNESS_BROWSER_ALLOW_CDP=1
+and a fresh HERNESS_BROWSER_ISOLATED_PROFILE under the temp root.
+"""
+from __future__ import annotations
+
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from core.mcp_client import MCPClient
+from core import net_security  # noqa: E402
 
-SRC = Path.home() / "AppData/Local/Google/Chrome/User Data"
-DST = Path(r"C:\111\chrome-cdp")
-CHROME = Path(r"C:\Program Files\Google/Chrome/Application/chrome.exe")
-CLI = r"C:\111\browser-mcp\node_modules\@playwright\mcp\cli.js"
+CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 PORT = 9222
 
-running = subprocess.run(["tasklist", "/FI", "IMAGENAME eq chrome.exe"], capture_output=True, text=True)
-if "chrome.exe" in running.stdout.lower():
-    print("ВНИМАНИЕ: Chrome ещё запущен, cookie может быть занят")
 
-DST.mkdir(parents=True, exist_ok=True)
-(DST / "Default" / "Network").mkdir(parents=True, exist_ok=True)
-
-copied, failed = [], []
-for rel in ("Local State", "Default/Preferences", "Default/Secure Preferences",
-            "Default/Network/Cookies", "Default/Cookies", "Default/Login Data", "Default/Web Data"):
-    source, target = SRC / rel, DST / rel
-    if not source.exists():
-        continue
+def main() -> int:
+    if not net_security.browser_cdp_enabled():
+        print("refused: explicit CDP opt-in required (HERNESS_BROWSER_ALLOW_CDP=1)", file=sys.stderr)
+        return 2
+    raw_profile = os.environ.get(net_security.ISOLATED_PROFILE_ENV)
+    if not raw_profile:
+        print("refused: owner-approved isolated temp profile required; personal profile never copied",
+              file=sys.stderr)
+        return 2
     try:
-        shutil.copy2(source, target)
-        copied.append(f"{rel} ({source.stat().st_size // 1024} КБ)")
-    except Exception as exc:  # noqa: BLE001
-        failed.append(f"{rel}: {exc.__class__.__name__}")
+        profile = net_security.validate_isolated_profile(raw_profile)
+    except net_security.NetSecurityError as error:
+        print(f"refused: {error.code}: {error.message}", file=sys.stderr)
+        return 2
+    if not CHROME.exists():
+        print("refused: Chrome executable not found", file=sys.stderr)
+        return 2
+    profile.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.Popen([
+        str(CHROME), f"--remote-debugging-port={PORT}",
+        f"--user-data-dir={profile}", "--no-first-run",
+        "--no-default-browser-check", "about:blank",
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1.0)
+    print("chrome launched with explicit isolated profile, pid", proc.pid)
+    return 0
 
-print("скопировано:", ", ".join(copied) or "—")
-print("не удалось:", ", ".join(failed) or "—")
 
-proc = subprocess.Popen([
-    str(CHROME), f"--remote-debugging-port={PORT}", f"--user-data-dir={DST}",
-    "--no-first-run", "--no-default-browser-check", "about:blank",
-], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(10)
-print("chrome pid", proc.pid)
-
-client = MCPClient(["node", CLI, "--cdp-endpoint", f"http://127.0.0.1:{PORT}"], cwd=r"C:\111\browser-mcp")
-try:
-    client.initialize()
-    query = "nixos 26.05 release notes"
-    client.call("browser_navigate", {"url": "https://www.perplexity.ai/search?q=" + query.replace(" ", "+")})
-    time.sleep(10)
-    result = client.call("browser_evaluate", {"function": "() => document.body.innerText.slice(0, 3000)"})
-    text = "".join(item.get("text", "") for item in result.get("content", []) if item.get("type") == "text")
-    clean = " ".join(text.split())
-    blocked = "проверки безопасности" in clean.lower() or "cloudflare" in clean.lower()
-    print(f"\nPerplexity: {len(clean)} зн.; признак блокировки: {blocked}")
-    print(clean[:700])
-finally:
-    client.close()
+if __name__ == "__main__":
+    raise SystemExit(main())

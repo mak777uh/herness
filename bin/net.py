@@ -41,9 +41,7 @@ import re
 import ssl
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 
 # Импорт политики не должен оставлять __pycache__ вне runs/net: барьер ниже
 # разрешает запись только туда, а кэш байткода — тоже запись в репозиторий.
@@ -52,6 +50,23 @@ sys.dont_write_bytecode = True
 import net_policy
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+try:
+    from core import net_security
+except ModuleNotFoundError:
+    # Isolated legacy tests copy only bin/net.py + net_policy.py; the pinned
+    # adapter is loaded lazily when fetch/namespace is actually used.
+    net_security = None
+
+
+def _net_security():
+    global net_security
+    if net_security is None:
+        from core import net_security as loaded
+        net_security = loaded
+    return net_security
+
 STATE = ROOT / "runs" / "net"
 SESSION = STATE / "session.json"
 JOURNAL = STATE / "net.jsonl"
@@ -277,30 +292,6 @@ def normalize_url(url: str) -> str:
     return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, ""))
 
 
-class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
-    """Redirect проверяется до перехода: urllib иначе уйдёт на любой адрес из Location.
-
-    Без этой проверки публичная страница с `302 -> http://127.0.0.1/` обходила бы фильтр:
-    стартовый адрес внешний, а соединение состоялось бы с внутренним.
-    """
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        try:
-            net_policy.check_url(newurl)
-        except net_policy.Refused as refusal:
-            raise NetError("refused", f"redirect на запрещённый адрес: {refusal.code} ({newurl})")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-# Открывалка с проверкой redirect и с явным TLS-контекстом: `OpenerDirector.open`
-# не принимает `context`, поэтому обработчик HTTPS создаётся один раз здесь.
-# Один экземпляр на процесс: пересобирать на каждый запрос незачем.
-_OPENER = urllib.request.build_opener(
-    _CheckedRedirect,
-    urllib.request.HTTPSHandler(context=ssl.create_default_context()),
-)
-
-
 def fetch(url: str, max_bytes: int, timeout: int, form: dict | None = None) -> tuple[str, int, bool]:
     """Забрать страницу. Возвращает (текст, размер, обрезано ли).
 
@@ -309,30 +300,24 @@ def fetch(url: str, max_bytes: int, timeout: int, form: dict | None = None) -> t
     Кириллический домен дополнительно переводится в punycode.
     """
     url = normalize_url(url)
-    # Посредник: адрес проверяет отдельное правило, а не эта функция (F-0081).
+    security = _net_security()
+    max_bytes = security.clamp_max_bytes(max_bytes)
+    # T-395/N-01: resolve once through policy, connect only to the verified IP
+    # with original Host/SNI, verify the actual peer, and re-check every redirect.
     try:
-        net_policy.check_url(url)
+        result = security.fetch_pinned(
+            url, check_url=lambda candidate: net_policy.check_url(candidate),
+            max_bytes=max_bytes, timeout=timeout, form=form, user_agent=UA,
+        )
     except net_policy.Refused as refusal:
         raise NetError("refused", f"{refusal.code}: {refusal.why}") from refusal
-    data = urllib.parse.urlencode(form).encode() if form else None
-    request = urllib.request.Request(url, data=data, headers={
-        "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
-    })
-    try:
-        with _OPENER.open(request, timeout=timeout) as response:
-            raw = response.read(max_bytes + 1)
-            charset = response.headers.get_content_charset() or "utf-8"
-    except urllib.error.HTTPError as error:
-        raise NetError("http", f"HTTP {error.code} на {url}") from error
-    except urllib.error.URLError as error:
-        raise NetError("network", f"нет связи с {url}: {error.reason}") from error
-    except TimeoutError as error:
+    except security.NetSecurityError as error:
+        raise NetError(error.code, error.message) from error
+    except (TimeoutError, OSError) as error:
         raise NetError("timeout", f"таймаут {timeout} с на {url}") from error
-    truncated = len(raw) > max_bytes
-    text = raw[:max_bytes].decode(charset, errors="replace")
-    return text, len(raw[:max_bytes]), truncated
+    if result.status >= 400:
+        raise NetError("http", f"HTTP {result.status} на {url}")
+    return result.text, result.bytes_read, result.truncated
 
 
 def strip_html(page: str) -> str:
@@ -557,6 +542,7 @@ def cmd_follow(args) -> int:
 
 
 def main(argv: list[str]) -> int:
+    global STATE, SESSION, JOURNAL
     parser = argparse.ArgumentParser(description="выход в сеть для агента")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -565,6 +551,8 @@ def main(argv: list[str]) -> int:
         p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
         p.add_argument("--chars", type=int, default=6000)
         p.add_argument("--json", action="store_true")
+        p.add_argument("--run-id", default=None, help="T-395: explicit run namespace")
+        p.add_argument("--cell-id", default=None, help="T-395: explicit cell namespace")
 
     # Запрос приходит строкой: из комнаты мост передаёт «search rust async runtime»
     # без кавычек, и argparse иначе разбил бы его на три аргумента. Склеиваем
@@ -586,6 +574,21 @@ def main(argv: list[str]) -> int:
     common(follow)
 
     args = parser.parse_args(argv)
+    run_hint = args.run_id or os.environ.get("HERNESS_RUN_ID")
+    cell_hint = args.cell_id or os.environ.get("HERNESS_CELL_ID")
+    if run_hint or cell_hint:
+        try:
+            security = _net_security()
+            run_id, cell_id = security.resolve_namespace_identity(run_hint, cell_hint)
+            namespace = security.session_namespace(STATE, run_id, cell_id)
+        except Exception as error:
+            if not hasattr(error, "code"):
+                raise
+            print(f"ОТКАЗ namespace: {error.code}: {error.message}", file=sys.stderr)
+            return 3
+        STATE = namespace["root"]
+        SESSION = namespace["session"]
+        JOURNAL = namespace["journal"]
     handlers = {"search": cmd_search, "open": cmd_open,
                 "links": cmd_links, "follow": cmd_follow}
     try:

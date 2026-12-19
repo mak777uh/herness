@@ -1,47 +1,39 @@
-# browser_chrome.ps1 — поднять Chrome с отладочным портом для hs browser (CDP)
+# browser_chrome.ps1 - T-395 explicit owner-approved isolated CDP launcher.
 #
-# Закрывает Chrome, копирует cookie в отдельный профиль и запускает браузер с CDP.
-# Профиль копируется, потому что Chrome держит Network\Cookies занятым, пока работает,
-# а Cloudflare/Google пропускают только браузер с живыми cookie.
-#
-# Использование:  powershell -File bin/browser_chrome.ps1 [-Port 9222]
+# No personal browser profile is copied or read. Requires explicit opt-in:
+#   $env:HERNESS_BROWSER_ALLOW_CDP = '1'
+#   $env:HERNESS_BROWSER_ISOLATED_PROFILE = '<fresh herness-browser-* dir under temp>'
+# Usage: powershell -File bin/browser_chrome.ps1 [-Port 9222]
 
 param(
     [int]$Port = 9222
 )
 
 $ErrorActionPreference = 'Stop'
-$src = Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'
-$dst = 'C:\111\chrome-cdp'
+if ($env:HERNESS_BROWSER_ALLOW_CDP -ne '1') {
+    throw 'Refused: explicit CDP opt-in required (HERNESS_BROWSER_ALLOW_CDP=1)'
+}
+$profile = $env:HERNESS_BROWSER_ISOLATED_PROFILE
+if (-not $profile) {
+    throw 'Refused: owner-approved isolated temp profile required; personal profile is never copied'
+}
+$tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+$full = [IO.Path]::GetFullPath($profile).TrimEnd('\')
+if (-not $full.StartsWith($tempRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Refused: isolated profile must be under the system temp root'
+}
+if (-not ([IO.Path]::GetFileName($full)).StartsWith('herness-browser-')) {
+    throw 'Refused: profile directory must be named herness-browser-*'
+}
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-
-if (-not (Test-Path $chrome)) { throw "Chrome не найден: $chrome" }
-if (-not (Test-Path $src)) { throw "Профиль Chrome не найден: $src" }
-
-$running = Get-Process chrome -ErrorAction SilentlyContinue
-if ($running) {
-    Write-Host "Chrome запущен ($($running.Count) процессов) — cookie может быть занят. Закрой Chrome для надёжности."
-}
-
-New-Item -ItemType Directory -Force -Path (Join-Path $dst 'Default\Network') | Out-Null
-$files = @('Local State', 'Default\Preferences', 'Default\Secure Preferences',
-           'Default\Network\Cookies', 'Default\Login Data', 'Default\Web Data')
-foreach ($rel in $files) {
-    $from = Join-Path $src $rel
-    $to = Join-Path $dst $rel
-    if (Test-Path $from) {
-        try { Copy-Item $from $to -Force; Write-Host "скопировано: $rel" }
-        catch { Write-Host "не удалось: $rel ($($_.Exception.GetType().Name))" }
-    }
-}
+if (-not (Test-Path $chrome)) { throw "Chrome not found: $chrome" }
 
 $proc = Start-Process -FilePath $chrome -PassThru -ArgumentList @(
     "--remote-debugging-port=$Port",
-    "--user-data-dir=$dst",
+    "--user-data-dir=$full",
     '--no-first-run',
     '--no-default-browser-check',
     'about:blank'
 )
-Start-Sleep -Seconds 8
-Write-Host "Chrome запущен (pid $($proc.Id)), CDP: http://127.0.0.1:$Port"
-Write-Host "Проверка: python bin/hs.py browser `"nixos release notes`""
+Start-Sleep -Seconds 2
+Write-Host "Chrome launched (pid $($proc.Id)) with explicit isolated profile; CDP: http://127.0.0.1:$Port"

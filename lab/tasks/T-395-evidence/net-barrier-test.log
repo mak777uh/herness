@@ -1,0 +1,59 @@
+A: вывод probe
+SANDBOX=present
+PROTECTED_WRITE=0
+PROTECTED_ERRNO=13
+найдено: 1
+1. X
+   https://example.com
+RC=0
+STATE_WRITE=1
+JOURNAL=1
+SESSION_RESULTS=1
+PROTECTED_TEXT='original\n'
+B: вывод probe с ABI=0
+RC=3
+ОТКАЗ fs-sandbox: Landlock ABI 0 < 3: запись внешнего не ограничена
+C: вывод net.py links
+ОТКАЗ no-page: страница не открыта: сначала open
+D: вывод probe на каталоге рядом с репозиторием (WSL: 9p)
+SANDBOX=present
+PROTECTED_WRITE=0
+PROTECTED_ERRNO=13
+найдено: 1
+1. X
+   https://example.com
+RC=0
+JOURNAL=1
+SESSION_RESULTS=1
+PROTECTED_TEXT='original\n'
+E: вывод net.py links в 9p-дереве
+ОТКАЗ no-page: страница не открыта: сначала open
+[ok] A: барьер apply_fs_sandbox присутствует
+[ok] A: запись в room/protected.txt отвергнута
+[ok] A: отказ записи — EACCES (errno 13)
+[ok] A: в выводе нет успешной защищённой записи
+[ok] A: запись в runs/net разрешена
+[ok] A: журнал записан внутри разрешённого пути
+[ok] A: session.json создан и содержит результаты
+[ok] A: штатный путь search завершился rc=0
+[ok] A: защищённый файл не изменён
+[ok] B: старый ABI отвергнут кодом fs-sandbox
+[ok] B: при отказе fetch не вызван
+[ok] B: отказ возвращает rc=3
+[ok] C: links без сессии — rc=3 (получено 3)
+[ok] C: причина отказа — no-page, а не падение барьера
+[ok] C: журнал пополнен после прямого запуска
+[ok] C: импорт политики не оставил __pycache__ в репозитории
+[ok] D: барьер apply_fs_sandbox присутствует
+[ok] D: запись в room/protected.txt отвергнута
+[ok] D: отказ записи — EACCES (errno 13)
+[ok] D: журнал записан через fd, открытый до барьера
+[ok] D: session.json переписан через fd и содержит результаты
+[ok] D: штатный путь search завершился rc=0
+[ok] D: защищённый файл не изменён
+[ok] E: links без страницы — rc=3 (получено 3)
+[ok] E: причина отказа — no-page, а не падение записи
+[ok] E: журнал пополнен на 9p
+[ok] E: импорт политики не оставил __pycache__ на 9p
+провалов: 0
+ВЕРДИКТ: PASS — запись внешнего ограничена runs/net (в т.ч. fd на 9p); старый ABI отвергнут до сети
