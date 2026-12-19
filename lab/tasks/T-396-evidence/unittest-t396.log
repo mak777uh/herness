@@ -1,0 +1,7 @@
+test_crc_chain_corruption_detected_and_format (__main__.T396.test_crc_chain_corruption_detected_and_format) ... ok
+test_hsj3_docstring_is_honest_not_authenticity_proof (__main__.T396.test_hsj3_docstring_is_honest_not_authenticity_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK

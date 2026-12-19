@@ -1,11 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T11:41:22Z`; задач: 143; open: 5; active: 3; blocked: 62; done: 73; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T11:43:08Z`; задач: 143; open: 4; active: 3; blocked: 62; done: 74; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-396` — Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof
-- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-406` — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
+- acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
