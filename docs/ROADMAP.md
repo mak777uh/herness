@@ -183,3 +183,8 @@ Lease на прогон, сервер продолжает при обрыве, 
 - Управление железом до M11.
 
 
+
+
+## Owner validation 19.12.2026 — coding / file-write / network search first
+
+Владелец прямо подтвердил: старые owner-gated ограничения read-only/write/shell не должны тормозить разработку; главный агент сам решает порядок и выдаёт разрешения по ходу. Это не включает слепое доверие: опасные действия сохраняют typed refusal, границы, evidence, rollback, отсутствие секретов. Приоритет: T-427 Code Workbench R0 (snapshot → anchored patch → test runner → verify), T-428 file-write R0 (anchored write/create/patch + rollback), T-429 network search R0 (host fetch/broker search/open/extract: pinned peer, allowlist, per-run namespace, provenance), T-252 dev-mode staging (impact 5/tie 997-1000). Реализация — минимальные вертикальные срезы с прежними гарантиями; production keys/S13/не связанные danger-path остаются под защитой.
