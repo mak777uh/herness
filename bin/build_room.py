@@ -134,7 +134,11 @@ def check(manifest: dict) -> int:
         if not line or "  " not in line:
             continue
         digest, path = line.split("  ", 1)
-        image_hashes[path.strip().lstrip("./")] = digest
+        # T-420 (F-21): canonical relative path — not lstrip("./") which corrupts ".env" -> "env" and "../"
+        rel = path.strip().replace("\\", "/")
+        while rel.startswith("./"):
+            rel = rel[2:]
+        image_hashes[rel] = digest
 
     problems: list[str] = []
 
@@ -147,6 +151,7 @@ def check(manifest: dict) -> int:
             problems.append(f"в образе запрещённый каталог {forbidden}")
 
     print(f"файлов в образе: {len(inside)}, хешей снято: {len(image_hashes)}")
+    expected_image_paths: set[str] = set()
     for source, destination in manifest["copy"].items():
         host = ROOT / source
         if not host.exists():
@@ -164,6 +169,7 @@ def check(manifest: dict) -> int:
         mismatched = 0
         missing = 0
         for image_path, host_path in pairs:
+            expected_image_paths.add(image_path)
             if image_path not in image_hashes:
                 missing += 1
                 continue
@@ -176,6 +182,12 @@ def check(manifest: dict) -> int:
             problems.append(f"{source}: в образе нет файлов ({missing} из {len(pairs)})")
         if mismatched:
             problems.append(f"{source}: содержимое расходится ({mismatched} из {len(pairs)})")
+
+    # T-420 (F-25): unexpected extra files in image that are not in the manifest copy list are rejected
+    # (stale/unlisted files in the room must not silently pass the check).
+    unexpected = sorted(p for p in image_hashes.keys() if p not in expected_image_paths)
+    for extra in unexpected:
+        problems.append(f"в образе лишний файл вне манифеста: {extra}")
 
     if problems:
         print("ПРОБЛЕМЫ:")
@@ -203,8 +215,22 @@ def stamp_fresh() -> bool:
     except OSError:
         return False
     newest = None
-    for source in ("core-rs/acc.img", "README.md", "lab/room.json", "docs"):
+    # T-420 (F-16/F-17): stamp must cover ALL manifest inputs (copy sources, verify sources, image + manifest),
+    # not a hardcoded short list — CLAIMS.md, NOT-CLAIMED.md, lab/failures, runs/dump, history/gitlog.txt included.
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        sources = set(("core-rs/acc.img", "lab/room.json"))
+        sources.update((manifest.get("copy") or {}).keys())
+        # `verify` items are image-side paths (e.g. "failures"), not host paths; only add them if they
+        # actually exist as host sources (legacy manifests listed host-relative names).
+        sources.update(v for v in (manifest.get("verify") or []) if (ROOT / v).exists())
+    except Exception:
+        sources = {"core-rs/acc.img", "lab/room.json", "README.md", "docs", "CLAIMS.md", "NOT-CLAIMED.md", "lab/failures", "runs/dump", "history/gitlog.txt"}
+    for source in sorted(sources):
         path = ROOT / source
+        if not path.exists():
+            # missing manifest input means stamp cannot be fresh (fail-closed)
+            return False
         try:
             if path.is_file():
                 ts = path.stat().st_mtime
