@@ -71,21 +71,29 @@ enum BgEvent {
 
 /// Владелец 20.12.2026: детерминированная двухслойная раскладка графа «заметки → цели» (чистая, тестируемая).
 #[derive(Clone, Debug)]
-struct NotesGraphNodeView { id: String, label: String, pos: egui::Pos2, is_note: bool, selected: bool }
+struct NotesGraphNodeView { id: String, label: String, pos: egui::Pos2, is_note: bool, is_folder: bool, selected: bool }
 #[derive(Clone, Debug)]
 struct NotesGraphView { nodes: Vec<NotesGraphNodeView>, edges: Vec<(egui::Pos2, egui::Pos2)>, height: f32 }
 fn notes_graph_layout(notes: &[herness_ui::knowledge_refs::WorkingNote], goals: &[(String, String)]) -> NotesGraphView {
     let mut nodes = Vec::new();
     let mut positions: std::collections::HashMap<String, egui::Pos2> = std::collections::HashMap::new();
+    let mut folders: Vec<String> = notes.iter().flat_map(|n| n.folders.iter().cloned()).collect();
+    folders.sort(); folders.dedup();
     for (i, n) in notes.iter().enumerate() {
-        let pos = egui::pos2(90.0, 34.0 + (i as f32) * 54.0);
+        let col = if n.folders.is_empty() { 0.0 } else { 0.0 };
+        let pos = egui::pos2(90.0 + col, 34.0 + (i as f32) * 54.0);
         positions.insert(format!("note:{}", n.id), pos);
-        nodes.push(NotesGraphNodeView { id: n.id.clone(), label: n.title.clone(), pos, is_note: true, selected: false });
+        nodes.push(NotesGraphNodeView { id: n.id.clone(), label: n.title.clone(), pos, is_note: true, is_folder: false, selected: false });
     }
     for (i, (gid, label)) in goals.iter().enumerate() {
-        let pos = egui::pos2(340.0, 34.0 + (i as f32) * 54.0);
+        let pos = egui::pos2(400.0, 34.0 + (i as f32) * 54.0);
         positions.insert(format!("goal:{gid}"), pos);
-        nodes.push(NotesGraphNodeView { id: gid.clone(), label: label.clone(), pos, is_note: false, selected: false });
+        nodes.push(NotesGraphNodeView { id: gid.clone(), label: label.clone(), pos, is_note: false, is_folder: false, selected: false });
+    }
+    for (i, f) in folders.iter().enumerate() {
+        let pos = egui::pos2(660.0, 34.0 + (i as f32) * 54.0);
+        positions.insert(format!("folder:{f}"), pos);
+        nodes.push(NotesGraphNodeView { id: f.clone(), label: format!("📁 {f}"), pos, is_note: false, is_folder: true, selected: false });
     }
     let mut edges = Vec::new();
     for n in notes {
@@ -93,9 +101,17 @@ fn notes_graph_layout(notes: &[herness_ui::knowledge_refs::WorkingNote], goals: 
             for g in &n.goal_refs {
                 if let Some(b) = positions.get(&format!("goal:{g}")) { edges.push((*a, *b)); }
             }
+            for ln in &n.linked_notes {
+                if ln.as_str() > n.id.as_str() {
+                    if let Some(b) = positions.get(&format!("note:{ln}")) { edges.push((*a, *b)); }
+                }
+            }
+            for f in &n.folders {
+                if let Some(b) = positions.get(&format!("folder:{f}")) { edges.push((*a, *b)); }
+            }
         }
     }
-    let rows = notes.len().max(goals.len()).max(1);
+    let rows = notes.len().max(goals.len()).max(folders.len()).max(1);
     let height = (64.0 + rows as f32 * 54.0).max(120.0);
     NotesGraphView { nodes, edges, height }
 }
@@ -107,14 +123,22 @@ mod notes_graph_tests {
     #[test]
     fn notes_graph_layout_links_only_existing_goals() {
         use herness_ui::knowledge_refs::WorkingNote;
-        let mut n = WorkingNote { id: "note-1".into(), title: "Idea".into(), summary: String::new(), body: "b".into(), tags: vec![], goal_refs: vec!["g1".into(), "missing".into()], task_refs: vec![], author: "owner".into(), created_at: "t".into(), revisions: vec![] };
+        let mut n = WorkingNote { id: "note-1".into(), title: "Idea".into(), summary: String::new(), body: "b".into(), tags: vec![], goal_refs: vec!["g1".into(), "missing".into()], task_refs: vec![], linked_notes: vec!["note-2".into()], folders: vec![], folder_task_refs: vec![], author: "owner".into(), created_at: "t".into(), revisions: vec![] };
         let goals = vec![("g1".into(), "Goal one".into())];
         let g = notes_graph_layout(&[n.clone()], &goals);
         assert_eq!(g.nodes.len(), 2);
         assert_eq!(g.edges.len(), 1);
         n.goal_refs.clear();
-        let g2 = notes_graph_layout(&[n], &goals);
+        let g2 = notes_graph_layout(&[n.clone()], &goals);
+        // n has linked_notes ["note-2"] to a missing note -> no note-note edge; folder none -> 0 goal edges.
         assert_eq!(g2.edges.len(), 0);
+        // add second note linked back and folder
+        let mut n2 = n.clone(); n2.id = "note-2".into(); n2.title = "Second".into(); n2.linked_notes = vec!["note-1".into()]; n2.folders = vec!["Тема А".into()];
+        let g3 = notes_graph_layout(&[n, n2], &goals);
+        // nodes: 2 notes + 1 goal + 1 folder = 4; edges: note-note once (id order) + note2-folder = 2
+        assert_eq!(g3.nodes.len(), 4);
+        assert_eq!(g3.edges.len(), 2);
+        assert!(g3.nodes.iter().any(|x| x.is_folder && x.label.contains("Тема А")));
     }
 }
 
@@ -1062,6 +1086,11 @@ pub struct HerenessApp {
     notes_view_graph: bool,
     /// Выбранная цель (реальная вершина goalmap) для новой заметки.
     notes_goal_pick: Option<String>,
+    /// Владелец 20.12.2026: черновик имени папки/темы для добавления заметок; выбранная папка для операций.
+    notes_folder_draft: String,
+    notes_folder_pick: Option<String>,
+    /// Черновик связи с другой заметкой (поиск по id/заголовку).
+    notes_link_query: String,
     notes_title_draft: String,
     notes_body_draft: String,
     notes_notice: Option<String>,
@@ -1452,6 +1481,9 @@ impl HerenessApp {
             notes_selected: None,
             notes_view_graph: true,
             notes_goal_pick: None,
+            notes_folder_draft: String::new(),
+            notes_folder_pick: None,
+            notes_link_query: String::new(),
             notes_title_draft: String::new(),
             notes_body_draft: String::new(),
             notes_notice: None,
@@ -4622,12 +4654,12 @@ impl HerenessApp {
                         }
                         for nd in &graph.nodes {
                             let is_note = nd.is_note;
-                            let col = if is_note { PANEL_HI } else { theme::INFO_TINT };
+                            let col = if is_note { PANEL_HI } else if nd.is_folder { theme::WARN_TINT } else { theme::INFO_TINT };
                             let stroke = if nd.selected { Stroke::new(1.6, ACCENT) } else { Stroke::new(1.0, theme::BORDER_STRONG) };
                             let r = egui::Rect::from_center_size(origin + nd.pos.to_vec2(), if is_note { egui::vec2(150.0, 34.0) } else { egui::vec2(190.0, 30.0) });
                             painter.rect_filled(r, CornerRadius::same(10), col);
                             painter.rect_stroke(r, CornerRadius::same(10), stroke, egui::StrokeKind::Inside);
-                            let text_col = if is_note { TEXT } else { ACCENT };
+                            let text_col = if is_note { TEXT } else if nd.is_folder { WARN } else { ACCENT };
                             painter.text(r.center(), egui::Align2::CENTER_CENTER, cells::truncate_title(&nd.label, if is_note { 20 } else { 25 }), egui::FontId::proportional(herness_ui::typography::px(11.5)), text_col);
                             let resp = ui.interact(r, egui::Id::new(("notes-graph-node", &nd.id)), if is_note { egui::Sense::click() } else { egui::Sense::hover() });
                             if is_note && resp.clicked() { self.notes_selected = Some(nd.id.clone()); }
@@ -4639,20 +4671,115 @@ impl HerenessApp {
                     });
                     ui.separator();
                     if let Some(note) = self.notes_selected.as_deref().and_then(|id| self.knowledge_store.notes.iter().find(|n| n.id == id)).cloned() {
-                        ui.label(RichText::new(format!("Связать «{}» с целью:", cells::truncate_title(&note.title, 40))).strong().size(herness_ui::typography::px(13.0)));
-                        if goal_list.is_empty() {
-                            ui.label(RichText::new("Целей нет — можно оставить заметку без привязки.").color(DIM).size(herness_ui::typography::px(12.0)));
-                        } else {
-                            ui.horizontal_wrapped(|ui| {
-                                for (gid, lab) in &goal_list {
-                                    let already = note.goal_refs.iter().any(|g| g == gid);
-                                    let btn = ui.add(egui::Button::new(RichText::new(if already { format!("✓ {}", lab.chars().take(40).collect::<String>()) } else { lab.chars().take(40).collect::<String>() }).size(herness_ui::typography::px(11.5))).fill(if already { theme::INFO_TINT } else { PANEL_HI }).stroke(Stroke::new(1.0, theme::BORDER_STRONG)));
-                                    if btn.clicked() && !already { pick_goal = Some(gid.clone()); }
+                        ui.label(RichText::new(format!("Заметка «{}» — связи и папки:", cells::truncate_title(&note.title, 40))).strong().size(herness_ui::typography::px(13.0)));
+                        // Цели: привязанные показываются с крестиком × (отвязать). Свободные цели — кнопки «+ привязать».
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("Цели:").color(DIM).size(herness_ui::typography::px(11.5)));
+                            let mut any_goal = false;
+                            for (gid, lab) in &goal_list {
+                                let already = note.goal_refs.iter().any(|g| g == gid);
+                                if already {
+                                    any_goal = true;
+                                    let short: String = lab.chars().take(38).collect();
+                                    let btn = ui.add(egui::Button::new(RichText::new(format!("{short}  ×")).size(herness_ui::typography::px(11.5))).fill(theme::INFO_TINT).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Открепить от цели");
+                                    if btn.clicked() {
+                                        match self.knowledge_store.unlink_goal(&note.id, gid) {
+                                            Ok(_) => self.notes_notice = Some(format!("Заметка откреплена от цели {gid}")),
+                                            Err(e) => self.notes_notice = Some(format!("Открепить не удалось: {e}")),
+                                        }
+                                    }
                                 }
-                            });
+                            }
+                            if !any_goal { ui.label(RichText::new("(не привязано)").color(DIM).size(herness_ui::typography::px(11.5))); }
+                            if !goal_list.is_empty() {
+                                egui::ComboBox::from_id_salt("notes-link-goal-pick").selected_text("+ Привязать к цели…").width(200.0).show_ui(ui, |ui| {
+                                    for (gid, lab) in &goal_list {
+                                        if note.goal_refs.iter().any(|g| g == gid) { continue; }
+                                        if ui.selectable_label(false, lab.chars().take(60).collect::<String>()).clicked() { pick_goal = Some(gid.clone()); }
+                                    }
+                                });
+                            }
+                        });
+                        // Связи с другими заметками: список связанных с ×, поиск/выбор для новой связи.
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("Связанные заметки:").color(DIM).size(herness_ui::typography::px(11.5)));
+                            if note.linked_notes.is_empty() { ui.label(RichText::new("(нет)").color(DIM).size(herness_ui::typography::px(11.5))); }
+                            for lid in &note.linked_notes {
+                                let ltitle = self.knowledge_store.notes.iter().find(|n| &n.id == lid).map(|n| n.title.clone()).unwrap_or_else(|| lid.clone());
+                                let btn = ui.add(egui::Button::new(RichText::new(format!("{}  ×", cells::truncate_title(&ltitle, 28))).size(herness_ui::typography::px(11.0))).fill(PANEL_HI).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Удалить связь между заметками");
+                                if btn.clicked() {
+                                    let _ = self.knowledge_store.unlink_notes(&note.id, lid);
+                                    self.notes_notice = Some(format!("Связь с заметкой «{}» удалена", cells::truncate_title(&ltitle, 30)));
+                                }
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            let fw = (ui.available_width() - 170.0).max(140.0);
+                            ui.add(TextEdit::singleline(&mut self.notes_link_query).hint_text("Связать с заметкой: заголовок или id…").desired_width(fw));
+                            if small_btn(ui, "+ Связать").clicked() {
+                                let q = self.notes_link_query.trim().to_lowercase();
+                                let target = self.knowledge_store.notes.iter().find(|n| n.id != note.id && !note.linked_notes.contains(&n.id) && (n.id.to_lowercase().contains(&q) || n.title.to_lowercase().contains(&q))).map(|n| n.id.clone());
+                                match target {
+                                    Some(other) => match self.knowledge_store.link_notes(&note.id, &other) { Ok(true) => { self.notes_notice = Some("Заметки связаны".into()); self.notes_link_query.clear(); }, Ok(false) => {}, Err(e) => self.notes_notice = Some(format!("Связь не сохранена: {e}")) },
+                                    None => self.notes_notice = Some("Заметка для связи не найдена (или уже связана)".into()),
+                                }
+                            }
+                        });
+                        // Папки/темы заметки: чипы с × (убрать из папки) + поле добавления.
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new("Папки:").color(DIM).size(herness_ui::typography::px(11.5)));
+                            if note.folders.is_empty() { ui.label(RichText::new("(нет)").color(DIM).size(herness_ui::typography::px(11.5))); }
+                            for f in &note.folders {
+                                if ui.add(egui::Button::new(RichText::new(format!("📁 {f}  ×")).size(herness_ui::typography::px(11.0))).fill(theme::WARN_TINT).stroke(Stroke::new(1.0, theme::WARN_BORDER))).on_hover_text("Убрать из папки").clicked() {
+                                    let _ = self.knowledge_store.remove_from_folder(&note.id, f);
+                                    self.notes_notice = Some(format!("Заметка убрана из папки {f}"));
+                                }
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            let fw = (ui.available_width() - 230.0).max(140.0);
+                            ui.add(TextEdit::singleline(&mut self.notes_folder_draft).hint_text("Новая/существующая папка или тема…").desired_width(fw));
+                            if small_btn(ui, "+ В папку").clicked() {
+                                match self.knowledge_store.add_to_folder(&note.id, &self.notes_folder_draft.clone()) {
+                                    Ok(_) => { self.notes_notice = Some(format!("Заметка помещена в папку {}", self.notes_folder_draft.trim())); self.notes_folder_draft.clear(); }
+                                    Err(e) => self.notes_notice = Some(format!("Папка не добавлена: {e}")),
+                                }
+                            }
+                        });
+                        // Папки проекта: прикрепить всю папку к задаче как базу знаний/инструмент (task_refs всем заметкам).
+                        let folders = self.knowledge_store.folders();
+                        if !folders.is_empty() {
+                            ui.separator();
+                            ui.label(RichText::new("Папки (темы) — прикрепить целиком к задаче:").color(DIM).size(herness_ui::typography::px(11.5)));
+                            for f in &folders {
+                                let count = self.knowledge_store.notes.iter().filter(|n| n.folders.iter().any(|x| x == f)).count();
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(RichText::new(format!("📁 {f} ({count})")).color(WARN).size(herness_ui::typography::px(12.0)).strong());
+                                    // выбор задачи: первая pending/список задач доски
+                                    let task_choices: Vec<(String, String)> = self.board.state.tasks.iter().filter(|t| t.status != "done" && t.status != "completed").take(12).map(|t| (t.id.clone(), cells::truncate_title(&t.subject, 28))).collect();
+                                    if task_choices.is_empty() {
+                                        ui.label(RichText::new("(нет задач на доске для привязки)").color(DIM).size(herness_ui::typography::px(11.0)));
+                                    } else {
+                                        if self.notes_folder_pick.is_none() { self.notes_folder_pick = Some(f.clone()); }
+                                        egui::ComboBox::from_id_salt(format!("folder-task-pick-{f}")).selected_text("Задача…").width(170.0).show_ui(ui, |ui| {
+                                            for (tid, lab) in &task_choices {
+                                                if ui.selectable_label(self.notes_folder_pick.as_deref() == Some(f.as_str()), &format!("{tid} · {lab}")).clicked() { self.notes_folder_pick = Some(format!("{f}#{tid}")); }
+                                            }
+                                        });
+                                        if ui.button(RichText::new("Прикрепить папку к задаче").size(herness_ui::typography::px(11.0))).clicked() {
+                                            let tid = self.notes_folder_pick.as_deref().and_then(|v| v.split_once('#').map(|x| x.1.to_string())).or_else(|| task_choices.first().map(|t| t.0.clone())).unwrap_or_default();
+                                            match self.knowledge_store.attach_folder_to_task(f, &tid) { Ok(n) => self.notes_notice = Some(format!("Папка {f} прикреплена к задаче {tid}: новых связей {n} (как база знаний/инструмент)")), Err(e) => self.notes_notice = Some(format!("Папка не прикреплена: {e}")) }
+                                        }
+                                        if ui.button(RichText::new("Открепить папку").size(herness_ui::typography::px(11.0))).clicked() {
+                                            let tid = self.notes_folder_pick.as_deref().and_then(|v| v.split_once('#').map(|x| x.1.to_string())).or_else(|| task_choices.first().map(|t| t.0.clone())).unwrap_or_default();
+                                            match self.knowledge_store.detach_folder_from_task(f, &tid) { Ok(n) => self.notes_notice = Some(format!("Папка {f} откреплена от задачи {tid}: снято связей {n}")), Err(e) => self.notes_notice = Some(format!("Не открепить: {e}")) }
+                                        }
+                                    }
+                                });
+                            }
                         }
                     } else {
-                        ui.label(RichText::new("Кликните вершину заметки на графе, чтобы увидеть текст и привязать к цели.").color(DIM).size(herness_ui::typography::px(12.0)));
+                        ui.label(RichText::new("Кликните вершину заметки на графе, чтобы увидеть текст и управлять связями/папками.").color(DIM).size(herness_ui::typography::px(12.0)));
                     }
                 } else {
                     ScrollArea::vertical().id_salt("t356-notes-list").max_height((h - 230.0).max(140.0)).auto_shrink([false, false]).show(ui, |ui| {
@@ -4682,7 +4809,10 @@ impl HerenessApp {
                                         ui.label(RichText::new("Цель:").color(DIM).size(herness_ui::typography::px(11.5)));
                                         for (gid, lab) in &goal_list {
                                             let already = note.goal_refs.iter().any(|g| g == gid);
-                                        if ui.add(egui::Button::new(RichText::new(lab.chars().take(36).collect::<String>()).size(herness_ui::typography::px(11.0))).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).clicked() && !already { pick_goal = Some(gid.clone()); }
+                                        let label = if already { format!("{} ×", lab.chars().take(34).collect::<String>()) } else { lab.chars().take(36).collect::<String>() };
+                                        if ui.add(egui::Button::new(RichText::new(label).size(herness_ui::typography::px(11.0))).fill(if already { theme::INFO_TINT } else { PANEL_HI }).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).clicked() {
+                                            if already { let _ = self.knowledge_store.unlink_goal(&note.id, gid); self.notes_notice = Some(format!("Заметка откреплена от цели {gid}")); } else { pick_goal = Some(gid.clone()); }
+                                        }
                                         }
                                     });
                                 }
