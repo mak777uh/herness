@@ -174,6 +174,12 @@ pub struct WorkingNote {
     #[serde(default)] pub tags: Vec<String>,
     #[serde(default)] pub goal_refs: Vec<String>,
     #[serde(default)] pub task_refs: Vec<String>,
+    /// Владелец 20.12.2026: связи с другими заметками (id заметок) — для графа.
+    #[serde(default)] pub linked_notes: Vec<String>,
+    /// Владелец 20.12.2026: папки/темы, к которым относится заметка (имена).
+    #[serde(default)] pub folders: Vec<String>,
+    /// Владелец 20.12.2026: прикреплена ли папка/тема к задаче как база знаний/инструмент.
+    #[serde(default)] pub folder_task_refs: Vec<String>,
     pub author: String,
     pub created_at: String,
     #[serde(default)] pub revisions: Vec<NoteRevision>,
@@ -231,7 +237,7 @@ impl KnowledgeStore {
         if title.is_empty() { return Err("заголовок заметки пустой".into()); }
         let id = format!("note-{}", crate::room::rand_hex(6));
         let now = crate::cells::now_local();
-        let note = WorkingNote { id, title: title.to_string(), summary: String::new(), body: body.trim().to_string(), tags, goal_refs, task_refs, author: if author.trim().is_empty() { "owner".into() } else { author.trim().to_string() }, created_at: now.clone(), revisions: vec![NoteRevision { at: now, title: title.to_string(), body: body.trim().to_string() }] };
+        let note = WorkingNote { id, title: title.to_string(), summary: String::new(), body: body.trim().to_string(), tags, goal_refs, task_refs, linked_notes: Vec::new(), folders: Vec::new(), folder_task_refs: Vec::new(), author: if author.trim().is_empty() { "owner".into() } else { author.trim().to_string() }, created_at: now.clone(), revisions: vec![NoteRevision { at: now, title: title.to_string(), body: body.trim().to_string() }] };
         self.notes.push(note.clone());
         self.persist()?;
         Ok(note)
@@ -247,6 +253,85 @@ impl KnowledgeStore {
         let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
         if !task_id.trim().is_empty() && !n.task_refs.iter().any(|t| t == task_id) { n.task_refs.push(task_id.to_string()); }
         self.persist()
+    }
+
+    /// Отвязать заметку от цели (крестик на связи). Сохраняет файл.
+    pub fn unlink_goal(&mut self, note_id: &str, goal_id: &str) -> Result<bool, String> {
+        let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
+        let before = n.goal_refs.len();
+        n.goal_refs.retain(|g| g != goal_id);
+        let changed = n.goal_refs.len() != before;
+        if changed { self.persist()?; }
+        Ok(changed)
+    }
+    /// Связать/развязать две заметки (двусторонняя связь, дедуп). link_note is id of other note.
+    pub fn link_notes(&mut self, a_id: &str, b_id: &str) -> Result<bool, String> {
+        if a_id == b_id || b_id.trim().is_empty() || a_id.trim().is_empty() { return Ok(false); }
+        let exists_a = self.notes.iter().any(|n| n.id == a_id);
+        let exists_b = self.notes.iter().any(|n| n.id == b_id);
+        if !exists_a || !exists_b { return Err("заметка для связи не найдена".into()); }
+        let mut changed = false;
+        {
+            let a = self.notes.iter_mut().find(|n| n.id == a_id).unwrap();
+            if !a.linked_notes.iter().any(|x| x == b_id) { a.linked_notes.push(b_id.to_string()); changed = true; }
+        }
+        {
+            let b = self.notes.iter_mut().find(|n| n.id == b_id).unwrap();
+            if !b.linked_notes.iter().any(|x| x == a_id) { b.linked_notes.push(a_id.to_string()); changed = true; }
+        }
+        if changed { self.persist()?; }
+        Ok(changed)
+    }
+    pub fn unlink_notes(&mut self, a_id: &str, b_id: &str) -> Result<bool, String> {
+        let mut changed = false;
+        for (id, other) in [(a_id, b_id), (b_id, a_id)] {
+            if let Some(n) = self.notes.iter_mut().find(|n| n.id == id) {
+                let before = n.linked_notes.len(); n.linked_notes.retain(|x| x != other); changed |= before != n.linked_notes.len();
+            }
+        }
+        if changed { self.persist()?; }
+        Ok(changed)
+    }
+    /// Поместить заметку в папку/тему (имя папки — строка). Создаёт папку логически (хранится в заметке), дубли не добавляет.
+    pub fn add_to_folder(&mut self, note_id: &str, folder: &str) -> Result<bool, String> {
+        let folder = folder.trim();
+        if folder.is_empty() { return Err("имя папки пустое".into()); }
+        let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
+        if n.folders.iter().any(|f| f == folder) { return Ok(false); }
+        n.folders.push(folder.to_string()); self.persist()?; Ok(true)
+    }
+    pub fn remove_from_folder(&mut self, note_id: &str, folder: &str) -> Result<bool, String> {
+        let n = self.notes.iter_mut().find(|n| n.id == note_id).ok_or_else(|| format!("заметка {note_id} не найдена"))?;
+        let before = n.folders.len(); n.folders.retain(|f| f != folder);
+        let changed = n.folders.len() != before; if changed { self.persist()?; } Ok(changed)
+    }
+    /// Все имена папок (уникальные, отсортированы).
+    pub fn folders(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.notes.iter().flat_map(|n| n.folders.iter().cloned()).collect();
+        out.sort(); out.dedup(); out
+    }
+    /// Прикрепить ВСЮ папку к задаче как базу знаний/инструмент: каждая заметка папки получает task_ref (если ещё нет).
+    pub fn attach_folder_to_task(&mut self, folder: &str, task_id: &str) -> Result<usize, String> {
+        if task_id.trim().is_empty() { return Err("task_id пустой".into()); }
+        let mut count = 0usize;
+        for n in self.notes.iter_mut() {
+            if n.folders.iter().any(|f| f == folder) && !n.task_refs.iter().any(|t| t == task_id) {
+                n.task_refs.push(task_id.to_string()); count += 1;
+            }
+        }
+        if count > 0 { self.persist()?; }
+        Ok(count)
+    }
+    pub fn detach_folder_from_task(&mut self, folder: &str, task_id: &str) -> Result<usize, String> {
+        let mut count = 0usize;
+        for n in self.notes.iter_mut() {
+            if n.folders.iter().any(|f| f == folder) {
+                let before = n.task_refs.len(); n.task_refs.retain(|t| t != task_id);
+                if n.task_refs.len() != before { count += 1; }
+            }
+        }
+        if count > 0 { self.persist()?; }
+        Ok(count)
     }
 
     pub fn search(&self, query: &str) -> Vec<&WorkingNote> {
