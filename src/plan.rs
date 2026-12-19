@@ -247,7 +247,7 @@ mod tests {
             status: "pending".into(), owner: None, created_by: "owner".into(),
             created_at: String::new(), claimed_at: None, completed_at: None,
             blocked_by: vec![], result: None, priority: "normal".into(), tags: vec![],
-            session_id: None, main_id: "main".into(), plan: None,
+            session_id: None, main_id: "main".into(), plan: None, auto_dispatch: None,
         };
         let value = serde_json::to_value(&old).unwrap();
         assert!(value.get("plan").is_none(), "no plan for old tasks (skip_serializing_if)");

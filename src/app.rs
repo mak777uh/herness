@@ -8900,6 +8900,18 @@ impl HerenessApp {
                 .size(herness_ui::typography::px(14.0)),
         );
         ui.add_space(3.0);
+        // T-510: transcript-only timing summary for current session (never sent to the model).
+        if let Some(session_id) = self.active_session_id() {
+            let tb = metrics::transcript_timing_summary(&rows, &session_id);
+            if tb.calls > 0 || tb.excluded_cold_start > 0 {
+                ui.label(
+                    RichText::new(metrics::transcript_timing_line(&tb))
+                        .color(DIM)
+                        .monospace()
+                        .size(herness_ui::typography::px(12.5)),
+                );
+            }
+        }
         if let Some(u) = &last.usage {
             let kv = [
                 ("input (некэш)", u.input_tokens.to_string()),
