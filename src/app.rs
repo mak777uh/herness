@@ -4620,14 +4620,15 @@ impl HerenessApp {
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width().max(380.0), graph.height), egui::Sense::hover());
                         let painter = ui.painter_at(rect);
                         painter.rect_filled(rect, CornerRadius::same(8), theme::BG_DEEP);
+                        let origin = rect.min;
                         for edge in &graph.edges {
-                            painter.line_segment([edge.0, edge.1], Stroke::new(1.2, theme::BORDER_STRONG));
+                            painter.line_segment([origin + edge.0.to_vec2(), origin + edge.1.to_vec2()], Stroke::new(1.2, theme::BORDER_STRONG));
                         }
                         for nd in &graph.nodes {
                             let is_note = nd.is_note;
                             let col = if is_note { PANEL_HI } else { theme::INFO_TINT };
                             let stroke = if nd.selected { Stroke::new(1.6, ACCENT) } else { Stroke::new(1.0, theme::BORDER_STRONG) };
-                            let r = egui::Rect::from_center_size(nd.pos, if is_note { egui::vec2(150.0, 34.0) } else { egui::vec2(190.0, 30.0) });
+                            let r = egui::Rect::from_center_size(origin + nd.pos.to_vec2(), if is_note { egui::vec2(150.0, 34.0) } else { egui::vec2(190.0, 30.0) });
                             painter.rect_filled(r, CornerRadius::same(10), col);
                             painter.rect_stroke(r, CornerRadius::same(10), stroke, egui::StrokeKind::Inside);
                             let text_col = if is_note { TEXT } else { ACCENT };
