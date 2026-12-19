@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "herness_search/__init__.py": "41c8131a9f4a5d3c492f24848b702fae1f2fb61385896af0a7ba61a424a5249d",
+    "herness_search/wsr0.py": "270399c5b32bc8cf415c8bbb6f2446e134c186f3f2541063480a4c2592c24069",
+    "bin/wsr0_search.py": "35c27d60a21e2c035b30097287a5efd807b694cf5cd30d41bb49cb6bd4646e19",
+    "tests/test_web_search_r0.py": "c6eaa973d71e179d5c9b97aa127eaa52de6038d54c77ba25e6bd700c742863c1",
+    "tests/_web_r0_imports.py": "2e2139c50da5f353a9860519dfc08fb7452f078cf203f5eaad25bfc3a0f08732",
+    "docs/NETWORK-SEARCH-R0.md": "3fad323e57739c5e78e5efaa88fad0401fdb7e9859bb96858ec1d0f7bdeea242",
+    "lab/reports/T-429-NETWORK-SEARCH-R0.md": "f317fc5cc7241de066197b170f6fda90c7e6d376a2e00b8cadc0a59cb6ce9fa4",
+    "lab/prereg/T-429-network-search-r0.json": "3a020b24c1a395cb4902b202e47baa7e64d1807c8358c3e3dda77dc771b9b5be",
+    "lab/tasks/T-429-evidence/unittest-final.log": "1226154a56aae54bb4ce70be1316ba3a87caa1dd6fbf0faee8d72fee62c52f14",
+    "lab/tasks/T-429-evidence/unittest-final.json": "706e1dc0aded01ec90b0f85f6b0628572dfce2b6407c4cf5000ed4f7a4ef7c46",
+    "lab/tasks/T-429-evidence/probe-before-final.json": "77a007a9e110423066ba183b7f49eac0b57572b7c68f3b5b8a73c50d602c668a",
+    "lab/tasks/T-429-result.json": "9fe8c4b1879bc4bc3b9fbbc85f29606f75e99efb0505fe022bf9bb0f32f2998c"
+  }
+}

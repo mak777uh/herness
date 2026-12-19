@@ -1,0 +1,171 @@
+{
+  "runner": "stdlib unittest",
+  "command": "& $py -B -m unittest tests.test_web_search_r0 -v",
+  "exit_code": 1,
+  "result": "FAILED (failures=12, errors=1)",
+  "ran": 34,
+  "passed": 23,
+  "checks": [
+    {
+      "test": "test_cli_without_secret_reads_stub_and_refusal_rc",
+      "id": "tests.test_web_search_r0.JournalAndSafetyTests.test_cli_without_secret_reads_stub_and_refusal_rc",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_journal_holds_bound_peer_and_exposes_no_body",
+      "id": "tests.test_web_search_r0.JournalAndSafetyTests.test_journal_holds_bound_peer_and_exposes_no_body",
+      "result": "ok"
+    },
+    {
+      "test": "test_negative_raw_control_characters",
+      "id": "tests.test_web_search_r0.JournalAndSafetyTests.test_negative_raw_control_characters",
+      "result": "ok"
+    },
+    {
+      "test": "test_refusal_does_not_return_body_or_raw_html",
+      "id": "tests.test_web_search_r0.JournalAndSafetyTests.test_refusal_does_not_return_body_or_raw_html",
+      "result": "ok"
+    },
+    {
+      "test": "test_same_host_allowlist_is_exact",
+      "id": "tests.test_web_search_r0.JournalAndSafetyTests.test_same_host_allowlist_is_exact",
+      "result": "ok"
+    },
+    {
+      "test": "test_n01_allowlist_refusal_precedes_transport_and_bytes",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n01_allowlist_refusal_precedes_transport_and_bytes",
+      "result": "ok"
+    },
+    {
+      "test": "test_n02_redirect_denied_no_target_request",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n02_redirect_denied_no_target_request",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_n02b_protocol_relative_and_relative_redirect_requires_same_origin",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n02b_protocol_relative_and_relative_redirect_requires_same_origin",
+      "result": "ok"
+    },
+    {
+      "test": "test_n02c_too_many_redirects_bounded",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n02c_too_many_redirects_bounded",
+      "result": "ok"
+    },
+    {
+      "test": "test_n02d_live_redirect_rechecks_before_second_dns_or_connect",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n02d_live_redirect_rechecks_before_second_dns_or_connect",
+      "result": "ok"
+    },
+    {
+      "test": "test_n02e_live_same_host_redirect_gets_pinned_and_peer_checked",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n02e_live_same_host_redirect_gets_pinned_and_peer_checked",
+      "result": "ok"
+    },
+    {
+      "test": "test_n03_stub_and_actual_adapter_peer_mismatch",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n03_stub_and_actual_adapter_peer_mismatch",
+      "result": "ok"
+    },
+    {
+      "test": "test_n04b_stub_timeouts_unreachable_http",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n04b_stub_timeouts_unreachable_http",
+      "result": "ok"
+    },
+    {
+      "test": "test_n05_oversize_declared_and_bounded_read",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n05_oversize_declared_and_bounded_read",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_n05b_unbounded_or_invalid_policy_refused",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n05b_unbounded_or_invalid_policy_refused",
+      "result": "ok"
+    },
+    {
+      "test": "test_n06_namespace_required_and_reuse",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n06_namespace_required_and_reuse",
+      "result": "ok"
+    },
+    {
+      "test": "test_n06b_live_cannot_switch_to_stub_or_back",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n06b_live_cannot_switch_to_stub_or_back",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_n07_redirect_without_location_is_typed",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n07_redirect_without_location_is_typed",
+      "result": "ok"
+    },
+    {
+      "test": "test_n07b_traversal_and_dot_names_blocked_before_write",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n07b_traversal_and_dot_names_blocked_before_write",
+      "result": "ok"
+    },
+    {
+      "test": "test_n08_auto_fallback_only_on_provider_availability",
+      "id": "tests.test_web_search_r0.NegativeControlTests.test_n08_auto_fallback_only_on_provider_availability",
+      "result": "ERROR"
+    },
+    {
+      "test": "test_all_results_disallowed_is_not_success",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_all_results_disallowed_is_not_success",
+      "result": "ok"
+    },
+    {
+      "test": "test_bad_query_and_engine_are_typed",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_bad_query_and_engine_are_typed",
+      "result": "ok"
+    },
+    {
+      "test": "test_bing_rss_strips_markup_and_does_not_follow_links",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_bing_rss_strips_markup_and_does_not_follow_links",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_ddg_challenge_is_refusal_not_empty_success",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_ddg_challenge_is_refusal_not_empty_success",
+      "result": "ok"
+    },
+    {
+      "test": "test_ddg_proxy_redirect_decoded_as_data",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_ddg_proxy_redirect_decoded_as_data",
+      "result": "ok"
+    },
+    {
+      "test": "test_extract_entities_not_reexecuted_as_html_and_whitespace",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_extract_entities_not_reexecuted_as_html_and_whitespace",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_https_result_gate_and_dropped_count",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_https_result_gate_and_dropped_count",
+      "result": "ok"
+    },
+    {
+      "test": "test_non_text_and_unsupported_charset",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_non_text_and_unsupported_charset",
+      "result": "ok"
+    },
+    {
+      "test": "test_rss_dtd_refused_and_html_rejected",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_rss_dtd_refused_and_html_rejected",
+      "result": "ok"
+    },
+    {
+      "test": "test_stub_open_strips_scripts_markup_and_links",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_stub_open_strips_scripts_markup_and_links",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_stub_search_allowlist_and_provenance",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_stub_search_allowlist_and_provenance",
+      "result": "FAIL"
+    },
+    {
+      "test": "test_text_character_limit_is_explicit",
+      "id": "tests.test_web_search_r0.SearchAndExtractionTests.test_text_character_limit_is_explicit",
+      "result": "ok"
+    }
+  ],
+  "live_r0_executed": false
+}
