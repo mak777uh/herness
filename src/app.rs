@@ -28,6 +28,7 @@ use herness_ui::taskcomments::{self, TaskCommentsStore, TaskCommentsSync};
 use herness_ui::taskhistory::{self, TaskHistoryStore, TaskHistorySync};
 use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
 use herness_ui::safety::{self, ConfirmDecision, ConfirmKey, ConfirmKind, PendingConfirm};
+use herness_ui::attention;
 use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
 use herness_ui::human;
 use herness_ui::live;
@@ -886,6 +887,8 @@ pub struct HerenessApp {
     native_dialog_open: bool,
     /// BUG-010/task-51: авто-сворачивание при потере фокуса (D-77).
     auto_minimize: herness_ui::focus::AutoMinimize,
+    /// T-380: A/B focus/restore counter machine + attention metrics in state.
+    attention_experiment: attention::AttentionExperiment,
     /// Reduced-motion (task-38, D-57): настройка/система/env → спиннеры статичны.
     reduce_motion: bool,
     /// Время постановки ask в очередь (тайминги: queued → first-response → finish).
@@ -1155,11 +1158,12 @@ impl HerenessApp {
                 }
             }
         };
-        // BUG-010/task-51: авто-сворачивание включено по умолчанию; выключено для --screenshot,
-        // bench-режимов E-001 и HERNESS_UI_NO_AUTOMIN=1 (with_active(false)/фикстуры).
+        // T-380/UR-01: авто-сворачивание теперь opt-in (default OFF, persisted в Settings);
+        // по-прежнему выключено для --screenshot, bench и HERNESS_UI_NO_AUTOMIN=1.
         let auto_min_enabled = shot.is_none()
             && std::env::var("HERNESS_UI_NO_AUTOMIN").ok().as_deref() != Some("1")
-            && !std::env::args().any(|a| a.starts_with("--bench"));
+            && !std::env::args().any(|a| a.starts_with("--bench"))
+            && store.state.settings.auto_minimize;
         // Dev-env для in-app скриншота pending-карточки (D-67): без комнаты/без /ask.
         let demo_pending = std::env::var("HERNESS_UI_DEMO_PENDING").ok().as_deref() == Some("1");
         // D-71/G3: demo live-состояния (фазы/TTFT/usage/текст) без комнаты и без /ask.
@@ -1205,6 +1209,7 @@ impl HerenessApp {
             pending_logged: false,
             native_dialog_open: false,
             auto_minimize: herness_ui::focus::AutoMinimize::new(auto_min_enabled),
+            attention_experiment: attention::AttentionExperiment::default(),
             reduce_motion,
             queued_at: if demo_pending || demo_live { Some(Instant::now()) } else { None },
             auto_ask,
@@ -2933,6 +2938,7 @@ impl HerenessApp {
                             } else {
                                 self.after_success(&cell_id, &session_id, &outcome.row);
                             }
+                            self.completion_attention_signal("ok");
                         }
                         Err(err) => {
                             herness_ui::log_line(&format!("gui: прогон не выполнен: {err}"));
@@ -2970,6 +2976,7 @@ impl HerenessApp {
                                     ));
                                 }
                             }
+                            self.completion_attention_signal("error");
                         }
                     }
                 }
@@ -3096,6 +3103,29 @@ impl HerenessApp {
         });
     }
 
+    /// T-380: OS completion signal is opt-in and never faked; counters record
+    /// requested/delivered/suppressed or skipped-opt-out, and persistence errors surface.
+    fn completion_attention_signal(&mut self, status: &str) {
+        let opt_in = self.store.state.settings.completion_notify;
+        let delivered = if opt_in { attention::flash_window() } else { false };
+        let outcome = attention::record_completion_signal(
+            opt_in, delivered, &mut self.store.state.attention);
+        if opt_in {
+            herness_ui::log_line(&format!(
+                "gui: completion signal opt-in status={status} outcome={outcome:?} delivered={delivered}"
+            ));
+        }
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
+    }
+
+    fn auto_minimize_mode_allowed(&self) -> bool {
+        self.shot.is_none()
+            && std::env::var("HERNESS_UI_NO_AUTOMIN").ok().as_deref() != Some("1")
+            && !std::env::args().any(|a| a.starts_with("--bench"))
+    }
+
     /// BUG-010/task-51: при переходе фокуса true→false сворачиваем окно; guard — нативный
     /// файловый диалог/plus-меню и активный прогон/pending (BUG-017/D-90); старт/None и уже
     /// свёрнутое окно не трогаем.
@@ -3106,6 +3136,14 @@ impl HerenessApp {
     });
     let focus_became_true = focused == Some(true) && !self.prev_focus_true;
     self.prev_focus_true = focused == Some(true);
+    let arm_on = self.auto_minimize.is_enabled();
+    let cycle_event = self.attention_experiment.observe_focus(focused, arm_on);
+    if cycle_event != attention::FocusCycleEvent::None {
+        attention::record_focus_event(&mut self.store.state.attention, arm_on, cycle_event);
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
+    }
     // Своё попап-меню и идущий прогон/pending — тоже guard: не сворачивать, пока агенту
     // есть что показать (иначе завершение/ошибка не видны до восстановления окна).
     self.auto_minimize.set_guard(herness_ui::focus::auto_minimize_guard(
@@ -3116,6 +3154,10 @@ impl HerenessApp {
     if self.auto_minimize.observe(focused, minimized)
         == herness_ui::focus::FocusAction::Minimize
         {
+        attention::record_minimize_action(&mut self.store.state.attention);
+        if let Err(err) = self.store.save() {
+            self.action_error = Some(format!("настройки: {err}"));
+        }
         herness_ui::log_line("gui: авто-сворачивание при потере фокуса (task-51/BUG-010)");
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
     }
@@ -6512,6 +6554,48 @@ impl HerenessApp {
             RichText::new("Масштаб текста и элементов (100–150%). Настройки сохраняются.")
                 .color(DIM)
                 .size(herness_ui::typography::px(herness_ui::typography::META)),
+        );
+        // T-380 / UR-01, UR-02: visible persisted window-attention settings (default OFF).
+        ui.add_space(8.0);
+        ui.label(RichText::new("Окно и внимание").size(herness_ui::typography::px(14.0)).strong());
+        let mut auto_min = self.store.state.settings.auto_minimize;
+        if ui.checkbox(&mut auto_min, "Авто-сворачивать окно при потере фокуса").changed() {
+            self.store.state.settings.auto_minimize = auto_min;
+            self.auto_minimize.set_enabled(auto_min && self.auto_minimize_mode_allowed());
+            match self.store.save() {
+                Ok(()) => herness_ui::log_line(&format!("gui: auto_minimize = {auto_min}")),
+                Err(err) => self.action_error = Some(format!("настройки: {err}")),
+            }
+        }
+        ui.label(
+            RichText::new("По умолчанию выключено. BUG-017 guard сохраняется: во время прогона, pending, файлового диалога или меню окно не сворачивается. Alt+Tab больше не прячет окно без вашего выбора.")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        let mut notify = self.store.state.settings.completion_notify;
+        if ui.checkbox(&mut notify, "Сигналить о завершении прогона (FlashWindowEx)").changed() {
+            self.store.state.settings.completion_notify = notify;
+            match self.store.save() {
+                Ok(()) => herness_ui::log_line(&format!("gui: completion_notify = {notify}")),
+                Err(err) => self.action_error = Some(format!("настройки: {err}")),
+            }
+        }
+        ui.label(
+            RichText::new("Opt-in: при завершении прогона (успех или ошибка) мигнуть окном в панели задач Windows. Только локальный FlashWindowEx; без сети, трея и новых прав.")
+                .color(DIM)
+                .size(herness_ui::typography::px(12.0)),
+        );
+        let att = &self.store.state.attention;
+        ui.label(
+            RichText::new(format!(
+                "A/B счётчики: A (авто-сворач. выкл) потери {}/возвраты {} · B (вкл) потери {}/возвраты {}, сворачиваний {} · сигнал: запрошено {}, доставлено {}, подавлено {}, opt-out {}",
+                att.focus_losses_auto_off, att.restore_cycles_auto_off,
+                att.focus_losses_auto_on, att.restore_cycles_auto_on, att.auto_minimize_actions,
+                att.completion_requested, att.completion_delivered,
+                att.completion_suppressed, att.completion_skipped_opt_out
+            ))
+            .color(DIM)
+            .size(herness_ui::typography::px(12.0)),
         );
         ui.add_space(8.0);
         ui.label(RichText::new("Continuous (не спать) — лимиты").color(DIM).size(herness_ui::typography::px(13.0)));

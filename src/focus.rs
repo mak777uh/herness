@@ -36,6 +36,15 @@ impl AutoMinimize {
         self.enabled
     }
 
+    /// T-380: change the opt-in setting at runtime; restart focus tracking so
+    /// enabling from Settings can never trigger on a stale pre-toggle transition.
+    pub fn set_enabled(&mut self, enabled: bool) {
+        if self.enabled != enabled {
+            self.enabled = enabled;
+            self.prev_focused = None;
+        }
+    }
+
     /// Нативный файловый диалог открыт или открыто своё попап-меню → не сворачивать.
     pub fn set_guard(&mut self, guard: bool) {
         self.guard = guard;

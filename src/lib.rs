@@ -35,6 +35,7 @@ pub mod taskcomments;
 pub mod taskhistory;
 pub mod knowledge_refs;
 pub mod safety;
+pub mod attention;
 pub mod assignments;
 pub mod theme;
 pub mod typography;

@@ -451,6 +451,12 @@ pub struct Settings {
     /// None/true — можно (default ON), Some(false) — владелец запретил (игнорировать + запись).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent_can_set_rounds: Option<bool>,
+    /// T-380 / UR-01: auto-minimize on focus loss is opt-in, default OFF.
+    #[serde(default)]
+    pub auto_minimize: bool,
+    /// T-380 / UR-02: opt-in OS completion signal (FlashWindowEx); default OFF.
+    #[serde(default)]
+    pub completion_notify: bool,
 }
 
 impl Settings {
@@ -488,6 +494,9 @@ pub struct StateFile {
     /// Continuous-режим (task-15): персист бюджета/счётчиков (resume только active+бюджет).
     #[serde(default)]
     pub continuous: ContinuousState,
+    /// T-380: A/B focus/restore and completion-signal counters (persisted).
+    #[serde(default)]
+    pub attention: crate::attention::AttentionCounters,
 }
 
 fn default_cont_rounds() -> u32 {
