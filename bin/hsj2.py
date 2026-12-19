@@ -9,6 +9,12 @@
     кадр:  len u32 | seq u64 | crc u32 | kind u8 | payload[len]
     crc = первые 4 байта SHA-256 от len || seq || prev_crc || kind || payload
     prev_crc первой записи — 4 нулевых байта (цепочка записей).
+
+T-396 (H-018): HSJ3 CRC-chain — это **обнаружение порчи/случайных расхождений**
+(integrity/corruption detection), а НЕ криптографическая защита от злонамеренной
+подделки (adversarial authenticity): CRC/SHA-256-префикс не является подписью,
+цепочка не защищена секретом и не доказывает авторство. Аутентичность хоста —
+отдельная задача T-309 (host anchor). Не заявлять HSJ3 как proof of authenticity.
 """
 
 from __future__ import annotations
@@ -22,6 +28,8 @@ DATA = 1
 COMMIT = 2
 
 ZERO_CRC = b"\x00\x00\x00\x00"
+# T-396: HSJ3 CRC-chain = corruption/integrity detection only; NOT adversarial authenticity proof.
+INTEGRITY_ONLY = True  # authenticity is host anchor (T-309), not HSJ3
 
 
 def frame(seq: int, kind: int, payload: bytes, prev: bytes = ZERO_CRC,
