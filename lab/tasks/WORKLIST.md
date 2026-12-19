@@ -1,38 +1,36 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:16:44Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T20:42:19Z`.
 
 ## Сводка
 - всего задач: 211
-- open: 5; active: 4; blocked: 63; done: 139
+- open: 4; active: 4; blocked: 63; done: 140
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
-  - goal: From task audit: split T-450 web_cache into T-450 core cache (TTL/digest/roundtrip) and separate scrub/path task because 6 tests show 3 pass/2 fail/1 error. Implement core/web_cache.py clean core + tests; keep existing T-450 as parent. auto=True.
-  - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
+  - goal: From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219 P0 (lead spot-check confirmed ToolRouter.dispatch fetch calls core.webfetch.fetch directly; CallController.refund on any exception confirmed). Fix: ToolRouter fetch/webfetch must go through one canonical policy/egress path (no direct bypass of net_security); add negative test that tool fetch cannot bypass destination policy; align docs/NETWORK-SEARCH-R0.md, manifest test summary, wsr0 response schema. Keep legacy wrapper clearly deprecated. Tests+evidence+report; no live calls; honest verdict.
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-502` · impact 3 · S · tie 985 — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
-  - acceptance: Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.
+- `T-486` · impact 4 · M · tie 999 — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
+  - acceptance: Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.
+- `T-450` · impact 4 · M · tie 975 — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
+  - acceptance: Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.
 - `T-492` · impact 2 · M · tie 960 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
-- `T-498` · impact 2 · M · tie 960 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-500` · impact 2 · M · tie 945 — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-494` · impact 2 · M · tie 930 — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
   - acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
 - `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
-- `T-486` — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest · owner: executor-ui · status: claimed
+- `T-498` — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests · owner: executor-ui · status: claimed
+- `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -165,6 +163,7 @@
 
 ## Закрытые (последние)
 
+- `T-500` — PARTIAL · 2026-12-19T20:42:19Z — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
 - `T-510` — PARTIAL · 2026-12-19T20:16:44Z — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
 - `T-511` — PARTIAL · 2026-12-19T20:15:16Z — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
 - `T-513` — PARTIAL · 2026-12-19T20:12:23Z — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
@@ -184,7 +183,6 @@
 - `T-483` — PASS · 2026-12-19T18:05:21Z — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
 - `T-482` — PASS · 2026-12-19T18:03:46Z — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
 - `T-481` — PASS · 2026-12-19T18:02:49Z — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
-- `T-480` — PASS · 2026-12-19T18:02:09Z — P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests
 
 ## Stuck-guard
 

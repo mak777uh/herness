@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-500 goal round 14/256: pure typed tool-error and conditional-tools helpers core/tool_policy.py: classify_text/classify_tool_output mapping legacy ToolOutput/text to typed codes (ok/not_found/timeout/denied/policy/invalid_args/unavailable/cancelled/unknown), error_for_unavailable, ToolDescriptor/ToolPolicy visible/tool filtering by required capabilities, conditional_dispatch blocks hidden/unknown tools without invoking runner. tests 5/5 OK. NOT wired into core/tools.py ToolRouter; agent-facing contracts unchanged.",
+  "agent_impact": "yes",
+  "agent_note": "new pure helper core/tool_policy.py + tests/test_t500_tool_policy.py; ToolRouter unchanged, no existing API broken",
+  "agent_evidence": [
+    "contract: core/tool_policy.py constants CODES, dataclass TypedToolError(code,message,as_dict), dataclass ToolDescriptor(name,requires), dataclass ToolPolicy(enabled_capabilities,allows,visible,visible_names), classify_text(text), classify_tool_output(obj with exit_code/stdout/stderr), error_for_unavailable(tool,reason), conditional_dispatch(name,args,tools,policy,runner)->(ran,result|TypedToolError)",
+    "schema: typed codes tuple (ok,denied,not_found,invalid_args,timeout,policy,unavailable,cancelled,internal,unknown); additive no edits to ToolOutput/ToolRouter; conditional tools hidden when required capabilities absent",
+    "positive: tests/test_t500_tool_policy.py 5/5 OK — classify text codes incl UNKNOWN_TOOL→not_found, timeout, denied, policy, invalid_args, unavailable, cancelled, unknown; classify_tool_output ok/UNKNOWN_TOOL/TIMEOUT/DENIED/REFUSED/INVALID_ARGS; ToolPolicy visibility 0/1/2 caps; conditional_dispatch does not invoke runner for denied/unknown, runs allowed tool; error_for_unavailable as_dict",
+    "negative: hidden tool web_search with only web capability -> denied and runner called []; unknown tool -> not_found; empty text -> ok"
+  ],
+  "reason": "Implemented T-500 pure slice: typed tool-error classification (legacy ToolOutput/text to typed codes) and policy-driven conditional tool visibility/dispatch guard prototypes. Tests 5/5 OK. Claimed lead -> PARTIAL: helpers are not connected to core/tools.py ToolRouter or real tool dispatch; no ToolOutput schema change; no Runtime integration; no actual conditional filtering of registry yet (that requires a policy source and ToolRouter change avoided here for compatibility).",
+  "limitations": "Pure helper NOT wired into core/tools.py ToolRouter / tool registry / agent sessions; no tool-error codes exposed to agents in this slice (ToolOutput unchanged, strings same); classification is heuristic keyword/prefix matching; conditional tool visibility is a separate prototype ToolPolicy, runtime has no capability policy attached; no timeout/denied policy changes; no session-level conditional tools.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/tool_policy.py",
+      "sha256": "37624e9941c8813c921a5bd9b3b3bd4d61e3e479b9b300d9037edecbd6355fd3"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t500_tool_policy.py",
+      "sha256": "74fb96a19598f2c89b7f728cf2fe69d9c7dbdcb4dd54a5cc057614c8c917b5e9"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t500_tool_policy.py -> 5 tests OK",
+      "rc": 0
+    }
+  ]
+}
