@@ -1,0 +1,40 @@
+warning: field `citation` is never read
+    --> src/loopmod.rs:1878:5
+     |
+1877 | struct CitationCheck {
+     |        ------------- field in this struct
+1878 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `claim_citation` is never used
+    --> src/loopmod.rs:2063:4
+     |
+2063 | fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+     |    ^^^^^^^^^^^^^^
+
+warning: `hs-core` (lib) generated 2 warnings
+   Compiling hs-core v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/core-rs)
+    Finished `release` profile [optimized] target(s) in 42.81s
+     Running tests/t403_egress.rs (target/release/deps/t403_egress-9813ff834e07ba8a)
+
+running 1 test
+test t403_secret_and_confidential_never_reach_model_payload ... FAILED
+
+failures:
+
+---- t403_secret_and_confidential_never_reach_model_payload stdout ----
+
+thread 't403_secret_and_confidential_never_reach_model_payload' panicked at tests/t403_egress.rs:83:5:
+canary leaked into model Egress payload
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    t403_secret_and_confidential_never_reach_model_payload
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `--test t403_egress`

@@ -178,6 +178,10 @@ fn brief(call: &str, text: &str, ok: bool) -> String {
     )
 }
 
+fn brief_tagged(class: crate::egress::DataClass, call: &str, text: &str, ok: bool) -> String {
+    crate::egress::label_text(class, call, text, ok)
+}
+
 /// Собрать подсказку на шаг: задача + что уже сделано + последний результат.
 ///
 /// Почему не только последний результат: модель без истории теряет цель. Это не «щедрость к
@@ -2488,6 +2492,12 @@ fn run_task_from(
             break;
         }
         attempts += 1;
+        if let Err(refusal) = crate::egress::guard_prompt(&prompt) {
+            record(&mut journal, &mut events, "run/blocked", refusal.safe_detail())?;
+            status = "blocked";
+            record(&mut journal, &mut events, "run/end", "ждёт человека".to_string())?;
+            break;
+        }
         let call_started = std::time::Instant::now();
         let reply = link.complete(&prompt);
         let call_wall_ms = call_started.elapsed().as_millis() as u64;
@@ -2602,51 +2612,83 @@ fn run_task_from(
                 record(&mut journal, &mut events, "tool/call", format!("{name} {arg}"))?;
                 let result = run_tool_g(&name, &arg, &granted);
                 calls += 1;
+                let mut egress_block: Option<crate::egress::EgressRefusal> = None;
                 match result {
                     Ok(text) => {
-                        record(&mut journal, &mut events, "tool/result", format!("ok {text}"))?;
-                        history.push(brief(&format!("{name} {arg}"), &text, true));
-                        let key = format!("{name} {arg}");
-                        let repeated = loop_seen.get(&key).map(|prev| prev == &text).unwrap_or(false);
-                        if repeated { loop_hits += 1; } else { loop_hits = 0; }
-                        loop_seen.insert(key, text.clone());
-                        // T-157: новизна — это новый текст результата, а не только новые слова.
-                        // Большие read-only документы читаются кусками по 20 строк: продолжение
-                        // часто состоит из уже виденных слов. Считать это застоем — ложный отказ.
-                        // HashSet хранит хеши текстов; повтор того же текста (в т.ч. другим
-                        // запросом) по-прежнему копит stall_hits; точный повтор ловит loop_seen.
-                        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-                        std::hash::Hash::hash(&text, &mut hasher);
-                        let result_new = seen_results.insert(std::hash::Hasher::finish(&hasher));
-                        if result_new {
-                            stall_hits = 0;
-                        } else {
-                            stall_hits += 1;
-                        }
-                        if stall_hits >= STALL_STOP {
-                            record(&mut journal, &mut events, "run/blocked",
-                                   format!("застой: {stall_hits} результата подряд без новых данных"))?;
-                            status = "blocked";
-                            break;
-                        }
-                        if repeated {
-                            last = Some(format!(
-                                "{text}\n\n[петля #{loop_hits}: этот вызов уже давал тот же ответ. Ответь DONE, если ответ уже есть, иначе смени запрос или скажи BLOCKED.]"
+                        let class = crate::egress::classify_tool_output(&name, &arg, &text);
+                        if let Some(refusal) = crate::egress::refusal_for_class(class) {
+                            // T-403/F-04: never put secret/confidential bytes into
+                            // tool/result, history, last, or the next model prompt.
+                            record(&mut journal, &mut events, "tool/result",
+                                   format!("err {}", refusal.safe_detail()))?;
+                            history.push(format!(
+                                "[data_class={}] {name} {arg} → отказано: {}",
+                                class.label(), refusal.code
                             ));
+                            last = Some(format!(
+                                "[data_class={}] {}", class.label(), refusal.safe_detail()
+                            ));
+                            egress_block = Some(refusal);
                         } else {
-                            last = Some(text);
-                        }
-                        if loop_hits >= LOOP_STOP {
-                            record(&mut journal, &mut events, "run/blocked",
-                                   format!("петля: {loop_hits} повтора без нового результата"))?;
-                            status = "blocked";
-                            break;
+                            record(&mut journal, &mut events, "tool/result", format!("ok {text}"))?;
+                            history.push(brief_tagged(class, &format!("{name} {arg}"), &text, true));
+                            let key = format!("{name} {arg}");
+                            let repeated = loop_seen.get(&key).map(|prev| prev == &text).unwrap_or(false);
+                            if repeated { loop_hits += 1; } else { loop_hits = 0; }
+                            loop_seen.insert(key, text.clone());
+                            // T-157: новизна — это новый текст результата, а не только новые слова.
+                            // Большие read-only документы читаются кусками по 20 строк: продолжение
+                            // часто состоит из уже виденных слов. Считать это застоем — ложный отказ.
+                            // HashSet хранит хеши текстов; повтор того же текста (в т.ч. другим
+                            // запросом) по-прежнему копит stall_hits; точный повтор ловит loop_seen.
+                            let mut hasher = std::collections::hash_map::DefaultHasher::new();
+                            std::hash::Hash::hash(&text, &mut hasher);
+                            let result_new = seen_results.insert(std::hash::Hasher::finish(&hasher));
+                            if result_new {
+                                stall_hits = 0;
+                            } else {
+                                stall_hits += 1;
+                            }
+                            if stall_hits >= STALL_STOP {
+                                record(&mut journal, &mut events, "run/blocked",
+                                       format!("застой: {stall_hits} результата подряд без новых данных"))?;
+                                status = "blocked";
+                                break;
+                            }
+                            if repeated {
+                                last = Some(format!(
+                                    "{}\n\n[петля #{loop_hits}: этот вызов уже давал тот же ответ. Ответь DONE, если ответ уже есть, иначе смени запрос или скажи BLOCKED.]",
+                                    crate::egress::tag_text(class, &text)
+                                ));
+                            } else {
+                                last = Some(crate::egress::tag_text(class, &text));
+                            }
+                            if loop_hits >= LOOP_STOP {
+                                record(&mut journal, &mut events, "run/blocked",
+                                       format!("петля: {loop_hits} повтора без нового результата"))?;
+                                status = "blocked";
+                                break;
+                            }
                         }
                     }
                     Err(error) => {
-                        record(&mut journal, &mut events, "tool/result", format!("err {error}"))?;
-                        history.push(brief(&format!("{name} {arg}"), &error, false));
-                        last = Some(format!("ошибка: {error}"));
+                        let class = crate::egress::classify_tool_output(&name, &arg, &error);
+                        if let Some(refusal) = crate::egress::refusal_for_class(class) {
+                            record(&mut journal, &mut events, "tool/result",
+                                   format!("err {}", refusal.safe_detail()))?;
+                            history.push(format!(
+                                "[data_class={}] {name} {arg} → отказано: {}",
+                                class.label(), refusal.code
+                            ));
+                            last = Some(format!(
+                                "[data_class={}] {}", class.label(), refusal.safe_detail()
+                            ));
+                            egress_block = Some(refusal);
+                        } else {
+                            record(&mut journal, &mut events, "tool/result", format!("err {error}"))?;
+                            history.push(brief_tagged(class, &format!("{name} {arg}"), &error, false));
+                            last = Some(format!("[data_class={}] ошибка: {error}", class.label()));
+                        }
                     }
                 }
                 prompt = compose_prompt(task, &history, last.as_deref());
@@ -2680,6 +2722,12 @@ fn run_task_from(
                            format!("бюджет денег исчерпан: {spent:.8} > {:.8}", budget.allowance))?;
                     status = "budget-money";
                     record(&mut journal, &mut events, "run/end", "остановлен бюджетом".to_string())?;
+                    break;
+                }
+                if let Some(refusal) = egress_block {
+                    record(&mut journal, &mut events, "run/blocked", refusal.safe_detail())?;
+                    status = "blocked";
+                    record(&mut journal, &mut events, "run/end", "ждёт человека".to_string())?;
                     break;
                 }
             }

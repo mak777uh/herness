@@ -1,0 +1,375 @@
+   Compiling hs-core v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/core-rs)
+warning: variable does not need to be mutable
+    --> src/model.rs:1292:13
+     |
+1292 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` on by default
+
+warning: field `citation` is never read
+    --> src/loopmod.rs:1882:5
+     |
+1881 | struct CitationCheck {
+     |        ------------- field in this struct
+1882 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src/loopmod.rs:3933:8
+     |
+3933 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src/model.rs:1532:8
+     |
+1532 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src/model.rs:1577:8
+     |
+1577 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib test) generated 5 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 20.17s
+     Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+
+running 118 tests
+test loopmod::tests::net_есть_в_списке_инструментов ... ok
+test loopmod::tests::claims_replay_токен_без_цитаты_не_опора ... ok
+test loopmod::tests::claims_replay_без_цитаты_даёт_unanchored ... ok
+test loopmod::tests::claims_replay_s15_цитата_даёт_partial_scan ... ok
+test loopmod::tests::claims_replay_цитата_сверена_даёт_anchored ... ok
+test loopmod::tests::claims_replay_файл_не_читался_не_опора ... ok
+test loopmod::tests::claims_replay_подмена_слова_даёт_misquoted ... ok
+test loopmod::tests::claims_replay_стем_без_расширения_сверяется ... ok
+test loopmod::tests::legacy_и_head_не_запускаются_без_допуска ... ok
+test loopmod::tests::review1_exact_grant_refusal ... ok
+test loopmod::tests::path_matrix_фикстура_строит_все_классы ... ok
+test loopmod::tests::review1_order_state_machine ... ok
+test loopmod::tests::review1_unknown_cost_parity ... ok
+test loopmod::tests::review2_order_oracles ... ok
+test loopmod::tests::claims_replay_read_печатает_sha256_в_обеих_ветках ... ok
+test loopmod::tests::run_end_не_последним_это_дефект ... ok
+test loopmod::tests::scan_coverage_claim_verdict_partial ... ok
+test loopmod::tests::scan_coverage_derive_status_partial ... ok
+test loopmod::tests::path_matrix_скан_и_листинг_считают_пропущенные_симлинки ... ok
+test loopmod::tests::path_matrix_замаскированный_выход_не_выдаёт_хоста ... ok
+test loopmod::tests::path_matrix_вердикты_едины_на_всех_классах ... ok
+test loopmod::tests::path_matrix_обычный_путь_работает_без_симлинков ... ok
+test loopmod::tests::path_matrix_выход_точками_и_абсолютный_запрещены ... ok
+test loopmod::tests::path_matrix_отказ_симлинка_одним_классом_текста ... ok
+test loopmod::tests::path_matrix_симлинк_в_середине_пути_запрещён ... ok
+test loopmod::tests::scan_coverage_full_scan_negative_has_tail_no_partial ... ok
+test loopmod::tests::t257_all_required_multi_citation_done ... ok
+test loopmod::tests::t257_claim_citations_e0198_16_cases ... ok
+test loopmod::tests::t264_строгий_числовой_формат_в_подсказке ... ok
+test loopmod::tests::scan_coverage_depth_cap_marks_partial ... ok
+test loopmod::tests::w03_differential_corpus ... ok
+test loopmod::tests::w03_grant_refusal_is_structured ... ok
+test loopmod::tests::scan_coverage_skip_dir_reported_not_partial ... ok
+test loopmod::tests::t262_read_digest_scope_boundaries ... ok
+test loopmod::tests::scan_coverage_list_tail_reports_truncation ... ok
+test loopmod::tests::t262_read_digest_scope_not_claimed_golden ... ok
+test loopmod::tests::journal_usage_r1_переименованная_проза_не_меняет_resume ... ok
+test loopmod::tests::journal_usage_r1_битая_usage_отказывает_продолжение ... ok
+test loopmod::tests::w12_list_101_reports_remainder_one ... ok
+test loopmod::tests::w12_list_100_has_no_marker ... ok
+test loopmod::tests::w12_list_empty_has_no_marker ... ok
+test loopmod::tests::journal_usage_r1_шаги_без_usage_отказывают ... ok
+test loopmod::tests::journal_usage_r1_usage_без_поля_отказывает ... ok
+test loopmod::tests::journal_usage_r1_писатель_кладёт_прозу_и_usage_вместе ... ok
+test loopmod::tests::вызов_без_результата_это_дефект ... ok
+test loopmod::tests::t262_read_full_scan_cost_probe ... ok
+test loopmod::tests::выдача_различает_missing_valid_и_invalid ... ok
+test loopmod::tests::w12_list_99_has_no_marker ... ok
+test loopmod::tests::w12_list_200_reports_remainder_one_hundred ... ok
+test loopmod::tests::запись_в_подкаталог_проходит ... ok
+test loopmod::tests::абсолютный_путь_наружу_отклонён ... ok
+test loopmod::tests::запись_работает_только_внутри_корня ... ok
+test loopmod::tests::инструменты_не_выходят_из_рабочего_каталога ... ok
+test loopmod::tests::общее_слово_не_считается_опорой ... ok
+test loopmod::tests::w12_list_201_reports_remainder_one_hundred_one ... ok
+test loopmod::tests::опора_находит_имя_файла_без_расширения ... ok
+test loopmod::tests::review1_fresh_disk_proof ... ok
+test loopmod::tests::обычная_запись_внутри_корня_проходит ... ok
+test loopmod::tests::w12_list_is_identical_under_creation_permutation ... ok
+test loopmod::tests::перезапись_существующего_файла_отклонена ... ok
+test loopmod::tests::печать_считается_в_процессе ... ok
+test loopmod::tests::подсказка_несёт_задачу_историю_и_последний_результат ... ok
+test loopmod::tests::повторная_запись_после_создания_отклонена ... ok
+test loopmod::tests::поиск_без_совпадений_говорит_об_этом_числом ... ok
+test loopmod::tests::поиск_идёт_и_по_одному_файлу ... ok
+test loopmod::tests::поиск_находит_в_файлах_и_подкаталогах ... ok
+test loopmod::tests::поиск_называет_нечитаемые_файлы ... ok
+test loopmod::tests::поиск_не_режет_строку_по_чужой_позиции ... ok
+test loopmod::tests::поиск_отбивает_короткую_иголку_и_не_каталог ... ok
+test loopmod::tests::поиск_показывает_совпадение_в_середине_строки ... ok
+test loopmod::tests::правильный_порядок_проходит ... ok
+test loopmod::tests::поиск_показывает_само_совпадение_в_длинной_строке ... ok
+test loopmod::tests::бюджет_времени_останавливает_до_первого_шага ... ok
+test loopmod::tests::scan_coverage_file_cap_marks_partial ... ok
+test loopmod::tests::закрытый_прогон_не_продолжается ... ok
+test loopmod::tests::бюджет_шагов_режет_длинный_сценарий ... ok
+test loopmod::tests::пустая_выдача_запрещает_даже_активный_net ... ok
+test loopmod::tests::пустой_журнал_событий_это_дефект ... ok
+test loopmod::tests::w12_list_selects_sorted_dirs_then_files ... ok
+test loopmod::tests::scan_coverage_positive_capped_no_partial_marker ... ok
+test loopmod::tests::разбор_шага_завершение ... ok
+test loopmod::tests::разбор_шага_инструмент ... ok
+test loopmod::tests::неизвестный_инструмент_даёт_ошибку_в_результате ... ok
+test loopmod::tests::разбор_шага_мусор_это_ошибка_а_не_пропуск ... ok
+test loopmod::tests::разбор_шага_нужен_человек_и_делать_нечего ... ok
+test loopmod::tests::результат_без_вызова_это_дефект ... ok
+test loopmod::tests::оборванный_хвост_виден_при_чтении_файла ... ok
+test loopmod::tests::денежный_бюджет_останавливает_прогон ... ok
+test loopmod::tests::путь_с_двумя_точками_наружу_отклонён ... ok
+test loopmod::tests::событие_хосту_без_моста_это_ошибка_а_не_тишина ... ok
+test loopmod::tests::мусор_от_провайдера_порядок_остаётся_целым ... ok
+test loopmod::tests::симлинк_внутри_корня_тоже_отклонён ... ok
+test loopmod::tests::стадия_выводится_из_журнала_одним_правилом ... ok
+test loopmod::tests::симлинк_на_несуществующий_файл_снаружи_отклонён ... ok
+test loopmod::tests::только_active_даёт_допуск_предикату ... ok
+test loopmod::tests::утверждение_с_опорой_считается_подтверждённым ... ok
+test loopmod::tests::симлинк_на_каталог_снаружи_отклонён ... ok
+test loopmod::tests::число_словом_находится_в_любом_регистре ... ok
+test loopmod::tests::симлинк_на_файл_снаружи_отклонён ... ok
+test loopmod::tests::список_явно_отказывает_на_не_каталоге ... ok
+test loopmod::tests::список_перечисляет_имена_и_типы ... ok
+test loopmod::tests::цепочка_симлинков_отклонена ... ok
+test loopmod::tests::шаг_без_метки_TOOL_но_с_именем_инструмента_принимается ... ok
+test loopmod::tests::чтение_называет_объектные_отказы ... ok
+test loopmod::tests::чтение_даёт_номера_строк ... ok
+test loopmod::tests::чтение_продолжается_с_указанной_строки ... ok
+test loopmod::tests::чтение_не_переполняется_одной_строкой ... ok
+test loopmod::tests::чтение_останавливается_до_потолка_выдачи ... ok
+test loopmod::tests::провайдер_с_нулевым_расходом_без_цитаты_даёт_unanchored ... ok
+test loopmod::tests::порядок_читается_из_файла_после_прогона ... ok
+test loopmod::tests::провайдер_без_завершения_даёт_no_done ... ok
+test loopmod::tests::провайдер_без_расхода_даёт_unknown_cost_а_не_done ... ok
+test loopmod::tests::прогон_пишет_журнал_и_соблюдает_порядок ... ok
+test loopmod::tests::пустой_ответ_модели_это_ошибка_формата ... ok
+test loopmod::tests::продолжение_читает_шаги_задачу_и_расход ... ok
+test loopmod::tests::fresh_и_resume_применяют_пустую_выдачу_одинаково ... ok
+test loopmod::tests::продолжение_учитывает_прежние_шаги_и_не_ломает_порядок ... ok
+test loopmod::tests::w03_final_known_cost_overspend_is_not_done ... ok
+
+test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.11s
+
+warning: variable does not need to be mutable
+    --> src/model.rs:1292:13
+     |
+1292 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` on by default
+
+warning: field `citation` is never read
+    --> src/loopmod.rs:1882:5
+     |
+1881 | struct CitationCheck {
+     |        ------------- field in this struct
+1882 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src/loopmod.rs:3933:8
+     |
+3933 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src/model.rs:1532:8
+     |
+1532 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src/model.rs:1577:8
+     |
+1577 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib test) generated 5 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.87s
+     Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+
+running 55 tests
+test model::tests::emit_rejects_empty_token ... ok
+test model::tests::emit_rejects_path_query ... ok
+test model::tests::emit_rejects_token_crlf ... ok
+test model::tests::emit_rejects_port_zero ... ok
+test model::tests::emit_rejects_host_authority_in_path ... ok
+test model::tests::emit_rejects_host_crlf ... ok
+test model::tests::emit_journal_receipt_exact ... ok
+test model::tests::emit_chat_exact ... ok
+test model::tests::emit_net_exact ... ok
+test model::tests::emit_journal_exact ... ok
+test model::tests::emit_journal_receipt_zero_seq ... ok
+test model::tests::emit_journal_receipt_bad_hash ... ok
+test model::tests::hardening_default_response_timeout_remains_180_seconds ... ok
+test model::tests::emit_rejects_unknown_path ... ok
+test model::tests::emit_journal_receipt_duplicate_seq ... ok
+test model::tests::emit_journal_receipt_extra_field ... ok
+test model::tests::emit_journal_receipt_missing_hash ... ok
+test model::tests::response_accepts_canonical_200 ... ok
+test model::tests::response_accepts_canonical_empty_error ... ok
+test model::tests::response_accepts_canonical_error ... ok
+test model::tests::response_rejects_3xx ... ok
+test model::tests::net_propagates_incomplete_response ... ok
+test model::tests::hardening_client_half_closes_before_response ... ok
+test model::tests::response_rejects_duplicate_content_length ... ok
+test model::tests::response_rejects_http_10 ... ok
+test model::tests::preamble_before_tool_is_stripped_at_model_boundary ... ok
+test model::tests::response_rejects_bad_status_line ... ok
+test model::tests::journal_propagates_incomplete_response ... ok
+test model::tests::plain_answer_without_tool_is_kept ... ok
+test model::tests::response_rejects_leading_zero_content_length ... ok
+test model::tests::response_rejects_lf_only ... ok
+test model::tests::response_rejects_chunked_body ... ok
+test model::tests::response_rejects_missing_content_length ... ok
+test model::tests::response_rejects_plus_content_length ... ok
+test model::tests::response_rejects_short_body ... ok
+test model::tests::response_rejects_trailing_body_byte ... ok
+test model::tests::response_rejects_transfer_encoding ... ok
+test model::tests::review_emit_rejects_dns_hostname ... ok
+test model::tests::review_emit_rejects_empty_body ... ok
+test model::tests::review_response_accepts_policy_statuses ... ok
+test model::tests::review_response_rejects_non_policy_statuses ... ok
+test model::tests::review_response_rejects_obs_text ... ok
+test model::tests::review_response_requires_header_separator ... ok
+test model::tests::review_response_requires_json_content_type ... ok
+test model::tests::usage_without_allowance_remains_unknown ... ok
+test model::tests::разбор_ответа_без_choices_это_ошибка ... ok
+test model::tests::разбор_ответа_видит_код_ошибки ... ok
+test model::tests::разбор_ответа_достаёт_текст ... ok
+test model::tests::стаб_заканчивается_как_End_а_не_как_ошибка ... ok
+test model::tests::response_rejects_oversized_response ... ok
+test model::tests::мост_получает_наш_токен_и_модель_и_возвращает_текст ... ok
+test model::tests::hardening_response_inside_custom_deadline_is_accepted ... ok
+test model::tests::hardening_custom_response_deadline_rejects_late_response ... ok
+test model::tests::complete_retries_transport_drop_and_marks_usage_unknown ... ok
+test model::tests::недоступный_мост_это_Error_а_не_End ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 204 filtered out; finished in 2.01s
+
+warning: field `citation` is never read
+    --> src/loopmod.rs:1882:5
+     |
+1881 | struct CitationCheck {
+     |        ------------- field in this struct
+1882 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `claim_citation` is never used
+    --> src/loopmod.rs:2067:4
+     |
+2067 | fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+     |    ^^^^^^^^^^^^^^
+
+warning: `hs-core` (lib) generated 2 warnings
+   Compiling hs-core v0.1.0 (/mnt/c/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/core-rs)
+    Finished `release` profile [optimized] target(s) in 6.24s
+     Running tests/t157_big_task.rs (target/release/deps/t157_big_task-96a393da2cd07cbf)
+
+running 1 test
+test t157_big_readonly_regressions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+warning: variable does not need to be mutable
+    --> src/model.rs:1292:13
+     |
+1292 |         let mut link = HttpBridge::new("127.0.0.1", 9, "local-tk\r\nX: y", "m");
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` on by default
+
+warning: field `citation` is never read
+    --> src/loopmod.rs:1882:5
+     |
+1881 | struct CitationCheck {
+     |        ------------- field in this struct
+1882 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `шаг_без_метки_TOOL_но_с_именем_инструмента_принимается` should have a snake case name
+    --> src/loopmod.rs:3933:8
+     |
+3933 |     fn шаг_без_метки_TOOL_но_с_именем_инструмента_принимается() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `шаг_без_метки_tool_но_с_именем_инструмента_принимается`
+     |
+     = note: `#[warn(non_snake_case)]` on by default
+
+warning: function `стаб_заканчивается_как_End_а_не_как_ошибка` should have a snake case name
+    --> src/model.rs:1532:8
+     |
+1532 |     fn стаб_заканчивается_как_End_а_не_как_ошибка() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `стаб_заканчивается_как_end_а_не_как_ошибка`
+
+warning: function `недоступный_мост_это_Error_а_не_End` should have a snake case name
+    --> src/model.rs:1577:8
+     |
+1577 |     fn недоступный_мост_это_Error_а_не_End() {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `недоступный_мост_это_error_а_не_end`
+
+warning: `hs-core` (lib test) generated 5 warnings (run `cargo fix --lib -p hs-core --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.90s
+     Running unittests src/lib.rs (target/release/deps/hs_core-80a6eee5d8b178b3)
+
+running 28 tests
+test head::tests::fixture_above_hash_cap_is_k4_without_reading ... ok
+test head::tests::invalid_utf8_in_unemitted_partial_is_not_s12 ... ok
+test head::tests::invalid_utf8_final_partial_at_eof_is_s12 ... ok
+test head::tests::classes_are_fail_closed ... ok
+test head::tests::invalid_utf8_is_s12 ... ok
+test head::tests::huge_line_is_output_cap_not_k4 ... ok
+test head::tests::line_exactly_output_cap_is_emitted ... ok
+test head::tests::line_count_and_max_are_schema_checked_before_path ... ok
+test head::tests::duplicate_fixture_manifest_key_is_s1 ... ok
+test head::tests::lone_cr_is_preserved_and_not_a_separator ... ok
+test head::tests::eof_proves_untruncated_and_preserves_cr ... ok
+test head::tests::exact_cap_at_line_boundary_respects_line_cap_first ... ok
+test head::tests::missing_declared_file_is_s10_and_directory_is_s11 ... ok
+test head::tests::size_mismatch_with_manifest_is_k11 ... ok
+test head::tests::multibyte_utf8_split_across_chunks_stays_whole ... ok
+test head::tests::output_cap_stops_without_exceeding_and_without_k4 ... ok
+test head::tests::missing_or_mismatched_admission_is_k11 ... ok
+test head::tests::empty_file_is_eof_and_empty_line_is_a_line ... ok
+test head::tests::outside_root_and_dotdot_are_s6 ... ok
+test head::tests::partial_line_at_byte_cap_is_not_emitted ... ok
+test head::tests::partial_line_at_eof_is_emitted_once_and_not_truncated ... ok
+test head::tests::cap_below_first_line_is_k4 ... ok
+test head::tests::byte_cap_never_exceeds_limit ... ok
+test head::tests::same_size_different_bytes_is_k11_sha256 ... ok
+test head::tests::three_repeats_are_deterministic ... ok
+test head::tests::positive_control_returns_first_three_lines ... ok
+test head::tests::symlink_outside_and_inside_are_s6 ... ok
+test head::tests::byte_invariants_hold_on_generated_inputs ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.07s

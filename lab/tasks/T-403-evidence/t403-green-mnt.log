@@ -1,0 +1,26 @@
+warning: field `citation` is never read
+    --> src/loopmod.rs:1882:5
+     |
+1881 | struct CitationCheck {
+     |        ------------- field in this struct
+1882 |     citation: Citation,
+     |     ^^^^^^^^
+     |
+     = note: `CitationCheck` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` on by default
+
+warning: function `claim_citation` is never used
+    --> src/loopmod.rs:2067:4
+     |
+2067 | fn claim_citation(final_text: &str, pairs: &[(String, String)]) -> Option<CiteOutcome> {
+     |    ^^^^^^^^^^^^^^
+
+warning: `hs-core` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1.05s
+     Running tests/t403_egress.rs (target/release/deps/t403_egress-9813ff834e07ba8a)
+
+running 2 tests
+test t403_mediator_refuses_before_opening_bridge_socket ... ok
+test t403_secret_and_confidential_never_reach_model_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s

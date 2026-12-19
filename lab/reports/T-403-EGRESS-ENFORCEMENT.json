@@ -1,0 +1,20 @@
+{
+ "task":"T-403 P0 F-04 egress enforcement",
+ "status":"PASS tested minimal enforcement layer; ui_impact=no; no network/write/new powers; red repro before fix",
+ "implemented":{
+  "egress_module":"core-rs/src/egress.rs: DataClass labels/classifier for read/list/search output, tag_text/label_text, typed refusal_for_class, guard_prompt mediator",
+  "loop":"core-rs/src/loopmod.rs: classify before prompt/history/last; allowed output tagged [data_class=project-internal]; secret/confidential replaced by safe typed refusal without raw bytes in tool/result/history/last/prompt; run/blocked before next model call; prompt guard before link.complete",
+  "bridge":"core-rs/src/model.rs: HttpBridge::complete guard_prompt before retries/socket/HTTP returns Reply::Error; no connection opened for refused prompt",
+  "docs":"docs/EGRESS-ENFORCEMENT-R1.md; ARCHITECTURE/README updated minimal-slice truth"
+ },
+ "tests":{
+  "red":"lab/tasks/T-403-evidence/t403-red.log: pre-fix t403_secret_and_confidential_never_reach_model_payload FAILED canary leaked into model Egress payload",
+  "green":"lab/tasks/T-403-evidence/t403-green.log: 2/2 tests pass; secret and confidential canary 0 in payload and journal; allowed class tag; read/list/search classifier; HttpBridge no-socket refusal",
+  "mnt":"lab/tasks/T-403-evidence/t403-green-mnt.log: 2/2 pass with TMPDIR=/mnt/c/Users/Admin/AppData/Local/Temp (WSL /mnt/c temp room; /mnt root itself permission denied)",
+  "regression":"lab/tasks/T-403-evidence/cargo-targeted-regression.log: loopmod 118/118, model 55/55, t157 1/1, head 28/28",
+  "full_suite":"not claimed: cargo test --release WSL invocation hit service timeout"
+ },
+ "controls":["canary secret-like read -> 0 occurrences in model prompt payload and journal","confidential path/content -> 0 occurrences in payload/journal","forged prompt canary/confidential -> guard_prompt/HttpBridge error before socket","ordinary project-internal output stays allowed with class tag","no new tools/network/write/shell/agents/LLM; active registry unchanged"],
+ "limitations":["heuristic classifier may over-block ordinary prose/path mentioning secret/token/confidential","minimal slice allows project-internal for compatibility; full T-312 provider allowlist/owner approval/contracts/expiry/replay/receipts not implemented","no OS ACL/TPM/HSM/host-compromise protection; no external witness; no S2/S4","synthetic fixture under temp or /mnt/c temp, not live /mnt root; no real canary printed","no CI claim; ui_impact=no"],
+ "evidence":["lab/reports/T-403-EGRESS-ENFORCEMENT.md","lab/reports/T-403-EGRESS-ENFORCEMENT.json","lab/tasks/T-403-evidence/t403-red.log","lab/tasks/T-403-evidence/t403-green.log","lab/tasks/T-403-evidence/t403-green-mnt.log","lab/tasks/T-403-evidence/cargo-targeted-regression.log"]
+}

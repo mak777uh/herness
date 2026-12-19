@@ -610,6 +610,10 @@ impl ModelLink for HttpBridge {
     }
 
     fn complete(&mut self, prompt: &str) -> Reply {
+        // T-403/F-04: mediator refusal before any bridge socket/HTTP request.
+        if let Err(refusal) = crate::egress::guard_prompt(prompt) {
+            return Reply::Error(refusal.safe_detail());
+        }
         // BUG-016: обрыв моста (Connection reset/EOF при рестарте GUI/моста) — не приговор:
         // до 2 повторов с паузой; таймаут ответа модели и ошибки провайдера не повторяются.
         // Потерянный вызов мог быть оплачен, поэтому после повтора расход unknown (None).

@@ -1,0 +1,7 @@
+{
+  "task": "T-403 P0 F-04 egress enforcement",
+  "verdict": "PASS tested minimal enforcement; ui_impact=no; no network/write/new powers; red repro before fix",
+  "implemented": "core-rs egress.rs classifier/guard + loopmod class tags and safe refusal before bridge + HttpBridge prompt guard before socket",
+  "tests": "T-403 red log (canary leaked before fix) -> green 2/2; /mnt/c temp room 2/2; loopmod 118/118, model 55/55, t157 1/1, head 28/28",
+  "limitations": "heuristic classifier; minimal slice allows project-internal; no full T-312 allowlist/owner approval/contracts; no OS ACL/witness/S2/S4; full cargo suite timeout not claimed; synthetic temp fixture"
+}

@@ -6,6 +6,7 @@
 pub mod admit;
 pub mod admission;
 pub mod clock;
+pub mod egress;
 pub mod head;
 pub mod host_event;
 pub mod journal;
