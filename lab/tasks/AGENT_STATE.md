@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T21:21:16Z`; задач: 211; open: 1; active: 4; blocked: 63; done: 143; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T21:22:30Z`; задач: 211; open: 0; active: 4; blocked: 63; done: 144; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-494` — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
-- acceptance: Research + isolated temp-profile test plan/result; no active-profile install; report with version compat and risks; evidence.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
