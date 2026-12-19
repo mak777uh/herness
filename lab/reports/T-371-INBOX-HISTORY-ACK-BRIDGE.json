@@ -1,0 +1,19 @@
+{
+ "task":"T-371 Inbox↔history ack bridge",
+ "status":"PASS tested backend/history slice; ui_impact=no; reuses T-355 receipts/ack gate; no parallel unread; no active prod/root; no new powers",
+ "ui_commit":"38a0929 (parser compatibility only, no UI behavior)",
+ "implemented":{
+  "bridge":"core/inbox_history.py bridge_inbox_decisions: GtdDecision with task_refs appends append-only comment per task with deterministic gtd:raw:<id> and gtd:decision:<digest> source_refs; text has outcome/why/raw; author from decision; source typed",
+  "idempotence":"deterministic triage-<sha16(task,decision digest)> id + content/source_refs check; repeated resolution skips without entry/revision/receipt change; differing content conflicts fail closed; preview read-only; no receipts written by bridge",
+  "ack_gate":"T-355 unchanged: unread_comments sees comment; task_loop FAIL/comment-ack-required until all acknowledged_comment_ids; then receipts + proceed; no parallel unread",
+  "context":"source_refs optional strict Python+Rust HistoryEntry; build_context_pack carries source_refs; T-360 knowledge_refs kept; SubprocessExecutor HERNESS_TASK_HISTORY_JSON serializes as_dict so real subprocess receives history",
+  "cli":"python bin/task_history.py bridge-inbox --gtd ... --history ... [--apply] [--json]; docs/TASK-HISTORY-R1.md updated"
+ },
+ "tests":{
+  "red":"t371-red.log: ModuleNotFoundError core.inbox_history",
+  "green":"tests/t355_history_cases.py 35/35 ok; T-360 regression 26/26 ok; UI cargo 196 lib +18 bin + existing integration passed; py_compile 0; pointers 0"
+ },
+ "evidence":["lab/reports/T-371-INBOX-HISTORY-ACK-BRIDGE.md","lab/reports/T-371-INBOX-HISTORY-ACK-BRIDGE.json","lab/tasks/T-371-evidence/t371-red.log","lab/tasks/T-371-evidence/t371-green.log","lab/tasks/T-371-evidence/t360-regression.log","lab/tasks/T-371-evidence/cargo-test-release.log"],
+ "not_claimed":["no UI click/automation flow; bridge invoked explicitly after triage","no automatic background daemon","decision identity is content digest (GtdDecision has no id field)","no semantic check whether decision adds info; all task_refs decisions bridged","no board task creation/change","no CI claim; no screenshots (ui_impact=no)","active prod/root untouched"],
+ "qf_hold":"T-317 NO-GO; T-318 blocked"
+}

@@ -24,6 +24,7 @@ from core.task_history import (  # noqa: E402
     KINDS, TaskHistoryError, TaskHistoryStore, migrate_legacy_file,
 )
 from core.task_protocol import TaskBoard, TaskProtocolError  # noqa: E402
+from core.inbox_history import InboxHistoryError, bridge_inbox_decisions  # noqa: E402
 
 
 def _known(args: argparse.Namespace) -> set[str] | None:
@@ -147,6 +148,19 @@ def cmd_migrate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bridge_inbox(args: argparse.Namespace) -> int:
+    try:
+        result = bridge_inbox_decisions(args.gtd, args.history, apply=args.apply)
+    except (InboxHistoryError, TaskHistoryError, OSError, json.JSONDecodeError) as error:
+        print(f"FAIL: {error}", file=sys.stderr); return 1
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"bridge-inbox: would add {result['added_count']}; applied={result['applied']}; "
+              f"skipped={result['skipped_count']}; revision {result['revision']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="T-355 goal/task history")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -169,6 +183,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("migrate"); p.add_argument("--legacy", required=True); p.add_argument("--history", required=True)
     p.add_argument("--apply", action="store_true"); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_migrate)
+
+    p = sub.add_parser("bridge-inbox")
+    p.add_argument("--gtd", required=True); p.add_argument("--history", required=True)
+    p.add_argument("--apply", action="store_true"); p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_bridge_inbox)
 
     args = parser.parse_args(argv)
     return args.fn(args)

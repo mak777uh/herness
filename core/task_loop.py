@@ -423,7 +423,11 @@ class SubprocessExecutor:
                 "HERNESS_TASK_COMMENTS_JSON": json.dumps(context.get("comments") or [], ensure_ascii=False),
                 "HERNESS_CONTEXT_PACK_JSON": json.dumps(context.get("context_pack") or {}, ensure_ascii=False),
                 "HERNESS_UNREAD_COMMENTS_JSON": json.dumps(context.get("unread_comments") or [], ensure_ascii=False),
-                "HERNESS_TASK_HISTORY_JSON": json.dumps(context.get("history") or [], ensure_ascii=False),
+                "HERNESS_TASK_HISTORY_JSON": json.dumps(
+                    [e.as_dict() if hasattr(e, "as_dict") else e
+                     for e in (context.get("history") or [])],
+                    ensure_ascii=False,
+                ),
                 "HERNESS_KNOWLEDGE_REFS_JSON": json.dumps(context.get("knowledge_refs") or [], ensure_ascii=False),
                 "HERNESS_KNOWLEDGE_SUGGESTIONS_JSON": json.dumps(context.get("knowledge_suggestions") or [], ensure_ascii=False),
             })

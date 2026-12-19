@@ -75,6 +75,8 @@ class HistoryEntry:
     text: str
     ref: str = ""
     source: str = ""
+    # T-371: provenance for bridged Inbox triage (raw envelope + decision refs).
+    source_refs: list[str] = field(default_factory=list)
 
     def validate(self, where: str = "entry") -> None:
         _nonempty(self.id, f"{where}.id")
@@ -94,6 +96,12 @@ class HistoryEntry:
             _nonempty(self.source, f"{where}.source")
         if self.kind == "comment" and not self.source:
             raise TaskHistoryError(f"{where}.source: comment требует typed|voice")
+        if not isinstance(self.source_refs, list):
+            raise TaskHistoryError(f"{where}.source_refs: ожидался список")
+        for index, ref in enumerate(self.source_refs):
+            _nonempty(ref, f"{where}.source_refs[{index}]")
+        if len(set(self.source_refs)) != len(self.source_refs):
+            raise TaskHistoryError(f"{where}.source_refs: повторяется ссылка")
 
     def as_dict(self) -> dict:
         result = {"id": self.id, "object_id": self.object_id, "kind": self.kind,
@@ -102,16 +110,24 @@ class HistoryEntry:
             result["ref"] = self.ref
         if self.source:
             result["source"] = self.source
+        if self.source_refs:
+            result["source_refs"] = list(self.source_refs)
         return result
 
     @classmethod
     def from_dict(cls, data: object, where: str = "entry") -> "HistoryEntry":
         raw = _exact(data, {"id", "object_id", "kind", "author", "at", "text"},
-                     {"ref", "source"}, where)
+                     {"ref", "source", "source_refs"}, where)
+        source_refs = raw.get("source_refs", [])
+        if not isinstance(source_refs, list):
+            raise TaskHistoryError(f"{where}.source_refs: ожидался список")
+        if any(not isinstance(value, str) for value in source_refs):
+            raise TaskHistoryError(f"{where}.source_refs: ожидались строки")
         result = cls(
             id=str(raw["id"]), object_id=str(raw["object_id"]), kind=str(raw["kind"]),
             author=str(raw["author"]), at=str(raw["at"]), text=str(raw["text"]),
             ref=str(raw.get("ref", "")), source=str(raw.get("source", "")),
+            source_refs=list(source_refs),
         )
         result.validate(where)
         return result
@@ -276,6 +292,7 @@ class TaskHistoryStore:
 
     def append_entry(self, object_id: str, kind: str, author: str, text: str, *,
                      at: str | None = None, ref: str = "", source: str | None = None,
+                     source_refs: list[str] | None = None,
                      entry_id: str | None = None,
                      known_object_ids: set[str] | None = None) -> HistoryEntry:
         self.validate()
@@ -300,7 +317,8 @@ class TaskHistoryStore:
                 raise TaskHistoryError("source допустим только для comment")
             source_text = ""
         entry = HistoryEntry(id=eid, object_id=object_id, kind=kind, author=author,
-                             at=timestamp, text=text, ref=ref, source=source_text)
+                             at=timestamp, text=text, ref=ref, source=source_text,
+                             source_refs=list(source_refs or []))
         entry.validate("entry")
         self.entries.append(entry)
         self.revision += 1
@@ -311,10 +329,12 @@ class TaskHistoryStore:
 
     def append_comment(self, object_id: str, author: str, text: str, *,
                        source: str = "typed", at: str | None = None, ref: str = "",
+                       source_refs: list[str] | None = None,
                        entry_id: str | None = None,
                        known_object_ids: set[str] | None = None) -> HistoryEntry:
         return self.append_entry(object_id, "comment", author, text, at=at, ref=ref,
-                                 source=source, entry_id=entry_id, known_object_ids=known_object_ids)
+                                 source=source, source_refs=source_refs, entry_id=entry_id,
+                                 known_object_ids=known_object_ids)
 
     def append_action(self, object_id: str, author: str, text: str, **kwargs) -> HistoryEntry:
         return self.append_entry(object_id, "action", author, text, **kwargs)

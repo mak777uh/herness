@@ -1,0 +1,28 @@
+[ok] catalog loads notes and tolerates future fields
+[ok] deterministic tag/alias match with visible terms
+[ok] unrelated note is not invented
+[ok] auto match is order-stable
+[ok] explicit link wins and carries source/reason; auto not duplicated
+[ok] relevant note includes id/title/summary/link
+[ok] no unrelated reference invented
+[ok] goal-side explicit link visible
+[ok] note.task_refs side is read as explicit backlink with source note_ref
+[ok] backlinks list both objects and reasons
+[ok] duplicate link rejected
+[ok] unknown note rejected
+[ok] unknown object rejected when known ids supplied
+[ok] unknown link field rejected
+[ok] append-only guard rejects rewriting link
+[ok] explicit link with missing catalog note still visible as missing (not dropped)
+[ok] executor context pack includes refs id/title/summary/source/reason
+[ok] context also carries auto match when no explicit link
+[ok] context separates confirmed explicit refs from optional auto suggestions
+[ok] auto match starts as suggested (not confirmed link)
+[ok] rejected suggestion is suppressed with reason recorded
+[ok] confirm creates authoritative explicit link + confirmed state
+[ok] suggestion state history is append-only
+[ok] CLI add writes link
+[ok] CLI list returns explicit reference
+[ok] CLI backlinks returns object/reason
+
+T-360 knowledge refs: 26/26 ok; провалов: 0

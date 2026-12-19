@@ -1,0 +1,7 @@
+{
+  "task": "T-371 Inbox↔history ack bridge",
+  "verdict": "PASS tested backend/history slice; ui_impact=no; T-355 receipts/ack gate reused; T-360 knowledge context kept; no parallel unread; no new powers",
+  "ui_commit": "38a0929 (parser compatibility only)",
+  "tests": "tests/t355_history_cases.py 35/35; T-360 26/26; UI cargo 196 lib +18 bin + existing integration passed",
+  "idempotent": "deterministic decision digest + triage entry id; repeated resolution skipped without entry/revision/receipt change; conflicts fail closed"
+}
