@@ -116,6 +116,25 @@ UI_IMPACTS = ("legacy", "unknown", "yes", "no")
 # Only tasks created before this instant may inherit the legacy exemption.
 UI_IMPACT_POLICY_AT = datetime(2026, 12, 18, 15, 55, tzinfo=timezone.utc)
 
+# T-359 (D-141 Two-contour): agent-native impact classification, separate from ui_impact.
+# Agent-facing surface = stable JSON schema/ids, CLI/API exit codes, context pack, reasons/limits.
+# Additive & backward-compatible: legacy records without agent_impact read as "legacy" if created before
+# AGENT_IMPACT_POLICY_AT, otherwise "unknown" (fail-closed for advance/close until explicitly classified).
+AGENT_IMPACTS = ("legacy", "unknown", "yes", "no")
+AGENT_IMPACT_POLICY_AT = datetime(2026, 12, 19, 0, 0, tzinfo=timezone.utc)
+
+
+def _created_before_agent_policy(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        created = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if created.tzinfo is None:
+        return False
+    return created.astimezone(timezone.utc) < AGENT_IMPACT_POLICY_AT
+
 
 def _created_before_ui_policy(value: object) -> bool:
     """Return True only for an unambiguous, timezone-aware pre-D-136 timestamp."""
@@ -250,6 +269,14 @@ def _restore_task(task: Task, snapshot: dict) -> None:
     task.__dict__.update(snapshot)
 
 
+def _require_agent_classified(task: Task, action: str) -> None:
+    """T-359 D-141 domain gate: unknown agent_impact must not advance a task into active work."""
+    if task.agent_impact == "unknown":
+        raise TaskProtocolError(
+            f"{task.id}: agent_impact=unknown запрещает {action} (D-141; нужен явный yes/no + agent_note)"
+        )
+
+
 def _require_ui_classified(task: Task, action: str) -> None:
     """D-136 domain gate: unknown ui_impact must not advance/close a task."""
     if task.ui_impact == "unknown":
@@ -353,6 +380,10 @@ class Task:
     ui_impact: str = "unknown"
     ui_note: str | None = None
     ui_evidence: str | None = None
+    # T-359 D-141 agent-native impact gate (separate from ui_impact).
+    agent_impact: str = "unknown"
+    agent_note: str | None = None
+    agent_evidence: list[str] | None = None
     # T-347 staged independent acceptance (all optional; legacy records omit
     # these and serialize byte-compatibly without new keys).
     submitted_at: str | None = None
@@ -523,6 +554,30 @@ class Task:
             _text(self.ui_note, f"{self.id}.ui_note")
         if self.ui_evidence is not None:
             _text(self.ui_evidence, f"{self.id}.ui_evidence")
+        # T-359: independent agent_impact gate (does not disturb ui_impact rules).
+        if self.agent_impact not in AGENT_IMPACTS:
+            raise TaskProtocolError(f"{self.id}.agent_impact: неизвестное значение {self.agent_impact!r}")
+        if self.agent_impact == "legacy" and not _created_before_agent_policy(self.created_at):
+            raise TaskProtocolError(f"{self.id}: agent_impact=legacy разрешён только задачам до T-359")
+        if self.agent_note is not None:
+            _text(self.agent_note, f"{self.id}.agent_note")
+        if self.agent_evidence is not None:
+            if not isinstance(self.agent_evidence, list) or any(not isinstance(x, str) or not x.strip() for x in self.agent_evidence):
+                raise TaskProtocolError(f"{self.id}.agent_evidence: ожидался список непустых строк")
+        if self.agent_impact in ("yes", "no") and not self.agent_note:
+            raise TaskProtocolError(f"{self.id}: agent_impact={self.agent_impact} требует agent_note (причина/контракт)")
+        if self.agent_impact == "no":
+            low = (self.agent_note or "").lower()
+            if not any(w in low for w in ("ui-only", "только ui", "human-only", "не влияет", "agent_impact=no", "no agent", "no change")):
+                raise TaskProtocolError(f"{self.id}: agent_impact=no требует agent_note с причиной (напр. ui-only/не влияет)")
+            if any(w in low for w in ("agent_impact=yes", "api changed", "schema", "cli", "exit code", "context pack", "protocol")):
+                raise TaskProtocolError(f"{self.id}: подозрение на agent_impact=no при упоминании agent-surface ({low[:80]})")
+        # T-359: fail-closed unknown is enforced at domain advance gates (claim/assign/finish/submit),
+        # not in generic validate() (keeps historical board/archive loadable without rewriting records).
+        if (self.status in ("done", "submitted", "verified", "accepted")
+                and self.agent_impact == "yes" and self.verdict in ("PASS", "PARTIAL")):
+            if not self.agent_evidence:
+                raise TaskProtocolError(f"{self.id}: agent_impact=yes требует agent_evidence (contract+schema/positive+negative тесты) при закрытии")
         if self.ui_impact == "unknown" and self.status in (
                 "claimed", "running", "review", "done", "submitted", "verified",
                 "accepted", "rejected", "needs_revision"):
@@ -624,6 +679,12 @@ class Task:
             result["ui_note"] = self.ui_note
         if self.ui_evidence is not None:
             result["ui_evidence"] = self.ui_evidence
+        if self.agent_impact not in ("legacy", "unknown") or self.agent_note is not None or self.agent_evidence is not None:
+            result["agent_impact"] = self.agent_impact
+            if self.agent_note is not None:
+                result["agent_note"] = self.agent_note
+            if self.agent_evidence is not None:
+                result["agent_evidence"] = list(self.agent_evidence)
         # T-347 optional staged-acceptance fields: omitted for legacy tasks so
         # the existing board payload does not grow until the staged flow is used.
         if self.submitted_at is not None:
@@ -696,6 +757,9 @@ class Task:
             ui_impact=ui_impact,
             ui_note=_optional_text(data.get("ui_note"), "task.ui_note") if data.get("ui_note") is not None else None,
             ui_evidence=_optional_text(data.get("ui_evidence"), "task.ui_evidence") if data.get("ui_evidence") is not None else None,
+            agent_impact=data.get("agent_impact", "legacy" if _created_before_agent_policy(created_at) else "unknown") if isinstance(data.get("agent_impact", "legacy" if _created_before_agent_policy(created_at) else "unknown"), str) else "unknown",
+            agent_note=_optional_text(data.get("agent_note"), "task.agent_note") if data.get("agent_note") is not None else None,
+            agent_evidence=list(data.get("agent_evidence")) if isinstance(data.get("agent_evidence"), list) else None,
             submitted_at=_optional_text(data.get("submitted_at"), "task.submitted_at") if data.get("submitted_at") is not None else None,
             verification=data.get("verification"),
             acceptance_record=data.get("acceptance_record"),
@@ -933,6 +997,7 @@ class TaskBoard:
         if task.owner != owner:
             raise TaskProtocolError(f"{task_id}: владелец {owner!r} не совпадает с {task.owner!r}")
         _require_ui_classified(task, "finish")
+        _require_agent_classified(task, "finish")
         if not isinstance(result, dict):
             raise TaskProtocolError("result: ожидался объект")
         evidence_data = result.get("evidence", [])
