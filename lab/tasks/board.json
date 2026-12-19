@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T08:54:24Z",
+"updated_at": "2026-12-19T08:56:45Z",
 "tasks": [
 {
 "id": "T-201",
@@ -5646,6 +5646,32 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Research/automation contour only; no GUI changes."
+},
+{
+"id": "T-431",
+"title": "Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors",
+"kind": "build",
+"goal": "Owner 19.12.2026: assign 2-3 permanent executor subagents in DSH harness that automatically take tasks from board queue: claim open task -> do slice -> tests/evidence/report -> finish/worklist -> next task; lead reviews. Build lightweight protocol (bin/subagent_executor.py or docs/SUBAGENT-EXECUTORS.md): executor task families, queue polling/dispatch, single claim no dup, fail-closed on blocked, evidence/hashes. Spawn 2-3 permanent subagents on qwen provider deepseek-v4.1-flash-1214; docs how to add/replace. No sealed/accept weakening; no secrets.",
+"acceptance": ">=2 permanent executor subagents running and have claimed/started tasks from queue; worker protocol documented/tested; board consistent; lead can review; no duplicate claims.",
+"status": "claimed",
+"owner": "qwen-orchestrator",
+"impact": 5,
+"cost": "S",
+"tie": 1002,
+"created_at": "2026-12-19T08:56:40Z",
+"claimed_at": "2026-12-19T08:56:45Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Harness/automation tooling; no UI change."
 }
 ]
 }

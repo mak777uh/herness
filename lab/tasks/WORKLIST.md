@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:54:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:56:45Z`.
 
 ## Сводка
-- всего задач: 137
-- open: 39; active: 1; blocked: 62; done: 35
+- всего задач: 138
+- open: 39; active: 2; blocked: 62; done: 35
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -98,6 +98,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-431` — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors · owner: qwen-orchestrator · status: claimed
 
 ## Заблокированные и вопросы
 
