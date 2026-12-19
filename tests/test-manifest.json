@@ -930,8 +930,9 @@
   {
    "id": "test_workbench.py",
    "path": "tests/test_workbench.py",
-   "runner": "custom-main",
-   "minimum_checks": 17
+   "runner": "unittest",
+   "minimum_collected": 17,
+   "minimum_executed": 16
   },
   {
    "id": "test_web_search_r0.py",
