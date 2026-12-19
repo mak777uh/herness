@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T09:17:57Z",
+"updated_at": "2026-12-19T09:23:19Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2821,25 +2821,179 @@
 "kind": "build",
 "goal": "INBOX-R2 audit §3.6/§7: code-check conservation raw→atoms→decisions→refs; every raw covered by atoms/fallback, every atom decided or age<T, decisions reference existing, derived state=last decision; bin/inbox_check.py --check gtd.json; bin/gate_probe.py --profile inbox with planted defects (lost raw, orphan decision, eternal pending, prompt injection, duplicate message, meta-rule note, ambiguous must needs_context, control stop must stop dispatcher); metrics orphan=0, undecided_age_max, fallback_share, needs_context_share, reply/revoke p95; thresholds after baseline/prereg; read-only by default, no new powers.",
 "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 984,
 "created_at": "2026-12-19T01:18:31Z",
 "claimed_at": "2026-12-19T09:05:29Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:22:34Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "unittest tests/test_inbox_r2.py: 36/36 OK (gate cases, metrics, shadow control, probe green + blind-gate negative control)",
+"rc": 0,
+"sha256": "771105a7153ec6a041d20d20c72bc08d3f99a735f62c17f783d29f1d77ff242b"
+},
+{
+"kind": "test",
+"ref": "gate_probe --profile inbox: recall 8/8 planted defects = 1.000, control stop PASS (shadow selector, read-only), verdict PASS",
+"rc": 0,
+"sha256": "a4991975338b6a30e866f3c104178d443550221b68683d321fb31f5e32bc2ce0"
+},
+{
+"kind": "test",
+"ref": "negative control (blind conservation gate): recall 0/3, verdict FAIL -> probe can go red",
+"rc": 1,
+"sha256": "c2dc42d377de93dcd753a9be3e1cfec11bc12f91dd3885e96e7c434092debaac"
+},
+{
+"kind": "command",
+"ref": "inbox_check --check T-357 fixture (legacy items-only layout): ok, orphan=0, undecided_age_max=17400s, fallback_share=0, needs_context_share=0",
+"rc": 0,
+"sha256": "1f43a6a4699873824ff64f394725e4ebc96c8c028a5498f1f22fb6d6fa3b4826"
+},
+{
+"kind": "command",
+"ref": "inbox_check --check live LOCALAPPDATA herness-ui gtd.json (read-only, sha before=after 1eed35d7...): T-340 legacy layout t340_no_raw_on_disk, 2 items/2 decisions/0 envelopes -> 2 lost_raw (raw only normalized from text on load)",
+"rc": 1,
+"sha256": "95a3f3a2ce56fe2c37fb7f8aaf27e67d54b7279123e56a190b45e7584433026a"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-370-evidence/run_evidence.py: consolidated evidence (36/36, 8/8, blind 0/3, shadow Dispatch->Listen, live unchanged)",
+"rc": 0,
+"sha256": "70c78d7f34d174513f6b73f4dc94f591fc2d72d6b5fc8df34d521314263c96f7"
+},
+{
+"kind": "test",
+"ref": "tests/test_gates_readonly.py: 9 checks, 0 failures (ordinary gates never calls probe runner; explicit probe runner preserved)",
+"rc": 0,
+"sha256": "c9ecccc6a843abf086563d18f7689304f7c645240448d69df7ae62291ede76b9"
+},
+{
+"kind": "test",
+"ref": "tests/test_gates_w11.py: 15/16 ok; 1 unrelated pre-existing failure in claims disposable (verify_claims --fast C-0001: Python), not related to T-370",
+"rc": 1,
+"sha256": "c41e5f01c0c57707f49a12b8ed83c5d86a5393887e696bfa28c8def75caf5a39"
+},
+{
+"kind": "file",
+"ref": "core/inbox_r2.py",
+"sha256": "f650cb0e783a5f01318d499804d6a35375a96b2caed691f07fdcb53d4ac5b936"
+},
+{
+"kind": "file",
+"ref": "core/inbox_r2_legacy.py",
+"sha256": "c113e119f6dfa96f2ac932c45eb29e4c5ba805a39fa0a4801230fd0a1b32bb52"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/prereg.md",
+"sha256": "95479a2f52433b899bc69b2a4381438bb3d4912eb92196476b46f7a355197458"
+},
+{
+"kind": "file",
+"ref": "core/inbox_dispatch.py",
+"sha256": "78dbea0531027f41e06cfd1c4248849c6f0e69a42cc70a69baa86c423280322a"
+},
+{
+"kind": "file",
+"ref": "bin/inbox_check.py",
+"sha256": "ef055b4f9943e3bb8f4d905bcc07c04a87b98ac99913ca7a2e0e68c456ef572f"
+},
+{
+"kind": "file",
+"ref": "bin/gate_probe.py",
+"sha256": "8ede30a936bfbd8d57ad774dced4ef0f87efc13ded8a43926bec86d2e7bc4272"
+},
+{
+"kind": "file",
+"ref": "tests/test_inbox_r2.py",
+"sha256": "967cb636eb502f505f31b9ed60c25b58f56a56b5012bce8b3ad106c2db543f44"
+},
+{
+"kind": "file",
+"ref": "docs/INBOX-R2-GATE.md",
+"sha256": "30c6281f194f1a44c284657c1f3997d3cb2ed615fba5ac28b5184eb68cbc9cae"
+},
+{
+"kind": "file",
+"ref": "research/outputs/gate-probes-inbox.txt",
+"sha256": "104e8288656bf0a2cc9723715378255f0d8722c1f69802da9f2fb50a25664b20"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/prereg.md",
+"sha256": "95479a2f52433b899bc69b2a4381438bb3d4912eb92196476b46f7a355197458"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/unittest-inbox-r2.log",
+"sha256": "771105a7153ec6a041d20d20c72bc08d3f99a735f62c17f783d29f1d77ff242b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/gate-probe-inbox.txt",
+"sha256": "a4991975338b6a30e866f3c104178d443550221b68683d321fb31f5e32bc2ce0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/gate-probe-inbox.json",
+"sha256": "a4f9bc99f6bd2cd7a18ca254908f794bd47712644f9518581964f32f283cf68c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/negative-control.txt",
+"sha256": "c2dc42d377de93dcd753a9be3e1cfec11bc12f91dd3885e96e7c434092debaac"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/summary.json",
+"sha256": "70c78d7f34d174513f6b73f4dc94f591fc2d72d6b5fc8df34d521314263c96f7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/run-evidence.log",
+"sha256": "7fd23ccc97703e324e918a864032165c5586a4190426f1d806b1732d4196a776"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/inbox-check-t357-fixture.json",
+"sha256": "1f43a6a4699873824ff64f394725e4ebc96c8c028a5498f1f22fb6d6fa3b4826"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/inbox-check-live-readonly.json",
+"sha256": "95a3f3a2ce56fe2c37fb7f8aaf27e67d54b7279123e56a190b45e7584433026a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/test-gates-readonly.log",
+"sha256": "c9ecccc6a843abf086563d18f7689304f7c645240448d69df7ae62291ede76b9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-370-evidence/test-gates-w11.log",
+"sha256": "c41e5f01c0c57707f49a12b8ed83c5d86a5393887e696bfa28c8def75caf5a39"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-370-EXECUTOR.md",
+"sha256": "f35cba0b74b143b9215fb01c8a60f807c84943c84cea1c8f62fa070f8ee2b5c6"
+}
+],
+"limitations": "Offline/read-only audit tooling only. Conservation gate is structural (not semantic misrouting). control stop is a SHADOW projection of core/scheduler_r0.SchedulerState (T-365) and does not revoke leases or stop task_dispatch.py/UI/workers (real runtime kill is T-372/T-365, owner-gated). injection/meta-note detectors are regex probes only, not enforcement. Latency p95 is null without runtime telemetry; <=quantum thresholds not invented (prereg only after baseline). Live legacy T-340 gtd.json has no stored raw (normalized from text on load only) -> reported lost_raw x2, file sha unchanged. First probe run 7/8 due to wrong test expectation (fixed test, gate not loosened). w11 1 unrelated pre-existing claims-disposable failure. No secrets/sealed/root/GUI/board other assignments touched.",
+"reason": "Implemented smallest read-only slice: core/inbox_r2.py (conservation gate raw->atoms->decisions->refs->derived state), bin/inbox_check.py --check gtd.json, core/inbox_r2_metrics.py (orphan, undecided_age_max, fallback_share, needs_context_share; latency only from samples), core/inbox_dispatch.py shadow control view, bin/gate_probe.py --profile inbox (8 planted defects + metrics baseline, recall 8/8, negative control red), tests/test_inbox_r2.py 36/36, docs/INBOX-R2-GATE.md, prereg.md, evidence dir. PARTIAL because runtime stop control/lease revocation and latency thresholds are out of this slice.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/audit tooling; no UI change."
+"ui_note": "No UI change; backend audit tooling only."
 },
 {
 "id": "T-371",
@@ -2919,13 +3073,13 @@
 "kind": "build",
 "goal": "INBOX-R2 audit: control messages stop/cancel/change priority must not wait for triage batch: code-detectable safe control flag at capture → immediate dispatcher effect/revoke active leases on safe boundary; p95 revoke ≤ quantum; meta-notes that change rules (“triage not needed”, “change rule”) must NEVER become ordinary task/note; route owner-gated D decision; conversation noise has cheap outcome conversation/answered while raw always kept; aging debt summary when owner returns; no new power/auto action; security not new capability.",
 "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 983,
 "created_at": "2026-12-19T01:18:31Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:22:41Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -5828,25 +5982,41 @@
 "kind": "fix",
 "goal": "External audit T-432 (PR #5, pinned 782a9a5): REAL_CLI_DISPOSABLE_FIXTURE P0 candidates N-PY-22 (bin/workbench.py read/apply/close accept arbitrary roots) and N-PY-23 (rollback trusts root from request outside supplied workspace). Contain immediately: server-side registry of workspaces with unguessable ws_id; reject raw/or absolute root; close only registered snapshot; rollback requires registered same workspace_id and expected current/new hashes; add negative tests for arbitrary root/foreign rollback/close unregistered. Re-check devmode wrapper + bin/workbench.py CLI. Production agent reachability UNKNOWN; do not claim remote exploit. Source docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md.",
 "acceptance": "CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.",
-"status": "claimed",
+"status": "done",
 "owner": "lead",
 "impact": 5,
 "cost": "M",
 "tie": 1005,
 "created_at": "2026-12-19T09:16:42Z",
 "claimed_at": "2026-12-19T09:17:57Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:23:19Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "bin/workbench.py",
+"sha256": "7b4f891c26e2eb848a11d8bff7701df9cb7dc79a855dc7b670a514c124c8b8fb"
+},
+{
+"kind": "file",
+"ref": "tests/test_workbench.py",
+"sha256": "721c71204a71a0adff9164a2c6b44330a1f37b6d3f96edb400dd167f1da58d18"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-433-evidence/unittest.log",
+"sha256": "59bc1bbd6c5d0a69ac16a5e4eca5a30359b2ad597bdc05b6914903af1a5777e0"
+}
+],
+"limitations": "T-433 containment: bin/workbench.py now registers snapshot roots server-side in .workbench-registry.json and refuses raw/unregistered roots for read/apply/dry-run/test/verify/close; rollback requires registered workspace and rejects cross-workspace token. 18 T-427 workbench tests pass (17 old incl 1 symlink skip + new T-433). NOT OS sandbox; devmode wrapper already server-side ws_id but bin/workbench.py remains raw CLI for host operator; production agent reachability still UNKNOWN; registry file not protected beyond path (owner-only planned).",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend workbench CLI containment; no UI change"
+"ui_note": "Backend workbench CLI containment; no UI"
 },
 {
 "id": "T-434",

@@ -293,6 +293,38 @@ class WorkbenchR0(unittest.TestCase):
         self.assertEqual(wb.rollback(None)["error"], "INVALID_ROLLBACK")
 
 
+    def test_33_cli_refuses_unregistered_and_foreign_roots(self):
+        """T-433 / N-PY-22,N-PY-23: CLI accepts only server-registered snapshots and same-workspace rollback."""
+        import subprocess, tempfile
+        cli = str(ROOT / "bin" / "workbench.py")
+        def run(*args):
+            cp = subprocess.run([sys.executable, cli, *args], capture_output=True, text=True, timeout=60, encoding="utf-8")
+            return json.loads(cp.stdout.strip().splitlines()[-1])
+        # arbitrary unregistered root (existing source directory) is refused for read/close/test
+        raw = str(self.src)
+        for args in (("read", raw, "app.py"), ("close", raw), ("test", raw, "tests/test_app.py")):
+            r = run(*args)
+            self.assertFalse(r.get("ok"), (args, r))
+            self.assertEqual(r.get("error"), "UNREGISTERED_WORKSPACE", (args, r))
+        # a real registered snapshot works, but a rollback token from it cannot be replayed on another registered workspace
+        ws1 = run("snapshot", str(self.src)); self.assertTrue(ws1["ok"], ws1)
+        ws2 = run("snapshot", str(self.src)); self.assertTrue(ws2["ok"], ws2)
+        try:
+            rd = run("read", ws1["root"], "app.py"); self.assertTrue(rd["ok"], rd)
+            pd = Path(tempfile.mkdtemp(prefix="wb-t433-")); pj = pd / "p.json"
+            pj.write_text(json.dumps({"path":"app.py","base_hash":rd["sha256"],"old":"    return a - b\n","new":"    return a + b\n","context_before":"def add(a, b):\n","context_after":"\n\ndef mul(a, b):\n"}), encoding="utf-8")
+            ap = run("apply", ws1["root"], str(pj)); self.assertTrue(ap["ok"], ap)
+            aj = pd / "applied.json"; aj.write_text(json.dumps(ap), encoding="utf-8")
+            # same workspace rollback OK
+            rb = run("rollback", ws1["root"], str(aj)); self.assertTrue(rb["ok"], rb)
+            self.assertEqual(rb["sha256"], rd["sha256"])
+            # cross-workspace rollback refused
+            bad = run("rollback", ws2["root"], str(aj)); self.assertFalse(bad.get("ok"), bad)
+            self.assertIn(bad.get("error"), ("WORKSPACE_MISMATCH", "UNREGISTERED_WORKSPACE"), bad)
+        finally:
+            run("close", ws1["root"]); run("close", ws2["root"])
+
+
 def run_cli_smoke() -> dict:
     """End-to-end CLI run on the shipped fixture (used for evidence)."""
     cli = str(ROOT / "bin" / "workbench.py")
@@ -349,6 +381,7 @@ def run_cli_smoke() -> dict:
     positive = [s for s in steps if s["args"][0] not in ("close",)
                 and not (s["args"][0] == "apply" and s["args"][1] in ("",))]
     return {"ok": True, "steps": steps}
+
 
 
 if __name__ == "__main__":

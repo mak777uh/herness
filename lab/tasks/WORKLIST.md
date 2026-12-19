@@ -1,29 +1,25 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:17:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:23:19Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 39; active: 4; blocked: 62; done: 38
+- open: 37; active: 4; blocked: 62; done: 40
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-433` — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
-  - goal: External audit T-432 (PR #5, pinned 782a9a5): REAL_CLI_DISPOSABLE_FIXTURE P0 candidates N-PY-22 (bin/workbench.py read/apply/close accept arbitrary roots) and N-PY-23 (rollback trusts root from request outside supplied workspace). Contain immediately: server-side registry of workspaces with unguessable ws_id; reject raw/or absolute root; close only registered snapshot; rollback requires registered same workspace_id and expected current/new hashes; add negative tests for arbitrary root/foreign rollback/close unregistered. Re-check devmode wrapper + bin/workbench.py CLI. Production agent reachability UNKNOWN; do not claim remote exploit. Source docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md.
-  - acceptance: CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+  - goal: System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.
+  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-433` · impact 5 · M · tie 1005 — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
-  - acceptance: CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.
 - `T-393` · impact 4 · M · tie 986 — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-392` · impact 4 · M · tie 985 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
   - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
-- `T-372` · impact 4 · M · tie 983 — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes)
-  - acceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.
 - `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-387` · impact 4 · M · tie 981 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
@@ -98,7 +94,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-370` — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile) · owner: executor-research · status: claimed
+- `T-372` — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes) · owner: executor-research · status: claimed
 - `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 
@@ -231,6 +227,8 @@
 
 ## Закрытые (последние)
 
+- `T-433` — PASS · 2026-12-19T09:23:19Z — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
+- `T-370` — PARTIAL · 2026-12-19T09:22:34Z — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)
 - `T-432` — PASS · 2026-12-19T09:17:41Z — External audit intake: HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md — read, triage, tasks
 - `T-424` — PARTIAL · 2026-12-19T09:09:38Z — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
 - `T-431` — PARTIAL · 2026-12-19T09:04:56Z — Executor subagents R0: permanent executors pop tasks from board queue automatically (claim -> do -> evidence -> finish); watchdog/routing in DSH harness; start 2-3 executors
@@ -249,8 +247,6 @@
 - `T-426` — PASS · 2026-12-19T05:32:42Z — External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)
 - `T-417` — PASS · 2026-12-19T05:17:45Z — Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked
 - `T-413` — PASS · 2026-12-19T05:01:12Z — Python tool trust boundary: unknown tool -> typed refusal (not ShellTool); LiveProvider all tool calls/IDs + malformed args protocol error
-- `T-403` — PASS · 2026-12-19T04:55:02Z — P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first
-- `T-402` — PASS · 2026-12-19T04:34:45Z — P0 host anchor T-309: owner-key signed Merkle head + prereg digests, verify outside agent-writable, HSJ3 pre/post hashes, rewritten-history negative
 
 ## Stuck-guard
 

@@ -1,16 +1,16 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T09:17:41Z`; задач: 143; open: 39; active: 4; blocked: 62; done: 38; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T09:23:19Z`; задач: 143; open: 37; active: 4; blocked: 62; done: 40; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-433` — P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter
-- acceptance: CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.
+- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
+- acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-370` — Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile) (owner: executor-research)
+- `T-372` — Inbox R2 control fast-path + meta-notes owner-gate + conversation-noise/debt hygiene (audit §4 holes) (owner: executor-research)
 - `T-391` — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup (owner: executor-ui)
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID (owner: executor-code)
 

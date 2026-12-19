@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "limitations": "T-433 containment: bin/workbench.py now registers snapshot roots server-side in .workbench-registry.json and refuses raw/unregistered roots for read/apply/dry-run/test/verify/close; rollback requires registered workspace and rejects cross-workspace token. 18 T-427 workbench tests pass (17 old incl 1 symlink skip + new T-433). NOT OS sandbox; devmode wrapper already server-side ws_id but bin/workbench.py remains raw CLI for host operator; production agent reachability still UNKNOWN; registry file not protected beyond path (owner-only planned).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "bin/workbench.py",
+      "sha256": "7b4f891c26e2eb848a11d8bff7701df9cb7dc79a855dc7b670a514c124c8b8fb"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_workbench.py",
+      "sha256": "721c71204a71a0adff9164a2c6b44330a1f37b6d3f96edb400dd167f1da58d18"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-433-evidence/unittest.log",
+      "sha256": "59bc1bbd6c5d0a69ac16a5e4eca5a30359b2ad597bdc05b6914903af1a5777e0"
+    }
+  ]
+}
