@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T00:05:09Z",
+"updated_at": "2026-12-19T00:20:38Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19227,13 +19227,13 @@
 "kind": "build",
 "goal": "D-142 corrected comments model: every goal/task has an append-only timeline of actions/revisions/comments/links/evidence; quick comment box at the bottom of that history; owner and main agent may comment; unread human comments visibly delayed until read and MUST be considered by the next executor before work (change brief first if needed); comments also for unexecuted high-level goals. Migrate/extend T-350/T-354 comments; keep legacy tq comments and source=voice readability. UI in tree/map/queue inspector + context pack + claim gating.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 98,
 "created_at": "2026-12-19T00:20:28Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T00:20:38Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -19249,9 +19249,9 @@
 },
 {
 "id": "T-356",
-"title": "Knowledge Base R1: project notes with links and goal refs; list + knowledge graph; new «Знания» window (D-142)",
+"title": "Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; min 1 link",
 "kind": "build",
-"goal": "D-142: curated project knowledge base separate from journals; knowledge.json herness.knowledge.r1 notes with id/title/summary/body/tags/links/goal_refs/source_refs/author/revisions; strict validation; list+search/tags, node-link graph with zoom/pan/fit/selection; notes linkable to one/many goals; agent-readable context/search; UI consistent with Goal Map. No arbitrary dump; knowledge enters via Inbox triage. Design + smallest tested slice.",
+"goal": "D-142: curated project knowledge base separate from journals; knowledge.json herness.knowledge.r1 notes with id/title/summary/body/tags/links/goal_refs/source_refs/author/revisions; strict validation; list+search/tags, node-link graph with zoom/pan/fit/selection; notes linkable to one/many goals; agent-readable context/search; UI consistent with Goal Map. No arbitrary dump; knowledge enters via Inbox triage. Design + smallest tested slice. D-143: two structures (nested tree/list + graph) over same data; tags & backlinks; long working docs (harness lists) not only atomic cards; new notes require at least one explicit link (note or goal/task); fast structured add for agents. Insight/scientific graph deferred.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
 "status": "open",
 "owner": null,
@@ -19303,7 +19303,7 @@
 "id": "T-358",
 "title": "Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)",
 "kind": "build",
-"goal": "D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence.",
+"goal": "D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence. D-143: below the buttons show live list of currently running tasks (title + spinner + worker/status), calm empty state; buttons order Входящие, Задачи, Заметки.",
 "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
 "status": "open",
 "owner": null,
@@ -19350,6 +19350,32 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Policy/tooling; no UI surface change."
+},
+{
+"id": "T-360",
+"title": "Task↔knowledge references: task_refs/knowledge_refs, auto «Справочники по теме» in task inspector and executor context",
+"kind": "build",
+"goal": "D-143: task about Harness interface automatically pulls relevant knowledge notes/reference links. Add many-to-many task_refs/knowledge_refs; backlinks; deterministic topic/tag/alias matching plus explicit links; show reference block in task/goal inspector (title, id, short summary, link to note) and include in executor context pack; agent can add from either side via structured API. Source/reason visible, no invented links. Integrates with T-356 knowledge; UI evidence.",
+"acceptance": "Smallest tested slice; link both sides; auto suggestions matched deterministically; no lost refs; tests/context pack/UI screenshots; lead review.",
+"status": "open",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 82,
+"created_at": "2026-12-19T00:22:30Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Task/goal inspector shows linked knowledge references."
 }
 ]
 }
