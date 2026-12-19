@@ -1,0 +1,1 @@
+Upstream scripts/validate.mjs on vendored tree copy: rc0, 8 skills valid; python test/python/test_merge_facts.py 21 tests OK; node --test test/merge-facts.test.mjs test/package.test.mjs: 16 pass 0 fail. Node v24.14.1, Python 3.13.1. Temp upstream checkout with devDeps under lab/tmp/ts-skills-upstream.

@@ -1,0 +1,97 @@
+[
+  {
+    "path": "LICENSE",
+    "bytes": 5181,
+    "sha256": "dd5a3f5d73c02f383447c1dbfd2ba1f4ffca1d2b13d2cf8dd6da45ec95674261"
+  },
+  {
+    "path": "README.md",
+    "bytes": 5683,
+    "sha256": "91e23e204ae47ef93390336315f6866779b62eb77921ae785ed8ad366c4f86e4"
+  },
+  {
+    "path": "ts-context/reference.toon",
+    "bytes": 2987,
+    "sha256": "9fb87a9e98556bd9358dbffaecd2947e6c7a391b50c2295bf3828641a4909a98"
+  },
+  {
+    "path": "ts-context/SKILL.md",
+    "bytes": 979,
+    "sha256": "c859c175cfd6a96f4c6d7e51b806505298b55de7e899caf4bf79bbb771fc1e52"
+  },
+  {
+    "path": "ts-elon/reference.toon",
+    "bytes": 3338,
+    "sha256": "c157e3028a4fa22725b0136a4f092803cbfa64910aa4e1c6fdc868f17156d609"
+  },
+  {
+    "path": "ts-elon/SKILL.md",
+    "bytes": 969,
+    "sha256": "11208636e037d915fd233adf452973daaf5591bd2ec3ed407b2c49375042bf46"
+  },
+  {
+    "path": "ts-handoff/merge_facts.py",
+    "bytes": 14158,
+    "sha256": "77b1cbaaf9169ba00bde7cb57ea7651e94853b812b2b36b6daaf1ce07d3c2d9d"
+  },
+  {
+    "path": "ts-handoff/reference.toon",
+    "bytes": 6200,
+    "sha256": "2479a60a2d4ebe5d59b5fd2c180550a186d24e7df312d300536abe6ef017ac25"
+  },
+  {
+    "path": "ts-handoff/SKILL.md",
+    "bytes": 1027,
+    "sha256": "c64b268b444e2e8d7b9e3da02744f8e49acd24400fb9afafdca3acb363a54006"
+  },
+  {
+    "path": "ts-plan/reference.toon",
+    "bytes": 3014,
+    "sha256": "ab18aeff263623ebfd136d8c0827e9b22861c7adf93def4c8173664facc44825"
+  },
+  {
+    "path": "ts-plan/SKILL.md",
+    "bytes": 966,
+    "sha256": "5c8eb552cae1aafe0b5a5a9f4a3e3abcc8c30a61c646685522e98250e9f3c628"
+  },
+  {
+    "path": "ts-review/reference.toon",
+    "bytes": 3462,
+    "sha256": "a5a4ee513579750c7cb1edd5b94413e06a76a042043a2338b76321b94b6cf4eb"
+  },
+  {
+    "path": "ts-review/SKILL.md",
+    "bytes": 981,
+    "sha256": "8eac96e2812a74c6898323b2804d86307d2bdd42b55bcd53541c5b9fbb00abb5"
+  },
+  {
+    "path": "ts-rootcause/reference.toon",
+    "bytes": 4145,
+    "sha256": "bfa05ece5440f99a2e560f3a90385ba2d859015a3ab855993c24bd4acefafe7f"
+  },
+  {
+    "path": "ts-rootcause/SKILL.md",
+    "bytes": 1002,
+    "sha256": "3c861a824f6ceeded6c8a34e90c93de26cc07af576ce652a936ec3bd76287d90"
+  },
+  {
+    "path": "ts-think/reference.toon",
+    "bytes": 2938,
+    "sha256": "f576979f0a779f8ce116166260cc0f6c486c0a2b46473a2429edc2ba1596e1db"
+  },
+  {
+    "path": "ts-think/SKILL.md",
+    "bytes": 967,
+    "sha256": "451280fe4340febf95c1deb287abd9140549d450fd7e01e67e3861290668601c"
+  },
+  {
+    "path": "ts-verify/reference.toon",
+    "bytes": 3385,
+    "sha256": "b02dce7e7e52c0aa125596b55f55d949cee5f7ea97ae672b0e21f9bd0cdd1ac0"
+  },
+  {
+    "path": "ts-verify/SKILL.md",
+    "bytes": 979,
+    "sha256": "8d805772d78aa7b1c4a2c6f24dd4fde24fbaa36a7201ddc60306a1daf84bda41"
+  }
+]

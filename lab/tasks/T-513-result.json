@@ -1,0 +1,31 @@
+{
+  "verdict": "PARTIAL",
+  "slice": "T-513 goal round 9/256: vendored 8 portable engineering discipline skills from the-shop/ts-skills (MITNC-1.0, upstream commit 57f533b0537e3c2957b05268c2c7d0a7d73ff985): SKILL.md + TOON references (136-148 entry words each, 2938-6200 bytes refs), ts-handoff merge_facts.py, upstream README/LICENSE preserved verbatim; SHA256SUMS.json + NOTICE-HERNESS.md added. Validation: upstream validate.mjs rc0 (8 valid, links resolve), python merge_facts tests 21 OK, node tests 16 pass. Not auto-loaded into agent runtime.",
+  "agent_impact": "yes",
+  "agent_note": "new portable skills under skills/ts-skills/ (docs/tools); no existing agent API/contracts changed; docs note explains usage and license flow-down",
+  "agent_evidence": [
+    "contract: skills/ts-skills/<name>/SKILL.md frontmatter YAML (name, description<=1024, license MIT metadata from upstream) + one TOON routing block -> reference.toon; skills: ts-context, ts-elon, ts-handoff, ts-plan, ts-review, ts-rootcause, ts-think, ts-verify; ts-handoff/merge_facts.py CLI helper",
+    "schema: files vendored byte-identical to upstream commit; SHA256SUMS.json lists path/bytes/sha256 for 19 upstream files; NOTICE-HERNESS.md describes pin/license/usage; upstream LICENSE (MITNC-1.0) preserved",
+    "positive: upstream scripts/validate.mjs on copy of vendored tree exit 0 — 8 skills valid, local doc links resolved; python test/python/test_merge_facts.py 21 tests OK; node --test 16 pass/0 fail; each SKILL.md entry 136-148 words (<=180 budget)",
+    "negative: validator asserts allowed metadata keys, exactly one TOON block, reference.toon inside skill dir, no private paths (/Users/, C:\\Users\\, gbrain etc.) — all 8 pass; mismatched skill identity rejected (upstream test)"
+  ],
+  "reason": "T-513 vendored all eight the-shop/ts-skills at pinned commit (MITNC-1.0 compatible with our new license; upstream LICENSE preserved; 62 KB total, 19 files incl. merge_facts.py). Added NOTICE-HERNESS.md how to use/installed manually and SHA256SUMS.json. Validated in temp with upstream scripts: validate.mjs rc0 (8 skills valid, links resolve), 21 Python tests OK, 16 Node tests pass. No runtime skill auto-loading wired; no model evaluation. Claimed lead -> PARTIAL (vendored and validated, not integrated into agent runtime/skill registry).",
+  "limitations": "Skills are vendored portable files only — NOT auto-registered/auto-loaded into DSH/Herness agent runtime or any skill directory; no hook/CLI to install them; no evaluation of model behavior/token savings; upstream validator run on temp copy with same bytes (root layout differs due ts-skills/ wrapper); upstream SKILL.md metadata says license: MIT (package metadata), root upstream LICENSE is MITNC-1.0 — both preserved; upstream README mentions Claude Code installer examples (not executed).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "skills/ts-skills/NOTICE-HERNESS.md",
+      "sha256": "aa37dc02e027863a468b8067dd428fbd004626f63a826331425c9d3c2832b0c0"
+    },
+    {
+      "kind": "file",
+      "ref": "skills/ts-skills/SHA256SUMS.json",
+      "sha256": "beb09dc48c08b007859078fd658c5e40197c1bbfecaac2a4cced2ce7a93d3dd5"
+    },
+    {
+      "kind": "test",
+      "ref": "upstream validate.mjs rc0; python test_merge_facts 21 OK; node tests 16 pass",
+      "rc": 0
+    }
+  ]
+}
