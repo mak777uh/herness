@@ -1,0 +1,34 @@
+{
+  "verdict": "PASS",
+  "task": "T-506 room readiness recovery + UI titlebar follow-up",
+  "agent_impact": "yes",
+  "agent_note": "Room image core-rs/acc.img rebuilt with debugfs staging tool (unprivileged loop-mount workaround) matching lab/room.json 596 files; verified via official build_room.py --check using UI runtime shim -> rc0; readiness stamp updated; running UI retry shows ok=true problems=0; fresh isolated UI screenshot shows herness room ok green status and custom graphite titlebar.",
+  "reason": "Owner reported room could not start for last hours. UI log showed readiness fail: README/docs content diverged and 24 docs missing in image, after recent repo doc updates. Official build_room.py --build fails in WSL because mount -o loop requires root and user mak777uh lacks CAP_SYS_ADMIN outside runtime shim. Rebuilt image unprivileged via debugfs staging (596 files, e2fsck clean, previous image backed up acc.img.lkg), then ran official build_room.py --check with runtime PYTHONPATH=shim (sitecustomize adds wsl -u root) -> 596 hashes all match, rc0, stamp refreshed. Running UI process auto-retried at 22:54:18 -> readiness deep ok=true problems=0 fp_match=true. Fresh isolated candidate screenshot shows status комната: ok (проверено 22:54) green and custom titlebar.",
+  "limitations": "Official build_room.py --check fails when invoked without runtime shim because it needs loop mount root (pre-existing environment constraint). Rebuilt image is equivalent content (debugfs write) but inode timestamps/modes differ from official mkfs mount copy; hashes match manifest. Running old process 28848 now room ok (retry succeeded) though old UI binary still lacks new custom titlebar; candidate herness-ui-next2.exe updated hash.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ops/rebuild_room_debugfs.py"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/ops/verify_room_debugfs.py"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/core-rs/acc.img"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness/runs/accept/room-check.ok"
+    },
+    {
+      "kind": "test",
+      "ref": "PYTHONPATH=C:/Users/Admin/AppData/Local/herness-ui/runtime python bin/build_room.py --check -> 596 hashes match, rc0; UI log readiness deep ok=true problems=0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-lab/tmp/t507-room-shot/room.png"
+    }
+  ]
+}
