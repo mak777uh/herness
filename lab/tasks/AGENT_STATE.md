@@ -1,16 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:54:27Z`; задач: 179; open: 0; active: 3; blocked: 62; done: 114; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:55:09Z`; задач: 183; open: 3; active: 4; blocked: 62; done: 114; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-475` — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
+- acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
+- `T-476` — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

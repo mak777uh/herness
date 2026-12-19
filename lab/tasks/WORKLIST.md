@@ -1,26 +1,34 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:54:27Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:55:09Z`.
 
 ## Сводка
-- всего задач: 179
-- open: 0; active: 3; blocked: 62; done: 114
+- всего задач: 183
+- open: 3; active: 4; blocked: 62; done: 114
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-475` — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
+  - goal: From ORCA audit T-468/T-470 adoption P0 idea: pure core/file_edit_boundary.py: resolve(realpath, strict parent) path for edit/write, must stay under workspace root, deny protected names (.git,.ssh,.env,*.pem,*.key,credentials), reject symlink/junction escapes, reject absolute/.. traversal, return typed Decision(allowed, code, canonical_path); deterministic temp tests incl Windows junction/symlink skip if privilege; no runtime wiring; evidence/report.
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-475` · impact 4 · M · tie 950 — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
+- `T-477` · impact 4 · M · tie 950 — P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
+- `T-478` · impact 4 · M · tie 950 — P2 ORCA adoption: core/telemetry_opt_in.py — local-only zero-PII metrics counter design (opt-in flag, counter names allowlist, no URLs/args, no PostHog import, disabled by default) + tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
+- `T-476` — P1 ORCA adoption P0: core/provider_errors.py provider error classifier (usage limit/billing/quota/rate limit/reset/retryAfterMs/auth/invalid request/down) typed enum + parse from status/body headers + tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
