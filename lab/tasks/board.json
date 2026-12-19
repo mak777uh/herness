@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T01:36:24Z",
+"updated_at": "2026-12-19T01:42:53Z",
 "tasks": [
 {
 "id": "T-101",
@@ -19902,13 +19902,13 @@
 "kind": "build",
 "goal": "AUDIT HERNESS-AGENT-ENVIRONMENT-R0-20261219 Phase 0 (docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md): no runtime code. Call graph chat ingress→LLM→tools→GtdStore→task creation→history→dispatch→worker→accept; raw-before-LLM check; T-355/T-357/T-352/T-353/T-347 functions; owner data/writers board/goalmap/taskqueue/gtd/taskhistory/outbox/lease audit; concurrency history/gtd; T-* vs tq-* ID; T-356/358/359/360/361 state; I-01..I-14 coverage with file:function:test; exact recommendation for next code slice. No runtime/owner queue/gate changes. INBOX audit P0: capability matrix per axis (store_contract/synthetic_ui/ingress_automation/idle_scheduler/live_cua/ci), verify reproducible UI source snapshot availability; 6 open questions ownership decisions.",
 "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 99,
 "created_at": "2026-12-19T01:12:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T01:42:42Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -20337,6 +20337,32 @@
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "Accessibility/motion audit and priority fixes."
+},
+{
+"id": "T-379",
+"title": "Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks",
+"kind": "build",
+"goal": "CI big-files gate fails: lab/tasks/board.json 1,084,524 bytes > 1,048,576. Lossless archival/sharding/compact scheme for completed tasks (196 done, 56 blocked, 20 open) preserving board protocol, tests, IDs, lookup via board/archive, TaskBoard load/save and existing gates. Do NOT silently delete/alter history; archive full original entries with sha256 in lab/tasks/archive/ maybe add resolver. Ensure routine TaskBoard.save no longer exceeds 1MiB; add tests for archive read by ID and no lookup loss; document. Current T-360/T-361 should remain active board. Oversized T-361 raw chooser removed by lead c7a3c64f. No new powers.",
+"acceptance": "Lead review; lossless archive with hashes; board below 1MiB with headroom; all existing task references/tests still resolve; no silent history loss; report/commit.",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 100,
+"created_at": "2026-12-19T01:43:02Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Board storage/tooling; no UI change."
 }
 ]
 }
