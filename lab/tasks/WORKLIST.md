@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:59:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T19:08:49Z`.
 
 ## Сводка
 - всего задач: 206
-- open: 13; active: 4; blocked: 62; done: 127
+- open: 12; active: 4; blocked: 62; done: 128
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -29,8 +29,6 @@
 - `T-492` · impact 4 · M · tie 990 — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
   - acceptance: Research doc with honest limits, mapping to Herness adapter, prereg; no installation; evidence/report/commit.
 - `T-496` · impact 3 · M · tie 980 — P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)
-  - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
-- `T-497` · impact 3 · M · tie 979 — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
 - `T-498` · impact 3 · M · tie 978 — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
   - acceptance: Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.
@@ -179,6 +177,7 @@
 
 ## Закрытые (последние)
 
+- `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
 - `T-495` — PARTIAL · 2026-12-19T18:59:24Z — Automation timers tab in herness-ui (owner 19.12): button "Задачи автоматизации" near Входящие/Задачи/Заметки; modal with switcher Этот агент / Все агенты; human summary of timers (task, agent/session, repeat, next run, runs, enabled); toggle/run now/delete/open schedule; herness-ui-rs commit 8481cc0, build + headless test passed
 - `T-489` — PARTIAL · 2026-12-19T18:46:05Z — P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay
 - `T-493` — PASS · 2026-12-19T18:39:31Z — Goal round 1/256: stale claim release + pulse --release-stale (auto-unstick claimed without finish after N sec; T-361 excluded); releases T-447 reopened; pulse assigned P0 T-486 to executor-ui
@@ -198,7 +197,6 @@
 - `T-468` — PARTIAL · 2026-12-19T17:52:30Z — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
 - `T-470` — PARTIAL · 2026-12-19T17:51:17Z — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
 - `T-469` — PARTIAL · 2026-12-19T17:49:20Z — ORCA SUBTASK: PLUGINS & EXTENSION SYSTEM deep dive (stablyai/orca)
-- `T-467` — PARTIAL · 2026-12-19T17:47:37Z — BROWSER-OWNER-SESSION-R0: delegated browser transport research (OpenCode Browse as candidate) vs HTTP R0 vs isolated Playwright — policy, capability, evidence, egress questions (owner proposal)
 
 ## Stuck-guard
 

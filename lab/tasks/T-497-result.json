@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "slice": "T-497 TaskBoard revision/CAS + advisory writeScopes (DSH agent-team.md); tests 6/6 + regressions T-417 32/32, T-421 21/21, T-353 33/33, T-415 6/6, subagent_executor 10/10",
+  "agent_impact": "yes",
+  "agent_note": "Task protocol: new optional revision/write_scopes fields on Task + CAS update_task/set_write_scopes; backward compatible defaults 0/() omitted from JSON when unset; claim/finish increment revision with rollback on failure",
+  "agent_evidence": [
+    "contract: core/task_protocol.py Task.revision int>=0, Task.write_scopes tuple normalized advisory prefixes; TaskBoard.update_task(task_id, expected_revision, updater) raises TaskBoardConflict on mismatch and rolls back on validation error; set_write_scopes CAS normalizes ./ and backslash, rejects absolute/..; claim and finish increment revision (finish after validation)",
+    "schema: fields omitted in as_dict when default (0, empty) so legacy boards byte-compatible; from_dict defaults revision=0/write_scopes=() ",
+    "positive: tests/test_t497_task_revision_cas.py 6/6 OK (roundtrip, claim/finish increments, CAS mismatch no mutation, invalid updater rollback, writeScopes normalize/reject)",
+    "negative: revision negative rejected; stale expected_revision raises conflict; path traversal/absolute scopes rejected; regressions: T-417 32/32, T-421 21/21, T-353 33/33, T-415 6/6, test_subagent_executor 10/10 OK"
+  ],
+  "reason": "Implemented TaskBoard revision/CAS and advisory writeScopes from DSH agent-team.md shared task DAG: revision grows by one per mutation (claim/finish/update), update_task CAS with snapshot rollback, set_write_scopes normalized prefixes (advisory only, not locks). Added tests. No runtime wiring beyond task protocol; board.json loads (206 tasks). T-497 claimed by lead",
+  "limitations": "CAS is in-process TaskBoard method; cross-process safety relies on existing TaskBoard.mutate file lock (not exercised specifically for revision conflicts). Not all TaskBoard mutators (set_plan/submit/verify/accept/requeue/resubmit) increment revision yet — only claim/finish/update_task; writeScopes advisory not enforced anywhere. Blocked_by acyclicity validation not added (existing protocol checks via claim only).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/task_protocol.py",
+      "sha256": "aec3c24b7d05af4fe972bac1b21937666977779b76c9889cd4c30009f592113b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t497_task_revision_cas.py",
+      "sha256": "0c923d2e80bef42126a8bd3878ed3709a25a5dbec553f7cac8e9e4ac858d0b7b"
+    },
+    {
+      "kind": "test",
+      "ref": "python tests/test_t497_task_revision_cas.py -> 6 tests OK; regressions T-417 32/32, T-421 21/21, T-353 33/33, T-415 6/6, subagent_executor 10/10",
+      "rc": 0
+    }
+  ]
+}

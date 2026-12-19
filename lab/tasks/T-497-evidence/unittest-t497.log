@@ -1,0 +1,11 @@
+test_cas_mismatch_rejected_and_no_mutation (__main__.T497.test_cas_mismatch_rejected_and_no_mutation) ... ok
+test_claim_and_finish_increment_revision (__main__.T497.test_claim_and_finish_increment_revision) ... ok
+test_invalid_updater_rolls_back_revision (__main__.T497.test_invalid_updater_rolls_back_revision) ... ok
+test_revision_defaults_zero_and_roundtrip (__main__.T497.test_revision_defaults_zero_and_roundtrip) ... ok
+test_revision_negative_rejected (__main__.T497.test_revision_negative_rejected) ... ok
+test_write_scopes_advisory_normalize (__main__.T497.test_write_scopes_advisory_normalize) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

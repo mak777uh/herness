@@ -398,6 +398,10 @@ class Task:
     lease_generation: int | None = None
     lease_until: str | None = None
     heartbeat_at: str | None = None
+    # T-497 (DSH agent-team.md): optimistic concurrency + advisory path prefixes.
+    # Absent on legacy tasks (0) so board payloads stay byte-compatible until touched.
+    revision: int = 0
+    write_scopes: tuple[str, ...] = ()
 
     def validate(self) -> None:
         if not re.fullmatch(r"T-\d{3,}", self.id):
@@ -544,6 +548,13 @@ class Task:
             )
         for blocker in self.blocked_by:
             _text(blocker, f"{self.id}.blocked_by")
+        if isinstance(self.revision, bool) or not isinstance(self.revision, int) or self.revision < 0:
+            raise TaskProtocolError(f"{self.id}.revision: ожидалось целое >= 0")
+        if isinstance(self.write_scopes, str):
+            raise TaskProtocolError(f"{self.id}.write_scopes: ожидался список строк")
+        for scope in self.write_scopes:
+            if not isinstance(scope, str) or not scope.strip() or scope.strip().startswith("/") or "\\" in scope or ".." in scope.split("/"):
+                raise TaskProtocolError(f"{self.id}.write_scopes: недопустимый advisory prefix {scope!r}")
         if self.ui_impact not in UI_IMPACTS:
             raise TaskProtocolError(f"{self.id}.ui_impact: неизвестное значение {self.ui_impact!r}")
         if self.ui_impact == "legacy" and not _created_before_ui_policy(self.created_at):
@@ -707,6 +718,10 @@ class Task:
             result["lease_until"] = self.lease_until
         if self.heartbeat_at is not None:
             result["heartbeat_at"] = self.heartbeat_at
+        if self.revision:
+            result["revision"] = self.revision
+        if self.write_scopes:
+            result["write_scopes"] = list(self.write_scopes)
         return result
 
     @classmethod
@@ -770,6 +785,8 @@ class Task:
             lease_generation=data.get("lease_generation"),
             lease_until=_optional_text(data.get("lease_until"), "task.lease_until") if data.get("lease_until") is not None else None,
             heartbeat_at=_optional_text(data.get("heartbeat_at"), "task.heartbeat_at") if data.get("heartbeat_at") is not None else None,
+            revision=data.get("revision", 0),
+            write_scopes=tuple(data.get("write_scopes", [])) if isinstance(data.get("write_scopes", []), list) else (),
         )
 
 
@@ -960,10 +977,12 @@ class TaskBoard:
         previous = (
             task.owner, task.status, task.claimed_at, self.updated_at,
             task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at,
+            task.revision,
         )
         task.owner = owner
         task.status = "claimed"
         task.claimed_at = now_text
+        task.revision = (task.revision or 0) + 1
         if lease_ttl is not None:
             task.lease_owner = owner
             task.lease_generation = (task.lease_generation or 0) + 1
@@ -974,7 +993,8 @@ class TaskBoard:
             task.validate()
         except Exception:
             (task.owner, task.status, task.claimed_at, self.updated_at,
-             task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at) = previous
+             task.lease_owner, task.lease_generation, task.lease_until, task.heartbeat_at,
+             task.revision) = previous
             raise
         return task
 
@@ -990,6 +1010,51 @@ class TaskBoard:
             task.plan = previous
             raise
         return task
+
+    def update_task(self, task_id: str, *, expected_revision: int, updater, actor: str = "lead") -> Task:
+        """T-497/CAS: mutate a task only if its revision matches; increment by one.
+
+        updater(task) performs in-place edits; Task.validate() must pass. On any
+        mismatch/validation error the task and updated_at are restored (snapshot),
+        so a stale writer never overwrites a newer revision. writeScopes are
+        advisory path prefixes for coordinating disjoint edits, not locks.
+        """
+        if isinstance(expected_revision, bool) or not isinstance(expected_revision, int) or expected_revision < 0:
+            raise TaskProtocolError(f"{task_id}: expected_revision должен быть целым >= 0")
+        task = self.task(task_id)
+        current = task.revision or 0
+        if current != expected_revision:
+            raise TaskBoardConflict(f"{task_id}: revision {current} != ожидаемой {expected_revision}")
+        # T-497: explicit scope editing is allowed via CAS; validate normalized
+        # values inside Task.validate (advisory prefixes only, not filesystem enforcement).
+        before = _snapshot_task(task)
+        before_updated = self.updated_at
+        try:
+            updater(task)
+            task.revision = expected_revision + 1
+            self.updated_at = utc_now()
+            task.validate()
+        except Exception:
+            _restore_task(task, before)
+            self.updated_at = before_updated
+            raise
+        return task
+
+    def set_write_scopes(self, task_id: str, scopes, *, expected_revision: int) -> Task:
+        """CAS setter for advisory writeScopes (normalized relative prefixes)."""
+        if isinstance(scopes, str) or not isinstance(scopes, (list, tuple)):
+            raise TaskProtocolError(f"{task_id}.write_scopes: ожидался список строк")
+        norm = []
+        for s in scopes:
+            if not isinstance(s, str) or not s.strip():
+                raise TaskProtocolError(f"{task_id}.write_scopes: пустой префикс")
+            v = s.strip().replace("\\", "/")
+            while v.startswith("./"):
+                v = v[2:]
+            if v.startswith("/") or ".." in v.split("/"):
+                raise TaskProtocolError(f"{task_id}.write_scopes: недопустимый префикс {s!r}")
+            norm.append(v)
+        return self.update_task(task_id, expected_revision=expected_revision, updater=lambda task: setattr(task, "write_scopes", tuple(norm)))
 
     def finish(self, task_id: str, owner: str, result: dict) -> Task:
         _text(owner, "owner")
@@ -1043,6 +1108,7 @@ class TaskBoard:
             _restore_task(task, before)
             self.updated_at = before_updated
             raise
+        task.revision = (task.revision or 0) + 1
         return task
 
     def submit(self, task_id: str, owner: str, result: dict) -> Task:

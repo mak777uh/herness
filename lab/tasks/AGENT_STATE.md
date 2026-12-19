@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T18:59:24Z`; задач: 206; open: 13; active: 4; blocked: 62; done: 127; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T19:08:49Z`; задач: 206; open: 12; active: 4; blocked: 62; done: 128; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-487` — P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)
