@@ -1,26 +1,34 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:00:32Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T18:01:06Z`.
 
 ## Сводка
-- всего задач: 184
-- open: 0; active: 3; blocked: 62; done: 119
+- всего задач: 188
+- open: 3; active: 4; blocked: 62; done: 119
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-481` — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
+  - goal: From ORCA T-470 (AcpWriteQueue): pure core/bounded_write_queue.py: BoundedWriteQueue(max_bytes, max_items): put/write with byte budget, pending bytes accounting, overflow typed QueueFullError (not waiting forever), closed typed QueueClosedError, flush/drain, snapshot; thread-safe lock; deterministic tests with fake sink incl partial writes; no sockets/real stdio; evidence/report.
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-481` · impact 4 · M · tie 940 — P1 ORCA adoption: bounded stdio/write queue helper core/bounded_write_queue.py — memory budget maxBytes, capacity, closed state, typed errors, backpressure/timeout tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
+- `T-482` · impact 4 · M · tie 940 — P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
+- `T-483` · impact 4 · M · tie 940 — P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests
+  - acceptance: Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
+- `T-480` — P1 ORCA follow-up C: core/tool_cell_manifest.py — capability manifest v1 + execution profiles (data/declarative/sandboxed-ui/trusted-worker) strict unknown-key validation + tests · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
