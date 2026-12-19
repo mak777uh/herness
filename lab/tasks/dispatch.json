@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T03:41:09Z",
+  "generated_at": "2026-12-19T03:58:57Z",
   "agents": [
     "herness-dev",
     "room-ui"
@@ -8,17 +8,17 @@
   "assignments": [
     {
       "agent": "herness-dev",
-      "task_id": "T-401",
-      "title": "P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field",
-      "goal": "P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
-      "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
+      "task_id": "T-371",
+      "title": "Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account",
+      "goal": "INBOX-R2 audit §4c: connect two contours using existing history; triage resolution that adds info/change to a task appends comment/link in taskhistory with source_refs raw/decision; T-355 unread/ack gate applies to next executor before action; receipts; no parallel unread system; coordinate T-360 context push. Acceptance: duplicate resolution/idempotent; new owner-directed comment from inbox acknowledged; executor cannot act before ack; tests no duplicate; no new powers. System audit H-014: conservation loop raw→outcome→decision→target/link→receipt→executor ack; one effective state for each raw; unknown valid.",
+      "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
       "owner": "herness-dev",
       "status": "claimed",
-      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-401 (owner=herness-dev, status=claimed).\n\nЗаголовок: P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field\nЦель: P0 truth in architecture: Landlock claim mismatch + two-substrate Windows/Linux model + verified-on evidence field. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).\nAcceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Docs/claims/tests; no UI.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-401 --owner herness-dev --result lab/tasks/T-401-result.json; затем worklist --write. Evidence/limitations обязательны.",
-      "event_id": "evt-295a4d1f833d28442bfbdecde587a37a3a9600f16017c8c7caa281ffe025fabb"
+      "prompt": "Ты — herness-dev. Автодиспетчер назначил тебе задачу T-371 (owner=herness-dev, status=claimed).\n\nЗаголовок: Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account\nЦель: INBOX-R2 audit §4c: connect two contours using existing history; triage resolution that adds info/change to a task appends comment/link in taskhistory with source_refs raw/decision; T-355 unread/ack gate applies to next executor before action; receipts; no parallel unread system; coordinate T-360 context push. Acceptance: duplicate resolution/idempotent; new owner-directed comment from inbox acknowledged; executor cannot act before ack; tests no duplicate; no new powers. System audit H-014: conservation loop raw→outcome→decision→target/link→receipt→executor ack; one effective state for each raw; unknown valid.\nAcceptance: INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.\n\nUI-влияние: ui_impact=no — Backend/history integration; no UI change.\nUI не затронут по оценке создателя; если в работе окажется иначе — переклассифицируй задачу до закрытия и делай UI-срез.\nОграничения: работай в общем workspace; не создавай новых постоянных агентов/ячеек; не трогай активный root/GUI/историю/интейк владельца; S13/owner-gated — только владельцу; write/shell вне owner-gate не включать; ключи не печатать; массовых /ask нет.\nНе переоткрывай/не дублируй задачу; если блокер — не закрывай её, сообщи причину и evidence.\nПо завершении: python bin/task_protocol.py finish lab/tasks/board.json T-371 --owner herness-dev --result lab/tasks/T-371-result.json; затем worklist --write. Evidence/limitations обязательны.",
+      "event_id": "evt-2803c3262080ea3836091e4119c39b8dbd2371fae1ccb6b95b634d36ea50375b"
     }
   ],
-  "remaining_open": 39,
+  "remaining_open": 38,
   "unclassified_open": [],
   "outbox_file": "lab\\tasks\\board.outbox.jsonl"
 }

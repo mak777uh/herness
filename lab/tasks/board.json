@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T03:57:46Z",
+"updated_at": "2026-12-19T03:58:57Z",
 "tasks": [
 {
 "id": "T-201",
@@ -2701,13 +2701,13 @@
 "kind": "build",
 "goal": "INBOX-R2 audit §4c: connect two contours using existing history; triage resolution that adds info/change to a task appends comment/link in taskhistory with source_refs raw/decision; T-355 unread/ack gate applies to next executor before action; receipts; no parallel unread system; coordinate T-360 context push. Acceptance: duplicate resolution/idempotent; new owner-directed comment from inbox acknowledged; executor cannot act before ack; tests no duplicate; no new powers. System audit H-014: conservation loop raw→outcome→decision→target/link→receipt→executor ack; one effective state for each raw; unknown valid.",
 "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "M",
 "tie": 996,
 "created_at": "2026-12-19T01:18:31Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T03:58:57Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
