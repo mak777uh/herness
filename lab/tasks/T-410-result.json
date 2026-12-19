@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-410 slice: core/ratchet_relevance.py classify_relevance (F-17 model/measure/prose relevance) fixed lead after executor-ui STUCK_GUARD: measure-only vs model-measure, prose-only precedence, turn-level interceptor without false positive from \"returns\" substring; tests lab/tasks/T-410-evidence/test_t410_ratchet_relevance.py 4/4 OK (fixed log unittest-t410-fixed.log); ratchet_check shrink/same ok, growth fail even with history; gate_state missing baseline fail-closed. No full project current-state bytes gate wiring / baseline adoption / CI integration.",
+  "limitations": "Relevance is keyword-based lexical classifier, not semantic model; only 4 unit tests; no integration with real requirements/invariants docs or META-RATCHET CI/baseline files; CLI current_state_bytes sum files only.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/ratchet_relevance.py",
+      "sha256": "42d2e4a94255869f29f5dd92ad74f8350d1c355b241a864f26eeae7767f4f1c3"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-410-evidence/unittest-t410-fixed.log",
+      "sha256": "74282f3ce670b41f8e4809d1cabc93a3658ca33bdf6769a05ca01cd83bf6e703",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-410-evidence/test_t410_ratchet_relevance.py",
+      "sha256": "e13dd83542d25537741abd12019626ebb6d6f2f15afb4c12cb06928f311e57f4"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "не влияет: helper-модули relevance/ratchet вне runtime/UI, существующие контракты не изменены; lead fixed tests after executor-ui STUCK_GUARD."
+}

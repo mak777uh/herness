@@ -1,23 +1,20 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:46:37Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T11:49:48Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 1; active: 3; blocked: 62; done: 77
+- open: 0; active: 3; blocked: 62; done: 78
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-410` — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
-  - goal: P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-410` · impact 3 · M · tie 959 — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
+- —
 
 ## Активные
 
@@ -154,6 +151,7 @@
 
 ## Закрытые (последние)
 
+- `T-410` — PARTIAL · 2026-12-19T11:49:48Z — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
 - `T-408` — PARTIAL · 2026-12-19T11:46:37Z — P1 instruments inventory/apoptosis: bin/INVENTORY.md, caught_by, D-114 rent; parts CI/secrets check and flaky quarantine
 - `T-398` — PARTIAL · 2026-12-19T11:45:44Z — P2 current boot packet: generated CURRENT/BOOT, claim index, document taxonomy, AGENT-GUIDE build digest
 - `T-406` — PARTIAL · 2026-12-19T11:44:32Z — P1 canonical byte boundary: JCS+LF on seal boundary replaces per-file CRLF pins; EOL transport does not break digest tests
@@ -173,7 +171,6 @@
 - `T-419` — PARTIAL · 2026-12-19T11:03:55Z — Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope
 - `T-383` — PARTIAL · 2026-12-19T11:02:47Z — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
 - `T-382` — PARTIAL · 2026-12-19T10:56:59Z — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
-- `T-368` — PARTIAL · 2026-12-19T10:55:39Z — Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)
 
 ## Stuck-guard
 

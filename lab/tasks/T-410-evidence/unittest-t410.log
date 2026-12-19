@@ -1,0 +1,18 @@
+test_current_state_bytes_sums_files (__main__.T410.test_current_state_bytes_sums_files) ... ok
+test_gate_state_missing_baseline_fails_closed (__main__.T410.test_gate_state_missing_baseline_fails_closed) ... ok
+test_ratchet_allows_shrink_same_but_not_growth (__main__.T410.test_ratchet_allows_shrink_same_but_not_growth) ... ok
+test_relevance_separates_model_from_measure_and_prose (__main__.T410.test_relevance_separates_model_from_measure_and_prose) ... FAIL
+
+======================================================================
+FAIL: test_relevance_separates_model_from_measure_and_prose (__main__.T410.test_relevance_separates_model_from_measure_and_prose)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\lab\tasks\T-410-evidence\test_t410_ratchet_relevance.py", line 10, in test_relevance_separates_model_from_measure_and_prose
+    self.assertFalse(r["relevant"]); self.assertEqual(r["relation"], "measure-only")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+FAILED (failures=1)
