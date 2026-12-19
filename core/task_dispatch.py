@@ -154,6 +154,23 @@ def _plan_assignments(board: TaskBoard, agent_list: list[str], max_per_agent: in
 
 
 def _write_dispatch_file(path: Path, result: dict) -> None:
+    # T-439/T-438 integration: stamp dispatch projection with board source revision/sha256 and
+    # consistency counts so check_projection() can reject stale/legacy unstamped projections.
+    board_path = path.parent / "board.json"
+    try:
+        from core.dispatch_projection import SCHEMA, board_stamp
+        stamp = board_stamp(board_path)
+        board_data = json.loads(board_path.read_text(encoding="utf-8"))
+        live_open = sum(1 for t in (board_data.get("tasks") or []) if t.get("status") == "open")
+        remaining = sum(1 for t in (board_data.get("tasks") or []) if t.get("status") == "open")
+        result = dict(result)
+        result["schema"] = SCHEMA
+        result["source"] = stamp
+        result["open"] = live_open
+        result["remaining_open"] = remaining
+    except Exception:
+        # stamping best-effort only when board is readable; never mask original dispatch data
+        pass
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
