@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T09:27:27Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:16:54Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 33; active: 4; blocked: 62; done: 44
+- open: 30; active: 4; blocked: 62; done: 47
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-392` — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
-  - goal: System audit H-003: read_rows returns empty on read error and drops bad JSONL lines. Return ReadReport {rows,file_state,skipped_lines,trailing_partial,read_error,last_valid_offset}; valid rows visible but label partial N skipped; distinguish absent vs error vs empty; no auto rewrite. Tests mid-corrupt/trailing partial/read denied/missing/valid empty.
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
+- `T-386` — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
+  - goal: UI static audit 4.2: «Ответить все открытые» repeated inside every card and no count/confirm; unify one control above list: «Ответить на N открытых», preview X answers/Y skips, confirm/cancel, disable during submit, show per-card result no duplicates; primary local submit, skip secondary; empty=skip warning ≥13px and not color-only. Tests: 3 cards (1 filled 2 empty) -> preview 1 answer,2 skips, cancel nothing, confirm exactly 3 results no dup.  Wide audit F-70/F-28: batch answer preview/groups/consent; Rust submit_answer missing validation; coordinate T-418.
+  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-392` · impact 4 · M · tie 985 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
-  - acceptance: System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.
 - `T-386` · impact 4 · M · tie 982 — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
   - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-387` · impact 4 · M · tie 981 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
@@ -26,14 +24,10 @@
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-421` · impact 4 · M · tie 960 — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit
-  - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-422` · impact 4 · M · tie 960 — Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
 - `T-425` · impact 4 · M · tie 960 — Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball
   - acceptance: Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.
-- `T-435` · impact 4 · L · tie 1003 — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
-  - acceptance: Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.
 - `T-364` · impact 4 · L · tie 977 — History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)
   - acceptance: AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.
 - `T-394` · impact 4 · L · tie 976 — UI P1: UI board multi-file operation idempotency/recovery + stale-lock safety (mtime 15s cannot prove dead)
@@ -86,9 +80,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-393` — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract · owner: executor-ui · status: claimed
-- `T-414` — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp · owner: executor-research · status: claimed
+- `T-392` — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
+- `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -219,6 +213,9 @@
 
 ## Закрытые (последние)
 
+- `T-435` — PARTIAL · 2026-12-19T10:16:54Z — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
+- `T-414` — PASS · 2026-12-19T09:42:10Z — GrepTool deny policy parity + bounded reads/regex time + webfetch server-side max_bytes clamp
+- `T-393` — PASS · 2026-12-19T09:37:29Z — UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract
 - `T-434` — PASS · 2026-12-19T09:27:27Z — P1 protocol/dispatch/evidence invariants from external audit: N-PY-02/03/07/09/10/13/14/16/17/24/31/32 (claim blocked_by existence+terminal success; FAIL semantics; watcher idempotency (ref,SHA)+transaction report/marker; archive id collision; run_id/attempt_id; unread-first before side effects; dispatch projection revision; requeue actor+append-only; evidence digests regen; PARTIAL not accepted)
 - `T-400` — PASS · 2026-12-19T09:27:07Z — Research hypotheses G-1..G-7 prereg/measurement plan (proof-state, continuity, bounded slices, attention debt, two projections, unknown, coordination latency)
 - `T-391` — PASS · 2026-12-19T09:25:31Z — UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup
@@ -236,9 +233,6 @@
 - `T-427` — PASS · 2026-12-19T07:48:10Z — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent
 - `T-415` — PASS · 2026-12-19T07:00:45Z — Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix
 - `T-395` — PASS · 2026-12-19T06:54:08Z — Security P1 pre-activation gaps N-01..N-04: DNS peer pinning, per-run session namespace, Chrome profile copying, two HTTP policy paths
-- `T-366` — PASS · 2026-12-19T06:43:30Z — Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)
-- `T-365` — PASS · 2026-12-19T06:07:47Z — Interactive/background scheduler R0: explicit owner turn state, interruptible bounded slices (Agent Environment R0 Phase 3; D-149)
-- `T-381` — PASS · 2026-12-19T06:00:04Z — UI P1 adaptive layout guard + headless layout gate: 960/1024/1280@150%, panels ≤ width, feed>0; overlays/collapsible; line-length CPL
 
 ## Stuck-guard
 

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T09:27:27Z",
+"updated_at": "2026-12-19T10:16:54Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3915,13 +3915,13 @@
 "kind": "build",
 "goal": "System audit H-003: read_rows returns empty on read error and drops bad JSONL lines. Return ReadReport {rows,file_state,skipped_lines,trailing_partial,read_error,last_valid_offset}; valid rows visible but label partial N skipped; distinguish absent vs error vs empty; no auto rewrite. Tests mid-corrupt/trailing partial/read denied/missing/valid empty.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 985,
 "created_at": "2026-12-19T01:58:30Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:37:52Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -3941,25 +3941,84 @@
 "kind": "build",
 "goal": "System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.",
 "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 986,
 "created_at": "2026-12-19T01:58:30Z",
 "claimed_at": "2026-12-19T09:25:37Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:37:29Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/lib-t393-store.log",
+"rc": 0,
+"sha256": "a22a153c98f464d63886bd7eec1e1e28a9da9447c911562ee224311d460fc616"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/lib-cells.log",
+"rc": 0,
+"sha256": "e0988bc4b9a8be6c28746b7c8e567deff7a36786e2d08d66c4eb8a69832b1891"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/bin-t393-ui.log",
+"rc": 0,
+"sha256": "5df69193278ec98d1807cddd4b4919637ffa871b8b30b5e1a4de519b9de87ea5"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/bin-t391-regression.log",
+"rc": 0,
+"sha256": "b28c7aaa9d7518f5328c4b467e1a37f352704f338c4abff3c1f0b2d6b55ae83b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/lib-full.log",
+"rc": 101,
+"sha256": "6e0a4b940761f109bea3e63b7a9ab61a6b4f93c00fdc06775ab086ffd259e4a0"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-393-evidence/bin-full.log",
+"rc": 101,
+"sha256": "a14f332f9b9557fd683e5d2e03697e16c0b29674da7da8f6e1a33e5e9ac535c3"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-393-evidence/build-bins.log",
+"rc": 0,
+"sha256": "88a5b0e0ae350864eba5de9c50738f85b8aea30b9219c9af7faf45006f32e270"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\cells.rs",
+"sha256": "7df91fcc3742ae7d6fea0e85d00acbb7c292b076c03f9ee0df721d42e1df3cc8"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+"sha256": "a1527ee2f69b9a64db4a711f52aa36db614c4d7b030970b1e7ea89dbe3e34969"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-393-EXECUTOR.md",
+"sha256": "3e19f84481b5130d43cc6f6cc220719c9bfa39d0f7497998166b8084250ed720"
+}
+],
+"limitations": "Local committed slice only (herness-ui-rs 86c0608), not deployed to active GUI/prod/root. No live desktop screenshot; UI verified by real headless egui header gate. Full lib 212/1 and bin 21/2 failures are pre-existing epaint Dropped TexturesDelta tests unrelated to T-393. Tests ran with TEMP/TMP=target/tmp/t391 due to sandbox os error 5 on default temp. Durability classes are a tested contract; not every save call site auto-wired to save_class.",
+"reason": "Store now reports load source (primary/LKG/default) with error/digest/mtime/backup and surfaces a visible degraded header banner; save uses unique tmp+fsync+atomic rename and returns LKG errors; critical UI handlers check save result and only confirm after Ok; durability classes defined; tests cover faults.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "Store recovery status and save-error visibility."
+"ui_note": "Store recovery status and save-error visibility.",
+"ui_evidence": "Degraded-state banner verified headless egui gate (cargo test --bin herness-ui t393, rc 0; log lab/tasks/T-393-evidence/bin-t393-ui.log): header paints «восстановлено из резервной копии», sha256, state.json.lkg when Store loaded from LKG after corrupt primary; focused save-error paths tested in lib-t393-store.log; report lab/reports/T-393-EXECUTOR.md; source C:/111/herness-ui-rs/src/cells.rs, C:/111/herness-ui-rs/src/app.rs."
 },
 {
 "id": "T-394",
@@ -5090,25 +5149,97 @@
 "kind": "fix",
 "goal": "F-03/F-22. Apply common _denied to GrepTool (.env/credentials.yaml refused like ReadTool), cap bytes/time/regex/caller params. webfetch server max_bytes independent of model number; bounded chunks; huge max_bytes test.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
 "claimed_at": "2026-12-19T09:27:13Z",
-"finished_at": null,
+"finished_at": "2026-12-19T09:42:10Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "repro-before.txt: pre-fix GrepTool read .env and credentials.yaml secrets; max_results=100000 returned 300 lines; ToolRouter passed 10**12 to webfetch.fetch",
+"rc": 0,
+"sha256": "749c6ae346e73c68b940b73a4363c9599e808a788860eb8165e93ec3249605f1"
+},
+{
+"kind": "command",
+"ref": "repro-after.txt: GrepTool refuses .env/credentials.yaml (no secrets), max_results=100000 capped to 120 results; webfetch.MAX_FETCH_BYTES=1000000 exported, ToolRouter passes clamped 1000000",
+"rc": 0,
+"sha256": "92a35bb7d07a8957ad6fe9442bdb266b6ef984f4cbfa49347872c938c8463393"
+},
+{
+"kind": "test",
+"ref": "unittest tests/test_t414_tools_hardening.py: 15/15 OK (GrepTool deny parity with ReadTool, nested denied paths, caller caps, backtracking regex refused exit 2, bytes/time markers, webfetch server clamp huge max_bytes bounded chunks, router clamps model bytes/timeout, read limit cannot exceed cap)",
+"rc": 0,
+"sha256": "57ae5357f4f81530f5b00fc884271113024835dbc419e19f7b52126462209436"
+},
+{
+"kind": "test",
+"ref": "regression tests/test_tools.py: 6/6 ok",
+"rc": 0,
+"sha256": "21adc855442c2ea9549c7a667d82c43bb510ce7f7af8fd37ea0579446a16feb8"
+},
+{
+"kind": "test",
+"ref": "regression tests/test_webfetch.py: 6/6 ok (local loopback only)",
+"rc": 0,
+"sha256": "073c64636b954c216c6f4306cde123a84989f00d0e55bd22a50f783b3836bb0b"
+},
+{
+"kind": "test",
+"ref": "regression tests/t395_net_security_cases.py: 23/23 ok",
+"rc": 0,
+"sha256": "440bbc14e4bbcfbaa7a2fe573648f7cb007da76ed08eace4f23968e797b1090e"
+},
+{
+"kind": "test",
+"ref": "regressions test_capabilities 4/4, test_live 7/7, test_report 5/5, test_m1_journal 0 failures, test_devmode_r0 OK, test_loop_flail 4/4, ask_user_cases 28/28, plan_cases 35/35 (rc=0, logs in lab/tasks/T-414-evidence/)",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "core/tools.py",
+"sha256": "649079c68aee6f5840d234a3a1efeec8125e83d4a2583c5d426124720dda2739"
+},
+{
+"kind": "file",
+"ref": "core/webfetch.py",
+"sha256": "b9be697ccfbae8fd1e089886b16fccae3d9a926de72ed9ebedbf924a0c0ac90e"
+},
+{
+"kind": "file",
+"ref": "tests/test_t414_tools_hardening.py",
+"sha256": "1f2292c6cb30ba5d47d785210c61822a2061ecdf32236d4e02b5a1d57e1e553d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-414-evidence/repro.py",
+"sha256": "6de9d03458888394e37624d8c8a985fc58975f2017630f827a33e27b33bca056"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-414-evidence/repro-before.txt",
+"sha256": "749c6ae346e73c68b940b73a4363c9599e808a788860eb8165e93ec3249605f1"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-414-EXECUTOR.md",
+"sha256": "12bde6b18c3d13f7e78af559d285d2d3661691881bd322e1b2215840ed7dff1c"
+}
+],
+"limitations": "Regex-time bound is fail-closed rejection of backtracking-prone patterns (quantified groups/negated classes heuristic) plus deadline checks between lines; not a universal Python re timeout (re cannot be interrupted; a worker thread hangs on GIL as reproduced). Deny policy is path-based before open, same as ReadTool; content-based secret detection not covered. ListTool unchanged. No external network; loopback-only tests; synthetic temp secrets only. Tests test_t414_tools_hardening 15/15, existing tools 6/6, webfetch 6/6, t395 23/23 plus regressions rc=0. Python 3.13. Repo context has unrelated untracked files from other executors, untouched.",
+"reason": "F-03 fixed for GrepTool: common _denied applied before opening (incl nested/symlink), bounded streaming reads with byte/time budgets, caller max_results/glob/pattern capped and validated; ReadTool limit+bytes bounded. F-22 fixed: webfetch server-side MAX_FETCH_BYTES clamp + bounded chunk reads + timeout ceiling, ToolRouter clamps model-supplied max_bytes/timeout. Repro before/after and 15 new tests + regressions green.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Tool backend; no UI."
+"ui_note": "Backend Python tool hardening only; no UI change."
 },
 {
 "id": "T-415",
@@ -5359,13 +5490,13 @@
 "kind": "fix",
 "goal": "F-19/F-20/F-31/F-34/F-49/F-62. Board.save reject payload >1MiB before write (T-379 shrunk board; enforce); health metric size. cmd_live/budget nonzero on flail/budget/incomplete/internal; WIP classes shared dispatch/lead_cycle/task_loop; eligibility before priority, aging/fair shares; QuestionQueue tied to lifecycle with answered/superseded/not_applicable+reason link and block types; rejected resubmit path. Tests.  Wide audit v2 §12.12/12.13: typed cancellation as claim/submit with operation ID; owner cancel/intent revision stops new issuance, old passport stale; typed outcomes.",
 "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-19T04:50:12Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T09:42:34Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -6204,25 +6335,59 @@
 "kind": "fix",
 "goal": "External audit T-432 (PR #5, pinned 782a9a5) triage; see docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md. Implement minimal tested slices; re-check each finding against current HEAD first (board moved since pin); coordinate with existing T-424/T-416/T-417/T-429/T-391/T-385/T-394; evidence/report/commit; no secrets/active prod.",
 "acceptance": "Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "lead",
 "impact": 4,
 "cost": "L",
 "tie": 1003,
 "created_at": "2026-12-19T09:17:11Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-19T09:52:32Z",
+"finished_at": "2026-12-19T10:16:54Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "C:/111/herness-ui-rs/src/app.rs",
+"sha256": "9b00338882126311c3434bfefbecbeeb01170e7ad914831a3ea7dc37893019e0"
+},
+{
+"kind": "file",
+"ref": "C:/111/herness-ui-rs/src/worker.rs",
+"sha256": "4c115146265264cdf6e5f61da2c1f0eedeeeb98d8c58bf5a3da3c9512717a1b3"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-435-evidence/cargo-test-t435.log",
+"rc": 0,
+"sha256": "cf4c66acea2f0549fd335fd825222ff6df9c4674cd180bd932f0990e7f6a9499"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-435-evidence/cargo-test-t391.log",
+"rc": 0,
+"sha256": "61132a6f600f5e913026effa31d7618fb6c9e347398f215e051f3af2c650db32"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-435-evidence/cargo-check.log",
+"rc": 0,
+"sha256": "ec0870533539c5c863ef1ba9af6d2e291e753c893980c3ffa43c75ae1019e741"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-435-evidence/cargo-test-t435.log"
+}
+],
+"limitations": "Only unit/headless UI tests; no live GUI screenshot/manual CUA; t435 guard tied to job_id assigned at enqueue; old callsites missing job_id fall back to running_cell check; broad UI suite known pre-existing epaint failures not re-run; active prod GUI not restarted; other T-435 N-UI findings open.",
+"reason": "T-435 srez 1/3 only: job_id/attempt guard for late/duplicate WorkerEvent::Finished; Manual Finish refuses while any run active; Manual Release clears active run/job identity before releasing. cargo tests t435 2/2 pass, existing t391 headless UI gate 1/1 pass, cargo check rc 0. Remaining audit N-UI items not implemented (Retry payload/kind, draft durability, UNKNOWN transport!=success, goal execution PASS, etc.). Active GUI not deployed/restarted.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
-"ui_note": "UI/GUI herness-ui-rs race/settings hygiene; needs ui_evidence"
+"ui_note": "UI/GUI herness-ui-rs race job identity; headless tests evidence",
+"ui_evidence": "Headless egui/unit gates only, no live screenshot: cargo test --bin herness-ui t435 -> 2 passed (log lab/tasks/T-435-evidence/cargo-test-t435.log), existing t391 headless gate 1 passed (cargo-test-t391.log), cargo check --bin herness-ui rc0 (cargo-check.log); source C:/111/herness-ui-rs/src/app.rs, C:/111/herness-ui-rs/src/worker.rs; no deploy to active GUI."
 },
 {
 "id": "T-436",

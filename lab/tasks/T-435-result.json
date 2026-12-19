@@ -1,0 +1,39 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-435 srez 1/3 only: job_id/attempt guard for late/duplicate WorkerEvent::Finished; Manual Finish refuses while any run active; Manual Release clears active run/job identity before releasing. cargo tests t435 2/2 pass, existing t391 headless UI gate 1/1 pass, cargo check rc 0. Remaining audit N-UI items not implemented (Retry payload/kind, draft durability, UNKNOWN transport!=success, goal execution PASS, etc.). Active GUI not deployed/restarted.",
+  "limitations": "Only unit/headless UI tests; no live GUI screenshot/manual CUA; t435 guard tied to job_id assigned at enqueue; old callsites missing job_id fall back to running_cell check; broad UI suite known pre-existing epaint failures not re-run; active prod GUI not restarted; other T-435 N-UI findings open.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/app.rs",
+      "sha256": "9b00338882126311c3434bfefbecbeeb01170e7ad914831a3ea7dc37893019e0"
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/src/worker.rs",
+      "sha256": "4c115146265264cdf6e5f61da2c1f0eedeeeb98d8c58bf5a3da3c9512717a1b3"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-435-evidence/cargo-test-t435.log",
+      "sha256": "cf4c66acea2f0549fd335fd825222ff6df9c4674cd180bd932f0990e7f6a9499",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-435-evidence/cargo-test-t391.log",
+      "sha256": "61132a6f600f5e913026effa31d7618fb6c9e347398f215e051f3af2c650db32",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-435-evidence/cargo-check.log",
+      "sha256": "ec0870533539c5c863ef1ba9af6d2e291e753c893980c3ffa43c75ae1019e741",
+      "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-435-evidence/cargo-test-t435.log"
+    }
+  ]
+}
