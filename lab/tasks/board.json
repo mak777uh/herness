@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:53:06Z",
+"updated_at": "2026-12-19T17:53:55Z",
 "tasks": [
 {
 "id": "T-201",
@@ -9613,25 +9613,44 @@
 "kind": "research",
 "goal": "Owner Orca audit (T-468) subtask 3: full deep-dive into stablyai/orca UI/UX (desktop/mobile/web screens, panels, states, navigation, design system, accessibility) and remote/mobile runtime/sync/multidevice protocols; gather screenshots/media from repo/docs, document UX strengths to borrow for Herness UI/herness-ui-rs. Write docs/audits/ORCA-UI-REMOTE-20261219.md (pinned SHA, CODE/TEST/REPORTED), adoption plan table, licenses/attribution notes. Read-only no accounts/keys/activation. Commit/push regularly.",
 "acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 2000,
 "created_at": "2026-12-19T17:45:42Z",
 "claimed_at": "2026-12-19T17:52:30Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:53:54Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "command",
+"ref": "10 pinned MDX docs downloaded from stablyai/orca@a897b7b and hashed; tree.json (T-470) gives renderer/mobile/cloud counts",
+"rc": 0,
+"sha256": "e222697ee788c598d320fbf0f4759096937dabde64fc676b94c7f19d36afaba9"
+},
+{
+"kind": "file",
+"ref": "docs/audits/ORCA-UI-REMOTE-20261219.md",
+"sha256": "11e14162d8e1d7dcd9e113ec08c9c5090eb85da63ccd1f43dafa39b61736e3d2"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-471-EXECUTOR.md",
+"sha256": "26c87b2a56c66f2f7bf90750b51bddbcfc23d0814a1e1da3b29a123942f2fa97"
+}
+],
+"limitations": "Docs-level UI/remote/mobile review at pinned SHA: 10 MDX docs read (REPORTED); screenshots/videos not downloaded; renderer/mobile/cloud source not reviewed beyond file names; remote/rpc/relay protocols and accessibility UNKNOWN; no app/account/keys launched.",
+"reason": "ORCA UI/UX & remote/mobile deep dive: desktop renderer structure, themes/contrast rules, tabs/panes/splits, session restore, notifications/activity inbox, markdown editor; mobile companion; remote worktrees/cloud/relay names; adoption table for Herness UI/herness-ui-rs (P1 status model, session restore, inbox/notifications, theme tokens; P2 mobile/markdown) + license notes. PARTIAL: documentation-level.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "External product audit; no Herness code changes"
+"ui_note": "Research report only; no UI code change; real Orca/mobile UI not launched.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: UI/UX and remote/mobile findings + adoption table (docs only); no runtime change."
 },
 {
 "id": "T-472",
@@ -9681,6 +9700,32 @@
 "ui_note": "Docs/kit only; no UI",
 "agent_impact": "no",
 "agent_note": "не влияет: compat kit/pin + docs only; no runtime action"
+},
+{
+"id": "T-474",
+"title": "AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок",
+"kind": "research",
+"goal": "Владелец 19.12 20:58 (уточнение к T-467 BROWSER-OWNER-SESSION-R0): не личный профиль владельца по умолчанию — отдельный «Herness Browser Profile» (свой браузер для агентов), куда владелец сам постепенно логинится в свои сервисы (Google и т.д.), чтобы агенты могли ими пользоваться. Нужно из первых принципов спроектировать оптимальным образом: (1) agent-friendly браузерный профиль/транспорт, похожий по идее на OpenCode Browse (расширение/relay/CDP/MCP как транспорт), но без доступа к личному профилю владельца; (2) владелец НЕ смотрит в этот браузер постоянно — браузер должен быть удобен для управления агентом (не только человеком): программный API/структурированный DOM/accessibility tree/extraction, детерминированные селекторы, tabs/leases, наблюдаемость, скриншоты по запросу; (3) избегать блокировок как бота: «человеческий» браузер (реальный Chrome/Chromium с постоянным агентским профилем, стандартный fingerprint/настройки/расширения владельца по выбору, нормальная сетевая среда), вежливое поведение (ratelimits, сроки/attempts, robots/ToS, typed refusal при CAPTCHA/consent, человек-в-цикле для логина/2FA/платежей), не обещать обход защит; (4) отдельные Herness Browser Profile vs Owner-Lent Tab; (5) модель угроз: секреты/cookies остаются в профиле браузера, не отдаются агенту; egress учитывать; untrusted content; capability lease observe/navigate/interact; (6) исследовать кандидатов: OpenCode Browse (anomalyco/browse), Playwright persistent context, browser-use/Stagehand, Chrome CDP; выбрать, что брать/адаптировать; (7) первый R0 должен быть без активации личного профиля/без установки в него: дизайн-док docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md + prereg сравнения HTTP R0 vs isolated Playwright vs OpenCode Browse/agent profile vs Owner-Lent Tab; метрики успешность, логины, challenges, latency, tokens/bytes, side-effects; (8) добавить это в T-467 как приложение-направление; (9) не менять ещё активный профиль/расширение без явного разрешения — это research/design этап.",
+"acceptance": "Research/design doc + prereg + comparison, честные ограничения (не обход ботов, не гарантии fingerprint), без установки/активации личного браузера владельца.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 5,
+"cost": "M",
+"tie": 988,
+"created_at": "2026-12-19T17:53:44Z",
+"claimed_at": "2026-12-19T17:53:55Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Research/design; no UI"
 }
 ]
 }

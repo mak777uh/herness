@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:53:06Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:53:55Z`.
 
 ## Сводка
-- всего задач: 178
-- open: 0; active: 4; blocked: 62; done: 112
+- всего задач: 179
+- open: 0; active: 4; blocked: 62; done: 113
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,7 +21,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-471` — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca) · owner: executor-research · status: claimed
+- `T-474` — AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -152,6 +152,7 @@
 
 ## Закрытые (последние)
 
+- `T-471` — PARTIAL · 2026-12-19T17:53:54Z — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
 - `T-472` — PASS · 2026-12-19T17:53:06Z — GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)
 - `T-468` — PARTIAL · 2026-12-19T17:52:30Z — ORCA FULL AUDIT (owner 19.12): полный неспешный аудит stablyai/orca — код, плагины, архитектура, функции, платформа desktop/mobile/remote и bots/subscription; выбрать всё интересное для Herness и предложить как забрать себе (отчёт + план + прототип-срезы)
 - `T-470` — PARTIAL · 2026-12-19T17:51:17Z — ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)
@@ -171,7 +172,6 @@
 - `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
 - `T-454` — PASS · 2026-12-19T17:20:14Z — P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures
 - `T-453` — PASS · 2026-12-19T17:18:59Z — P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests
-- `T-452` — PASS · 2026-12-19T17:17:33Z — P1 web_search Q9/Q10: budget/rate-limit/retry/fallback controller helper (token bucket per agent+cell, typed refusals, bounded retry backoff, fallback provider chain, no sleep in tests)
 
 ## Stuck-guard
 

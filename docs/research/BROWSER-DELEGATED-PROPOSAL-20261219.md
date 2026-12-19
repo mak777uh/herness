@@ -84,3 +84,8 @@ Herness agent → Browse local relay (Rust) → authenticated WebSocket → Chro
 - Не давать произвольный JS/eval/WebMCP/сетевой дамп/upload/cookies общему агенту.
 - Не отменять старое ограничение на пользовательскую Chrome-сессию глобально.
 - Внешний обзор — материал от владельца; публичный README проверен частично (наличие/структура), но не является полным security-аудитом; установка/код не запускались.
+
+
+## 11. Уточнение 19.12 20:58 — Agent-Friendly Herness Browser Profile (T-474)
+
+Смотри приложение `docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md`: для агентов планируется отдельный «Herness Browser Profile» (не личный профиль владельца), куда владелец постепенно сам входит в свои сервисы (Google и т.д.); браузер должен быть удобен агенту (семантическое дерево/стабильные ссылки/типизированные операции/наблюдаемость), реальный Chrome + постоянный профиль + вежливые лимиты и typed refusal/handoff для challenge/2FA, без обещаний обхода антибота. Вариант: OpenCode Browse (upstream) как транспорт в отдельном профиле + наш capability-adapter; Playwright persistent — резерв; Owner-Lent Tab остаётся разовым режимом. Статус: R0 research/design, ничего не установлено/не активировано.
