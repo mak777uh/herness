@@ -1,0 +1,30 @@
+{
+  "tools": [
+    "code_workbench",
+    "web_search",
+    "workspace_write"
+  ],
+  "tests": [
+    "python tests/test_devmode_r0.py -v",
+    "Ran 18 tests ... OK (18/18)"
+  ],
+  "limitations": "In-process audit hook sandbox, not OS sandbox; web_search R0 PARTIAL (T-429 23/34 green); HERNESS_DEV_MODE=1 must be explicitly set; additive devmode.live not default wiring; no arbitrary host shell.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "devmode/registry.py",
+      "sha256": "ca6b4ba59c8b198f72b694911504b471682c166e435f6f6a3b010bb8e4ec2d57"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_devmode_r0.py",
+      "sha256": "4907a2b746d53696880ac5e71220d2aadcdc567c6f28d74aec0a4d0196f32321"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-252-evidence/unittest.log",
+      "sha256": "59aea8870ab727464af4c0a93a9d9b9e22a2d377ff8b8b52d228775a6e6ef5cb"
+    }
+  ],
+  "verdict": "PASS"
+}

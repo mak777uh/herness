@@ -940,6 +940,13 @@
    "runner": "unittest",
    "minimum_collected": 35,
    "minimum_executed": 35
+  },
+  {
+   "id": "test_devmode_r0.py",
+   "path": "tests/test_devmode_r0.py",
+   "runner": "unittest",
+   "minimum_collected": 18,
+   "minimum_executed": 18
   }
  ],
  "rust": [

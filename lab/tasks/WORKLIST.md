@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:05:38Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T08:11:15Z`.
 
 ## Сводка
 - всего задач: 136
-- open: 40; active: 2; blocked: 62; done: 32
+- open: 40; active: 1; blocked: 62; done: 33
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -99,7 +99,6 @@
 
 ## Активные
 
-- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages) · owner: qwen-dev · status: claimed
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 
 ## Заблокированные и вопросы
@@ -231,6 +230,7 @@
 
 ## Закрытые (последние)
 
+- `T-252` — PASS · 2026-12-19T08:11:15Z — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
 - `T-429` — PARTIAL · 2026-12-19T08:03:17Z — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
 - `T-428` — PASS · 2026-12-19T07:52:34Z — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell
 - `T-427` — PASS · 2026-12-19T07:48:10Z — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent
@@ -250,7 +250,6 @@
 - `T-412` — PASS · 2026-12-19T03:38:41Z — Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings
 - `T-411` — PASS · 2026-12-19T03:12:59Z — Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)
 - `T-380` — PASS · 2026-12-19T03:01:33Z — UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters
-- `T-390` — PASS · 2026-12-19T02:46:20Z — P0 green gate: repair broken links/absolute paths, external-evidence manifest with SHA, rerun gates --profile auto; coordinate board T-379
 
 ## Stuck-guard
 

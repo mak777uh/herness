@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T08:05:38Z",
+"updated_at": "2026-12-19T08:11:15Z",
 "tasks": [
 {
 "id": "T-201",
@@ -1359,23 +1359,41 @@
 "kind": "build",
 "goal": "Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.",
 "acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
-"status": "claimed",
+"status": "done",
 "owner": "qwen-dev",
 "impact": 5,
 "cost": "M",
 "tie": 997,
 "created_at": "2026-12-15T22:40:16Z",
 "claimed_at": "2026-12-19T08:05:38Z",
-"finished_at": null,
+"finished_at": "2026-12-19T08:11:15Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "devmode/registry.py",
+"sha256": "ca6b4ba59c8b198f72b694911504b471682c166e435f6f6a3b010bb8e4ec2d57"
+},
+{
+"kind": "file",
+"ref": "tests/test_devmode_r0.py",
+"sha256": "4907a2b746d53696880ac5e71220d2aadcdc567c6f28d74aec0a4d0196f32321"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-252-evidence/unittest.log",
+"sha256": "59aea8870ab727464af4c0a93a9d9b9e22a2d377ff8b8b52d228775a6e6ef5cb"
+}
+],
+"limitations": "In-process audit hook sandbox, not OS sandbox; web_search R0 PARTIAL (T-429 23/34 green); HERNESS_DEV_MODE=1 must be explicitly set; additive devmode.live not default wiring; no arbitrary host shell.",
 "reason": null,
 "question": null,
 "controls": null,
 "trace_id": "legacy:owner-q1",
-"blocked_by": []
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend dev-tools registry/capability flag; no UI change"
 },
 {
 "id": "T-253",

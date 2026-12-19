@@ -1,0 +1,23 @@
+test_all_dev_tools_refused_when_off (__main__.CapabilityFlagTests.test_all_dev_tools_refused_when_off) ... ok
+test_env_off_by_default (__main__.CapabilityFlagTests.test_env_off_by_default) ... ok
+test_live_specs_only_when_on (__main__.CapabilityFlagTests.test_live_specs_only_when_on) ... ok
+test_router_unchanged_without_dev_mode (__main__.CapabilityFlagTests.test_router_unchanged_without_dev_mode) ... ok
+test_unknown_dev_tool (__main__.CapabilityFlagTests.test_unknown_dev_tool) ... ok
+test_bad_mode_and_action (__main__.WebSearchTests.test_bad_mode_and_action) ... ok
+test_stub_search_and_open_via_broker (__main__.WebSearchTests.test_stub_search_and_open_via_broker) ... ok
+test_typed_refusal (__main__.WebSearchTests.test_typed_refusal) ... ok
+test_apply_patch_path_escape (__main__.WorkbenchTests.test_apply_patch_path_escape) ... ok
+test_arbitrary_command_refusals (__main__.WorkbenchTests.test_arbitrary_command_refusals) ... ok
+test_bad_ws_and_rollback_token (__main__.WorkbenchTests.test_bad_ws_and_rollback_token) ... ok
+test_failing_tests_and_patch_breaks_test (__main__.WorkbenchTests.test_failing_tests_and_patch_breaks_test) ... ok
+test_snapshot_dry_run_apply_tests_verify_rollback (__main__.WorkbenchTests.test_snapshot_dry_run_apply_tests_verify_rollback) ... ok
+test_snapshot_source_guard (__main__.WorkbenchTests.test_snapshot_source_guard) ... ok
+test_create_read_patch_write_rollback (__main__.WorkspaceWriteTests.test_create_read_patch_write_rollback) ... ok
+test_path_escape_refusals (__main__.WorkspaceWriteTests.test_path_escape_refusals) ... ok
+test_secret_name_refused_on_read (__main__.WorkspaceWriteTests.test_secret_name_refused_on_read) ... ok
+test_wrong_base_hash_on_write_and_create (__main__.WorkspaceWriteTests.test_wrong_base_hash_on_write_and_create) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.749s
+
+OK

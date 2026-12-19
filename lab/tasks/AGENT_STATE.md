@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T08:05:38Z`; задач: 136; open: 40; active: 2; blocked: 62; done: 32; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T08:11:15Z`; задач: 136; open: 40; active: 1; blocked: 62; done: 33; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-424` — Evidence truth R1: proof states + validate content hashes, append-only supersedes old results, verification_record digest, verify_claims/journal SKIP/UNKNOWN nonzero, portable refs, T-338 result
@@ -9,7 +9,6 @@
 
 ## Активные
 
-- `T-252` — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages) (owner: qwen-dev)
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 
 ## Вопросы, требующие ответа
