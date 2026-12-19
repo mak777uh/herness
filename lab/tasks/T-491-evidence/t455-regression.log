@@ -1,0 +1,25 @@
+test_data_vs_instruction (__main__.ClassificationTests.test_data_vs_instruction) ... ok
+test_decision_table_covers_reasons (__main__.ClassificationTests.test_decision_table_covers_reasons) ... ok
+test_parse_authority (__main__.ClassificationTests.test_parse_authority) ... ok
+test_peer_mismatch_and_peer_required (__main__.DnsRebindingTests.test_peer_mismatch_and_peer_required) ... ok
+test_blocked_ipv4 (__main__.IpPolicyTests.test_blocked_ipv4) ... ok
+test_blocked_ipv6_and_ipv4_mapped (__main__.IpPolicyTests.test_blocked_ipv6_and_ipv4_mapped) ... ok
+test_peer_blocked_and_invalid (__main__.IpPolicyTests.test_peer_blocked_and_invalid) ... ok
+test_chain_peer_mismatch_and_scheme (__main__.RedirectChainTests.test_chain_peer_mismatch_and_scheme) ... ok
+test_cross_host_redirect_policy (__main__.RedirectChainTests.test_cross_host_redirect_policy) ... ok
+test_downgrade_denied (__main__.RedirectChainTests.test_downgrade_denied) ... ok
+test_hop_limit (__main__.RedirectChainTests.test_hop_limit) ... ok
+test_redirect_hop_to_disallowed_host_or_ip (__main__.RedirectChainTests.test_redirect_hop_to_disallowed_host_or_ip) ... ok
+test_redirect_without_location (__main__.RedirectChainTests.test_redirect_without_location) ... ok
+test_simple_chain_ok_same_host (__main__.RedirectChainTests.test_simple_chain_ok_same_host) ... ok
+test_allowed_basic (__main__.UrlPolicyTests.test_allowed_basic) ... ok
+test_bad_authority (__main__.UrlPolicyTests.test_bad_authority) ... ok
+test_credentials_refused (__main__.UrlPolicyTests.test_credentials_refused) ... ok
+test_host_allowlist_exact_case_idna_trailing_dot (__main__.UrlPolicyTests.test_host_allowlist_exact_case_idna_trailing_dot) ... ok
+test_ports (__main__.UrlPolicyTests.test_ports) ... ok
+test_scheme_only_http_https (__main__.UrlPolicyTests.test_scheme_only_http_https) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.009s
+
+OK
