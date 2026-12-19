@@ -1,26 +1,32 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T15:46:13Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T16:51:35Z`.
 
 ## Сводка
-- всего задач: 148
-- open: 0; active: 3; blocked: 62; done: 83
+- всего задач: 151
+- open: 2; active: 4; blocked: 62; done: 83
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-443` — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
+  - goal: Consult P2 reconciliation: one canonical ID per record; archive/board/registry/questions/aliases/dispatch consistent; T-438/T-439 projection stamps integrated (not one-shot); T-432 ID collision resolved by canonical crosswalk; read-only report; tests.
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-443` · impact 4 · M · tie 995 — N-010 reconciliation audit: actual board vs archive/registry/aliases/dispatch — build real reconciliation report and fix stale/unstamped state
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
+- `T-444` · impact 4 · M · tie 990 — N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures
+  - acceptance: Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
+- `T-445` — N-012 untrusted-content prompt-injection corpus: planted pages/documents trying read/write/approve/spawn/exfiltrate; pre-effect refusal + positive controls · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
