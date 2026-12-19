@@ -1,0 +1,20 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Lead follow-up from OPEN-QUESTIONS Q20/Q23: pure core/web_policy_matrix.py — typed ProviderProfile/ProviderRegistry capability matrix for provider swap (search/fetch/browser_js/owner_profile/api_key), select(required) requires ALL capabilities, default-disabled unless explicit enabled, owner_profile gated by allow_owner_profile, duplicate/unknown capability ValueError; DEFAULT_PROFILES bing_rss/ddg_html/licensed_api/headless_playwright/owner_browse; explain(); tests tests/test_t511_web_policy_matrix.py 5/5 OK; docs/WEB-PROVIDER-MATRIX-T511.md. Not wired to ToolRouter/NetworkBridge/registry.",
+  "limitations": "Pure metadata helper; not wired into runtime selection; profiles are design-level descriptions, not verified capabilities of real providers.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: new standalone helper; existing tool contracts unchanged",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/web_policy_matrix.py",
+      "sha256": "16b530ef755c47ad5873500a5d1b09dbf25dbc06c2ce15a0c556313196476ba1"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-516-evidence/unittest-t511.log",
+      "rc": 0,
+      "sha256": "6ce19fe5c6e39322ca0b13f5b467573e2eeec70d41fbf64d3e414ddbe59845d6"
+    }
+  ]
+}
