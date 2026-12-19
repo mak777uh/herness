@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T05:39:34Z",
+"updated_at": "2026-12-19T05:40:16Z",
 "tasks": [
 {
 "id": "T-201",
@@ -3171,13 +3171,13 @@
 "kind": "build",
 "goal": "UI code review findings 6–8: reproduce CentralPanel 0px at 960@150% with sidebar300+right340 via layout_with_right/feed_column/headless tests; invariant panels sum≤width and feed>0 for 960/1024/1280 at 150%; sidebar overlay/drawer Ctrl+B below ~1100pt, right overlay/auto-close/clamp; make sidebars collapsible with remembered state; measure line length 88 CPL at 760→prose ~680 (79 CPL), code can be wider; tests; no redesign. UI static audit 4.8/8.2: include 900×600, 900–960, 130/150%, long project names, header overflow in headless and live matrix; static audit says runtime overflow unproven so reproduce before claiming. UI-REVIEW artifact UR-06/07/08: apply P2 composer relief contract + ur06_tests; kill criterion: if screenshot 900×600@150% after fix does not show feed ≥200pt → rollback; matrix 900/960/1152/1280/1440/1600 × zoom1/1.15/1.3/1.5 × right on/off; header wrap; tool baseline; CPL 760→680 A/B.\n[MERGED T-375] UI audit 19.12: all scroll containers visible affordance (scrollbar/continuation cue), last row not clipped, wheel+keyboard; sidebar/inbox/tree/composer/extras; active tab consistently clear; narrow Goal Map hint not overlapping zoom; check 1280×720,1536×864,900×700; no redesign; live CUA interaction evidence. Recheck VF-343-1 against T-344 fixed state.",
 "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "herness-dev",
 "impact": 5,
 "cost": "L",
 "tie": 991,
 "created_at": "2026-12-19T01:47:16Z",
-"claimed_at": null,
+"claimed_at": "2026-12-19T05:40:16Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
