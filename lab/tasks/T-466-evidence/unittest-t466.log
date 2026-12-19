@@ -1,0 +1,11 @@
+test_deprecated_note_does_not_claim_canonical (__main__.ManifestTests.test_deprecated_note_does_not_claim_canonical) ... ok
+test_docs_point_to_one_canonical_entry (__main__.ManifestTests.test_docs_point_to_one_canonical_entry) ... ok
+test_helper_modules_exist (__main__.ManifestTests.test_helper_modules_exist) ... ok
+test_manifest_schema_and_canonical_paths_exist (__main__.ManifestTests.test_manifest_schema_and_canonical_paths_exist) ... ok
+test_test_manifest_lists_existing_test_files (__main__.ManifestTests.test_test_manifest_lists_existing_test_files) ... ok
+test_wsr0_exports_expected_api_symbols (__main__.ManifestTests.test_wsr0_exports_expected_api_symbols) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.103s
+
+OK

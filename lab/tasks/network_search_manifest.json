@@ -1,0 +1,140 @@
+{
+  "schema": "herness.network-search.manifest.v1",
+  "generated_at_utc": "2026-12-19T17:43:41Z",
+  "task_id": "T-466",
+  "owner": "executor-research",
+  "readiness_status": "PARTIAL/not-production",
+  "canonical_module": "herness_search/wsr0.py",
+  "canonical_cli": "bin/wsr0_search.py",
+  "canonical_wrapper_legacy": "bin/web_search_r0.py (thin CLI wrapper delegating to core/web_search_r0.py; kept for doc examples, NOT the canonical T-429 entry)",
+  "api_version": "herness.search.r0.v1",
+  "api_contract": {
+    "request": "Request(state_root, run_id, cell_id, mode in {stub,live}, command in {search,open}, value)",
+    "entry": "process(Request) -> dict response with live:false for stub; failures as typed {code,message,stage}",
+    "policy": "Policy.build(allowlist=DEFAULT_ALLOWLIST, ports (80,443), https only? -> http/https default ports); exact host allowlist; pinned DNS + peer verification; canonical https for open",
+    "transports": "StubTransport (test-only, deterministic, offline) | live_fetch (pinned net_security.fetch_pinned, gated by explicit mode=live, never automatic fallback)",
+    "engines": [
+      "ddg-html (html.duckduckgo.com)",
+      "bing-rss (www.bing.com, format=rss)"
+    ],
+    "state_root_default": "runs/web-search-r0/<run>/<cell>/events.jsonl; one operation per process/cell; repeat run_id/cell_id refused state-error",
+    "limits_default": {
+      "max_bytes": 32000,
+      "max_chars": 6000,
+      "timeout_s": 8,
+      "max_redirects": 3
+    },
+    "tests": "python -B -m unittest tests.test_web_search_r0 -v",
+    "docs": "docs/NETWORK-SEARCH-R0.md"
+  },
+  "test_command": "python -B -m unittest tests.test_web_search_r0 -v",
+  "test_manifest": {
+    "tests/test_web_search_r0.py": {
+      "tests": 34,
+      "status": "collects after commit 39fb24d6 (tests/_web_r0_imports.py published); baseline 23 pass / 12 fail / 1 error per T-429 acceptance a4b07b97 — NOT green, tracked separately"
+    },
+    "tests/test_t449_web_result_normalize.py": {
+      "tests": 14,
+      "status": "green"
+    },
+    "tests/test_t451_web_content_extract.py": {
+      "tests": 16,
+      "status": "green"
+    },
+    "tests/test_t452_web_call_budget.py": {
+      "tests": 17,
+      "status": "green"
+    },
+    "tests/test_t453_web_query_plan.py": {
+      "tests": 14,
+      "status": "green"
+    },
+    "tests/test_t454_web_eval_metrics.py": {
+      "tests": 8,
+      "status": "green"
+    },
+    "tests/test_t455_web_egress_policy.py": {
+      "tests": 20,
+      "status": "green"
+    },
+    "tests/test_t458_web_privacy.py": {
+      "tests": 10,
+      "status": "green"
+    },
+    "tests/test_t459_web_provenance.py": {
+      "tests": 10,
+      "status": "green"
+    },
+    "tests/test_web_live_gating.py": {
+      "tests": 8,
+      "status": "green"
+    },
+    "tests/test_t461_web_tool_lease.py": {
+      "tests": 9,
+      "status": "green"
+    },
+    "tests/test_t457_web_search_pipeline.py": {
+      "tests": null,
+      "status": "present (owned T-457); not re-run in T-466 inventory"
+    }
+  },
+  "deprecated_and_draft_paths": [
+    {
+      "path": "core/web_search_r0.py",
+      "status": "draft/not canonical",
+      "note": "T-429 acceptance a4b07b97: 'draft core/web_search_r0.py not entry point'. Used only by legacy bin/web_search_r0.py wrapper and some tool helper imports (StubTransport etc.); canonical runtime module remains herness_search/wsr0.py."
+    },
+    {
+      "path": "bin/web_search_r0.py",
+      "status": "legacy wrapper (delegates to core/web_search_r0.py)",
+      "note": "referenced in docs/NETWORK-SEARCH-R0.md examples; kept for compatibility; NOT canonical per T-429"
+    },
+    {
+      "path": "herness_search/wsr0_patch2.py",
+      "status": "untracked dev patch script (not runtime)",
+      "note": "must not be imported by runtime/tests; provenance note only"
+    },
+    {
+      "path": "herness_search/wsr0_t429_patch.py",
+      "status": "untracked dev patch script (not runtime)",
+      "note": "same"
+    },
+    {
+      "path": "core/web_search_pipeline.py",
+      "status": "T-457 pure pipeline integration (helpers only)",
+      "note": "composes plan/budget/egress/normalize/cache/eval; not a network entry point; no sockets"
+    },
+    {
+      "path": "devmode/registry.py",
+      "status": "imports herness_search.wsr0 with mode=live/ stub per action",
+      "note": "devmode is explicit owner opt-in HERNESS_DEV_MODE=1; matches canonical module"
+    }
+  ],
+  "helper_modules": {
+    "privacy": "core/web_privacy.py (T-458)",
+    "normalize": "core/web_result_normalize.py (T-449)",
+    "extract": "core/web_content_extract.py (T-451)",
+    "budget": "core/web_call_budget.py (T-452)",
+    "query_plan": "core/web_query_plan.py (T-453)",
+    "eval_metrics": "core/web_eval_metrics.py (T-454)",
+    "egress_policy": "core/web_egress_policy.py (T-455)",
+    "test_gate": "core/web_test_gate.py (T-460)",
+    "tool_lease": "core/web_tool_lease.py (T-461)",
+    "provenance": "core/web_provenance.py (T-459)",
+    "tool_cells_scaffold": "triad/tool_cells.py"
+  },
+  "doc_links_fixed": [
+    "docs/NETWORK-SEARCH-R0.md",
+    "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md",
+    "README.md"
+  ],
+  "canonical_docs": [
+    "docs/NETWORK-SEARCH-R0.md"
+  ],
+  "honesty_notes": [
+    "readiness_status is PARTIAL/not-production: T-429 baseline has 12 failures + 1 error (not green); helper modules are pure/offline and not wired into wsr0 runtime.",
+    "No live network was used to produce this manifest; no activation/new powers.",
+    "F5: triad/tool_cells.py is policy-envelope scaffold, not authenticated bridge.",
+    "core/web_search_r0.py draft must not be presented as canonical entry."
+  ]
+}

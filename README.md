@@ -236,3 +236,7 @@ research/     источники, артефакты прогонов, зада�
 ## Лицензия
 
 [MIT](LICENSE).
+
+## Network search R0 (canonical, T-466)
+
+Canonical module `herness_search/wsr0.py`, canonical CLI `bin/wsr0_search.py`, docs [docs/NETWORK-SEARCH-R0.md](docs/NETWORK-SEARCH-R0.md), manifest `lab/tasks/network_search_manifest.json`. Status: PARTIAL/not-production (no live network unless explicitly opted in). `bin/web_search_r0.py` is a legacy wrapper over draft `core/web_search_r0.py`, not the canonical entry.

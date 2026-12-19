@@ -1,0 +1,19 @@
+{
+  "task": "T-466",
+  "date": "2026-12-19",
+  "tests": "6/6 OK",
+  "manifest": {
+    "canonical_module": "herness_search/wsr0.py",
+    "canonical_cli": "bin/wsr0_search.py",
+    "api_version": "herness.search.r0.v1",
+    "readiness_status": "PARTIAL/not-production"
+  },
+  "sha256": {
+    "lab/tasks/network_search_manifest.json": "e8e0af7728a53d478a2602f195abac5534291c873140843806bad44b4f7691c5",
+    "tests/test_t466_manifest_inventory.py": "db1adcd28e9010a19484d283b6028473de5d2aafe697b7768ecb83dc3851bce9",
+    "docs/NETWORK-SEARCH-R0.md": "daa57fb65f0db906410234bcd59a038e4001ba5b7a243f8695cd699eecba8fb0",
+    "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md": "2b92ca4ebebca7ffd52b8ff76b8d48c829920ecb0a74c106466641a25a567e2e",
+    "README.md": "ae7379f2a03126e780d55b4aadc2bfbab9ea387f405f37df8e2cb6971f6326cd",
+    "lab/tasks/T-466-evidence/unittest-t466.log": "bf9474dfe5ff324dfa9de8e1485eec72174e6ee55d79d568149f667e723acc5e"
+  }
+}

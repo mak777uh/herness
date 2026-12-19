@@ -1,5 +1,8 @@
 # NETWORK-SEARCH-R0 — хостовый поисковый срез (T-429)
 
+> **CANONICAL ENTRY (T-466 / EONP F2 reconciliation):** canonical runtime module = `herness_search/wsr0.py`; canonical CLI = `bin/wsr0_search.py`; api_version = `herness.search.r0.v1`; readiness_status = **PARTIAL/not-production** (T-429 baseline 12 fails + 1 error, not green). Machine manifest: `lab/tasks/network_search_manifest.json`. `bin/web_search_r0.py` is a legacy thin wrapper over `core/web_search_r0.py` (draft, NOT the canonical entry; examples below retained for compatibility) — use `bin/wsr0_search.py` as the entry point. Tests: `python -B -m unittest tests.test_web_search_r0 -v` (collects after helper publication T-464). Helper modules (privacy, normalize, extract, budget, query plan, eval, egress, gate, lease, provenance, tool cells scaffold) are pure/offline and NOT wired into the runtime; F5: `triad/tool_cells.py` is a policy-envelope scaffold, not an authenticated bridge. This reconciliation changed no behavior and used no live network.
+
+
 Статус: R0 для прямой валидации владельца; **не** сетевой стек универсального агента и **не**
 упоминание в `CLAIMS.md`. `ui_impact=no`; в этом срезе нет новых постоянных агентов, секретов,
 изменений установленного DSH или GUI.
