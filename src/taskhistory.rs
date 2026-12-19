@@ -29,6 +29,9 @@ pub struct HistoryEntry {
     pub r#ref: String,
     #[serde(default)]
     pub source: String,
+    /// T-371: provenance refs for bridged Inbox triage (raw envelope + decision).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub source_refs: Vec<String>,
 }
 
 impl HistoryEntry {
@@ -152,6 +155,15 @@ pub fn validate_file(file: &TaskHistoryFile) -> Result<(), String> {
             }
         } else if !e.source.is_empty() {
             return Err(format!("запись {}: source допустим только для comment", e.id));
+        }
+        if e.source_refs.iter().any(|r| r.trim().is_empty()) {
+            return Err(format!("запись {}: пустой source_refs", e.id));
+        }
+        let mut seen_refs = BTreeSet::new();
+        for source_ref in &e.source_refs {
+            if !seen_refs.insert(source_ref.as_str()) {
+                return Err(format!("запись {}: повторяется source_refs", e.id));
+            }
         }
     }
     let mut rids: BTreeSet<&str> = BTreeSet::new();
@@ -346,10 +358,10 @@ impl TaskHistoryStore {
             let mut id = format!("he-ui-{}", crate::room::rand_hex(8));
             while existing.contains(&id) { id = format!("he-ui-{}", crate::room::rand_hex(8)); }
             let at = crate::goal_map::now_utc();
-            let entry = HistoryEntry {
-                id, object_id: object_id.to_string(), kind: "comment".into(),
-                author: "owner".into(), at: at.clone(), text: text.to_string(),
-                r#ref: String::new(), source: "typed".into(),
+        let entry = HistoryEntry {
+            id, object_id: object_id.to_string(), kind: "comment".into(),
+            author: "owner".into(), at: at.clone(), text: text.to_string(),
+            r#ref: String::new(), source: "typed".into(), source_refs: Vec::new(),
             };
             file.entries.push(entry.clone());
             file.updated_at = at; file.updated_by = "owner".into();
@@ -431,10 +443,11 @@ mod tests {
         TaskHistoryFile {
             schema: SCHEMA.into(), revision: 1, updated_at: "2026-12-19T03:20:00Z".into(),
             updated_by: "owner".into(),
-            entries: vec![HistoryEntry {
-                id: "he-1".into(), object_id: "g-1".into(), kind: "comment".into(),
-                author: "agent".into(), at: "2026-12-19T03:20:00Z".into(),
-                text: "Комментарий".into(), r#ref: String::new(), source: "typed".into(),
+    entries: vec![HistoryEntry {
+        id: "he-1".into(), object_id: "g-1".into(), kind: "comment".into(),
+        author: "agent".into(), at: "2026-12-19T03:20:00Z".into(),
+        text: "Комментарий".into(), r#ref: String::new(), source: "typed".into(),
+        source_refs: vec![],
             }],
             receipts: vec![],
         }
@@ -467,10 +480,10 @@ mod tests {
         let agent_comment = store2.append_owner_comment("g-2", "x").unwrap();
         assert_eq!(store2.unread_for_owner("g-2").len(), 0);
         let mut s3 = TaskHistoryStore::load(&path);
-        s3.file.as_mut().unwrap().entries.push(HistoryEntry {
-            id: "he-agent".into(), object_id: "g-1".into(), kind: "comment".into(),
-            author: "agent".into(), at: "2026-12-19T03:21:00Z".into(), text: "agg".into(),
-            r#ref: String::new(), source: "typed".into(),
+    s3.file.as_mut().unwrap().entries.push(HistoryEntry {
+        id: "he-agent".into(), object_id: "g-1".into(), kind: "comment".into(),
+        author: "agent".into(), at: "2026-12-19T03:21:00Z".into(), text: "agg".into(),
+        r#ref: String::new(), source: "typed".into(), source_refs: vec![],
         });
         s3.file.as_mut().unwrap().revision += 1;
         validate_file(s3.file.as_ref().unwrap()).unwrap();
@@ -481,5 +494,29 @@ mod tests {
         assert_eq!(s4.unread_for_owner("g-1").len(), 0);
         let _ = (e, agent_comment);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn t371_source_refs_are_optional_validated_and_preserved() {
+        let mut f = sample();
+        f.entries[0].source_refs = vec![
+            "gtd:raw:raw-1".into(),
+            "gtd:decision:0123456789abcdef".into(),
+        ];
+        assert!(validate_file(&f).is_ok());
+        let json = serde_json::to_string(&f).unwrap();
+        let back: TaskHistoryFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.entries[0].source_refs, f.entries[0].source_refs);
+        let mut empty = f.clone();
+        empty.entries[0].source_refs = vec!["".into()];
+        assert!(validate_file(&empty).is_err());
+        let mut dup = f.clone();
+        dup.entries[0].source_refs.push("gtd:raw:raw-1".into());
+        assert!(validate_file(&dup).is_err());
+        // Old history files without source_refs remain valid and read as empty.
+        let old = r#"{"schema":"herness.history.r1","revision":1,"updated_at":"2026-12-19T03:20:00Z","updated_by":"agent","entries":[{"id":"he-old","object_id":"g-1","kind":"comment","author":"agent","at":"2026-12-19T03:20:00Z","text":"old","source":"typed"}],"receipts":[]}"#;
+        let parsed: TaskHistoryFile = serde_json::from_str(old).unwrap();
+        assert!(validate_file(&parsed).is_ok());
+        assert!(parsed.entries[0].source_refs.is_empty());
     }
 }
