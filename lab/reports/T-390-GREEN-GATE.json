@@ -1,18 +1,36 @@
 {
- "task":"T-390 P0 green gate + merged T-369 UI source snapshots",
- "status":"PASS T-390 scope (docs/evidence); no runtime/gate changes; board/archive untouched; lead T-379 done separately",
- "fixes":{
-  "links":"pointers.py 0; T-361 absolute links -> correct ../../docs; audit/report dead code-span paths -> honest external prose/manifest refs",
-  "external_manifest":"lab/tasks/T-390-evidence/external-evidence-manifest.json: 4 removed oversized raw (T-361 x2 lead, T-357, T-385) with original bytes+sha256+removal+compressed screen sha; all compressed screens exist",
-  "ui_snapshots":"lab/tasks/T-390-evidence/ui-snapshots: git archive zips for 7 UI commits e338bc5,691df88,7ad5975,67ffc3e,1112531,3c943c7,c8e2a7f; manifest/parent/subject/sha256 verified; README; no secrets/binaries",
-  "board":"not touched; lead T-379 47d1d977/2581ee6e shrank to 247,677 B"
- },
- "gates":{
-  "before":"exit1: 15 broken+1 exists_elsewhere pointers; 23 links; big files 2; claims failed with WindowsApps python stub; local runs index",
-  "postfix_current_tree":"exit1 only local runs index (ignored runs/accept/journal.bin without index); big-files 0, links pass, claims 0 with real python PATH, pointers 0",
-  "clean":"gates-auto-clean.log (clean worktree, committed HEAD); N/A names recorded; not called green"
- },
- "evidence":["lab/reports/T-390-GREEN-GATE.md","lab/reports/T-390-GREEN-GATE.json","lab/tasks/T-390-evidence/external-evidence-manifest.json","lab/tasks/T-390-evidence/ui-snapshots/manifest.json","lab/tasks/T-390-evidence/gates-auto-before.log","lab/tasks/T-390-evidence/gates-auto-postfix.log","lab/tasks/T-390-evidence/gates-auto-clean.log","lab/tasks/T-390-evidence/pointers-after-3.log"],
- "not_claimed":["no product runtime change","no gate weakening","no invented links","no board/archive changes","T-379 not ours","no active prod/root touched","N/A gates not green","CI untested"],
- "qf_hold":"T-317 NO-GO; T-318 blocked"
+  "task": "T-390 P0 green gate + merged T-369 UI source snapshots",
+  "status": "PASS T-390 scope (docs/evidence); no runtime/gate changes; board/archive untouched; lead T-379 done separately",
+  "fixes": {
+    "links": "pointers.py 0; T-361 absolute links -> correct ../../docs; audit/report dead code-span paths -> honest external prose/manifest refs",
+    "external_manifest": "lab/tasks/T-390-evidence/external-evidence-manifest.json: 4 removed oversized raw (T-361 x2 lead, T-357, T-385) with original bytes+sha256+removal+compressed screen sha; all compressed screens exist",
+    "ui_snapshots": "lab/tasks/T-390-evidence/ui-snapshots: git archive zips for 7 UI commits e338bc5,691df88,7ad5975,67ffc3e,1112531,3c943c7,c8e2a7f; manifest/parent/subject/sha256 verified; README; no secrets/binaries",
+    "board": "not touched; lead T-379 47d1d977/2581ee6e shrank to 247,677 B"
+  },
+  "gates": {
+    "before": "exit1: 15 broken+1 exists_elsewhere pointers; 23 links; big files 2; claims failed with WindowsApps python stub; local runs index",
+    "postfix_current_tree": "exit1 only local runs index (ignored runs/accept/journal.bin without index); big-files 0, links pass, claims 0 with real python PATH, pointers 0",
+    "clean": "exit0; 41/44 evaluated; N/A 3 (журналы, rust, индекс прогонов); named not green; gates-auto-clean.log"
+  },
+  "evidence": [
+    "lab/reports/T-390-GREEN-GATE.md",
+    "lab/reports/T-390-GREEN-GATE.json",
+    "lab/tasks/T-390-evidence/external-evidence-manifest.json",
+    "lab/tasks/T-390-evidence/ui-snapshots/manifest.json",
+    "lab/tasks/T-390-evidence/gates-auto-before.log",
+    "lab/tasks/T-390-evidence/gates-auto-postfix.log",
+    "lab/tasks/T-390-evidence/gates-auto-clean.log",
+    "lab/tasks/T-390-evidence/pointers-after-3.log"
+  ],
+  "not_claimed": [
+    "no product runtime change",
+    "no gate weakening",
+    "no invented links",
+    "no board/archive changes",
+    "T-379 not ours",
+    "no active prod/root touched",
+    "N/A gates not green",
+    "CI untested"
+  ],
+  "qf_hold": "T-317 NO-GO; T-318 blocked"
 }

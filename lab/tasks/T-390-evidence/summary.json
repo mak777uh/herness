@@ -1,0 +1,18 @@
+{
+  "task": "T-390 P0 green gate + merged T-369 UI source snapshots",
+  "verdict": "PASS T-390 scope (docs/evidence); clean gate exit0 41/44 evaluated N/A 3 names recorded not green; no runtime/gate changes; board/archive untouched (T-379 lead)",
+  "clean_gate": {
+    "rc": 0,
+    "evaluated": 41,
+    "total": 44,
+    "na": [
+      "журналы",
+      "rust",
+      "индекс прогонов"
+    ],
+    "log": "lab/tasks/T-390-evidence/gates-auto-clean.log"
+  },
+  "pointers": "0 problems",
+  "external_evidence": "4 removed oversized raw with bytes+sha256+compressed screen sha",
+  "ui_snapshots": "7 git archive source zips with manifest/sha256 (T-350/T-354/T-355/T-357/T-361/T-360/T-385)"
+}

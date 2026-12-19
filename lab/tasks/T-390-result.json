@@ -1,0 +1,92 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "gates --profile auto in clean worktree at c85c858e: exit 0; evaluated 41/44; N/A журналы,rust,индекс прогонов (not green); pointers 0; links pass; big-files 0",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-390-GREEN-GATE.md",
+      "sha256": "3412a3b80c0f0f080404070772a5c019914e19c1e42e546c9a90a6a973d7cc86"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-390-GREEN-GATE.json",
+      "sha256": "b8a56920186215b861988f4b90175e3761a8be1ab61628411bb2531d8a4cacb6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/summary.json",
+      "sha256": "1958b9e9107b89738c4427ea55af2c4807eb3df2f7fc7dd5f7e05e9d35e8d219"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/external-evidence-manifest.json",
+      "sha256": "77a8181bd74a9a13bbb282a8cedec4e2101fd56180812e142bb70a7d053f5ee8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/manifest.json",
+      "sha256": "6cb23d40abedafb47859b872f439cc3e1905d7ac304386bfead261a1db414cb7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/gates-auto-before.log",
+      "sha256": "d0b169c5f801a1c8491a119cf299a5b6d4348b3274d5c0b6e1a905c2a2c01393"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/gates-auto-postfix.log",
+      "sha256": "1b3485a51e915fac5ba72c6b1fd94fcb353c9b68dfb1980f93631bf3ba7daa40"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/gates-auto-clean.log",
+      "sha256": "b1920c98c3e305cab6db55b12d0299ce8e3369d898c2e11590424ca585f887f6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/pointers-after-3.log",
+      "sha256": "cc33a30fff86252f556c808cfb1a7aed02f28e9e0c45cba9cc949011821a3485"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/1112531-herness-ui-rs-src.zip",
+      "sha256": "ddfec845127a5f85c399ec1350ae7f83a0b0862a2a985627a93c2c67c4201887"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/3c943c7-herness-ui-rs-src.zip",
+      "sha256": "7b0b01500734d42cd7d0129f65d7de10a3924228f009b3bb77e88fd3cb15b50d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/67ffc3e-herness-ui-rs-src.zip",
+      "sha256": "80ca18e16f6b75996806ef18a872c830cbe2b50f9b955b40920b69792e121b9e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/691df88-herness-ui-rs-src.zip",
+      "sha256": "54adbc8f3879058ffb35469af9fa319e88f52e697f35b51bcdd97b4eec22f943"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/7ad5975-herness-ui-rs-src.zip",
+      "sha256": "8d4fbe59336eaf09815f112b56c987de3603afc260a3107a29bb49d955cd4b97"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/c8e2a7f-herness-ui-rs-src.zip",
+      "sha256": "c39789c1de0546033f32718f6b5e4d191b29eb1c5219171eb447dfc826881487"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-390-evidence/ui-snapshots/e338bc5-herness-ui-rs-src.zip",
+      "sha256": "345cebc00fdc98c8f8f5850725a1b0677409ce3a4c46dc03df037e55593768ad"
+    }
+  ],
+  "limitations": "T-390 docs/evidence-only; no runtime/product/gate changes; board and archive untouched (lead T-379 47d1d977/2581ee6e shrank board to 247,677 B). pointers.py 0; links pass; big-files 0; clean worktree gates --profile auto exit 0, evaluated 41/44, N/A 3 named not called green (журналы, rust, индекс прогонов). Local current-tree gates still reports ignored local runs/accept/journal.bin without index; not a tracked-tree failure and runtime logs not deleted. Claim verifier needs real Python PATH locally (CI has it); with PATH fixed claims 0. External manifest preserves SHA/bytes for 4 removed oversized raw and compressed screens remain. UI snapshots are git archive zips for 7 commits with manifest/sha256 (merged T-369); no secrets/binaries. No invented links; audit substance not rewritten; N/A not claimed green; CI outcome not run/claimed by this task; T-379 not ours."
+}
