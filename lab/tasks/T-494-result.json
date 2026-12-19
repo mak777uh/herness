@@ -1,0 +1,23 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Goal round 21/256 T-494: researched existing survey facts and produced isolated/temp-profile evaluation plan + OOA hypothesis card H-AGENT-TEAMS-494 (falsifier/baseline/witness/non_claims). No install/download/boot test performed; active profile untouched. Plan covers pinned @nanmicoder/dsh-agent-teams@0.1.34 MIT compatibility risk vs installed DSH 0.3.0-rc.3, minimal 2-member dependent task + mailbox + UI panel, negative controls, and mapping constraints to herness TaskBoard/executor_loop.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs/research plan + hypothesis JSON only; no DSH profile/plugin/code/runtime changes",
+  "limitations": "Plan/static survey only — no plugin install, no network, no isolated DSH boot test, no UI panel observation, no compatibility result (0.3.0-rc.3 not listed in plugin compatibility.json recommended/preview). Stars 3358 and install-verified risk-low are third-party index metadata unverified by us. No active-profile touch; future temp-profile test requires explicit owner approval; no integration decisions made.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/research/DSH-AGENT-TEAMS-T494-EVAL-PLAN.md",
+      "sha256": "3b6b5b81aa2cce6fee36a919c16c42f20f3d595d6322e5b8a7c9c1482ea93e7c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/research/DSH-AGENT-TEAMS-T494-HYPOTHESIS.json",
+      "sha256": "e630af63669158534d5ae16c000316572e31c71d724893046982cbdb12986a59"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/research/DSH-PLUGINS-MULTIAGENT-SURVEY-20261219.md"
+    }
+  ]
+}

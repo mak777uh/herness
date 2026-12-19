@@ -1,0 +1,18 @@
+{
+  "schema": "herness.hypothesis-card.v1",
+  "id": "H-AGENT-TEAMS-494",
+  "intent": "evaluate @nanmicoder/dsh-agent-teams@0.1.34 in isolated/temp DSH profile with installed DSH 0.3.0-rc.3, no active-profile install, before choosing any integration",
+  "hypothesis": "If the MIT plugin boots in a copied/temp profile with DSH 0.3.0-rc.3 and runs a minimal 2-member team (1 dependent task + mailbox message + visible panel), then it is a viable candidate to complement herness TaskBoard/executor_loop; file-backed single-process state, maxMembers=8 and compatibility risk remain scoped",
+  "falsifier": "Plugin fails to boot/install in isolated profile, corrupts/touches active profile, requires active-profile install or unfettered permissions/commands, cannot pass minimal 2-member dependent task + mailbox, or its state semantics conflict with TaskBoard (duplicate/lost task or silent message loss)",
+  "baseline": "current herness TaskBoard + executor_loop/subagent_pulse (3 executors, assignments JSONL, outbox) and plain DSH subagents without plugin",
+  "witness": "none yet: only synthetic fixture example (2 members m1→m2, task A depends on B, one mailbox message id=mail-1) and compatibility.json probe plan; no install/download executed in this round",
+  "non_claims": [
+    "gitHub stars and index install-verified risk-low are third-party metadata, not our test",
+    "not compatible with installed DSH 0.3.0-rc.3 until isolated boot test passes",
+    "does not prove persistence/residency of subagents between turns",
+    "does not replace herness board/evidence gates",
+    "no active-profile install or live external commands/money"
+  ],
+  "prereg_at": "2026-12-20T00:40:00Z",
+  "task_id": "T-494"
+}
