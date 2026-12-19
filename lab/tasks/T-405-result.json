@@ -1,0 +1,22 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-405 DRT v0 slice only: Python differential randomized test tests/t405_drt_parity_cases.py runs 100000 seeded cases comparing bin/policy_diff.policy_allows vs independent reference, 0 disagreements; mutation control 31 disagreements (negative), empty policy 0 allow. Rust policy_allows, Lean formal proof, lean4checker, olean/witness/F-0080 cleanup NOT RUN/NOT DONE.",
+  "limitations": "Python-only model-vs-model parity; no Rust compilation/execution of core-rs admit.rs policy_allows and no Lean/lean4checker/olean negative control toolchain here; policy_allows reference shares policy_diff.resource_matches matcher (not independent glob implementation) so glob bugs may be masked; no mutation of policy contract or Rust/Lean equivalence claim. rrule DRT 1e5 not 1e6 yet; F-08/F-09 full acceptance open.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tests/t405_drt_parity_cases.py",
+      "sha256": "2d82a2b9d95653e45f6adb244559f11243794270948ee05a2051cfa1e0da48b4"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/policy_diff.py",
+      "sha256": "95e0088c22f53fe5869a71711a6c28dc5de52e36302048f840ff96176cdc9cf5"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-405-evidence/drt-100k.log",
+      "sha256": "edf3cd01c9286f6cb3d0b82a1eaba44e0490fffd13250a6f3a2e43648db58e0f"
+    }
+  ]
+}

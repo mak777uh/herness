@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:31:23Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T10:33:43Z`.
 
 ## Сводка
 - всего задач: 143
-- open: 28; active: 4; blocked: 62; done: 49
+- open: 26; active: 4; blocked: 62; done: 51
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
-  - goal: UI static audit 4.5/4.8: README says «Вы»/«herness» but code has no labels; add explicit compact role labels/accessible name per message (no color/position-only meaning) or align docs consciously; model chip opens plus menu and settings not propagated: separate read-only room model from local UI settings, disable non-working choices with explanation; accessible names for primary_btn and all custom controls (widget_info/name_button), test keyboard/screen reader, long project names/×/+ targets/tooltips. No false control. System audit H-027: Vision/Reasoning settings scope/honesty; no controls that look wired but are not.
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
+- `T-374` — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
+  - goal: UI audit 19.12: review all main screens/work scenarios; fresh screenshots vs actual source vs live CUA where available; check VF-343-1..6 actual status after T-344..T-368; review usability of key workflows; produce concrete queue with acceptance criteria; preserve graphite/centered chat/palette; no subjective redesign; no UI code change in this audit. UI code review 19.12: include findings 1–13 and cheap polish in audit; runtime verify layout/focus/DPI/alpha-tint/CVD; reproduce 960@150% geometry headless first. UI static audit §8.2: add Windows interactive matrix — 1180×780@100%; 900×600 / 900–960 /130–150%, long project names; deletion undo/error; manual finish; mass reply; errors; keyboard/screenreader; motion/model. periodic probe screenshot-by-timer does not click. System audit H-028/§12: UI audit uses actual owner scenarios, metrics; entity inspector highest value; no redesign. Full audit F-18: UI impact owner-accepted not lead; owner attention per accepted artifact; prereg owner judgment.
+  - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-387` · impact 4 · M · tie 981 — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
-  - acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
 - `T-374` · impact 4 · M · tie 980 — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
   - acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 - `T-420` · impact 4 · M · tie 960 — Build/room integrity: stamp hashes ALL inputs, check rejects extra files, path canonicalization, wsl argv quoting/unique dirs, accept-run stale journal check
@@ -34,8 +32,6 @@
   - acceptance: AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.
 - `T-382` · impact 4 · L · tie 974 — UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
-- `T-405` · impact 4 · L · tie 973 — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
-  - acceptance: Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.
 - `T-383` · impact 4 · L · tie 972 — UI P2 human-first home/flow: telemetry & dev chips behind Details/Settings; flatten god-menu; history click scroll-to-message + explicit insert (D-124)
   - acceptance: UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.
 - `T-356` · impact 4 · L · tie 971 — Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)
@@ -76,7 +72,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-386` — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning · owner: executor-ui · status: claimed
+- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard · owner: executor-ui · status: claimed
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID · owner: executor-code · status: claimed
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit · owner: executor-research · status: claimed
 
@@ -209,6 +205,8 @@
 
 ## Закрытые (последние)
 
+- `T-405` — PARTIAL · 2026-12-19T10:33:43Z — P1 DRT v0 policy parity (10^5–10^6 random inputs) + Lean negative witness/olean/lean4checker/F-0080 cleanup
+- `T-386` — PASS · 2026-12-19T10:31:57Z — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning
 - `T-436` — PASS · 2026-12-19T10:31:23Z — P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)
 - `T-392` — PASS · 2026-12-19T10:18:59Z — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 - `T-435` — PARTIAL · 2026-12-19T10:16:54Z — P1/P2 UI race/cancellation/late-Finished/settings hygiene from external audit (N-UI-01..11,15,19..22,25..35,37..39: manual cancel/invalidate active job, Retry preserves payload/kind, draft only after durable accept, job/attempt id on Finished, board_auto vs Continuous, UNKNOWN transport!=success, goal execution PASS, stale worker actor/owner/job/attempt, no local secret paths in detail, N-UI-17 duplicate Continuous block compile fix)
@@ -227,8 +225,6 @@
 - `T-407` — PARTIAL · 2026-12-19T08:29:50Z — P1 dynamic recovery proof prereg: kill -9 mid-run, corrupt journal tail, delete projection; time-to-restore, SELF/OWNER/EXTERNAL modes; no silent repair
 - `T-252` — PASS · 2026-12-19T08:11:15Z — P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)
 - `T-429` — PARTIAL · 2026-12-19T08:03:17Z — P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix
-- `T-428` — PASS · 2026-12-19T07:52:34Z — P0 file-write R0 (owner 19.12 validation): anchored write/create/patch proposal in isolated workspace with base_hash, rollback/snapshot, typed refusal; no host shell
-- `T-427` — PASS · 2026-12-19T07:48:10Z — P0 Code Workbench R0 (owner 19.12 validation): minimal coding loop — workspace snapshot + anchored single-hunk patch with base_hash/refusal + dry-run diff + test runner; no network/host exec as agent
 
 ## Stuck-guard
 

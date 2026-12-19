@@ -1,0 +1,3 @@
+DRT n=100000 seed=20261219 allow=1078 deny=98922 disagreements=0
+mutation_control_disagreements=31
+empty_policy_allow=0

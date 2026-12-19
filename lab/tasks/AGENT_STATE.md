@@ -1,16 +1,16 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T10:31:23Z`; задач: 143; open: 28; active: 4; blocked: 62; done: 49; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T10:33:43Z`; задач: 143; open: 26; active: 4; blocked: 62; done: 51; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard
-- acceptance: UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.
+- `T-374` — Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)
+- acceptance: UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-386` — UI P1 mass reply to open cards: one global action with count/preview, confirm, block double-submit, per-card results; else 13px warning (owner: executor-ui)
+- `T-387` — UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard (owner: executor-ui)
 - `T-416` — Outbox recovery recognizes historical completed events; lease reap board+audit transaction/recovery with operation ID (owner: executor-code)
 - `T-421` — Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit (owner: executor-research)
 
