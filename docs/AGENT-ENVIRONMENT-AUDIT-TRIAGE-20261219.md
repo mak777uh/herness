@@ -1,5 +1,7 @@
 # AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219 — разбор HERNESS Agent Environment R0
 
+> **OWNER DECISION 19.12.2026 (supersedes owner_decision below):** D-143 «минимум одна связь» для рабочих заметок ОТМЕНЁН владельцем; `unplaced` разрешён. Будущая отдельная научная система знаний может вернуть обязательность связи. Все owner_decision про min-link в этом файле считать решёнными.
+
 **Правило владельца:** все аудиты сохраняем; ни один пункт не отбрасывается без обоснования; всё полезное — сейчас или потенциально в будущем — куда-то добавляем. Это **триаж**, а не доказательство, что описанное уже реализовано.
 
 **Источник:** `docs/audits/HERNESS-AGENT-ENVIRONMENT-R0-20261219.md` (полная сохранённая копия из `C:\Users\Admin\Downloads\HERNESS-AGENT-ENVIRONMENT-R0-IMPLEMENTATION-BRIEF.md`), SHA-256 `55C2CCF97BEFFF4A440A0F6C8422DA4A1D16D281FBD33AB5A4B7880EF9A09A5B`, 1158 строк. Снимок аудита — до `6fdbec3c` (T-357); локальная сверка сделана на head `6fdbec3c` (T-357 PASS; T-354 closed PASS; T-356/T-358/T-359 open; T-360/T-361 claimed). История/статусы задач должны сверяться с живой доской, а не с этим снимком.
