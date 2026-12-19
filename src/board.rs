@@ -1,8 +1,11 @@
 //! Общая доска задач host-side (task-14, TASKBOARD.md): data/tasks.json + tasks-log.jsonl +
 //! tasks-archive.jsonl. Атомарный claim через lock-файл (2 одновременных claim → ровно один).
-//! Битый tasks.json — fail-closed: предупреждение, файл откладывается в .corrupt-<ts>, доска пустая.
+//! Битый tasks.json — fail-closed (T-391): файл НЕ перезаписывается и не считается пустой доской.
+//! Любая обычная мутация возвращает `recovery_required`; восстановление — только явно
+//! владельцем подтверждённое `recover_restore_from_backup` / `recover_reset_empty`.
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -177,19 +180,31 @@ impl BoardPaths {
     }
 }
 
-/// Прочитать tasks.json; None — файла нет; Err — битый. Fail-closed: файл не перезаписывается.
+/// T-391: код ошибки восстановления, чтобы UI/мутации отличали битую доску от обычного отказа.
+pub const RECOVERY_REQUIRED: &str = "recovery_required";
+
+/// `Err(msg)`: битый/нечитаемый tasks.json (не пустая доска!).
+fn describe_corrupt(paths: &BoardPaths, detail: impl std::fmt::Display) -> String {
+    format!(
+        "{RECOVERY_REQUIRED}: {} ({detail}); доска не изменена — нужно восстановление из резервной копии",
+        paths.tasks.display()
+    )
+}
+
+/// Прочитать tasks.json; None — файла нет; Err — битый/пустой/нечитаемый. Fail-closed.
 fn read_state(paths: &BoardPaths) -> Result<Option<BoardState>, String> {
     let text = match fs::read_to_string(&paths.tasks) {
         Ok(text) => text,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(err) => return Err(format!("не прочитать {}: {err}", paths.tasks.display())),
+        Err(err) => return Err(describe_corrupt(paths, format!("не прочитать: {err}"))),
     };
     if text.trim().is_empty() {
-        return Ok(None);
+        // T-391/F-65: пустой файл — не «пустая доска»: признак повреждения/сбоя записи.
+        return Err(describe_corrupt(paths, "файл пустой"));
     }
     serde_json::from_str::<BoardState>(&text)
         .map(Some)
-        .map_err(|err| format!("tasks.json повреждён: {err}"))
+        .map_err(|err| describe_corrupt(paths, format!("json повреждён: {err}")))
 }
 
 fn write_state(paths: &BoardPaths, state: &BoardState) -> Result<(), String> {
@@ -243,17 +258,10 @@ fn locked<T>(
 ) -> Result<T, String> {
     fs::create_dir_all(&paths.dir).map_err(|e| format!("не создать {}: {e}", paths.dir.display()))?;
     let _guard = acquire_lock(&paths.lock)?;
-    let mut state = match read_state(paths) {
-        Ok(Some(state)) => state,
-        Ok(None) => BoardState { version: 1, seq: 0, tasks: Vec::new() },
-        Err(_) => {
-            // осознанная мутация при битом файле: откладываем копию и начинаем с пустой доски
-            let backup = paths
-                .tasks
-                .with_extension(format!("json.corrupt-{}", now_secs() as i64));
-            let _ = fs::copy(&paths.tasks, &backup);
-            BoardState { version: 1, seq: 0, tasks: Vec::new() }
-        }
+    // T-391: битый tasks.json — только recovery_required; никаких копий-сбросов и записи.
+    let mut state = match read_state(paths)? {
+        Some(state) => state,
+        None => BoardState { version: 1, seq: 0, tasks: Vec::new() },
     };
     state.version = 1;
     let out = f(&mut state, paths)?;
@@ -264,8 +272,83 @@ fn locked<T>(
 pub struct Board {
     pub paths: BoardPaths,
     pub state: BoardState,
-    /// fail-closed: битый tasks.json — доска пустая, показываем предупреждение и не перезаписываем.
+    /// fail-closed: битый tasks.json — доска пустая ТОЛЬКО для показа, предупреждение + recovery_required.
     pub warning: Option<String>,
+    /// T-391: снимок битого/пустого tasks.json (оригинал не трогаем).
+    pub recovery: Option<CorruptSnapshot>,
+}
+
+/// T-391: снимок оригинала tasks.json для экрана восстановления (без записи в каталог данных).
+#[derive(Clone, Debug)]
+pub struct CorruptSnapshot {
+    pub path: PathBuf,
+    pub time: String,
+    pub size: u64,
+    pub sha256: String,
+}
+
+/// T-391: один явно выбранный владельцем кандидат на восстановление — копия tasks.json.
+#[derive(Clone, Debug)]
+pub struct RecoveryBackup {
+    pub path: PathBuf,
+    pub name: String,
+    pub time: String,
+    pub size: u64,
+    pub sha256: String,
+    /// Ошибка разбора этой копии (None = копия читается как BoardState).
+    pub invalid: Option<String>,
+}
+
+/// T-391: sha256 файла (для сверки показанной копии с выбранной).
+pub fn file_sha256(path: &Path) -> Result<String, String> {
+    let bytes = fs::read(path).map_err(|e| format!("не прочитать {}: {e}", path.display()))?;
+    Ok(sha256_hex(&bytes))
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    digest.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn fmt_unix(ts: f64) -> String {
+    use chrono::TimeZone;
+    match chrono::Local.timestamp_opt(ts as i64, 0).single() {
+        Some(dt) => dt.format("%d.%m.%Y %H:%M:%S").to_string(),
+        None => format!("{ts:.0}"),
+    }
+}
+
+fn fmt_system_time(t: SystemTime) -> String {
+    t.duration_since(UNIX_EPOCH).map(|d| fmt_unix(d.as_secs_f64())).unwrap_or_else(|_| "?".into())
+}
+
+/// Кандидат — имя резервной копии tasks.json (не tasks.json, не lock/tmp/журнал/архив).
+fn is_backup_candidate_name(name: &str) -> bool {
+    if name == "tasks.json" || name.ends_with(".tmp") || name.contains(".lock") {
+        return false;
+    }
+    (name.starts_with("tasks.json.") && name.len() > "tasks.json.".len())
+        || (name.starts_with("tasks.") && name.ends_with(".json") && name.len() > "tasks..json".len())
+}
+
+fn snapshot_of(paths: &BoardPaths) -> CorruptSnapshot {
+    let meta = fs::metadata(&paths.tasks).ok();
+    let modified = meta.as_ref().and_then(|m| m.modified().ok());
+    let bytes = fs::read(&paths.tasks).unwrap_or_default();
+    CorruptSnapshot {
+        path: paths.tasks.clone(),
+        time: modified.map(fmt_system_time).unwrap_or_else(|| "?".into()),
+        size: meta.as_ref().map(|m| m.len()).unwrap_or(bytes.len() as u64),
+        sha256: sha256_hex(&bytes),
+    }
+}
+
+fn parse_backup(path: &Path) -> Result<BoardState, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("не прочитать: {e}"))?;
+    if text.trim().is_empty() {
+        return Err("файл пустой".into());
+    }
+    serde_json::from_str::<BoardState>(&text).map_err(|e| format!("json повреждён: {e}"))
 }
 
 impl Board {
@@ -274,26 +357,23 @@ impl Board {
         match read_state(&paths) {
             Ok(Some(mut state)) => {
                 state.version = 1;
-                Board { paths, state, warning: None }
+                Board { paths, state, warning: None, recovery: None }
             }
             Ok(None) => Board {
                 paths,
                 state: BoardState { version: 1, seq: 0, tasks: Vec::new() },
                 warning: None,
+                recovery: None,
             },
             Err(err) => {
-                // fail-closed: не перезаписываем битый файл, откладываем копию и предупреждаем
-                let backup = paths
-                    .tasks
-                    .with_extension(format!("json.corrupt-{}", now_secs() as i64));
-                let mut warning = format!("{err}; доска пустая (файл не перезаписан)");
-                if fs::copy(&paths.tasks, &backup).is_ok() {
-                    warning.push_str(&format!("; копия: {}", backup.display()));
-                }
+                // T-391: fail-closed — оригинал не трогаем, копии не создаём, показываем recovery_required.
+                let snap = snapshot_of(&paths);
+                let warning = format!("{err}; время: {}; sha256: {}", snap.time, snap.sha256);
                 Board {
                     paths,
                     state: BoardState { version: 1, seq: 0, tasks: Vec::new() },
                     warning: Some(warning),
+                    recovery: Some(snap),
                 }
             }
         }
@@ -305,15 +385,172 @@ impl Board {
                 state.version = 1;
                 self.state = state;
                 self.warning = None;
+                self.recovery = None;
             }
             Ok(None) => {
                 self.state = BoardState { version: 1, seq: 0, tasks: Vec::new() };
                 self.warning = None;
+                self.recovery = None;
             }
             Err(err) => {
-                self.warning = Some(err);
+                let snap = snapshot_of(&self.paths);
+                self.warning = Some(format!("{err}; время: {}; sha256: {}", snap.time, snap.sha256));
+                self.recovery = Some(snap);
             }
         }
+    }
+
+    /// T-391/F-65: нужен ли явный режим восстановления.
+    pub fn recovery_required(&self) -> bool {
+        self.recovery.is_some()
+    }
+
+    /// T-391/F-65: копии-кандидаты для восстановления, свежие первыми; без записи в каталог данных.
+    pub fn list_backups(&self) -> Vec<RecoveryBackup> {
+        let mut out = Vec::new();
+        let Ok(rd) = fs::read_dir(&self.paths.dir) else { return out };
+        for entry in rd.filter_map(|e| e.ok()) {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(|n| n.to_str()).map(str::to_string) else { continue };
+            if !is_backup_candidate_name(&name) || !path.is_file() {
+                continue;
+            }
+            let Ok(bytes) = fs::read(&path) else { continue };
+            let time = entry
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .map(fmt_system_time)
+                .unwrap_or_else(|| "?".into());
+            let invalid = parse_backup(&path).err();
+            out.push(RecoveryBackup {
+                path,
+                name,
+                time,
+                size: bytes.len() as u64,
+                sha256: sha256_hex(&bytes),
+                invalid,
+            });
+        }
+        out.sort_by(|a, b| a.time.cmp(&b.time).reverse().then_with(|| a.name.cmp(&b.name)));
+        out
+    }
+
+    fn backup_meta(&self, backup_path: &Path) -> Result<(String, Vec<u8>), String> {
+        let name = backup_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| "недопустимое имя копии".to_string())?
+            .to_string();
+        if !is_backup_candidate_name(&name) || backup_path.parent() != Some(self.paths.dir.as_path()) {
+            return Err("выбранный файл не является резервной копией tasks.json в каталоге доски".to_string());
+        }
+        let bytes = fs::read(backup_path).map_err(|e| format!("не прочитать {}: {e}", backup_path.display()))?;
+        Ok((name, bytes))
+    }
+
+    /// T-391/F-65: метаданные восстановления из одной явно выбранной копии (ничего не пишет).
+    /// Владелец сверяет имя/время/размер/sha256 с показанным на экране.
+    pub fn evaluate_backup(&self, backup_path: &Path) -> Result<RecoveryBackup, String> {
+        let (name, bytes) = self.backup_meta(backup_path)?;
+        let meta = fs::metadata(backup_path).map_err(|e| format!("нет копии: {e}"))?;
+        let time = meta.modified().map(fmt_system_time).unwrap_or_else(|_| "?".into());
+        let invalid = parse_backup(backup_path).err();
+        Ok(RecoveryBackup {
+            path: backup_path.to_path_buf(),
+            name,
+            time,
+            size: bytes.len() as u64,
+            sha256: sha256_hex(&bytes),
+            invalid,
+        })
+    }
+
+    /// T-391: явное восстановление (owner-confirmed): под локом повторно убеждаемся, что
+    /// tasks.json всё ещё бит/пуст, сверяем sha256 копии с показанным владельцу и атомарно
+    /// ставим копию как tasks.json. Возвращает число восстановленных задач.
+    pub fn recover_restore_from_backup(
+        &mut self,
+        backup_path: &Path,
+        expected_sha256: &str,
+    ) -> Result<usize, String> {
+        let restored = self.try_restore_from_backup(backup_path, expected_sha256);
+        self.reload();
+        restored
+    }
+
+    fn try_restore_from_backup(&self, backup_path: &Path, expected_sha256: &str) -> Result<usize, String> {
+        fs::create_dir_all(&self.paths.dir).map_err(|e| format!("не создать {}: {e}", self.paths.dir.display()))?;
+        let _guard = acquire_lock(&self.paths.lock)?;
+        // Владелец мог уже починить доску — не затираем исправный файл.
+        if let Ok(Some(_)) = read_state(&self.paths) {
+            return Err("tasks.json уже читается — восстановление не требуется".to_string());
+        }
+        let (_, bytes) = self.backup_meta(backup_path)?;
+        let actual = sha256_hex(&bytes);
+        if actual != expected_sha256 {
+            return Err(format!(
+                "копия изменилась после показа: sha256 {actual} != {expected_sha256}; восстановление отклонено"
+            ));
+        }
+        let state: BoardState = parse_backup(backup_path)
+            .map_err(|e| format!("копия {} не прошла проверку: {e}", backup_path.display()))?;
+        let tmp = self.paths.dir.join(format!("tasks.restore-{}.tmp", now_secs() as i64));
+        fs::write(&tmp, &bytes).map_err(|e| format!("не записать {}: {e}", tmp.display()))?;
+        if let Err(e) = fs::rename(&tmp, &self.paths.tasks) {
+            let _ = fs::remove_file(&tmp);
+            return Err(format!("не заменить {}: {e}", self.paths.tasks.display()));
+        }
+        let _ = log_event(
+            &self.paths,
+            "recovered_from_backup",
+            "",
+            "owner",
+            &format!("backup={} sha256={actual}", backup_path.display()),
+        );
+        Ok(state.tasks.len())
+    }
+
+    /// T-391/F-65: owner-confirmed reset в пустую доску. Только для битого/пустого tasks.json;
+    /// каждая задача, которая могла бы быть потеряна, сначала сохраняется байт-в-байт
+    /// рядом как `tasks.pre-reset-<метка>.json`. Требуется точная фраза подтверждения.
+    pub fn recover_reset_empty(&mut self, confirm_phrase: &str) -> Result<usize, String> {
+        if confirm_phrase.trim() != "СБРОСИТЬ ДОСКУ" {
+            return Err("подтвердите пустой сброс фразой «СБРОСИТЬ ДОСКУ»".to_string());
+        }
+        let preserved = self.try_reset_empty();
+        self.reload();
+        preserved
+    }
+
+    fn try_reset_empty(&self) -> Result<usize, String> {
+        fs::create_dir_all(&self.paths.dir).map_err(|e| format!("не создать {}: {e}", self.paths.dir.display()))?;
+        let _guard = acquire_lock(&self.paths.lock)?;
+        match read_state(&self.paths) {
+            Ok(Some(_)) => return Err("tasks.json читается — сброс не требуется".to_string()),
+            _ => {}
+        }
+        let ts = now_secs() as i64;
+        // сохраняем текущий файл (битый или пустой) байт-в-байт, затем ставим пустую доску
+        let preserved = self.paths.dir.join(format!("tasks.pre-reset-{ts}.json"));
+        fs::copy(&self.paths.tasks, &preserved)
+            .map_err(|e| format!("не сохранить оригинал {}: {e}", preserved.display()))?;
+        let tmp = self.paths.dir.join(format!("tasks.reset-{ts}.tmp"));
+        let empty = BoardState { version: 1, seq: 0, tasks: Vec::new() };
+        // write_state пишет во взвешенный tmp рядом с paths.tasks — собираем временный BoardPaths
+        let mut view = BoardPaths::new(&self.paths.dir);
+        view.tasks = tmp.clone();
+        write_state(&view, &empty)?;
+        fs::rename(&tmp, &self.paths.tasks)
+            .map_err(|e| format!("не заменить {}: {e}", self.paths.tasks.display()))?;
+        let _ = log_event(
+            &self.paths,
+            "recovered_reset_empty",
+            "",
+            "owner",
+            &format!("preserved={}", preserved.display()),
+        );
+        Ok(0)
     }
 
     /// Создать задачу (pending).
@@ -996,25 +1233,132 @@ mod tests {
         let _ = fs::remove_dir_all(&data);
     }
 
+    fn corrupt_backups(data: &Path) -> Vec<String> {
+        fs::read_dir(data)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.contains("corrupt") || n.contains("pre-reset") || n.contains("bak"))
+            .collect()
+    }
+
     #[test]
     fn corrupt_tasks_json_fails_closed_with_warning_and_backup() {
         let data = temp_data("corrupt");
         fs::create_dir_all(&data).unwrap();
         let tasks = data.join("tasks.json");
-        fs::write(&tasks, "{ не json").unwrap();
+        let original = "{ не json";
+        fs::write(&tasks, original).unwrap();
         let mut board = Board::load(&data);
         assert!(board.state.tasks.is_empty());
-        assert!(board.warning.is_some());
-        assert_eq!(fs::read_to_string(&tasks).unwrap(), "{ не json", "битый файл не перезаписан");
-        let backups: Vec<_> = fs::read_dir(&data)
-            .unwrap()
-            .filter_map(|e| e.ok())
-            .filter(|e| e.file_name().to_string_lossy().contains("corrupt"))
-            .collect();
+        assert!(board.warning.as_ref().unwrap().contains(RECOVERY_REQUIRED));
+        assert!(board.recovery_required());
+        let snap = board.recovery.clone().unwrap();
+        assert_eq!(snap.sha256, sha256_hex(original.as_bytes()));
+        assert_ne!(snap.time, "?");
+        assert_eq!(fs::read_to_string(&tasks).unwrap(), original, "битый файл не перезаписан");
+        assert!(corrupt_backups(&data).is_empty(), "load не создаёт копий-сбросов");
+        // T-391: обычная мутация после предупреждения — recovery_required, не перезапись.
+        let err = board.create("новая", "", "normal", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        let err = board.claim("T-1", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        let err = board.delete("T-1", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        let err = board.clear_completed("owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        let err = board.clear_all("owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        assert_eq!(fs::read_to_string(&tasks).unwrap(), original, "оригинал не тронут");
+        assert!(corrupt_backups(&data).is_empty(), "мутации не создают копий-сбросов");
+        assert!(!data.join("tasks-log.jsonl").exists(), "журнал не тронут");
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn empty_tasks_json_is_recovery_required_not_empty_board() {
+        let data = temp_data("empty");
+        fs::create_dir_all(&data).unwrap();
+        let tasks = data.join("tasks.json");
+        fs::write(&tasks, "  \n").unwrap();
+        let mut board = Board::load(&data);
+        assert!(board.recovery_required());
+        assert!(board.warning.as_ref().unwrap().contains("файл пустой"));
+        assert_eq!(board.recovery.as_ref().unwrap().sha256, sha256_hex(b"  \n"));
+        let err = board.create("новая", "", "normal", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        assert_eq!(fs::read_to_string(&tasks).unwrap(), "  \n");
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn explicit_restore_from_backup_shows_meta_and_requires_owner_confirm() {
+        let data = temp_data("restore");
+        fs::create_dir_all(&data).unwrap();
+        let tasks = data.join("tasks.json");
+        // prepare valid backup through a real board, then corrupt the live file
+        let mut seed = Board::load(&data);
+        let t = seed.create("сохранить меня", "desc", "high", "owner").unwrap();
+        let backup = data.join("tasks.json.corrupt-1");
+        fs::copy(&tasks, &backup).unwrap();
+        let backup_bytes = fs::read(&backup).unwrap();
+        let corrupt = "{broken";
+        fs::write(&tasks, corrupt).unwrap();
+        let mut board = Board::load(&data);
+        let backups = board.list_backups();
         assert_eq!(backups.len(), 1);
-        // создание задачи после предупреждения перезапишет файл — осознанное действие
-        let t = board.create("новая", "", "normal", "owner").unwrap();
-        assert!(t.id.starts_with("T-"));
+        let b = &backups[0];
+        assert_eq!(b.name, "tasks.json.corrupt-1");
+        assert_eq!(b.sha256, sha256_hex(&backup_bytes));
+        assert_ne!(b.time, "?");
+        assert!(b.invalid.is_none());
+        // mutation/tamper: wrong digest, wrong file, bad confirmation — all rejected, original intact
+        let err = board.recover_restore_from_backup(&backup, "deadbeef").unwrap_err();
+        assert!(err.contains("sha256"), "{err}");
+        let err = board.recover_restore_from_backup(&tasks, &sha256_hex(corrupt.as_bytes())).unwrap_err();
+        assert!(err.contains("не является резервной копией"), "{err}");
+        let err = board.recover_reset_empty("да").unwrap_err();
+        assert!(err.contains("СБРОСИТЬ ДОСКУ"), "{err}");
+        assert_eq!(fs::read_to_string(&tasks).unwrap(), corrupt);
+        // explicit owner restore
+        let n = board.recover_restore_from_backup(&backup, &b.sha256).unwrap();
+        assert_eq!(n, 1);
+        assert!(!board.recovery_required());
+        assert_eq!(board.state.tasks.len(), 1);
+        assert_eq!(board.state.tasks[0].id, t.id);
+        assert_eq!(fs::read(&tasks).unwrap(), backup_bytes);
+        assert_eq!(fs::read(&backup).unwrap(), backup_bytes, "backup remains");
+        // after restore ordinary mutation works
+        board.create("после восстановления", "", "normal", "owner").unwrap();
+        assert_eq!(board.state.tasks.len(), 2);
+        // log records the restore
+        let log = fs::read_to_string(&data.join("tasks-log.jsonl")).unwrap();
+        assert!(log.lines().any(|l| l.contains("recovered_from_backup")));
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn explicit_reset_empty_preserves_original_and_requires_phrase() {
+        let data = temp_data("reset");
+        fs::create_dir_all(&data).unwrap();
+        let tasks = data.join("tasks.json");
+        let corrupt = "[1,2,3]";
+        fs::write(&tasks, corrupt).unwrap();
+        let mut board = Board::load(&data);
+        let err = board.recover_reset_empty("").unwrap_err();
+        assert!(err.contains("СБРОСИТЬ ДОСКУ"), "{err}");
+        assert_eq!(fs::read_to_string(&tasks).unwrap(), corrupt);
+        board.recover_reset_empty("СБРОСИТЬ ДОСКУ").unwrap();
+        assert!(!board.recovery_required());
+        assert!(board.state.tasks.is_empty());
+        let preserved = corrupt_backups(&data);
+        assert_eq!(preserved.len(), 1, "{preserved:?}");
+        assert_eq!(fs::read(data.join(&preserved[0])).unwrap(), corrupt.as_bytes(), "original preserved byte-for-byte");
+        // reset on a readable non-empty board is refused
+        board.create("x", "", "normal", "owner").unwrap();
+        let err = board.recover_reset_empty("СБРОСИТЬ ДОСКУ").unwrap_err();
+        assert!(err.contains("не требуется"), "{err}");
+        assert_eq!(board.state.tasks.len(), 1);
         let _ = fs::remove_dir_all(&data);
     }
 

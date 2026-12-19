@@ -15,7 +15,7 @@ use eframe::egui::{
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
 use herness_ui::attach;
-use herness_ui::board::{Board, BoardTask, TaskResult};
+use herness_ui::board::{Board, BoardTask, RecoveryBackup, TaskResult, RECOVERY_REQUIRED};
 use herness_ui::bridge;
 use herness_ui::dense_tasks::{self, DenseFilter, DenseStatusKind};
 use herness_ui::gtd::{self, GtdStore};
@@ -936,6 +936,10 @@ pub struct HerenessApp {
     board_show_pending: bool,
     board_show_completed: bool,
     board_selected: Option<String>,
+    /// T-391/F-65: explicit board recovery dialog (backup list / reset confirmation).
+    board_recovery_open: bool,
+    board_recovery_selected: Option<String>,
+    board_reset_phrase: String,
     /// D-128/T-326: additive read-only dense "Мои задачи" modal; off by default.
     dense_tasks_open: bool,
     dense_filter: DenseFilter,
@@ -1028,6 +1032,11 @@ pub struct HerenessApp {
 
 impl HerenessApp {
     pub fn new(cc: &eframe::CreationContext<'_>, root: PathBuf) -> Self {
+        Self::new_with_ctx(&cc.egui_ctx, root)
+    }
+
+    /// T-391 test seam: same construction as `new` but from a plain egui Context (headless).
+    pub fn new_with_ctx(ctx: &egui::Context, root: PathBuf) -> Self {
         let runtime = runtime_dir();
         let data_dir = data_dir();
         let _ = ensure_runtime(&runtime);
@@ -1035,8 +1044,8 @@ impl HerenessApp {
         let _ = bridge::ensure_providers_file(&data_dir);
         let _ = metrics::ensure_models_file(&data_dir);
         let usage_rows = metrics::read_rows(&data_dir);
-        setup_fonts(&cc.egui_ctx);
-        setup_style(&cc.egui_ctx);
+        setup_fonts(ctx);
+        setup_style(ctx);
 
         let mut store = Store::load(&data_dir, &root);
         store.state.settings.root = root.to_string_lossy().to_string();
@@ -1093,7 +1102,7 @@ impl HerenessApp {
         let (job_tx, job_rx) = channel::<RunJob>();
         let (ev_tx, ev_rx) = channel::<WorkerEvent>();
         let (bg_tx, bg_rx) = channel::<BgEvent>();
-        let ctx_clone = cc.egui_ctx.clone();
+        let ctx_clone = ctx.clone();
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(move || ctx_clone.request_repaint());
         worker::spawn_worker(root.clone(), runtime.clone(), job_rx, ev_tx, wake);
 
@@ -1278,6 +1287,9 @@ impl HerenessApp {
             board_show_pending: shot_board_open != "none",
         board_show_completed: shot_board_open.contains("completed"),
         board_selected: None,
+        board_recovery_open: false,
+        board_recovery_selected: None,
+        board_reset_phrase: String::new(),
         dense_tasks_open: std::env::var("HERNESS_UI_DENSE_TASKS").ok().as_deref() == Some("1"),
         dense_filter: DenseFilter::All,
         dense_selected: std::env::var("HERNESS_UI_DENSE_TASK")
@@ -3657,7 +3669,24 @@ impl HerenessApp {
         } else {
             "Входящие".to_string()
         };
-        if let Some(warning) = self.board.warning.clone() {
+        if let Some(snap) = self.board.recovery.clone() {
+            // T-391/F-65: битая/пустая доска — не «0 задач», а recovery_required с кнопкой восстановления.
+            Frame::new()
+                .fill(theme::DANGER_TINT)
+                .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(Margin::symmetric(8, 5))
+                .show(ui, |ui| {
+                    ui.label(RichText::new(format!("Доска: {RECOVERY_REQUIRED} — файл tasks.json повреждён или пуст. Обычные изменения заблокированы, оригинал не перезаписан.")).color(TEXT).size(herness_ui::typography::px(13.0)));
+                    ui.label(RichText::new(format!("время: {} · sha256: {}", snap.time, snap.sha256)).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    if small_btn(ui, "Восстановить доску…").on_hover_text("Явно выбрать резервную копию или сбросить пустую доску (только подтверждением владельца)").clicked() {
+                        self.board_recovery_open = true;
+                        self.board_recovery_selected = None;
+                        self.board_reset_phrase.clear();
+                    }
+                });
+            ui.add_space(3.0);
+        } else if let Some(warning) = self.board.warning.clone() {
             Frame::new()
                 .fill(theme::DANGER_TINT)
                 .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
@@ -4086,6 +4115,121 @@ impl HerenessApp {
     /// D-128/T-326: additive read-only dense «Мои задачи» modal. It reads the
     /// same `Board` as the existing sidebar and offers only real statuses;
     /// no new fields/actions/powers and the old task UI stays the default.
+    /// T-391/F-65: явное восстановление битой/пустой доски.
+    /// Показывает резервные копии (имя, время, размер, sha256), позволяет выбрать одну и
+    /// подтвердить восстановление; либо owner-confirmed пустой сброс с точной фразой.
+    /// Ничего не пишет, пока владелец не нажмёт кнопку подтверждения.
+    fn board_recovery_ui(&mut self, ctx: &egui::Context) {
+        if !self.board_recovery_open {
+            if self.board.recovery.is_some()
+                && ctx.input(|i| i.key_pressed(Key::F9) && i.modifiers.ctrl)
+            {
+                self.board_recovery_open = true;
+            }
+            return;
+        }
+        let Some(snap) = self.board.recovery.clone() else {
+            self.board_recovery_open = false;
+            return;
+        };
+        let backups = self.board.list_backups();
+        let mut close = false;
+        let mut chosen: Option<RecoveryBackup> = None;
+        let mut do_restore: Option<RecoveryBackup> = None;
+        let mut do_reset = false;
+        egui::Modal::new(egui::Id::new("t391-board-recovery"))
+            .frame(
+                Frame::new()
+                    .fill(PANEL)
+                    .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.set_width(680.0);
+                ui.label(RichText::new("Восстановление доски").size(herness_ui::typography::px(20.0)).strong().color(TEXT));
+                ui.add_space(4.0);
+                ui.label(RichText::new(format!("Прерванная операция не выполнена: {RECOVERY_REQUIRED}. Оригинал tasks.json не изменён.")).color(BAD).size(herness_ui::typography::px(13.0)));
+                ui.label(RichText::new(format!("Повреждённый файл: {}", snap.path.display())).color(DIM).monospace().size(herness_ui::typography::px(12.0)));
+                ui.label(RichText::new(format!("время: {} · размер: {} байт · sha256: {}", snap.time, snap.size, snap.sha256)).color(DIM).monospace().size(herness_ui::typography::px(12.0)));
+                ui.add_space(8.0);
+                ui.separator();
+                ui.label(RichText::new("Резервные копии (выберите одну):").size(herness_ui::typography::px(14.0)).strong().color(TEXT));
+                if backups.is_empty() {
+                    ui.label(RichText::new("Копий не найдено — восстановить из копии нельзя. Доступен только сброс в пустую доску с сохранением оригинала.").color(DIM).size(herness_ui::typography::px(13.0)));
+                }
+                ScrollArea::vertical().id_salt("t391-recovery-backups").max_height(220.0).show(ui, |ui| {
+                    for b in &backups {
+                        let valid = b.invalid.is_none();
+                        let selected = self.board_recovery_selected.as_deref() == Some(b.name.as_str());
+                        ui.horizontal_wrapped(|ui| {
+                            let label = if valid { format!("{} · {} · {} байт", b.name, b.time, b.size) } else { format!("{} · {} · НЕЧИТАЕМАЯ КОПИЯ", b.name, b.time) };
+                            if nav_selectable(ui, selected, RichText::new(label).size(herness_ui::typography::px(13.0))).clicked() && valid {
+                                self.board_recovery_selected = Some(b.name.clone());
+                            }
+                        });
+                        ui.label(RichText::new(format!("  sha256: {}", b.sha256)).color(DIM).monospace().size(herness_ui::typography::px(11.0)));
+                    }
+                });
+                if let Some(name) = self.board_recovery_selected.as_deref() {
+                    if let Some(b) = backups.iter().find(|b| b.name == name && b.invalid.is_none()) {
+                        chosen = Some(b.clone());
+                    }
+                }
+                if let Some(b) = &chosen {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(format!("Будет восстановлено из {} (sha256 {}): текущий битый tasks.json будет заменён этой копией. Выбранная копия остаётся на диске, действие пишется в журнал.", b.name, b.sha256)).color(WARN).size(herness_ui::typography::px(13.0)));
+                    if primary_btn(ui, "Восстановить из выбранной копии", true).clicked() {
+                        do_restore = Some(b.clone());
+                    }
+                }
+                ui.add_space(10.0);
+                ui.separator();
+                ui.label(RichText::new("Явный сброс в пустую доску (необратимо для показа задач)").size(herness_ui::typography::px(14.0)).strong().color(BAD));
+                ui.label(RichText::new("Битый файл сначала сохраняется рядом как tasks.pre-reset-<метка>.json, затем доска становится пустой. Используйте, только если резервной копии нет.").color(DIM).size(herness_ui::typography::px(12.0)));
+                ui.add(TextEdit::singleline(&mut self.board_reset_phrase).hint_text("СБРОСИТЬ ДОСКУ").desired_width(260.0));
+                let phrase_ok = self.board_reset_phrase.trim() == "СБРОСИТЬ ДОСКУ";
+                if ui.add_enabled(phrase_ok, egui::Button::new(RichText::new("Сбросить в пустую доску").size(herness_ui::typography::px(13.0)).strong()).fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER))).on_hover_text("Сначала сохранит оригинал как tasks.pre-reset-*.json").clicked() {
+                    do_reset = true;
+                }
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if primary_btn(ui, "Отмена", true).clicked() {
+                        close = true;
+                    }
+                    if small_btn(ui, "Обновить список копий").clicked() {
+                        self.board_recovery_selected = None;
+                    }
+                });
+            });
+        if close {
+            self.board_recovery_open = false;
+            return;
+        }
+        if let Some(b) = do_restore {
+            match self.board.recover_restore_from_backup(&b.path, &b.sha256) {
+                Ok(n) => {
+                    self.board_recovery_open = false;
+                    self.board_recovery_selected = None;
+                    self.board_reset_phrase.clear();
+                    self.action_error = None;
+                    self.notifications.push(format!("Доска восстановлена из {} ({n} задач)", b.name));
+                }
+                Err(err) => self.action_error = Some(format!("восстановление отклонено: {err}")),
+            }
+        } else if do_reset {
+            match self.board.recover_reset_empty(&self.board_reset_phrase) {
+                Ok(_) => {
+                    self.board_recovery_open = false;
+                    self.board_reset_phrase.clear();
+                    self.action_error = None;
+                    self.notifications.push("Доска сброшена в пустую; оригинал сохранён как tasks.pre-reset-*.json".to_string());
+                }
+                Err(err) => self.action_error = Some(format!("сброс отклонён: {err}")),
+            }
+        }
+    }
+
     fn dense_tasks_ui(&mut self, ctx: &egui::Context) {
         if !self.dense_tasks_open {
             return;
@@ -4151,7 +4295,18 @@ impl HerenessApp {
                         .color(DIM)
                         .size(herness_ui::typography::px(12.0)),
                 );
-                if let Some(warning) = &warning {
+                if self.board.recovery.is_some() {
+                    ui.label(
+                        RichText::new(format!("Доска: {RECOVERY_REQUIRED} — файл tasks.json повреждён или пуст; список ниже не отражает задачи. Оригинал не перезаписан."))
+                            .color(WARN)
+                            .size(herness_ui::typography::px(13.0)),
+                    );
+                    if small_btn(ui, "Восстановить доску…").clicked() {
+                        self.board_recovery_open = true;
+                        self.board_recovery_selected = None;
+                        self.board_reset_phrase.clear();
+                    }
+                } else if let Some(warning) = &warning {
                     ui.label(
                         RichText::new(format!("Доска: {warning}"))
                             .color(WARN)
@@ -7896,6 +8051,7 @@ impl eframe::App for HerenessApp {
         self.task_comments_ui(&ctx);
         self.gtd_ui(&ctx);
         self.t385_screenshot_hook();
+        self.board_recovery_ui(&ctx);
         self.pending_confirm_ui(&ctx);
         self.dense_tasks_ui(&ctx);
         self.shortcuts_help_ui(&ctx);
@@ -8627,8 +8783,10 @@ impl HerenessApp {
                 .corner_radius(CornerRadius::same(10))
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
+                    let is_recovery = err.contains(RECOVERY_REQUIRED);
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(human::human_error(&err)).color(BAD).size(herness_ui::typography::px(14.0)));
+                        let shown = if is_recovery { "Доска не изменена: tasks.json повреждён или пуст — нужно восстановление из резервной копии" } else { human::human_error(&err) };
+                        ui.label(RichText::new(shown).color(BAD).size(herness_ui::typography::px(14.0)));
                         if self.running_cell.is_none() && small_btn(ui, "Повторить").clicked() {
                             retry = true;
                         }
@@ -14158,5 +14316,158 @@ mod t381_layout_guard_tests {
         assert!(plan < drawer && plan < guard, "adaptive plan drives drawer/guard");
         assert!(guard < right_render, "right guard runs before right panel render");
         assert!(body.contains("sidebar-drawer"), "narrow overlay drawer exists");
+    }
+}
+
+
+#[cfg(test)]
+mod t391_board_recovery_tests {
+    use super::*;
+
+    fn test_app() -> HerenessApp {
+        let home = std::env::temp_dir().join(format!("herness-ui-t391-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        HerenessApp::new_with_ctx(&egui::Context::default(), home)
+    }
+
+    fn collect_shapes(shape: &egui::Shape, labels: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => labels.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => for x in v { collect_shapes(x, labels); },
+            _ => {}
+        }
+    }
+
+    fn raw() -> egui::RawInput {
+        let mut r = egui::RawInput::default();
+        r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1180.0, 780.0)));
+        r
+    }
+
+    /// T-391 headless egui gate: real `board_ui` + `board_recovery_ui` on a corrupted
+    /// tasks.json. The sidebar must show recovery_required + time + sha256 (never a plain
+    /// "0 tasks" empty board); an ordinary create through the same Board stays failed-closed
+    /// with the original file byte-identical; the explicit recovery modal lists the backup
+    /// with its digest and, after the owner confirms, restores the task list.
+    #[test]
+    fn t391_corrupt_board_shows_recovery_banner_and_explicit_restore_ui() {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        herness_ui::typography::apply(&ctx);
+        let home = std::env::temp_dir().join(format!("herness-ui-t391-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        std::env::set_var("HERNESS_UI_HOME", &home);
+        let mut app = test_app();
+        // seed a real board + backup in the app's data dir, then corrupt the live file
+        app.board = Board::load(&herness_ui::data_dir());
+        let t = app.board.create("T-391 сохранить", "desc", "high", "owner").unwrap();
+        let tasks_path = app.board.paths.tasks.clone();
+        let backup = app.board.paths.dir.join("tasks.json.corrupt-1900000");
+        std::fs::copy(&tasks_path, &backup).unwrap();
+        let corrupt = "{ broken T-391";
+        std::fs::write(&tasks_path, corrupt).unwrap();
+        app.board.reload();
+        assert!(app.board.recovery_required(), "board must be in recovery_required");
+        let snap = app.board.recovery.clone().unwrap();
+        assert_ne!(snap.time, "?");
+        assert_eq!(snap.sha256.len(), 64);
+
+        let mut labels = Vec::new();
+        let run_frame = |app: &mut HerenessApp, ctx: &egui::Context, labels: &mut Vec<String>| {
+            let mut out = ctx.run_ui(raw(), |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            for clipped in &out.shapes {
+                collect_shapes(&clipped.shape, labels);
+            }
+            out.textures_delta.clear();
+        };
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(joined.contains(RECOVERY_REQUIRED), "banner must name recovery_required: {joined}");
+        assert!(joined.contains(&snap.sha256), "banner must show sha256: {joined}");
+        assert!(joined.contains(&snap.time), "banner must show time: {joined}");
+        assert!(joined.contains("Восстановить доску"), "recovery button missing");
+        assert!(!joined.contains("Задачи · 0"), "corrupt board must not look like an empty board");
+        // ordinary create stays failed-closed, original untouched
+        let err = app.board.create("нельзя", "", "normal", "owner").unwrap_err();
+        assert!(err.contains(RECOVERY_REQUIRED), "{err}");
+        assert_eq!(std::fs::read_to_string(&tasks_path).unwrap(), corrupt);
+        // real click path: pressing the banner's "Восстановить доску…" button opens the modal
+        app.board_recovery_open = false;
+        labels.clear();
+        let mut did_click = false;
+        // one paint frame to locate the painted button text, then press + release on it
+        let mut locate = ctx.run_ui(raw(), |ui| {
+            egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                app.board_ui(ui);
+                app.board_recovery_ui(ui.ctx());
+            });
+        });
+        locate.textures_delta.clear();
+        let mut found: Option<egui::Pos2> = None;
+        fn find_text(shape: &egui::Shape, needle: &str, out: &mut Option<egui::Pos2>) {
+            match shape {
+                egui::Shape::Text(t) if t.galley.text().contains(needle) => {
+                    *out = Some(t.pos + egui::vec2(t.galley.size().x / 2.0, t.galley.size().y / 2.0));
+                }
+                egui::Shape::Vec(v) => for x in v { find_text(x, needle, out); },
+                _ => {}
+            }
+        }
+        for clipped in &locate.shapes { find_text(&clipped.shape, "Восстановить доску", &mut found); }
+        assert!(found.is_some(), "restore button must be painted in the corrupt-board banner");
+        if let Some(pt) = found {
+            let mut press = raw();
+            press.events.push(egui::Event::PointerMoved(pt));
+            press.events.push(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+            let mut down = ctx.run_ui(press, |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            down.textures_delta.clear();
+            let mut release = raw();
+            release.events.push(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
+            let mut up = ctx.run_ui(release, |ui| {
+                egui::Panel::left("t391-test-sidebar").min_size(380.0).show_inside(ui, |ui| {
+                    app.board_ui(ui);
+                    app.board_recovery_ui(ui.ctx());
+                });
+            });
+            up.textures_delta.clear();
+            did_click = true;
+        }
+        assert!(did_click, "restore button must be painted in the corrupt-board banner");
+        assert!(app.board_recovery_open, "pressing the banner button must open the recovery modal");
+        // the recovery modal lists the backup with its sha256
+        app.board_recovery_open = true;
+        labels.clear();
+        // first frame reports a needed screen size; capture the settled modal on the second frame
+        run_frame(&mut app, &ctx, &mut labels);
+        labels.clear();
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(joined.contains("Восстановление доски"), "recovery modal missing: {joined}");
+        assert!(joined.contains("tasks.json.corrupt-1900000"), "backup name missing: {joined}");
+        // owner selects the backup and confirms through the same path the button takes
+        app.board_recovery_selected = Some("tasks.json.corrupt-1900000".to_string());
+        let b = app.board.list_backups().into_iter().find(|b| b.name == "tasks.json.corrupt-1900000").unwrap();
+        assert_eq!(b.sha256, herness_ui::board::file_sha256(&backup).unwrap());
+        let n = app.board.recover_restore_from_backup(&b.path, &b.sha256).unwrap();
+        assert_eq!(n, 1);
+        assert!(!app.board.recovery_required());
+        assert!(app.board.state.tasks.iter().any(|x| x.id == t.id));
+        app.board_recovery_open = false;
+        labels.clear();
+        run_frame(&mut app, &ctx, &mut labels);
+        let joined = labels.join("\n");
+        assert!(!joined.contains(RECOVERY_REQUIRED), "banner must disappear after restore: {joined}");
+        assert!(joined.contains("T-391 сохранить"), "restored task must be shown: {joined}");
+        let _ = std::fs::remove_dir_all(&app.board.paths.dir);
     }
 }
