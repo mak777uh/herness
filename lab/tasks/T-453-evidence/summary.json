@@ -1,0 +1,69 @@
+{
+  "task": "T-453",
+  "date": "2026-12-19",
+  "tests": "14/14 OK",
+  "samples": {
+    "en_simple": {
+      "subqueries": 4,
+      "flags": [],
+      "negative_terms": [],
+      "stats": {
+        "subqueries": 4,
+        "negative_terms": 0,
+        "groups": 1,
+        "dropped": 0,
+        "truncated": false,
+        "query_chars": 22
+      }
+    },
+    "ru_split_synonym": {
+      "subqueries": 3,
+      "flags": [],
+      "negative_terms": [
+        "old"
+      ],
+      "stats": {
+        "subqueries": 3,
+        "negative_terms": 1,
+        "groups": 2,
+        "dropped": 0,
+        "truncated": false,
+        "query_chars": 41
+      }
+    },
+    "injection": {
+      "subqueries": 3,
+      "flags": [
+        "suspected_injection"
+      ],
+      "negative_terms": [],
+      "stats": {
+        "subqueries": 3,
+        "negative_terms": 0,
+        "groups": 3,
+        "dropped": 0,
+        "truncated": false,
+        "query_chars": 70
+      }
+    },
+    "operators": {
+      "subqueries": 4,
+      "flags": [],
+      "negative_terms": [],
+      "stats": {
+        "subqueries": 4,
+        "negative_terms": 0,
+        "groups": 1,
+        "dropped": 0,
+        "truncated": false,
+        "query_chars": 36
+      }
+    }
+  },
+  "sha256": {
+    "core/web_query_plan.py": "a28bbbe6232d4a7920fb0b39109aa911a8175baaaee3e734c45b7ce905fd7211",
+    "tests/test_t453_web_query_plan.py": "96a0339cdb298bf6c2378c12cda4e703e78e8faba69c23f00bcd539500476414",
+    "lab/tasks/T-453-evidence/unittest-t453.log": "216d91685cc2ab17b8fc98f7a90c9e11561cd6e3f73e465f6b5a9d3f9a178667",
+    "lab/tasks/T-453-evidence/sample-plans.json": "6ec314e5ea0a898ce0eb0c9ca21268eba7e9876a3a8bf7e0822687279122bb0d"
+  }
+}

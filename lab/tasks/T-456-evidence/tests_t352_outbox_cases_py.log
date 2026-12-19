@@ -1,0 +1,24 @@
+[ok] dispatch writes deterministic outbox events for assignments
+[ok] event payload message equals assignment prompt and is deterministic
+[ok] probe is read-only and reports pending delivery
+[ok] duplicate delivery payload is byte-identical and read-only
+[ok] repeated ack is idempotent (same ack, no new line, pending decreases)
+[ok] probe is clean after both events are acked
+[ok] duplicate event append is idempotent/no extra line
+[ok] same event_id with different content rejected
+[ok] crash after board claim before outbox append leaves board claimed and probe reports missing event
+[ok] explicit repair appends deterministic event, board untouched, idempotent
+[ok] repaired lost wake can be delivered/acked to clean probe
+[ok] lost wake after outbox append before dispatch.json is recoverable via probe/deliver
+[ok] lost-wake event ack makes probe clean
+[ok] crash before board commit leaves board open and no phantom outbox event
+[ok] stale writer refused; fresh claim preserved
+[ok] outbox parser rejects unknown fields
+[ok] outbox parser rejects ack without event
+[ok] CLI probe returns 1 with pending delivery and valid JSON
+[ok] CLI deliver returns payload
+[ok] CLI ack is idempotent and probe becomes 0
+[ok] D-136 unclassified and question tasks are not claimed
+[ok] Task schema/fields unchanged by outbox (no new task keys)
+
+T-352 outbox: 22/22 ok; провалов: 0

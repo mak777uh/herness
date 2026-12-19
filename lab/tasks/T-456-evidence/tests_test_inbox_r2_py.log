@@ -1,0 +1,41 @@
+test_atom_without_envelope (__main__.ConservationGate.test_atom_without_envelope) ... ok
+test_clean_balanced (__main__.ConservationGate.test_clean_balanced) ... ok
+test_decision_enums_author_why_refs (__main__.ConservationGate.test_decision_enums_author_why_refs) ... ok
+test_derived_state_is_last_decision_and_explicit_mismatch (__main__.ConservationGate.test_derived_state_is_last_decision_and_explicit_mismatch) ... ok
+test_duplicate_envelope_id (__main__.ConservationGate.test_duplicate_envelope_id) ... ok
+test_duplicate_source_message_id (__main__.ConservationGate.test_duplicate_source_message_id) ... ok
+test_eternal_pending_unparseable_and_stale (__main__.ConservationGate.test_eternal_pending_unparseable_and_stale) ... ok
+test_explicit_state_field_not_required (__main__.ConservationGate.test_explicit_state_field_not_required) ... ok
+test_fallback_share (__main__.ConservationGate.test_fallback_share) ... ok
+test_invalid_root_and_schema (__main__.ConservationGate.test_invalid_root_and_schema) ... ok
+test_legacy_t340_missing_raw_is_loss (__main__.ConservationGate.test_legacy_t340_missing_raw_is_loss) ... ok
+test_legacy_t357_no_envelopes_ok (__main__.ConservationGate.test_legacy_t357_no_envelopes_ok) ... ok
+test_lost_raw_emptied_atom (__main__.ConservationGate.test_lost_raw_emptied_atom) ... ok
+test_lost_raw_removed (__main__.ConservationGate.test_lost_raw_removed) ... ok
+test_needs_context_share (__main__.ConservationGate.test_needs_context_share) ... ok
+test_orphan_decision (__main__.ConservationGate.test_orphan_decision) ... ok
+test_orphan_parent (__main__.ConservationGate.test_orphan_parent) ... ok
+test_quick_capture_without_parent_ok (__main__.ConservationGate.test_quick_capture_without_parent_ok) ... ok
+test_raw_mismatch_with_envelope (__main__.ConservationGate.test_raw_mismatch_with_envelope) ... ok
+test_readonly_pure (__main__.ConservationGate.test_readonly_pure) ... ok
+test_t357_fixture_shape (__main__.ConservationGate.test_t357_fixture_shape) ... ok
+test_inbox_probe_names_are_complete (__main__.GateProbeInboxProfile.test_inbox_probe_names_are_complete) ... ok
+test_profile_fails_when_gate_is_blind (__main__.GateProbeInboxProfile.test_profile_fails_when_gate_is_blind) ... ok
+test_profile_runs_green_and_does_not_touch_outputs (__main__.GateProbeInboxProfile.test_profile_runs_green_and_does_not_touch_outputs) ... ok
+test_regular_probes_registry_unchanged_count (__main__.GateProbeInboxProfile.test_regular_probes_registry_unchanged_count) ... ok
+test_collect_metrics_nulls_without_samples (__main__.Metrics.test_collect_metrics_nulls_without_samples) ... ok
+test_collect_metrics_with_samples (__main__.Metrics.test_collect_metrics_with_samples) ... ok
+test_p95_nearest_rank (__main__.Metrics.test_p95_nearest_rank) ... ok
+test_replay_observation (__main__.Metrics.test_replay_observation) ... ok
+test_before_dispatch_after_stop (__main__.ShadowControl.test_before_dispatch_after_stop) ... ok
+test_detectors (__main__.ShadowControl.test_detectors) ... ok
+test_does_not_execute_or_mutate_state (__main__.ShadowControl.test_does_not_execute_or_mutate_state) ... ok
+test_note_stop_is_not_control (__main__.ShadowControl.test_note_stop_is_not_control) ... ok
+test_pending_reply_priority_over_stop (__main__.ShadowControl.test_pending_reply_priority_over_stop) ... ok
+test_stop_contains_variants (__main__.ShadowControl.test_stop_contains_variants) ... ok
+test_stop_with_unknown_presence (__main__.ShadowControl.test_stop_with_unknown_presence) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.026s
+
+OK

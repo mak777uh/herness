@@ -1,0 +1,142 @@
+{
+  "examples": {
+    "ok": {
+      "allowed": true,
+      "reasons": [],
+      "hop": 0,
+      "url": "https://html.duckduckgo.com/html?q=x",
+      "host": "html.duckduckgo.com",
+      "peer": "93.184.216.34",
+      "metadata_reasons": []
+    },
+    "metadata_ip": {
+      "allowed": false,
+      "reasons": [
+        "blocked_ip"
+      ],
+      "hop": 0,
+      "url": "https://html.duckduckgo.com/",
+      "host": "html.duckduckgo.com",
+      "peer": "169.254.169.254",
+      "metadata_reasons": []
+    },
+    "rebinding": {
+      "allowed": false,
+      "reasons": [
+        "peer_mismatch"
+      ],
+      "hop": 0,
+      "url": "https://html.duckduckgo.com/",
+      "host": "html.duckduckgo.com",
+      "peer": "93.184.216.34",
+      "metadata_reasons": []
+    },
+    "downgrade": {
+      "allowed": false,
+      "schema": "herness.web-egress-policy.v1",
+      "hops": [
+        {
+          "allowed": true,
+          "reasons": [],
+          "hop": 0,
+          "url": "https://html.duckduckgo.com/a",
+          "host": "html.duckduckgo.com",
+          "peer": "93.184.216.34",
+          "metadata_reasons": []
+        },
+        {
+          "allowed": true,
+          "reasons": [],
+          "hop": 1,
+          "url": "http://html.duckduckgo.com/b",
+          "host": "html.duckduckgo.com",
+          "peer": "93.184.216.34",
+          "metadata_reasons": []
+        }
+      ],
+      "reasons": [
+        "downgrade_denied"
+      ],
+      "redirects": 1,
+      "max_redirects": 5
+    },
+    "scheme": {
+      "allowed": false,
+      "reasons": [
+        "scheme_not_allowed"
+      ],
+      "hop": 0,
+      "url": "file:///etc/passwd",
+      "host": "",
+      "peer": "",
+      "metadata_reasons": []
+    }
+  },
+  "decision_table": [
+    {
+      "code": "scheme_not_allowed",
+      "category": "url",
+      "description": "only http/https allowed"
+    },
+    {
+      "code": "credentials_in_url",
+      "category": "url",
+      "description": "userinfo/@/backslash authority refused"
+    },
+    {
+      "code": "bad_authority",
+      "category": "url",
+      "description": "malformed host/port/IPv6/control chars"
+    },
+    {
+      "code": "host_not_allowed",
+      "category": "url",
+      "description": "host not in exact allowlist"
+    },
+    {
+      "code": "port_not_allowed",
+      "category": "url",
+      "description": "port not in allowed ports"
+    },
+    {
+      "code": "blocked_ip",
+      "category": "ip",
+      "description": "private/loopback/link-local/metadata/ULA/mapped/reserved IP"
+    },
+    {
+      "code": "peer_required",
+      "category": "dns",
+      "description": "hop has no supplied peer IP or DNS pin answer set"
+    },
+    {
+      "code": "peer_mismatch",
+      "category": "dns",
+      "description": "supplied peer not in supplied DNS answer set (rebinding)"
+    },
+    {
+      "code": "redirect_hop_limit",
+      "category": "redirect",
+      "description": "redirects exceed max_redirects"
+    },
+    {
+      "code": "downgrade_denied",
+      "category": "redirect",
+      "description": "https to http downgrade denied"
+    },
+    {
+      "code": "redirect_without_location",
+      "category": "redirect",
+      "description": "redirect status without next hop"
+    },
+    {
+      "code": "cross_host_redirect",
+      "category": "redirect",
+      "description": "host change denied when cross-host disabled"
+    },
+    {
+      "code": "data_as_instruction",
+      "category": "content",
+      "description": "content looks like instructions; data only metadata"
+    }
+  ]
+}

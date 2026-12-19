@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:24:05Z",
+"updated_at": "2026-12-19T17:24:21Z",
 "tasks": [
 {
 "id": "T-201",
@@ -8603,25 +8603,54 @@
 "kind": "research",
 "goal": "Владелец 2026-12-19 20:20: долгое тестирование интерфейса — проверки кнопок и всех скриншотов всех пунктов интерфейса; полный аудит всего, что работает/оптимально/не оптимально; искать ошибки уже сделанного в интерфейсе с точки зрения человека и агента; пройти все пути главного и субагентов: выдача задачи, приём, работа, завершение; весь контур; писать по ходу большой документ-отчёт.\n\nВЕДИ СРАЗУ, НЕ ТОЛЬКО В КОНЦЕ: lab/reports/LONG-UI-AUDIT-20261219.md (большой отчёт, добавляй разделы по мере работы, с датой/временем, evidence, ссылками на файлы, скрины, строки) и lab/reports/UI-AUDIT-FINDINGS-20261219.json (список находок: id, severity P0/P1/P2, area UI|agent-path|safety|speed|other, title, evidence, repro, expected, actual, suggestion, file refs). Регулярно коммить/пушить в main (не теряй работу), коммит после каждого крупного блока.\n\nОХВАТ UI (если доступен запуск herness-ui на temp-home без активного GUI): все экраны/панели и состояния: чат, композер (1 строка/много строк/фокус/растяжение), pending/live/streaming, error/retry, кнопка «Детали», архив свернут/раскрыт, доска задач, настройки, «Расход», плюс-меню/вложения, сессии, модалки/баннеры, восстановление/corrupt state (T-391), отмена/остановка; все кнопки/меню/клавиши/тултипы — пройти и зафиксировать; скриншоты 1280x720, 1536x864, узкое окно; long text; читать картинки (read_image) и оценивать раскладку, обрезку, контраст, палитру, дубли статусов, выравнивание. Сохраняй скрины в lab/reports/LONG-UI-AUDIT-20261219-screens/ или docs (не секреты). Если нельзя запустить UI — честно зафиксируй что недоступно и проверь код/существующие скрины/тесты, помечай UNKNOWN, не выдумывай.\n\nОХВАТ КОНТУРА АГЕНТОВ: (а) главный агент, все постоянные исполнители executor-ui/executor-code/executor-research/room-ui; выдача задачи — pulse/claim/assign/новые задачи, T-449 executor_loop (continuous loop, queue_starved), очереди/worklist/AGENT_STATE/dispatch projection; (б) приём и выполнение — send_message/resume, мосты, tools: core/tools.py, triad/tool_cells.py, web_search R0/T-429, file_write/code workbench/devmode; (в) завершение — record-result/finish, evidence, verdict PASS/PARTIAL, ui_evidence/T-377, agent_impact gate; приёмка/переоткрытие; вопросы (QuestionQueue); (г) что работает, что сломано или неоптимально по скорости/безопасности/параллельности/удобству. Проверяй реальные тесты/логи/скрины, не полагайся только на отчёты агентов. Найденные ошибки — как BUG/OPT с приоритетом и предложением фикса; можно мелкие безопасные исправления в своём коде с тестами, но приоритет — полный чистый отчёт-аудит.\n\nОГРАНИЧЕНИЯ: не трогать активный GUI/root/secrets/историю владельца; temp-home/изолированные папки; без /ask; не выдумывать PASS, честные FAIL/UNKNOWN. Итог: когда закончишь раунд — финальный большой отчёт в репозитории, закрыть задачу честным PASS/PARTIAL с evidence и worklist write; если долгий процесс — промежуточный PARTIAL-результат, остаток — новой задачей.",
 "acceptance": "Большой структурированный отчёт-документ lab/reports/LONG-UI-AUDIT-20261219.md (дополняется по ходу) + JSON findings + evidence; честные PASS/FAIL/UNKNOWN; конкретные ссылки; регулярные коммиты/пуши; не менять активный GUI/root/история.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "L",
 "tie": 2000,
 "created_at": "2026-12-19T17:20:21Z",
 "claimed_at": "2026-12-19T17:22:50Z",
-"finished_at": null,
+"finished_at": "2026-12-19T17:24:21Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "command",
+"ref": "regression sweep 19 suites (agent contour): 18 rc=0, 1 rc=1 tests/t347_acceptance_cases.py due T-377 ui_evidence gate (AUD-001); logs in lab/tasks/T-456-evidence/",
+"rc": 1,
+"sha256": "d90acf1a858339966e15a8e0d509baa5aa105fb3fbcd041431ad75b3eec5ebe9"
+},
+{
+"kind": "file",
+"ref": "lab/reports/LONG-UI-AUDIT-20261219.md",
+"sha256": "31cb0ba0ca129f337fcfe403d8856ef5d3b150c357709976aeeb5cf789b817a4"
+},
+{
+"kind": "file",
+"ref": "lab/reports/UI-AUDIT-FINDINGS-20261219.json",
+"sha256": "0e266e3bc08f244aeb5917965e4f6d1eacdd0b963d30a37af3383dd3ba88b2f9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-456-evidence/summary.json",
+"sha256": "78111e652bc222d95cfd2889615c32ac7f3f860efc8b2e9f357ee69c3361d992"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-456-evidence/tests_t347_acceptance_cases_py.log",
+"sha256": "c28f19dd2bf9c33bc6078dcb87fda02c0497e3ae35c06d5f811d89af84af311d"
+}
+],
+"limitations": "PARTIAL: interactive visual UI audit (screens 1280x720/1536x864/narrow, buttons, contrast, dups), CUA and live screenshots were not performed in this round (no GUI launched; active GUI/root not touched) — UI visual verdict UNKNOWN, delegated to room-ui/executor-ui per lab/tasks/T-456-instruction-agent-*.md. Agent-contour verified by 19 regression suites: 18 rc=0, 1 real failure tests/t347_acceptance_cases.py (T-377 ui_evidence gate vs old fixture) recorded as AUD-001; no code/test fix applied (code-family). No secrets/root/GUI touched; no commit/push done by executor-research.",
+"reason": "Ran regression sweep of agent-contour suites (18/19 rc=0; found AUD-001 real T-347 regression caused by T-377 gate mismatch) and wrote running report lab/reports/LONG-UI-AUDIT-20261219.md + findings JSON (AUD-001 P1 T-347 red; AUD-002 T-377 text-only check; AUD-003 worklist auto-refresh; AUD-004 unaggregated validation hints; AUD-005 visual UI audit UNKNOWN). Full visual audit pending room-ui/executor-ui on isolated temp-home.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Аудит UI; сам код интерфейса не меняется"
+"ui_note": "Audit report only; interactive GUI/screenshots were NOT run this round (UNKNOWN; delegated to room-ui/executor-ui).",
+"agent_impact": "no",
+"agent_note": "no agent-contract change in this round: audit report + findings only; no runtime/agent code modified. (Agent-contour findings recorded as AUD-001..004 for follow-up.)"
 },
 {
 "id": "T-457",

@@ -1,0 +1,18 @@
+test_benchmark_honest_scope (__main__.BenchmarkTests.test_benchmark_honest_scope) ... ok
+test_synthetic_benchmark_rejects_malicious_on_bridge_not_raw (__main__.BenchmarkTests.test_synthetic_benchmark_rejects_malicious_on_bridge_not_raw) ... ok
+test_default_map_and_discovery (__main__.ToolMapTests.test_default_map_and_discovery) ... ok
+test_duplicate_or_bad_cell_rejected (__main__.ToolMapTests.test_duplicate_or_bad_cell_rejected) ... ok
+test_non_shared_cell_hidden_from_shared_discovery (__main__.ToolMapTests.test_non_shared_cell_hidden_from_shared_discovery) ... ok
+test_register_returns_new_map_original_unchanged (__main__.ToolMapTests.test_register_returns_new_map_original_unchanged) ... ok
+test_budget_exhaustion_per_agent (__main__.VerifiedBridgeTests.test_budget_exhaustion_per_agent) ... ok
+test_oversize_result_and_cell_error_typed (__main__.VerifiedBridgeTests.test_oversize_result_and_cell_error_typed) ... ok
+test_policy_allowlist (__main__.VerifiedBridgeTests.test_policy_allowlist) ... ok
+test_replay_refused (__main__.VerifiedBridgeTests.test_replay_refused) ... ok
+test_unknown_cell_or_capability_refused (__main__.VerifiedBridgeTests.test_unknown_cell_or_capability_refused) ... ok
+test_untrusted_result_is_data_not_instruction (__main__.VerifiedBridgeTests.test_untrusted_result_is_data_not_instruction) ... ok
+test_verified_call_returns_envelope_with_digests (__main__.VerifiedBridgeTests.test_verified_call_returns_envelope_with_digests) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.004s
+
+OK

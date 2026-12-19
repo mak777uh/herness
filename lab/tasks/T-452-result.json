@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python controller helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing web call controller contract: per-agent+cell token bucket and call budget, typed refusal codes, bounded retry/backoff with injectable clock, allowlisted fallback chain (no runtime wiring yet).",
+  "agent_evidence": [
+    "core/web_call_budget.py schema herness.web-call-budget.v1 (Refusal codes rate_limited|budget_exhausted|provider_unavailable|not_allowed; CallController.call; RetryPolicy.delay_for)",
+    "tests/test_t452_web_call_budget.py 17/17: positive budget/retry/fallback + negative overrun/allowlist/non-retryable",
+    "lab/tasks/T-452-evidence/unittest-t452.log"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t452_web_call_budget.py: 17/17 OK (token bucket refill/rate_limited/burst cap; max_calls/ttl budget_exhausted; agent+cell isolation; concurrency 30 threads vs max_calls=10 -> exactly 10; 20 vs burst=5 -> exactly 5; 4 agents x3; allowlist; bounded backoff [0.1,0.2] and [0.1,0.3,0.5,0.5]; fallback bing->ddg with refund; not_allowed non-retryable; budget_exhausted no attempts; all-failed typed unavailable with refunds; default no-op sleep; refusal dict)",
+      "rc": 0,
+      "sha256": "86fba016de0209abf8758c6bf6b888d433ae0acadd1add1cf128b1c55493f5e7"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_call_budget.py",
+      "sha256": "0688e9598bd5ad695621e8dd1f7b5377c6b64b3c7a3dde0b84ffcf33cc5b7abb"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t452_web_call_budget.py",
+      "sha256": "89aa2212d68e61990e0cd126d1148192daa50368facdd4daaa762a48d759fd14"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-452-evidence/unittest-t452.log",
+      "sha256": "86fba016de0209abf8758c6bf6b888d433ae0acadd1add1cf128b1c55493f5e7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-452-evidence/summary.json",
+      "sha256": "7d2e41863d9fb8623e808688823fce854c4c2a9569e108979ba795fe690518de"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-452-EXECUTOR.md",
+      "sha256": "1cb20d28cebf8a589898e29f11fddc69fe476598116b931da1fe982e66a7c38b"
+    }
+  ],
+  "limitations": "Pure in-memory helper not wired into Broker/wsr0/web_search_r0; no network/provider sessions called. Fixed (not sliding) TTL window; refund returns slot on local failure (heuristic for failed attempts, does not model provider rate limits); concurrency verified with in-process threads (GIL) not distributed locks; provider-specific refusal mapping is caller responsibility.",
+  "reason": "Implemented core/web_call_budget.py: thread-safe token bucket + per-window max_calls per (agent, cell), typed Refusal codes, RetryPolicy with deterministic capped exponential backoff and injectable clock/sleep, CallController fallback chain honoring allowlist with refunds on failed attempts; deterministic tests incl. concurrent no-overrun 17/17 OK."
+}

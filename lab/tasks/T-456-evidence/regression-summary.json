@@ -1,0 +1,97 @@
+[
+  {
+    "test": "tests/test_subagent_executor.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/t346_lifecycle_cases.py",
+    "rc": 0,
+    "tail": "T-346 lifecycle: 8/8 ok; провалов: 0"
+  },
+  {
+    "test": "tests/t347_acceptance_cases.py",
+    "rc": 1,
+    "tail": "core.task_protocol.TaskProtocolError: T-377: ui_evidence PASS неполный: T-377: уровень visual не указан с evidence; T-377: уровень interaction не указан с evidence; T-377: уровень usability не указан с evidence; T-377: PASS без live CUA (скриншот/unit-тест не заменяют live CUA)"
+  },
+  {
+    "test": "tests/t353_lease_cases.py",
+    "rc": 0,
+    "tail": "T-353 leases: 33/33 ok; провалов: 0"
+  },
+  {
+    "test": "tests/t417_protocol_cases.py",
+    "rc": 0,
+    "tail": "T-417 task protocol: 32/32 ok; провалов: 0"
+  },
+  {
+    "test": "tests/t415_task_loop_faults.py",
+    "rc": 0,
+    "tail": "T-415 task_loop fault matrix: 6/6 ok; провалов: 0"
+  },
+  {
+    "test": "tests/t352_outbox_cases.py",
+    "rc": 0,
+    "tail": "T-352 outbox: 22/22 ok; провалов: 0"
+  },
+  {
+    "test": "tests/test_t449_web_result_normalize.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t451_web_content_extract.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t452_web_call_budget.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t453_web_query_plan.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t454_web_eval_metrics.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t455_web_egress_policy.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t446_tool_cells.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t448_benchbank.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_inbox_r2.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_inbox_control.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t414_tools_hardening.py",
+    "rc": 0,
+    "tail": "OK"
+  },
+  {
+    "test": "tests/test_t445_injection_corpus.py",
+    "rc": 0,
+    "tail": "OK"
+  }
+]

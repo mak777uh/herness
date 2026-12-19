@@ -1,0 +1,19 @@
+test_caps_max_subqueries_terms_truncated (__main__.PlanTests.test_caps_max_subqueries_terms_truncated) ... ok
+test_control_chars_stripped (__main__.PlanTests.test_control_chars_stripped) ... ok
+test_deterministic_repeat (__main__.PlanTests.test_deterministic_repeat) ... ok
+test_empty_and_invalid (__main__.PlanTests.test_empty_and_invalid) ... ok
+test_injection_text_is_data (__main__.PlanTests.test_injection_text_is_data) ... ok
+test_long_query_capped (__main__.PlanTests.test_long_query_capped) ... ok
+test_multi_segment_split_breakdown (__main__.PlanTests.test_multi_segment_split_breakdown) ... ok
+test_negative_only_query_no_subquery (__main__.PlanTests.test_negative_only_query_no_subquery) ... ok
+test_negative_terms_quoted_and_tokens (__main__.PlanTests.test_negative_terms_quoted_and_tokens) ... ok
+test_operators_neutralized_by_default (__main__.PlanTests.test_operators_neutralized_by_default) ... ok
+test_quoted_phrase_and_boolean_quoting (__main__.PlanTests.test_quoted_phrase_and_boolean_quoting) ... ok
+test_ru_query_and_synonyms (__main__.PlanTests.test_ru_query_and_synonyms) ... ok
+test_simple_en_query_original_and_terms (__main__.PlanTests.test_simple_en_query_original_and_terms) ... ok
+test_terms_truncation_marks_flag_and_drops (__main__.PlanTests.test_terms_truncation_marks_flag_and_drops) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.008s
+
+OK

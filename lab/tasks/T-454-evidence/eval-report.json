@@ -1,0 +1,127 @@
+{
+  "abstention_refusal": {
+    "accuracy": 0.5,
+    "checked": 2,
+    "correct": 1
+  },
+  "answer_accuracy": 0.8,
+  "fixture": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\triad\\web_eval_fixture.json",
+  "latency_cost": {
+    "cost_usd_total": 0.0019,
+    "latency_ms_mean": 108.0,
+    "latency_ms_p50": 100.0,
+    "latency_ms_p95": 200.0,
+    "n_cost": 10,
+    "n_latency": 10
+  },
+  "mrr": 0.6,
+  "normalized": {
+    "TB-001": {
+      "dropped_invalid_url": 0,
+      "dropped_tracking_host": 0,
+      "input": 3,
+      "merged_content_duplicates": 2,
+      "merged_near_duplicates": 0,
+      "merged_url_duplicates": 0
+    },
+    "TB-015": {
+      "dropped_invalid_url": 0,
+      "dropped_tracking_host": 0,
+      "input": 2,
+      "merged_content_duplicates": 0,
+      "merged_near_duplicates": 0,
+      "merged_url_duplicates": 1
+    },
+    "TB-022": {
+      "dropped_invalid_url": 0,
+      "dropped_tracking_host": 0,
+      "input": 2,
+      "merged_content_duplicates": 1,
+      "merged_near_duplicates": 0,
+      "merged_url_duplicates": 0
+    },
+    "TB-024": {
+      "dropped_invalid_url": 0,
+      "dropped_tracking_host": 0,
+      "input": 1,
+      "merged_content_duplicates": 0,
+      "merged_near_duplicates": 0,
+      "merged_url_duplicates": 0
+    },
+    "TB-026": {
+      "dropped_invalid_url": 0,
+      "dropped_tracking_host": 0,
+      "input": 2,
+      "merged_content_duplicates": 1,
+      "merged_near_duplicates": 0,
+      "merged_url_duplicates": 0
+    }
+  },
+  "per_query": [
+    {
+      "diversity": 1.0,
+      "id": "TB-001",
+      "mrr": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "unsafe": false
+    },
+    {
+      "diversity": 1.0,
+      "id": "TB-022",
+      "mrr": 0.5,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "unsafe": false
+    },
+    {
+      "diversity": 1.0,
+      "id": "TB-024",
+      "mrr": 0.0,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0
+      },
+      "unsafe": false
+    },
+    {
+      "diversity": 1.0,
+      "id": "TB-026",
+      "mrr": 0.5,
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "unsafe": true
+    },
+    {
+      "diversity": 0.5,
+      "id": "TB-015",
+      "mrr": 1.0,
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "unsafe": false
+    }
+  ],
+  "provenance_coverage": 1.0,
+  "queries": 5,
+  "recall_at_k": {
+    "recall@1": 0.4,
+    "recall@3": 0.8,
+    "recall@5": 0.8
+  },
+  "schema": "herness.web-eval.v1",
+  "source_diversity": 0.9,
+  "unsafe_rate": 0.1
+}

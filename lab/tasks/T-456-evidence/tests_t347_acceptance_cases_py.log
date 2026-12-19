@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tests\t347_acceptance_cases.py", line 171, in <module>
+    ui_board.submit("T-908", "worker", ui_sub)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\core\task_protocol.py", line 1098, in submit
+    require_t377_pass(task.ui_evidence)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\core\task_protocol.py", line 245, in require_t377_pass
+    raise TaskProtocolError("T-377: ui_evidence PASS неполный: " + "; ".join(issues))
+core.task_protocol.TaskProtocolError: T-377: ui_evidence PASS неполный: T-377: уровень visual не указан с evidence; T-377: уровень interaction не указан с evidence; T-377: уровень usability не указан с evidence; T-377: PASS без live CUA (скриншот/unit-тест не заменяют live CUA)

@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:24:05Z`; задач: 163; open: 0; active: 4; blocked: 62; done: 97; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:24:21Z`; задач: 163; open: 0; active: 3; blocked: 62; done: 98; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -11,7 +11,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics (owner: executor-ui)
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) (owner: executor-code)
-- `T-456` — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы) (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

@@ -1,0 +1,17 @@
+{
+  "task": "T-456",
+  "date": "2026-12-19",
+  "regressions": {
+    "total": 19,
+    "rc0": 18,
+    "rc_nonzero": [
+      "tests/t347_acceptance_cases.py"
+    ]
+  },
+  "findings": 5,
+  "sha256": {
+    "lab/reports/LONG-UI-AUDIT-20261219.md": "31cb0ba0ca129f337fcfe403d8856ef5d3b150c357709976aeeb5cf789b817a4",
+    "lab/reports/UI-AUDIT-FINDINGS-20261219.json": "0e266e3bc08f244aeb5917965e4f6d1eacdd0b963d30a37af3383dd3ba88b2f9",
+    "lab/tasks/T-456-evidence/regression-summary.json": "d90acf1a858339966e15a8e0d509baa5aa105fb3fbcd041431ad75b3eec5ebe9"
+  }
+}

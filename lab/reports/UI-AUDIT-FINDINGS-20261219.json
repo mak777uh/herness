@@ -1,0 +1,81 @@
+{
+  "task": "T-456",
+  "date": "2026-12-19",
+  "status": "PARTIAL",
+  "findings": [
+    {
+      "id": "AUD-001",
+      "severity": "P1",
+      "area": "agent-path",
+      "title": "T-347 staged acceptance test red after T-377 ui_evidence PASS gate",
+      "evidence": [
+        "lab/tasks/T-456-evidence/tests_t347_acceptance_cases_py.log",
+        "core/task_protocol.py:241",
+        "tests/t347_acceptance_cases.py:162-172",
+        "git 81cf8de2 (T-377 gate) vs b930ed5c (T-347 test)"
+      ],
+      "repro": "cd C:\\111\\herness && C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe tests/t347_acceptance_cases.py  -> rc=1 TaskProtocolError T-377: ui_evidence PASS неполный (visual/interaction/usability/live CUA missing)",
+      "expected": "T-347 25/25 green; ui_evidence contract documented/consistent",
+      "actual": "test fixture ui_sub lacks T-377 levels and live-CUA wording -> submit raises",
+      "suggestion": "update ui_sub fixture with visual/interaction/usability evidence and explicit live-CUA; document ui_evidence template; rerun T-347 25/25; consider gating only new tasks after cutoff"
+    },
+    {
+      "id": "AUD-002",
+      "severity": "P2",
+      "area": "safety",
+      "title": "T-377 PASS gate is declarative text check, not artifact-verified live CUA",
+      "evidence": [
+        "core/task_protocol.py require_t377_pass -> ui_acceptance_levels_missing",
+        "docs/H-026 marker != verified completeness"
+      ],
+      "repro": "submit ui_impact=yes with ui_evidence text containing required level words but no live run artifact -> passes text check",
+      "expected": "UI PASS requires linked live-run artifact (run id/screenshot sha/session)",
+      "actual": "string/keyword check only",
+      "suggestion": "require artifact reference/digest for live CUA; document limitation now"
+    },
+    {
+      "id": "AUD-003",
+      "severity": "P2",
+      "area": "speed",
+      "title": "executor_loop/record-result do not auto-refresh worklist",
+      "evidence": [
+        "bin/executor_loop.py (63d21dfd)",
+        "bin/subagent_executor.py --record-result",
+        "WORKLIST.md regenerated manually after each of 12 record-result calls this session"
+      ],
+      "repro": "record-result closes task; WORKLIST.md remains stale until manual task_protocol worklist --write",
+      "expected": "worklist refreshed after closure in continuous loop",
+      "actual": "manual step",
+      "suggestion": "call worklist --write from executor_loop after successful closure or add --worklist-write flag"
+    },
+    {
+      "id": "AUD-004",
+      "severity": "P2",
+      "area": "agent-path",
+      "title": "Task.validate staged-state errors are not aggregated; fixtures require several iterations",
+      "evidence": [
+        "core/task_protocol.py Task.validate",
+        "tests/test_t421_governance.py T-921/T-922/T-924 fixture fixes"
+      ],
+      "repro": "staged fixture missing verifier/at/limitations -> first error only; fix reveals next",
+      "expected": "one error lists all missing fields",
+      "actual": "sequential single-issue errors",
+      "suggestion": "aggregate validation issues for staged states"
+    },
+    {
+      "id": "AUD-005",
+      "severity": "P2",
+      "area": "UI",
+      "title": "Interactive visual UI audit (screens 1280x720/1536x864/narrow, buttons, contrast, dups) not performed in this round — UNKNOWN",
+      "evidence": [
+        "lab/tasks/T-456-instruction-agent-*.md",
+        "docs AGENT-ENV-UI-* triage docs",
+        "no GUI launched this session"
+      ],
+      "repro": "not applicable (no GUI run)",
+      "expected": "room-ui/executor-ui run temp-home GUI audit with screenshots",
+      "actual": "only regression/code review done; visual verdict UNKNOWN",
+      "suggestion": "follow lab/tasks/T-456-instruction files on isolated temp home; do not mark UI PASS until screenshots reviewed"
+    }
+  ]
+}

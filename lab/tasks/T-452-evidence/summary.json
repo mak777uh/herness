@@ -1,0 +1,10 @@
+{
+  "task": "T-452",
+  "date": "2026-12-19",
+  "tests": "17/17 OK",
+  "sha256": {
+    "core/web_call_budget.py": "0688e9598bd5ad695621e8dd1f7b5377c6b64b3c7a3dde0b84ffcf33cc5b7abb",
+    "tests/test_t452_web_call_budget.py": "89aa2212d68e61990e0cd126d1148192daa50368facdd4daaa762a48d759fd14",
+    "lab/tasks/T-452-evidence/unittest-t452.log": "86fba016de0209abf8758c6bf6b888d433ae0acadd1add1cf128b1c55493f5e7"
+  }
+}

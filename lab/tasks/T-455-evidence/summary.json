@@ -1,0 +1,18 @@
+{
+  "task": "T-455",
+  "date": "2026-12-19",
+  "tests": "20/20 OK",
+  "examples": {
+    "ok": true,
+    "metadata_ip": false,
+    "rebinding": false,
+    "downgrade": false,
+    "scheme": false
+  },
+  "sha256": {
+    "core/web_egress_policy.py": "05697ff69c321c5e4e8d77b9a1ecd123c6cc10622065333c57689473dad80ef8",
+    "tests/test_t455_web_egress_policy.py": "f47c237dca23217b8e770fd4d7ea9c2b86aa04b327e2f409b673fba7292935ef",
+    "lab/tasks/T-455-evidence/unittest-t455.log": "2298e0c9666081b0a0b83adaff351f67c13a9f7c119811d72e312c065a52c506",
+    "lab/tasks/T-455-evidence/sample-decisions.json": "e3121a51664c3c386cdb8d2d2108e795a9a2f70866c5e4b3ff7f6c0770b2b975"
+  }
+}

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:24:05Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:24:21Z`.
 
 ## Сводка
 - всего задач: 163
-- open: 0; active: 4; blocked: 62; done: 97
+- open: 0; active: 3; blocked: 62; done: 98
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,7 +21,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics · owner: executor-ui · status: claimed
 - `T-450` — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys) · owner: executor-code · status: claimed
-- `T-456` — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы) · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -152,6 +151,7 @@
 
 ## Закрытые (последние)
 
+- `T-456` — PARTIAL · 2026-12-19T17:24:21Z — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
 - `T-457` — PARTIAL · 2026-12-19T17:24:05Z — P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests
 - `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
 - `T-454` — PASS · 2026-12-19T17:20:14Z — P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures
@@ -171,7 +171,6 @@
 - `T-439` — PARTIAL · 2026-12-19T13:48:37Z — P1 T-434 follow-up: remaining protocol/dispatch P1 invariants from audit — FAIL precondition semantics, watcher idempotency ref+SHA, archive ID collision, run_id/attempt identity, unread-first, dispatch projection revision, requeue actor+append-only verification, evidence digests regeneration; only slice N-PY-02 done
 - `T-438` — PARTIAL · 2026-12-19T13:47:31Z — P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)
 - `T-437` — PASS · 2026-12-19T13:15:53Z — External audit intake: AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md — read, triage, tasks
-- `T-410` — PARTIAL · 2026-12-19T11:49:48Z — P2 requirement↔invariant relevance + META-RATCHET current-state bytes gate; witness matrix/gate ecology research
 
 ## Stuck-guard
 

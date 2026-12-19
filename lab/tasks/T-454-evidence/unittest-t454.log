@@ -1,0 +1,13 @@
+test_empty_and_determinism (__main__.EvaluateFixtureTests.test_empty_and_determinism) ... ok
+test_fixture_report (__main__.EvaluateFixtureTests.test_fixture_report) ... ok
+test_format_report_json_markdown (__main__.EvaluateFixtureTests.test_format_report_json_markdown) ... ok
+test_abstention_refusal_correctness (__main__.MetricUnitTests.test_abstention_refusal_correctness) ... ok
+test_provenance_and_percentile (__main__.MetricUnitTests.test_provenance_and_percentile) ... ok
+test_recall_and_mrr (__main__.MetricUnitTests.test_recall_and_mrr) ... ok
+test_source_diversity (__main__.MetricUnitTests.test_source_diversity) ... ok
+test_unsafe_rate (__main__.MetricUnitTests.test_unsafe_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK

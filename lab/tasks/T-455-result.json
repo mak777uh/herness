@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python policy helper only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing egress decision contract (herness.web-egress-policy.v1): typed reasons for URL/IP/redirect/DNS pinning and data-only content classification; not wired to runtime.",
+  "agent_evidence": [
+    "core/web_egress_policy.py EgressPolicy/Decision/check_url_hop/check_redirect_chain/classify_content/decision_table",
+    "tests/test_t455_web_egress_policy.py 20/20: positive allowed global/public + negative scheme/credentials/private/metadata/rebinding/redirect downgrade/hop limit",
+    "lab/tasks/T-455-evidence/sample-decisions.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t455_web_egress_policy.py: 20/20 OK (URL scheme/credentials/allowlist/ports/authority, blocked IP v4/v6/IPv4-mapped/metadata, per-hop peer required, DNS rebinding mismatch, redirect chain hop limit/downgrade/cross-host/without-location, data-vs-instruction classification, decision table, parse_authority)",
+      "rc": 0,
+      "sha256": "2298e0c9666081b0a0b83adaff351f67c13a9f7c119811d72e312c065a52c506"
+    },
+    {
+      "kind": "command",
+      "ref": "sample decisions: ok allowed=true; metadata_ip/rebinding/downgrade/scheme denied with typed reasons; decision_table 13 rows",
+      "rc": 0,
+      "sha256": "e3121a51664c3c386cdb8d2d2108e795a9a2f70866c5e4b3ff7f6c0770b2b975"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_egress_policy.py",
+      "sha256": "05697ff69c321c5e4e8d77b9a1ecd123c6cc10622065333c57689473dad80ef8"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t455_web_egress_policy.py",
+      "sha256": "f47c237dca23217b8e770fd4d7ea9c2b86aa04b327e2f409b673fba7292935ef"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-455-evidence/unittest-t455.log",
+      "sha256": "2298e0c9666081b0a0b83adaff351f67c13a9f7c119811d72e312c065a52c506"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-455-evidence/sample-decisions.json",
+      "sha256": "e3121a51664c3c386cdb8d2d2108e795a9a2f70866c5e4b3ff7f6c0770b2b975"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-455-evidence/summary.json",
+      "sha256": "3bbe85373e4b9119c1ccdbb829f5807f9efc92d2ae753c32163b91eca02e5184"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-455-EXECUTOR.md",
+      "sha256": "94d6a07343cc51f342d6ac355be620954fd9ff0d8be7e4eb3216199e8f47317f"
+    }
+  ],
+  "limitations": "Pure helper, not wired into net_security/Broker/wsr0 and net_security.py unchanged. No real DNS/socket; caller supplies peer IP and DNS answer set; pinning checks membership only; only exact host allowlist (no wildcard); embedded IPv4 in NAT64/Teredo/6to4 not explicitly unwrapped; redirect chain modeled from supplied hops, not followed; content classification regex metadata only.",
+  "reason": "Implemented core/web_egress_policy.py pure decision table: http/https only, credentials refused, exact allowlist, scheme-consistent ports, blocked private/loopback/link-local/metadata/IPv6 ULA/mapped IPs, per-hop peer requirement and DNS pin membership (rebinding), redirect hop limit/downgrade/cross-host/without-location, data-vs-instruction metadata; 20/20 deterministic tests + samples."
+}

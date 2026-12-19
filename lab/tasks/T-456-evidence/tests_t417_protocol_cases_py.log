@@ -1,0 +1,34 @@
+[ok] F-08 rejected finish raises
+[ok] F-08 rejected finish restores full board snapshot (running/prereg/controls/updated_at)
+[ok] F-08 task remains previous status running
+[ok] F-08 prereg/controls/updated_at restored
+[ok] F-09 null title rejected (no 'None' string)
+[ok] F-09 null goal rejected (no 'None' string)
+[ok] F-09 null acceptance rejected (no 'None' string)
+[ok] F-09 null created_at rejected (no 'None' string)
+[ok] F-09 blocked_by [null] rejected
+[ok] F-09 wrong-type title rejected
+[ok] F-09 Evidence.ref null rejected
+[ok] F-09 Evidence.kind null rejected
+[ok] F-23 submit malformed evidence raises
+[ok] F-23 submit failed leaves full board snapshot unchanged
+[ok] F-29 next_task skips open ui_impact=unknown
+[ok] F-29 claim refuses ui_impact=unknown
+[ok] F-29 refused claim leaves board unchanged
+[ok] F-29 finish refuses ui_impact=unknown
+[ok] F-29 refused finish leaves unknown task claimed
+[ok] F-31 fixture task is rejected
+[ok] F-31 rejected visible in WORKLIST with id/owner/reason
+[ok] F-31 rejected visible in AGENT_STATE with requeue path
+[ok] F-31 explicit requeue_rejected returns clean open task
+[ok] F-31 requeued task is eligible for next_task
+[ok] F-31 CLI requeue rejected -> open persists
+[ok] F-18 direct finish after submit refused
+[ok] staged successor is verified, not done
+[ok] F-18 direct finish after verify refused
+[ok] 12.3 typed durable SubmissionPacket round-trip and validate
+[ok] 12.3 packet rejects null/wrong-type field
+[ok] 12.12 typed Cancellation round-trip, intent revision makes old passport stale
+[ok] 12.12 cancellation rejects non-owner/lead actor role
+
+T-417 task protocol: 32/32 ok; провалов: 0
