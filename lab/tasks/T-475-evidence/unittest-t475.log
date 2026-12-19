@@ -1,0 +1,15 @@
+test_auth_error (__main__.T475.test_auth_error) ... ok
+test_billing_refusal_terminal (__main__.T475.test_billing_refusal_terminal) ... ok
+test_context_and_invalid (__main__.T475.test_context_and_invalid) ... ok
+test_no_secret_echo (__main__.T475.test_no_secret_echo) ... ok
+test_policy_refusal_not_confused (__main__.T475.test_policy_refusal_not_confused) ... ok
+test_provider_unavailable_retryable (__main__.T475.test_provider_unavailable_retryable) ... ok
+test_rate_limited_retry_after_header (__main__.T475.test_rate_limited_retry_after_header) ... ok
+test_reset_wait_terminal (__main__.T475.test_reset_wait_terminal) ... ok
+test_timeout_exception (__main__.T475.test_timeout_exception) ... ok
+test_usage_limit_no_auto_retry (__main__.T475.test_usage_limit_no_auto_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK

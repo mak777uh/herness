@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:55:09Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T17:55:45Z`.
 
 ## Сводка
-- всего задач: 183
-- open: 3; active: 4; blocked: 62; done: 114
+- всего задач: 184
+- open: 3; active: 4; blocked: 62; done: 115
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -159,6 +159,7 @@
 
 ## Закрытые (последние)
 
+- `T-479` — PARTIAL · 2026-12-19T17:55:45Z — ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)
 - `T-474` — PARTIAL · 2026-12-19T17:54:27Z — AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок
 - `T-471` — PARTIAL · 2026-12-19T17:53:54Z — ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)
 - `T-472` — PASS · 2026-12-19T17:53:06Z — GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)
@@ -178,7 +179,6 @@
 - `T-456` — PARTIAL · 2026-12-19T17:24:21Z — LONG UI AUDIT (owner 19.12): полный аудит интерфейса Herness и контура человека+агента — все экраны/кнопки/состояния/скриншоты + пути главного и субагентов (выдача, приём, завершение, мосты, доска, вопросы)
 - `T-457` — PARTIAL · 2026-12-19T17:24:05Z — P1 web_search integration: unified pipeline over tested helpers (query plan -> budget -> egress -> normalize/dedup -> metrics) deterministic tests
 - `T-455` — PASS · 2026-12-19T17:22:49Z — P1 web_search Q11/Q12: egress policy helper hardening: URL/IP/redirect/DNS-rebinding/SSRF decision table with typed reasons (pure) + tests incl IPv6/IPv4-mapped/private ranges
-- `T-454` — PASS · 2026-12-19T17:20:14Z — P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures
 
 ## Stuck-guard
 

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-19T17:55:09Z",
+"updated_at": "2026-12-19T17:55:45Z",
 "tasks": [
 {
 "id": "T-201",
@@ -9858,6 +9858,51 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI"
+},
+{
+"id": "T-479",
+"title": "ORCA P0-3 supplementary lead slice: deterministic provider error classifier helper (core/provider_error_classifier.py) — billing/usage/reset terminal, rate_limited retryable, Retry-After, secret-safe; independent from T-476 core/provider_errors.py (not wired)",
+"kind": "fix",
+"goal": "Lead goal round 49: implemented core/provider_error_classifier.py classify(status, body, headers, error, now_s) -> ClassifiedError with kinds billing_refusal/usage_limit/reset_wait/rate_limited/provider_unavailable/auth_error/context_length/invalid_request/unknown; terminal classes never auto-retry by timer; rate_limited/provider_unavailable retryable with retry_after; sanitized message; tests 10/10 OK. Note concurrent lead created T-476 core/provider_errors.py for similar Orca P0-3 — this is independent helper; not wired to runtime; may be superseded by T-476.",
+"acceptance": "10/10 tests rc0; evidence log; honest PARTIAL; standalone helper only.",
+"status": "done",
+"owner": "lead",
+"impact": 3,
+"cost": "S",
+"tie": 955,
+"created_at": "2026-12-19T17:55:45Z",
+"claimed_at": "2026-12-19T17:58:00Z",
+"finished_at": "2026-12-19T17:55:45Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/provider_error_classifier.py",
+"sha256": "de74157fca1f53d41a8cd426342ead2f824fb8b90da3c55628e8b5962a412075"
+},
+{
+"kind": "file",
+"ref": "tests/test_t475_provider_error_classifier.py",
+"sha256": "77ecab5ae95ce5254ad3e6a636d13ce242de1d1015f77b4365c7418cdaa5cf5b"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-475-evidence/unittest-t475.log",
+"rc": 0,
+"sha256": "0788ee48d5fd3ef718f8b7d64ca69365040a22c7b2da5631126fd94595a1d89c"
+}
+],
+"limitations": "Standalone helper; NOT wired into web_call_budget/controller/runtime. Overlaps with concurrent task T-476 (core/provider_errors.py, executor-research) for ORCA P0-3 — T-476 is the fuller planned provider_errors classifier; this helper may be superseded. Logic is heuristic phrase matching on normalized error text; provider-specific dialects incomplete (e.g. 403 ambiguous auth vs policy). Only 10 synthetic tests.",
+"reason": "Implemented core/provider_error_classifier.py classify(status, body, headers, error, now_s) -> ClassifiedError(kind, retryable, retry_after_s, terminal, message, status). Distinguishes billing_refusal/usage_limit/reset_wait/auth_error/context_length/invalid_request/rate_limited/provider_unavailable/unknown; terminal classes are never auto-retried by timer; only rate_limited/provider_unavailable retryable with Retry-After header/seconds/ms parsing; sanitizes sk-/Bearer-looking tokens; egress policy refusal not confused with rate limit. tests/test_t475_provider_error_classifier.py 10/10 OK (lead-run log lab/tasks/T-475-evidence/unittest-t475.log).",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"agent_impact": "no",
+"agent_note": "не влияет: standalone helper module only; no existing contract changed"
 }
 ]
 }

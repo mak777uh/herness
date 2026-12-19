@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-19T17:55:09Z`; задач: 183; open: 3; active: 4; blocked: 62; done: 114; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-19T17:55:45Z`; задач: 184; open: 3; active: 4; blocked: 62; done: 115; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-475` — P1 ORCA adoption P0: core/file_edit_boundary.py scratch-edit containment (realpath containment inside workspace root, deny .git/.ssh/secrets, symlink/junction escape, temp files typed refusal) + tests
