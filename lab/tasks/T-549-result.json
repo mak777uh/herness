@@ -1,0 +1,37 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "decode_output_bytes strict UTF-8 → CP866 OEM Russian fallback wired into check_room + accept-run stdout/stderr; PYTHONIOENCODING=utf-8/PYTHONUTF8=1 for python child; unit tests 3/3 rc0 (CP866 russian text readable, no U+FFFD, UTF-8 preserved, wiring). BUT fresh offscreen frame still shows mojibake (identical to pre-fix), so real WSL stderr bytes are not cp866 (likely UTF-16LE/other) — live-frame fix not confirmed.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-549-evidence/lib-t549.log",
+      "rc": 0,
+      "sha256": "541b3dabc7e347280f2c037657d9571f970a0cbb0e9a2bdf7935aed53461e169"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-549-evidence/shot-1024x768-mojibake-fixed.png",
+      "sha256": "8886eea88a64c4a4a2e1a9c740ceb5eddc7dd9ad3ebd24371409313ce364a4ae"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-548-MOJIBAKE-FIX.md",
+      "sha256": "65003df4d7d399c0d57df5dc6f9abce4edc3f22d9d6d5c6c6f837d8012e26608"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-549-evidence/build-gnu.log",
+      "rc": 0,
+      "sha256": "5a3e42cb391dc81c50b0f708ff707e5b27a0d789bc9f83241a7fa2e6cb56c07f"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\room.rs",
+      "sha256": "3d8caf4998183b95b8d1c711489771b15dd3a566f1a164427a14d6f0855a6e9a"
+    }
+  ],
+  "limitations": "Real frame mojibake persists (not cp866; likely UTF-16LE from WSL/PowerShell); CP866 fallback verified only by unit test; no live CUA; one offscreen frame.",
+  "ui_evidence": "Visual: PARTIAL — fresh offscreen frame shot-1024x768-mojibake-fixed.png (1280x960 png, CSS 1024x768) still shows unreadable mojibake problem text (identical sha 8886eea8… to T-548), window/chrome/buttons/placeholder fine; capture hook HERNESS_UI_READINESS_DETAILS=1, gnu build rc0. Unit: lib-t549.log 3/3 rc0 (CP866 decoded readable, UTF-8 kept). Interaction: not run; Usability: not run; live CUA not run — limitation. Report lab/reports/T-548-MOJIBAKE-FIX.md; source herness-ui-rs/src/room.rs (decode_output_bytes).",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только декодирование вывода дочерних процессов WSL/python в room.rs; внешние контракты не менялись"
+}
