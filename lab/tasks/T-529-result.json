@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "no",
+  "agent_note": "Тестовая обёртка для офлайн-прогона web helper suite; не меняет runtime/поведение агентов.",
+  "reason": "T-529 follow-up lead (после PARTIAL executor-research): исправлены баги обёртки tests/run_web_helpers_unittest.py — точные имена импортируемых модулей для T-489/web_call_budget, T-490/web_tool_lease, T-522/browser_owner.session, browser_owner_adapter, network_bridge_cli (from bin import ...); парсер OK (skipped=1) теперь читает skipped из регулярного выражения. Полный прогон: suites_ok=39/39, ran=351, passed=350, failed=0, errors=0, skipped=1 (реальный syscall-тест T-482), ok=true, rc=0.",
+  "limitations": "Обёртка остаётся ручным offline-раннером (не CI/gate и не меняет runtime); 1 skip — реальная платформенная проверка T-482.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/run_web_helpers_unittest.py",
+      "sha256": "561d552406dd9715dce2eca8a16e46d8e555b37c878faba6290bd178789e09d3",
+      "rc": 0
+    },
+    {
+      "kind": "log",
+      "ref": "lab/tasks/T-529-evidence/unittest-lead-fixed-all.log",
+      "sha256": "825a0b417ca9d311fe4633d6a9c2b82ddfedb7872a2234c5ee1155296e1a6009",
+      "rc": 0
+    }
+  ]
+}

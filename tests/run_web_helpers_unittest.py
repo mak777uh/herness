@@ -51,12 +51,15 @@ def parse_result(text: str, *, command: str) -> dict:
         if skipped and 'OK' not in text:
             raise ValueError('missing OK marker')
         if failed or skipped[0]:
-            fields = [field.strip() for field in outcomes[0].split(',')]
-            if not all((_OUTCOME.fullmatch(field) for field in fields)):
-                raise ValueError('unparsed result fields')
-            for field in fields:
-                key, count = field.split('=', 1)
-                counts[key] = int(count)
+            if skipped and not failed:
+                counts['skipped'] = int(skipped[0])
+            else:
+                fields = [field.strip() for field in outcomes[0].split(',')]
+                if not all((_OUTCOME.fullmatch(field) for field in fields)):
+                    raise ValueError('unparsed result fields')
+                for field in fields:
+                    key, count = field.split('=', 1)
+                    counts[key] = int(count)
     except ValueError:
         return {'ran': ran, 'passed': 0, 'failed': 0, 'errors': 1, 'skipped': 0, 'rc': None, 'status': 'UNPARSED FINAL SUMMARY', 'clean': False, 'command': command}
     passed = ran - sum(counts.values())
@@ -77,23 +80,27 @@ def module_imports_wanted_module(stem: str) -> bool:
         tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     except (OSError, UnicodeError, SyntaxError):
         return False
-    wanted = {f"core.{stem.split('_', 2)[-1]}"} if stem.startswith(('test_t489_', 'test_t490_')) else set()
-    expected_import_name_3 = None
-    if stem.startswith('test_network_bridge_'):
-        wanted = {'bin.network_bridge_cli'}
-    if stem.startswith('test_browser_owner_'):
-        wanted = {'core.browser_owner.session', 'core.browser_owner_adapter'}
-    if not wanted:
+    # T-529 lead fix: exact expected module imports (previously t489/t490 derived non-existent
+    # names and browser session wanted wrong modules, so valid tests were rejected before launch).
+    wanted: set[str]
+    if stem == 'test_t489_call_budget_conservative':
+        wanted = {'core.web_call_budget'}
+    elif stem == 'test_t490_lease_grant':
+        wanted = {'core.web_tool_lease'}
+    elif stem == 'test_network_bridge_cli':
+        # test uses "from bin import network_bridge_cli" (ImportFrom module=='bin', alias name)
+        wanted = {'bin'}; alias_wanted = {'network_bridge_cli'}
+    elif stem == 'test_browser_owner_session':
+        wanted = {'core.browser_owner.session', 'core.browser_owner.adapter'}
+    elif stem.startswith('test_browser_owner_'):
+        wanted = {'core.browser_owner_adapter'}
+    else:
         return True
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module:
-            if node.module == 'core' and expected_import_name_3 is not None:
-                if any((a.name == expected_import_name_3 for a in node.names)):
-                    return True
-            if node.module == 'core' and any((expected_import_name_3 and alias.name == expected_import_name_3 for alias in node.names)):
-                return True
-            if node.module == 'bin' and any((alias.name == 'network_bridge_cli' for alias in node.names)):
-                return True
+        if stem == 'test_network_bridge_cli' and isinstance(node, ast.ImportFrom) and node.module == 'bin' and any(a.name == 'network_bridge_cli' for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom) and node.module and node.module in wanted:
+            return True
         elif isinstance(node, ast.Import) and any((alias.name in wanted for alias in node.names)):
             return True
     return False
