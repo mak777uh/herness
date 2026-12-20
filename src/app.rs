@@ -15224,6 +15224,11 @@ fn setup_style(ctx: &egui::Context) {
     visuals.extreme_bg_color = theme::BG_DEEP;
     visuals.faint_bg_color = PANEL;
     visuals.override_text_color = Some(TEXT);
+    // T-538: egui hint_text_color = visuals.weak_text_color() = text_color().gamma_multiply(weak_text_alpha)
+    // which rendered the composer placeholder at ~2.65:1 pixel contrast. Set the weak text color to the
+    // opaque TEXT3 token (#ADB2B8, 8.54:1 on BG #151517) so placeholders/hints meet WCAG AA without
+    // touching the palette or other semantic tokens.
+    visuals.weak_text_color = Some(herness_ui::theme::TEXT3);
     visuals.hyperlink_color = ACCENT;
     // Выделение текста — синий тинт .14 (D-58); nav/выбор нейтрализуются nav_selectable().
     visuals.selection.bg_fill = theme::ACCENT_SELECTION;
@@ -16599,5 +16604,24 @@ mod t534_readiness_interaction_harness_tests {
         let shapes3 = run(&ctx, None, |ui| { app.room_notice_side_ui(ui); });
         assert!(has_text(&shapes3, "Комната не готова"), "red notice stays after recheck");
         assert!(app.room.as_ref().is_some_and(|r| !r.ok), "stub not-ready state preserved until real check");
+    }
+}
+
+#[cfg(test)]
+mod t538_hint_contrast_guard_tests {
+    use super::*;
+    #[test]
+    fn t538_weak_text_color_is_opaque_text3_and_meets_aa_on_bg() {
+        let ctx = egui::Context::default();
+        setup_style(&ctx);
+        let style = ctx.style_of(egui::Theme::Dark);
+        let weak = style.visuals.weak_text_color();
+        assert_eq!(weak, herness_ui::theme::TEXT3, "weak_text_color must be opaque TEXT3 token");
+        assert_eq!(weak.a(), 255, "weak text must not be alpha-dimmed (T-538: pixel contrast was 2.65:1)");
+        let r = herness_ui::theme::contrast_ratio(weak, herness_ui::theme::BG);
+        assert!(r >= 4.5, "weak_text_color on BG contrast {r:.3} < 4.5");
+        // the concrete composer placeholder / hint color derived by egui TextEditStyle comes from weak_text_color
+        // (egui 0.38 default_style.rs: hint_text_color = style.visuals.weak_text_color()).
+        assert!(herness_ui::theme::contrast_ratio(herness_ui::theme::TEXT3, herness_ui::theme::BG) >= 4.5);
     }
 }
