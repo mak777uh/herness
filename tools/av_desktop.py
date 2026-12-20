@@ -154,7 +154,7 @@ class HiddenDesktop:
         t0 = time.perf_counter()
         limit = timeout or self.timeout
         while time.perf_counter() - t0 < limit:
-            time.sleep(0.02)
+            time.sleep(0.005)
             if self._p["resp"].exists() and self._p["resp"].stat().st_size > pos:
                 with self._p["resp"].open(encoding="utf-8",
                                           errors="replace") as f:

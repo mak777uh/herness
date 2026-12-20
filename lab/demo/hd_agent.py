@@ -636,12 +636,16 @@ def main():
     while not DONE_FILE.exists():
         try:
             if CMD_FILE.exists():
-                data = CMD_FILE.read_text(encoding="utf-8", errors="replace")
-                if len(data) > _state["pos"]:
-                    new = data[_state["pos"]:]
-                    _state["pos"] = len(data)
-                    for line in new.splitlines():
-                        line = line.strip()
+                size = CMD_FILE.stat().st_size
+                if size > _state["pos"]:
+                    with CMD_FILE.open("rb") as f:
+                        f.seek(_state["pos"])
+                        chunk = _state.get("buf", b"") + f.read()
+                    _state["pos"] = size
+                    *lines, tail = chunk.split(b"\n")
+                    _state["buf"] = tail
+                    for raw in lines:
+                        line = raw.decode("utf-8", errors="replace").strip()
                         if not line:
                             continue
                         try:
@@ -657,7 +661,7 @@ def main():
             with RESP_FILE.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"ok": False, "verdict": "UNKNOWN",
                                     "error": f"loop: {e}"}, ensure_ascii=False) + "\n")
-        time.sleep(0.02)
+        time.sleep(0.005)
     # shutdown marker
     with RESP_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps({"op": "bye", "ok": True}) + "\n")
