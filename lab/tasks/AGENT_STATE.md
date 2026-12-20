@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T03:02:22Z`; задач: 300; open: 0; active: 5; blocked: 63; done: 232; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:03:06Z`; задач: 301; open: 0; active: 6; blocked: 63; done: 232; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -13,6 +13,7 @@
 - `T-604` — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc (owner: executor-code)
 - `T-605` — AV-OCR-ROI (P1 code): ROI/upscale pre-processing for small buttons — honest attempt to fix T-600 size-10 button fragility (crop region, 2x/3x upscale, threshold, PSM 6/7); measure on saved T-600 PNGs/raw, keep raw CER honest, doc what helps/does not (owner: executor-research)
 - `T-606` — AV-UI-CAPTURE-ROI (P2 research): survey OCR of other REAL app windows on this host (e.g. own native WinForms window from T-604, DSH UI, Explorer) — bounded read-only PrintWindow probe of 2-3 visible windows with known titles, measure text recall/CER, document privacy boundary (owner: executor-research)
+- `T-607` — AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

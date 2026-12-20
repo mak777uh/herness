@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:02:22Z",
+"updated_at": "2026-12-20T03:03:06Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17184,6 +17184,34 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first OCR measurement research; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-607",
+"title": "AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md",
+"kind": "research",
+"goal": "From T-596/T-599/T-600 PASS and T-601 PARTIAL: write plain Russian explainer docs/nexus/AV-OCR-PLAIN-RU.md (simple, non-jargon) for the owner: (1) что работает: собственное окно Tk → PrintWindow → Tesseract: T-596 640x204 PNG, 5 одинаковых raw, медиана ~164 мс, CER raw 10/27 из-за переносов, word recall 1.0; T-599 av_ocr_e2e.py: одна команда `python -B tools/av_ocr_e2e.py --out <dir>` → ui.png + transcript.json, rc0 PASS при совпадении Label&Button, rc1 при пропуске, rc2 UNAVAILABLE, --dry-run rc0; (2) что НЕ работает/ограничено: мелкие кнопки 10pt хрупки (T-600: 36/36 читают Label, кнопки con |/so/=/пропуски), UIA на Tk даёт только безымянные Pane (T-601), нативные контролы через UIA ещё в T-604, BitBlt чёрный, только своё окно; (3) команды для проверки на своей машине (--dry-run и --out), (4) как это встраивается в Outcome-First: OCR — degraded pixel evidence, не UIA-доказательство; AgentView вспомогательный. (5) ссылки на документы (AV-OCR-UI-PROBE-R0.md, AV-OCR-E2E-R0.md, AV-OCR-SCALE-R0.md, AV-UIA-DIAGNOSTICS-R0.md, AV-R3-STATUS-ONEPAGER-RU.md). Проверь все относительные ссылки и существование команд (dry-run rc0); docs-only; README не трогать; report/result; commit+push.",
+"acceptance": "plain-RU OCR explainer with links check rc0 and dry-run verified; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "S",
+"tie": 970,
+"created_at": "2026-12-20T03:03:05Z",
+"claimed_at": "2026-12-20T03:03:06Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only owner explainer; no UI changes",
 "revision": 1,
 "auto": true
 }
