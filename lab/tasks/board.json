@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:25:27Z",
+"updated_at": "2026-12-20T00:25:52Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12426,26 +12426,58 @@
 "kind": "fix",
 "goal": "T-524 PARTIAL не имел live screenshot/CUA. On herness-ui-rs gnu build produce a fresh offscreen screenshot of a not-ready room state (herness-ui --screenshot <file> --screen chat --size 1475x975) using temp/home/window hidden (no active GUI/root, no /ask); inspect image read-only: sidebar compact «Комната не готова», top chip full, composer compact «ввод недоступен», placeholder readability; verify guard tests t524 pass; write lab/reports/T-524-VISUAL.md with observations and honest limits; no deploy/active GUI.",
 "acceptance": "Fresh screenshot exists/committed path; visual observations Visual/Interaction/Usability listed; gnu tests rc0; no deploy; honest PARTIAL if build not possible.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 890,
 "created_at": "2026-12-20T00:23:44Z",
 "claimed_at": "2026-12-20T00:23:44Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:25:52Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/tasks/T-532-evidence/not-ready-t532.png",
+"sha256": "2085b61f383c1e93c626dadaa9e242519d4f9bdf5ba7bc86a5ddf92487e13c28"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-524-VISUAL.md",
+"sha256": "77d7530950eb8ed4daa33b0b70d2033269b7737ba12774a67bb69e12bad92423"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-532-evidence/bin-t524-reg.log",
+"rc": 0,
+"sha256": "32cba2393a9797cc1b3f016bd7148ca83654a9671d2e732167717383f772dde5"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-532-evidence/lib-t524-reg.log",
+"rc": 0,
+"sha256": "7c06faaa5c24abf13fbad900cb10838241d020d86a306e5163536203edc0fffc"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-532-evidence/build-gnu.log",
+"rc": 0,
+"sha256": "fb2f26f55b1be92b7b1cf6e3aeee275dc135a7041f191f53988eeee1471fddab"
+}
+],
+"limitations": "One offscreen frame after 9s delay in temp-home; not live CUA (no interactions); image 1844x1080 at DPI 1.25; no pixel-level color measurement of rendered hint; active GUI untouched; no deploy.",
+"reason": "Fresh offscreen screenshot rendered by gnu herness-ui post-T-524 shows compact red sidebar «Комната не готова» + Подробности/Проверить снова, full top chip «комната: временно не готова», composer cue «ввод недоступен», visible readable placeholder; no triple full wording; gnu guard tests t524 bin 1/1 + lib 1/1 rc0. One static frame, not live CUA; no deploy.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "UI visual verification of T-524 changes; ui_evidence mandatory; no deploy",
-"revision": 1
+"ui_evidence": "Visual: PASSED on one offscreen frame not-ready-t532.png (sidebar compact red + Подробности + Проверить снова, top chip full, composer cue, placeholder visible) — not live screenshots at 1280x720 etc; Interaction: not run (no live CUA, static frame only); Usability: not run; live CUA not run — limitation. Evidence: lab/tasks/T-532-evidence/not-ready-t532.png sha256 2085b61f383c1e93c626dadaa9e242519d4f9bdf5ba7bc86a5ddf92487e13c28; report lab/reports/T-524-VISUAL.md; tests bin-t524-reg.log 1/1 + lib-t524-reg.log 1/1 rc0; source herness-ui-rs/src/app.rs, src/theme.rs.",
+"agent_impact": "no",
+"agent_note": "не влияет: только отчёт-визуальная проверка, код не менялся",
+"revision": 2
 },
 {
 "id": "T-533",
