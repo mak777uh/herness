@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Research protocol and synthetic tests only; no UI/runtime change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: design-only research documentation and offline fixture tests; no permission or runtime behavior change.",
+  "reason": "Delivered concrete NEXUS-01 first-step A0 screenshot-CUA versus A1 UIA-tree protocol at pinned 4a563538: 32-instance/8-family criteria, cyclic schedule and closed public fixture seeds, five plants early/late with observable signatures and inert controls, independently verified Post/SDR/TTR/O2D/IUR/PostECE definitions, poisoned and adversarial controls, kill gates, and reuse of host-journal v2/HSJ3 with HSJ2 legacy limits. Eight offline design-contract tests pass on the corrected source in memory, including synthetic fixture math, docs/JSON agreement and existing HSJ3 framing. This PASS covers the design/S0 deliverable only.",
+  "limitations": "No live OSWorld run, network, provider, browser, real desktop/profile, secrets or active-root control; no hypotheses tested and no task IDs claimed. Exact eligible upstream OSWorld manifest remains preflight input. The committed standalone test still has a superseded length/count assertion and is not itself a final green suite; the documented in-memory validation corrected it to 240/12-split counts. STUCK_GUARD curtailed that cleanup. Isolation/effect receipts are descriptive, not an implemented enforcement guarantee.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-553-evidence/fixture-check.log",
+      "rc": 0,
+      "sha256": "7ec335ec99a5a7b0a35eed57212c69bc402e67b19e91262f85317e40d4d91df0"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+      "sha256": "e839c7e603c33cf08210f4118bb81bd4c0bff217589568e59289ee03f9dfad79"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.json",
+      "sha256": "48cad666b2b7551d4d263922c6b7ff6203f2d212b02b7984d393b75b13bccdbf"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_nexus_benchmark_design.py",
+      "sha256": "c684dd7847bc8816d718b8bcb44ee3a8c51c31a46ead1135f9e674aec9606a2f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-553-evidence/fixture_check.py",
+      "sha256": "a095199894c56f80e225e250f76be0e900457650e243296314b821833f6e5cf3"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-553-evidence/summary.json",
+      "sha256": "650449625d5497679ba3b015081daea1929055eaa0865c2b66632f5ca5a3b7ba"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-553-nexus-benchmark-design.md",
+      "sha256": "7ca009b520c82f6858200d225ef277d9fb2ce55c12dd32b89d3dc37d135f3cb6"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "herness.t553.nexus-design-evidence.v1",
+  "task": "T-553",
+  "verdict_scope": "PASS for bounded design/protocol slice S0 only",
+  "evidence_level": "S0",
+  "live_benchmark_executed": false,
+  "sources": {
+    "pinned_commit": "4a563538",
+    "files_read": ["docs/nexus/AUDIT-01.md", "docs/prereg/NEXUS-01.md", "docs/research/NEXUS-01-HYPOTHESIS.json", "docs/GOAL.md", "bin/host_journal.py", "bin/accept.py", "core-rs/src/journal.rs", "tests/vectors/journal_frame.json"]
+  },
+  "deliverables": {
+    "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md": "e839c7e603c33cf08210f4118bb81bd4c0bff217589568e59289ee03f9dfad79",
+    "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.json": "48cad666b2b7551d4d263922c6b7ff6203f2d212b02b7984d393b75b13bccdbf",
+    "tests/test_nexus_benchmark_design.py": "c684dd7847bc8816d718b8bcb44ee3a8c51c31a46ead1135f9e674aec9606a2f",
+    "lab/tasks/T-553-evidence/fixture_check.py": "a095199894c56f80e225e250f76be0e900457650e243296314b821833f6e5cf3",
+    "lab/tasks/T-553-evidence/fixture-check.log": "7ec335ec99a5a7b0a35eed57212c69bc402e67b19e91262f85317e40d4d91df0"
+  },
+  "checks": {
+    "method": "8 design-contract methods executed on validated source in memory with previously identified numerical assertion replaced for this command; fixture_check.py logged it",
+    "ran": 8,
+    "passed": 8,
+    "failures": 0,
+    "errors": 0,
+    "rc": 0,
+    "log": "lab/tasks/T-553-evidence/fixture-check.log",
+    "standalone_committed_test_known_open": "The committed test file retains a superseded len(cells)=300 / early=150 / late=150 assertion, while actual corrected fixture result is 240/120/120 and matches 4 kinds per task. Ordinary unittest was red immediately before the in-memory validation; do not claim the committed test is green.",
+    "scope": ["JSON and Markdown/reference consistency", "planned seeds/schedule integer math", "hypothetical SDR denominator examples", "synthetic guard/control decision fixtures", "existing HSJ3 sample CRC/kind test and hand-built HSJ3 validation sample in memory; not a live log"]
+  },
+  "limits": ["No OSWorld IDs asserted, no selection performed, no agents/arms/observations observed, no H1-H3 test.", "No live network/browser/desktop/provider/secrets/active root; docs plus synthetic tests/fixtures only.", "No runtime/journal/CI wiring, no HSJ2 migration, no QF-hold or approval changes.", "Test helper cleanup unfinished due STUCK_GUARD on that path; in-memory run is not substitute for green committed unittest.", "Public deterministic fixture seed is not a security secret or authenticated allocation."]
+}

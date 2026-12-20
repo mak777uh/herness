@@ -1,0 +1,230 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling version_check v0.9.5
+   Compiling autocfg v1.5.2
+   Compiling cfg-if v1.0.5
+   Compiling windows-link v0.2.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling log v0.4.35
+   Compiling foldhash v0.2.0
+   Compiling arrayvec v0.7.9
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling thiserror v2.0.21
+   Compiling khronos_api v3.1.0
+   Compiling cfg_aliases v0.2.2
+   Compiling linebender_resource_handle v0.1.1
+   Compiling zerocopy v0.8.66
+   Compiling parking_lot_core v0.9.12
+   Compiling polycool v0.4.0
+   Compiling litemap v0.8.3
+   Compiling simd-adler32 v0.3.10
+   Compiling xml-rs v0.8.29
+   Compiling fearless_simd v1.3.0
+   Compiling writeable v0.6.4
+   Compiling kurbo v0.13.1
+   Compiling num-traits v0.2.19
+   Compiling ahash v0.8.17
+   Compiling utf_types v1.0.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling unicode-general-category v1.1.0
+   Compiling scopeguard v1.2.0
+   Compiling utf8_iter v1.1.0
+   Compiling hashbrown v0.17.2
+   Compiling lock_api v0.4.14
+   Compiling windows-targets v0.52.6
+   Compiling adler2 v2.0.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling crc32fast v1.5.6
+   Compiling icu_properties_data v2.4.0
+   Compiling nohash-hasher v0.2.0
+   Compiling epaint_default_fonts v0.38.0
+   Compiling serde_core v1.0.230
+   Compiling unicode-properties v0.1.5
+   Compiling self_cell v1.3.0
+   Compiling parking_lot v0.12.5
+   Compiling uuid v1.29.3
+   Compiling profiling v1.0.18
+   Compiling either v1.19.0
+   Compiling syn v3.0.10
+   Compiling accesskit v0.25.2
+   Compiling gl_generator v0.14.0
+   Compiling itertools v0.15.0
+   Compiling miniz_oxide v0.9.1
+   Compiling memchr v2.8.4
+   Compiling miniz_oxide v0.8.9
+   Compiling euclid v0.22.14
+   Compiling windows-sys v0.52.0
+   Compiling flate2 v1.1.11
+   Compiling fdeflate v0.3.7
+   Compiling generic-array v0.14.7
+   Compiling raw-window-handle v0.6.2
+   Compiling glutin_wgl_sys v0.6.1
+   Compiling glutin_egl_sys v0.7.1
+   Compiling guillotiere v0.7.0
+   Compiling winit v0.30.13
+   Compiling winnow v1.0.5
+   Compiling typenum v1.20.1
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.37
+   Compiling pin-project-lite v0.2.19
+   Compiling pxfm v0.2.2
+   Compiling form_urlencoded v1.2.3
+   Compiling png v0.18.1
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling aho-corasick v1.1.5
+   Compiling glutin v0.32.3
+   Compiling tracing v0.1.45
+   Compiling cursor-icon v1.2.0
+   Compiling error-code v3.4.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling dpi v0.1.2
+   Compiling synstructure v0.14.0
+   Compiling smol_str v0.2.2
+   Compiling byteorder-lite v0.1.0
+   Compiling regex-syntax v0.8.12
+   Compiling bit-vec v0.8.0
+   Compiling pulldown-cmark v0.13.6
+   Compiling bit-set v0.8.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling clipboard-win v5.5.0
+   Compiling glutin-winit v0.5.0
+   Compiling libloading v0.8.9
+   Compiling windows-sys v0.61.2
+   Compiling zmij v1.0.23
+   Compiling unicase v2.10.0
+   Compiling moxcms v0.8.2
+   Compiling winresource v0.1.34
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling serde_json v1.0.157
+   Compiling regex-automata v0.4.19
+   Compiling litrs v1.1.0
+   Compiling glow v0.17.0
+   Compiling rfd v0.15.4
+   Compiling serde v1.0.230
+   Compiling web-time v1.1.0
+   Compiling document-features v0.2.12
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling thiserror-impl v2.0.21
+   Compiling fearless_simd_macros v0.1.0
+   Compiling enum-map-derive v1.0.1
+   Compiling serde_derive v1.0.230
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+   Compiling digest v0.10.7
+   Compiling windows-sys v0.59.0
+   Compiling bitflags v1.3.2
+   Compiling static_assertions v1.1.0
+   Compiling cpufeatures v0.2.17
+   Compiling enum-map v3.1.0
+   Compiling itoa v1.0.19
+   Compiling sha2 v0.10.9
+   Compiling fancy-regex v0.16.2
+   Compiling bytemuck v1.25.2
+   Compiling png v0.17.16
+   Compiling chrono v0.4.46
+   Compiling color v0.3.3
+   Compiling font-types v0.12.7
+   Compiling emath v0.38.0
+   Compiling zerofrom v0.1.8
+   Compiling image v0.25.10
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling peniko v0.6.1
+   Compiling read-fonts v0.46.0
+   Compiling zerotrie v0.2.5
+   Compiling vello_common v0.4.0
+   Compiling ecolor v0.38.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling vello_cpu v0.4.0
+   Compiling arboard v3.7.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling webbrowser v1.2.8
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling epaint v0.38.0
+   Compiling egui v0.38.0
+   Compiling egui_extras v0.38.0
+   Compiling egui_glow v0.38.0
+   Compiling egui-winit v0.38.0
+   Compiling egui_commonmark_backend v0.27.0
+   Compiling eframe v0.38.0
+   Compiling egui_commonmark v0.27.0
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:47
+    |
+135 |     let help_area = egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `handle` is never read
+   --> src\board.rs:167:22
+    |
+167 |     let mut handle = 0usize;
+    |                      ^^^^^^ this value is reassigned later and never used
+...
+172 |         handle = h as usize;
+    |         ------------------- `handle` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:712:10
+    |
+712 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:798:13
+    |
+798 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_archive_once` is never used
+   --> src\board.rs:355:4
+    |
+355 | fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+

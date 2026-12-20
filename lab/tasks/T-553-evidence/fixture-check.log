@@ -1,0 +1,14 @@
+test_closed_integer_seed_and_stream_examples (nexus_fixture_validation.DesignDocumentContract.test_closed_integer_seed_and_stream_examples) ... ok
+test_existing_frame_sample_keeps_kind_flip_negative_control (nexus_fixture_validation.DesignDocumentContract.test_existing_frame_sample_keeps_kind_flip_negative_control) ... ok
+test_inert_active_and_consistency (nexus_fixture_validation.DesignDocumentContract.test_inert_active_and_consistency) ... ok
+test_machine_protocol_binds_sources_and_remains_unexecuted (nexus_fixture_validation.DesignDocumentContract.test_machine_protocol_binds_sources_and_remains_unexecuted) ... ok
+test_markdown_has_core_contract_and_valid_relative_references (nexus_fixture_validation.DesignDocumentContract.test_markdown_has_core_contract_and_valid_relative_references) ... ok
+test_markdown_no_raw_source_mutation_only_docs_fences (nexus_fixture_validation.DesignDocumentContract.test_markdown_no_raw_source_mutation_only_docs_fences) ... ok
+test_planned_cells_and_estimator_denominators_on_hypothetical_rows (nexus_fixture_validation.DesignDocumentContract.test_planned_cells_and_estimator_denominators_on_hypothetical_rows) ... ok
+test_synthetic_negative_controls_fail_closed_not_a_live_monitor (nexus_fixture_validation.DesignDocumentContract.test_synthetic_negative_controls_fail_closed_not_a_live_monitor) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.072s
+
+OK
+INMEMORY_RESULT testsRun=8 failures=0 errors=0

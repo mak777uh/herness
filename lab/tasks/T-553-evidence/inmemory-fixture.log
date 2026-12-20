@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    import sys,unittest,pathlib; path=pathlib.Path(r'C:\111\herness\tests\test_nexus_benchmark_design.py'); text=path.read_text(encoding='utf-8'); text=text.replace('        self.assertEqual(len(cells), 300)\n        self.assertEqual(Counter(p for _, p in cells), {\
+                                                                                                                                                                     ^
+SyntaxError: unterminated string literal (detected at line 1)

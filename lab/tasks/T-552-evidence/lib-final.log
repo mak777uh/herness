@@ -1,0 +1,14 @@
+
+running 4 tests
+test room::t549_decode_output_bytes_tests::t549_valid_utf8_remains_utf8 ... ok
+test room::t549_decode_output_bytes_tests::t549_cp866_russian_error_decodes_readable_without_fffd ... ok
+test room::t549_decode_output_bytes_tests::t549_python_children_and_stderr_use_utf8_env_and_decoder ... ok
+test room::t549_decode_output_bytes_tests::t552_captured_hybrid_bytes_decode_readable ... FAILED
+
+failures:
+
+failures:
+    room::t549_decode_output_bytes_tests::t552_captured_hybrid_bytes_decode_readable
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 235 filtered out; finished in 0.00s
+

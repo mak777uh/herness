@@ -1,0 +1,14 @@
+raw size 488 strict-utf8 bytes 0
+full replacement count 0
+raw head repr b'\xd0\xbe\xd0\xb1\xd1\x80\xd0\xb0\xd0\xb7 \xd0\xbd\xd0\xb5 \xd1\x81\xd0\xbc\xd0\xbe\xd0\xbd\xd1\x82\xd0\xb8\xd1\x80\xd0\xbe\xd0\xb2\xd0\xb0\xd0\xbb\xd1\x81\xd1\x8f \xd0\xb8\xd0\xbb\xd0\xb8 \xd1\x85\xd0\xb5\xd1\x88\xd0\xb8 \xd0\xbd\xd0\xb5 \xd1\x81\xd0\xbd\xd1\x8f\xd0\xbb\xd0\xb8\xd1\x81\xd1\x8c: >\x04A\x04B\x04C\x04?\x045\x04.\x00 \x00\r\n\x00\r\n\x00\x1a\x04>\x044\x04 \x00>\x04H\x048\x041\x04:\x04'
+replacement locations [(45, '0x4'), (47, '0x4'), (49, '0x4'), (51, '0x4'), (53, '0x4'), (55, '0x4'), (57, '0x0'), (59, '0x0'), (60, '0xd'), (62, '0x0'), (63, '0xd'), (65, '0x0'), (66, '0x1a'), (67, '0x4'), (69, '0x4'), (71, '0x4'), (73, '0x0'), (75, '0x4'), (77, '0x4'), (79, '0x4'), (81, '0x4'), (83, '0x4'), (85, '0x4'), (87, '0x0'), (89, '0x0')]
+utf16le offset81 preview '䄄䈄䌄㼄㔄⸄\u2000ഀ\n\u0a0dᨀ㸄㐄\u2004㸀䠄㠄\u3104㨄㠄㨄\u2000圀猀氀⼀䔀开䄀䌀䌀䔀匀匀䐀䔀一䤀䔀䐀ഀ\n\u0a0dᔀ䄄㬄㠄\u2004䴀䈄〄\u2004㸀䠄㠄\u3104㨄〄\u2004\u3100䬄㬄〄\u2004㴀㔄㼄䀄㔄㐄㈄㠄㐄㔄㴄㴄㸄㤄Ⰴ\u2000㼀㸄㼄䀄㸄\u3104䌄㤄䈄㔄\u2004㴀〄㤄䈄㠄\u2004䄀䌄䤄㔄䄄䈄㈄䌄丄䤄㠄㔄\u2004㼀䀄㸄\u3104㬄㔄㰄䬄\u2004㠀㬄㠄\u2004䄀㸄㸄\u3104䤄㠄䈄䰄\u2004㸀\u2004㴀㸄㈄㸄㤄\u2004㼀䀄㸄\u3104㬄㔄㰄㔄\u2004㼀㸄\u2004\u3000㐄䀄㔄䄄䌄\u2004栀琀琀瀀猀㨀⼀⼀最椀琀栀甀戀⸀挀漀洀⼀洀椀挀爀漀猀漀昀琀⼀圀匀'
+utf16le offset93 preview '\u2000ഀ\n\u0a0dᨀ㸄㐄\u2004㸀䠄㠄\u3104㨄㠄㨄\u2000圀猀氀⼀䔀开䄀䌀䌀䔀匀匀䐀䔀一䤀䔀䐀ഀ\n\u0a0dᔀ䄄㬄㠄\u2004䴀䈄〄\u2004㸀䠄㠄\u3104㨄〄\u2004\u3100䬄㬄〄\u2004㴀㔄㼄䀄㔄㐄㈄㠄㐄㔄㴄㴄㸄㤄Ⰴ\u2000㼀㸄㼄䀄㸄\u3104䌄㤄䈄㔄\u2004㴀〄㤄䈄㠄\u2004䄀䌄䤄㔄䄄䈄㈄䌄丄䤄㠄㔄\u2004㼀䀄㸄\u3104㬄㔄㰄䬄\u2004㠀㬄㠄\u2004䄀㸄㸄\u3104䤄㠄䈄䰄\u2004㸀\u2004㴀㸄'
+hex 38..106 d1 81 d1 8f 20 d0 b8 d0 bb d0 b8 20 d1 85 d0 b5 d1 88 d0 b8 20 d0 bd d0 b5 20 d1 81 d0 bd d1 8f d0 bb d0 b8 d1 81 d1 8c 3a 20 3e 04 41 04 42 04 43 04 3f 04 35 04 2e 00 20 00 0d 0a 00 0d 0a 00 1a 04 3e 04
+cp encodings [('cp1251', '>\x04A\x04B\x04C\x04?\x045\x04.\x00 \x00\r\n\x00\r\n\x00\x1a\x04>\x044\x04 \x00>\x04H\x048\x041\x04:\x048\x04:\x00 \x00W\x00s\x00l\x00'), ('cp866', '>\x04A\x04B\x04C\x04?\x045\x04.\x00 \x00\r\n\x00\r\n\x00\x1a\x04>\x044\x04 \x00>\x04H\x048\x041\x04:\x048\x04:\x00 \x00W\x00s\x00l\x00'), ('cp437', '>\x04A\x04B\x04C\x04?\x045\x04.\x00 \x00\r\n\x00\r\n\x00\x1a\x04>\x044\x04 \x00>\x04H\x048\x041\x04:\x048\x04:\x00 \x00W\x00s\x00l\x00'), ('gbk', '>\x04A\x04B\x04C\x04?\x045\x04.\x00 \x00\r\n\x00\r\n\x00\x1a\x04>\x044\x04 \x00>\x04H\x048\x041\x04:\x048\x04:\x00 \x00W\x00s\x00l\x00')]
+stderr b'' meta status=ExitStatus(ExitStatus(1))
+use_cmd=false
+stdout_len=488
+stderr_len=0
+
+sha256 stdout fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66
