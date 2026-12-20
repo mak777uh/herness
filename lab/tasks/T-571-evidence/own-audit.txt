@@ -1,0 +1,7 @@
+{
+  "readme_sha256": "f18762dec5f5377012b5a5e3ad492e741a5d3fe27e779df89ec4af4b1dad5a2c",
+  "three_plain_docs_accessible_from_network_search_region": true,
+  "crosslinks_all_pairs": true,
+  "numbers_block_unchanged_vs_own_commit": true,
+  "readability_abbreviation_avoided": true
+}
