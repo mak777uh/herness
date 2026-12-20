@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:28:34Z",
+"updated_at": "2026-12-20T02:30:24Z",
 "tasks": [
 {
 "id": "T-566",
@@ -16351,6 +16351,34 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first Windows fallback helper; no UI changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-595",
+"title": "AV-R3-UI-PLAIN2 (P1 docs, executor-ui): update plain-RU quickstart with outcome-first next-step guide after T-578..590 PASSes — index to all current R3/AV docs and commands (verification one-pager for owner audit)",
+"kind": "fix",
+"goal": "From owner audits & T-566..590 PASS: write docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md (plain Russian, non-jargon): what works now (TaskContract/Ledger/FinishGate 23 tests, R3 pass CLI 10 tests PASS+2 tamper controls, grid codec ≤4KB, ledger Beta/ECE, verifier 21 tests, identity metrics 14 tests), what is design-only/PARTIAL (UIA unavailable REGDB_E_CLASSNOTREG, OCR unavailable, event invalidation 14/16, token economics synthetic, benchmark no live run), what next (Win32 fallback in progress T-593, OCR env T-594, real UIA via registered COM when available). Include 6 exact commands to run now with expected output. Check all relative links exist. No code/README changes unless needed. This is a human-readable verification index for owner. Push green.",
+"acceptance": "docs file with link check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "S",
+"tie": 1060,
+"created_at": "2026-12-20T02:30:22Z",
+"claimed_at": "2026-12-20T02:30:24Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only index; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
