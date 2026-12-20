@@ -1,0 +1,132 @@
+{
+ "schema": "agentview.oracle-exam.v1",
+ "scenarios": [
+  "text_changed",
+  "appeared",
+  "gone",
+  "moved",
+  "resized",
+  "disabled",
+  "enabled",
+  "shift_1px",
+  "color_only",
+  "decoy_clock_caret_spinner"
+ ],
+ "perceivers": {
+  "perfect": {
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 1.0,
+    "element_precision_min": 1.0,
+    "mutation_precision_min": 1.0
+   },
+   "scenarios": [
+    "text_changed",
+    "appeared",
+    "gone",
+    "moved",
+    "resized",
+    "disabled",
+    "enabled",
+    "shift_1px",
+    "color_only",
+    "decoy_clock_caret_spinner"
+   ]
+  },
+  "negative_ignores_moves": {
+   "summary": {
+    "mutation_recall_mean": 0.7,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 1.0
+   },
+   "scenarios": [
+    "text_changed",
+    "appeared",
+    "gone",
+    "moved",
+    "resized",
+    "disabled",
+    "enabled",
+    "shift_1px",
+    "color_only",
+    "decoy_clock_caret_spinner"
+   ]
+  },
+  "negative_noisy_decoys": {
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 5,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0481,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 0.0
+   },
+   "scenarios": [
+    "text_changed",
+    "appeared",
+    "gone",
+    "moved",
+    "resized",
+    "disabled",
+    "enabled",
+    "shift_1px",
+    "color_only",
+    "decoy_clock_caret_spinner"
+   ]
+  },
+  "negative_id_churn": {
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 56,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 1.0,
+    "element_precision_min": 0.1667,
+    "mutation_precision_min": 0.0
+   },
+   "scenarios": [
+    "text_changed",
+    "appeared",
+    "gone",
+    "moved",
+    "resized",
+    "disabled",
+    "enabled",
+    "shift_1px",
+    "color_only",
+    "decoy_clock_caret_spinner"
+   ]
+  },
+  "no_perceiver": {
+   "summary": {
+    "mutation_recall_mean": 0.3,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0136,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 1.0
+   },
+   "scenarios": [
+    "text_changed",
+    "appeared",
+    "gone",
+    "moved",
+    "resized",
+    "disabled",
+    "enabled",
+    "shift_1px",
+    "color_only",
+    "decoy_clock_caret_spinner"
+   ]
+  }
+ }
+}

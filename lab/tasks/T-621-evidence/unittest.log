@@ -1,0 +1,21 @@
+test_cer_on_text_errors (tests.test_av_oracle_exam.PerceiverTests.test_cer_on_text_errors) ... ok
+test_cli_json_and_table (tests.test_av_oracle_exam.PerceiverTests.test_cli_json_and_table) ... ok
+test_exam_runs_all_perceivers_and_catches_negatives (tests.test_av_oracle_exam.PerceiverTests.test_exam_runs_all_perceivers_and_catches_negatives) ... ok
+test_latency_field_if_present (tests.test_av_oracle_exam.PerceiverTests.test_latency_field_if_present) ... ok
+test_mutation_precision_counts_spurious (tests.test_av_oracle_exam.PerceiverTests.test_mutation_precision_counts_spurious) ... ok
+test_negative_id_churn_flagged (tests.test_av_oracle_exam.PerceiverTests.test_negative_id_churn_flagged) ... ok
+test_negative_ignores_moves_is_caught (tests.test_av_oracle_exam.PerceiverTests.test_negative_ignores_moves_is_caught) ... ok
+test_negative_noisy_decoys_false_change_rate (tests.test_av_oracle_exam.PerceiverTests.test_negative_noisy_decoys_false_change_rate) ... ok
+test_no_perceiver_scores_zero_recall (tests.test_av_oracle_exam.PerceiverTests.test_no_perceiver_scores_zero_recall) ... ok
+test_perfect_perceiver_scores_full (tests.test_av_oracle_exam.PerceiverTests.test_perfect_perceiver_scores_full) ... ok
+test_apply_mutation_is_deterministic_and_pure (tests.test_av_oracle_exam.ScenarioTests.test_apply_mutation_is_deterministic_and_pure) ... ok
+test_base_scene_has_four_roles_and_decoys (tests.test_av_oracle_exam.ScenarioTests.test_base_scene_has_four_roles_and_decoys) ... ok
+test_default_scenarios_cover_all_mutation_and_decoy_kinds (tests.test_av_oracle_exam.ScenarioTests.test_default_scenarios_cover_all_mutation_and_decoy_kinds) ... ok
+test_diff_ignores_decoys_and_colour (tests.test_av_oracle_exam.ScenarioTests.test_diff_ignores_decoys_and_colour) ... ok
+test_ground_truth_events_from_diff (tests.test_av_oracle_exam.ScenarioTests.test_ground_truth_events_from_diff) ... ok
+test_mutation_effects_per_kind (tests.test_av_oracle_exam.ScenarioTests.test_mutation_effects_per_kind) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.138s
+
+OK

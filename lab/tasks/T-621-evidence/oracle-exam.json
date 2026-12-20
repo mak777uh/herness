@@ -1,0 +1,3697 @@
+{
+ "schema": "agentview.oracle-exam.v1",
+ "scenarios": [
+  "text_changed",
+  "appeared",
+  "gone",
+  "moved",
+  "resized",
+  "disabled",
+  "enabled",
+  "shift_1px",
+  "color_only",
+  "decoy_clock_caret_spinner"
+ ],
+ "perceivers": {
+  "perfect": {
+   "name": "perfect",
+   "metrics": {
+    "text_changed": {
+     "scenario": "text_changed",
+     "kinds": [
+      "text_changed"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "text_changed",
+       "truth_event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "Export saved. Invoice 2026. ✓"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "renamed",
+         "eid": "lbl_status",
+         "text": "Export saved. Invoice 2026. ✓"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "text_changed": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "appeared": {
+     "scenario": "appeared",
+     "kinds": [
+      "appeared"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "appeared",
+       "truth_event": {
+        "type": "appeared",
+        "eid": "btn_cancel",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "appeared",
+         "eid": "btn_cancel",
+         "role": "button",
+         "rect": [
+          100,
+          84,
+          72,
+          26
+         ],
+         "text": "Cancel",
+         "enabled": true,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "appeared": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "gone": {
+     "scenario": "gone",
+     "kinds": [
+      "gone"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "gone",
+       "truth_event": {
+        "type": "gone",
+        "eid": "txt_name"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "gone",
+         "eid": "txt_name"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "gone": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "moved": {
+     "scenario": "moved",
+     "kinds": [
+      "moved"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "moved",
+       "truth_event": {
+        "type": "moved",
+        "eid": "btn_save",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "btn_save",
+         "rect": [
+          36,
+          52,
+          72,
+          26
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "moved": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "resized": {
+     "scenario": "resized",
+     "kinds": [
+      "resized"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "resized",
+       "truth_event": {
+        "type": "resized",
+        "eid": "txt_name",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "resized",
+         "eid": "txt_name",
+         "rect": [
+          100,
+          44,
+          190,
+          26
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "resized": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "disabled": {
+     "scenario": "disabled",
+     "kinds": [
+      "disabled"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "disabled",
+       "truth_event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "state",
+         "eid": "btn_save",
+         "enabled": false,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "disabled": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "enabled": {
+     "scenario": "enabled",
+     "kinds": [
+      "enabled"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "shift_1px": {
+     "scenario": "shift_1px",
+     "kinds": [
+      "shift_1px"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "shift_1px",
+       "truth_event": {
+        "type": "moved",
+        "eid": "chk_agree",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "chk_agree",
+         "rect": [
+          17,
+          84,
+          110,
+          22
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "shift_1px": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "color_only": {
+     "scenario": "color_only",
+     "kinds": [
+      "color_only"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "decoy_clock_caret_spinner": {
+     "scenario": "decoy_clock_caret_spinner",
+     "kinds": [
+      "clock",
+      "caret",
+      "spinner",
+      "clock",
+      "caret"
+     ],
+     "frames": 6,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 5,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    }
+   },
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 1.0,
+    "element_precision_min": 1.0,
+    "mutation_precision_min": 1.0
+   }
+  },
+  "negative_ignores_moves": {
+   "name": "negative_ignores_moves",
+   "metrics": {
+    "text_changed": {
+     "scenario": "text_changed",
+     "kinds": [
+      "text_changed"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "text_changed",
+       "truth_event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "Export saved. Invoice 2026. ✓"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "renamed",
+         "eid": "lbl_status",
+         "text": "Export saved. Invoice 2026. ✓"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "text_changed": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "appeared": {
+     "scenario": "appeared",
+     "kinds": [
+      "appeared"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "appeared",
+       "truth_event": {
+        "type": "appeared",
+        "eid": "btn_cancel",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "appeared",
+         "eid": "btn_cancel",
+         "role": "button",
+         "rect": [
+          100,
+          84,
+          72,
+          26
+         ],
+         "text": "Cancel",
+         "enabled": true,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "appeared": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "gone": {
+     "scenario": "gone",
+     "kinds": [
+      "gone"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "gone",
+       "truth_event": {
+        "type": "gone",
+        "eid": "txt_name"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "gone",
+         "eid": "txt_name"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "gone": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "moved": {
+     "scenario": "moved",
+     "kinds": [
+      "moved"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "moved",
+       "truth_event": {
+        "type": "moved",
+        "eid": "btn_save",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "moved": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "resized": {
+     "scenario": "resized",
+     "kinds": [
+      "resized"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "resized",
+       "truth_event": {
+        "type": "resized",
+        "eid": "txt_name",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "resized": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "disabled": {
+     "scenario": "disabled",
+     "kinds": [
+      "disabled"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "disabled",
+       "truth_event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "state",
+         "eid": "btn_save",
+         "enabled": false,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "disabled": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "enabled": {
+     "scenario": "enabled",
+     "kinds": [
+      "enabled"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "shift_1px": {
+     "scenario": "shift_1px",
+     "kinds": [
+      "shift_1px"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "shift_1px",
+       "truth_event": {
+        "type": "moved",
+        "eid": "chk_agree",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "shift_1px": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "color_only": {
+     "scenario": "color_only",
+     "kinds": [
+      "color_only"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "decoy_clock_caret_spinner": {
+     "scenario": "decoy_clock_caret_spinner",
+     "kinds": [
+      "clock",
+      "caret",
+      "spinner",
+      "clock",
+      "caret"
+     ],
+     "frames": 6,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 5,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    }
+   },
+   "summary": {
+    "mutation_recall_mean": 0.7,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 1.0
+   }
+  },
+  "negative_noisy_decoys": {
+   "name": "negative_noisy_decoys",
+   "metrics": {
+    "text_changed": {
+     "scenario": "text_changed",
+     "kinds": [
+      "text_changed"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "text_changed",
+       "truth_event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "Export saved. Invoice 2026. ✓"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "renamed",
+         "eid": "lbl_status",
+         "text": "Export saved. Invoice 2026. ✓"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "text_changed": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "appeared": {
+     "scenario": "appeared",
+     "kinds": [
+      "appeared"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "appeared",
+       "truth_event": {
+        "type": "appeared",
+        "eid": "btn_cancel",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "appeared",
+         "eid": "btn_cancel",
+         "role": "button",
+         "rect": [
+          100,
+          84,
+          72,
+          26
+         ],
+         "text": "Cancel",
+         "enabled": true,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "appeared": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "gone": {
+     "scenario": "gone",
+     "kinds": [
+      "gone"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "gone",
+       "truth_event": {
+        "type": "gone",
+        "eid": "txt_name"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "gone",
+         "eid": "txt_name"
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "gone": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "moved": {
+     "scenario": "moved",
+     "kinds": [
+      "moved"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "moved",
+       "truth_event": {
+        "type": "moved",
+        "eid": "btn_save",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "btn_save",
+         "rect": [
+          36,
+          52,
+          72,
+          26
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "moved": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "resized": {
+     "scenario": "resized",
+     "kinds": [
+      "resized"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "resized",
+       "truth_event": {
+        "type": "resized",
+        "eid": "txt_name",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "resized",
+         "eid": "txt_name",
+         "rect": [
+          100,
+          44,
+          190,
+          26
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "resized": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "disabled": {
+     "scenario": "disabled",
+     "kinds": [
+      "disabled"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "disabled",
+       "truth_event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "state",
+         "eid": "btn_save",
+         "enabled": false,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "disabled": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "enabled": {
+     "scenario": "enabled",
+     "kinds": [
+      "enabled"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "shift_1px": {
+     "scenario": "shift_1px",
+     "kinds": [
+      "shift_1px"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "shift_1px",
+       "truth_event": {
+        "type": "moved",
+        "eid": "chk_agree",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "chk_agree",
+         "rect": [
+          17,
+          84,
+          110,
+          22
+         ]
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "shift_1px": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 1,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "color_only": {
+     "scenario": "color_only",
+     "kinds": [
+      "color_only"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "decoy_clock_caret_spinner": {
+     "scenario": "decoy_clock_caret_spinner",
+     "kinds": [
+      "clock",
+      "caret",
+      "spinner",
+      "clock",
+      "caret"
+     ],
+     "frames": 6,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 0.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 5,
+     "false_change_frame_count": 5,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "10:31"
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 2,
+       "event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 3,
+       "event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "kind": "spinner"
+      },
+      {
+       "frame": 4,
+       "event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "10:32"
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 5,
+       "event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      }
+     ],
+     "decoy_frames": 5,
+     "events_total": 5,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.4815,
+     "latency_ms": null
+    }
+   },
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 5,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0481,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 0.0
+   }
+  },
+  "negative_id_churn": {
+   "name": "negative_id_churn",
+   "metrics": {
+    "text_changed": {
+     "scenario": "text_changed",
+     "kinds": [
+      "text_changed"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "text_changed",
+       "truth_event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "Export saved. Invoice 2026. ✓"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "renamed",
+         "eid": "lbl_status",
+         "text": "Export saved. Invoice 2026. ✓"
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026. ✓",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          160,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "text_changed": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.2,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026. ✓",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "text_changed"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "text_changed"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "text_changed"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "text_changed"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 5,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "appeared": {
+     "scenario": "appeared",
+     "kinds": [
+      "appeared"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "appeared",
+       "truth_event": {
+        "type": "appeared",
+        "eid": "btn_cancel",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "appeared",
+         "eid": "btn_cancel",
+         "role": "button",
+         "rect": [
+          100,
+          84,
+          72,
+          26
+         ],
+         "text": "Cancel",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          160,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_cancel#1005",
+         "role": "button",
+         "rect": [
+          100,
+          84,
+          72,
+          26
+         ],
+         "text": "Cancel",
+         "enabled": true,
+         "checked": null
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "appeared": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.1667,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 5,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "appeared"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "appeared"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "appeared"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "appeared"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_cancel#1005",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "appeared"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 6,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 4,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "gone": {
+     "scenario": "gone",
+     "kinds": [
+      "gone"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "gone",
+       "truth_event": {
+        "type": "gone",
+        "eid": "txt_name"
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "gone",
+         "eid": "txt_name"
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1003",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "gone": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.25,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 3,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "gone"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "gone"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1003",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "gone"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 4,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "moved": {
+     "scenario": "moved",
+     "kinds": [
+      "moved"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "moved",
+       "truth_event": {
+        "type": "moved",
+        "eid": "btn_save",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "btn_save",
+         "rect": [
+          36,
+          52,
+          72,
+          26
+         ]
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          36,
+          52,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          160,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "moved": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.2,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "moved"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "moved"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "moved"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "moved"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 5,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "resized": {
+     "scenario": "resized",
+     "kinds": [
+      "resized"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "resized",
+       "truth_event": {
+        "type": "resized",
+        "eid": "txt_name",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "resized",
+         "eid": "txt_name",
+         "rect": [
+          100,
+          44,
+          190,
+          26
+         ]
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          190,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "resized": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.2,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "resized"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "resized"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "resized"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "resized"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 5,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "disabled": {
+     "scenario": "disabled",
+     "kinds": [
+      "disabled"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "disabled",
+       "truth_event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "state",
+         "eid": "btn_save",
+         "enabled": false,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": false,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          160,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          16,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "disabled": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.2,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "disabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": false,
+        "checked": null
+       },
+       "kind": "disabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "disabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "disabled"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 5,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "enabled": {
+     "scenario": "enabled",
+     "kinds": [
+      "enabled"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 0.0,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "enabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "enabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "enabled"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "enabled"
+      }
+     ],
+     "decoy_frames": 1,
+     "events_total": 4,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 4,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "shift_1px": {
+     "scenario": "shift_1px",
+     "kinds": [
+      "shift_1px"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "shift_1px",
+       "truth_event": {
+        "type": "moved",
+        "eid": "chk_agree",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ]
+       },
+       "detected": true,
+       "got": [
+        {
+         "type": "moved",
+         "eid": "chk_agree",
+         "rect": [
+          17,
+          84,
+          110,
+          22
+         ]
+        },
+        {
+         "type": "appeared",
+         "eid": "lbl_status#1001",
+         "role": "label",
+         "rect": [
+          16,
+          12,
+          180,
+          20
+         ],
+         "text": "Export saved. Invoice 2026.",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "btn_save#1002",
+         "role": "button",
+         "rect": [
+          16,
+          44,
+          72,
+          26
+         ],
+         "text": "Save",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "txt_name#1003",
+         "role": "textbox",
+         "rect": [
+          100,
+          44,
+          160,
+          26
+         ],
+         "text": "invoice-2026",
+         "enabled": true,
+         "checked": null
+        },
+        {
+         "type": "appeared",
+         "eid": "chk_agree#1004",
+         "role": "checkbox",
+         "rect": [
+          17,
+          84,
+          110,
+          22
+         ],
+         "text": "Auto-export",
+         "enabled": true,
+         "checked": false
+        }
+       ]
+      }
+     ],
+     "mutation_recall": 1.0,
+     "by_kind": {
+      "shift_1px": {
+       "truth": 1,
+       "detected": 1,
+       "recall": 1.0
+      }
+     },
+     "mutation_precision": 0.2,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "shift_1px"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "shift_1px"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "shift_1px"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "shift_1px"
+      }
+     ],
+     "decoy_frames": 0,
+     "events_total": 5,
+     "tp": 1,
+     "id_churn": 0.0,
+     "churn_events": 3,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "color_only": {
+     "scenario": "color_only",
+     "kinds": [
+      "color_only"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 0.0,
+     "element_precision": 0.5,
+     "element_recall": 1.0,
+     "false_changes": 4,
+     "false_change_frame_count": 1,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "color_only"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "color_only"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "color_only"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "color_only"
+      }
+     ],
+     "decoy_frames": 1,
+     "events_total": 4,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 4,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "decoy_clock_caret_spinner": {
+     "scenario": "decoy_clock_caret_spinner",
+     "kinds": [
+      "clock",
+      "caret",
+      "spinner",
+      "clock",
+      "caret"
+     ],
+     "frames": 6,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 0.0,
+     "element_precision": 0.1667,
+     "element_recall": 1.0,
+     "false_changes": 20,
+     "false_change_frame_count": 5,
+     "false_change_frames": [
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1001",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1002",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1003",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 1,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1004",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 2,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1005",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 2,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1006",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 2,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1007",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 2,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1008",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 3,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1009",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "spinner"
+      },
+      {
+       "frame": 3,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1010",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "spinner"
+      },
+      {
+       "frame": 3,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1011",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "spinner"
+      },
+      {
+       "frame": 3,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1012",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "spinner"
+      },
+      {
+       "frame": 4,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1013",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 4,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1014",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 4,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1015",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 4,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1016",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "clock"
+      },
+      {
+       "frame": 5,
+       "event": {
+        "type": "appeared",
+        "eid": "lbl_status#1017",
+        "role": "label",
+        "rect": [
+         16,
+         12,
+         180,
+         20
+        ],
+        "text": "Export saved. Invoice 2026.",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 5,
+       "event": {
+        "type": "appeared",
+        "eid": "btn_save#1018",
+        "role": "button",
+        "rect": [
+         16,
+         44,
+         72,
+         26
+        ],
+        "text": "Save",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 5,
+       "event": {
+        "type": "appeared",
+        "eid": "txt_name#1019",
+        "role": "textbox",
+        "rect": [
+         100,
+         44,
+         160,
+         26
+        ],
+        "text": "invoice-2026",
+        "enabled": true,
+        "checked": null
+       },
+       "kind": "caret"
+      },
+      {
+       "frame": 5,
+       "event": {
+        "type": "appeared",
+        "eid": "chk_agree#1020",
+        "role": "checkbox",
+        "rect": [
+         16,
+         84,
+         110,
+         22
+        ],
+        "text": "Auto-export",
+        "enabled": true,
+        "checked": false
+       },
+       "kind": "caret"
+      }
+     ],
+     "decoy_frames": 5,
+     "events_total": 20,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 20,
+     "cer": 0.0,
+     "latency_ms": null
+    }
+   },
+   "summary": {
+    "mutation_recall_mean": 1.0,
+    "false_changes_total": 56,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0,
+    "element_recall_min": 1.0,
+    "element_precision_min": 0.1667,
+    "mutation_precision_min": 0.0
+   }
+  },
+  "no_perceiver": {
+   "name": "no_perceiver",
+   "metrics": {
+    "text_changed": {
+     "scenario": "text_changed",
+     "kinds": [
+      "text_changed"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "text_changed",
+       "truth_event": {
+        "type": "renamed",
+        "eid": "lbl_status",
+        "text": "Export saved. Invoice 2026. ✓"
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "text_changed": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0357,
+     "latency_ms": null
+    },
+    "appeared": {
+     "scenario": "appeared",
+     "kinds": [
+      "appeared"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "appeared",
+       "truth_event": {
+        "type": "appeared",
+        "eid": "btn_cancel",
+        "role": "button",
+        "rect": [
+         100,
+         84,
+         72,
+         26
+        ],
+        "text": "Cancel",
+        "enabled": true,
+        "checked": null
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "appeared": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 0.8,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.1,
+     "latency_ms": null
+    },
+    "gone": {
+     "scenario": "gone",
+     "kinds": [
+      "gone"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "gone",
+       "truth_event": {
+        "type": "gone",
+        "eid": "txt_name"
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "gone": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "moved": {
+     "scenario": "moved",
+     "kinds": [
+      "moved"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "moved",
+       "truth_event": {
+        "type": "moved",
+        "eid": "btn_save",
+        "rect": [
+         36,
+         52,
+         72,
+         26
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "moved": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "resized": {
+     "scenario": "resized",
+     "kinds": [
+      "resized"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "resized",
+       "truth_event": {
+        "type": "resized",
+        "eid": "txt_name",
+        "rect": [
+         100,
+         44,
+         190,
+         26
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "resized": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "disabled": {
+     "scenario": "disabled",
+     "kinds": [
+      "disabled"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "disabled",
+       "truth_event": {
+        "type": "state",
+        "eid": "btn_save",
+        "enabled": false,
+        "checked": null
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "disabled": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "enabled": {
+     "scenario": "enabled",
+     "kinds": [
+      "enabled"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "shift_1px": {
+     "scenario": "shift_1px",
+     "kinds": [
+      "shift_1px"
+     ],
+     "frames": 2,
+     "mutations": [
+      {
+       "frame": 1,
+       "kind": "shift_1px",
+       "truth_event": {
+        "type": "moved",
+        "eid": "chk_agree",
+        "rect": [
+         17,
+         84,
+         110,
+         22
+        ]
+       },
+       "detected": false,
+       "got": []
+      }
+     ],
+     "mutation_recall": 0.0,
+     "by_kind": {
+      "shift_1px": {
+       "truth": 1,
+       "detected": 0,
+       "recall": 0.0
+      }
+     },
+     "mutation_precision": 1.0,
+     "element_precision": 0.75,
+     "element_recall": 0.75,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 0,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "color_only": {
+     "scenario": "color_only",
+     "kinds": [
+      "color_only"
+     ],
+     "frames": 2,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 1,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    },
+    "decoy_clock_caret_spinner": {
+     "scenario": "decoy_clock_caret_spinner",
+     "kinds": [
+      "clock",
+      "caret",
+      "spinner",
+      "clock",
+      "caret"
+     ],
+     "frames": 6,
+     "mutations": [],
+     "mutation_recall": 1.0,
+     "by_kind": {},
+     "mutation_precision": 1.0,
+     "element_precision": 1.0,
+     "element_recall": 1.0,
+     "false_changes": 0,
+     "false_change_frame_count": 0,
+     "false_change_frames": [],
+     "decoy_frames": 5,
+     "events_total": 0,
+     "tp": 0,
+     "id_churn": 0.0,
+     "churn_events": 0,
+     "cer": 0.0,
+     "latency_ms": null
+    }
+   },
+   "summary": {
+    "mutation_recall_mean": 0.3,
+    "false_changes_total": 0,
+    "id_churn_mean": 0.0,
+    "cer_mean": 0.0136,
+    "element_recall_min": 0.75,
+    "element_precision_min": 0.75,
+    "mutation_precision_min": 1.0
+   }
+  }
+ }
+}

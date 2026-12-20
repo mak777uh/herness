@@ -1,0 +1,57 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_oracle_exam.py deterministic synthetic oracle exam: own form scenes (label/button/textbox/checkbox) with ground truth, 10 scenarios planting text_changed/appeared/gone/moved/resized/disabled/enabled/shift_1px/color_only + decoy scenario (clock/caret/spinner). Evaluator computes mutation recall overall/by_kind, mutation precision, element precision/recall, false_changes/false_change_frame_count/decoy_frames, id_churn/churn_events, CER, optional latency_ms. Results: perfect 1.0 recall, precision 1.0, CER 0, churn 0, false changes 0; negative_ignores_moves mutation recall 0.70 (0 on moved/resized/shift_1px, element recall 0.75); negative_noisy_decoys 5 false changes on 5 decoy frames, precision<1; negative_id_churn 50 churn events, element precision 0.1667, 56 spurious; no_perceiver recall 0.3. Deterministic; 16 tests OK x2; prereg AV-MIRROR-R1 M-AV-01..12 (synthetic measured, latency PLAN); docs AV-ORACLE-EXAM-R0.",
+  "limitations": "Synthetic semantic event stream only (no pixels/OCR perception); thresholds calibrated on synthetic data only; real capture latency/recall unmeasured (PLAN); perceivers are hand-built controls; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-621-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "2cfb68460b66e462efcc0f2d1f7b801af0b27418a9f225d655986998cfd7ccc0"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-621-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "33cca2f3890c9e920e3fee6470e156fc477cf9be78c936632da438ce5a854080"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-621-evidence/oracle-run.log",
+      "rc": 0,
+      "sha256": "b8075a17c954a678f39b5abf87b942016e13d6d62b39c48d4481c92462bd6659"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-621-evidence/oracle-exam.json",
+      "sha256": "fba22343a5835ff69f77db0eb41f802d5c4c12009ce2dbb371220ebc2d9e5114"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_oracle_exam.py",
+      "sha256": "223d44b39664296bd9356f738b23a6416e8172e274b95105e1ceeead69456e3a"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_oracle_exam.py",
+      "sha256": "8c0cd2f7c620faac3fd69fa926c744069754e752b1924ee6a9fc114bc42b8221"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-ORACLE-EXAM-R0.md",
+      "sha256": "aedf20f9a13dbd5f691cd136a4c04117e8d15b75525c0a110402405d97c702ce"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/prereg/AV-MIRROR-R1.md",
+      "sha256": "5ddd58d94dad39fbb84dcad049bfc390e88c02a92049af55bd3ea5f70969072d"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-621-av-oracle-exam.md",
+      "sha256": "a6f6edd80f7646d5993eff178fb697bd708d652c968644a7581bf22ae3c4f253"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-стенд оценки perceiver-потоков на синтетике; на поведение агента не влияет."
+}
