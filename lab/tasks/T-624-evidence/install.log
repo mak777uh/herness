@@ -1,0 +1,18 @@
+Collecting dxcam
+  Downloading dxcam-0.3.0-cp313-cp313-win_amd64.whl.metadata (11 kB)
+Collecting comtypes
+  Downloading comtypes-1.5.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting numpy
+  Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl.metadata (6.6 kB)
+Collecting Pillow
+  Using cached pillow-13.0.0-cp313-cp313-win_amd64.whl.metadata (9.3 kB)
+Downloading dxcam-0.3.0-cp313-cp313-win_amd64.whl (339 kB)
+Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl (12.6 MB)
+Using cached pillow-13.0.0-cp313-cp313-win_amd64.whl (7.3 MB)
+Installing collected packages: Pillow, numpy, comtypes, dxcam
+
+Successfully installed Pillow-13.0.0 comtypes-1.5.0 dxcam-0.3.0 numpy-2.5.5
+
+
+ENV C:\Users\Admin\AppData\Local\Temp\av-dxcam-t624\venv install_rc 0

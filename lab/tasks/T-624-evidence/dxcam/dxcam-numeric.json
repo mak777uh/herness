@@ -1,0 +1,2309 @@
+{
+  "backend": "dxcam",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "dxcam_file": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-dxcam-t624\\venv\\Lib\\site-packages\\dxcam\\__init__.py",
+  "frames_requested": 250,
+  "private_frame_bytes_emitted": false,
+  "device_info_result": "Device[0]:<Device Name:Intel(R) UHD Graphics 630 Dedicated VRAM:128Mb VendorId:32902>\n",
+  "output_info0": "Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True\n",
+  "processor_backend_requested": "numpy",
+  "duplication_backend_requested": "dxgi",
+  "devices": [],
+  "factory": "DXCamera",
+  "samples": [
+    {
+      "i": 0,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 11.9488
+    },
+    {
+      "i": 1,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.4297
+    },
+    {
+      "i": 2,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.3711
+    },
+    {
+      "i": 3,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.9235
+    },
+    {
+      "i": 4,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.6229
+    },
+    {
+      "i": 5,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4451
+    },
+    {
+      "i": 6,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.3866
+    },
+    {
+      "i": 7,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 2.4377
+    },
+    {
+      "i": 8,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.1817
+    },
+    {
+      "i": 9,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.8346
+    },
+    {
+      "i": 10,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1091
+    },
+    {
+      "i": 11,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4693
+    },
+    {
+      "i": 12,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.4158
+    },
+    {
+      "i": 13,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.8263
+    },
+    {
+      "i": 14,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1945
+    },
+    {
+      "i": 15,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.1552
+    },
+    {
+      "i": 16,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1988
+    },
+    {
+      "i": 17,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.7869
+    },
+    {
+      "i": 18,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1046
+    },
+    {
+      "i": 19,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.0022
+    },
+    {
+      "i": 20,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1964
+    },
+    {
+      "i": 21,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.3001
+    },
+    {
+      "i": 22,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.0144
+    },
+    {
+      "i": 23,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1166
+    },
+    {
+      "i": 24,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.0772
+    },
+    {
+      "i": 25,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3195
+    },
+    {
+      "i": 26,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.3386
+    },
+    {
+      "i": 27,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2977
+    },
+    {
+      "i": 28,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4162
+    },
+    {
+      "i": 29,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1382
+    },
+    {
+      "i": 30,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5584
+    },
+    {
+      "i": 31,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.0568
+    },
+    {
+      "i": 32,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2775
+    },
+    {
+      "i": 33,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.754
+    },
+    {
+      "i": 34,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.4646
+    },
+    {
+      "i": 35,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4815
+    },
+    {
+      "i": 36,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.0348
+    },
+    {
+      "i": 37,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1571
+    },
+    {
+      "i": 38,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4233
+    },
+    {
+      "i": 39,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.8511
+    },
+    {
+      "i": 40,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.1878
+    },
+    {
+      "i": 41,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3717
+    },
+    {
+      "i": 42,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.0658
+    },
+    {
+      "i": 43,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.6698
+    },
+    {
+      "i": 44,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.2376
+    },
+    {
+      "i": 45,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1976
+    },
+    {
+      "i": 46,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.9506
+    },
+    {
+      "i": 47,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2902
+    },
+    {
+      "i": 48,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.6097
+    },
+    {
+      "i": 49,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1699
+    },
+    {
+      "i": 50,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5826
+    },
+    {
+      "i": 51,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1418
+    },
+    {
+      "i": 52,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.3085
+    },
+    {
+      "i": 53,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5314
+    },
+    {
+      "i": 54,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.1428
+    },
+    {
+      "i": 55,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1007
+    },
+    {
+      "i": 56,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4942
+    },
+    {
+      "i": 57,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1882
+    },
+    {
+      "i": 58,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.6098
+    },
+    {
+      "i": 59,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.5148
+    },
+    {
+      "i": 60,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.3409
+    },
+    {
+      "i": 61,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2694
+    },
+    {
+      "i": 62,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.2896
+    },
+    {
+      "i": 63,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 10.9219
+    },
+    {
+      "i": 64,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.9292
+    },
+    {
+      "i": 65,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.4835
+    },
+    {
+      "i": 66,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.1008
+    },
+    {
+      "i": 67,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.0974
+    },
+    {
+      "i": 68,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2771
+    },
+    {
+      "i": 69,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.0793
+    },
+    {
+      "i": 70,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2437
+    },
+    {
+      "i": 71,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.8946
+    },
+    {
+      "i": 72,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3306
+    },
+    {
+      "i": 73,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.2176
+    },
+    {
+      "i": 74,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.1318
+    },
+    {
+      "i": 75,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.4722
+    },
+    {
+      "i": 76,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.827
+    },
+    {
+      "i": 77,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2389
+    },
+    {
+      "i": 78,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.2628
+    },
+    {
+      "i": 79,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.7333
+    },
+    {
+      "i": 80,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.3307
+    },
+    {
+      "i": 81,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.286
+    },
+    {
+      "i": 82,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.9107
+    },
+    {
+      "i": 83,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.8989
+    },
+    {
+      "i": 84,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.4072
+    },
+    {
+      "i": 85,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.5792
+    },
+    {
+      "i": 86,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.6265
+    },
+    {
+      "i": 87,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.9882
+    },
+    {
+      "i": 88,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.1966
+    },
+    {
+      "i": 89,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.1535
+    },
+    {
+      "i": 90,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.1368
+    },
+    {
+      "i": 91,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.1992
+    },
+    {
+      "i": 92,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1722
+    },
+    {
+      "i": 93,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.9699
+    },
+    {
+      "i": 94,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.827
+    },
+    {
+      "i": 95,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.4257
+    },
+    {
+      "i": 96,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3874
+    },
+    {
+      "i": 97,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.1846
+    },
+    {
+      "i": 98,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 2.0781
+    },
+    {
+      "i": 99,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.7643
+    },
+    {
+      "i": 100,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3136
+    },
+    {
+      "i": 101,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.2461
+    },
+    {
+      "i": 102,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2081
+    },
+    {
+      "i": 103,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.9602
+    },
+    {
+      "i": 104,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 2.5594
+    },
+    {
+      "i": 105,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.0358
+    },
+    {
+      "i": 106,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.9371
+    },
+    {
+      "i": 107,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5976
+    },
+    {
+      "i": 108,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.9406
+    },
+    {
+      "i": 109,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.1441
+    },
+    {
+      "i": 110,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.453
+    },
+    {
+      "i": 111,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5489
+    },
+    {
+      "i": 112,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.5979
+    },
+    {
+      "i": 113,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.3955
+    },
+    {
+      "i": 114,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 2.4321
+    },
+    {
+      "i": 115,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.7595
+    },
+    {
+      "i": 116,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.2321
+    },
+    {
+      "i": 117,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.295
+    },
+    {
+      "i": 118,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.7581
+    },
+    {
+      "i": 119,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.3287
+    },
+    {
+      "i": 120,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.1402
+    },
+    {
+      "i": 121,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.8658
+    },
+    {
+      "i": 122,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1985
+    },
+    {
+      "i": 123,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1427
+    },
+    {
+      "i": 124,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1383
+    },
+    {
+      "i": 125,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1344
+    },
+    {
+      "i": 126,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.4126
+    },
+    {
+      "i": 127,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2114
+    },
+    {
+      "i": 128,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1431
+    },
+    {
+      "i": 129,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1318
+    },
+    {
+      "i": 130,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.173
+    },
+    {
+      "i": 131,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2135
+    },
+    {
+      "i": 132,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 12.521
+    },
+    {
+      "i": 133,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 10.6116
+    },
+    {
+      "i": 134,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.9696
+    },
+    {
+      "i": 135,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.8205
+    },
+    {
+      "i": 136,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.6714
+    },
+    {
+      "i": 137,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.5397
+    },
+    {
+      "i": 138,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.506
+    },
+    {
+      "i": 139,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.4269
+    },
+    {
+      "i": 140,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1879
+    },
+    {
+      "i": 141,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.3374
+    },
+    {
+      "i": 142,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1619
+    },
+    {
+      "i": 143,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 10.2769
+    },
+    {
+      "i": 144,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.785
+    },
+    {
+      "i": 145,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 11.1185
+    },
+    {
+      "i": 146,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.9725
+    },
+    {
+      "i": 147,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.5469
+    },
+    {
+      "i": 148,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.1824
+    },
+    {
+      "i": 149,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.9525
+    },
+    {
+      "i": 150,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2427
+    },
+    {
+      "i": 151,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1365
+    },
+    {
+      "i": 152,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1331
+    },
+    {
+      "i": 153,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1295
+    },
+    {
+      "i": 154,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1361
+    },
+    {
+      "i": 155,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1717
+    },
+    {
+      "i": 156,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.8951
+    },
+    {
+      "i": 157,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.5508
+    },
+    {
+      "i": 158,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.7068
+    },
+    {
+      "i": 159,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.7585
+    },
+    {
+      "i": 160,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 10.7376
+    },
+    {
+      "i": 161,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.392
+    },
+    {
+      "i": 162,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.8629
+    },
+    {
+      "i": 163,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2447
+    },
+    {
+      "i": 164,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1681
+    },
+    {
+      "i": 165,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1432
+    },
+    {
+      "i": 166,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1382
+    },
+    {
+      "i": 167,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1767
+    },
+    {
+      "i": 168,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1213
+    },
+    {
+      "i": 169,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1178
+    },
+    {
+      "i": 170,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1651
+    },
+    {
+      "i": 171,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1333
+    },
+    {
+      "i": 172,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.0575
+    },
+    {
+      "i": 173,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.9709
+    },
+    {
+      "i": 174,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.7359
+    },
+    {
+      "i": 175,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.6477
+    },
+    {
+      "i": 176,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.2586
+    },
+    {
+      "i": 177,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.7397
+    },
+    {
+      "i": 178,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.7714
+    },
+    {
+      "i": 179,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 9.066
+    },
+    {
+      "i": 180,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.6789
+    },
+    {
+      "i": 181,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.9
+    },
+    {
+      "i": 182,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.1025
+    },
+    {
+      "i": 183,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.8129
+    },
+    {
+      "i": 184,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.118
+    },
+    {
+      "i": 185,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.3711
+    },
+    {
+      "i": 186,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.6597
+    },
+    {
+      "i": 187,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.5307
+    },
+    {
+      "i": 188,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.8549
+    },
+    {
+      "i": 189,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.6155
+    },
+    {
+      "i": 190,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.6583
+    },
+    {
+      "i": 191,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.071
+    },
+    {
+      "i": 192,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.2829
+    },
+    {
+      "i": 193,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.3653
+    },
+    {
+      "i": 194,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.2707
+    },
+    {
+      "i": 195,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.4635
+    },
+    {
+      "i": 196,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2479
+    },
+    {
+      "i": 197,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1206
+    },
+    {
+      "i": 198,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1135
+    },
+    {
+      "i": 199,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1097
+    },
+    {
+      "i": 200,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1134
+    },
+    {
+      "i": 201,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.191
+    },
+    {
+      "i": 202,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.8452
+    },
+    {
+      "i": 203,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 10.4684
+    },
+    {
+      "i": 204,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.3854
+    },
+    {
+      "i": 205,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.5945
+    },
+    {
+      "i": 206,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.982
+    },
+    {
+      "i": 207,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1595
+    },
+    {
+      "i": 208,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.2733
+    },
+    {
+      "i": 209,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1978
+    },
+    {
+      "i": 210,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 8.1448
+    },
+    {
+      "i": 211,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 7.9648
+    },
+    {
+      "i": 212,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.2619
+    },
+    {
+      "i": 213,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.8608
+    },
+    {
+      "i": 214,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.2723
+    },
+    {
+      "i": 215,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.0138
+    },
+    {
+      "i": 216,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 6.3976
+    },
+    {
+      "i": 217,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.5063
+    },
+    {
+      "i": 218,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.5755
+    },
+    {
+      "i": 219,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.0807
+    },
+    {
+      "i": 220,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1502
+    },
+    {
+      "i": 221,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.3742
+    },
+    {
+      "i": 222,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2549
+    },
+    {
+      "i": 223,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1948
+    },
+    {
+      "i": 224,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.8503
+    },
+    {
+      "i": 225,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1422
+    },
+    {
+      "i": 226,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.3362
+    },
+    {
+      "i": 227,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2044
+    },
+    {
+      "i": 228,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1244
+    },
+    {
+      "i": 229,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2445
+    },
+    {
+      "i": 230,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.9977
+    },
+    {
+      "i": 231,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.5552
+    },
+    {
+      "i": 232,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.4237
+    },
+    {
+      "i": 233,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2824
+    },
+    {
+      "i": 234,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 5.5787
+    },
+    {
+      "i": 235,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.6207
+    },
+    {
+      "i": 236,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.2578
+    },
+    {
+      "i": 237,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 1.1226
+    },
+    {
+      "i": 238,
+      "got_frame": true,
+      "shape": [
+        1080,
+        1920,
+        3
+      ],
+      "dtype": "uint8",
+      "grab_ms": 4.2511
+    },
+    {
+      "i": 239,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.8649
+    },
+    {
+      "i": 240,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1828
+    },
+    {
+      "i": 241,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1231
+    },
+    {
+      "i": 242,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1689
+    },
+    {
+      "i": 243,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.3691
+    },
+    {
+      "i": 244,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1577
+    },
+    {
+      "i": 245,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1284
+    },
+    {
+      "i": 246,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.2045
+    },
+    {
+      "i": 247,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1505
+    },
+    {
+      "i": 248,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1391
+    },
+    {
+      "i": 249,
+      "got_frame": false,
+      "shape": null,
+      "dtype": null,
+      "grab_ms": 0.1912
+    }
+  ],
+  "attempted": 250,
+  "frames": 135,
+  "elapsed_ms": 1008.427,
+  "ok": true
+}
