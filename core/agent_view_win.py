@@ -24,7 +24,10 @@ import subprocess
 import sys
 from typing import Any
 
-import core.agent_view as av
+try:
+    import core.agent_view_v1 as av  # frozen herness.agent-view.v1 model (core.agent_view is the v2 draft since T-568)
+except ImportError:  # pragma: no cover - older trees
+    import core.agent_view as av
 
 # ---------------------------------------------------------------------------
 # Codes and typed errors
