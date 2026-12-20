@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/BRIDGE-PROFILE-R1-CLOSURE.txt",
  "claim": "C-0445",
  "experiment": "E-0160",
- "commit": "993f13feccffa7892cced31f1601fe92200fdeae",
- "generated_at": "2026-12-09T07:00:10Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:18Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 439,
-  "prereg_total": 149,
-  "seals_total": 149,
-  "manifest_python": 138,
-  "manifest_rust": 4,
-  "experiments_registered": 160
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:3b1c80c5427786792436456da46d8444a6d9123478b00f890722c0b57e3a2ba7"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "5b73a2dcb9d0e90c197f466621713dbd3d1766131e0193d70593e60684910762",
+ "record_sha256": "sha256:40acaee9b4ccd1f17c0da9a07a02766dabaf00343b2b5a7a5fcbc493507cf4af"
 }

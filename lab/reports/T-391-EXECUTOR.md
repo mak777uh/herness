@@ -23,4 +23,4 @@
 ## Limitations
 - No live GUI/CUA screenshot: headless `herness-ui.exe --screenshot` attempt with isolated `HERNESS_UI_HOME` produced no PNG/log and was killed by timeout (like T-381 noted); no binary was left in evidence, temp home removed. UI verification is the headless egui gate above (actual painted shapes + pointer click), not a live desktop screenshot.
 - `cargo test` with default `TEMP` under this sandbox got `os error 5` creating temp dirs; tests were run with `TEMP/TMP=target\tmp\t391` (project-local temp), hence full-suite counts above.
-- No deploy/restart of active prod GUI/root; no modifications outside `herness-ui-rs/src/board.rs` and `src/app.rs`; pre-existing `runtime/*` changes and `target-t360/` untracked in repo were not touched.
+- No deploy/restart of active prod GUI/root; no modifications outside `herness-ui/src/board.rs` and `herness-ui/src/app.rs`; pre-existing `runtime/*` changes and `target-t360/` untracked in repo were not touched.

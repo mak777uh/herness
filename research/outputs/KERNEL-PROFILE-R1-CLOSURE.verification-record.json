@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/KERNEL-PROFILE-R1-CLOSURE.txt",
  "claim": "C-0437",
  "experiment": "E-0154",
- "commit": "7e65c699acd9ab707be0d51283f947b5d6d5b8c4",
- "generated_at": "2026-12-09T02:06:36Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:20Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 431,
-  "prereg_total": 143,
-  "seals_total": 143,
-  "manifest_python": 134,
-  "manifest_rust": 4,
-  "experiments_registered": 154
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:81340439e14a56a391a00af5ed07220aca9a5626a81e99e7a0d92f46dc0abdf1"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "5d6e39b41b30cb530b18638fb9baae10a1946cef5a23a2cf4cf2a53564803145",
+ "record_sha256": "sha256:f363e4a6f5dc10586214fb4f7eabf7f5594637a623672d048fae9b44ec0b6f0c"
 }

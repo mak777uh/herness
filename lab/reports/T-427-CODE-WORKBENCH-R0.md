@@ -10,7 +10,7 @@
 - `tests/test_workbench.py` — 17 тестов, включая негативные контроли.
 - `docs/CODE-WORKBENCH-R0.md` — контракт и границы.
 
-## Evidence (`lab/tasks/T-427-evidence`)
+## Evidence (`lab/tasks/T-427-evidence/`)
 
 - unittest: total=17, passed=16, skipped=1, failed=0, rc=0, Python 3.13.15.
 - CLI smoke: ok=True, steps=10 (snapshot, read, dry-run, apply, test TESTS_OK, verify, rollback, wrong base_hash, path escape, close).
@@ -40,6 +40,6 @@ c117bccd097a5763c5ef41ee6f16e79fd1c5f96e3f657d281e1e0bfb8ad5cb68  tests/test_wor
 
 - Изоляция — in-process Python audit hook (слой доверия «Python runtime + наш runner», как в `core/cell_sandbox.py`), не ОС-песочница. Нативный код, ctypes/DLL-обход не входит в R0 и не заявляется защищённым.
 - Symlink-вектор (`test_23`) skipped в этой сессии: ОС запретила создание симлинка (WinError 1314). В коде проверка симлинк-компонента есть и сработает при наличии привилегии, но здесь не доказана исполнением.
-- Полный репо-набор `tests/` и гейты (`bin/hs.py gates`) не запускались в рамках T-427; это задача ревью/деплоя lead через active-guard.
+- Полный репо-набор `tests/` и гейты (`bin/hs.py`) не запускались в рамках T-427; это задача ревью/деплоя lead через active-guard.
 - R0 не даёт сети и host shell агенту; интерпретатор для тестов — только `sys.executable` из allowlist-команд, тест-файл обязан быть `.py` внутри snapshot-копии.
 - Секреты, active root/GUI/история, sealed loopmod/accept/gates не затрагивались; новых постоянных агентов нет.

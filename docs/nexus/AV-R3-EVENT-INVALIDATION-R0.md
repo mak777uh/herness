@@ -1,6 +1,6 @@
 # AV-R3-DEEP R0 — Task-state event invalidation and recovery design (T-591)
 
-**Status: PASS for the bounded synthetic prototype, design-only.** `python -B -m unittest tests.test_av_event_invalidation -v`: **16/16 OK**, rc0 ([final log](<../tasks/T-591-evidence/test-unittest.log>), 2026-12-20). This validates deterministic in-memory graph/checkpoint rules, not OS effects, production recovery, actual event transport or production kernel reliability. No capture, clicks, model calls or runtime wiring. T-566 [TaskLedger](<../../core/agentview_task.py>) retains facts, conflicts, expiry, revisions and JSON round-trip; this slice changes no T-566 file and does not rebuild its fact store. [T-587 design](<../tasks/T-587-result.json>) was honestly PARTIAL before those controls were green.
+**Status: PASS for the bounded synthetic prototype, design-only.** `python -B -m unittest tests.test_av_event_invalidation -v`: **16/16 OK**, rc0 ([final log](<../../lab/tasks/T-591-evidence/test-unittest.log>), 2026-12-20). This validates deterministic in-memory graph/checkpoint rules, not OS effects, production recovery, actual event transport or production kernel reliability. No capture, clicks, model calls or runtime wiring. T-566 [TaskLedger](<../../core/agentview_task.py>) retains facts, conflicts, expiry, revisions and JSON round-trip; this slice changes no T-566 file and does not rebuild its fact store. [T-587 design](<../../lab/tasks/T-587-result.json>) was honestly PARTIAL before those controls were green.
 
 ## Model and evidence
 

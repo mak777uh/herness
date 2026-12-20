@@ -48,6 +48,43 @@ def ack_id_for(event_id: str) -> str:
     return "ack-" + event_id
 
 
+def _board_fingerprint(board: TaskBoard) -> dict[str, str]:
+    # Compare stored dispatch identity only, not live payload/title drift.
+    return {
+        claim_event_id(t.id, t.owner, t.claimed_at): hashlib.sha256(
+            (t.id + "\n" + t.owner + "\n" + t.claimed_at).encode("utf-8")
+        ).hexdigest()
+        for t in [*board.tasks, *board._archive_tasks]
+        if t.owner and t.claimed_at
+    }
+
+
+def _historical_record_ids(board_path: str | Path) -> set[str]:
+    """T-424 audit is an append log; use it to recognize old dispatch events.
+
+    Absence is UNKNOWN, not permission to classify historical events as orphans.
+    Malformed audit is an error: don't guess around an inconsistent witness.
+    """
+    path = Path(board_path).with_name(Path(board_path).stem + "-evidence" + ".corrections.jsonl")
+    if not path.exists():
+        return set()
+    ids: set[str] = set()
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            r = json.loads(line)
+        except ValueError as exc:
+            raise OutboxError(f"{path}:{lineno}: invalid audit: {exc}") from exc
+        if not isinstance(r, dict) or r.get("schema") != "herness.board-history.v1" or not isinstance(r.get("events"), dict):
+            raise OutboxError(f"{path}:{lineno}: invalid board history record")
+        for key, value in r["events"].items():
+            if not isinstance(key, str) or not isinstance(value, dict) or not isinstance(value.get("claim_identity"), str):
+                raise OutboxError(f"{path}:{lineno}: invalid history fingerprint")
+            ids.add(hashlib.sha256(key.encode("utf-8")).hexdigest())
+    return ids
+
+
 def _text(value: object, where: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise OutboxError(f"{where}: требуется непустая строка")
@@ -255,12 +292,14 @@ class OutboxStore:
 
 
 def recovery_probe(board_path: str | Path, outbox_path: str | Path | None = None) -> dict:
-    """Read-only probe: missing claim events (lost wake), pending acks, orphans."""
+    """Read-only: historical acknowledged events are not current orphans."""
     board = TaskBoard.load(board_path)
     board.validate()
     target = Path(outbox_path) if outbox_path is not None else default_outbox_path(board_path)
     outbox = OutboxStore.load(target)
     by_id = {event["event_id"]: event for event in outbox.events}
+    current = _board_fingerprint(board)
+    historical = _historical_record_ids(board_path)
     active = [
         task for task in board.tasks
         if task.status in ACTIVE_STATUSES and task.owner and task.claimed_at
@@ -276,10 +315,24 @@ def recovery_probe(board_path: str | Path, outbox_path: str | Path | None = None
             missing.append(expected)
         elif actual != expected:
             mismatched.append(expected["event_id"])
-    orphaned = [
+    unmatched = [
         {"event_id": event["event_id"], "task_id": event["task_id"], "owner": event["owner"]}
         for event in outbox.events if event["event_id"] not in expected_ids
     ]
+    # A historical event has a recorded closed task ID, an ack and a later
+    # board claim for this task/owner. Do not treat mere task presence or finished
+    orphaned, retired = [], []
+    for event in unmatched:
+        tid, owner = event["task_id"], event["owner"]
+        is_retired_identity = hashlib.sha256(tid.encode("utf-8")).hexdigest() in historical
+        # History records closed task IDs, not a full verified claim identity.
+        # Keep ack as unambiguous completed-delivery evidence; task presence alone
+        # is insufficient and unattached events stay orphans.
+        if is_retired_identity and outbox.ack_for(event["event_id"]) is not None and any(
+                k != event["event_id"] for k in current):
+            retired.append(event["event_id"])
+        else:
+            orphaned.append({"event_id": event["event_id"], "task_id": tid, "owner": owner})
     pending = outbox.pending()
     return {
         "schema": "herness.taskdispatch.recovery.v1",
@@ -291,6 +344,8 @@ def recovery_probe(board_path: str | Path, outbox_path: str | Path | None = None
         "missing_events": missing,
         "mismatched_events": mismatched,
         "orphaned_events": orphaned,
+        "historical_events": retired,
+        "unmatched_events": unmatched,
         "pending_delivery": pending,
         "ok": not missing and not mismatched and not orphaned and not pending,
     }
@@ -315,9 +370,18 @@ def repair_missing_events(board_path: str | Path, outbox_path: str | Path | None
         ]
         expected = [make_claim_event(task, task.owner) for task in active]
         expected_ids = {event["event_id"] for event in expected}
+        current = _board_fingerprint(board)
+        historical = _historical_record_ids(board_path)
+        unknown = [
+            e["event_id"] for e in outbox.events
+            if e["event_id"] not in expected_ids and not (
+                outbox.ack_for(e["event_id"]) is not None
+                and hashlib.sha256(e["task_id"].encode("utf-8")).hexdigest() in historical
+                and any(k != e["event_id"] for k in current)
+            )
+        ]
         # Do not silently touch mismatched/orphaned events; report before
         # appending anything so an inconsistent outbox is not partially edited.
-        unknown = [e["event_id"] for e in outbox.events if e["event_id"] not in expected_ids]
         if unknown:
             raise OutboxError("repair: в outbox есть события вне активных claim (не удаляю): " + ", ".join(unknown))
         for event in expected:

@@ -47,14 +47,14 @@ Release-бинарники следует запускать из обычног
 - История/`done` могут содержать `actions`: `[{kind:"Model"|"Tool", title, args?, status:"Running"|"Done"|"Failed", call?}]`. UI показывает live-строки «Действия» и свёрнутый итог в пузыре; битые элементы пропускаются, ряд не теряется.
 - Директива агента: ровно `[[herness-set: continuous.max_rounds=N]]` (целое; кламп 1..=1000). UI вырезает её из пузыря, живого текста и «Деталей», применяет к `Continuous.max_rounds` и пишет аудит/уведомление; при выключенном переключателе «Агент может менять лимит раундов» игнорирует + пишет в лог. On/off, время и ошибки агенту недоступны; prompt-инструкция — в репозитории herness.
 - Команда `/continuous rounds N` (алиасы `limit`, `max`); `/continuous on|off`; невалидные значения — понятная ошибка в композере.
-- Человеческие ответы/ошибки — `src/human.rs`: `user_message` и маппинг raw (`ждёт человека`, застой, пустой ответ, FAIL/UNKNOWN) в понятный текст; raw/диагностика — только в «Деталях».
+- Человеческие ответы/ошибки — `herness-ui/src/human.rs`: `user_message` и маппинг raw (`ждёт человека`, застой, пустой ответ, FAIL/UNKNOWN) в понятный текст; raw/диагностика — только в «Деталях».
 
 ## Релиз
 
 - `ci.yml` — `cargo test --release`, сборка и self-test проверки архива на push в `master`/PR.
-- `release.yml` — на тег `v*` или вручную (`workflow_dispatch`, вход `tag` — существующий тег): `cargo test --release` → сборка → zip + `SHA256SUMS.txt` → **обязательная проверка архива** `scripts/verify_release_archive.ps1` (состав, хеши, распаковка, `herness-cli --help`, запрещённые файлы/секреты) → публикация → скачивание опубликованных ассетов и повторная проверка. При провале проверки релиз не публикуется.
+- `release.yml` — на тег `v*` или вручную (`workflow_dispatch`, вход `tag` — существующий тег): `cargo test --release` → сборка → zip + `SHA256SUMS.txt` → **обязательная проверка архива** `herness-ui/scripts/verify_release_archive.ps1` (состав, хеши, распаковка, `herness-cli --help`, запрещённые файлы/секреты) → публикация → скачивание опубликованных ассетов и повторная проверка. При провале проверки релиз не публикуется.
 - `daily.yml` — 03:00 UTC или вручную: тесты, сборка, обновление блока `DAILY_INSTALL` в README (`scripts/update_readme.py --date … --commit …`), упаковка, та же проверка архива до обновления rolling-релиза `daily`, затем проверка загруженных ассетов. Маркеры `<!-- DAILY_INSTALL:START -->` / `<!-- DAILY_INSTALL:END -->` и их единственность обязательны; блок генерируется скриптом, руками его не правят.
-- `scripts/verify_release_archive.ps1` можно запускать локально до коммита тега:
+- `herness-ui/scripts/verify_release_archive.ps1` можно запускать локально до коммита тега:
 
 ```powershell
 pwsh -NoProfile -File scripts/verify_release_archive.ps1 -Zip herness-ui-vX.Y.Z-windows-x64.zip -Sums SHA256SUMS.txt -ExeDir dist

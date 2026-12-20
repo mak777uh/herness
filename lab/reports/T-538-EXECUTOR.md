@@ -1,6 +1,6 @@
 # T-538 — P1 UI contrast fix: placeholder hint contrast (slice 1)
 
-**Verdict: PARTIAL** (herness-ui-rs commit `64c403d`, `src/app.rs`; один offscreen-кадр, пиксельный замер; не live CUA, деплоя нет).
+**Verdict: PARTIAL** (herness-ui-rs commit `64c403d`, `herness-ui/src/app.rs`; один offscreen-кадр, пиксельный замер; не live CUA, деплоя нет).
 
 ## Причина
 egui 0.38 `TextEditStyle.hint_text_color = style.visuals.weak_text_color()` = `text_color().gamma_multiply(weak_text_alpha)`; `setup_style` задавал `override_text_color=TEXT` и не задавал `weak_text_color`, поэтому placeholder рисовался полупрозрачным weak-цветом → на кадре самый яркий пиксель (90,90,93) на BG (21,21,23) = **2.65:1** при токене TEXT3 8.54:1.

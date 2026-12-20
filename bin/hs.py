@@ -96,10 +96,17 @@ DISPOSABLE_DENY_NAMES = {
 
 
 def gate_env() -> dict[str, str]:
-    """Окружение subprocess: UTF-8 и никаких bytecode-артефактов в проверяемом root."""
+    """Окружение subprocess: UTF-8 и никаких bytecode-артефактов в проверяемом root.
+
+    Каталог sys.executable ставится первым в PATH: на Windows `python`/`python3`
+    могут разрешаться в заглушки WindowsApps (rc=49 без интерпретатора), и
+    командные проверки утверждений падали не по существу, а по среде.
+    """
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
+    exe_dir = str(Path(sys.executable).resolve().parent)
+    env["PATH"] = exe_dir + os.pathsep + env.get("PATH", "")
     return env
 
 
@@ -608,6 +615,9 @@ SECRET_ALLOWLIST = {
     # Фикстуры/векторы: синтетические ключи легальны (нужен allowlist до расширения).
     ("tests/", "*"),
     ("lab/fixtures/", "*"),
+    # T-567: excerpts внешних README как evidence — placeholder-значения API_KEY
+    # в чужом документе, не наши секреты; легализация в lab/secrets-allowlist.jsonl.
+    ("lab/tasks/T-567-evidence/excerpts/", "generic_secret"),
 }
 
 
@@ -783,14 +793,20 @@ def gate_links(root: Path) -> list[str]:
         if path.suffix.lower() != ".md":
             continue
         rel = path.relative_to(root).as_posix()
-        if rel.startswith("docs/research/external/"):
-            # Сырые внешние ответы — свидетельства, а не документация:
-            # хранятся байт-в-байт (.gitattributes), markdown-синтаксис в них
-            # случаен (JSON-схемы, регэкспы), править их нельзя. Гейт судит
-            # документацию; целостность каталога проверяет его README.
+        if (rel.startswith("docs/research/external/") or rel.startswith("docs/incoming/")
+                or rel.startswith("skills/")
+                or re.match(r"lab/tasks/[^/]+-evidence/raw/", rel)):
+            # Сырые внешние ответы, входящие документы, вендорный бандл skills/
+            # (SHA256SUMS — байт-в-байт) и raw-капчуры evidence — свидетельства,
+            # а не документация: их markdown-ссылки относятся к чужим репозиториям
+            # и не резолвятся здесь. Гейт судит документацию.
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for target in LINK_RE.findall(text):
+            target = target.strip()
+            # CommonMark: destination в угловых скобках <path> — легальная форма.
+            if target.startswith("<") and target.endswith(">"):
+                target = target[1:-1].strip()
             target = target.split("#", 1)[0].strip()
             if not target or target.startswith(("http://", "https://", "mailto:")):
                 continue

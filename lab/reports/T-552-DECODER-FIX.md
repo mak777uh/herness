@@ -2,7 +2,7 @@
 
 **Verdict after T-603: PASS (decoder fixed on the real 488-byte fixture; see T-603).**
 
-The WIP hybrid decoder (NUL-triggered) was replaced in `herness-ui-rs/src/room.rs`:
+The WIP hybrid decoder (NUL-triggered) was replaced in `herness-ui/src/room.rs`:
 * strict UTF-8 is returned verbatim, including embedded NUL (`abc\0def`);
 * the hybrid UTF-8-header + UTF-16LE-tail path only applies when the stream is not valid UTF-8 or is
   NUL-dense (>=8 NULs) with a real strict UTF-16LE tail (>=2 UTF-16LE CR/LF pairs, >=8 NUL high bytes,

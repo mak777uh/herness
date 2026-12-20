@@ -69,7 +69,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RATCHET_REL = "research/pointer-ratchet.json"
 RATCHET_SCHEMA = "pointer-ratchet-v2"
 DATA_ZONES = ("runs/", "parts/", "target/", "proofs/")
-SCOPE_EXCLUDE = ("docs/research/external/", "cross-audit/", "parts/")
+SCOPE_EXCLUDE = ("docs/research/external/", "cross-audit/", "parts/",
+                 "docs/incoming/", "skills/")
+# raw-капчуры evidence (lab/tasks/<ID>-evidence/raw/...) — байт-в-байт копии
+# чужих деревьев, как docs/research/external/: их указатели — не наши контракты.
+SCOPE_EXCLUDE_RE = re.compile(r"^lab/tasks/[^/]+-evidence/raw/")
 # Каталоги, которые walk не обходит (та же дисциплина, что SKIP_DIRS в bin/hs.py):
 SKIP_DIRS = {".git", "node_modules", "home", "runs", "refs-cache", "__pycache__",
              ".venv", "dist", "build", "sessions", "out", ".secrets", "parts"}
@@ -260,7 +264,7 @@ def _scan_full(root: Path, tracked=None):
         if path.suffix.lower() != ".md":
             continue
         rel = path.relative_to(root).as_posix()
-        if rel.startswith(SCOPE_EXCLUDE):
+        if rel.startswith(SCOPE_EXCLUDE) or SCOPE_EXCLUDE_RE.match(rel):
             counters["scope_excluded"] += 1
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")

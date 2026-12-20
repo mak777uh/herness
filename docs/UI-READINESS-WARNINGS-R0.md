@@ -10,7 +10,7 @@ Observation (read-only offscreen screenshot `ui-home-side-round40.png`): status 
 
 ## Placeholder contrast (measured, not changed palette)
 
-- Composer hint «Напиши сообщение…» is painted by egui's `hint_text` with the theme hint/text token `TEXT3` (#ADB2B8 on BG #151517). Measured WCAG 2.1 contrast: `placeholder_hint_contrast(BG)` = `contrast_ratio(TEXT3, BG)` ≥ 4.5 (AA normal text), also ≥4.5 on S1 and S3. Unit test `t524_placeholder_contrast_tests::placeholder_contrast_over_bg_meets_4_5` in `src/theme.rs` (uses existing `blend_over`/`contrast_ratio` tokens); it guards against a palette regression that would make the hint look too dark. «Тёмный вид» is therefore a palette/rendering appearance observation, not a failing numeric contrast for TEXT3; no token redecorating done in R0.
+- Composer hint «Напиши сообщение…» is painted by egui's `hint_text` with the theme hint/text token `TEXT3` (#ADB2B8 on BG #151517). Measured WCAG 2.1 contrast: `placeholder_hint_contrast(BG)` = `contrast_ratio(TEXT3, BG)` ≥ 4.5 (AA normal text), also ≥4.5 on S1 and S3. Unit test `t524_placeholder_contrast_tests::placeholder_contrast_over_bg_meets_4_5` in `herness-ui/src/theme.rs` (uses existing `blend_over`/`contrast_ratio` tokens); it guards against a palette regression that would make the hint look too dark. «Тёмный вид» is therefore a palette/rendering appearance observation, not a failing numeric contrast for TEXT3; no token redecorating done in R0.
 
 ## Narrow layout (T-539; successor to T-524-VISUAL-R2)
 

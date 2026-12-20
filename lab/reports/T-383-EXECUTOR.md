@@ -1,6 +1,6 @@
 # T-383 — UI P2 human-first home/flow (slice 1)
 
-**Verdict: PARTIAL** (herness-ui-rs commit `e4447f4`, `src/app.rs`). Done slice: 3 human home buttons + running list/calm empty state, dev chips removed from header, live-card telemetry hidden behind collapsed «Детали», human phase label. NOT done: flat plus-menu (files/commands + create-goal dialog + Continuous limits only Settings), history click scroll-to-message + explicit insert (D-124), four-zone home hypothesis comparison, live screenshots. STUCK_GUARD hit on repeated pwsh test shape near the end; stopped as instructed and recorded PARTIAL.
+**Verdict: PARTIAL** (herness-ui-rs commit `e4447f4`, `herness-ui/src/app.rs`). Done slice: 3 human home buttons + running list/calm empty state, dev chips removed from header, live-card telemetry hidden behind collapsed «Детали», human phase label. NOT done: flat plus-menu (files/commands + create-goal dialog + Continuous limits only Settings), history click scroll-to-message + explicit insert (D-124), four-zone home hypothesis comparison, live screenshots. STUCK_GUARD hit on repeated pwsh test shape near the end; stopped as instructed and recorded PARTIAL.
 
 ## Done (code)
 - **header_ui**: removed header dev chips «Модули»/«Заявки» (modules/spawn panels remain accessible via right panel state / Settings→модули — chip not rendered; no panic).

@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/HSJ3-SEQUENCE-DATASET-R1-CLOSURE.txt",
  "claim": "C-0401",
  "experiment": "E-0136",
- "commit": "90e4993cbd00d5aaa1b648b37ce05dd21ae10d5a",
- "generated_at": "2026-12-07T13:14:58Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:20Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 395,
-  "prereg_total": 125,
-  "seals_total": 125,
-  "manifest_python": 116,
-  "manifest_rust": 4,
-  "experiments_registered": 136
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:4aa1cb04b64ea4dffe61258b7a494e449d2deffb841ca3f6f6caeb374c4a8191"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "a0edc6683fd18aa3836a4ef74b31b17a064b87c16360d5d8ecb6598e3f116224",
+ "record_sha256": "sha256:21c2c9047468730b5ce85998ff957ec3ae281f8bab099f0b54cdee7bbd16bdc9"
 }

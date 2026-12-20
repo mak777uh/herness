@@ -43,7 +43,7 @@ ran, a required substring missing), 2 = UNAVAILABLE (no child output / no OCR), 
    tesseract_version, ocr_stderr, error, thread_of_evidence}.
 
 ## Measured on this host (2026-12-20, lab/tasks/T-599-evidence/live/)
-Retained artifacts: `live/transcript.json`, `live/ui.png` (7426 B, sha256 694ea668506a5691…),
+Retained artifacts: `lab/tasks/T-599-evidence/live/transcript.json`, `lab/tasks/T-599-evidence/live/ui.png` (7426 B, sha256 694ea668506a5691…),
 `live-run.log`. OCR text `Export saved. Invoice 2026.\r\n\r\nSave\r\n`; blocks 2; matched
 label True, button True; verdict PASS rc 0; raw_cer 0.0; word_recall label 0.5 / button 1.0 / all
 0.6; ms total 854.5 (capture 497.7, OCR 164.3); Tesseract v5.4.0.20240606 in

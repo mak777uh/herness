@@ -1,6 +1,6 @@
 # T-386 — UI P1: mass reply to open ask cards — one global action with count/preview, confirm, double-submit block, per-card results
 
-**Status: PASS (tested local slice, herness-ui-rs commit `688ec76`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Touched only `src/app.rs` + `src/ask_user.rs`.
+**Status: PASS (tested local slice, herness-ui-rs commit `688ec76`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Touched only `herness-ui/src/app.rs` + `herness-ui/src/ask_user.rs`.
 
 ## Root cause (UI audit 4.2; F-70/F-28)
 - ask_user cards each rendered a duplicate button «Ответить все открытые (пустые = пропуск)» with no count and no confirmation; clicking it looped `ask_submit_card` over all open cards at once, wrote per-card status in DIM 12px, and gave no preview of answered vs skipped cards — empty fields could be skipped without an explicit visible warning.

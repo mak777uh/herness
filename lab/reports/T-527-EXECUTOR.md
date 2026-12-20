@@ -6,7 +6,7 @@
 - §1 zone trust map: Agent room (trusted anchor), untrusted tool cells web/browser/code, verified bridge/envelope (policy check), owner/consent leases.
 - §2 matrix rows: Agent room UI/loopmod; web/browser tool cell output (`core/web_search_r0.py`, `triad/variants.py`; T-445 4/4; live web unverified; regex heuristics); NetworkBridge R0 (`core/network_bridge.py`; T-484 9/9; not wired runtime; envelope unsigned); Egress R1 (`core-rs/src/egress.rs/loopmod.rs/model.rs`; in-process policy; classifier heuristic); Code cell (no OS sandbox → UNKNOWN); Tool map (R0 design); Owner adapter/leases (T-485/T-461/T-483; live CUA not rerun); Readiness UI (T-524; 1/1+2/2+1/1; no live screenshot); HSJ3 (integrity only, T-396); owner secrets (egress refuses secret).
 - §3 honest gaps: policy-envelope ≠ cryptographic signature; no OS sandbox; live web unverified; regex heuristic limits; no runtime activation of tool map; no live CUA/UI.
-- §4 links: relative paths in herness repo; herness-ui-rs marked as sibling repository (`src/app.rs`, `src/theme.rs`).
+- §4 links: relative paths in herness repo; herness-ui-rs marked as sibling repository (`herness-ui/src/app.rs`, `herness-ui/src/theme.rs`).
 
 ## Evidence (lab/tasks/T-527-evidence)
 - `test_t527_matrix.py` rc0: doc exists, required sections/gaps present, all referenced herness-repo paths exist.

@@ -1,6 +1,6 @@
 # T-539-FIX — narrow readiness affordance (T-547)
 
-**Вердикт: PARTIAL** (herness-ui-rs commit `bbc03a7`, `src/app.rs`; новый узкий offscreen-кадр 1280×960 png = CSS 1024×768; интерактив подтверждён headless harness; не live CUA, деплоя нет).
+**Вердикт: PARTIAL** (herness-ui-rs commit `bbc03a7`, `herness-ui/src/app.rs`; новый узкий offscreen-кадр 1280×960 png = CSS 1024×768; интерактив подтверждён headless harness; не live CUA, деплоя нет).
 
 ## До (T-534 baseline `shot-1024x768.png`, 1280×960)
 На CSS 1024×768 сайдбар не рисуется (adaptive layout: SidebarMode::Hidden при window_w < DRAWER_BREAKPOINT и drawer_open=false). Красная плашка «Комната не готова» и «Подробности» доступны только в сайдбаре → на узком окне их нет; остаются верхний чип «комната: временно не готова» и строка композера. Inline-доступ к подробностям отсутствует.

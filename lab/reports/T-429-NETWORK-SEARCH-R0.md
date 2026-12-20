@@ -12,7 +12,7 @@ search. Нет claims о production readiness, SLA, безопасности в�
 
 * S4 prereg записан заранее: `lab/prereg/T-429-network-search-r0.json` (позитивные и негативные
   контроли, falsification, stop rule).
-* Новая песочница-пакет вне `core`: `herness_search/wsr0.py` и `herness_search/__init__.py`;
+* Новая песочница-пакет вне `core/`: `herness_search/wsr0.py` и `herness_search/__init__.py`;
   CLI `bin/wsr0_search.py` (отдельная точка входа для review/активного guard). Черновой `core/web_search_r0.py`
   и `bin/web_search_r0.py` оставлены для прозрачности, **их не считать финальной точкой входа**.
 * В `herness_search/wsr0.py` реализованы: один `search` (Bing RSS/DDG HTML) или один прямой `open`,
@@ -39,7 +39,7 @@ Set-Location C:\111\herness
 
 Лог этой сессии: `lab/tasks/T-429-evidence/unittest-final.log`. Результат: `Ran 34 tests in 1.664s;
 FAILED (failures=12, errors=1)`; exit 1. Значит **R0 не проходит полную отрицательную/позитивную матрицу**.
-Ранее в черновике `core` было частичное ~22/35, не зелёное; это отличается от финального запуска пакета,
+Ранее в черновике `core/` было частичное ~22/35, не зелёное; это отличается от финального запуска пакета,
 не суммировать. Часть реальных отказов показана ниже.
 
 ### Что именно падает (начало списка, по последнему логу)
@@ -80,7 +80,7 @@ FAILED (failures=12, errors=1)`; exit 1. Значит **R0 не проходит
 non-text content, query bound, query-specific RSS extraction? — проверять по логу); конкретно:
 **успешных tests в этом финальном run просмотреть в verbose log**, они не приравниваются к PASS claim.
 Это не готовый поисковый результат и не полная матрица. Любые «22/35» из промежуточного run
-относятся к черновику `core`, не к финальному пакету `herness_search`.
+относятся к черновику `core/`, не к финальному пакету `herness_search/`.
 
 ## Предварительные сетевые пробы (не live R0)
 
@@ -95,7 +95,7 @@ non-text content, query bound, query-specific RSS extraction? — проверя
 * Одиночный GET/Bing RSS (`https://www.bing.com/search?q=herness&format=rss`) → HTTP **200**, ~4 898
   байт до cap, title RSS, 10 `<item>`, но это предварительная проверка endpoint, не R0-ответ и не
   подтверждённый live-тест пакета. Brave возвратил 429; DDG Lite 200 с разметкой, но не выбран R0.
-* `core/net_security.fetch_pinned` не запускался в live-режиме через новый CLI на момент отчёта;
+* `core/net_security.py` не запускался в live-режиме через новый CLI на момент отчёта;
   **не утверждать**, что TLS, peer, allowlist и live search проверены на реальной сети R0-пакетом.
 
 ## Ограничения и следующий шаг (кто продолжает)

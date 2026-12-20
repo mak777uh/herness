@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/LEAN-CI-NEGATIVE-R1-CLOSURE.txt",
  "claim": "C-0421",
  "experiment": "E-0146",
- "commit": "c0f20f717b23e64e5b908f068a1c5b7410851277",
- "generated_at": "2026-12-08T12:25:35Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:20Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 415,
-  "prereg_total": 135,
-  "seals_total": 135,
-  "manifest_python": 126,
-  "manifest_rust": 4,
-  "experiments_registered": 146
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:4690c61c2eb5681b336ef025c211794fa8f7cfae97b110ad318f53a3a9a02ac7"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "aba26b2cf5f9e53254339f4135954de47f6626bdcfdffec36e5c5bd011c146bd",
+ "record_sha256": "sha256:5d47c254c496c6f322953fa2b2154163a570089cae6a7c55bafbc25e03570b5a"
 }

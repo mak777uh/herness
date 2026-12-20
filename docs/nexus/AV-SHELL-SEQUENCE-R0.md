@@ -1,6 +1,6 @@
 # Guarded own-window sequence R0 — progress, UNKNOWN stop, verified recovery (T-648)
 
-**Bounded result:** on one self-owned Tk fixture, a deterministic policy observed progress `Idle → Step 1 → Step 2 → Step 3 → Done` with **fresh DXGI screenshots and native OCR of the large status label**. Injected temporary non-response caused **UNKNOWN with no additional click**; later independent state change and a new observation allowed a guarded next action. Two independently observed **Done** states confirmed the goal, with **no further button actions**. **16 stdlib policy/evidence tests pass.** [Audited numeric result](<../tasks/T-648-evidence/sequence-result.json>) · [pure policy](<../tools/av_shell_sequence.py>) · [final own fixture](<../tools/av_sequence_final.py>) · [tests](<../tests/test_av_shell_sequence_r0.py>) · [test log](<../tasks/T-648-evidence/tests.log>).
+**Bounded result:** on one self-owned Tk fixture, a deterministic policy observed progress `Idle → Step 1 → Step 2 → Step 3 → Done` with **fresh DXGI screenshots and native OCR of the large status label**. Injected temporary non-response caused **UNKNOWN with no additional click**; later independent state change and a new observation allowed a guarded next action. Two independently observed **Done** states confirmed the goal, with **no further button actions**. **16 stdlib policy/evidence tests pass.** [Audited numeric result](<../../lab/tasks/T-648-evidence/sequence-result.json>) · [pure policy](<../../tools/av_shell_sequence.py>) · [final own fixture](<../../tools/av_sequence_final.py>) · [tests](<../../tests/test_av_shell_sequence_r0.py>) · [test log](<../../lab/tasks/T-648-evidence/tests.log>).
 
 **Scope and limitations:** this is a controlled simulation on our own screen widget, not a real user workflow or third-party app automation. Injected busy controls show gray/unavailable visuals and their **own Tk command handler records the attempt without changing state**; they are not a real OS-level disabled-button or network-latency experiment. The native button *label* text was not OCR'd: **large status text plus fixture-known title/geometry** supplied the semantic bindings. No system mouse pointer movement, physical keyboard input or foreign pixels were serialized. Small fonts and arbitrary apps remain untested.
 
@@ -26,7 +26,7 @@ Own target client rectangle **`[33,62,683,212]`**, background light gray. A larg
 
 ## Timing actual for this one run (milliseconds)
 
-Read the timing columns with their different scopes. `median` here is conventional median for a tiny sample; no meaningful general p95 or confidence interval from nine warm own fixtures. Raw each-measurement JSON includes full recordings and independent per-round elapsed times. [Result schema](<../tasks/T-648-evidence/sequence-result.json>).
+Read the timing columns with their different scopes. `median` here is conventional median for a tiny sample; no meaningful general p95 or confidence interval from nine warm own fixtures. Raw each-measurement JSON includes full recordings and independent per-round elapsed times. [Result schema](<../../lab/tasks/T-648-evidence/sequence-result.json>).
 
 | Actual recorded scope | n | median ms | notes |
 |---|---:|---:|---|

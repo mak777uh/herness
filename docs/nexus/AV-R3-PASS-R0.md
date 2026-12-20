@@ -37,7 +37,7 @@ python -B tools/av_r3_pass.py --out receipt.json     # also write the JSON to a 
    and evaluated by `agentview_task.finish_gate`.
 6. Prints one JSON document (`schema: agentview.r3-pass.v1`): `verdict` (= finish-gate verdict),
    `verify_goal_verdict`, `finish_gate_verdict`, `held`, `tamper`, `artifact{path,sha256,readable}`,
-   `evidence`, `checks[]`, `receipt` (verify_goal receipt), `gate_receipt` (Finish Gate receipt
+   `evidence/`, `checks[]`, `receipt` (verify_goal receipt), `gate_receipt` (Finish Gate receipt
    with `contract_sha256`, per-requirement states, `executor_report_ignored: true`),
    `contract_sha256`, `gate_receipt_sha256`, `sha256` (over the whole result without itself).
    Temp dir is removed afterwards unless a temp `workdir` was passed via `run_pass(workdir=...)`.

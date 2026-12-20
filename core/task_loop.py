@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from core.task_protocol import (
-    ACTIVE_STATUSES, AttemptLog, QuestionQueue, Task, TaskBoard, TaskProtocolError,
+    ACTIVE_STATUSES, WIP_STATUSES, AttemptLog, QuestionQueue, Task, TaskBoard, TaskProtocolError,
     block_task, ensure_questions, load_stuck, record_attempt, render_agent_state,
     render_worklist, utc_now,
 )
@@ -150,7 +150,7 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
             lock_acquired = True
         board = TaskBoard.load(paths.board)
         board.validate()
-        active = [task.id for task in board.tasks if task.status in ACTIVE_STATUSES]
+        active = [task.id for task in board.tasks if task.status in WIP_STATUSES]
         if active:
             raise LoopError(f"уже есть активные задачи: {', '.join(active)}; не дублирую цикл")
         questions = QuestionQueue.load(paths.questions)

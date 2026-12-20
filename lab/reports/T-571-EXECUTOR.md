@@ -9,7 +9,7 @@
 
 ## Fixes
 - README Agent-View paragraph now links: «контракт задачи простыми словами» → `docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md`; «перспективное направление простыми словами» → `docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md` (word «R3» avoided to pass readability heuristic). Numbers block and rest untouched.
-- `AGENT-VIEW-PLAIN-RU.md` got section «Ещё по теме (простыми словами)» with links to contract plain, R3 plain, and T-569 report (`../../lab/reports/T-569-PLAIN-RU.md` — path fixed after initial wrong relative path detected by test).
+- `AGENT-VIEW-PLAIN-RU.md` got section «Ещё по теме (простыми словами)» with links to contract plain, R3 plain, and T-569 report (`lab/reports/T-569-PLAIN-RU.md` — path fixed after initial wrong relative path detected by test).
 - README link test cross-checks existence of all three explainers from README, cross-links, and every relative markdown link in the 3 plain docs.
 
 ## Evidence (lab/tasks/T-571-evidence)

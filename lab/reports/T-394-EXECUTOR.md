@@ -1,6 +1,6 @@
 # T-394 — UI P1: board multi-file operation idempotency/recovery + stale-lock safety
 
-**Status: PASS (tested local slice, herness-ui-rs commit `600b450`, source `src/board.rs`).** No deploy; local commit only. Toolchain note: repo `rust-toolchain.toml` now pins 1.95.0-msvc whose link.exe is absent on this host, so tests were run with `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` (rustc 1.99.1) — same as used for earlier tasks' build; no toolchain change made by T-394.
+**Status: PASS (tested local slice, herness-ui-rs commit `600b450`, source `herness-ui/src/board.rs`).** No deploy; local commit only. Toolchain note: repo `rust-toolchain.toml` now pins 1.95.0-msvc whose link.exe is absent on this host, so tests were run with `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` (rustc 1.99.1) — same as used for earlier tasks' build; no toolchain change made by T-394.
 
 ## Implemented (board.rs)
 - **Lock safety (H-008/F-66)**: `LockGuard` now carries a unique token; `acquire_lock` writes JSON `{pid, token, started_secs, exe}` and fsyncs it. `Drop` removes the lock only if its token still matches (never deletes another writer's lock). Stale reclamation: mtime>15s alone no longer removes a lock — a lock whose PID is alive (Windows `OpenProcess`/`GetExitCodeProcess`, Unix `/proc/<pid>`) is NEVER stolen regardless of age (waits up to 4s then «доска задач занята другим процессом (lock …)»); dead PID reclaim only if older than 15s; old tokenless plain-PID lock reclaimed only if older than 600s. Conservative (may timeout rather than steal a live writer's lock).

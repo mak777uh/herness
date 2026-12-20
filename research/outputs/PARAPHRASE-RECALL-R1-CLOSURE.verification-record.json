@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/PARAPHRASE-RECALL-R1-CLOSURE.txt",
  "claim": "C-0381",
  "experiment": "E-0103",
- "commit": "36390166784e7a5808aab05982496653cd9bac5c",
- "generated_at": "2026-12-05T15:10:47Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:21Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.13.11",
+  "version": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
   "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 373,
-  "prereg_total": 101,
-  "seals_total": 101,
-  "manifest_python": 100,
-  "manifest_rust": 4,
-  "experiments_registered": 112
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:f858a71d163b6f8e71fd5405e1359a43864c56d4a50ea9eb15695120ef271f2c"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "f9c18b72e4278c393006ef7da1854c7f31eec4b5279f4612818c71a9654f5c02",
+ "record_sha256": "sha256:dd8f2072b2ef1f8198cd72b06687c13d10744aadf4f82ff808d0ab0e406966cc"
 }

@@ -1,6 +1,6 @@
 # T-387 — UI P1/P2: message roles (Вы / herness), model chip honesty, accessible names for primary controls, README alignment
 
-**Status: PASS (tested local slice, herness-ui-rs commit `79d4b29`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Only `src/app.rs` touched.
+**Status: PASS (tested local slice, herness-ui-rs commit `79d4b29`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Only `herness-ui/src/app.rs` touched.
 
 ## Findings (UI static audit 4.5/4.8; H-027)
 - README says «Вы» / «herness», but the code had **no visible role labels** at all: owner messages were distinguished only by right alignment/user-bubble color and agent replies by absence of a frame — meaning depended on color/position.

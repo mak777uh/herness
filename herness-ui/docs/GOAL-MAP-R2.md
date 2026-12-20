@@ -53,7 +53,7 @@ goalmap.json. Tree/map share the same selection and collapse set.
 
 ## «Карта связей» — horizontal layered node-link graph
 
-Layout lives in the egui-free `src/goal_graph.rs` so geometry is unit-tested:
+Layout lives in the egui-free `herness-ui/src/goal_graph.rs` so geometry is unit-tested:
 
 - visible nodes = root + descendants, stopping at collapsed nodes; collapsed
   branches remain one node and report `hidden_children` (direct children);

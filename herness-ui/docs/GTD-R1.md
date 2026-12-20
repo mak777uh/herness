@@ -3,7 +3,7 @@
 **Status:** implemented in `herness-ui-rs` (T-340, D-135). Separate from
 `goalmap.json`. File: `<data_dir>\gtd.json`, where `data_dir` is
 `%LOCALAPPDATA%\herness-ui\data` (or `%HERNESS_UI_HOME%\data` when the env
-override is set). Source of truth: `src/gtd.rs`; UI: sidebar **«Входящие»**
+override is set). Source of truth: `herness-ui/src/gtd.rs`; UI: sidebar **«Входящие»**
 near «Мои задачи» / «Карта целей».
 
 R1 scope is **capture + triage record/display only**: owner quick capture,
@@ -199,11 +199,11 @@ same fresh-read/append/stamp check.
 
 ## Testing
 
-`src/gtd.rs` tests cover immutable capture/append, preservation of external
+`herness-ui/src/gtd.rs` tests cover immutable capture/append, preservation of external
 decisions when the store was stale, reload by stamp, outcome→state mapping,
 latest-decision-by-append-order with intact history, validation of schema/
 unknown fields/enum/refs/author/why/item references, corrupt-file fail-closed,
-and file-removal honest empty. UI tests in `src/app.rs` (`t340_gtd_tests`)
+and file-removal honest empty. UI tests in `herness-ui/src/app.rs` (`t340_gtd_tests`)
 cover newest-first ordering and the top-most row click opening detail.
 
 ```powershell

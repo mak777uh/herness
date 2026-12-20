@@ -1,6 +1,6 @@
 # T-384 — UI P3 polish batch (slice 1)
 
-**Verdict: PARTIAL** (herness-ui-rs commit `5f9148e`, `src/app.rs`). Done: primary_btn galley-measured width (no clip), hardcoded machine secrets path removed from bridge UI (HERNESS_ENV_DIR/neutral text). NOT done: type-scale px gate (12/12.5 <13), CollapsingHeader placement/width, Copy button + message time, single live animation channel, README/DESIGN sync, accessible name per message (partially T-387), slider presets/log, empty state starter tasks, full census 476→0, live CUA.
+**Verdict: PARTIAL** (herness-ui-rs commit `5f9148e`, `herness-ui/src/app.rs`). Done: primary_btn galley-measured width (no clip), hardcoded machine secrets path removed from bridge UI (HERNESS_ENV_DIR/neutral text). NOT done: type-scale px gate (12/12.5 <13), CollapsingHeader placement/width, Copy button + message time, single live animation channel, README/DESIGN sync, accessible name per message (partially T-387), slider presets/log, empty state starter tasks, full census 476→0, live CUA.
 
 ## Implemented (app.rs)
 - `primary_btn`: width now measured from real fonts via `ui.fonts_mut(|f| f.layout_no_wrap(text, font, color))` → `galley.x + px(28)` (min TARGET_MIN), height `max(38, galley.y+12)` — replaces heuristic chars*8.6 that clipped long labels.

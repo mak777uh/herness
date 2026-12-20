@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/W12-LIST-CARD-MATRIX-R1-CLOSURE.txt",
  "claim": "C-0370",
  "experiment": "PRE-E0102",
- "commit": "aa435743d2788aeb281e8f27f3b9b06820d49d65",
- "generated_at": "2026-12-04T04:45:01Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:23Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 365,
-  "prereg_total": 91,
-  "seals_total": 79,
-  "manifest_python": 97,
-  "manifest_rust": 4,
-  "experiments_registered": 101
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:3c07c69868e5f83e12530d4a73304b9e7bb00af5098532405758045bbd245d3c"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "6dc01002b065b4afe68d87eedb594629b9f56a38b60987854bc3de896b854296",
+ "record_sha256": "sha256:fdc9bdcfd17afc47f7e443c271e8f33abbc295390e0ef627bfba193835718642"
 }

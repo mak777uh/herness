@@ -94,6 +94,7 @@ def main(argv: list[str]) -> int:
         rows = [r for r in rows if not any(word in r["cmd"] for word in SLOW)]
     only = args[0] if args else None
     failed = 0
+    unknown = 0
     for row in rows:
         if only and row["id"] != only:
             continue
@@ -105,6 +106,12 @@ def main(argv: list[str]) -> int:
             # реестр не должен допускать «измерено, но сверить нечем»
             status = "fail"
             tail = "команда неисполняемая, а ожидание задано: " + repr(row["expect"])
+        elif status == "not-runnable":
+            # T-424/F-52: an unexecuted claim is UNKNOWN, never a passing skip.
+            # UNKNOWN — не FAIL: fast-гейт отчитывается им, но не краснеет.
+            unknown += 1
+            tail = ("команда неисполняемая (UNKNOWN), описание не исполняется; ожидание: "
+                    + repr(row["expect"]))
         if status == "ok" and row["expect"] and not re.search(row["expect"], full):
             status = "fail"
             tail = "нет совпадения с ожиданием " + repr(row["expect"]) + "; " + tail
@@ -114,8 +121,9 @@ def main(argv: list[str]) -> int:
         print("[" + mark.ljust(4) + "] " + row["id"] + " " + row["text"][:70])
         print("        " + tail)
     mark = " (быстрый режим: без сетевых и живых команд)" if fast else ""
-    print("\nутверждений: " + str(len(rows)) + "; провалено: " + str(failed) + mark)
-    return 0 if failed == 0 else 1
+    print("\nутверждений: " + str(len(rows)) + "; провалено: " + str(failed)
+          + "; неизвестно: " + str(unknown) + mark)
+    return 0 if failed == 0 and rows else 2
 
 
 if __name__ == "__main__":

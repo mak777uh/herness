@@ -1,6 +1,6 @@
 # T-378 — Accessibility & motion measurement (slice 1)
 
-**Verdict: PARTIAL** (herness-ui-rs commit `e1d9151`, `src/theme.rs`). Done: `blend_over` source-over compositing + blended alpha-tint contrast measurement tests (15 tint/text/surface pairs: text ≥4.5, components/status tokens ≥3.0), opaque FOCUS ring ≥3:1 vs BG/S1/S2 verified, focus-vs-idle composer border measured; translucent hairline gap measured honestly (<3.0 documented, not claimed WCAG pass). NOT done: target-size re-measurement across UI, keyboard/focus sweep, prefers-reduced-motion sweep, CVD simulation, screen-reader gap audit, live screenshots.
+**Verdict: PARTIAL** (herness-ui-rs commit `e1d9151`, `herness-ui/src/theme.rs`). Done: `blend_over` source-over compositing + blended alpha-tint contrast measurement tests (15 tint/text/surface pairs: text ≥4.5, components/status tokens ≥3.0), opaque FOCUS ring ≥3:1 vs BG/S1/S2 verified, focus-vs-idle composer border measured; translucent hairline gap measured honestly (<3.0 documented, not claimed WCAG pass). NOT done: target-size re-measurement across UI, keyboard/focus sweep, prefers-reduced-motion sweep, CVD simulation, screen-reader gap audit, live screenshots.
 
 ## Implemented (theme.rs)
 - `pub fn blend_over(fg: Color32, bg: Color32) -> Color32` — standard source-over compositing of translucent tint onto opaque surface (rounded channels).

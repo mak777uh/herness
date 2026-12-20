@@ -9,7 +9,7 @@ fixture crops with known expected text**, 3 reps per variant per crop, tesseract
 ## Crop sets (real evidence, expected strings from sibling reports)
 
 - **t652-5frames**: `lab/tasks/T-652-evidence/run/crops/f{0..4}_{title,save,clear,check}_rgb.png`
-  (20 crops, 4 ROIs × 5 frames of one own Tk window). Expected from `T-652-evidence/run/ocr-topo-report.json`:
+  (20 crops, 4 ROIs × 5 frames of one own Tk window). Expected from `lab/tasks/T-652-evidence/run/ocr-topo-report.json`:
   title `Invoice export`, save `Save`, clear `Clear`, check `Auto-export`.
 - **t664-runs**: `lab/tasks/T-664-evidence/run-{clean2,stealth,inject4}/s*_*_{title,caption}.png`
   (30 crops; only runs whose report.json shows ALL steps CONFIRMED, so the deterministic title chain

@@ -1,7 +1,7 @@
 # JSONL-ATOMIC-R0 — generic atomic JSONL append helper (T-543)
 
 `core/jsonl_atomic.py` is a pure stdlib helper for append-only JSONL logs. It is the
-generic twin of the `core/web_cache.append` / `read` pattern (lock → tail check →
+generic twin of the `core/web_cache.py` / `read` pattern (lock → tail check →
 single `O_APPEND` write → `fsync`), without cache schema or TTL. No runtime wiring,
 no network, no wall-clock defaults.
 

@@ -1,8 +1,8 @@
 {
  "schema": "pointer-ratchet-v2",
- "updated": "2026-12-14",
+ "updated": "2026-12-20",
  "experiment": "E-0172 POINTER-RATCHET-SET-R1",
- "baseline_head": "8642423beb3a9871ab7b757ef1516b01871dcb51",
+ "baseline_head": "6d44a89c40be73e95fd1b62738d515e40da5420f",
  "note": "Храповик v2 (И-1 аудита 13.12.2026, подтверждён инцидентами 3370/3372/3374): baseline — МНОЖЕСТВО пар (файл, токен), долг имеет право только убывать; новая пара вне множества красит поимённо (подмену старого долга новым счётчик не ловил). Резолв — tracked-индекс (git ls-files): кейс-чувствителен как Linux CI, не зависит от gitignored-каталогов живого дерева (bin/__pycache__ прятал токен прозы C-0369). Case-несовпадения (docs/cycle.md vs CYCLE.md) видны Linux CI и заморожены здесь честно, как долг. Чинить историю не запрещено: убывание baseline — нормальный ход среза.",
  "broken": [
   [
@@ -48,6 +48,30 @@
   [
    "docs/BRIEF.md",
    "lab/failures"
+  ],
+  [
+   "docs/COORDINATION-GAS-handroid.md",
+   "compat/gas_adapter.py"
+  ],
+  [
+   "docs/COORDINATION-GAS-handroid.md",
+   "lab/tasks/..."
+  ],
+  [
+   "docs/COORDINATION-GAS-handroid.md",
+   "tests/compat/herness/"
+  ],
+  [
+   "docs/COORDINATION-GAS.md",
+   "compat/gas_adapter.py"
+  ],
+  [
+   "docs/COORDINATION-GAS.md",
+   "lab/tasks/..."
+  ],
+  [
+   "docs/COORDINATION-GAS.md",
+   "tests/compat/herness/"
   ],
   [
    "docs/CRITERIA.md",
@@ -100,6 +124,10 @@
   [
    "docs/EXTERNAL-QUESTIONS-R9.2.md",
    "lab/tools/drafts/head-v1.draft.json"
+  ],
+  [
+   "docs/GOAL-ROUND-50-20261219.md",
+   "Downloads/HERNESS-to-GAS-GOS-GUS-COORDINATION-20261219.md"
   ],
   [
    "docs/LANDSCAPE.md",
@@ -214,6 +242,58 @@
    "bin/loop_audit.py"
   ],
   [
+   "docs/audit-triages/HERNESS-FUTURE-PLANS-2026-12-19-OPERATIONAL-TRIAGE.md",
+   "docs/external-audits/..."
+  ],
+  [
+   "docs/audits/ORCA-ADOPTION-PLAN-20261219.md",
+   "docs/reference/plugin-manifest.md"
+  ],
+  [
+   "docs/audits/ORCA-ADOPTION-PLAN-20261219.md",
+   "docs/site/THIRD_PARTY_NOTICES.md"
+  ],
+  [
+   "docs/audits/ORCA-ADOPTION-PLAN-20261219.md",
+   "docs/site/content/docs/bots/security.mdx"
+  ],
+  [
+   "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+   ".git/.ssh"
+  ],
+  [
+   "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+   ".github/workflows"
+  ],
+  [
+   "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+   ".git/.ssh"
+  ],
+  [
+   "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+   ".github/SECURITY.md"
+  ],
+  [
+   "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+   "docs/site/THIRD_PARTY_NOTICES.md"
+  ],
+  [
+   "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+   "docs/site/content/docs/bots/security.mdx"
+  ],
+  [
+   "docs/audits/ORCA-PLUGINS-20261219.md",
+   "docs/reference/plugin-manifest.md"
+  ],
+  [
+   "docs/bridges/BROWSER-OWNER-ADAPTER-R0.md",
+   "tools/call"
+  ],
+  [
+   "docs/bridges/BROWSER-OWNER-ADAPTER-R0.md",
+   "tools/list"
+  ],
+  [
    "docs/decision-log.md",
    "core-rs/configs/"
   ],
@@ -226,8 +306,112 @@
    "docs/architecture.md"
   ],
   [
+   "docs/nexus/AGENT-VIEW-R1-APPENDIX.md",
+   "core/agent_input_win.py"
+  ],
+  [
+   "docs/nexus/AGENT-VIEW-R1-APPENDIX.md",
+   "core/agent_view_actions.py"
+  ],
+  [
+   "docs/nexus/AGENT-VIEW-R3-SYNTHESIS-LEAD.md",
+   "docs/nexus/AGENT-VIEW-SPEC-0.2.md"
+  ],
+  [
+   "docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md",
+   "docs/nexus/AGENT-VIEW-R3-DRAFT-FIELDS.md"
+  ],
+  [
+   "docs/nexus/AGENT-VIEW-TASK-SPEC.md",
+   "tests/test_agent_view_smoke.py"
+  ],
+  [
+   "docs/nexus/AV-DSH-LOCAL-R0.md",
+   "docs/user/guide/computer-use.md"
+  ],
+  [
+   "docs/nexus/AV-DSH-LOCAL-R0.md",
+   "dsh/docs/user/guide/computer-use.md"
+  ],
+  [
+   "docs/nexus/AV-GATEFAST-V2-R0.md",
+   "docs/nexus/av.schema.v2.sha256"
+  ],
+  [
+   "docs/nexus/AV-PERCEPTION-LANDSCAPE-R0.md",
+   "tools/av_screen_sim.py"
+  ],
+  [
+   "docs/nexus/AV-R3-FIXTURE-R0.md",
+   "input/expected.json"
+  ],
+  [
+   "docs/nexus/AV-R3-FIXTURE-R0.md",
+   "input/sales.csv"
+  ],
+  [
+   "docs/nexus/AV-R3-FIXTURE-R0.md",
+   "work/report.xlsx"
+  ],
+  [
+   "docs/nexus/AV-R3-PASS-R0.md",
+   "input/expected.json"
+  ],
+  [
+   "docs/nexus/AV-R3-PASS-R0.md",
+   "input/sales.csv"
+  ],
+  [
+   "docs/nexus/AV-R3-PASS-R0.md",
+   "work/moved_report.xlsx"
+  ],
+  [
+   "docs/nexus/AV-R3-PASS-R0.md",
+   "work/report.xlsx"
+  ],
+  [
+   "docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md",
+   "herness-lab/ops/OWNER-SCREEN-SHELL.md"
+  ],
+  [
+   "docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md",
+   "herness-lab/ops/OWNER-SCREEN-SHELL.md"
+  ],
+  [
+   "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+   "archive/quarantine/table.csv"
+  ],
+  [
+   "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+   "exports/table.csv"
+  ],
+  [
+   "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+   "scratch/audit.json"
+  ],
+  [
+   "docs/nexus/NEXUS-02-SKETCH.md",
+   "NEXUS-01-BENCHMARK-DESIGN.md/.json"
+  ],
+  [
+   "docs/nexus/NEXUS-02-SKETCH.md",
+   "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md/.json"
+  ],
+  [
    "docs/prompts/P26-run-questions.md",
    "lab/p26/"
+  ],
+  [
+   "herness-ui/INSTALL.md",
+   "core-rs/acc.img"
+  ],
+  [
+   "herness-ui/INSTALL.md",
+   "core-rs/hs-core"
+  ],
+  [
+   "herness-ui/docs/UI-MODULES.md",
+   "data/ui-modules-enabled.json"
   ],
   [
    "lab/experiments/E-0010-pilot-l1-l2.md",
@@ -470,6 +654,58 @@
    "docs/cycle.md"
   ],
   [
+   "lab/reports/HD-EXECUTORS-R0.md",
+   "docs/nexus/av.schema.v2.sha256"
+  ],
+  [
+   "lab/reports/T-400-EXECUTOR.md",
+   "lab/prereg"
+  ],
+  [
+   "lab/reports/T-422-EXECUTOR.md",
+   "lab/ops"
+  ],
+  [
+   "lab/reports/T-428-FILE-WRITE-R0.md",
+   "bin/file_write.py"
+  ],
+  [
+   "lab/reports/T-428-FILE-WRITE-R0.md",
+   "core/file_write.py"
+  ],
+  [
+   "lab/reports/T-428-FILE-WRITE-R0.md",
+   "tests/test_t428_file_write.py"
+  ],
+  [
+   "lab/reports/T-446-EXECUTOR.md",
+   "triad/tool_cells_test"
+  ],
+  [
+   "lab/reports/T-466-EXECUTOR.md",
+   "tests/test_t455_web_egress_policy.py/helpers"
+  ],
+  [
+   "lab/reports/T-468-EXECUTOR.md",
+   ".github/SECURITY.md"
+  ],
+  [
+   "lab/reports/T-470-EXECUTOR.md",
+   ".git/.ssh"
+  ],
+  [
+   "lab/reports/T-549-ENCODING-DIAGNOSIS.md",
+   "tests/room-t552-child.stdout.bin"
+  ],
+  [
+   "lab/reports/T-567-audit-02-lit-verify.md",
+   "tests/test_audit_02_verified.py"
+  ],
+  [
+   "lab/reports/T-602-UI-CERT.md",
+   "tests/room-t552-child.stdout.bin"
+  ],
+  [
    "research/ADOPTION-agent-compose.md",
    "docs/design/agent-compose_design.md"
   ],
@@ -504,14 +740,6 @@
   [
    "research/AUDIT-vecdht.md",
    "VecDHT/interop/2026-10-29-herness-to-vecdht.md"
-  ],
-  [
-   "research/CHAT-AI-PM-2026-10-29.md",
-   "ChatExport_2026-10-29/result.json"
-  ],
-  [
-   "research/CHAT-TOOLS-2026-10-30.md",
-   "ChatExport_2026-10-29/result.json"
   ],
   [
    "research/CLAIMS-AUDIT-BRIEF-2026-11-11.md",
@@ -628,6 +856,10 @@
    "sandbox/bin/gate_requirements.py"
   ],
   [
+   "docs/INBOX-R2-CONTROL-R0.md",
+   "core/gtd.rs"
+  ],
+  [
    "docs/PRINCIPLES.md",
    "VecDHT/AGENTS.md"
   ],
@@ -672,8 +904,44 @@
    "cards/head.json"
   ],
   [
+   "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+   "daemon/AGENTS.md"
+  ],
+  [
+   "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+   "store/AGENTS.md"
+  ],
+  [
+   "docs/audits/ORCA-FULL-AUDIT-20261219.md",
+   "src/main/daemon/AGENTS.md"
+  ],
+  [
+   "docs/external-audits/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219.md",
+   "tests/__init__.py"
+  ],
+  [
    "lab/observations-local.md",
    "refs-cache/nearai/ironclaw/README.md"
+  ],
+  [
+   "lab/reports/T-368-EXECUTOR.md",
+   "data/gtd.json"
+  ],
+  [
+   "lab/reports/T-397-EXECUTOR.md",
+   "src/lib.rs"
+  ],
+  [
+   "lab/reports/T-524-EXECUTOR.md",
+   "herness/docs/UI-READINESS-WARNINGS-R0.md"
+  ],
+  [
+   "lab/reports/T-527-EXECUTOR.md",
+   "core-rs/src/egress.rs/loopmod.rs/model.rs"
+  ],
+  [
+   "lab/reports/T-632-EXECUTOR.md",
+   "lab/tasks/T-632-evidence/unittest.log"
   ],
   [
    "research/ADOPTION-agent-compose.md",

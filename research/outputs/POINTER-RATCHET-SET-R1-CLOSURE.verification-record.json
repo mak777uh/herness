@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/POINTER-RATCHET-SET-R1-CLOSURE.txt",
  "claim": "C-0469",
  "experiment": "E-0172",
- "commit": "ce2ee6cbbd368a1bc90b026d806ae849a220ba40",
- "generated_at": "2026-12-13T23:21:56Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:21Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 463,
-  "prereg_total": 161,
-  "seals_total": 161,
-  "manifest_python": 150,
-  "manifest_rust": 4,
-  "experiments_registered": 172
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:33cd5c8e6162156ee469a15000f53b8341353643124962d96eddcbfaf513b6c4"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "681422f0cef235c2fd034dae9b5d90fbea0d1340fbd217cb36805f2ace34af1b",
+ "record_sha256": "sha256:52e46e80b151e75fdedfa5aa4bbb088db4bfc049bbf8d00516dbf5f435a54904"
 }

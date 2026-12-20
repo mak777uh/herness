@@ -9,7 +9,7 @@
 
 ## Live-попытки (честно)
 - `python tools/av_attention_live.py --output lab/tasks/T-636-evidence/run-bounded` → rc=1: `ModuleNotFoundError: No module named 'dxcam'` (лог `run-bounded.log`).
-- `%TEMP%\av-dxcam-t624\venv\Scripts\python.exe tools/av_attention_live.py --output lab/tasks/T-636-evidence/run-bounded` → rc=2, `{"rows": 0, "ret": 0, "errors": 1}`: `RuntimeError: own target layout mismatch` (лог `run-bounded-dxcam.log`, `run-bounded/attention-live.json`); Tk-окна (свои target+clock) создались (events clock_tick/caret_toggle записаны), но проверка геометрии `layout_xy(root,32,32) != att.TARGET (0,0,704,256)` открыла mismatch → abort по собственному guard'у (честный abort, не persisted чужих пикселей).
+- `%TEMP%\av-dxcam-t624\venv\Scripts\python.exe tools/av_attention_live.py --output lab/tasks/T-636-evidence/run-bounded` → rc=2, `{"rows": 0, "ret": 0, "errors": 1}`: `RuntimeError: own target layout mismatch` (лог `run-bounded-dxcam.log`, `lab/tasks/T-636-evidence/run-bounded/attention-live.json`); Tk-окна (свои target+clock) создались (events clock_tick/caret_toggle записаны), но проверка геометрии `layout_xy(root,32,32) != att.TARGET (0,0,704,256)` открыла mismatch → abort по собственному guard'у (честный abort, не persisted чужих пикселей).
 - Предыдущие (в `lab/tasks/T-636-evidence/live-study.log`/`live-trace.log`): `done 2 OCR []` и ValueError `box_of` — не дали метрик.
 
 ## Что НЕ получено (и что нельзя заявлять)

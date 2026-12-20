@@ -3,8 +3,8 @@
 **Verdict: PARTIAL** (herness-ui-rs commit `930a7db`). Done: extracted `human_errors.rs` boundary (error taxonomy + recovery verbs) from `human.rs`, public API preserved via `pub use` re-export, lib.rs module registered, parity tests green. NOT done: app.rs/loopmod.rs/task_protocol.py/knowledge_refs.py full boundaries, cross-language parity vectors/gate, canonical representation/version, DRT.
 
 ## Implemented
-- New module `src/human_errors.rs`: `ErrorKind {Refusal, Validation, Connectivity, Readiness, Internal}`, `classify_error`, `human_error`, `error_retryable` + unit test `t382_error_taxonomy_tests` moved here.
-- `src/human.rs`: block replaced with `pub use crate::human_errors::{ErrorKind, classify_error, human_error, error_retryable};` — all external callers (`human::human_error`, `human::error_retryable`) unchanged.
+- New module `herness-ui/src/human_errors.rs`: `ErrorKind {Refusal, Validation, Connectivity, Readiness, Internal}`, `classify_error`, `human_error`, `error_retryable` + unit test `t382_error_taxonomy_tests` moved here.
+- `herness-ui/src/human.rs`: block replaced with `pub use crate::human_errors::{ErrorKind, classify_error, human_error, error_retryable};` — all external callers (`human::human_error`, `human::error_retryable`) unchanged.
 - `src/lib.rs`: `pub mod human_errors;`.
 - Two legacy assertions in `human::tests::human_mapping_blocked_stall_errors_and_markers` still expected pre-T-382 wording «Сервис временно недоступен, попробуй ещё раз» while T-382 changed `human_error` to «…— повторите чуть позже» — updated to current wording (test-only, behavior unchanged).
 

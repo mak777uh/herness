@@ -3,7 +3,7 @@
 **Status:** implemented in `herness-ui-rs` (T-339, D-131). Persistent file:
 `<data_dir>\goalmap.json`, where `data_dir` is `%LOCALAPPDATA%\herness-ui\data`
 (or `%HERNESS_UI_HOME%\data` when the env override is set). Source of truth:
-`src/goal_map.rs`; UI entry: sidebar **«Карта целей»** next to «Мои задачи».
+`herness-ui/src/goal_map.rs`; UI entry: sidebar **«Карта целей»** next to «Мои задачи».
 
 The file is a per-project append-only revision log. Every goal is created by
 revision 1; later wording/criterion/status/task/evidence edits append a new
@@ -183,12 +183,12 @@ Those are later owner-approved slices.
 
 ## Testing
 
-`src/goal_map.rs` tests cover root/edit/child revision append, stale
+`herness-ui/src/goal_map.rs` tests cover root/edit/child revision append, stale
 `expected_revision` conflict, done-without-evidence rejection, tree invariants,
 external agent revision reload by stamp, stale save preserving agent revision,
 add-child after external change preserving agent revision, corrupt-file
 fail-closed, and revision diff. UI tests for the sidebar entry/goal rows live
-in `src/app.rs` (`t339_goal_map_tests`).
+in `herness-ui/src/app.rs` (`t339_goal_map_tests`).
 
 Run (with a writable `TEMP`/`TMP` if needed on this host):
 

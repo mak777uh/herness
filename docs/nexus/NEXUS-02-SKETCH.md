@@ -16,7 +16,7 @@ NEXUS-01 спроектировал первый шаг A0 (screenshot-CUA) vs A
 | **bounds** | `bounds` screen DIP | Нужны `bounds_space` (screen DIP / physical px / client), DPI scale, clipping/occlusion (окно перекрыто), `visible_rect`, `is_offscreen`, и координаты относительно чего (AGENT-VIEW-TASK-SPEC требует screen DIP). Без этого bounds нельзя сопоставлять с OCR/screenshot |
 | **ancestry** | `parent` (id) | Нужна полная цепочка `ancestry:[id…]` до окна/desktop, `depth`, `sibling_index`, `path` (role/name кортеж), `control_id`/AutomationId; стабильность id между снимками (canonical id policy, сейчас `av-<hash8>` по дереву) |
 | **timestamp** | `at_monotonic_ms`, `ttl_ms`, `seq`, snapshot_id | Нужна `observed_at_wall` (для сопоставления с внешними логами), `scan_started/scan_finished` (сбор может занимать время → узлы сняты в разные моменты), `provider_latency_ms`, `source_snapshot_id` для inferred/OCR, `ttl` отдельно для узлов/окна и отдельно для решения |
-| **provenance** | `evidence_class` ∈ observed/inferred/proved/predicted/unknown, `source_layer` | Нужно `source_layers:[…]` (UIA+OCR+grid одновременно), `provider`/`provider_version`, `query_filters` (лимиты/срезы), `truncated`/`hit` (уже ограничение `limits`) |
+| **provenance** | `evidence_class` ∈ observed/inferred/proved/predicted/unknown, `source_layer` | Нужно `source_layers:[…]` (UIA+OCR+grid одновременно), `provider/`/`provider_version`, `query_filters` (лимиты/срезы), `truncated`/`hit` (уже ограничение `limits`) |
 
 Правило дизайна: поля неопределённости обязательны для каждой канонической сцены (`unknowns` — не пустой список, а типизированные `UnknownItem{area/node_id, what, evidence_class, suggested_probe, freshness}`), иначе «каноничность» превратится в самоуверенность.
 

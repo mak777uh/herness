@@ -9,7 +9,7 @@
   tuples: drift ids `top`, `entity`, `cap`, `schema_id`, `structure`; malformed document → `structure`
   (typed FAIL detail, never a crash).
 - `schema_pin(schema_path, pin_path=None)` — sha256 of the schema file vs the pin
-  `docs/nexus/av.schema.v2.sha256` (same file `tools/av_preflight.PIN`); new check
+  `docs/nexus/av.schema.v2.sha256` (same file `tools/av_preflight.py`); new check
   `SCHEMA_PIN_SHA256` (FAIL if the pin is missing or the schema bytes changed). Tampered copies
   passed via `--schema` also fail the pin (no matching pin file next to them).
 - `build_checks(schema_path=SCHEMA, pin_path=None, core_files=None)` → `(checks, artifacts)`

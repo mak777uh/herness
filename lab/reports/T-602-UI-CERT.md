@@ -4,7 +4,7 @@
 
 ## What was actually checked
 
-- UI HEAD `0a771cf464563121ec25d261b93c4fd9a8d17507`; working tree included a pre-existing modified `src/room.rs` plus untracked `tests/room-t552-child.stdout.bin`; two runtime files had unrelated pre-existing modifications and were left untouched. The WIP room source SHA-256 is `f466ced0433d8a3577ae24d48817a7a3829d548b560fdba1fc6b94cbad920226` (62,741 bytes before build); fixture SHA-256 `fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66` (488 bytes).
+- UI HEAD `0a771cf464563121ec25d261b93c4fd9a8d17507`; working tree included a pre-existing modified `herness-ui/src/room.rs` plus untracked `tests/room-t552-child.stdout.bin`; two runtime files had unrelated pre-existing modifications and were left untouched. The WIP room source SHA-256 is `f466ced0433d8a3577ae24d48817a7a3829d548b560fdba1fc6b94cbad920226` (62,741 bytes before build); fixture SHA-256 `fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66` (488 bytes).
 - Cargo invocation: `cargo +stable-x86_64-pc-windows-gnu test --release --lib`; `CARGO_TARGET_DIR=target-t435`, GNU toolchain explicitly on PATH. Full test suites compiled and ran in 44.32 s. **239 passed, 0 failed, 0 ignored**, CLI rc0 (7 pre-existing compiler warnings, not failures). Logs: [stdout](../tasks/T-602-evidence/cargo-test-release-lib.out.log), [stderr](../tasks/T-602-evidence/cargo-test-release-lib.err.log). The T-549 CP866/UTF-8/env-wiring tests and 4/4 decode group pass, plus the wider suite which includes the other UI guards. Passing unit tests alone is insufficient to certify the missing original bytes.
 
 ## Why the WIP change did not qualify for release

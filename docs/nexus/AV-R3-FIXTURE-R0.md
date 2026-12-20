@@ -18,7 +18,7 @@ unknowns[], sha256}` (sha256 over canonical body).
 Predicates: artifact.exists/path/sha256/unchanged/format, sheet.has, cell.value, cell.cached,
 cell.formula, cell.formula_equals, forbidden_side_effect. Verdict: any required contradicted →
 CONTRADICTED; all required verified → PASS; nothing independently usable → UNKNOWN; else PARTIAL.
-`evidence` carries independent baselines: `{"sha256": {path: baseline_sha}}` for unchanged-source,
+`evidence/` carries independent baselines: `{"sha256": {path: baseline_sha}}` for unchanged-source,
 `{"forbidden_observed": bool}`. Unknown predicates (incl. executor self-claims like
 `executor.report=PASS`) → UNKNOWN.
 

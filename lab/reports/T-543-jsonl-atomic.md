@@ -4,7 +4,7 @@
 runtime wiring): `AtomicJsonl(base)` with `append_line(obj)` (compact UTF-8 JSON
 serialization, `allow_nan=False`; refusal before the file is touched), advisory OS lock
 on `<base>.lock` (`msvcrt.locking(LK_LOCK,1)` on Windows, `fcntl.flock(LOCK_EX)` on POSIX,
-mirroring `core/web_cache._lock`), torn-tail refusal (`TornTailError` when the existing
+mirroring `core/web_cache.py`), torn-tail refusal (`TornTailError` when the existing
 file does not end with `\n`, no rewrite), one `O_APPEND` write + `os.fsync`, read-only
 `read_valid_lines()` / `scan()` that skip an unterminated last line (also parseable-one-
 without-newline, mid-UTF-8, and 200 KB torn tails) plus invalid complete/blank lines, and

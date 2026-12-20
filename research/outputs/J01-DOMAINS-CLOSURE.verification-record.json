@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/J01-DOMAINS-CLOSURE.txt",
  "claim": "C-0374",
  "experiment": "E-0105",
- "commit": "78530eb30f138b380b48a467d77da9ad02f7ca70",
- "generated_at": "2026-12-04T06:04:01Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:20Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.13.11",
+  "version": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
   "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 367,
-  "prereg_total": 92,
-  "seals_total": 80,
-  "manifest_python": 97,
-  "manifest_rust": 4,
-  "experiments_registered": 103
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:083e2974c0e99633e533cdcb37004d6d57d12ee6c4bc342acdec199f072df57c"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "de2874b759e66a833eabe7dea8440b459ec3797e038c3ad611dfaeafa676826b",
+ "record_sha256": "sha256:d71d06626dba6c7263fa0537188d292ab1f0b15ed867bb32267087eb7c9ba49e"
 }

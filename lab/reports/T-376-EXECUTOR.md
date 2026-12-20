@@ -1,6 +1,6 @@
 # T-376 — Unified entity inspector/work view (slice 1)
 
-**Verdict: PARTIAL** (herness-ui-rs commit `38fba5f`, `src/app.rs`). Done: read-only single projection `build_entity_inspector(task_id)` + «Карточка сущности» modal showing queue/board state, manual-vs-checked verdict distinction (F-68), owner, source/context, comments/history counts, linked knowledge notes, evidence. NOT done: cross-view navigation (tree/queue/Inbox → inspector button), goal-side inspector, typed agent pack, editing, live CUA.
+**Verdict: PARTIAL** (herness-ui-rs commit `38fba5f`, `herness-ui/src/app.rs`). Done: read-only single projection `build_entity_inspector(task_id)` + «Карточка сущности» modal showing queue/board state, manual-vs-checked verdict distinction (F-68), owner, source/context, comments/history counts, linked knowledge notes, evidence. NOT done: cross-view navigation (tree/queue/Inbox → inspector button), goal-side inspector, typed agent pack, editing, live CUA.
 
 ## Evidence (lab/tasks/T-376-evidence)
 - `bin-t376-ui.log` — `cargo test --bin herness-ui t376`: **1 passed** — builds projection from real board task (claimed→owner-complete manual) + knowledge note linked task_refs: asserts «собрать отчёт», «Состояние:», «завершено вручную (не проверено)», «Источник/контекст: подробное описание источника», «Доказательства: лог проверки», «Заметка о задаче», counts; headless egui modal paints «Карточка сущности» + task title; unknown id None.

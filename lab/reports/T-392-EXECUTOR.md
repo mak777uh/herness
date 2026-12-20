@@ -1,6 +1,6 @@
 # T-392 — UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop
 
-**Status: PASS (tested local slice, herness-ui-rs commit `844e2da`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Only `src/cells.rs` + `src/app.rs` committed; concurrent `src/worker.rs` edit by another executor left untouched.
+**Status: PASS (tested local slice, herness-ui-rs commit `844e2da`).** No deploy to active prod/GUI/root; no keys/secrets; local commit only, not pushed. Only `herness-ui/src/cells.rs` + `herness-ui/src/app.rs` committed; concurrent `herness-ui/src/worker.rs` edit by another executor left untouched.
 
 ## Root cause (H-003)
 `cells::read_rows` did `let Ok(text) = fs::read_to_string(path) else { return Vec::new(); }` and `text.lines().filter_map(|l| serde_json::from_str(...).ok())`: permission/I/O errors looked like an empty chat, broken JSONL lines were silently dropped, and a trailing partial line vanished without notice.
@@ -28,4 +28,4 @@
 - No live desktop screenshot (same environment issue as T-391/T-393); UI verified by headless egui gate on painted shapes.
 - `Cell` has one report for the last read; other views that call `read_rows` directly (cli.rs) still get `Vec` only (compat wrapper) — their report-aware surfacing is out of this slice.
 - Tests ran with `TEMP/TMP=target	mp	391` (sandbox os error 5 on default temp).
-- Brief concurrent compile interference from another executor editing `src/worker.rs` during evidence runs; final logs above are after it compiled; my commit excludes that file.
+- Brief concurrent compile interference from another executor editing `herness-ui/src/worker.rs` during evidence runs; final logs above are after it compiled; my commit excludes that file.

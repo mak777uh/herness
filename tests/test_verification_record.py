@@ -1,7 +1,7 @@
 """E-0102 VERIFICATION-RECORD-R1: машиночитаемый паспорт проверки.
 
 Проверки (зеркало CLAIMS/артефактов в temp, живое дерево не портится):
-- build пишет валидный паспорт verification-record-v1;
+- build пишет валидный паспорт verification-record-v2;
 - self-seal: record_sha256 = sha256 канонического JSON без поля self-seal;
 - tamper паспорта (commit) красит check (self-seal не сходится);
 - паспорт без обязательного поля красит check (fail-closed);
@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -99,8 +100,10 @@ ARTIFACT_TEXT = ("Вердикт: PASS\n"
 
 def valid_record(artifact: str, claim: str = "C-9001") -> dict:
     record = {
-        "schema": "verification-record-v1",
+        "schema": "verification-record-v2",
         "artifact": artifact,
+        "artifact_sha256": hashlib.sha256(ARTIFACT_TEXT.encode("utf-8")).hexdigest(),
+        "control_status": "VERIFIED",
         "claim": claim,
         "experiment": "E-0102",
         "commit": "a" * 40,
@@ -133,7 +136,7 @@ def main() -> int:
             code = vr.main(["build", "--artifact", "research/outputs/REGISTRY-CARD-LIST-R1-CLOSURE.txt",
                             "--claim", "C-0372", "--experiment", "E-0102", "--out", str(out)])
         record = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
-        check(code == 0 and record.get("schema") == "verification-record-v1"
+        check(code == 0 and record.get("schema") == "verification-record-v2"
               and record.get("claim") == "C-0372" and len(record.get("commit", "")) == 40
               and record.get("interpreter", {}).get("version")
               and record.get("toolchain", {}).get("git"),
@@ -198,7 +201,7 @@ def main() -> int:
     # 6. closure-claim c 04.12.2026 без паспорта — rc=1 (требование E-0102).
     mirror = make_mirror([closure_row, nonclosure_row, old_row])
     artifact = mirror / "research" / "outputs" / "X-CLOSURE.txt"
-    artifact.write_text(ARTIFACT_TEXT, encoding="utf-8")
+    artifact.write_bytes(ARTIFACT_TEXT.encode("utf-8"))
     (mirror / "research" / "outputs" / "Y-CLOSURE.txt").write_text(
         ARTIFACT_TEXT, encoding="utf-8")
     (mirror / "research" / "outputs" / "x-report.txt").write_text(

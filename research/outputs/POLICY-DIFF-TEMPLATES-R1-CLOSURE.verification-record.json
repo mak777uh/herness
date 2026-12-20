@@ -1,25 +1,27 @@
 {
- "schema": "verification-record-v1",
+ "schema": "verification-record-v2",
  "artifact": "research/outputs/POLICY-DIFF-TEMPLATES-R1-CLOSURE.txt",
  "claim": "C-0431",
  "experiment": "E-0151",
- "commit": "a38e93728b89e966b1fbba7d5d7637e0e5678771",
- "generated_at": "2026-12-08T21:23:45Z",
+ "commit": "6d44a89c40be73e95fd1b62738d515e40da5420f",
+ "generated_at": "2026-12-20T15:40:21Z",
  "interpreter": {
   "implementation": "CPython",
-  "version": "3.14.4",
-  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+  "version": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
  },
  "toolchain": {
-  "git": "git version 2.53.0"
+  "git": "git version 2.53.0.windows.1"
  },
  "controls": {
-  "claims_total": 425,
-  "prereg_total": 140,
-  "seals_total": 140,
-  "manifest_python": 131,
-  "manifest_rust": 4,
-  "experiments_registered": 151
+  "claims_total": 469,
+  "prereg_total": 204,
+  "seals_total": 203,
+  "manifest_python": 155,
+  "manifest_rust": 5,
+  "experiments_registered": 215
  },
- "record_sha256": "sha256:4ac9a7941ecd0a0b77f069d7b3d2023251c68683e9ad0613a9c70495a7eb72f0"
+ "control_status": "VERIFIED",
+ "artifact_sha256": "45c31955112f9948f70cebdd66f56654ca1389938aeb3ccfae03a3b0584f069f",
+ "record_sha256": "sha256:fe76ac42e73593504d19d133b6def2bec6af83a134b974a52b8bb7b1f30cc985"
 }

@@ -1,6 +1,6 @@
 # T-423 — Stream/test oracle: malformed/unpaired stream cases around last_tool; canonical Rust fixture exact expected events
 
-**Verdict: PASS (engineering test slice; no UI rendering changed, no live CUA applicable).** herness-ui-rs commit `2898d6a`, `src/stream.rs` tests only (no production logic changed — per F-24 normal path confirmed safe-looking).
+**Verdict: PASS (engineering test slice; no UI rendering changed, no live CUA applicable).** herness-ui-rs commit `2898d6a`, `herness-ui/src/stream.rs` tests only (no production logic changed — per F-24 normal path confirmed safe-looking).
 
 ## What was added (tests)
 - `stream::t423_oracle_tests` (3 tests, `use serde_json::json`):
@@ -11,7 +11,7 @@
 ## Evidence (lab/tasks/T-423-evidence)
 - `lib-t423.log` — `cargo test --lib t423_oracle_tests`: **3 passed**.
 - `lib-stream-reg.log` — `cargo test --lib stream::`: regression green (see log).
-- Touch: only tests in `src/stream.rs`; no runtime behavior change (F-24 normal misattribution not «fixed» — not confirmed as defect).
+- Touch: only tests in `herness-ui/src/stream.rs`; no runtime behavior change (F-24 normal misattribution not «fixed» — not confirmed as defect).
 
 ## Limitations
 - Tests added in Rust only; Python-side canonical fixture tests/plan_cases.py (noncanonical `tool/call c1 todo_write` journal string) not edited here (out of herness-ui-rs; lead may align Python test fixture separately).
