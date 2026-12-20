@@ -1,0 +1,145 @@
+# T-535 offline bridge checks 2026-12-20T00:28:56Z
+# repository: herness; python: 3.13.15
+# summary per suite:
+test_t484_network_bridge: ok; rc=0; tests=9; elapsed_s=0.234
+test_t520_web_search_facade: ok; rc=0; tests=10; elapsed_s=0.368
+test_network_bridge_cli: ok; rc=0; tests=7; elapsed_s=0.422
+test_t525_bridge_facade: ok; rc=0; tests=6; elapsed_s=0.269
+test_t526_bridge_capability: ok; rc=0; tests=7; elapsed_s=0.253
+test_t531_bridge_capability_integration: ok; rc=0; tests=3; elapsed_s=0.281
+test_t533_bridge_end_to_end: ok; rc=0; tests=5; elapsed_s=0.299
+test_t455_web_egress_policy: ok; rc=0; tests=20; elapsed_s=0.203
+test_t536_bridge_ip_literals: ok; rc=0; tests=2; elapsed_s=0.335
+TOTAL suites=9 passed=9 failed=0 tests=69
+
+===== test_t484_network_bridge (rc=0) =====
+test_allowed_fetch_returns_data_only (tests.test_t484_network_bridge.T484Tests.test_allowed_fetch_returns_data_only) ... ok
+test_backend_error_typed (tests.test_t484_network_bridge.T484Tests.test_backend_error_typed) ... ok
+test_capability_checker_denies (tests.test_t484_network_bridge.T484Tests.test_capability_checker_denies) ... ok
+test_capability_required (tests.test_t484_network_bridge.T484Tests.test_capability_required) ... ok
+test_checker_exception_fails_closed (tests.test_t484_network_bridge.T484Tests.test_checker_exception_fails_closed) ... ok
+test_credentials_and_non_http_refused (tests.test_t484_network_bridge.T484Tests.test_credentials_and_non_http_refused) ... ok
+test_refuses_by_default (tests.test_t484_network_bridge.T484Tests.test_refuses_by_default) ... ok
+test_request_dict_and_max_bytes_clamped (tests.test_t484_network_bridge.T484Tests.test_request_dict_and_max_bytes_clamped) ... ok
+test_status_op_and_unknown_op (tests.test_t484_network_bridge.T484Tests.test_status_op_and_unknown_op) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.066s
+
+OK
+
+===== test_t520_web_search_facade (rc=0) =====
+test_allowed_fetch_ok_and_extract (tests.test_t520_web_search_facade.FacadeTests.test_allowed_fetch_ok_and_extract) ... ok
+test_backend_error_typed (tests.test_t520_web_search_facade.FacadeTests.test_backend_error_typed) ... ok
+test_bad_input (tests.test_t520_web_search_facade.FacadeTests.test_bad_input) ... ok
+test_blocked_scheme_and_credentials (tests.test_t520_web_search_facade.FacadeTests.test_blocked_scheme_and_credentials) ... ok
+test_capability_check_denied_and_other_capability (tests.test_t520_web_search_facade.FacadeTests.test_capability_check_denied_and_other_capability) ... ok
+test_disallowed_host_refused_before_backend (tests.test_t520_web_search_facade.FacadeTests.test_disallowed_host_refused_before_backend) ... ok
+test_existing_bridge_reused (tests.test_t520_web_search_facade.FacadeTests.test_existing_bridge_reused) ... ok
+test_host_not_allowed_default_empty (tests.test_t520_web_search_facade.FacadeTests.test_host_not_allowed_default_empty) ... ok
+test_injection_text_data_only (tests.test_t520_web_search_facade.FacadeTests.test_injection_text_data_only) ... ok
+test_privacy_scrubbed_before_backend (tests.test_t520_web_search_facade.FacadeTests.test_privacy_scrubbed_before_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.092s
+
+OK
+
+===== test_network_bridge_cli (rc=0) =====
+test_allow_live_env_gate_hits_only_injected_backend (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_allow_live_env_gate_hits_only_injected_backend) ... ok
+test_bad_stub_missing_url_truncated_error (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_bad_stub_missing_url_truncated_error) ... ok
+test_capability_identity_and_url_fail_closed (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_capability_identity_and_url_fail_closed) ... ok
+test_defaults_refused_before_bridge (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_defaults_refused_before_bridge) ... ok
+test_fixture_offline_exact_host_and_no_network (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_fixture_offline_exact_host_and_no_network) ... ok
+test_machine_readable_stdout_and_refusal_stderr (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_machine_readable_stdout_and_refusal_stderr) ... ok
+test_real_module_only_with_fake_fetcher_patch (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_real_module_only_with_fake_fetcher_patch) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.102s
+
+OK
+
+===== test_t525_bridge_facade (rc=0) =====
+test_default_bridge_path_unchanged (tests.test_t525_bridge_facade.BridgeFacadeTests.test_default_bridge_path_unchanged) ... ok
+test_facade_changes_no_arg_exception_refused (tests.test_t525_bridge_facade.BridgeFacadeTests.test_facade_changes_no_arg_exception_refused) ... ok
+test_failed_inner_result_is_not_success_and_backend_errors_typed (tests.test_t525_bridge_facade.BridgeFacadeTests.test_failed_inner_result_is_not_success_and_backend_errors_typed) ... ok
+test_opt_in_facade_extracts_cleans_and_no_inner_recursion (tests.test_t525_bridge_facade.BridgeFacadeTests.test_opt_in_facade_extracts_cleans_and_no_inner_recursion) ... ok
+test_opt_in_policy_checks_once_and_no_backend_call_on_refusals (tests.test_t525_bridge_facade.BridgeFacadeTests.test_opt_in_policy_checks_once_and_no_backend_call_on_refusals) ... ok
+test_private_ip_literal_allowlisted_blocked_by_facade_before_fetch (tests.test_t525_bridge_facade.BridgeFacadeTests.test_private_ip_literal_allowlisted_blocked_by_facade_before_fetch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.065s
+
+OK
+
+===== test_t526_bridge_capability (rc=0) =====
+test_bridge_calls_check_once_and_denial_never_fetches (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_bridge_calls_check_once_and_denial_never_fetches) ... ok
+test_bridge_host_denied_before_consume_and_check_exception_typed (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_bridge_host_denied_before_consume_and_check_exception_typed) ... ok
+test_explicit_mapping_multiuse_and_replay (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_explicit_mapping_multiuse_and_replay) ... ok
+test_input_safety_and_no_ambig_borrow (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_input_safety_and_no_ambig_borrow) ... ok
+test_lease_expired_revoked_wrong_capability_and_unknown (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_lease_expired_revoked_wrong_capability_and_unknown) ... ok
+test_missing_consent_pending_expiry_boundary (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_missing_consent_pending_expiry_boundary) ... ok
+test_missing_expired_revoked_denied_without_consume (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_missing_expired_revoked_denied_without_consume) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.069s
+
+OK
+
+===== test_t531_bridge_capability_integration (rc=0) =====
+test_default_bridge_still_has_no_consent_adapter (tests.test_t531_bridge_capability_integration.IntegrationTests.test_default_bridge_still_has_no_consent_adapter) ... ok
+test_no_consent_deny_allow_replay_denies_without_second_fetch (tests.test_t531_bridge_capability_integration.IntegrationTests.test_no_consent_deny_allow_replay_denies_without_second_fetch) ... ok
+test_revoked_consent_and_refused_host_no_fetch (tests.test_t531_bridge_capability_integration.IntegrationTests.test_revoked_consent_and_refused_host_no_fetch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.049s
+
+OK
+
+===== test_t533_bridge_end_to_end (rc=0) =====
+test_e2e_consent_lease_once_and_facade_sanitization (tests.test_t533_bridge_end_to_end.EndToEndTests.test_e2e_consent_lease_once_and_facade_sanitization) ... ok
+test_expired_consent_refused_offline (tests.test_t533_bridge_end_to_end.EndToEndTests.test_expired_consent_refused_offline) ... ok
+test_missing_consent_refuses_no_fetch_no_consume (tests.test_t533_bridge_end_to_end.EndToEndTests.test_missing_consent_refuses_no_fetch_no_consume) ... ok
+test_opt_in_effective (tests.test_t533_bridge_end_to_end.EndToEndTests.test_opt_in_effective) ... ok
+test_unknown_host_refuses_before_capability_or_backend (tests.test_t533_bridge_end_to_end.EndToEndTests.test_unknown_host_refuses_before_capability_or_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.063s
+
+OK
+
+===== test_t455_web_egress_policy (rc=0) =====
+test_data_vs_instruction (tests.test_t455_web_egress_policy.ClassificationTests.test_data_vs_instruction) ... ok
+test_decision_table_covers_reasons (tests.test_t455_web_egress_policy.ClassificationTests.test_decision_table_covers_reasons) ... ok
+test_parse_authority (tests.test_t455_web_egress_policy.ClassificationTests.test_parse_authority) ... ok
+test_peer_mismatch_and_peer_required (tests.test_t455_web_egress_policy.DnsRebindingTests.test_peer_mismatch_and_peer_required) ... ok
+test_blocked_ipv4 (tests.test_t455_web_egress_policy.IpPolicyTests.test_blocked_ipv4) ... ok
+test_blocked_ipv6_and_ipv4_mapped (tests.test_t455_web_egress_policy.IpPolicyTests.test_blocked_ipv6_and_ipv4_mapped) ... ok
+test_peer_blocked_and_invalid (tests.test_t455_web_egress_policy.IpPolicyTests.test_peer_blocked_and_invalid) ... ok
+test_chain_peer_mismatch_and_scheme (tests.test_t455_web_egress_policy.RedirectChainTests.test_chain_peer_mismatch_and_scheme) ... ok
+test_cross_host_redirect_policy (tests.test_t455_web_egress_policy.RedirectChainTests.test_cross_host_redirect_policy) ... ok
+test_downgrade_denied (tests.test_t455_web_egress_policy.RedirectChainTests.test_downgrade_denied) ... ok
+test_hop_limit (tests.test_t455_web_egress_policy.RedirectChainTests.test_hop_limit) ... ok
+test_redirect_hop_to_disallowed_host_or_ip (tests.test_t455_web_egress_policy.RedirectChainTests.test_redirect_hop_to_disallowed_host_or_ip) ... ok
+test_redirect_without_location (tests.test_t455_web_egress_policy.RedirectChainTests.test_redirect_without_location) ... ok
+test_simple_chain_ok_same_host (tests.test_t455_web_egress_policy.RedirectChainTests.test_simple_chain_ok_same_host) ... ok
+test_allowed_basic (tests.test_t455_web_egress_policy.UrlPolicyTests.test_allowed_basic) ... ok
+test_bad_authority (tests.test_t455_web_egress_policy.UrlPolicyTests.test_bad_authority) ... ok
+test_credentials_refused (tests.test_t455_web_egress_policy.UrlPolicyTests.test_credentials_refused) ... ok
+test_host_allowlist_exact_case_idna_trailing_dot (tests.test_t455_web_egress_policy.UrlPolicyTests.test_host_allowlist_exact_case_idna_trailing_dot) ... ok
+test_ports (tests.test_t455_web_egress_policy.UrlPolicyTests.test_ports) ... ok
+test_scheme_only_http_https (tests.test_t455_web_egress_policy.UrlPolicyTests.test_scheme_only_http_https) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.013s
+
+OK
+
+===== test_t536_bridge_ip_literals (rc=0) =====
+test_private_loopback_linklocal_reserved_ipv4_ipv6_never_backend (tests.test_t536_bridge_ip_literals.SpecialIPLiteralTests.test_private_loopback_linklocal_reserved_ipv4_ipv6_never_backend) ... ok
+test_public_literal_if_explicitly_allowed_is_not_private (tests.test_t536_bridge_ip_literals.SpecialIPLiteralTests.test_public_literal_if_explicitly_allowed_is_not_private) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.089s
+
+OK

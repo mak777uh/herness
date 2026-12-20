@@ -1,0 +1,42 @@
+{
+  "verdict": "PASS",
+  "reason": "Offline runner bin/run_bridge_checks.py ran 9 named suites / 69 tests, all rc0; missing-suite negative invocation caused runner rc1. Per-suite summary/log plus docs captured, no runtime wiring.",
+  "limitations": "Static suite list must be updated manually; runner is manual-only, not live egress security proof or daemon. Negative-log file rc is wrapper rc0; summary explicitly records runner return 1.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-535-evidence/bridge-checks.log",
+      "sha256": "7f2b8ec83b367a6d2ed902f143cda63bd18254ed844f1333907893d35c3f22c1",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-535-evidence/runner-negative.log",
+      "sha256": "29539e6df2125f8001401ac0d267205f645bda19cd4e0613d6c1a50c748180d4",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "bin/run_bridge_checks.py",
+      "sha256": "d2ea4d849b4225ae2e80c1c51b856131e8df286aa00805ac9e9942ed3481c83a"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BRIDGE-CHECKS-RUNNER.md",
+      "sha256": "6c420afb005c3e913032f0d0a25b75fc8b24ef1429d6cc32e9f0c0d2a954bb61"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-535-EXECUTOR.md",
+      "sha256": "9deed414134af4fcce3e189bbadded5c0732ff70d2c38a2306890ef10b4719d5"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Manual developer runner for agent-facing bridge tests; no active runtime/defaults change.",
+  "agent_evidence": [
+    "contract: docs/BRIDGE-CHECKS-RUNNER.md runner interface and fail-closed results",
+    "positive: 9 suites, 69 tests rc0 in bridge-checks.log",
+    "negative: runner returns 1 on missing module invocation (runner-negative.log)",
+    "schema: no production schema/API changes; manual CLI only"
+  ]
+}

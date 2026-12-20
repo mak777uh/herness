@@ -1,0 +1,25 @@
+# T-535 offline bridge checks 2026-12-20T00:29:00Z
+# repository: herness; python: 3.13.15
+# summary per suite:
+not_a_real_suite_t535: FAIL; rc=1; tests=1; elapsed_s=0.165
+TOTAL suites=1 passed=0 failed=1 tests=1
+
+===== not_a_real_suite_t535 (rc=1) =====
+not_a_real_suite_t535 (unittest.loader._FailedTest.not_a_real_suite_t535) ... ERROR
+
+======================================================================
+ERROR: not_a_real_suite_t535 (unittest.loader._FailedTest.not_a_real_suite_t535)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: not_a_real_suite_t535
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'tests.not_a_real_suite_t535'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+BRIDGE_CHECKS_SUMMARY {"schema": "herness.bridge-checks.v1", "offline_runner": true, "suite_count": 1, "passed_suites": 0, "tests": 1, "ok": false, "suites": [{"suite": "not_a_real_suite_t535", "rc": 1, "count": 1, "note": "FAIL", "ok": false, "elapsed_s": 0.165}]}
+NEGATIVE-MISSING rc= 1

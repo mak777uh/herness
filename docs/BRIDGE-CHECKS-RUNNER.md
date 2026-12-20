@@ -1,0 +1,9 @@
+# T-535: offline bridge checks runner
+
+```
+python bin/run_bridge_checks.py --out lab/tasks/T-535-evidence/bridge-checks.log
+```
+
+`bin/run_bridge_checks.py` starts nine checked-in unittest modules one per child Python process, with repository root as cwd and at the front of `PYTHONPATH`, then prints a per-suite summary and a machine-readable `BRIDGE_CHECKS_SUMMARY` line plus verbatim logs. Suites: T-484 bridge, T-520 search facade, T-521 CLI, T-525 opt-in facade, T-526 capability adapter, T-531 adapter integration, T-533 facade end-to-end, T-455 egress policy and T-536 IP literals. Missing/error modules, failed tests, timeouts or zero tests return nonzero; a timeout is default 120 s per suite (`--timeout` overrides). This is only a manual test entrypoint; it is not registered in runtime, does not provide a passing proof of live network security and does not itself run sockets.
+
+Latest captured run: **9/9 suites, 69 tests, rc=0**, in `lab/tasks/T-535-evidence/bridge-checks.log`. A negative invocation with a missing suite returned runner rc 1 (`runner-negative.log`).

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:28:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:29:22Z`.
 
 ## Сводка
 - всего задач: 230
-- open: 1; active: 4; blocked: 63; done: 162
+- open: 1; active: 3; blocked: 63; done: 163
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -24,7 +24,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-534` — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI) · owner: executor-ui · status: claimed
-- `T-535` — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -157,6 +156,7 @@
 
 ## Закрытые (последние)
 
+- `T-535` — PASS · 2026-12-20T00:29:22Z — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network
 - `T-536` — PASS · 2026-12-20T00:27:48Z — P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?
 - `T-533` — PASS · 2026-12-20T00:26:12Z — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)
 - `T-532` — PARTIAL · 2026-12-20T00:25:52Z — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy
@@ -176,7 +176,6 @@
 - `T-515` — PARTIAL · 2026-12-19T21:37:23Z — executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report
 - `T-514` — PASS · 2026-12-19T21:25:27Z — executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)
 - `T-494` — PARTIAL · 2026-12-19T21:22:30Z — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
-- `T-492` — PARTIAL · 2026-12-19T21:21:16Z — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
 
 ## Stuck-guard
 
