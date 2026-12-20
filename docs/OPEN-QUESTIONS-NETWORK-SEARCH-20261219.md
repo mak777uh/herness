@@ -1,5 +1,7 @@
 # Открытые вопросы: как правильно организовать поиск в сети в herness (для внешнего аудита)
 
+> **Helper status (T-528, 2026-12-20):** см. `docs/WEB-SEARCH-HELPERS-STATUS-20261220.md` — чистые helper'ы и проверенные числа тестов, что реально подключено (T-520 read-only facade, T-521 CLI), гэпы.
+
 > **T-466 reconciliation (EONP audit):** canonical R0 network search = `herness_search/wsr0.py` + `bin/wsr0_search.py` (api_version `herness.search.r0.v1`, readiness PARTIAL/not-production; manifest `lab/tasks/network_search_manifest.json`). `core/web_search_r0.py` / `bin/web_search_r0.py` are draft/legacy wrapper, not the canonical entry. Helpers (core/web_*.py, triad/tool_cells.py scaffold) are pure/offline; not wired into wsr0 runtime; no live network/activation in this reconciliation.
 
 > **Для внешних сетевых агентов (GitHub):** документ опубликован в репозитории и все ссылки ниже — абсолютные GitHub-ссылки на ветку `main`; локальные пути машины не используются. Исходный файл: https://github.com/mak777uh/herness/blob/main/docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md . При этом [core/web_search_r0.py](https://github.com/mak777uh/herness/blob/main/core/web_search_r0.py), [bin/web_search_r0.py](https://github.com/mak777uh/herness/blob/main/bin/web_search_r0.py), [docs/NETWORK-SEARCH-R0.md](https://github.com/mak777uh/herness/blob/main/docs/NETWORK-SEARCH-R0.md) добавлены в GitHub коммитом `a1af08b2` (ранее были только локально неотслеживаемыми) — теперь ссылки на них открываются.
@@ -54,3 +56,35 @@
 - Дайте по каждому вопросу: (a) короткий ответ/рекомендацию, (b) варианты и trade-offs, (c) минимальный прототип/эксперимент, который можно проверить в репо, (d) риски/границы доказательства, (e) ссылки на рыночные/OSS/научные источники (с уровнем — metadata/fulltext/unverified). Простым языком приветствуется.
 - Не предлагайте активную активацию/снятие owner gates, не трогайте активный root/GUI/секреты; изменения — только synthetic/temp fixtures и safe read-only analysis.
 - Ответ оформляйте как отдельный markdown-файл для разбора по правилам (как аудит).
+
+## E. Статус-карта вопросов 1–25 (T-530, 2026-12-20, срез результатов T-449..T-528)
+
+> **Как читать:** «прототип» = чистый helper и его unit-тесты в temp/offline есть; это **не** подключено к рабочему циклу и **не** означает, что вопрос внешнего аудита закрыт. «Частично» = есть прототип/Owner-gate-часть, но нет runtime-интеграции или есть открытые гэпы. Полная таблица модулей/тестов/границ — `docs/WEB-SEARCH-HELPERS-STATUS-20261220.md` (T-528), результаты задач — `lab/tasks/T-*-result.json`.
+
+| № | Вопрос (кратко) | Статус | Прототипы / задачи | Что реально закрыто и что остаётся |
+|---|---|---|---|---|
+| 1 | Какой источник поиска основной (официальные API, ключи) | UNKNOWN | — | Выбор провайдера/ключей — решение владельца и внешней проверки; кода-ответа нет |
+| 2 | Политика при bot-challenge/антиботе | Частично (прототип) | T-488 (refusal types), egress-gateway T-491 | Типизированный отказ зафиксирован в коде; реального challenge не проверяли |
+| 3 | Формат/качество результата, дубли/спам | Прототип | T-449 `web_result_normalize.py` (14/14), T-445/T-451 | Нормализация/санитизация сниппетов есть; ранжирование качества не подключено |
+| 4 | Инъекции в выдаче/ранжирование | Частично (прототип) | T-449/T-451 sanitize; web_privacy T-458 | Есть обработка опасного контента в helper'ах; end-to-end карантин не проверен |
+| 5 | Fetch vs поиск (HTML/PDF/источники/лимиты) | Частично | `core/webfetch.py`, T-451 extract (16/16), T-486/T-491 | Extract/лимиты есть; единый fail-closed egress-шлюз для всех путей — только частично (T-491 PARTIAL) |
+| 6 | Свежесть vs кэш (TTL, что и где кэшировать) | Прототип | T-450 `web_cache.py` (legacy), T-502/T-523 `web_cache_core.py` (10/10 + 5) | Детерминированное ядро TTL/digest есть; в runtime/поиск не подключено (T-525 opt-in фасад) |
+| 7 | Браузер, JS, динамика | Частично | T-485/T-467/T-522 `browser_owner_adapter.py` (15/15), BRAVE-адаптер NOT live | Только policy-каркас с fake transport; реальный OpenCode Browse/Chrome/relay не подключён |
+| 8 | Кто делает сеть: tool-cell или комната агента | Частично | T-446/T-465 `triad/tool_cells.py`, T-480 manifest | Есть реестр/манифест ячеек; живой bridge/активация не подтверждены |
+| 9 | Параллельность и общий бюджет агентов | Прототип | T-452/T-489 `web_call_budget.py` (17/17 + 2), T-461/T-490 lease | Бюджет/lease-модели есть; atomic runtime check+consume не подключены |
+| 10 | Бюджеты и отказоустойчивость (429/timeout) | Прототип | T-452, T-476 `provider_errors.py` (23/23), T-489 | Типизация ошибок/ретраи описаны в helper'ах; live-поведение не проверено |
+| 11 | Egress/SSRF, allowlist, redirect, DNS | Частично | T-455 `web_egress_policy.py` (20/20), T-491 `egress_gateway_policy.py` (5/5), T-518 `egress_canary.py` (6) | Политика и canary-сканер есть; единый gateway для HTTP/browser/provider/redirect не завершён |
+| 12 | Контент как данные, не инструкции | Частично | T-451 sanitize, T-458 privacy | Частичная фильтрация есть; полноценной изоляции «страница-инструкция» на уровне runtime нет |
+| 13 | Приватность запросов и данных | Прототип | T-458 `web_privacy.py` (10/10) | `scrub_query` работает; к runtime не подключён (privacy не enforced) |
+| 14 | Доказательность результата (provenance) | Прототип | T-459 `web_provenance.py` (10/10), T-518 canary | Запись provenance/self_digest есть; не подключена к trace/ответу |
+| 15 | Композитный поиск (подзапросы/синонимы) | Прототип | T-453 `web_query_plan.py` (14/14) | Детерминированный plan есть; benchmark recall/precision не проводился |
+| 16 | Оценка и бенчмарк | Прототип | T-454 `web_eval_metrics.py` (8/8) | Метрики определены; реальный бенчмарк/live-замер не выполнен |
+| 17 | Мост к внешнему голосу, свобода входа | Частично | T-446/T-465/T-480, T-486/T-491, T-525 facade | Доступы/инварианты ограничены owner-гейтами; глобального включения сети нет |
+| 18 | Тестовый контур и CI, live smoke с разрешения | Частично | T-460 `web_test_gate.py` (8/8), T-517 composition (1), T-520 facade (10/10) | Offline-тесты/фейки есть; CI/live-smoke по явному разрешению не проверялись |
+| 19 | Совместимость с ToolRouter/инструментами | Частично | T-486 (fetch policy gate PARTIAL), T-500 `tool_policy.py` (5/5) | Tool-слой частично; единый allowlist/policy для всех инструментов не закрыт |
+| 20 | Эволюция и замена провайдера | Прототип | T-491 policy matrix, `core/web_policy_matrix.py` (Q20/Q23) | Матрица возможностей/политик есть; механизма переключения провайдера в runtime нет |
+| 21–25 | Вопросы 21–25 (в исходном файле пока не пронумерованы) | UNKNOWN | — | Статус не определён: перечень вопросов 21–25 в документе отсутствует; нужно уточнить формулировки, прежде чем назначать прототипы |
+
+**Итог статус-карты:** вопросы 1–20 в текущем срезе **не являются закрытыми ответами внешнего аудита**: 1 — UNKNOWN, остальные имеют прототипы или частичные реализации, ни одна не является подтверждённым runtime-поведением. Вопросы 21–25 в исходном файле не пронумерованы — по ним статус UNKNOWN до уточнения формулировок. Числа тестов — из `lab/tasks/T-*-result.json`/логов T-449..T-528; после T-528 добавлены T-535/T-536/T-537/T-538/T-540/T-541 (см. их result-файлы), они не меняют строгий статус UNKNOWN→verified.
+
+**Что дальше по импакту:** закрыть P0-гэпы T-486/T-491 (runtime egress enforcement) и подключить privacy/provenance/cache к единому пути — без этого helper'ы не влияют на реальные ответы поиска.
