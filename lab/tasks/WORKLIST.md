@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:24:30Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:25:27Z`.
 
 ## Сводка
-- всего задач: 226
-- open: 1; active: 3; blocked: 63; done: 159
+- всего задач: 227
+- open: 1; active: 4; blocked: 63; done: 159
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -24,6 +24,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-532` — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy · owner: executor-ui · status: claimed
+- `T-533` — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay) · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 

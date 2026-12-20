@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:24:30Z",
+"updated_at": "2026-12-20T00:25:27Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12445,6 +12445,33 @@
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "UI visual verification of T-524 changes; ui_evidence mandatory; no deploy",
+"revision": 1
+},
+{
+"id": "T-533",
+"title": "P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)",
+"kind": "fix",
+"goal": "Combine T-525 NetworkBridge(use_facade=True) + T-526 make_capability_check(lease_table, consent_store) + T-531 FakeFetchBackend in tests/test_t533_bridge_end_to_end.py: missing consent refused, granted consent + valid lease allowed once (single-use replay second fetch refused), unknown host refused, facade output data_only. Offline tests + short docs note; no defaults/runtime change.",
+"acceptance": "Offline tests/evidence/report; honest PASS/PARTIAL; no live network or active root.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "S",
+"tie": 880,
+"created_at": "2026-12-20T00:25:13Z",
+"claimed_at": "2026-12-20T00:25:27Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend tests; no UI",
 "revision": 1
 }
 ]
