@@ -1,0 +1,6 @@
+screen rev=2 cursor=- focus=- opaque=0 simulated=1
+~set agree [agree] @(16,16) element — Agree: checked | 208x32 ocr_simulated c=1.000
+~set confirmation [confirmation] @(16,96) element — Waiting for agreement and a name | 320x32 ocr_simulated c=0.960
+screen rev=3 cursor=- focus=- opaque=0 simulated=1
+~set name [name] @(16,56) element — Name: Ada | 256x32 ocr_simulated c=1.000
+~set confirmation [confirmation] @(16,96) element — Ready: Ada | 320x32 ocr_simulated c=0.960

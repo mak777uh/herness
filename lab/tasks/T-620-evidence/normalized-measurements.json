@@ -1,0 +1,86 @@
+{
+  "mirror": {
+    "total_screen_bytes": 869,
+    "total_normalized_json_bytes": 1435,
+    "total_screen_est": 214,
+    "total_json_est": 360,
+    "total_delta_bytes": 481,
+    "total_event_jsonl_bytes": 2353,
+    "revisions": [
+      {
+        "screen_bytes": 297,
+        "screen_est": 73,
+        "delta_bytes": 0,
+        "delta_est": 0,
+        "json_bytes": 485,
+        "json_est": 122,
+        "event_json_bytes": 670,
+        "raw_mock_json_bytes_before": 425,
+        "changed_fields_ignored": "none",
+        "delta_json_not_comparable": "rendered patch includes schema/eid/text/geometry/conf; source JSONL includes extra frame data"
+      },
+      {
+        "screen_bytes": 299,
+        "screen_est": 74,
+        "delta_bytes": 255,
+        "delta_est": 63,
+        "json_bytes": 488,
+        "json_est": 122,
+        "event_json_bytes": 862,
+        "raw_mock_json_bytes_before": 428
+      },
+      {
+        "screen_bytes": 273,
+        "screen_est": 67,
+        "delta_bytes": 226,
+        "delta_est": 56,
+        "json_bytes": 462,
+        "json_est": 116,
+        "event_json_bytes": 821,
+        "raw_mock_json_bytes_before": 402
+      }
+    ]
+  },
+  "pipeline": {
+    "total_screen_bytes": 709,
+    "total_normalized_json_bytes": 1195,
+    "total_screen_est": 176,
+    "total_json_est": 299,
+    "total_delta_bytes": 208,
+    "total_event_jsonl_bytes": 1922,
+    "revisions": [
+      {
+        "screen_bytes": 233,
+        "screen_est": 58,
+        "delta_bytes": 0,
+        "delta_est": 0,
+        "json_bytes": 395,
+        "json_est": 99,
+        "event_json_bytes": 806,
+        "raw_mock_json_bytes_before": 337,
+        "changed_fields_ignored": "none",
+        "delta_json_not_comparable": "rendered patch includes schema/eid/text/geometry/conf; source JSONL includes extra frame data"
+      },
+      {
+        "screen_bytes": 238,
+        "screen_est": 59,
+        "delta_bytes": 157,
+        "delta_est": 39,
+        "json_bytes": 400,
+        "json_est": 100,
+        "event_json_bytes": 674,
+        "raw_mock_json_bytes_before": 342
+      },
+      {
+        "screen_bytes": 238,
+        "screen_est": 59,
+        "delta_bytes": 51,
+        "delta_est": 13,
+        "json_bytes": 400,
+        "json_est": 100,
+        "event_json_bytes": 442,
+        "raw_mock_json_bytes_before": 342
+      }
+    ]
+  }
+}

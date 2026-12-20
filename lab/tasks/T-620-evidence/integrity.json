@@ -1,0 +1,9 @@
+{
+  "verdict": "PASS offline compactness/structure experiment",
+  "tests": "15/15 OK, 0 skipped",
+  "rc": 0,
+  "demo_rc": 0,
+  "links_ok": true,
+  "normalized_measurements": "{'mirror': {'total_screen_bytes': 869, 'total_normalized_json_bytes': 1435, 'total_screen_est': 214, 'total_json_est': 360, 'total_delta_bytes': 481, 'total_event_jsonl_bytes': 2353}, 'pipeline': {'total_screen_bytes': 709, 'total_normalized_json_bytes': 1195, 'total_screen_est': 176, 'total_json_est': 299, 'total_delta_bytes': 208, 'total_event_jsonl_bytes': 1922}}",
+  "no_real_GUI_OCR_or_LLM": true
+}

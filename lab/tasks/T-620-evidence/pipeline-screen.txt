@@ -1,0 +1,3 @@
+screen rev=3 cursor=- focus=- opaque=0 simulated=1
+[simroi_0002] @(0,0) element — Synthetic first line stub | 64x32 ocr_simulated c=0.930
+[simroi_0003] @(64,32) element — Synthetic old status | 48x24 oracle_simulated_fallback c=0.750
