@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:13:31Z`; задач: 336; open: 0; active: 1; blocked: 63; done: 272; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:14:16Z`; задач: 339; open: 0; active: 4; blocked: 63; done: 272; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,6 +9,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
+- `T-646` — SHELL-V1 (P0): one coherent own-window shell demo CLI (tools/av_shell_v1.py) — DXGI ROI capture → diff → changed-ROI OCR → persistent eid state → terminal view/delta/brief → guarded real click → verify CONFIRMED; live terminal deltas for agent view. (owner: executor-code)
+- `T-647` — AGENT-VIEW-R0 (P2): agent-facing text console UX — viewer over shell events (snapshot at rev, delta-only changed lines, compact brief), command vocabulary design, measured sizes; docs AV-AGENT-VIEW-R0.md + tools/av_shell_view.py + tests. (owner: executor-ui)
+- `T-648` — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests. (owner: executor-research)
 
 ## Вопросы, требующие ответа
 
