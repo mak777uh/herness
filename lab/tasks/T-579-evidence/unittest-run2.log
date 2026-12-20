@@ -1,0 +1,15 @@
+test_gate_ignores_executor_self_report_mapping (tests.test_av_r3_pass.PassTests.test_gate_ignores_executor_self_report_mapping) ... ok
+test_invalid_tamper_choice_is_argparse_error (tests.test_av_r3_pass.PassTests.test_invalid_tamper_choice_is_argparse_error) ... ok
+test_positive_pass_rc0_json_schema_and_receipts (tests.test_av_r3_pass.PassTests.test_positive_pass_rc0_json_schema_and_receipts) ... ok
+test_positive_run_is_deterministic_in_verdict_and_receipt_bodies (tests.test_av_r3_pass.PassTests.test_positive_run_is_deterministic_in_verdict_and_receipt_bodies) ... ok
+test_receipt_json_roundtrip_and_hash_verification (tests.test_av_r3_pass.PassTests.test_receipt_json_roundtrip_and_hash_verification) ... ok
+test_run_pass_api_with_workdir_outside_temp_refused (tests.test_av_r3_pass.PassTests.test_run_pass_api_with_workdir_outside_temp_refused) ... ok
+test_run_pass_with_explicit_temp_workdir_and_out_file (tests.test_av_r3_pass.PassTests.test_run_pass_with_explicit_temp_workdir_and_out_file) ... ok
+test_tamper_formula_cached_value_right_is_contradicted_rc1 (tests.test_av_r3_pass.PassTests.test_tamper_formula_cached_value_right_is_contradicted_rc1) ... ok
+test_tamper_path_is_contradicted_rc1 (tests.test_av_r3_pass.PassTests.test_tamper_path_is_contradicted_rc1) ... ok
+test_tamper_source_invariant_broken_even_though_artefact_ok (tests.test_av_r3_pass.PassTests.test_tamper_source_invariant_broken_even_though_artefact_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.546s
+
+OK
