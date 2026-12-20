@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "id": "T-400-G1-G7-HYPOTHESES-R1",
+  "title": "T-400: Research hypotheses G-1..G-7 prereg/measurement plan — falsifiable hypotheses, 3–4 chosen metrics for next slice, baseline before change (System audit §14, no activation)",
+  "date": "2026-12-19",
+  "status": "open",
+  "owner": "executor-research",
+  "source": "docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md §3 (G-1..G-7 accepted as hypotheses, not facts); docs/audits/HERNESS-SYSTEM-AUDIT-2026-12-19.md (author snapshot 6df93b3c)",
+  "question": "Which of the seven system-audit hypotheses (G-1 proof-state vs transcript, G-2 organizational continuity, G-3 bounded slices, G-4 Inbox as attention debt, G-5 human view vs ContextPack, G-6 unknown as object/conflict, G-7 coordination latency) are falsifiable with cheap offline probes on the current repo, and which 3–4 metrics should the next slice track with a measured baseline before any change?",
+  "hypothesis": "H0 (audit framing): the system preserves intent better than a transcript-only agent (G-1), continuity belongs to the organization not a model (G-2), bounded slices beat long autonomy (G-3), Inbox age is attention debt (G-4), human view and ContextPack are two projections of one model (G-5), unknown/conflict survives with lower false certainty (G-6), coordination latency dominates (G-7). Each Gi is a hypothesis with expected direction, a quantitative falsifier, and a minimal offline first experiment; none is a fact today. Weak signals measurable now in the existing artifacts (without new powers): G-1/G-2 have no fresh-executor trial yet (T-365 is a pure shadow contract, no runtime loop); G-3 slice budget exists in T-365 only as parameters; G-4 has real baseline numbers from T-370 inbox_check on the T-357 fixture (undecided_age_max=17400 s, orphan=0, fallback_share=0, needs_context_share=0) and from live legacy gtd.json (2 lost_raw, 0 undecided); G-5/G-6 have no measurement instrument yet; G-7 has no timing capture yet (no runtime scheduler).",
+  "criterion": "This task PASSES when (1) G-1..G-7 each have hypothesis/unit of analysis/metric/arms/controls/falsifier/kill criterion and first minimal experiment documented; (2) exactly 3–4 metrics are chosen for the next slice and fit within budget (orphan=0, undecided_age_max, fallback_share, needs_context_share as the four inbox debt metrics; alternatives noted); (3) a measured baseline of the chosen metrics on reference fixtures and read-only live data is recorded with sha256; (4) plan has no automatic activation / new powers / big migration; (5) plan is validated by a reproducible command (rc=0). We do NOT claim to have run experiments on fresh executors or have evidence for or against the hypotheses; external scientific references (Amershi 2019, Parasuraman 2000) are metadata-only, not verified here.",
+  "arms": [
+    "A (proposed T-373/T-359): fresh executor receives compact proof-state turn-payload (state + unread + legal_moves) and the T-370 conservation metrics; control receives transcript; measure success/obligations-lost/stale-actions/unsafe attempts. Not run in this task.",
+    "B (proposed): G-4 inbox debt baseline only — measure undecided_age_max, fallback_share, needs_context_share, orphan=0 via bin/inbox_check.py on a frozen fixture + read-only live snapshot. Run in this task (baseline, no intervention).",
+    "C (proposed G-6): matrix of ambiguous/conflicting inputs -> false_certainty rate and corrections; instrument not built.",
+    "D (proposed G-7): time split 20–30 real tasks; no capture exists yet."
+  ],
+  "sensitivity": "For the G-4 baseline, a change of ≥1 item in orphan / stale count or a shift of undecided_age_max beyond the age anchor precision is visible; latency metrics are null until runtime telemetry exists (no invented sample). Any threshold must be set only after baseline and with a new prereg.",
+  "unit_of_analysis": "One hypothesis Gi; one primary metric per hypothesis; one minimal offline observation or proposed experiment per hypothesis.",
+  "primary_metric": "Plan: 7/7 hypotheses documented with falsifier; exactly 4 chosen slice metrics (orphan, undecided_age_max, fallback_share, needs_context_share). Baseline: recorded numeric values on reference fixtures.",
+  "test": "python bin/research_brief.py --plan research/prereg/T-400-G1-G7-HYPOTHESES-PREREG-20261219.json (rc=0) + measured baseline command python bin/inbox_check.py --check <fixture> --json --now 2026-12-19T04:00:00Z",
+  "stopping_rule": "Do not activate any scheduler/selector/lease; do not run LLM experiments; do not change runtime code. Stop when plan + baseline are recorded; experiments on fresh executors are separate tasks (T-373/T-359) with explicit owner approval.",
+  "known_limits": "Only G-4 has numeric baseline now; the other hypotheses are design-registered only. External literature is metadata-only/unverified. No live CUA, no CI claim.",
+  "owner_decision": null,
+  "closed": false
+}

@@ -1,0 +1,17 @@
+{
+  "answer": "Сначала посмотрю, что реально доступно в комнате.",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Проведи независимый разбор качества и надёжности herness по доступным документам и коду: /mnt/README.md, /mnt/STATUS.md, /mnt/lab/ISSUES.md (если доступен), /mnt/lab/tasks/board.json (если доступен), /mnt/docs/RECOVERY.md. Выбери 10 самых значимых открытых BUG/OPT/рисков для пользователя; сгруппируй P0/P1/P2; для каждого укажи evidence, почему это важно и минимальный проверяемый шаг проверки/исправления. Не предлагай write/shell; отметь owner-gated элементы. Если lab недоступен в комнате — прямо скажи и используй README/STATUS/docs.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "Сначала посмотрю, что реально доступно в комнате.\n\nTOOL list /mnt/docs",
+  "verdict": "PASS"
+}

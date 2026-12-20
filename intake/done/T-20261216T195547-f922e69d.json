@@ -1,0 +1,17 @@
+{
+  "answer": "I'll continue reading the legal docs and provider files.",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Технический аудит правового контура herness. Изучи /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/API-PROVIDER-LAW.md, /mnt/docs/COMPATIBILITY-GAS.md, /mnt/pilot/citizen-cell/README.md, /mnt/provider (README/файлы, если доступны), pinned parts nomos/lexspec. Объясни: что реально доказывают herness.provider.v1 v0 и pilot T-142, а что не доказывают; перечисли 7 fail-closed сценариев и как их воспроизвести; предложи 5 конкретных тест-векторов для GAS/GOS. Отдели факт от плана и мнения. Если файл недоступен — скажи.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "I'll continue reading the legal docs and provider files.\n\nTOOL read /mnt/docs/LAW-AND-CELLS.md 50",
+  "verdict": "PASS"
+}

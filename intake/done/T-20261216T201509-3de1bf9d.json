@@ -1,0 +1,17 @@
+{
+  "answer": "остановлен: застой: 3 результата подряд без новых данных",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Прочитай только /mnt/docs/UNION-LAYER.md и /mnt/docs/COMPATIBILITY-GAS.md. Дай 5 принципов Union/Charter и 5 условий/полей совместимости herness provider ↔ GAS/GOS. Для каждого — короткая цитата. Отдели реализованное от будущего.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "Не смог продвинуться по задаче — попробуй переформулировать или разбить её на части.",
+  "verdict": "FAIL"
+}

@@ -1,0 +1,17 @@
+{
+  "answer": "",
+  "diagnostic": "accept-run не сообщил «итог:» (exit=Some(3)). stdout: � ᮢ������ � ������⮬ - �ண�� �� ����)\n  runs/dump                файлов  135  нет в образе   0  разошлись по содержимому   0\n  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0\nПРОБЛЕМЫ:\n  - README.md: содержимое расходится (1 из 1)\n  - docs: в образе нет файлов (6 из 227)\n  - docs: содержимое расходится (1 из 227) | stderr: usage: user_message.py [-h] [--journal JOURNAL] [--verdict VERDICT]\n                       [--criteria CRITERIA] [--chat] [--out OUT]\nuser_message.py: error: argument --criteria: expected one argument",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "привет",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "verdict": "UNKNOWN"
+}

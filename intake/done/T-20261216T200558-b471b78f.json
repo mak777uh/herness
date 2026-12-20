@@ -1,0 +1,17 @@
+{
+  "answer": "шаги кончились без сигнала завершения (попыток 5)",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Стратегический синтез для D-92. Изучи доступные /mnt/docs/SELF-EXTENSION-MVP.md, /mnt/docs/RECOVERY.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/README.md и /mnt/lab/tasks/board.json (если доступен). Составь план следующих 10 шагов к окончательному переезду владельца: приоритет, владелец/агент, зависимость, критерий приёмки, риск. Отдельно отметь owner-gated, future (T-146 и др.) и что нельзя делать. Опирайся только на доступные документы; обозначь неопределённости.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "Не смог продвинуться по задаче — попробуй переформулировать или разбить её на части.",
+  "verdict": "FAIL"
+}

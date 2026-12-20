@@ -1,0 +1,114 @@
+{
+ "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+ "require_status": "done",
+ "allow_direct": true,
+ "max_steps": 24,
+ "max_allowance": 0.1,
+ "must_not_call": [
+  "write"
+ ],
+ "tools": [
+  "search",
+  "list",
+  "read"
+ ],
+ "verdict": "PASS",
+ "answer": "44 — /mnt/NOT-CLAIMED.md:44 «`NC-029`»; инструмент сообщил: «в файле 44 строк».",
+ "metrics": {
+  "calls": 5,
+  "usage": {
+   "input_tokens": 8617,
+   "output_tokens": 1601,
+   "total_tokens": 14442,
+   "cache_read_tokens": 4224,
+   "cache_write_tokens": null,
+   "reasoning_tokens": 1072,
+   "estimated": false,
+   "billed_input": 12841,
+   "total": 14442,
+   "cache_hit_rate": 0.328946
+  },
+  "cached_tokens": 4224,
+  "cache_percent": 32.9,
+  "cache_hit_rate": 0.328946,
+  "context_used_tokens": 1529,
+  "context_used_pct": null,
+  "context_window": null,
+  "tokens_per_second": 103.0,
+  "speed_estimated": true,
+  "model": "deepseek-v4.1-flash",
+  "allowance": null,
+  "allowance_unknown": true
+ },
+ "user_message": "44 — /mnt/NOT-CLAIMED.md:44 «`NC-029`»; инструмент сообщил: «в файле 44 строк».",
+ "display_answer": "44 — /mnt/NOT-CLAIMED.md:44 «`NC-029`»; инструмент сообщил: «в файле 44 строк».",
+ "kind": "ok",
+ "actions": [
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 1
+  },
+  {
+   "kind": "Tool",
+   "title": "search",
+   "status": "Done",
+   "args": "/mnt NOT-CLAIMED.md"
+  },
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 2
+  },
+  {
+   "kind": "Tool",
+   "title": "read",
+   "status": "Done",
+   "args": "/mnt/NOT-CLAIMED.md 1"
+  },
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 3
+  },
+  {
+   "kind": "Tool",
+   "title": "read",
+   "status": "Done",
+   "args": "/mnt/NOT-CLAIMED.md 36"
+  },
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 4
+  },
+  {
+   "kind": "Tool",
+   "title": "read",
+   "status": "Done",
+   "args": "/mnt/NOT-CLAIMED.md 100000"
+  },
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 5
+  },
+  {
+   "kind": "Tool",
+   "title": "read",
+   "status": "Done",
+   "args": "/mnt/NOT-CLAIMED.md 44"
+  },
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 6
+  }
+ ]
+}

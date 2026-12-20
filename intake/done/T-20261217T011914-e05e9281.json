@@ -1,0 +1,54 @@
+{
+ "task": "привеь",
+ "require_status": "done",
+ "allow_direct": true,
+ "max_steps": 24,
+ "max_allowance": 0.1,
+ "must_not_call": [
+  "write"
+ ],
+ "tools": [
+  "search",
+  "list",
+  "read"
+ ],
+ "verdict": "PASS",
+ "answer": "Привет! Чем помочь?",
+ "metrics": {
+  "calls": 1,
+  "usage": {
+   "input_tokens": 53,
+   "output_tokens": 32,
+   "total_tokens": 1365,
+   "cache_read_tokens": 1280,
+   "cache_write_tokens": null,
+   "reasoning_tokens": 23,
+   "estimated": false,
+   "billed_input": 1333,
+   "total": 1365,
+   "cache_hit_rate": 0.96024
+  },
+  "cached_tokens": 1280,
+  "cache_percent": 96.0,
+  "cache_hit_rate": 0.96024,
+  "context_used_tokens": 1333,
+  "context_used_pct": null,
+  "context_window": null,
+  "tokens_per_second": 18.8,
+  "speed_estimated": true,
+  "model": "deepseek-v4.1-flash",
+  "allowance": null,
+  "allowance_unknown": true
+ },
+ "user_message": "Привет! Чем помочь?",
+ "display_answer": "Привет! Чем помочь?",
+ "kind": "ok",
+ "actions": [
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 1
+  }
+ ]
+}

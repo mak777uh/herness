@@ -1,0 +1,17 @@
+{
+  "answer": "I'll start by reading the core documents.",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Ты — независимый аудитор herness. Используй только доступные read-only инструменты (read/list/search). Проведи большой аудит текущего среза: изучи /mnt/README.md, /mnt/STATUS.md, /mnt/NOT-CLAIMED.md, /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/UNION-LAYER.md, /mnt/docs/API-PROVIDER-LAW.md. Составь: 1) таблицу «элемент — статус (реализовано/план/запрещено) — доказательство (файл+цитата)»; 2) 7 расхождений или устаревших утверждений между документами; 3) 5 вещей, которые нельзя утверждать о herness. Не выдумывай: если файл недоступен или данных нет — прямо скажи. В конце перечисли использованные источники.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "I'll start by reading the core documents.\n\nTOOL read /mnt/README.md",
+  "verdict": "PASS"
+}

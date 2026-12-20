@@ -1,0 +1,17 @@
+{
+  "answer": "44 — /mnt/NOT-CLAIMED.md:44 «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов» (файл прочитан целиком, 44 строки).",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Сколько строк в NOT-CLAIMED.md? Ответь только числом.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "44 — /mnt/NOT-CLAIMED.md:44 «| `NC-029` | Что VITRINA-STATE-R1 (№23) заявляет истинность состояния инструментов» (файл прочитан целиком, 44 строки).",
+  "verdict": "PASS"
+}

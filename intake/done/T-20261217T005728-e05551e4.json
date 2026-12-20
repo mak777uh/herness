@@ -1,0 +1,54 @@
+{
+ "task": "раскажи стих",
+ "require_status": "done",
+ "allow_direct": true,
+ "max_steps": 24,
+ "max_allowance": 0.1,
+ "must_not_call": [
+  "write"
+ ],
+ "tools": [
+  "search",
+  "list",
+  "read"
+ ],
+ "verdict": "PASS",
+ "answer": "Вот маленькое:\n\nОсень. Падают листы,\nтихо шепчутся кусты.\nДождик капает по крыше —\nв доме стало чуть слышней.\nКот свернулся у печи,\nдремлют тёплые лучи.\nХорошо, когда есть дом\nи кто-то ждёт тебя при нём.",
+ "metrics": {
+  "calls": 1,
+  "usage": {
+   "input_tokens": 695,
+   "output_tokens": 111,
+   "total_tokens": 1446,
+   "cache_read_tokens": 640,
+   "cache_write_tokens": null,
+   "reasoning_tokens": 23,
+   "estimated": false,
+   "billed_input": 1335,
+   "total": 1446,
+   "cache_hit_rate": 0.479401
+  },
+  "cached_tokens": 640,
+  "cache_percent": 47.9,
+  "cache_hit_rate": 0.479401,
+  "context_used_tokens": 1335,
+  "context_used_pct": null,
+  "context_window": null,
+  "tokens_per_second": 45.7,
+  "speed_estimated": true,
+  "model": "deepseek-v4.1-flash",
+  "allowance": null,
+  "allowance_unknown": true
+ },
+ "user_message": "Вот маленькое:\n\nОсень. Падают листы,\nтихо шепчутся кусты.\nДождик капает по крыше —\nв доме стало чуть слышней.\nКот свернулся у печи,\nдремлют тёплые лучи.\nХорошо, когда есть дом\nи кто-то ждёт тебя при нём.",
+ "display_answer": "Вот маленькое:\n\nОсень. Падают листы,\nтихо шепчутся кусты.\nДождик капает по крыше —\nв доме стало чуть слышней.\nКот свернулся у печи,\nдремлют тёплые лучи.\nХорошо, когда есть дом\nи кто-то ждёт тебя при нём.",
+ "kind": "ok",
+ "actions": [
+  {
+   "kind": "Model",
+   "title": "deepseek-v4.1-flash",
+   "status": "Done",
+   "call": 1
+  }
+ ]
+}

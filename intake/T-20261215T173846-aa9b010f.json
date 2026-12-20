@@ -1,0 +1,14 @@
+{
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "шалом",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "answer": "Привет! Чем помочь?",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "привет",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "Привет! Чем помочь?",
+  "verdict": "PASS"
+}

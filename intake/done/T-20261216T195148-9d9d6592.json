@@ -1,0 +1,18 @@
+{
+  "answer": "",
+  "diagnostic": "accept-run не сообщил «итог:» (exit=Some(3)). stdout: е   0  разошлись по содержимому   1\n  lab/failures             файлов   93  нет в образе   0  разошлись по содержимому   0\n  runs/dump                файлов  135  нет в образе   0  разошлись по содержимому   0\n  history/gitlog.txt       файлов    1  нет в образе   0  разошлись по содержимому   0\nПРОБЛЕМЫ:\n  - docs: содержимое расходится (1 из 240) | stderr: usage: user_message.py [-h] [--journal JOURNAL] [--verdict VERDICT]\n                       [--criteria CRITERIA] [--chat] [--out OUT]\nuser_message.py: error: argument --criteria: expected one argument",
+  "max_allowance": 0.1,
+  "max_steps": 24,
+  "must_not_call": [
+    "write"
+  ],
+  "require_status": "done",
+  "task": "Технический аудит правового контура herness. Изучи /mnt/docs/LAW-AND-CELLS.md, /mnt/docs/API-PROVIDER-LAW.md, /mnt/docs/COMPATIBILITY-GAS.md, /mnt/pilot/citizen-cell/README.md, /mnt/provider (README/файлы, если доступны), pinned parts nomos/lexspec. Объясни: что реально доказывают herness.provider.v1 v0 и pilot T-142, а что не доказывают; перечисли 7 fail-closed сценариев и как их воспроизвести; предложи 5 конкретных тест-векторов для GAS/GOS. Отдели факт от плана и мнения. Если файл недоступен — скажи.",
+  "tools": [
+    "search",
+    "list",
+    "read"
+  ],
+  "user_message": "Сначала посмотрю, что реально доступно в комнате.\n\nTOOL list /mnt/docs",
+  "verdict": "UNKNOWN"
+}
