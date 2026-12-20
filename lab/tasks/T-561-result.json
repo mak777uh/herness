@@ -8,25 +8,25 @@
       "kind": "test",
       "ref": "lab/tasks/T-561-evidence/unittest.log",
       "rc": 0,
-      "sha256": "b880b443aff529f6eb9421fffbaf0a689a58ca55a5ad7fc7f0919d050a508f0f"
+      "sha256": "b266a7d366f9af1339e0b8128bd8a2008e027456f4de98a6bbfe5b9f37aeaea9"
     },
     {
       "kind": "test",
       "ref": "lab/tasks/T-561-evidence/unittest-run2.log",
       "rc": 0,
-      "sha256": "77686348f7c2a2732d1beed9b8370cfb8d7c1dfb8e41605b13f237349fecb8ed"
+      "sha256": "c06c14c48b4d62db43063de3f1c63ddd25fc38e6f9dc41fc71b78a84f94b41d9"
     },
     {
       "kind": "command",
       "ref": "lab/tasks/T-561-evidence/cli-probe.log",
       "rc": 4,
-      "sha256": "efa7f1b6cee012c373d5b714787595e1589b485c09926ab55d5051fe17acc652"
+      "sha256": "a3d491f99d10b99277b6542e0b6000350beea80b79ce082c9efa0e410f4b4199"
     },
     {
       "kind": "command",
       "ref": "lab/tasks/T-561-evidence/uia-probe.log",
       "rc": 0,
-      "sha256": "2eb3a1d82134951449046678be479dd298315b0dd46ee62b79e8e37ccb5fd088"
+      "sha256": "3fe2e482438c94ad981630f1e4917da16653ef2d13163ff5ebc7f3485c48e6d9"
     },
     {
       "kind": "command",
@@ -38,19 +38,19 @@
       "kind": "command",
       "ref": "lab/tasks/T-561-evidence/cli-list-windows.log",
       "rc": 0,
-      "sha256": "6ffe6079acccfec9e163413063f5f774947023544bd87be8a384d729f7c94107"
+      "sha256": "6394f4232fe998765392c0d9605a9f1020b312182c8a4f9cb02600086549f300"
     },
     {
       "kind": "command",
       "ref": "lab/tasks/T-561-evidence/cli-diff.log",
       "rc": 0,
-      "sha256": "b762e6b38db755f366df6431b96733b622db0bf5b095e4266ef261905fa08283"
+      "sha256": "345bb8eefa210d7df6af0a86dbc3b7f1d336bfd7dcf63417390015f6bf25dee9"
     },
     {
       "kind": "command",
       "ref": "lab/tasks/T-561-evidence/cli-metrics.log",
       "rc": 0,
-      "sha256": "a89120766aa6589bbe0e80804e1cd566581cfe1ff35b0bc3d64c37e8d850a713"
+      "sha256": "c769d8ebd0fe10a03da567ab9789083092e87748f5364c445a8d42371785dd3c"
     },
     {
       "kind": "file",
