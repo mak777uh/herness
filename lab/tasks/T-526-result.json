@@ -1,0 +1,53 @@
+{
+  "verdict": "PASS",
+  "agent_note": "Opt-in capability_check adapter bridges existing consent and web-tool lease without runtime wiring or new authority.",
+  "agent_evidence": [
+    "contract: docs/BRIDGE-CAPABILITY.md exact browser/network.fetch adapter",
+    "positive: 7 capability controls; bridge 9 regression; opt-in facade 6 regression",
+    "negative: missing/pending/expired/revoked consent or lease, wrong agent/capability, single-use replay; host denied before consume",
+    "schema: no default or existing bridge API changed; new pure adapter function only"
+  ],
+  "reason": "Explicit in-process capability_check combining ConsentStore and web-tool LeaseTable: positive scoped test, single-use consumed only after granted consent + active lease; negative expiry/revocation/replay/host checks. Seven controls and bridge/facade regressions pass offline.",
+  "limitations": "In-process objects are caller-trusted not identity authentication; no runtime wiring or live fetch. URL is delegated to bridge allowlist.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-526-evidence/unittest.log",
+      "sha256": "faadd1be7ed3a60f65b3c0f499151f4b6ab678e6bbece718f63c875bdeb4ee86",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-526-evidence/bridge-regression.log",
+      "sha256": "ad6284b1ecea5f805ceb2c0cf92b79618882e4db3c170476c0b9d7d962c5fd1e",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-526-evidence/facade-regression.log",
+      "sha256": "790ba09e20d72d772df31dcaf91107d7c8428664f7ab1ddff916ec21a2cf80be",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/bridge_capability.py",
+      "sha256": "5539aab868d0d776ef2c0b0fc1622101884ec3d684c389c2ce0a0d7e3ea519f7"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t526_bridge_capability.py",
+      "sha256": "5092b1e111bb6b1c7397c02f7dbfb5a4081ade074b1d3f5eb0414d5d68e63853"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BRIDGE-CAPABILITY.md",
+      "sha256": "4e06403a0bd11628ded97fa82459e72b5fed58c2a4903d50509c748078635750"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-526-EXECUTOR.md",
+      "sha256": "4815b6539263e2650b3b03c26399e3625dcdbfaae8442fecce52cf586ff8ad4a"
+    }
+  ],
+  "agent_impact": "yes"
+}

@@ -1,0 +1,8 @@
+test_default_bridge_still_has_no_consent_adapter (tests.test_t531_bridge_capability_integration.IntegrationTests.test_default_bridge_still_has_no_consent_adapter) ... ok
+test_no_consent_deny_allow_replay_denies_without_second_fetch (tests.test_t531_bridge_capability_integration.IntegrationTests.test_no_consent_deny_allow_replay_denies_without_second_fetch) ... ok
+test_revoked_consent_and_refused_host_no_fetch (tests.test_t531_bridge_capability_integration.IntegrationTests.test_revoked_consent_and_refused_host_no_fetch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.053s
+
+OK

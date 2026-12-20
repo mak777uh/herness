@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "reason": "Test-only NetworkBridge integration with real make_capability_check over LeaseTable/ConsentStore and FakeFetchBackend: no consent denies, granted allows once, replay/revoked/host denied without fetch. Three tests pass, default unchanged.",
+  "limitations": "Offline in-process test seam only; synthetic owner and lease issuer are not authenticated; no network, runtime wiring or durable crash recovery.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-531-evidence/unittest.log",
+      "sha256": "5503df0d4efe8bfd5449bf3853a2585a99afe152c1da0f0a1b2493e50a16aa76",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t531_bridge_capability_integration.py",
+      "sha256": "6e823dbf3bc0820325d137389ab2aab9677013ac60e3bcac864800a6241181bd"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-531-EXECUTOR.md",
+      "sha256": "c972831f869b55bf7dfa0ed57b7d2e49f04fd580a728ed472b8062fc459d0438"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Test of agent-facing bridge integration seam; only new test, no runtime behavior changed.",
+  "agent_evidence": [
+    "contract: lab/reports/T-531-EXECUTOR.md direct injected real adapter",
+    "positive: tests.test_t531_bridge_capability_integration 3/3, allow after grant one fake fetch",
+    "negative: no consent no fetch, replay and revoked/host denied, default capability_check None",
+    "schema: no production schema/API change"
+  ]
+}

@@ -109,10 +109,11 @@ class NetworkBridge:
     def __init__(self, *, allowlist: frozenset[str] | set[str] = DEFAULT_ALLOWLIST,
                  backend: Backend | None = None,
                  capability_check: Callable[..., object] | None = None,
-                 limits: Mapping | None = None):
+                 limits: Mapping | None = None, use_facade: bool = False):
         self.allowlist = frozenset(h.strip().lower() for h in allowlist if h and h.strip())
         self.backend = backend or HttpFetchBackend()
         self.capability_check = capability_check
+        self.use_facade = use_facade is True
         limits = dict(limits or {})
         self.max_bytes_default = _clamp_bytes(limits.get("max_bytes", 200_000))
         self.timeout_default = float(limits.get("timeout", 20.0))
@@ -143,8 +144,11 @@ class NetworkBridge:
                 code = decision.get("code", "capability-denied") if isinstance(decision, Mapping) else str(decision)
                 return self._refuse("capability-denied", str(code))
         max_bytes = _clamp_bytes(min(request.max_bytes or self.max_bytes_default, self.max_bytes_default))
+        timeout = min(request.timeout, self.timeout_default)
+        if self.use_facade:
+            return self._facade_response(request, max_bytes=max_bytes, timeout=timeout)
         try:
-            raw = dict(self.backend.fetch(request.url, max_bytes=max_bytes, timeout=min(request.timeout, self.timeout_default)))
+            raw = dict(self.backend.fetch(request.url, max_bytes=max_bytes, timeout=timeout))
         except Exception as exc:
             return self._refuse("backend-error", f"backend error: {type(exc).__name__}")
         text = raw.get("text") or ""
@@ -158,6 +162,51 @@ class NetworkBridge:
                               truncated=bool(raw.get("truncated", False)),
                               backend=getattr(self.backend, "name", "http"), data_only=True)
 
+
+
+    def _facade_response(self, request: BridgeRequest, *, max_bytes: int, timeout: float) -> BridgeResponse:
+        """Opt-in facade path; checks above already passed, so no recursion back to handle.
+
+        The facade gets a tiny internal transport with the same allowlist and
+        injected backend. No second capability invocation: the outer bridge
+        already ran it once. Unavailability is typed refusal; never raw output.
+        """
+        from .web_search_facade import search_or_fetch
+        class _InnerBridge:
+            allowlist = self.allowlist
+            backend = self.backend
+            def handle(self, inner):
+                if inner.op != "fetch" or inner.url != request.url or inner.max_bytes != max_bytes or inner.timeout != timeout:
+                    return BridgeResponse(ok=False, kind="refused", error_kind="inner-request-mismatch", error="facade changed validated request")
+                try:
+                    raw = dict(self.backend.fetch(inner.url, max_bytes=inner.max_bytes, timeout=inner.timeout))
+                except Exception as exc:
+                    return BridgeResponse(ok=False, kind="refused", error_kind="backend-error", error=f"backend error: {type(exc).__name__}")
+                ok = bool(raw.get("ok", raw.get("kind") == "ok"))
+                payload = dict(raw)
+                payload["ok"] = ok
+                payload["kind"] = raw.get("kind", "ok" if ok else "error")
+                payload["status"] = int(raw.get("status", 0) or 0)
+                payload["url"] = str(raw.get("url", inner.url) or inner.url)
+                payload["truncated"] = bool(raw.get("truncated", False))
+                return BridgeResponse(ok=ok, status=payload["status"], kind=payload["kind"], text=str(raw.get("text", "") or ""),
+                                      error=str(raw.get("error", "") or ""), error_kind="" if ok else str(payload["kind"]),
+                                      url=payload["url"], truncated=payload["truncated"], backend=getattr(self.backend, "name", "http"))
+        try:
+            facade = search_or_fetch(request.url, request.agent_id, request.task_id, "network.fetch",
+                                     backend=_InnerBridge().backend, bridge=_InnerBridge(),
+                                     max_bytes=max_bytes, timeout=timeout)
+        except Exception as exc:
+            return self._refuse("facade-error", f"facade error: {type(exc).__name__}", url=request.url)
+        if not isinstance(facade, Mapping):
+            return self._refuse("facade-error", "facade returned non-mapping", url=request.url)
+        if not facade.get("ok"):
+            code = str(facade.get("code") or facade.get("error_kind") or "facade-refused")
+            detail = str(facade.get("detail") or facade.get("error") or code)
+            return self._refuse(code, detail, kind="refused", url=request.url)
+        return BridgeResponse(ok=True, status=int(facade.get("status", 0) or 0), kind="ok",
+                              text=str(facade.get("text", "") or ""), url=str(facade.get("url") or request.url),
+                              truncated=bool(facade.get("truncated", False)), backend="facade:" + str(facade.get("backend", getattr(self.backend, "name", "http"))), data_only=True)
 
 def request_dict(payload: Mapping) -> BridgeRequest:
     """Accept a plain dict envelope: {op,url,agent_id,task_id,capability,max_bytes,timeout}."""

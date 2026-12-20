@@ -1,0 +1,12 @@
+test_bridge_calls_check_once_and_denial_never_fetches (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_bridge_calls_check_once_and_denial_never_fetches) ... ok
+test_bridge_host_denied_before_consume_and_check_exception_typed (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_bridge_host_denied_before_consume_and_check_exception_typed) ... ok
+test_explicit_mapping_multiuse_and_replay (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_explicit_mapping_multiuse_and_replay) ... ok
+test_input_safety_and_no_ambig_borrow (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_input_safety_and_no_ambig_borrow) ... ok
+test_lease_expired_revoked_wrong_capability_and_unknown (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_lease_expired_revoked_wrong_capability_and_unknown) ... ok
+test_missing_consent_pending_expiry_boundary (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_missing_consent_pending_expiry_boundary) ... ok
+test_missing_expired_revoked_denied_without_consume (tests.test_t526_bridge_capability.BridgeCapabilityTests.test_missing_expired_revoked_denied_without_consume) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.065s
+
+OK

@@ -1,0 +1,11 @@
+test_default_bridge_path_unchanged (tests.test_t525_bridge_facade.BridgeFacadeTests.test_default_bridge_path_unchanged) ... ok
+test_facade_changes_no_arg_exception_refused (tests.test_t525_bridge_facade.BridgeFacadeTests.test_facade_changes_no_arg_exception_refused) ... ok
+test_failed_inner_result_is_not_success_and_backend_errors_typed (tests.test_t525_bridge_facade.BridgeFacadeTests.test_failed_inner_result_is_not_success_and_backend_errors_typed) ... ok
+test_opt_in_facade_extracts_cleans_and_no_inner_recursion (tests.test_t525_bridge_facade.BridgeFacadeTests.test_opt_in_facade_extracts_cleans_and_no_inner_recursion) ... ok
+test_opt_in_policy_checks_once_and_no_backend_call_on_refusals (tests.test_t525_bridge_facade.BridgeFacadeTests.test_opt_in_policy_checks_once_and_no_backend_call_on_refusals) ... ok
+test_private_ip_literal_allowlisted_blocked_by_facade_before_fetch (tests.test_t525_bridge_facade.BridgeFacadeTests.test_private_ip_literal_allowlisted_blocked_by_facade_before_fetch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.173s
+
+OK

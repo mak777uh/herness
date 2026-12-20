@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:23:44Z",
+"updated_at": "2026-12-20T00:24:30Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12139,26 +12139,73 @@
 "kind": "fix",
 "goal": "From T-484/T-461/T-483: pure core/bridge_capability.py make_capability_check(lease_table, consent_store, now=None) returning callable(agent_id, task_id, capability, url): checks consent (explicit owner grant unexpired) AND LeaseTable.check/consume for scope cell:web/browser capability; returns None allowed or refusal string/typed; tests missing consent, expired, revoked, single_use replay, allowed; no runtime wiring.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 910,
 "created_at": "2026-12-20T00:20:49Z",
 "claimed_at": "2026-12-20T00:22:30Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:24:02Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-526-evidence/unittest.log",
+"rc": 0,
+"sha256": "faadd1be7ed3a60f65b3c0f499151f4b6ab678e6bbece718f63c875bdeb4ee86"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-526-evidence/bridge-regression.log",
+"rc": 0,
+"sha256": "ad6284b1ecea5f805ceb2c0cf92b79618882e4db3c170476c0b9d7d962c5fd1e"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-526-evidence/facade-regression.log",
+"rc": 0,
+"sha256": "790ba09e20d72d772df31dcaf91107d7c8428664f7ab1ddff916ec21a2cf80be"
+},
+{
+"kind": "file",
+"ref": "core/bridge_capability.py",
+"sha256": "5539aab868d0d776ef2c0b0fc1622101884ec3d684c389c2ce0a0d7e3ea519f7"
+},
+{
+"kind": "file",
+"ref": "tests/test_t526_bridge_capability.py",
+"sha256": "5092b1e111bb6b1c7397c02f7dbfb5a4081ade074b1d3f5eb0414d5d68e63853"
+},
+{
+"kind": "file",
+"ref": "docs/BRIDGE-CAPABILITY.md",
+"sha256": "4e06403a0bd11628ded97fa82459e72b5fed58c2a4903d50509c748078635750"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-526-EXECUTOR.md",
+"sha256": "4815b6539263e2650b3b03c26399e3625dcdbfaae8442fecce52cf586ff8ad4a"
+}
+],
+"limitations": "In-process objects are caller-trusted not identity authentication; no runtime wiring or live fetch. URL is delegated to bridge allowlist.",
+"reason": "Explicit in-process capability_check combining ConsentStore and web-tool LeaseTable: positive scoped test, single-use consumed only after granted consent + active lease; negative expiry/revocation/replay/host checks. Seven controls and bridge/facade regressions pass offline.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/docs; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Opt-in capability_check adapter bridges existing consent and web-tool lease without runtime wiring or new authority.",
+"agent_evidence": [
+"contract: docs/BRIDGE-CAPABILITY.md exact browser/network.fetch adapter",
+"positive: 7 capability controls; bridge 9 regression; opt-in facade 6 regression",
+"negative: missing/pending/expired/revoked consent or lease, wrong agent/capability, single-use replay; host denied before consume",
+"schema: no default or existing bridge API changed; new pure adapter function only"
+],
+"revision": 2
 },
 {
 "id": "T-527",
@@ -12327,25 +12374,51 @@
 "kind": "fix",
 "goal": "Follow core/bridge_capability.py interface (make_capability_check(lease_table, consent_store, now=None)): once T-526 exists, wire test into NetworkBridge(capability_check=...) with fake lease/consent stores + FakeFetchBackend: no consent deny, consent+lease allow, single-use replay deny; pure tests, no runtime change; if module absent, implement in tests/ local fake adapter only and mark PARTIAL.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-code",
 "impact": 3,
 "cost": "M",
 "tie": 900,
 "created_at": "2026-12-20T00:22:43Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-20T00:24:03Z",
+"finished_at": "2026-12-20T00:24:30Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-531-evidence/unittest.log",
+"rc": 0,
+"sha256": "5503df0d4efe8bfd5449bf3853a2585a99afe152c1da0f0a1b2493e50a16aa76"
+},
+{
+"kind": "file",
+"ref": "tests/test_t531_bridge_capability_integration.py",
+"sha256": "6e823dbf3bc0820325d137389ab2aab9677013ac60e3bcac864800a6241181bd"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-531-EXECUTOR.md",
+"sha256": "c972831f869b55bf7dfa0ed57b7d2e49f04fd580a728ed472b8062fc459d0438"
+}
+],
+"limitations": "Offline in-process test seam only; synthetic owner and lease issuer are not authenticated; no network, runtime wiring or durable crash recovery.",
+"reason": "Test-only NetworkBridge integration with real make_capability_check over LeaseTable/ConsentStore and FakeFetchBackend: no consent denies, granted allows once, replay/revoked/host denied without fetch. Three tests pass, default unchanged.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Tests/docs/backend helper; no UI"
+"ui_note": "Tests/docs/backend helper; no UI",
+"agent_impact": "yes",
+"agent_note": "Test of agent-facing bridge integration seam; only new test, no runtime behavior changed.",
+"agent_evidence": [
+"contract: lab/reports/T-531-EXECUTOR.md direct injected real adapter",
+"positive: tests.test_t531_bridge_capability_integration 3/3, allow after grant one fake fetch",
+"negative: no consent no fetch, replay and revoked/host denied, default capability_check None",
+"schema: no production schema/API change"
+],
+"revision": 2
 },
 {
 "id": "T-532",
