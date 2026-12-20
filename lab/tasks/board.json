@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:23:34Z",
+"updated_at": "2026-12-20T05:30:15Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20010,26 +20010,61 @@
 "kind": "research",
 "goal": "From T-647 PARTIAL (0d5d0caa): see r2 (325B banner, 256B body) and brief r2 (113B) work; public delta ~set el-1 143B works; defect = terminal.replay_delta raises \"invalid terminal header\" when fed full render_screen envelope WITH view banner; plain terminal body matches. Task: (1) in tools/av_shell_view.py (or a tiny adapter in it) make delta replay accept BOTH plain render_screen body AND full viewer output with banner (explicit strip/parse of viewer header, verify body header + rev; replay_delta can stay strict for terminal-only body — document choice); (2) fix any remaining test errors to get ≥14/14 green; (3) update docs AV-AGENT-VIEW-R0.md with status PASS (bounded) and measured bytes (see 325/brief113/delta143); report/result; commit+push; record-result/worklist. Single clean write per lead permission; timebox 10 min; if exceed → honest PARTIAL.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 1920,
 "created_at": "2026-12-20T05:23:34Z",
 "claimed_at": "2026-12-20T05:23:34Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:26:26Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_shell_view.py",
+"sha256": "9289c7ea9655fd183c78f51f01c8f40b81a3ab91b917eb52e5701729694efea6"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_view.py",
+"sha256": "ad306728f5d148d83817cf33867ac1746ddea26f1eac89b4a3d5c72a8f36cdd9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-649-evidence/tests.log",
+"rc": 1,
+"sha256": "30d5edfc1fa948c65fcd6620b947037baee626eb782ceeae3118c6b543bd0e81"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-649-evidence/cli-evidence.json",
+"sha256": "2793b732c6f16ec49ec57129f461b45b56447f6003567951bb2665892f32b643"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-649-view-patch-fix.md",
+"sha256": "62a7cf65640b3ba0b234fe4fd4ae771ab452590d6d5d50f21994b5d5a6ea5a0d"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-AGENT-VIEW-R0.md",
+"sha256": "1f5af0a3bf679fb75b2f335d8c1a269bf104e4bfeeed2ecaa33e66b48b21a9eb"
+}
+],
+"limitations": "PARTIAL, T-649 delta fix not accepted: actual view CLI delta and full test gate red. Offline T-635 only; T-636 lacks same ID-state export. No new live UI/LLM. Rough ceil(codepoints/4) not tokenizer or proof of LLM understanding. Need split old-revision check vs new result then rerun suite without loosening.",
+"reason": "T-649 attempted one bounded integrated rewrite of view envelope. New view-side adapter intended to unpeel only exact banner; changed CLI see2=325B rc0,brief2=113B rc0. 15 tests run:6 pass,3 fail,6 error. Delta1→2 CLI rc2: body header revision mismatch; new expected-rev check compares old input header to new rev. No corrected replay contract claimed. Common terminal remains strict unchanged. Prior 143B rendering from T-647 preserved; not established as green current full contract. WIP honest partial.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first shell follow-up; no UI runtime changes",
-"revision": 1,
+"ui_evidence": "No live capture/actions. Retained T-635 OCR/text projected to text; actual see/brief outputs and red delta evidence preserved.",
+"agent_impact": "no",
+"agent_note": "не влияет: офлайн-просмотр сохранённых данных; системный ввод и реальные окна не менялись.",
+"revision": 2,
 "auto": true
 },
 {
@@ -20066,13 +20101,139 @@
 "kind": "research",
 "goal": "From T-646 PASS (V1): initial scan 656ms / OCR warm ~200ms, changed-frame 218ms; timings vary with Tesseract warm state; small buttons OCR fragmentary. Task: add optional warm-up step at start (one small OCR call on empty/synthetic ROI before measuring, noted in report) to av_shell_v1 or a wrapper; measure again warm numbers; add agent events JSONL small lines; tests for edge cases. Keep own-window-only guards. 10-15 min; commit+push, record-result/worklist; honest PASS/PARTIAL.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "M",
 "tie": 1860,
 "created_at": "2026-12-20T05:23:34Z",
 "claimed_at": "2026-12-20T05:23:34Z",
+"finished_at": "2026-12-20T05:27:01Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-651-evidence/unittest.log",
+"rc": 0,
+"sha256": "7318459e0fbc262d20a4fc403d061edafc1f55daa8065fdf6319677b0c499256"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-651-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "f0843604d57f87e1a7dfecddc6595379a19bf6bfdaf55cd5518cccd909c88424"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-651-evidence/run.log",
+"rc": 0,
+"sha256": "f1b2383808e553db33b8685620de215ecd88c4afa5df72fc0dca7a85a7c80993"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-651-evidence/run/report.json",
+"sha256": "6436e1cc1e2a012c2bfde37076be2b44363f9385d8fb599f2a503e97edfe1ce1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-651-evidence/run/events.agent.jsonl",
+"sha256": "130bd929ef1d26118b7c78878be17c8b383f3bdba79b8fe4b61421f52c171e2c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-651-evidence/run/events.jsonl",
+"sha256": "69bc70dad5a61d8009bdf0953141efcf0b1bb27fdfcb94a08933c7550f40a99f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-651-evidence/run/brief.txt",
+"sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-651-evidence/run/roi_warmup.png",
+"sha256": "ec3b722205dbbb71f1cd294fccf0dae2f112fd441bbf7358110126433872a273"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_v1.py",
+"sha256": "d6699bae894ef3e5546e10814b702053f0d607af4df7315e683e1a57724061e9"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_v1_hardening.py",
+"sha256": "1aea3c719dab281556ec015af6f853c1f8c68dec18c5190c0fed417fe85e031b"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-V1-R0.md",
+"sha256": "1f4b61160667cc06b4f6ee573a29f019ecc07f43296e93083a0f8512ee8a77ac"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-651-shell-engine-hardening.md",
+"sha256": "c353436640738e7f0fd9a27667652ea7a3540dfe1a81724d8fb9974d86b16a78"
+}
+],
+"limitations": "Single own window only; guards via injectable loop; tiny-button OCR weak → geometry click; status Saved verified in Tk state; DWM/SM_SWAPBUTTON quirks; timings vary with Tesseract warm state; warm-up uses a synthetic ROI not a screen capture; no runtime wiring.",
+"reason": "T-651 SHELL-ENGINE-HARDENING: (a) OCR warm-up before timings (one tiny synthetic ROI PNG roi_warmup.png through Tesseract first; report ocr_warmup_ms 156.46; --no-warmup to disable); warm run verdict CONFIRMED via run_action_loop (attempts 1, captures 2, click_calls 1, ocr_calls 2) with timings: ocr_warmup 156.46 ms, initial scan 671.34 ms (OCR 180.36/148.61/152.89 ms), dispatch 37.31 ms, action→first changed frame 821.94 ms, changed-frame latency 204.01 ms, OCR warm (changed ROI) 187.82 ms, unchanged frames ~10.9 ms; events 3 appeared + moved el-1 + changed el-1 'Invoice export'→'Export saved. Invoice 2026.' same eid, gone 0. (b) compact agent events JSONL events.agent.jsonl: one line per delta event {rev, op, eid, text, rect} (moved + changed lines for el-1 rev 2) next to terminal screen.txt/delta.txt. (c) docs AV-SHELL-V1-R0.md updated with T-651 section and warm numbers; 10 new hardening tests in tests/test_av_shell_v1_hardening.py (no-change → no events/empty agent events/no ~set; fast double change keeps eid el-1 with two changed events; 2026→2027→2026 keeps eid; empty and garbled OCR after click → MISMATCH never confirmed; unchanged 'Invoice export' → UNKNOWN/refuted; --no-warmup parser; agent_events shape; retained warm artifact shape); combined 40 tests OK x2.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"agent_impact": "yes",
+"agent_note": "SHELL-V1 hardening: OCR warm-up before timing, compact agent events JSONL {rev,op,eid,text,rect}, edge-case tests (no-change, fast double change, empty/garbled OCR never CONFIRMED) (T-651).",
+"agent_evidence": [
+"tools/av_shell_v1.py",
+"lab/tasks/T-651-evidence/run/report.json"
+],
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-652",
+"title": "POLISH-OCR-TOPO (P2): OCR accuracy on own small UI labels — multi-config OCR voting experiment: same Tk window as V1 (560x220) OCRed with psm6/psm11/psm7 + upscale 2x/3x + threshold, compare exact text/button reads vs baseline psm6 (\"Save Clear\" etc.), measure time; pick best strategy for small controls; pure tests for voting/selection; docs AV-OCR-TOPO-R0.md; honest.",
+"kind": "research",
+"goal": "From T-651 PASS (V1 warm timings; OCR tiny buttons fragmentary \"Save Clear\"/\"T Auto-export\") and T-600/T-610 earlier OCR studies (larger fonts readable; small fragile). Task: experiment on OWN Tk window 560x220 (same structure as av_shell_v1) with PNG crops (own only): compare Tesseract configs on the same crops: baseline eng psm6; psm11 sparse; psm7 single line; upscaled 2x/3x (PIL bicubic) + psm6/11; maybe grayscale/threshold; for the button row and checkbox row and title: measure exact text matches over e.g. 5 frames (own render; no user content), CER, median ms per call, and whether \"Save\" and \"Clear\" / \"Auto-export\" can be read separately (crop known subregions or full band); produce comparison table and simple selection/voting heuristic (if feasible) + pure stdlib tests for voting/selection helpers; docs docs/nexus/AV-OCR-TOPO-R0.md; tools/av_ocr_topo.py; timebox 15 min; commit+push; record-result/worklist; honest PASS/PARTIAL.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 1940,
+"created_at": "2026-12-20T05:30:15Z",
+"claimed_at": "2026-12-20T05:30:15Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-653",
+"title": "VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist.",
+"kind": "research",
+"goal": "Owner wants verified tool after many experiments: create tools/av_shell_smoke.py — one command runs offline unit tests (subprocess unittest tests.test_av_shell_v1, test_av_shell_v1_hardening, tests.test_av_shell_task, tests.test_av_shell_action, tests.test_t636_attention_policy, tests.test_av_screen_terminal, tests.test_av_oracle_exam) and validates evidence schemas of T-635/T-646/T-651/T-636 (files exist, key fields like verdict CONFIRMED, counts) — prints table and exits nonzero if any red; run it and include output in evidence; ≤15 min, tests for helper; docs/report; commit+push; record-result/worklist. Do NOT modify those tools/tests except none; read-only runner.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 1920,
+"created_at": "2026-12-20T05:30:15Z",
+"claimed_at": "2026-12-20T05:30:15Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
