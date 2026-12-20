@@ -80,3 +80,15 @@ Throughput target is **event-driven**: an unchanged screen costs one capture + d
 4. **Latency follows the interface.** Agent acts at the speed limited by UI reaction; no artificial fixed sleep beyond debounce for visual settling (e.g., 30–80 ms coalescing window); measures: capture ms, diff ms, OCR ROI ms, action dispatch ms, observe-after-action ms.
 
 This refines T-612 (spec), T-613 (mock state store + action→delta mirror + incremental events), T-614 (own-window capture probe emitting deltas only, measuring latency).
+
+
+## 9. Owner addendum 06:41 — app-agnostic universal screen layer
+
+«Экран симуляции агента не должен зависеть от того, какие приложения он запускает. Это просто экран, и он просто повторяет картинку с экрана реального пользователя. Это позволяет делать его совместимым вообще с любыми интерфейсами, которые видны на экране.»
+
+Design consequences:
+- **Pixel-first core, toolkit-agnostic.** The sensor is the display itself (DXGI Desktop Duplication / Windows Graphics Capture for the full monitor; PrintWindow polling only as a bounded fallback for our own test windows). No per-app plugins, no DOM/browser integration, no dependence on process names or UI toolkit in the base layer. Anything drawn on the screen — Win32/WinForms/Qt/Electron/Tk/browser/canvas/game/video/terminal — is in the stream by construction.
+- **UIA/accessibility names are an optional enrichment adapter**, merged by bounding rectangle when available (e.g. native WinForms T-604); the core event stream and actions work without them. Tk/Qt/games are first-class pixel-only consumers, not degraded mode.
+- **One element model for all apps**: eid, rect_px (physical), role(optional), text (OCR/UIA), value/state, ttl, source. Same action semantics for any UI: click at rect center / type / key via OS input; UIA patterns not required.
+- **Quality varies by pixels, not by app**: font size/dpi/contrast limit OCR (T-600/605/608/610); use ROI/focus crop and visual delta events (region changed/appeared/gone) for control and verification, not only OCR strings. But no application-specific code.
+- **Testing**: T-614 capture probe must run on our own disposable windows of at least two toolkits (Tk and WinForms) with the same pixel-diff/ROI/OCR path and show app-agnostic output; T-613 mock must not bake a toolkit; T-612 spec carries this section. Optional UIA adapter allowed but disabled by default for unknown apps.
