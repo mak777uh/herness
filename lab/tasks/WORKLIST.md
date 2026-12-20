@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:41:32Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:43:29Z`.
 
 ## Сводка
-- всего задач: 238
-- open: 1; active: 3; blocked: 63; done: 171
+- всего задач: 240
+- open: 2; active: 4; blocked: 63; done: 171
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,12 +18,15 @@
 
 - `T-543` · impact 4 · M · tie 830 — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
   - acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
+- `T-546` · impact 4 · M · tie 820 — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
+  - acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-539` — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test · owner: executor-ui · status: claimed
+- `T-545` — P1 code: witness external pinning design + helper core/journal_witness_store.py — append-only external witness log outside journal dir (path validation refuses inside journal directory; includes prev witness digest chain) so rewriting journal alone fails verify against latest witness; tests; no runtime wiring/network · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
