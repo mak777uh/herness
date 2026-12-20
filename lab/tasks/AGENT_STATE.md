@@ -1,18 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T04:15:39Z`; задач: 319; open: 1; active: 4; blocked: 63; done: 251; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T04:29:57Z`; задач: 322; open: 0; active: 4; blocked: 63; done: 255; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-624` — EXP-DXGI2 (P0): robust DXGI Desktop Duplication capture timing — fix AcquireNextFrame crash via managed wrapper/C# interop or known-good temp pip package (dxcam/bettercam/mss fallback); real p50/p95 ms + dirty rects
-- acceptance: tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-622` — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality (owner: executor-research)
-- `T-625` — EXP-GLYPH-TK (P1): glyph atlas on real Tk-rendered pixels — build atlas from Tk-rendered glyphs / compare PIL atlas, PrintWindow capture, hit-rate/CER vs Tesseract; can it fix 10pt button? (owner: executor-code)
-- `T-626` — EXP-TERMINAL-LLM (P1): text-only agent comprehension/token comparison — JSON vs terminal vs dump on synthetic Q&A; tiny local LLM if available, else objective coverage/token check; honest limits (owner: executor-ui)
+- `T-627` — PILOT-SENSOR (P0): first integrated own-window pipeline — DXGI/PrintWindow frames -> tile diff -> changed ROI -> portable Tesseract OCR -> incremental events -> terminal text view; measure latency; privacy-safe (no full-frame persistence). (owner: executor-code)
+- `T-628` — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again. (owner: executor-ui)
+- `T-629` — DXGI-DIFF (P1): DXGI full-monitor frame diff of our own test window changes — compare with PrintWindow diff: correctness of changed region/timing, reused for sensor loop; no full-frame persistence. (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

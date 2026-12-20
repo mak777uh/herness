@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:15:39Z",
+"updated_at": "2026-12-20T04:29:57Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18358,26 +18358,50 @@
 "kind": "research",
 "goal": "OWNER question 2026-12-20 07:10: maybe we can read the pixel stream directly from the monitor hardware? Need a precise honest answer + experiment. (1) research/survey with primary sources (web allowed): what hardware paths exist to obtain the pixel stream: GPU framebuffer/compositor output (D3D11/DXGI Desktop Duplication reads composited desktop backbuffer from GPU memory; WGC captures GPU texture), Linux DRM/KMS primary framebuffer (only if OS owns a dumb/linear scanout buffer; PRIME/atomic/DMA-BUF not trivial), display cable (HDMI/DP link is serialized video; DDC/CI, DPCD/AUX channels carry control/EDID/brightness NOT pixels; reading the physical link needs an HDMI/DP capture device, and HDCP-protected content cannot be captured in clear; monitor panel framebuffer is internal and not readable from host), specialized capture cards (USB/PCIe HDMI/DP capture) — hardware but still captures the outgoing signal; (2) on-host probe (Windows): inspect adapters/outputs via DXGI/PowerShell; check if D3D11/DXGI works in this session, whether an HDMI/DP/USB capture device is present (Device Manager/PNP/VideoCapture/WDM categories); check Linux/WSL availability is not the Windows desktop; (3) output docs/nexus/AV-DISPLAY-HW-R0.md with a clear table: path, what it reads (GPU composited pixels vs physical link vs internal monitor memory), practicality on this host, constraints (HDCP, secure desktop, multi-monitor, HDR, protected content, exclusive fullscreen), evidence links; honest statement: \"directly from the monitor hardware\" is generally not possible for pixel stream — closest is GPU compositor readback (DXGI/WGC) or a capture card on the video cable; (4) optional tiny probe script tools/av_display_hw_probe.py/ps1 reporting adapters/outputs/capture devices; tests for parser only; no capture of user private content stored. No administrative installs; no false claims. Commit+push after green; report/evidence/result; record-result/worklist.",
 "acceptance": "doc with primary-source citations + on-host findings (adapters/outputs/capture devices or honest unavailability); optional probe script+tests; report/evidence/result; commit+push; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 900,
 "created_at": "2026-12-20T04:09:35Z",
 "claimed_at": "2026-12-20T04:09:35Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:17:35Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-622-evidence/tests.log",
+"rc": 0,
+"sha256": "d8dfd89dec2c95bc98da7fc002c38213da1e07eca37c5881c7deb2356162efcf"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-DISPLAY-HW-R0.md",
+"sha256": "6257a557592e8c816ec339c2cc6454d3cdf17838db5bc6d481a8257a2589682d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-622-evidence/display-hw-summary.json",
+"sha256": "1c52c4968e5f822d6966cb1ef2fff40cf77f37ac8e54165842a126fc269ca3ff"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-622-evidence/AV-DISPLAY-HW-R0.md",
+"sha256": "6257a557592e8c816ec339c2cc6454d3cdf17838db5bc6d481a8257a2589682d"
+}
+],
+"limitations": "No new capture path invented or validated for arbitrary protected content. Unusual or hidden capture hardware, HDMI/DP ports not opened, HDR/HDCP/exclusivity/general compatibility not tested. Native inventory drafts timeouts excluded. Conclusion includes optional display-server GPU mirror or separately connected permitted cable capture, not direct ordinary host access to monitor internals.",
+"reason": "PASS bounded survey result. GPU composition/framebuffer routes (DXGI/WGC; Linux DRM/KMS/PRIME/DMA-BUF with format/modifier and scanout constraints) differ from cable HDMI/DP capture hardware, control channels DDC/CI DPCD EDID/CEC unrelated to pixel dump, and inaccessible typical panel-internal RAM. Actual WMI/PNP inventory valid rc0: Intel UHD630/RTX3070 Laptop, one BisonCam webcam in Camera class, no devices in Image class; no wired capture hardware identified. T623 corroborates one actual monitor and no HDMI/DP capture. T619 DuplicateOutput S_OK recorded with zero valid frames; WGC not tested. Primary references linked. Two inventory tests green. Report and observable inventory commit f14dd827 pushed main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first research; no UI runtime changes",
-"revision": 1,
+"ui_note": "Read-only display/camera hardware inventory and feasibility survey; no videos opened or display pixels saved. Native drafts that failed are not evidence.",
+"agent_impact": "no",
+"agent_note": "Research-only; no change to runtime behavior, capture backends or installed drivers.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18386,25 +18410,50 @@
 "kind": "research",
 "goal": "From T-619 PARTIAL (92136603): real DXGI trace got S_OK for D3D11CreateDevice/CreateDXGIFactory1/EnumAdapter0/EnumOutput0/IDXGIOutput1.DuplicateOutput, but AcquireNextFrame through hand-written vtable delegate crashed 0xC0000005 — need reliable ABI/wrapper. Task: implement a robust managed DXGI Desktop Duplication probe in C# (or C++ if compiler available) compiled via Add-Type or csc.exe / cl? — prefer C# with COM interop via a known-good managed wrapper if present, OR P/Invoke to dxgi.dll/d3d11.dll with explicit COM vtable layout checked carefully (vtable slot indices for IDXGIOutput1::DuplicateOutput=20? verify from dxgi.h; IDXGIOutputDuplication::AcquireNextFrame, GetFrameDirtyRects, GetFrameMoveRects, ReleaseFrame, Release). Add timeouts (e.g. AcquireNextFrame 0ms poll loop), STATUS_TIMEOUT (0x887A0027) handled without crash; run 200-500 short polls, print JSON {ok, frames, frame_size, p50_ms, p95_ms, dirty_rects_count, dirty_rects_area, move_rects_count, timings, error}; if any HRESULT failure, report exact HRESULT names. No saving full-screen pixels; no private content (optionally read zero-update metadata only: we just need timings and dirty rect counts). If reliable exec cannot be achieved with available toolchain, use a known-good library: check if Python packages `dxcam`, `bettercam`, `mss` are installable into temp venv (network allowed by owner mandate); mss uses BitBlt/GDI (not DXGI) — fine as fallback comparison if clearly labelled; dxcam uses DXGI Duplication with compiled backend maybe wheels available for Python 3.13? try pip install dxcam in temp venv; if no wheel, try bettercam/mss; record which API each uses and timings. Output docs/nexus/AV-DXGI-PROBE2-R0.md + tools/av_dxgi_probe2.* + evidence. This is key sensor-loop measurement. Honest PASS/PARTIAL.",
 "acceptance": "tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1640,
 "created_at": "2026-12-20T04:15:34Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-20T04:17:35Z",
+"finished_at": "2026-12-20T04:21:14Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-624-evidence/tests.log",
+"rc": 0,
+"sha256": "dc0b5d2f53b4a0cefbeb7c021a78af6f8e8cabe3e008d66aaa4946d9118f9689"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-DXGI-PROBE2-R0.md",
+"sha256": "82665723a3d74cb78f8a2f26da7df03852560e8b610585bf24990d0ec603f99e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-624-evidence/dxcam/dxcam-timing-summary.json",
+"sha256": "46bce76c8f050a5a1e6ef7b7732fa4db919766207813028cc2678f0c729ed56b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-624-evidence/dxcam/dxcam-numeric.json",
+"sha256": "414dbfb2a10da44f7e95b4b09c8fa12e283ae1df1ca389b9db9393292afe53b2"
+}
+],
+"limitations": "Idle single primary output, fixed session/host and invoked processor. Package includes new temp dependencies and no WGC path; not a general camera/latency guarantee, no HDR/multimonitor/protected-action claims. Raw private display frames were never saved, only numerical process measurements reviewed for evidence.",
+"reason": "PASS bounded managed backend measurement. dxcam0.3.0 Python3.13 in isolated temp venv with comtypes1.5.0/NumPy2.5.5/Pillow13.0.0. Explicit backend=dxgi, processor_backend=numpy, output_color=RGB; actual _duplicator is DXGIDuplicator, primary output0 internal Intel UHD630 reports1920x1080. 250 DXCamera.grab polls:135 non-null1080x1920x3 arrays,115 None,0 exceptions/crashes; measured p50=4.79565ms, p95 nearest-rank=9.3287ms among250; full run≈1008.427ms. No persisted pixels or private text. Results do not establish fresh-change count per nonnull or that each non-null is repainted. DXGI dirty/move vector counts remain not exposed by used high-level backend and unmeasured, T-619 old raw vtable still PARTIAL. 3 numeric/schema tests rc0. Commit69f59706 pushed main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first experiment; no UI runtime changes",
+"ui_note": "Authorized current-host hardware frame measurement in memory only. No application pixels, screenshots, controls or text exported; no pointer actions or global driver changes.",
+"agent_impact": "no",
+"agent_note": "Research-only measurement/dependency in isolated temp venv; no change to current DSH runtime or integrations.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18413,26 +18462,87 @@
 "kind": "research",
 "goal": "From T-618 PASS bounded (glyph atlas works 54/54 on identical rasterizer PIL Segoe10; real screen ClearType/DPI/other fonts unproven) and audit H3: test glyph atlas on REAL Tk-rendered pixels: create own Tk window (ttk/Button/Label e.g. \"Export saved. Invoice 2026.\" / \"Save\" with Segoe UI 10pt equivalent — try Tk default font at size 10/11/12, light theme), capture via PrintWindow(PW_RENDERFULLCONTENT) to PNG (reuse temp Pillow or pure code if needed), segment glyphs, try matching against PIL-rendered Segoe-UI-10 atlas from T-618 — measure hit-rate; also try building atlas directly from Tk-rendered glyph template (render alphabet using Tk Canvas/Label with same Tk font/DPI, crop each char) and use it to decode the Tk window line: does atlas built from Tk pixels achieve high hit-rate/CER on Tk-rendered lines? Compare with Tesseract OCR on same captures (T-600 baseline: label readable ~100%, small button fragile). Also check whether render-and-verify works (re-render via Tk or PIL and compare exact/near). Tools tools/av_glyph_tk_probe.py + tests pure helpers; docs docs/nexus/AV-GLYPH-TK-R0.md with real numbers; no user windows; own window only; temp env/Pillow allowed. Determines whether glyph-atlas is usable on real Tk UI or only PIL-controlled renders. Honest PASS/PARTIAL.",
 "acceptance": "tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1630,
 "created_at": "2026-12-20T04:15:34Z",
 "claimed_at": "2026-12-20T04:15:36Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:20:33Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-625-evidence/unittest.log",
+"rc": 0,
+"sha256": "324207099b5b9890c6d3c053caba9e45f9ba91031612cda8ae58caf3750ca3a9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-625-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "324207099b5b9890c6d3c053caba9e45f9ba91031612cda8ae58caf3750ca3a9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-625-evidence/glyph-tk-run.log",
+"rc": 0,
+"sha256": "c1c3919dfcb994533bde6501b10161003b3b355843e7618d301d51fd65beeb0c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-625-evidence/run/glyph-tk-report.json",
+"sha256": "d64a73e7824ca418c6ae9ff08a7a8e97027dc94940a1091546c07255d05666a4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_10.png",
+"sha256": "656e7275769124f24f7a97fcbf2fe3e2012da8f9fd92b7529b20667fe6dfe706"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_11.png",
+"sha256": "fe8e7f5df26e6cbcf7a75f54726ea915a0c628abc065ebf5ae695a93a45a44ca"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_12.png",
+"sha256": "a903c9ba0ad517c3a5e041385587489b2ed53f67ce4086adc942adf434f2c7c9"
+},
+{
+"kind": "file",
+"ref": "tools/av_glyph_tk_probe.py",
+"sha256": "95309efbdf5acf8a17dd1be5593d9832e6940eec615cf3bf064c16c5135b328d"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_glyph_tk_probe.py",
+"sha256": "bba24c2aa089649bbb021aa83ba4cdc72dc25e774859a5ed3e64950b7e9b21da"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-GLYPH-TK-R0.md",
+"sha256": "60be68659f20733abf8992ecf00312098005ad8202c9e43731d51953f1475932"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-625-av-glyph-tk.md",
+"sha256": "709c92bb9c3fc8c0fa802c1763a91500ac5ce5b50f93eb04785a86eacdf91e19"
+}
+],
+"limitations": "Own window only, Segoe UI 10/11/12, Windows Tk 8.6.15, Tesseract whole-window --psm 6 baseline, context-free single-char atlas (a context-aware multi-glyph atlas untested); Tk default font/TkFixedFont families not run.",
+"reason": "T-625 EXP-GLYPH-TK experiment done: own temp Tk window (Label 'Export saved. Invoice 2026.' + flat button 'Save', Segoe UI 10/11/12, light theme) captured via PrintWindow(PW_RENDERFULLCONTENT) -> PNG; T-618 PIL atlas gives 0-0.17 hit-rate (different rasteriser: PIL FreeType grayscale vs Tk GDI ClearType); Tk-rendered atlas (83-glyph alphabet from same Tk font) gives <=0.25 label / <=0.5 tiny button hit due to context-dependent hinting/AA (isolated glyphs vs in-label glyphs differ by 1-2 AA rows/merges); Tesseract v5.4.0 found Label and Button at all three sizes on the same PNG (OCR is the working Tk route); Tk render-and-verify of wrong hypotheses exact=False. Negative result is the honest answer to the audit's glyph-atlas bet on Tk pixels. 10 pure tests OK x2; docs AV-GLYPH-TK-R0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first experiment; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Эксперимент glyph-atlas на реальных Tk-пикселях (отрицательный результат); на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18441,13 +18551,81 @@
 "kind": "research",
 "goal": "From T-620 PASS (virtual terminal renderer ~40% smaller than compact JSON on synthetic) and owner delegation \"agent main world — determine experimentally what is better/tastes\" : build a small offline comparison of agent-facing views using existing fixtures and, if feasible, a tiny local LLM (ollama/lm-studio on host? check availability; or small transformers model via pip temp env on CPU e.g. Qwen2.5-0.5B-Instruct if quick download allowed) — task: (1) produce task for text-only agent from T-613/T-617 mock states: e.g. given screen view + question (which button to click to toggle agree / what changed after action), compare answers/accuracy/token usage across: A) compact JSON state, B) terminal text view (tools/av_screen_terminal.py), C) full verbose JSONL dump; (2) measure with local model if available: output token counts, success on 20 synthetic Q&A questions deterministically derived from state (not gaming; no LLM judge), latency; if no local LLM feasible, do objective info-retention/completeness check + approximate token count with tiktoken-ish heuristic and explicitly state no LLM comprehension measured; (3) owner mentioned 8GB GPU or Google Colab (no credentials; don't rely on it) — CPU small model acceptable if quick (check network/wheel availability; timebox download ~5 min; if unavailable honest PARTIAL). Docs docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md with results/limits. No real screen capture/input. Commit+push, record-result/worklist.",
 "acceptance": "tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1620,
 "created_at": "2026-12-20T04:15:34Z",
 "claimed_at": "2026-12-20T04:15:39Z",
+"finished_at": "2026-12-20T04:28:57Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_terminal_llm_eval.py",
+"sha256": "70c1d82d018e5845fe188f190e80432e33ce4ee02f5fc46289aea4dcd102be0b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-626-evidence/qa.json",
+"sha256": "65e2491157f7c8c3445b9fadced717e724c282942f8071d982f0769cdefe7f31"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-626-evidence/protocol-tests.log",
+"rc": 0,
+"sha256": "2ff97e5d05496af3f6ef8c4a9e218ed0c3bd08d29518f53e1d0f4e155d80e6cb"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-626-evidence/out-no-llm/completeness.json",
+"sha256": "0eb0c26377627602ff71bf2e64e1cb90162967cfa1af7714f3e8f800727263a8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-626-evidence/out-model-attempt-timeout/results.json",
+"sha256": "9169d0008610b456c57370db48cc78cf94e5378ac4e7d249cdf1852917ee04cd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-626-evidence/download-failure-observed.json",
+"sha256": "3c5bbf3c8fdc02aff733d11c80c8d692d6eb5353c713dad00ef61caafca5e13d"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md",
+"sha256": "dc278734f1fb221aeb366f4726f35ad112dd6fadadac716f9bad579e457a2a11"
+}
+],
+"limitations": "Only bounded offline synthetic-state benchmark protocol and objective coverage/size measured; no LLM comprehension/accuracy, completion tokens or answer latency measured. Weight download/CDN/loader incomplete within timebox, no substitute random answers or remote model. No real capture/input/OCR/UIA. Objective A/B equality not proof of reading comprehension; Q&A has repeated states and small fixtures. Partial weights and temp environments not committed.",
+"reason": "T-626 PARTIAL: prepared 28 deterministic fixture Q&A across 84 matched prompts (compact JSON, terminal, original JSONL through current revision); strict offline scorer and 10 protocol tests OK. Objective A/B parse/state labels complete; view bytes 12580 vs 7562 vs 45095, ceil(Unicode chars/4) estimates 3152 vs 1867 vs 11284. Host had no ready Ollama/llama; CPU packages installed in temp; pinned SmolLM2 weights transfer exceeded 300s and remained incomplete (504365056/723674912 B). Typed model loader OSError lacked model.safetensors; no successful LLM outputs, accuracy/completion-token/latency not measured.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first experiment; no UI runtime changes",
+"ui_evidence": "No real GUI evidence; synthetic T-613/T-617 view strings only. Accuracy is null, not 0, because no completed LLM calls.",
+"agent_impact": "no",
+"agent_note": "не влияет: офлайн-подготовка benchmark на синтетических данных, активное GUI и права не менялись. Comprehension LLM не измерено.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-627",
+"title": "PILOT-SENSOR (P0): first integrated own-window pipeline — DXGI/PrintWindow frames -> tile diff -> changed ROI -> portable Tesseract OCR -> incremental events -> terminal text view; measure latency; privacy-safe (no full-frame persistence).",
+"kind": "research",
+"goal": "Goal round 49 integration pilot (\"собрать из проверенного\"). Components available: tools/av_dxgi_*? (T-619/T-624: dxcam/DXGI via temp venv, p50~4.8ms p95~9.3ms, 135 non-null of 250 idle grabs; no pixels persisted previously), tools/av_shell_capture.py (T-614 PrintWindow own-window tile diff -> ROI OCR -> JSONL), tools/av_ocr_env.py / temp env dsh-t592-ocr portable Tesseract (exists in %TEMP%\\dsh-t592-ocr\\portable\\tesseract.exe), tools/av_screen_terminal.py (render_screen/render_delta/replay_delta), tools/av_oracle_exam.py, tools/av_shell_uia_merge.py. Task T-627 PILOT-SENSOR (P0): build tools/av_shell_pilot.py — one runnable pipeline on OWN test window only (never user content): (a) create own temp Tk window (e.g. 520x160 with Label \"Export saved. Invoice 2026.\" + Button \"Save\"), position at known screen coordinates (e.g. top-left +10,+10) OR use PrintWindow capture fallback if DXGI unavailable; (b) acquire frames: prefer DXGI via temp venv (reuse/work from T-624 docs; if dxcam not importable, use PrintWindow own-hwnd as clearly labelled fallback); (c) tile diff (reuse av_shell_capture.tile_diff/coalesce_tiles) on captured client/full-screen frames, crop changed ROI with margin; (d) OCR changed ROI only with portable Tesseract (from temp env; locate via TESSDATA/--engine path or env var; do not bundle); (e) emit incremental events JSONL {ts, frame, changed_tiles, rois:{rect, ocr_text, ms}, no full frame saves}; (f) render terminal text via tools/av_screen_terminal.py from events/state; (g) optional: change label text at frame N (own widget programmatically \"Export saved. Invoice 2027.\"), record whether changed ROI OCR reflects the new text, and latency timings capture_ms/ocr_ms/event_latency; (h) save only small cropped ROI PNGs? (allowed: own synthetic window; keep repo small) + summary.json + transcript; (i) tests pure stdlib for pipeline helpers/state merging (>=10) with synthetic data; docs docs/nexus/AV-SHELL-PILOT-R0.md with real measured numbers and honest limitations (DXGI full screen includes desktop background -> privacy: process in memory only, never persist full frames; OCR small buttons may fail; single own window). Timebox ~20 min; commit+push after green, record-result/worklist. This is the first end-to-end sensor->color-diff->ROI OCR->terminal view experiment on this project.",
+"acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1700,
+"created_at": "2026-12-20T04:29:57Z",
+"claimed_at": "2026-12-20T04:29:57Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18459,7 +18637,63 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first experiment; no UI runtime changes",
+"ui_note": "Outcome-first integration pilot; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-628",
+"title": "LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again.",
+"kind": "research",
+"goal": "Goal round 49: T-626 PARTIAL left LLM comprehension unmeasured because SmolLM2-360M-Instruct (723674912B) download stalled at ~504MB in 5-min timebox; torch2.16+cpu+transformers5.27 already installed in a temp venv under %TEMP% (find it: directories with site-packages/transformers and huggingface cache). Task T-628 LLM-EVAL (P1): resume/complete the download of the pinned SmolLM2-360M-Instruct (or a smaller verified alternative like SmolLM2-135M if 360M too slow; check HF hub revision SHA; network allowed by owner mandate; use longer but bounded time e.g. 15 min total, resumable; keep in %TEMP%\\av-llm-eval/ or reuse cache) then run the existing T-626 protocol: tools/av_terminal_llm_eval.py (find its CLI --help) against the three views (compact JSON, terminal, verbose JSONL) × 28 questions (84 prompts) with temperature 0, CPU torch; measure exact-match accuracy per view, output token counts, latency; write results JSON + update docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md (append result section) / new report lab/reports/T-628-LLM-EVAL.md; honest limitations (SmolLM2-360M tiny model, synthetic questions, deterministic). If model still cannot download in bounded time, honest PARTIAL with exact error (no remote/cloud substitution). Cleanup: do not leave big model/venv in repo; tests existing protocol already green. Commit+push after green, record-result/worklist. Timebox ~20 min.",
+"acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 1680,
+"created_at": "2026-12-20T04:29:57Z",
+"claimed_at": "2026-12-20T04:29:57Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first integration pilot; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-629",
+"title": "DXGI-DIFF (P1): DXGI full-monitor frame diff of our own test window changes — compare with PrintWindow diff: correctness of changed region/timing, reused for sensor loop; no full-frame persistence.",
+"kind": "research",
+"goal": "Goal round 49: turn T-624 DXGI measurement into a reusable module + oracle integration: tools/av_dxgi_capture.py (thin wrapper over dxcam temp venv or document install; API: open(output_idx=0, backend=\"dxgi\"), grab() returns None or np array RGB, timings; no persistence of full frames); run on own test window (two frames with a change: e.g. our own Tk/WinForms window toggling a label colour at known screen location) — compare full-screen DXGI frame diff vs T-614 PrintWindow diff on same window: changed-pixel correctness, timing (capture/diff), and whether full-screen DXGI frame at 1920x1080 includes our window at expected coords; produce JSON metrics + tests pure (stub). Privacy: never save full frame to repo; compute diff in memory, save only bounding-box crops of own window / masks. Docs docs/nexus/AV-DXGI-DIFF-R0.md. If DXGI cannot grab our own window due exclusive etc, honest PARTIAL with reasons. Also check dxcam grab interval/latest frame semantics (cached) and note. Commit+push; record-result/worklist; ~15 min.",
+"acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1670,
+"created_at": "2026-12-20T04:29:57Z",
+"claimed_at": "2026-12-20T04:29:57Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first integration pilot; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
