@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:22:25Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:27:28Z`.
 
 ## Сводка
-- всего задач: 284
-- open: 0; active: 5; blocked: 63; done: 216
+- всего задач: 286
+- open: 0; active: 3; blocked: 63; done: 220
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,10 +19,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-587` — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API · owner: executor-research · status: claimed
-- `T-588` — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md · owner: executor-ui · status: claimed
-- `T-589` — AV-GRID (P1 code): packed occupancy-grid encoder/decoder — palette+uint8 idx b64 + edge bitmask for 64x36 <=4KB, pure stdlib tests; from AUDIT-02 packed-grid claim · owner: executor-code · status: claimed
-- `T-590` — AV-CODEBOOK (P1 research): effect-contract ledger R2 design + synthetic Beta calibrator/ECE tool (ghost transitions from tools/av_fixture_app.ghost_transitions) · owner: executor-code · status: claimed
+- `T-591` — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update · owner: executor-research · status: claimed
+- `T-592` — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +153,10 @@
 
 ## Закрытые (последние)
 
+- `T-590` — PASS · 2026-12-20T02:27:20Z — AV-CODEBOOK (P1 research): effect-contract ledger R2 design + synthetic Beta calibrator/ECE tool (ghost transitions from tools/av_fixture_app.ghost_transitions)
+- `T-589` — PASS · 2026-12-20T02:27:20Z — AV-GRID (P1 code): packed occupancy-grid encoder/decoder — palette+uint8 idx b64 + edge bitmask for 64x36 <=4KB, pure stdlib tests; from AUDIT-02 packed-grid claim
+- `T-587` — PARTIAL · 2026-12-20T02:26:51Z — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API
+- `T-588` — PASS · 2026-12-20T02:23:55Z — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md
 - `T-586` — PASS · 2026-12-20T02:21:18Z — AV-GATEFAST-V2 (P1 code): update tools/av_gate_fast.py schema drift check to v2 core (REQUIRED_TOP/entity/cap vs av.schema.v2), add negative tests; run gate_fast + audit
 - `T-578` — PASS · 2026-12-20T02:20:38Z — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL
 - `T-581` — PARTIAL · 2026-12-20T02:18:51Z — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md
@@ -171,10 +173,6 @@
 - `T-572` — PASS · 2026-12-20T01:59:19Z — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready)
 - `T-566` — PASS · 2026-12-20T01:59:18Z — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only)
 - `T-576` — PARTIAL · 2026-12-20T01:58:32Z — AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario
-- `T-573` — PARTIAL · 2026-12-20T01:54:16Z — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers
-- `T-567` — PASS · 2026-12-20T01:52:45Z — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close
-- `T-571` — PARTIAL · 2026-12-20T01:52:29Z — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn
-- `T-570` — PARTIAL · 2026-12-20T01:49:00Z — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy
 
 ## Stuck-guard
 

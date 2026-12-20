@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T02:22:25Z`; задач: 284; open: 0; active: 5; blocked: 63; done: 216; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T02:27:28Z`; задач: 286; open: 0; active: 3; blocked: 63; done: 220; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,10 +9,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-587` — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API (owner: executor-research)
-- `T-588` — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md (owner: executor-ui)
-- `T-589` — AV-GRID (P1 code): packed occupancy-grid encoder/decoder — palette+uint8 idx b64 + edge bitmask for 64x36 <=4KB, pure stdlib tests; from AUDIT-02 packed-grid claim (owner: executor-code)
-- `T-590` — AV-CODEBOOK (P1 research): effect-contract ledger R2 design + synthetic Beta calibrator/ECE tool (ghost transitions from tools/av_fixture_app.ghost_transitions) (owner: executor-code)
+- `T-591` — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update (owner: executor-research)
+- `T-592` — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

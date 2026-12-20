@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:22:25Z",
+"updated_at": "2026-12-20T02:27:28Z",
 "tasks": [
 {
 "id": "T-566",
@@ -15980,26 +15980,51 @@
 "kind": "research",
 "goal": "From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md §4 (long-horizon state, event-driven invalidation) and T-566 PASS core/agentview_task.py: write docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md with mock-first design + synthetic JSONL fixtures for: fact changed by external event -> dependent plan nodes invalidated; compaction/restart preserves requirement provenance; conflict between sources; timeout/recovery journal (recheckpoint); no runtime/capture. Tools/tests optional synthetic (e.g. tools/av_event_invalidation_demo.py) with 10 offline tests. Design-only acceptable PARTIAL; commit+push green.",
 "acceptance": "tests rc0; report/evidence/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1110,
 "created_at": "2026-12-20T02:17:54Z",
 "claimed_at": "2026-12-20T02:18:04Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:26:51Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md",
+"sha256": "d6a6cfa64c4d518048d8d6a1761fd5b0d753321d96c61bb5f44a98c25f9c98fd"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-587-final-control.log",
+"rc": 1,
+"sha256": "908b8f59687e1d4d127db9711b66e1e31b55cd4a6bcbf5a7f270576ee4860c03"
+},
+{
+"kind": "file",
+"ref": "tools/av_event_model_r0.py",
+"sha256": "99232c79ba1e1e691c70dedeebb6d733dc9c2b1ff69dcf0975a3810b2c007593"
+}
+],
+"limitations": "No compaction implementation or verified kernel. Research prototypes/tests uncommitted pending corrections; not acceptance or reliable product capability. Only design doc committed f2297787 and pushed origin main rc0. No runtime/capture, no product code changed.",
+"reason": "Design-only PARTIAL: wrote T-587 event invalidation/recovery journal plan citing R3 and T-566. Prototype available locally not part of accepted commit, unfinished due fixture inconsistency and unresolved checkpoint/recovery semantics; no AV runtime integration or successful all-green demonstration claimed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Research/docs/code helper; no UI runtime changes",
-"revision": 1,
+"ui_note": "Design and in-memory synthetic fixture only; no live GUI, capture, input or runtime.",
+"agent_impact": "yes",
+"agent_note": "Proposed event/dependency and recovery design only; not integrated and not ready for execution.",
+"agent_evidence": [
+"contract: docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md describes explicit T-566 TaskLedger facts, dependency closure, source conflicts, checkpoint validation and no-dispatch on unknown effect",
+"positive: exploratory TaskLedger-backed fact-change/invalidation controls executed; final full resume log not green, prototype not accepted",
+"negative: tests document rejection of expired facts, stale dispatch, tampered checkpoint digest and unresolved tails; no runtime/action authority granted",
+"limitations: the last reported 16-control prototype run had failures/errors; no unfiltered green count or operational proof claimed"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -16008,26 +16033,70 @@
 "kind": "fix",
 "goal": "From T-579 PASS (tools/av_r3_pass.py) and T-572/T-566 PASS: write simple Russian quickstart docs/nexus/AV-R3-QUICKSTART-RU.md: что делает R3-проход, какие 3 команды запустить (python -B tools/av_r3_pass.py; --tamper formula; --tamper source), что увидит новичок (PASS/CONTRADICTED), какие ограничения (stdlib xlsx, нет Office, нет реального UIA), как это связано с AgentView. No deploy, docs only; check links/readme guards if README touched. Push green.",
 "acceptance": "tests rc0; report/evidence/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1110,
 "created_at": "2026-12-20T02:17:54Z",
 "claimed_at": "2026-12-20T02:18:05Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:23:55Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-R3-QUICKSTART-RU.md",
+"sha256": "c45508916b30504696f7dcca1dcb8c889aebc30e0403a0ba64a53e1a900256c4"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-588-R3-QUICKSTART.md",
+"sha256": "129c3fa3e184afc180ad428b8f6c7d4de4288af1379a418c0a56ec7f1322a2d6"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-588-evidence/check-links.txt",
+"rc": 0,
+"sha256": "e2ef84099502a557fcd9985c19c86e3573cea1632dd97a2f1f43a09ed50ef622"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-588-evidence/positive-physical.log",
+"rc": 0,
+"sha256": "f619832b73b879171ed9c7fc28c6416853748dc70e2831c05a6613fefe9daa27"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-588-evidence/formula-physical.log",
+"rc": 1,
+"sha256": "bdfec21eb6a713d3436c5c14c37e2ef50ad98a163e964f59e820080462367f20"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-588-evidence/source-physical.log",
+"rc": 1,
+"sha256": "032a4181ca9fb93d361a60b62dc559bb77c7cc27337889d097ab63815cd031e6"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-588-evidence/positive-shortpath.log",
+"rc": 1,
+"sha256": "79e35c1076fb1bec32104af3c4ca14e1df4964e61c2097166f53e7326893b925"
+}
+],
+"limitations": "Docs/link check and manual replay of existing R3 three CLI outcomes only; no original T-579 test suite rerun, not live UI/UIA certification. Standard Windows temp alias can produce path-mismatch CONTRADICTED even with verify_goal PASS; documented and replayed with physical TEMP. No README/runtime/deploy changes.",
+"reason": "Docs-only T-588 plain-Russian R3 quickstart: commands python -B tools/av_r3_pass.py, --tamper formula and source explain stdlib CSV→XLSX→independent gate; real PASS rc0 and both CONTRADICTED rc1 verified on physical non-aliased TEMP. Honest limits: no Office execution/calculation, no UIA, not arbitrary workbooks, forbidden flag is caller evidence. AgentView auxiliary. Local link/command/outcome checks rc0; README untouched/no deploy.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Research/docs/code helper; no UI runtime changes",
-"revision": 1,
+"ui_evidence": "Docs-only, no live UI or screenshots; CLI receipts/link checks only.",
+"agent_impact": "no",
+"agent_note": "не влияет: docs-only quickstart, файловый runtime и права не изменены.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16036,26 +16105,67 @@
 "kind": "research",
 "goal": "From AUDIT-02 v2 key point 10 / FABRIC AV-3: implement core/agent_view_grid.py: encode_grid(cells) -> {cols:64, rows:36, palette:[rgb...], idx_b64:..., edge_b64:..., bytes}; cells input list of {r,g,b,edge} or rows of RGB; palette quantize up to 256 colours (median-cut or fixed 4bits; deterministic); roundtrip decode -> check max color error <= threshold; <=4KB for 64x36 in common UI synthetic frame. Tests: roundtrip exact palette colours, RLE/dedup size, empty/limits, invalid shapes typed. Doc docs/nexus/AGENT-VIEW-GRID-R0.md. Also optional tiny CLI demo to print size of synthetic gradient vs PNG; pure stdlib (zlib/base64). Note: this is R0 codec only, no capture. Acceptance: tests.test_agent_view_grid rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
 "acceptance": "tests rc0; report/evidence/result; commit+push after green; honest PASS/PARTIAL; owner mandate 2026-12-20.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1090,
 "created_at": "2026-12-20T02:22:23Z",
 "claimed_at": "2026-12-20T02:22:24Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:27:20Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-589-evidence/unittest.log",
+"rc": 0,
+"sha256": "2306400071142e2583fd9de68753bc0df9191e78ee47f2c3c2de1255151de92c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-589-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "5f4cabb14fbecdcc1556978eb006fcd0040cd56a608db8720785ea23d56bd6d8"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-589-evidence/measure_grid.log",
+"rc": 0,
+"sha256": "22017b2a08d77e808e35870a6d2ec71e32d0a8baa30ce5ac31ea48850679bee5"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_grid.py",
+"sha256": "e39b43251db14d627977404d6794bc25d021b6c3f5f790e81e90d691c127bbe7"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_grid.py",
+"sha256": "9fa574df04f0794ff8fc29931939d516bffabefd21566d0c4add6175562f2ef1"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-GRID-R0.md",
+"sha256": "d773b11b6dddd3f324283291fba8793dc96db94f1447c15c328eec6053f7ff26"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-589-agent-view-grid.md",
+"sha256": "940823c9e37940794485884222f42f41a79b8297c08533f231f48662ce100d2a"
+}
+],
+"limitations": "R0 codec only, no capture/OCR/runtime wiring; <=4 KB budget demonstrated on the synthetic common-UI frame (<=64 colours), noisy gradients exceed it; optional input edge flag ignored (mask recomputed); PNG of same frame is smaller (412 B, documented).",
+"reason": "core/agent_view_grid.py R0 packed codec: deterministic median-cut palette (<=256 hex RGB), uint8 idx_b64, 4-neighbour edge_b64 bitmask, decode roundtrip, max_color_error; synthetic 64x36 UI frame 30 colours -> palette 30, max_err 0, 3857 bytes <= 4096 (whole JSON <=4096), 2034 edges; 1024-colour gradient quantised within 48/255 threshold; typed errors for empty/invalid/limits; 13 tests OK x2; docs AGENT-VIEW-GRID-R0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first helper; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Новый офлайн-кодек сетки для будущих проекций; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16064,13 +16174,87 @@
 "kind": "research",
 "goal": "From AUDIT-02 v2 key points 6/13 and FABRIC R0 AV-5: write core/agent_view_ledger.py (pure stdlib): record_transition(pre_sig, verb, post_delta, observed) -> counters keyed by (role, verb) with backoff to (automation_id); Beta(alpha,beta) posterior for predicted postcondition confidence; dispute when observation contradicts predicted; ECE on held-out synthetic ghost transitions: compute calibration error with 2-3 bins; status only predicted/supported (never auto-promote to observed without confirmed transition). tools/av_ledger_demo.py using synthetic ghost transitions (e.g. toggle alternates state) -> json metrics; tests 12+. docs/nexus/AGENT-VIEW-LEDGER-R0.md. State synthetic only; H-AV5 not claimed unless measured. Acceptance: unittest tests.test_agent_view_ledger rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
 "acceptance": "tests rc0; report/evidence/result; commit+push after green; honest PASS/PARTIAL; owner mandate 2026-12-20.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1090,
 "created_at": "2026-12-20T02:22:23Z",
 "claimed_at": "2026-12-20T02:22:25Z",
+"finished_at": "2026-12-20T02:27:20Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-590-evidence/unittest.log",
+"rc": 0,
+"sha256": "3da43ccb4621e3264e35eb9780dd64e4fdd2f326904a7f30d872ecd4c9565e96"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-590-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "079dd4ddee03762f7369b0682c9ddb4ec839ffce424cd4ebb5c2fa9788a6ab43"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-590-evidence/demo.json",
+"rc": 0,
+"sha256": "e4064fe3f4c50476ff441644b4de39b6cb8a8ccdc96e38c7fa12fd5da72fccd7"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_ledger.py",
+"sha256": "e8f71d41c26e8d483cc5f0678ce511e988c0334e4c80d5542555ba92e7e01953"
+},
+{
+"kind": "file",
+"ref": "tools/av_ledger_demo.py",
+"sha256": "67b206f5014dfdc9bbe37d31e691136da57bf062d3cd185d1d12365a0ab8ae30"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_ledger.py",
+"sha256": "2a316a78bc3e242d55f525ef61759a02885f27f5fcbecfeada4d21712272933d"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-LEDGER-R0.md",
+"sha256": "e2d07005983875afe91f61d311c87777adc2e8008c3c8d81768272c395671e9b"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-590-agent-view-ledger.md",
+"sha256": "10310a7f4785a1e7d4a8ccca3e387d2fa0eaf64043966de13ffb4f59e5a06752"
+}
+],
+"limitations": "Synthetic ghost transitions only (no real UI/agent outcomes; real calibration H-AV5 open); Beta i.i.d./stationarity assumed; one global contract delta per (role, verb); no runtime wiring.",
+"reason": "core/agent_view_ledger.py effect-contract ledger: per-(role,verb) counters + backoff (automation_id,verb), Beta(1+hits,1+misses) posterior per predicted delta, dispute on contradiction (never auto-resolved; resolve is audit only), statuses predicted|supported|disputed|observed (observed only with explicit confirmed=True, never auto-promoted from ghosts/posteriors), ECE with equal-width bins; tools/av_ledger_demo.py on synthetic ghost_transitions: learned delta chkAgree=false, alpha 11 / beta 11, status disputed, 1 dispute (count 10), ECE 0.0 at 2 and 3 bins; 17 tests OK x2; synthetic only, H-AV5 not claimed; docs AGENT-VIEW-LEDGER-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first helper; no UI runtime changes",
+"agent_impact": "no",
+"agent_note": "Исследовательский журнал эффектов и синтетический калибратор; на поведение агента не влияет.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-591",
+"title": "AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update",
+"kind": "research",
+"goal": "From T-587 PARTIAL (f2297787 docs only; prototypes tools/av_event_invalidation_demo.py, tools/av_event_model_r0.py uncommitted, 14/16 controls pass, 2 failing fixture-state/recovery-model expectations): fix the two failing controls honestly (correct fixture expectations if code is right OR fix model logic; never weaken to hide bug), get 16/16 rc0, add unittest wrapper tests/test_av_event_invalidation.py running deterministic checks; commit model+demo+tests; update docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md with actual green run evidence; limitation design-only/synthetic, no runtime recovery claim. Pure stdlib, no network/UI.",
+"acceptance": "unittest tests.test_av_event_invalidation rc0 + log 16/16; report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1080,
+"created_at": "2026-12-20T02:27:27Z",
+"claimed_at": "2026-12-20T02:27:27Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -16082,7 +16266,35 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first helper; no UI runtime changes",
+"ui_note": "Outcome-first helper/probe; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-592",
+"title": "AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper",
+"kind": "research",
+"goal": "From T-580 PARTIAL (WinRT OCR types/languages present in PS5.1 but async bridge absent; pytesseract wheel recorded, bare tesseract absent). Owner mandate allows installs/network/temp. Options: (1) disposable temp venv pip install pytesseract+pillow and fetch portable tesseract binary (winget/choco/scoop or official portable zip into temp dir), run OCR on synthetic invoice PNG from tools/av_ocr_probe.py, record ms, CER/recall vs ground truth with tools/av_ocr_metrics.py; or (2) compile C# helper via Add-Type/pwsh WinRT await pattern for Windows.Media.Ocr. Update docs/nexus/AV-OCR-PROBE-R0.md with real results table and provenance (versions, hashes); if still unavailable honest PARTIAL with exact error. No secrets.",
+"acceptance": "doc updated with real ms/CER or honest PARTIAL; tools/tests rc0; report/evidence/result; commit+push.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1080,
+"created_at": "2026-12-20T02:27:27Z",
+"claimed_at": "2026-12-20T02:27:28Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first helper/probe; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
