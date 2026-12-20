@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
-"""T-649/T-647 retained read-only shell viewer. Text see/brief/delta, act only an inert intent.
+"""T-662/T-649/T-647 retained read-only shell viewer. Text see/brief/delta, act only an inert intent.
 No capture, OS input, UIA/OCR engine or LLM. Common text envelope is separate from strict T-620 body.
+
+Delta replay contract (T-662): replay_delta accepts EITHER a bare canonical render_screen body OR
+the full see(...) output carrying exactly one BANNER line. The banner is view framing only; it is
+stripped explicitly at this boundary and the strict T-620 parser still sees a bare body. Revision
+semantics: expected_rev, when given, is the expected revision of the RESULT body (the revision the
+delta declares), never of the input snapshot. Without expected_rev the declared delta-header
+revision is checked instead; a delta with no header preserves the input revision. Revisions are
+observed sequence numbers, so a delta declaring a revision below the input body's revision is
+refused as a rewind. The strict terminal parser is unchanged and still rejects the banner itself.
 """
 from __future__ import annotations
 import argparse,copy,hashlib,json,re
@@ -51,6 +60,9 @@ def _project(s):
     if s['source'] not in ('retained','ocr'):raise ViewError('unsupported source projection')
     focus=[e['eid'] for e in s['elements'] if e.get('focused') is True]
     if len(focus)>1:raise ViewError('more than one focused EID')
+    # Provenance vocabulary is closed: unknown element sources are refused, not relabelled ocr_simulated.
+    known={'ocr','retained','uia','ocr_simulated','oracle_simulated_fallback'}
+    if any(e['source'] not in known for e in s['elements']):raise ViewError('unsupported element source provenance')
     return {'rev':s['rev'],'focus':focus[0] if focus else '-','opaque_count':0 if s['complete'] else 1,'complete':s['complete'],'simulated':True,'source':'ocr_simulated','elements':{e['eid']:{**copy.deepcopy(e),'source':'ocr_simulated'} for e in s['elements']}}
 
 
@@ -78,17 +90,38 @@ def _body(text,expected_rev=None):
     return text
 
 
+def _declared_rev(delta_text):
+    """Revision claimed by a strict delta screen header, or None when the delta carries no header.
+    Malformed headers are left for the strict terminal parser to reject; this is a read-only peek.
+    """
+    if not isinstance(delta_text,str):return None
+    lines=delta_text.splitlines()
+    if not lines or not lines[0].startswith('screen '):return None
+    h=terminal.HEADER_RE.fullmatch(lines[0])
+    return int(h['rev']) if h and h['simulated']=='1' else None
+
+
 def replay_delta(old,delta_text,expected_rev=None):
     """Accept EITHER a bare canonical render_screen body OR the full see(...) output with the exact
     banner. Verify body header, then delegate strictly to T-620 replay_delta (no arbitrary banner
-    peeling there). Without explicit expected_rev read the declared revision from body header.
-    An absent delta preserves state and returns canonical plain render_screen (view banner is framing).
+    peeling there). expected_rev constrains the RESULT body revision (the revision the delta
+    declares); without it the delta's own declared header revision is checked, and a headerless
+    delta preserves the input revision. Revisions are observed sequence numbers: a delta declaring
+    a revision below the input body's revision is refused as a rewind. An absent delta preserves
+    state and returns canonical plain render_screen (view banner is framing).
     """
-    body=_body(old);h=HEADER_LINE.fullmatch(body.splitlines()[0]);rev=int(h[1]) if expected_rev is None else expected_rev
-    _body(body,rev)
+    if not isinstance(delta_text,str):raise ViewError('delta text must be str')
+    if expected_rev is not None and type(expected_rev) is not int:raise ViewError('expected revision must be int')
+    body=_body(old);old_rev=int(HEADER_LINE.fullmatch(body.splitlines()[0])[1])
+    declared=_declared_rev(delta_text)
+    if declared is not None and old_rev>declared:raise ViewError('delta would rewind observed revision')
     try:out=terminal.replay_delta(body,delta_text)
     except terminal.TerminalInput as exc:raise ViewError(str(exc)) from exc
-    _body(out,rev)
+    _body(out)
+    out_rev=int(HEADER_LINE.fullmatch(out.splitlines()[0])[1])
+    want=expected_rev if expected_rev is not None else declared
+    if want is not None and out_rev!=want:raise ViewError('body header revision mismatch')
+    if declared is not None and out_rev!=declared:raise ViewError('body header revision mismatch')
     return out
 
 
@@ -160,7 +193,14 @@ def evidence_history(path,trace=None):
     """T-635 own-window event projection. Optional report validation against original final_state."""
     raw=path.read_bytes();ticks=[json.loads(x) for x in raw.decode('utf8').splitlines() if x.strip()];snaps=derive_order(ticks);recorded=False
     if trace is not None:
-        obj=json.loads(trace.read_text(encoding='utf8'));recorded=obj.get('trace')==ticks;final=obj.get('final_state')
+        try:obj=json.loads(trace.read_text(encoding='utf8'))
+        except json.JSONDecodeError as exc:raise ViewError('report is not valid JSON') from exc
+        # Report trace frames carry a volatile derived 'delta' text field that events.jsonl ticks
+        # do not; compare the public envelope {phase,frame,events,rois} after dropping only that key.
+        tr=obj.get('trace')
+        public=[{k:val for k,val in f.items() if k!='delta'} if isinstance(f,dict) else f for f in tr] if isinstance(tr,list) else tr
+        recorded=public==ticks
+        final=obj.get('final_state')
         if recorded and isinstance(final,dict) and isinstance(final.get('elements'),(dict,list)):
             raw_els=final['elements'];source_dict=raw_els if isinstance(raw_els,dict) else {e['eid']:e for e in raw_els}
             norm={k:_row({'eid':k,'text':v['text'],'rect_px':v.get('rect_px'),'role':v.get('role','text'),'source':v.get('source','ocr'),'conf':v.get('conf',1.0),**{f:v[f] for f in ('enabled','selected') if f in v}}) for k,v in source_dict.items()}
@@ -194,7 +234,9 @@ def command(line,history):
 def load_history(state_file=None,events_file=None,report=None):
     h={}
     if state_file:
-        q=json.loads(Path(state_file).read_text(encoding='utf8'));vals=q.values() if isinstance(q,dict) and q and all(k.isdigit() for k in q) else [q]
+        try:q=json.loads(Path(state_file).read_text(encoding='utf8'))
+        except json.JSONDecodeError as exc:raise ViewError('state file is not valid JSON') from exc
+        vals=q.values() if isinstance(q,dict) and q and all(k.isdigit() for k in q) else [q]
         for v in vals:
             st=_snapshot(v)
             if not isinstance(v.get('source'),str) or not v['source'] or v['source'] not in ('ocr','retained'):raise ViewError('native snapshot requires recorded source')

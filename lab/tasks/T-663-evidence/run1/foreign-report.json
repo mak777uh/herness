@@ -1,0 +1,336 @@
+{
+ "schema": "agentview.foreign-capture-probe.v1",
+ "probe_text": "HERNESS FOREIGN CAPTURE PROBE 12345",
+ "occluder_text": "T663 OCCLUDER DECOY",
+ "frames_requested": 3,
+ "occlude": true,
+ "runs": [
+  {
+   "frame": 0,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 513.63,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.031,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.08,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 670.73,
+     "ocr_class": "exact",
+     "png": "f0_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 286.05,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.198,
+     "mean_luma": 203.43,
+     "luma_stddev": 96.15,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 207.71,
+     "ocr_class": "exact",
+     "png": "f0_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 14.8,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.002,
+     "near_black_pct": 0.304,
+     "mean_luma": 38.11,
+     "luma_stddev": 43.05,
+     "ocr": "1)\r\nlg\r\n’ = Mera\r\n+ I\r\n4 You made us #1. Now let's make your gam:\r\nMake a cozy farm that plots revenge\r\n+ Wanaka 1.0 Lite v *@ Plan v\r\n3 {£ Guide a robot through puzzles using magnet... 4 Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+     "ocr_ms": 570.31,
+     "ocr_class": "no-match",
+     "png": "f0_dxgi_region.png"
+    }
+   }
+  },
+  {
+   "frame": 1,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 371.0,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.032,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.12,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 442.57,
+     "ocr_class": "exact",
+     "png": "f1_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 313.42,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.198,
+     "mean_luma": 203.48,
+     "luma_stddev": 96.16,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 227.59,
+     "ocr_class": "exact",
+     "png": "f1_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 4.7,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.004,
+     "near_black_pct": 0.34,
+     "mean_luma": 38.17,
+     "luma_stddev": 43.12,
+     "ocr": "1)\r\nr '\r\n: 5S Tas\r\n+ I\r\n4 You made us #1. Now let's make your gam:\r\nBuild a parkour route across living sofas\r\n++ Wanaka 1.0 Lite v O Plan v\r\n5 {£ Guide a robot through puzzles using magneti... @ Slide a penguin through an icy obstacle course & Create a realistic mountain racer: ut\r\n> Featured Weekly Hot Multiplayer Q",
+     "ocr_ms": 598.6,
+     "ocr_class": "no-match",
+     "png": "f1_dxgi_region.png"
+    }
+   }
+  },
+  {
+   "frame": 2,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 399.75,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.032,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.12,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 594.24,
+     "ocr_class": "exact",
+     "png": "f2_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 445.48,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.198,
+     "mean_luma": 203.48,
+     "luma_stddev": 96.16,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 236.02,
+     "ocr_class": "exact",
+     "png": "f2_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 4.4,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.003,
+     "near_black_pct": 0.319,
+     "mean_luma": 37.97,
+     "luma_stddev": 42.81,
+     "ocr": "1)\r\n4 You made us #1. Now let's make your gam\r\nInvent a puzzle that argues back\r\n+ Wanaka 1.0 Lite v *@ Plan v\r\n3 {£ Guide a robot through puzzles using magnet... 4 Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+     "ocr_ms": 498.86,
+     "ocr_class": "no-match",
+     "png": "f2_dxgi_region.png"
+    }
+   }
+  }
+ ],
+ "window": {
+  "launcher_pid": 30984,
+  "window_pid": 26604,
+  "hwnd": 46149756,
+  "title": "av_foreign_probe_input.txt — Блокнот",
+  "class": "Notepad",
+  "window_rect": [
+   195,
+   195,
+   1440,
+   739
+  ],
+  "client_rect": [
+   203,
+   195,
+   1424,
+   731
+  ],
+  "iconic": false
+ },
+ "occlusion": {
+  "attempted": true,
+  "decoy_rect": [
+   555,
+   379,
+   720,
+   369
+  ],
+  "runs": [
+   {
+    "frame": 0,
+    "paths": {
+     "pw_renderfullcontent": {
+      "rc": 1,
+      "ms": 377.85,
+      "w": 1424,
+      "h": 731,
+      "pixels": 1040944,
+      "pure_black_pct": 0.031,
+      "near_black_pct": 0.031,
+      "mean_luma": 246.48,
+      "luma_stddev": 14.08,
+      "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+      "ocr_ms": 579.0,
+      "ocr_class": "exact",
+      "png": "occ0_pw_fullcontent.png"
+     },
+     "dxgi_region": {
+      "ms": 6.11,
+      "w": 1440,
+      "h": 739,
+      "pixels": 1064160,
+      "pure_black_pct": 0.002,
+      "near_black_pct": 0.306,
+      "mean_luma": 38.34,
+      "luma_stddev": 43.56,
+      "ocr": "1)\r\n3 {\r\n4 You made us #1. Now let's make your gam\r\nInvent\r\n+ Wanaka 1.0 Lite v *@ Plan v\r\n5 ££ Guide a robot through puzzles using magneti.... 4 Slide a penguin through an icy obstacle course Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+      "ocr_ms": 443.74,
+      "ocr_class": "no-match",
+      "png": "occ0_dxgi_region.png",
+      "has_occluder_text": false
+     }
+    }
+   },
+   {
+    "frame": 1,
+    "paths": {
+     "pw_renderfullcontent": {
+      "rc": 1,
+      "ms": 318.1,
+      "w": 1424,
+      "h": 731,
+      "pixels": 1040944,
+      "pure_black_pct": 0.031,
+      "near_black_pct": 0.031,
+      "mean_luma": 246.48,
+      "luma_stddev": 14.08,
+      "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+      "ocr_ms": 438.66,
+      "ocr_class": "exact",
+      "png": "occ1_pw_fullcontent.png"
+     },
+     "dxgi_region": {
+      "ms": 4.3,
+      "w": 1440,
+      "h": 739,
+      "pixels": 1064160,
+      "pure_black_pct": 0.005,
+      "near_black_pct": 0.34,
+      "mean_luma": 38.1,
+      "luma_stddev": 43.02,
+      "ocr": "1)\r\nwie\r\n4 You made us #1. Now let's make your gam\r\nDesign a city that snacks on itself\r\n++ Wanaka 1.0 Lite v O Plan v\r\n3 {£ Guide a robot through puzzles using magnet... 4 Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+      "ocr_ms": 493.1,
+      "ocr_class": "no-match",
+      "png": "occ1_dxgi_region.png",
+      "has_occluder_text": false
+     }
+    }
+   }
+  ]
+ },
+ "negative_controls": {
+  "black_frame": {
+   "png": "neg_black.png",
+   "ocr": "",
+   "ocr_ms": 233.4,
+   "class": "empty",
+   "must_not_match": true
+  },
+  "covered_frame": {
+   "png": "neg_covered.png",
+   "src": "f2_dxgi_region.png",
+   "ocr": "4 @\r\n#1}\r\n«\r\nNow let' k\r\n. NOW letTS Make your gam\r\nmiveMt @ pucere wie aryucs vaun\r\n++ Wanaka 1.0 Lite v @ Plan v\r\n3 {£ Guide a robot through puzzles using magnet... @ Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+   "ocr_ms": 849.23,
+   "class": "no-match",
+   "must_not_match": true
+  }
+ },
+ "summary": {
+  "pw_renderfullcontent": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 428.13,
+   "pure_black_pct_mean": 0.031,
+   "mean_luma_mean": 246.48,
+   "luma_stddev_mean": 14.11,
+   "ocr_classes": [
+    "exact",
+    "exact",
+    "exact"
+   ],
+   "ocr_exact": 3,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8"
+   ]
+  },
+  "pw_clientonly": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 348.32,
+   "pure_black_pct_mean": 18.197,
+   "mean_luma_mean": 203.46,
+   "luma_stddev_mean": 96.16,
+   "ocr_classes": [
+    "exact",
+    "exact",
+    "exact"
+   ],
+   "ocr_exact": 3,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "HERNESS FOREIGN CAPTURE PROBE 12345",
+    "HERNESS FOREIGN CAPTURE PROBE 12345",
+    "HERNESS FOREIGN CAPTURE PROBE 12345"
+   ]
+  },
+  "dxgi_region": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 7.97,
+   "pure_black_pct_mean": 0.003,
+   "mean_luma_mean": 38.08,
+   "luma_stddev_mean": 42.99,
+   "ocr_classes": [
+    "no-match",
+    "no-match",
+    "no-match"
+   ],
+   "ocr_exact": 0,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "1)\r\nlg\r\n’ = Mera\r\n+ I\r\n4 You made us #1. Now let's make your gam:\r\nMake a cozy farm that plots revenge\r\n+ Wanaka 1.0 Lite v *@ Plan v\r\n3 {£ Guide a robot through puzzles using magnet... 4 Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q",
+    "1)\r\nr '\r\n: 5S Tas\r\n+ I\r\n4 You made us #1. Now let's make your gam:\r\nBuild a parkour route across living sofas\r\n++ Wanaka 1.0 Lite v O Plan v\r\n5 {£ Guide a robot through puzzles using magneti... @ Slide a penguin through an icy obstacle course & Create a realistic mountain racer: ut\r\n> Featured Weekly Hot Multiplayer Q",
+    "1)\r\n4 You made us #1. Now let's make your gam\r\nInvent a puzzle that argues back\r\n+ Wanaka 1.0 Lite v *@ Plan v\r\n3 {£ Guide a robot through puzzles using magnet... 4 Slide a penguin through an icy obstacle course ® Create a realistic mountain racer: u\r\n> Featured Weekly Hot Multiplayer Q"
+   ]
+  }
+ }
+}

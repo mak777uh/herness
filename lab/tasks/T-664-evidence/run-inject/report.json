@@ -1,0 +1,437 @@
+{
+ "schema": "agentview.sequence-state.v1",
+ "title": "AV shell seq state",
+ "hwnd": 106897556,
+ "top_hwnd": 155069754,
+ "pid": 28384,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "decoy": "none",
+ "inject": "occlude",
+ "sequence": [
+  "check_on",
+  "check_off",
+  "save_2026",
+  "save_2027",
+  "clear"
+ ],
+ "full_frames_saved": false,
+ "steps": [
+  {
+   "step": "check_on",
+   "kind": "checkbox",
+   "attempt": 2,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "on",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 391.29,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 380.09,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1469.95,
+    "dispatch_ms": 53.844,
+    "settle_s": 0.4,
+    "cursor_after": [
+     164,
+     233
+    ]
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "OFF",
+    "state_after": "ON",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state OFF->ON as expected, caption matches"
+   }
+  },
+  {
+   "step": "check_off",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "off",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 416.74,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 633.84,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1687.4,
+    "dispatch_ms": 32.094,
+    "settle_s": 0.4,
+    "cursor_after": [
+     164,
+     233
+    ]
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "ON",
+    "state_after": "OFF",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state ON->OFF as expected, caption matches"
+   }
+  },
+  {
+   "step": "save_2026",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2026.",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 485.21,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  },
+  {
+   "step": "save_2027",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2027.",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 432.11,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  },
+  {
+   "step": "clear",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    132,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Invoice export",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 343.22,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "step": "check_on",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "on",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "rf oo",
+     "caption_ms": 510.11,
+     "caption_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=58470812)",
+    "click_sent": false
+   }
+  },
+  {
+   "step": "check_on",
+   "kind": "checkbox",
+   "attempt": 2,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "on",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 391.29,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 380.09,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1469.95,
+    "dispatch_ms": 53.844,
+    "settle_s": 0.4,
+    "cursor_after": [
+     164,
+     233
+    ]
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "OFF",
+    "state_after": "ON",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state OFF->ON as expected, caption matches"
+   }
+  },
+  {
+   "step": "check_off",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "off",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 416.74,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 633.84,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1687.4,
+    "dispatch_ms": 32.094,
+    "settle_s": 0.4,
+    "cursor_after": [
+     164,
+     233
+    ]
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "ON",
+    "state_after": "OFF",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state ON->OFF as expected, caption matches"
+   }
+  },
+  {
+   "step": "save_2026",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2026.",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 485.21,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  },
+  {
+   "step": "save_2027",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2027.",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 432.11,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  },
+  {
+   "step": "clear",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    132,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Invoice export",
+   "reads": {
+    "before": {
+     "title_text": "a",
+     "title_ms": 343.22,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {},
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "reason": "refused: anchor-occluded (other, hwnd=186585524)",
+    "click_sent": false
+   }
+  }
+ ],
+ "occlusion": {
+  "visible_fraction": 1.0,
+  "plan": {
+   "state_reads": "dxgi",
+   "verdict_reads": "dxgi",
+   "diff": "dxgi",
+   "clip_for_state": false,
+   "reason": "no occlusion detected"
+  },
+  "enum_count": 20
+ },
+ "inject_occluder": {
+  "rect_window": [
+   15,
+   96,
+   135,
+   136
+  ],
+  "kind": "own Toplevel"
+ },
+ "reobserve": {
+  "after_step": "check_on",
+  "reason": "occluder removed; fresh observation"
+ },
+ "widget_after": {
+  "label": "Invoice export",
+  "status": ""
+ },
+ "verdict": {
+  "verdict": "UNKNOWN",
+  "confirmed": false,
+  "reason": "one or more steps UNKNOWN/refused — no blind retry claimed"
+ },
+ "tk_state": {
+  "save": 0,
+  "clear": 0,
+  "check_var": false
+ }
+}

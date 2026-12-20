@@ -1,0 +1,452 @@
+{
+ "schema": "agentview.sequence-state.v1",
+ "title": "AV shell seq state",
+ "hwnd": 97332162,
+ "top_hwnd": 376312946,
+ "pid": 23980,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "decoy": "none",
+ "inject": "none",
+ "sequence": [
+  "check_on",
+  "check_off",
+  "save_2026",
+  "save_2027",
+  "clear"
+ ],
+ "full_frames_saved": false,
+ "steps": [
+  {
+   "step": "check_on",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "on",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 301.53,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 233.54,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1193.0,
+    "dispatch_ms": 37.731,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "OFF",
+    "state_after": "ON",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state OFF->ON as expected, caption matches"
+   }
+  },
+  {
+   "step": "check_off",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "off",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 239.97,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 209.71,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1083.03,
+    "dispatch_ms": 31.27,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "ON",
+    "state_after": "OFF",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state ON->OFF as expected, caption matches"
+   }
+  },
+  {
+   "step": "save_2026",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2026.",
+   "reads": {
+    "before": {
+     "title_text": "Invoice export",
+     "title_ms": 229.59,
+     "title_match": false,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2026.",
+     "title_ms": 239.86,
+     "title_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1122.07,
+    "dispatch_ms": 31.122,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "click_sent": true,
+    "title_before": "Invoice export",
+    "title_after": "Export saved. Invoice 2026.",
+    "reason": "title reads expected 'Export saved. Invoice 2026.' after click"
+   }
+  },
+  {
+   "step": "save_2027",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2027.",
+   "reads": {
+    "before": {
+     "title_text": "Export saved. Invoice 2026.",
+     "title_ms": 271.68,
+     "title_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 324.22,
+     "title_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1266.05,
+    "dispatch_ms": 36.663,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "click_sent": true,
+    "title_before": "Export saved. Invoice 2026.",
+    "title_after": "Export saved. Invoice 2027.",
+    "reason": "precondition already satisfied — expected state present before click"
+   }
+  },
+  {
+   "step": "clear",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    132,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Invoice export",
+   "reads": {
+    "before": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 422.34,
+     "title_match": false,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 314.74,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1383.09,
+    "dispatch_ms": 31.35,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "MISMATCH",
+    "confirmed": false,
+    "click_sent": true,
+    "title_before": "Export saved. Invoice 2027.",
+    "title_after": "Export saved. Invoice 2027.",
+    "reason": "title after click does not match 'Invoice export'"
+   }
+  }
+ ],
+ "attempts": [
+  {
+   "step": "check_on",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "on",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 301.53,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 233.54,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1193.0,
+    "dispatch_ms": 37.731,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "OFF",
+    "state_after": "ON",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state OFF->ON as expected, caption matches"
+   }
+  },
+  {
+   "step": "check_off",
+   "kind": "checkbox",
+   "attempt": 1,
+   "point_window": [
+    75,
+    115
+   ],
+   "expect_state": "off",
+   "expect_title": null,
+   "reads": {
+    "before": {
+     "state": "ON",
+     "ink_dark": 20,
+     "caption_text": "¥ Auto-expo!",
+     "caption_ms": 239.97,
+     "caption_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "state": "OFF",
+     "ink_dark": 0,
+     "caption_text": "T™ Auto-expo!",
+     "caption_ms": 209.71,
+     "caption_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1083.03,
+    "dispatch_ms": 31.27,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "state_before": "ON",
+    "state_after": "OFF",
+    "caption_ok": true,
+    "click_sent": true,
+    "reason": "state ON->OFF as expected, caption matches"
+   }
+  },
+  {
+   "step": "save_2026",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2026.",
+   "reads": {
+    "before": {
+     "title_text": "Invoice export",
+     "title_ms": 229.59,
+     "title_match": false,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2026.",
+     "title_ms": 239.86,
+     "title_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1122.07,
+    "dispatch_ms": 31.122,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "click_sent": true,
+    "title_before": "Invoice export",
+    "title_after": "Export saved. Invoice 2026.",
+    "reason": "title reads expected 'Export saved. Invoice 2026.' after click"
+   }
+  },
+  {
+   "step": "save_2027",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    52,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Export saved. Invoice 2027.",
+   "reads": {
+    "before": {
+     "title_text": "Export saved. Invoice 2026.",
+     "title_ms": 271.68,
+     "title_match": true,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 324.22,
+     "title_match": true,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1266.05,
+    "dispatch_ms": 36.663,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "UNKNOWN",
+    "confirmed": false,
+    "click_sent": true,
+    "title_before": "Export saved. Invoice 2026.",
+    "title_after": "Export saved. Invoice 2027.",
+    "reason": "precondition already satisfied — expected state present before click"
+   }
+  },
+  {
+   "step": "clear",
+   "kind": "title",
+   "attempt": 1,
+   "point_window": [
+    132,
+    71
+   ],
+   "expect_state": null,
+   "expect_title": "Invoice export",
+   "reads": {
+    "before": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 422.34,
+     "title_match": false,
+     "capture": "dxgi"
+    },
+    "after": {
+     "title_text": "Export saved. Invoice 2027.",
+     "title_ms": 314.74,
+     "title_match": false,
+     "capture": "dxgi"
+    }
+   },
+   "timings_ms": {
+    "step_total_ms": 1383.09,
+    "dispatch_ms": 31.35,
+    "settle_s": 0.4
+   },
+   "verdict": {
+    "verdict": "MISMATCH",
+    "confirmed": false,
+    "click_sent": true,
+    "title_before": "Export saved. Invoice 2027.",
+    "title_after": "Export saved. Invoice 2027.",
+    "reason": "title after click does not match 'Invoice export'"
+   }
+  }
+ ],
+ "occlusion": {
+  "visible_fraction": 1.0,
+  "plan": {
+   "state_reads": "dxgi",
+   "verdict_reads": "dxgi",
+   "diff": "dxgi",
+   "clip_for_state": false,
+   "reason": "no occlusion detected"
+  },
+  "enum_count": 20
+ },
+ "widget_after": {
+  "label": "Export saved. Invoice 2027.",
+  "status": "Saved"
+ },
+ "verdict": {
+  "verdict": "UNKNOWN",
+  "confirmed": false,
+  "reason": "one or more steps UNKNOWN/refused — no blind retry claimed"
+ },
+ "tk_state": {
+  "save": 3,
+  "clear": 0,
+  "check_var": false
+ }
+}

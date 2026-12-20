@@ -21,7 +21,7 @@ Reading order for the story: `AV-SHELL-R0-SYNTHESIS.md` (Russian, owner-facing s
 | `tools/av_shell_task.py` | `agentview.shell-task.v1` | T-635: multi-element persistent state on own Tk 560×220 — stable eids across frames (IoU≥0.30, centre shift≤0.60·h, height ratio≤1.5, text sim≥0.25 or IoU≥0.5), appeared/changed/moved/gone events, guarded click→verify loop. | Initial scan **1551.11 ms** (3 band OCRs 403/458/398 ms); activation ~42 ms; dispatch **48.276 ms**; first changed frame **216.63 ms**; warm after-OCR **506.67 ms**; unchanged frames ~0.01 ms; el-1 kept SAME eid through `moved`+`changed`, gone 0 (T-635-evidence/run/task-report.json). Tests 17/17. | Small buttons OCR fragmentary ("Save Clear", "T Auto-export") → click geometry, not OCR-found target; one window; eids are per-run, not durable identity. Doc: `AV-SHELL-TASK-R0.md`. |
 | `tools/av_shell_attention.py` | none | T-633/T-636/T-643: attention policy for own two-window experiment — `changed_tiles` global vs ROI-only vs tight-mask routing, `target_score` normalisation (T-643: both sides `_vocab_key`, punctuation no longer breaks dictionary match). | T-636 live: ROI-only diff p50 **1.3169 ms**/p95 1.7854 vs global p50 **28.4832**/p95 66.9122; native fresh OCR 16 calls p50 **282.78 ms**/p95 357.99, raw exact 16/16; ROI-only missed **0** target changes; tight mask routed 16 + 0 background but 1016 unknown-cell occurrences (T-636-evidence/attention-live.json). | PARTIAL: sparse static mask → unknown-cell flood; no broad classifier; timings from one own fixture pair. Doc: `AV-SHELL-ATTENTION-R0.md`, tests `test_t636_attention_policy` + `test_av_shell_attention_r0`. |
 | `tools/av_shell_v1.py` | `agentview.shell-v1.v1` | T-646 + T-651: unified own-window CLI — DXGI capture of own rect only (policy B) → tile diff → changed-ROI OCR → persistent eids → terminal screen/delta → `--brief`/`--json`/`--watch-seconds` → guarded click via `run_action_loop` → CONFIRMED. T-651: OCR warm-up before timing + `events.agent.jsonl` (exactly {rev,op,eid,text,rect}). | Warm run (T-651, supersedes cold-ish): warmup OCR **156.46 ms**; initial scan **671.34 ms**; dispatch **37.306 ms**; action→first changed **821.94 ms**; changed-frame latency **204.01 ms**; warm ROI OCR **187.82 ms**; total after action **2640.19 ms** incl 1 s watch; unchanged frames ~11 ms (T-646-evidence/run + report.json, T-651 evidence). Tests 13/13 + hardening 10/10. | Own single window; geometry-based click point; OCR fragmentary on small controls; timings vary run to run; no runtime wiring beyond CLI. Doc: `AV-SHELL-V1-R0.md`. |
-| `tools/av_shell_view.py` | none (consumes `agentview.shell-v1.v1` evidence) | T-647 + T-649: agent-facing view over saved T-635 revisions — `see` (screen snapshot at rev), `brief` (<500 B compact state), `delta`. | Works on real retained evidence: see r2 **325 B** (256 B body), brief r2 **113 B ≈ 29 est. tokens** (T-647-evidence). Delta `~set el-1` 143 B renders but full envelope fails `replay_delta` header check. | **PARTIAL both rounds**: 14 prepared tests → 4 OK/2 FAIL/8 ERROR (T-647); T-649 rewrite → 6 OK/3 FAIL/6 ERROR, `delta1→2` rc2 "body header revision mismatch". see/brief accepted; delta replay not green. Docs: `AV-AGENT-VIEW-R0.md`, `AGENT-VIEW-R0.md`. |
+| `tools/av_shell_view.py` | none (consumes `agentview.shell-v1.v1` evidence) | T-647 + T-649 + T-662: agent-facing view over saved T-635 revisions — `see` (screen snapshot at rev), `brief` (<500 B compact state), `delta`. | Works on real retained evidence: see r2 **325 B** (256 B body), brief r2 **113 B ≈ 29 est. tokens** (T-647-evidence). Delta `~set el-1` replays green: CLI `delta 1 2` rc0 (T-662-evidence). | **see/brief/delta green offline (T-662)**: 36/36 tests OK (21 view incl. 6 new T-662 regression + 15 terminal); history: T-647 4/14, T-649 6/15. Strict `av_screen_terminal` unchanged — it still rejects the banner itself. Remaining PARTIAL scope: offline projection only, no live agent/runtime proof. Docs: `AV-AGENT-VIEW-R0.md`, `AGENT-VIEW-R0.md`. |
 | `tools/av_shell_sequence.py` | none | T-648: bounded own-window multi-step sequence (Idle→Step1..3→Done) with deterministic planner, one click per observation token, UNKNOWN → fresh re-observe, no blind retry, no action after DONE. | 9 DXGI+OCR reads (Idle,Idle,Step1,Step1,Step2,Step3,Step3,Done,Done); 4 own-Tk command attempts (2 busy→UNKNOWN, 1 accepted, 1 busy); median grab **3.955 ms**, OCR **168.151 ms**, grab→OCR **176.928 ms**, full round incl settle median **341.926 ms** (n small) (T-648-evidence). | **PARTIAL**: busy/disabled simulated by own handlers + gray paint, not real OS disable; no real successful Finish handler; large-label OCR only, buttons by geometry; final driver exited 2 on a wrong optional assertion (raw shows Done=SUCCESS/no-click both times). Doc: `AV-SHELL-SEQUENCE-R0.md`. |
 | `tools/av_shell_smoke.py` | smoke-results.json (own format) | T-653: read-only offline runner — 7 fixed unittest modules + saved-evidence contract checks, nonzero rc on red. | Seven modules **98 tests OK(rc=0)** individually (13+10+17+16+11+15+16); smoke table itself **5/15 rc1**; helper tests 6 OK/2 FAIL/2 ERROR — defects in the *verifier packaging*, not the modules (T-653-evidence/smoke-results.json, smoke-table.txt). | **PARTIAL, known-broken**: parser treated `OK(skipped=0)` as FAILED; expected T-635 frame template 0..4 vs real 1..5; T-636/mutation negatives misaligned. Fix in flight under **T-661** (claimed, no result.json yet). Doc: `AV-SHELL-SMOKE-R0.md`. |
 | `tools/av_click_text.py` | `agentview.click-text.v1` | T-654: click-by-OCR-text — DXGI own-rect capture → band OCR with TSV word boxes → find requested text → guarded SendInput at OCR bbox centre → fresh capture → verdict CONFIRMED only if expected new text appears. | Save ×3 CONFIRMED (bbox [34,66,36,13], anchor [52,72], dispatch 36.53/47.34/38.86 ms, first changed 195.78/206.68/203.70 ms); Clear CONFIRMED (dispatch 35.16 ms, first changed 194.32 ms); Delete → OCR miss → refused, **0 clicks**, UNKNOWN. 4/4 addressed clicks, 1/1 absent refused. Per-call OCR ~190–265 ms (T-654-evidence/run_*/report.json). Tests 11/11. | Own Tk plain-text Save/Clear/title only; bands are known layout (WHERE from layout, WHICH from text); no screen-wide arbitrary search; run_save3 frames 3–4 a foreign window overlapped → band OCR read foreign text (verdict from frame 1 still correct — documented); DWM/SM_SWAPBUTTON quirks. Doc: `AV-SHELL-CLICKTEXT-R0.md`. |
@@ -48,7 +48,7 @@ T-627 av_shell_pilot ── T-631 av_shell_action ── T-635 av_shell_task ─
         │              (T-638 adapters, T-641 opt-in gate)         │                  (av_shell_attention, T-643)
         │                                                          ▼
         │                                          T-646 av_shell_v1 (CLI: capture→diff→OCR→eid→view→click→verdict)
-        │                                                   │  T-647/T-649 av_shell_view (PARTIAL: see/brief ok, delta replay broken)
+        │                                                   │  T-647/T-649/T-662 av_shell_view (see/brief/delta green offline; no live agent)
         │                                                   │  T-651 hardening (warmup, events.agent.jsonl)
         │                                                   │  T-648 av_shell_sequence (PARTIAL: guarded multi-step)
         │                                                   ▼
@@ -79,10 +79,17 @@ and re-validates saved evidence JSON.
    unittest-output parser treats `OK (skipped=0)` as FAILED; it expects the T-635 frame template
    `0..4` while the real artifact is `1..5`; T-636/mutation negative checks are misaligned. The seven
    underlying modules are green (98 tests). **T-661 is claimed, not finished** — no result.json.
-2. **Foreign-window capture untested.** Every live number in this table comes from our own Tk
-   windows. PrintWindow is known to be able to return black on foreign/other-toolkit windows
-   (documented as a limit in T-656/T-657, never measured against a real third-party app). DXGI
-   foreign-content OCR was observed only accidentally (T-654 run_save3 overlap contamination).
+2. **Foreign-window capture — first measurement done (T-663 PASS).**
+   `docs/nexus/AV-SHELL-FOREIGN-CAPTURE-R0.md` + `tools/av_foreign_probe.py` measured all three
+   capture paths against a real foreign WinUI window (own spawned notepad.exe, 3 runs/path):
+   PrintWindow(PW_RENDERFULLCONTENT) OCR-exact 11/11 incl. under verified occlusion (~0.3–0.9 s);
+   PW_CLIENTONLY exact 9/9 with a constant 18.2% black band; DXGI ~30–100× faster but returns the
+   *composited topmost* surface, not the target (foreign pixels captured 3/3 when unraised;
+   probe text lost under occlusion 2/2 where PW stayed exact). Limits: ONE foreign toolkit
+   (notepad/WinUI); GPU/Electron/Qt untested; Store-Notepad re-parenting noted. The
+   `printwindow_clip` policy branch is now measured-supported for this class — not a general
+   guarantee. DXGI's occlusion gate (`visible_fraction`/`WindowFromPoint`) proved necessary live:
+   z-order on this desktop is unstable.
 3. **No runtime wiring into a persistent agent loop.** `av_shell_v1` is a per-invocation CLI;
    `run_action_loop` exists but the opt-in live bridge (`HARNESS_AV_ACTION_LOOP=1`, T-641) fails
    closed — real live adapters through it are not implemented. Nothing runs unattended.
@@ -92,9 +99,11 @@ and re-validates saved evidence JSON.
    ~200 ms OCR + ~200 ms frame latency on this fixture; cold scans are 650–1550 ms; small-button and
    checkbox-caption OCR is geometry-bound (T-652/T-658) and just failed live in T-659's first run.
    SM_SWAPBUTTON=1 host quirk requires RIGHT-button SendInput flags.
-6. **`av_shell_view` delta replay contract still red** (T-647/T-649 PARTIAL): `see`/`brief` work on
-   real evidence; `delta` envelope with banner fails `replay_delta` ("body header revision
-   mismatch" / "invalid terminal header"). `av_screen_terminal` strict parser unchanged by design.
+6. ~~**`av_shell_view` delta replay contract still red**~~ **RESOLVED T-662**: `see`/`brief`/`delta`
+   work on real T-635 evidence — CLI `delta 1 2` rc0, 36/36 tests OK. Root cause was viewer-side:
+   `expected_rev` was checked against the INPUT body header instead of the RESULT revision, and
+   there was no rewind guard. Fixed in `av_shell_view.replay_delta` only;
+   `av_screen_terminal` strict parser unchanged and still rejects the banner itself.
 7. **In-flight tasks with evidence but no verdict:** T-659 (one live run, refused honestly) and
    T-661 (claimed, no evidence dir yet). Six `tools/av_checkbox_*.py` sibling probes are untracked
    WIP not referenced by any result.

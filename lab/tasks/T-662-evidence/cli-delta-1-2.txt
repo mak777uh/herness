@@ -1,0 +1,2 @@
+screen rev=2 cursor=- focus=- opaque=0 simulated=1
+~set el-1 [el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000

@@ -1,0 +1,339 @@
+{
+ "schema": "agentview.foreign-capture-probe.v1",
+ "probe_text": "HERNESS FOREIGN CAPTURE PROBE 12345",
+ "occluder_text": "T663 OCCLUDER DECOY",
+ "frames_requested": 3,
+ "occlude": true,
+ "runs": [
+  {
+   "frame": 0,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 452.19,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.032,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.12,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 546.04,
+     "ocr_class": "exact",
+     "png": "f0_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 539.98,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.198,
+     "mean_luma": 203.43,
+     "luma_stddev": 96.15,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 381.88,
+     "ocr_class": "exact",
+     "png": "f0_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 8.93,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.033,
+     "near_black_pct": 0.049,
+     "mean_luma": 244.32,
+     "luma_stddev": 22.71,
+     "ocr": "S& 4 message (4): message (4): message (5): steam_appid steam_appid Language.ini goglog.ini  Actpadock AUDIT-OPEN avfol X op» + o ~\r\nalin Viamenute —_‘Fpocmorp My =v BIS © By & Jd e\r\nH\r\nHERNESS FOREIGN CAPTURE PROBE 12345 \\\r\nj\r\nK\r\nui\r\niF\r\nr\r\nT\r\n1\r\ni)\r\n«\r\no\r\nv\r\nie\r\ni\r\nCrpoka 1, cTon6eu1 36 cuMBonOB O6biuHbIi TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 703.46,
+     "ocr_class": "exact",
+     "png": "f0_dxgi_region.png"
+    }
+   }
+  },
+  {
+   "frame": 1,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 867.03,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.031,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.08,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 580.36,
+     "ocr_class": "exact",
+     "png": "f1_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 379.06,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.198,
+     "mean_luma": 203.48,
+     "luma_stddev": 96.16,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 221.68,
+     "ocr_class": "exact",
+     "png": "f1_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 8.41,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.01,
+     "near_black_pct": 0.025,
+     "mean_luma": 243.81,
+     "luma_stddev": 21.18,
+     "ocr": "—____\r\n_ o x\r\nport Lappid steam_appid Language.ini goglog.ini © Actpadocx  AUDIT-OPEN av_for x > eo\r\nHiv (=~ BIS @® Bry & a &\r\n¥\r\niF\r\n>\r\nfe\r\n>\r\n¥\r\no\r\n|\r\nCrpoxa 1, cron6ey1 36 camBon0B O6pIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 485.23,
+     "ocr_class": "no-match",
+     "png": "f1_dxgi_region.png"
+    }
+   }
+  },
+  {
+   "frame": 2,
+   "paths": {
+    "pw_renderfullcontent": {
+     "rc": 1,
+     "ms": 612.95,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 0.031,
+     "near_black_pct": 0.032,
+     "mean_luma": 246.48,
+     "luma_stddev": 14.12,
+     "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 412.25,
+     "ocr_class": "exact",
+     "png": "f2_pw_fullcontent.png"
+    },
+    "pw_clientonly": {
+     "rc": 1,
+     "ms": 667.39,
+     "w": 1424,
+     "h": 731,
+     "pixels": 1040944,
+     "pure_black_pct": 18.197,
+     "near_black_pct": 18.197,
+     "mean_luma": 203.49,
+     "luma_stddev": 96.15,
+     "ocr": "HERNESS FOREIGN CAPTURE PROBE 12345",
+     "ocr_ms": 325.98,
+     "ocr_class": "exact",
+     "png": "f2_pw_clientonly.png"
+    },
+    "dxgi_region": {
+     "ms": 4.79,
+     "w": 1440,
+     "h": 739,
+     "pixels": 1064160,
+     "pure_black_pct": 0.01,
+     "near_black_pct": 0.025,
+     "mean_luma": 243.81,
+     "luma_stddev": 21.18,
+     "ocr": "—____\r\n_ o x\r\nport Lappid steam_appid Language.ini goglog.ini © Actpadocx  AUDIT-OPEN av_for x > eo\r\nHiv (=~ BIS @® Bry & a &\r\n¥\r\niF\r\n>\r\nfe\r\n>\r\n¥\r\no\r\n|\r\nCrpoxa 1, cron6ey1 36 camBon0B O6pIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+     "ocr_ms": 668.95,
+     "ocr_class": "no-match",
+     "png": "f2_dxgi_region.png"
+    }
+   }
+  }
+ ],
+ "window": {
+  "launcher_pid": 4072,
+  "window_pid": 28012,
+  "hwnd": 1153048102,
+  "title": "av_foreign_probe_input.txt — Блокнот",
+  "class": "Notepad",
+  "window_rect": [
+   195,
+   195,
+   1440,
+   739
+  ],
+  "client_rect": [
+   203,
+   195,
+   1424,
+   731
+  ],
+  "set_foreground_rc": 0,
+  "wfp_centre_hwnd": 67251758,
+  "wfp_centre_is_self": true,
+  "iconic": false
+ },
+ "occlusion": {
+  "attempted": true,
+  "decoy_rect": [
+   555,
+   379,
+   720,
+   369
+  ],
+  "runs": [
+   {
+    "frame": 0,
+    "paths": {
+     "pw_renderfullcontent": {
+      "rc": 1,
+      "ms": 553.95,
+      "w": 1424,
+      "h": 731,
+      "pixels": 1040944,
+      "pure_black_pct": 0.031,
+      "near_black_pct": 0.032,
+      "mean_luma": 246.48,
+      "luma_stddev": 14.12,
+      "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+      "ocr_ms": 666.08,
+      "ocr_class": "exact",
+      "png": "occ0_pw_fullcontent.png"
+     },
+     "dxgi_region": {
+      "ms": 4.06,
+      "w": 1440,
+      "h": 739,
+      "pixels": 1064160,
+      "pure_black_pct": 0.063,
+      "near_black_pct": 0.252,
+      "mean_luma": 196.16,
+      "luma_stddev": 71.99,
+      "ocr": "poTopeanucti\r\n\r\n(e) 3aXOfMLb B 7)\r\n\r\nKHONKON ero K\r\n\r\n(c:) AbipKa fo cay\r\n\r\npeanuctuunas\r\n\r\nC) 6yaeT c noesp\r\npenbe coupét\r\n\r\nctune Call of [\r\n\r\nMaKCUManbHo\r\n\r\nBbirnageTb. Bc\r\n\r\nSee ©) MaKCVMaribHo\r\npoTopeanucti\r\n\r\nAo6uTeca, YTO\r\n\r\npoccuiickoro |",
+      "ocr_ms": 788.82,
+      "ocr_class": "no-match",
+      "png": "occ0_dxgi_region.png",
+      "has_occluder_text": false
+     }
+    }
+   },
+   {
+    "frame": 1,
+    "paths": {
+     "pw_renderfullcontent": {
+      "rc": 1,
+      "ms": 670.87,
+      "w": 1424,
+      "h": 731,
+      "pixels": 1040944,
+      "pure_black_pct": 0.031,
+      "near_black_pct": 0.032,
+      "mean_luma": 246.48,
+      "luma_stddev": 14.12,
+      "ocr": "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+      "ocr_ms": 970.25,
+      "ocr_class": "exact",
+      "png": "occ1_pw_fullcontent.png"
+     },
+     "dxgi_region": {
+      "ms": 8.67,
+      "w": 1440,
+      "h": 739,
+      "pixels": 1064160,
+      "pure_black_pct": 0.036,
+      "near_black_pct": 0.207,
+      "mean_luma": 203.0,
+      "luma_stddev": 62.58,
+      "ocr": "_—__\r\nport\r\n\r\nnoesjja 3a OKH\r\n\r\nQt oTopeanncty\r\n\r\n—_________—. (e) 3aXOfMWb B 7)\r\n\r\nKHONKON ero K\r\n\r\n(c:) AbipKa fo cay\r\n\r\npeanuctnunas\r\n\r\nC) 6yfeT c noesp\r\n\r\npenbe coupét\r\n\r\nctune Call of [\r\n\r\nMaKCVManbHo\r\n\r\na Bbirnagetp. Bc\r\n\r\na e- = MakcuManbHo\r\n\r\n> - oTopeanuctt\r\n\r\na y oOuTbCA, UTO\r\n\r\na : poccuiickoro |",
+      "ocr_ms": 871.93,
+      "ocr_class": "no-match",
+      "png": "occ1_dxgi_region.png",
+      "has_occluder_text": false
+     }
+    }
+   }
+  ]
+ },
+ "negative_controls": {
+  "black_frame": {
+   "png": "neg_black.png",
+   "ocr": "",
+   "ocr_ms": 672.2,
+   "class": "empty",
+   "must_not_match": true
+  },
+  "covered_frame": {
+   "png": "neg_covered.png",
+   "src": "f2_dxgi_region.png",
+   "ocr": "joglog.ini Actpa.docx  AUDIT-OPEN av_for > +\r\nso BY % Jd 8\r\nH\r\np\r\nK\r\nui\r\nis\r\nfs\r\nT\r\ni\r\nF\r\n«\r\nF\r\nie\r\n|\r\nCtpoka 1, cton6ey 1 36 CAMBONOB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+   "ocr_ms": 658.74,
+   "class": "no-match",
+   "must_not_match": true
+  }
+ },
+ "summary": {
+  "pw_renderfullcontent": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 644.06,
+   "pure_black_pct_mean": 0.031,
+   "mean_luma_mean": 246.48,
+   "luma_stddev_mean": 14.11,
+   "ocr_classes": [
+    "exact",
+    "exact",
+    "exact"
+   ],
+   "ocr_exact": 3,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+    "_ a x\r\na 4 message (4). message (4). message (5): steam_appid steam_appid Language.ini goglog.ini © Actpa.docx AUDIT-OPEN av_fol X > +\r\ndain = Viamennts —“Mpocmorp Hiv =- BIS @® By & a 8\r\nHERNESS FOREIGN CAPTURE PROBE 12345\r\nCrpoxa 1, cron6eu1 36 cumBonoB O6bIuHbIA TeKcT 100% Windows (CRLF) UTF-8"
+   ]
+  },
+  "pw_clientonly": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 528.81,
+   "pure_black_pct_mean": 18.197,
+   "mean_luma_mean": 203.47,
+   "luma_stddev_mean": 96.15,
+   "ocr_classes": [
+    "exact",
+    "exact",
+    "exact"
+   ],
+   "ocr_exact": 3,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "HERNESS FOREIGN CAPTURE PROBE 12345",
+    "HERNESS FOREIGN CAPTURE PROBE 12345",
+    "HERNESS FOREIGN CAPTURE PROBE 12345"
+   ]
+  },
+  "dxgi_region": {
+   "n": 3,
+   "rc_all_ok": true,
+   "ms_mean": 7.38,
+   "pure_black_pct_mean": 0.018,
+   "mean_luma_mean": 243.98,
+   "luma_stddev_mean": 21.69,
+   "ocr_classes": [
+    "exact",
+    "no-match",
+    "no-match"
+   ],
+   "ocr_exact": 1,
+   "ocr_partial": 0,
+   "ocr_raw": [
+    "S& 4 message (4): message (4): message (5): steam_appid steam_appid Language.ini goglog.ini  Actpadock AUDIT-OPEN avfol X op» + o ~\r\nalin Viamenute —_‘Fpocmorp My =v BIS © By & Jd e\r\nH\r\nHERNESS FOREIGN CAPTURE PROBE 12345 \\\r\nj\r\nK\r\nui\r\niF\r\nr\r\nT\r\n1\r\ni)\r\n«\r\no\r\nv\r\nie\r\ni\r\nCrpoka 1, cTon6eu1 36 cuMBonOB O6biuHbIi TeKcT 100% Windows (CRLF) UTF-8",
+    "—____\r\n_ o x\r\nport Lappid steam_appid Language.ini goglog.ini © Actpadocx  AUDIT-OPEN av_for x > eo\r\nHiv (=~ BIS @® Bry & a &\r\n¥\r\niF\r\n>\r\nfe\r\n>\r\n¥\r\no\r\n|\r\nCrpoxa 1, cron6ey1 36 camBon0B O6pIuHbIA TeKcT 100% Windows (CRLF) UTF-8",
+    "—____\r\n_ o x\r\nport Lappid steam_appid Language.ini goglog.ini © Actpadocx  AUDIT-OPEN av_for x > eo\r\nHiv (=~ BIS @® Bry & a &\r\n¥\r\niF\r\n>\r\nfe\r\n>\r\n¥\r\no\r\n|\r\nCrpoxa 1, cron6ey1 36 camBon0B O6pIuHbIA TeKcT 100% Windows (CRLF) UTF-8"
+   ]
+  }
+ }
+}

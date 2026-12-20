@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T08:10:57Z",
+"updated_at": "2026-12-20T08:24:25Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20959,6 +20959,216 @@
 "contract/schema note: validate_contract rules action/task/shell_live/shell_warm and validate_attention unchanged in strictness; only corrected to match committed artifact semantics (frame 'changed' bool type check, events.jsonl envelopes equal trace minus 'delta', A proxy count = pairs carrying target_OCR or A_background_triggered_target_ocr_as_baseline_proxy)",
 "positive+negative reruns: real run 15/15 PASS rc0 (smoke-results.json); negative controls in tests/test_av_shell_smoke.py — test_05 (FAILED/skip/ambiguous unittest output rejected), test_08 (failed module -> rc1), test_09 (synthetic root -> rc1, originals unmodified), test_10 (corrupt evidence -> rc1)",
 "tests rc0: python -B -m unittest tests.test_av_shell_smoke -> Ran 10 tests OK; 7 module suite 98 tests OK; combined run 108 tests OK"
+],
+"revision": 2
+},
+{
+"id": "T-662",
+"title": "VIEW-REPLAY-FINISH (P2, fix): complete stale T-649 — av_shell_view delta replay contract still red: replay_delta must accept full render_screen output carrying the view banner (viewer strips/adapts banner explicitly) OR av_screen_terminal stays strict and viewer normalizes; turn T-647 leftover 4 OK/2 FAIL/8 ERROR suite green or honestly reclassify residuals; drop WIP; update AV-AGENT-VIEW-R0 doc; tests; honest verdict",
+"kind": "fix",
+"goal": "finish T-649 PARTIAL defect recorded in AV-SHELL-INVENTORY-R0 gap 6: tools/av_shell_view.py delta envelope vs core/av_screen_terminal.replay_delta 'body header revision mismatch'/'invalid terminal header'. Offline pure-python fix only — no live GUI/OCR/click. Locate the exact mismatch (banner/header revision accounting), pick the minimal correct contract (prefer viewer-side normalization keeping av_screen_terminal strict), fix, rerun the failing unittest modules until green or document precisely which remain red and why. >=6 regression tests incl. negative control (banner-less delta still works, corrupt header still rejected). Doc docs/nexus/AV-AGENT-VIEW-R0.md status section updated. Evidence lab/tasks/T-662-evidence; result.json per protocol; commit+push after gates. Do NOT touch board.json — lead runs claim/finish.",
+"acceptance": "failing modules green rc0 or honest typed PARTIAL naming residual defects; new tests >=6 rc0; doc updated; report/result draft; honest verdict",
+"status": "done",
+"owner": "executor-code",
+"impact": 4,
+"cost": "S",
+"tie": 1200,
+"created_at": "2026-12-20T08:12:24Z",
+"claimed_at": "2026-12-20T08:12:33Z",
+"finished_at": "2026-12-20T08:24:00Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-662-evidence/tests-before.log",
+"rc": 1,
+"sha256": "399a4b60740b48991275e72ae0013e030d7631fe3bcccdd54e446229c047b7e9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-662-evidence/tests-after.log",
+"rc": 0,
+"sha256": "a439891d95cedd4fb031e1f5cc9c540170520985bb2a8b81d111f63e1fd50c42"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-662-evidence/cli-delta-1-2.txt",
+"rc": 0,
+"sha256": "37d11c4a1144a61df2dcec2297b268dd0a0fc51cd61c28ee7e42d59bd89d7d45"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-662-evidence/notes.md",
+"sha256": "576fb599048ebcb0f0f6e00e36bbaea97142d87a0b9cee72715fb899d057ebc3"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_view.py",
+"sha256": "71be4ef95b31d783c88380797c5446e373904d75be31fa4bf70ddfce308778f5"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_view.py",
+"sha256": "7379c1aea22c08836e6ac0fec41c2923e47c8cd953ff739402ba405be38a900f"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-AGENT-VIEW-R0.md",
+"sha256": "480bcf3ca062f7bcd30d84b85b1c6f75ce20b1a5502fec762633bfdb27d66d61"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-INVENTORY-R0.md",
+"sha256": "c483d97c8d2477ae312de6658d26869b15ec6944dc7206c51ab7cec60b4e2bbb"
+}
+],
+"limitations": "Offline pure-stdlib projection of retained T-635 evidence and synthetic states only; no live GUI/OCR/click/UIA/LLM run. see/brief byte counts unchanged (325 B / 113 B on r2). Rewind guard encodes the view contract that observed revisions only move forward; a hypothetical legitimate backward revision delta would be refused — none exists in retained history semantics. Does not prove agent comprehension or runtime wiring; PARTIAL scope of the overall agent-view effort unchanged. Board ops left to lead per constraints.",
+"reason": "T-662 fixed the stale T-649 PARTIAL defect (inventory gap 6) viewer-side; av_screen_terminal.py untouched and still strict. Root cause: av_shell_view.replay_delta checked expected_rev against the INPUT body header while callers pass the RESULT revision (delta() passes b['rev']) — old/new revision conflation named in T-649-result.json. Fix: expected_rev now constrains the result body; without it the delta's declared screen-header revision is checked; headerless delta preserves input revision; new rewind guard refuses deltas declaring a revision below the input body's (revisions are observed sequence numbers). Supporting honest repairs in the same viewer: _project now refuses unknown element-source provenance instead of relabelling to ocr_simulated; evidence_history compares report trace to events.jsonl ticks after dropping only the volatile derived 'delta' field (T-661 semantics); invalid JSON in load_history/evidence_history raises ViewError. Three unsatisfiable T-649 test defects repaired (hardcoded see() line index, source kwarg landing on element not top-level, _from_input on list-element state). Six new T-662 regression tests (test_16..test_21) with positive full-envelope replay on real T-635 evidence and negative controls (corrupt/double/lowercase banner, missing newline, simulated=0, revision mismatch both directions, rewind, non-str delta, non-int expected_rev, strict terminal still rejecting see() envelope, CLI delta 2 1 rewind rc2). Result: 36/36 tests OK (21 view + 15 terminal), CLI delta 1 2 rc0 emitting header rev=2 + single ~set el-1 (145 B).",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Agent-facing retained view is now fully usable offline: see/brief/delta commands all return rc0 on real T-635 evidence, and the see() envelope an agent actually receives (banner + T-620 body) round-trips through av_shell_view.replay_delta. Contract is explicit in the module docstring: expected_rev constrains the RESULT revision, banner is view framing stripped only at the view boundary, strict av_screen_terminal still rejects it, and revision-rewind deltas are refused. Still text projection of saved data — no live capture, input, OCR or model calls; act remains an inert intent string.",
+"agent_evidence": [
+"positive: tests-after.log 36/36 OK rc0; test_16 replays real T-635 see() envelope through delta to _plain(b); CLI delta 1 2 rc0 (cli-delta-1-2.txt, 145 B, ~set el-1 only)",
+"negative controls: test_07/test_18 corrupt envelopes (extra line, junk prefix, lowercase banner, double banner, missing newline, simulated=0) all ViewError; test_18 strict terminal.replay_delta(see(a),d) still TerminalInput; test_19 expected_rev 4/6 rejected, tampered old rev=6 rewind rejected; test_20 non-str delta and non-int expected_rev rejected; test_21 CLI delta 2 1 rewind rc2",
+"untouched strictness: tools/av_screen_terminal.py not modified (git diff empty for it); test_av_screen_terminal 15/15 still OK",
+"hygiene: python -B tools/av_shell_smoke.py TOTAL 15/15 PASS rc0; tests.test_av_shell_smoke 10/10 OK"
+],
+"revision": 2
+},
+{
+"id": "T-663",
+"title": "FOREIGN-CAPTURE-PROBE (P2, research): first measured capture-policy data on a genuinely FOREIGN window (gap 2 of AV-SHELL-INVENTORY-R0) — spawn own notepad.exe with known ASCII text via CreateProcess (Win32, non-Tk = foreign toolkit), compare PrintWindow(PW_RENDERFULLCONTENT) vs classic PW vs DXGI region capture: black-frame incidence, OCR legibility of the known text (Tesseract portable path %TEMP%/dsh-t592-ocr/portable/tesseract.exe, TESSDATA_PREFIX parent/tessdata), occlusion by own Tk decoy; honest limits (ONE foreign toolkit, notepad only); doc docs/nexus/AV-SHELL-FOREIGN-CAPTURE-R0.md; evidence lab/tasks/T-663-evidence; no superiority claims",
+"kind": "research",
+"goal": "measure, don't assume: for each capture path record rc, pixel stats (mean/std, %black), OCR text match vs known string, timing; repeat >=3 runs per path; negative control = OCR on blank/black frame must not produce the known text; if a path is unusable say so with the measured symptom. Live capture needs dxcam venv C:/Users/Admin/AppData/Local/Temp/av-dxcam-t624/venv/Scripts/python.exe; own spawned notepad only, kill it after. Doc + evidence + result draft; honest PASS/PARTIAL/UNKNOWN per path. Do NOT touch board.json — lead runs claim/finish.",
+"acceptance": "per-path measured table + negative control + doc; honest typed verdict per capture path; evidence committed",
+"status": "done",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1100,
+"created_at": "2026-12-20T08:12:24Z",
+"claimed_at": "2026-12-20T08:12:33Z",
+"finished_at": "2026-12-20T08:24:00Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-663-evidence/run1/foreign-report.json",
+"rc": 0,
+"sha256": "3f7469cd065f5173b8f25b9640a2ef6d06c4074cfed862a65c83ecd1ad52e38c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-663-evidence/run2/foreign-report.json",
+"rc": 0,
+"sha256": "211e03a3e996387804555d48013ea9e4474a4cfd5a62929e0a5de7d5e7d0e3d8"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-663-evidence/run3/foreign-report.json",
+"rc": 0,
+"sha256": "1eb1659e1c753438141245ad168d0615aae15aedf8604620cf356287533a7fa2"
+},
+{
+"kind": "file",
+"ref": "tools/av_foreign_probe.py",
+"sha256": "84a6cc1545ef7dbfbc0832d82728a11d2e15a52ab43fb0e10044ec16456514ec"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-FOREIGN-CAPTURE-R0.md",
+"sha256": "edc3aedc3501c50ca5763b4a24be166877a44a0ce62042fe98916d4612d03ec6"
+}
+],
+"limitations": "ONE foreign toolkit only (Store Notepad/WinUI — unusually PrintWindow-friendly); says nothing about GPU-rendered/Electron/Qt/elevated windows. DXGI 'clean' numbers required raising our own spawned window; unraised real-world z-order is unstable on this desktop (three different foreign windows observed in the same rect across runs). DXGI OCR misses are OCR-level (chrome still read), not proof of wrong pixels. PW_CLIENTONLY's constant 18.2% black region unexplained. Single host, single session, n=9 per path. DPI single-monitor physical px. Occlusion decoy is own Tk; other foreign windows in DXGI crops were never saved as standalone evidence (only the notepad-rect crops in run*/).",
+"reason": "First measured capture-policy data on a genuinely foreign (non-Tk) window: real notepad.exe (Windows 11 Store Notepad, class 'Notepad', XAML/WinUI). 3 probe runs x 3 frames x 3 paths + controlled-occlusion sub-test (run3, own Tk decoy, WindowFromPoint-verified on top) + negative controls. Findings: (a) PrintWindow PW_RENDERFULLCONTENT on the foreign window returned rc=1, 0.031% pure-black, OCR exact 11/11 incl. under verified occlusion — the documented 'may return black' fear did NOT materialise on this toolkit; (b) PW_CLIENTONLY rc=1, constant 18.20% black region, OCR exact 9/9 with cleaner single-line output; (c) DXGI region capture is z-order truth, not target truth: unraised notepad was silently replaced by a Steam window's pixels (OCR no-match 3/3, luma 38); raised+verified-self DXGI showed notepad but body-text OCR was flaky 3/6 exact at psm6 while PW stayed 6/6; under verified decoy occlusion DXGI composite showed decoy+other foreign windows and lost the probe text 2/2 while PW stayed exact 2/2. PW is ~30-100x slower than DXGI (~0.3-0.9s vs ~4-34ms capture). Negative controls pass: black frame OCR empty, covered frame no-match. Notepad cleanup verified (0 processes).",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Capture policy now has measured foreign-window data: PrintWindow(PW_RENDERFULLCONTENT) is a viable per-hwnd state/verdict read on at least WinUI/Store-Notepad-class windows (0.03% black, OCR exact under verified occlusion, ~0.3-0.9s); DXGI region grab remains the fast path (~5-30ms) but MUST stay gated by the existing occlusion/WindowFromPoint check — measured live: an unraised foreign window's rect silently returned a different app's pixels (Steam), and even verified-self DXGI frames lost body-text OCR ~half the time at psm6. av_occlusion.occlusion_policy's printwindow_clip branch is supported for this toolkit; it is NOT a general guarantee for GPU/Electron/Qt targets — per-target measurement still required. tools/av_foreign_probe.py is reusable for any spawned foreign window (match by window-title needle).",
+"agent_evidence": [
+"per-path table: docs/nexus/AV-SHELL-FOREIGN-CAPTURE-R0.md section 1; raw per-frame records in lab/tasks/T-663-evidence/run{1,2,3}/foreign-report.json (schema agentview.foreign-capture-probe.v1) with PNG captures per path per frame",
+"occlusion proof: run3 foreign-report.json occlusion.zorder {at_decoy_centre: decoy, at_notepad_centre: decoy}; PW exact 2/2 while DXGI showed decoy+foreign composite, probe no-match 2/2",
+"negative controls: every run's negative_controls — black_frame class=empty, covered_frame class=no-match (must_not_match=true)",
+"repro: \"C:/Users/Admin/AppData/Local/Temp/av-dxcam-t624/venv/Scripts/python.exe\" -B tools/av_foreign_probe.py --out <dir> --frames 3 --occlude --occlude-frames 2",
+"cleanup: Get-Process notepad -> 0 processes after all runs; only the spawned window (title-matched) was ever captured/killed"
+],
+"revision": 2
+},
+{
+"id": "T-664",
+"title": "SEQUENCE-STATE (P2): finish stale T-648 SHELL-SEQUENCE — multi-step task semantics on own Tk window now possible with T-659 state-verified clicks: deterministic planner executes Next->Next->Finish (or checkbox pair) with observe/verify per step via av_click_state CONFIRMED verdicts; failure injection (busy/disabled control or decoy occlusion) must yield UNKNOWN + re-observe, never blind retry; receipts per step; tools/av_shell_sequence.py + tests >=8; live runs on own Tk 560x220 via dxcam venv; doc AV-SHELL-SEQUENCE-STATE-R0.md; honest verdict",
+"kind": "build",
+"goal": "runnable live demo: >=3-step sequence all steps CONFIRMED with receipts; injected failure produces typed UNKNOWN/re-observe (not silent retry); pure tests for planner/verdict matrix rc0; doc; evidence lab/tasks/T-664-evidence; result.json; commit+push after gates.",
+"acceptance": "live CONFIRMED sequence + honest UNKNOWN injection path; tests rc0; doc; evidence; honest verdict",
+"status": "done",
+"owner": "devin",
+"impact": 4,
+"cost": "M",
+"tie": 1300,
+"created_at": "2026-12-20T08:12:24Z",
+"claimed_at": "2026-12-20T08:12:34Z",
+"finished_at": "2026-12-20T08:24:25Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-664-evidence/run-stealth/report.json",
+"rc": 0,
+"sha256": "849fd100d02fb64280718d0a252dfb3edd45dd4c9134533e08e52197aae62eeb"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-664-evidence/run-stealth-inject2/report.json",
+"rc": 0,
+"sha256": "f1c8e7e162967e4113a87fc5e5f7fb53263247927c20bfae8b45952ba60044bf"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-664-evidence/run-final4/report.json",
+"rc": 0,
+"sha256": "2d27916a119434cd7a0d50d2c27a92433444b4138ec45e493c0bade423e04c1e"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-664-evidence/run-inject4/report.json",
+"rc": 0,
+"sha256": "62cb7344a8a7d08d882e9164c94f75c1d5461ee0020264d91cf4680179272aeb"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-664-evidence/run-pm/report.json",
+"rc": 0,
+"sha256": "90ca87e72f8e7423787017d34bcb903ec7528e844c157a9e2e3d64b95113a9fd"
+}
+],
+"limitations": "Own Tk fixture only; title verification is strict-equality OCR of own labels at 3x, checkbox uses T-659 calibrated ink/caption rules — not general UI reading. stealth mode is best-effort under active user mouse use (~30ms down/up gap): misses yield typed UNKNOWN/MISMATCH, never false CONFIRMED (run-final3/4, run-stealth-inject). inject occlude exercises refusal+re-observe on step 1 only. No foreign-window clicking; no unattended loop wiring (inventory gap 3 open). tk_event/postmessage dead ends documented in doc.",
+"reason": "T-664 finishes T-648 PARTIAL: tools/av_shell_sequence_state.py runs a deterministic 5-step verified sequence (checkbox OFF->ON->OFF via ink-flip+caption, Save->2026, Save->2027, Clear->Invoice export) where every step is observe->WindowFromPoint/GA_ROOT anchor guard->click->fresh state read->typed verdict, no blind retry. Live: run-stealth and run-stealth-inject2 CONFIRMED 5/5 under default stealth input (real SendInput path, cursor sprite hidden ~50ms + position restore + pre-send cursor verification with abort-on-move); run-inject4 CONFIRMED 5/5 sendinput with typed anchor-occluded refusal (0 clicks) then logged re-observe and recovery. Honest negatives preserved: run-final3/4 and run-stealth-inject show environmental click misses surface as UNKNOWN/MISMATCH. Fixes along the way: strict title_match (fuzzy 2026/2027 false-match and prefix-containment both rejected), pre-click post-state refusal, moved-window guard, bounded _wait_change ROI poll vs stale frames, permanent -topmost fixture after foreign-window photobomb observed. 16 pure tests rc0. Doc docs/nexus/AV-SHELL-SEQUENCE-STATE-R0.md.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Agent-View/Shell lane: first multi-step sequence where EVERY step carries an independent verified verdict (state-flip or strict title OCR) on real OS input — the receipts schema agentview.sequence-state.v1 gives downstream consumers per-step CONFIRMED/UNKNOWN/MISMATCH plus click_sent honesty. stealth input mode lets the loop run on a live desktop without visible cursor disturbance; abort-on-cursor-move prevents silent misses. No blind retry anywhere: UNKNOWN steps require fresh observation.",
+"agent_evidence": [
+"live CONFIRMED: lab/tasks/T-664-evidence/run-stealth/report.json + run-stealth-inject2/report.json (5/5 steps CONFIRMED, refusal+reobserve in inject2)",
+"honest negatives: run-final3/run-final4/run-stealth-inject reports show UNKNOWN/MISMATCH under interference, click_sent flags accurate",
+"tests rc0: python -B -m unittest tests.test_av_shell_sequence_state -> Ran 16 tests OK",
+"dead ends measured: run-pm/run-tk reports tk_state all-zero for WM_LBUTTON*/BM_CLICK/event_generate"
 ],
 "revision": 2
 }

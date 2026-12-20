@@ -1,0 +1,45 @@
+{
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-664-evidence/run-stealth/report.json",
+   "rc": 0,
+   "sha256": "849fd100d02fb64280718d0a252dfb3edd45dd4c9134533e08e52197aae62eeb"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-664-evidence/run-stealth-inject2/report.json",
+   "rc": 0,
+   "sha256": "f1c8e7e162967e4113a87fc5e5f7fb53263247927c20bfae8b45952ba60044bf"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-664-evidence/run-final4/report.json",
+   "rc": 0,
+   "sha256": "2d27916a119434cd7a0d50d2c27a92433444b4138ec45e493c0bade423e04c1e"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-664-evidence/run-inject4/report.json",
+   "rc": 0,
+   "sha256": "62cb7344a8a7d08d882e9164c94f75c1d5461ee0020264d91cf4680179272aeb"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-664-evidence/run-pm/report.json",
+   "rc": 0,
+   "sha256": "90ca87e72f8e7423787017d34bcb903ec7528e844c157a9e2e3d64b95113a9fd"
+  }
+ ],
+ "limitations": "Own Tk fixture only; title verification is strict-equality OCR of own labels at 3x, checkbox uses T-659 calibrated ink/caption rules — not general UI reading. stealth mode is best-effort under active user mouse use (~30ms down/up gap): misses yield typed UNKNOWN/MISMATCH, never false CONFIRMED (run-final3/4, run-stealth-inject). inject occlude exercises refusal+re-observe on step 1 only. No foreign-window clicking; no unattended loop wiring (inventory gap 3 open). tk_event/postmessage dead ends documented in doc.",
+ "reason": "T-664 finishes T-648 PARTIAL: tools/av_shell_sequence_state.py runs a deterministic 5-step verified sequence (checkbox OFF->ON->OFF via ink-flip+caption, Save->2026, Save->2027, Clear->Invoice export) where every step is observe->WindowFromPoint/GA_ROOT anchor guard->click->fresh state read->typed verdict, no blind retry. Live: run-stealth and run-stealth-inject2 CONFIRMED 5/5 under default stealth input (real SendInput path, cursor sprite hidden ~50ms + position restore + pre-send cursor verification with abort-on-move); run-inject4 CONFIRMED 5/5 sendinput with typed anchor-occluded refusal (0 clicks) then logged re-observe and recovery. Honest negatives preserved: run-final3/4 and run-stealth-inject show environmental click misses surface as UNKNOWN/MISMATCH. Fixes along the way: strict title_match (fuzzy 2026/2027 false-match and prefix-containment both rejected), pre-click post-state refusal, moved-window guard, bounded _wait_change ROI poll vs stale frames, permanent -topmost fixture after foreign-window photobomb observed. 16 pure tests rc0. Doc docs/nexus/AV-SHELL-SEQUENCE-STATE-R0.md.",
+ "agent_note": "Agent-View/Shell lane: first multi-step sequence where EVERY step carries an independent verified verdict (state-flip or strict title OCR) on real OS input — the receipts schema agentview.sequence-state.v1 gives downstream consumers per-step CONFIRMED/UNKNOWN/MISMATCH plus click_sent honesty. stealth input mode lets the loop run on a live desktop without visible cursor disturbance; abort-on-cursor-move prevents silent misses. No blind retry anywhere: UNKNOWN steps require fresh observation.",
+ "agent_evidence": [
+  "live CONFIRMED: lab/tasks/T-664-evidence/run-stealth/report.json + run-stealth-inject2/report.json (5/5 steps CONFIRMED, refusal+reobserve in inject2)",
+  "honest negatives: run-final3/run-final4/run-stealth-inject reports show UNKNOWN/MISMATCH under interference, click_sent flags accurate",
+  "tests rc0: python -B -m unittest tests.test_av_shell_sequence_state -> Ran 16 tests OK",
+  "dead ends measured: run-pm/run-tk reports tk_state all-zero for WM_LBUTTON*/BM_CLICK/event_generate"
+ ],
+ "agent_impact": "yes"
+}
