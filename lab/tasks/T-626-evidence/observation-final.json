@@ -1,0 +1,16 @@
+{
+  "time_utc_observed": "2026-12-20T04:26:50.722104+00:00",
+  "observed_model_partial_bytes": 504365056,
+  "expected_complete_bytes_from_HTTP_HEAD": 723674912,
+  "weights_file_fully_downloaded": false,
+  "complete_models_served": false,
+  "download_timebox_seconds": 300,
+  "note": "At five min weights were approximately half downloaded. A later brief observation saw partial bytes increase; still not complete. Fetch stopped at task closure, no inference on partial weights. No access to private resources.",
+  "model_attempts_for_QA": 0,
+  "complete_QA_cells": {
+    "compact_json": 0,
+    "terminal": 0,
+    "verbose_jsonl": 0
+  },
+  "failure_kind": "local model weights unavailable before timebox; correct model loader verified accessible but refuses incomplete directory"
+}

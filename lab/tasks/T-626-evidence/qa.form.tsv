@@ -1,0 +1,29 @@
+id	fixture	rev	question	answer
+Q01	mirror	1	Which simulated element id changes when the checkbox for agreement is clicked?	agree
+Q02	mirror	1	Is agreement checked in this synthetic form? Answer yes or no.	no
+Q03	mirror	1	What is the full simulated confirmation text?	Ready for a name and consent
+Q04	mirror	1	What is the simulated current name field value, without the Name: prefix?	(empty)
+Q05	mirror	2	Which simulated element id changes when the checkbox for agreement is clicked?	agree
+Q06	mirror	2	Is agreement checked in this synthetic form? Answer yes or no.	yes
+Q07	mirror	2	What is the full simulated confirmation text?	Waiting for agreement and a name
+Q08	mirror	2	What is the simulated current name field value, without the Name: prefix?	(empty)
+Q09	mirror	3	Which simulated element id changes when the checkbox for agreement is clicked?	agree
+Q10	mirror	3	Is agreement checked in this synthetic form? Answer yes or no.	yes
+Q11	mirror	3	What is the full simulated confirmation text?	Ready: Ada
+Q12	mirror	3	What is the simulated current name field value, without the Name: prefix?	Ada
+Q13	mirror	2	Which action type was applied to produce this revision? Answer click or type.	click
+Q14	mirror	2	What is the simulated confirmation text after the most recent action?	Waiting for agreement and a name
+Q15	mirror	2	What is the simulated name field text after the most recent action?	Name: (empty)
+Q16	mirror	3	Which action type was applied to produce this revision? Answer click or type.	type
+Q17	mirror	3	What is the simulated confirmation text after the most recent action?	Ready: Ada
+Q18	mirror	3	What is the simulated name field text after the most recent action?	Name: Ada
+Q19	pipeline	1	What is the simulated text for ROI eid simroi_0002?	Synthetic first line
+Q20	pipeline	1	What is the provenance source for simroi_0003: stub OCR or oracle fallback?	oracle fallback
+Q21	pipeline	2	What is the simulated text for ROI eid simroi_0002?	Synthetic first line stub
+Q22	pipeline	2	What is the provenance source for simroi_0003: stub OCR or oracle fallback?	oracle fallback
+Q23	pipeline	3	What is the simulated text for ROI eid simroi_0002?	Synthetic first line stub
+Q24	pipeline	3	What is the provenance source for simroi_0003: stub OCR or oracle fallback?	oracle fallback
+Q25	pipeline	2	Which element ids changed or appeared at exactly this revision? Comma-separated IDs.	simroi_0002
+Q26	pipeline	2	Which element ids were explicitly gone at exactly this revision? Comma-separated IDs or none.	none
+Q27	pipeline	3	Which element ids changed or appeared at exactly this revision? Comma-separated IDs.	none
+Q28	pipeline	3	Which element ids were explicitly gone at exactly this revision? Comma-separated IDs or none.	none

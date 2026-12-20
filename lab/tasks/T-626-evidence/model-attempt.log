@@ -1,0 +1,32 @@
+{
+  "compact_json": {
+    "calls": 0,
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  },
+  "terminal": {
+    "calls": 0,
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  },
+  "verbose_jsonl": {
+    "calls": 0,
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  }
+}

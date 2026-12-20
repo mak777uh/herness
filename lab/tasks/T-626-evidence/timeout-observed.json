@@ -1,0 +1,8 @@
+{
+  "model_directory": "tmp-model-incomplete",
+  "public_model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "snapshot_files_byte_size_observed": 478150656,
+  "expected_weights_minimum_bytes": 723674912,
+  "weights_complete": false,
+  "reason": "Model download beyond overall five-minute timebox; no inference call attempted on incomplete weights; no accuracy claimed."
+}

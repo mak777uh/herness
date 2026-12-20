@@ -1,0 +1,87 @@
+test_01_twenty_eight_fixed_questions_unique_ids_and_twelve_templates (tests.test_av_terminal_llm_eval.EvalProtocol.test_01_twenty_eight_fixed_questions_unique_ids_and_twelve_templates) ... ok
+test_02_ground_truth_contains_mirror_transition_and_mask_provenance (tests.test_av_terminal_llm_eval.EvalProtocol.test_02_ground_truth_contains_mirror_transition_and_mask_provenance) ... ok
+test_03_three_views_same_information_and_rev_isolated_no_future_leak (tests.test_av_terminal_llm_eval.EvalProtocol.test_03_three_views_same_information_and_rev_isolated_no_future_leak) ... ok
+test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix (tests.test_av_terminal_llm_eval.EvalProtocol.test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix) ... FAIL
+test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected (tests.test_av_terminal_llm_eval.EvalProtocol.test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected) ... FAIL
+test_06_source_classification_does_not_equate_simulated_with_real_ocr (tests.test_av_terminal_llm_eval.EvalProtocol.test_06_source_classification_does_not_equate_simulated_with_real_ocr) ... FAIL
+test_07_prompt_contains_exact_view_and_question_but_not_answer_in_framing (tests.test_av_terminal_llm_eval.EvalProtocol.test_07_prompt_contains_exact_view_and_question_but_not_answer_in_framing) ... ok
+test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair (tests.test_av_terminal_llm_eval.EvalProtocol.test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair) ... FAIL
+test_09_blank_answers_score_false_no_exception_and_empty_summary_accuracy_null (tests.test_av_terminal_llm_eval.EvalProtocol.test_09_blank_answers_score_false_no_exception_and_empty_summary_accuracy_null) ... ok
+test_10_inference_module_is_opt_in_and_offline_inputs_read_only (tests.test_av_terminal_llm_eval.EvalProtocol.test_10_inference_module_is_opt_in_and_offline_inputs_read_only) ... ok
+
+======================================================================
+FAIL: test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix (tests.test_av_terminal_llm_eval.EvalProtocol.test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_terminal_llm_eval.py", line 25, in test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix
+    self.assertFalse(e.correct('simroi_0002.',qa('delta_changed_ids','simroi_0002')))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected (tests.test_av_terminal_llm_eval.EvalProtocol.test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_terminal_llm_eval.py", line 28, in test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected
+    q={'category':'form_outcome_text','answer':'Ready: Ada'};self.assertTrue(e.correct('  "ready: ada". \nignored after first line',q));self.assertFalse(e.correct('ready: Ada, checked',q));self.assertFalse(e.correct('Ada',q));self.assertFalse(e.correct('Ready',q));self.assertFalse(e.correct('',q));self.assertFalse(e.correct(None,q))
+                                                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_06_source_classification_does_not_equate_simulated_with_real_ocr (tests.test_av_terminal_llm_eval.EvalProtocol.test_06_source_classification_does_not_equate_simulated_with_real_ocr)
+{
+  "compact_json": {
+    "calls": 0,
+----------------------------------------------------------------------
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+Traceback (most recent call last):
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  },
+  "terminal": {
+    "calls": 0,
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  },
+  "verbose_jsonl": {
+    "calls": 0,
+    "correct": 0,
+    "accuracy": null,
+    "mean_input_tokens": null,
+    "mean_output_tokens": null,
+    "latency_total_seconds": 0,
+    "mean_latency_seconds": null,
+    "prompt_estimate_sum_calls": 0
+  }
+}
+  File "C:\111\herness\tests\test_av_terminal_llm_eval.py", line 30, in test_06_source_classification_does_not_equate_simulated_with_real_ocr
+    q={'category':'provenance','answer':'oracle fallback'};self.assertTrue(e.correct(' oracle fallback ',q));self.assertFalse(e.correct('ocr',{'category':'provenance','answer':'stub OCR'}));self.assertEqual(e.normalized_response('"Ada".\nother'),'Ada');self.assertEqual(e.normalized_response('<think>Ada?</think>Ready: Ada'),'Ready: Ada')
+                                                                                                                                                                                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Ada"' != 'Ada'
+- Ada"
+?    -
++ Ada
+
+
+======================================================================
+FAIL: test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair (tests.test_av_terminal_llm_eval.EvalProtocol.test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_terminal_llm_eval.py", line 34, in test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair
+    q=self.qa[0];rev=self.fix['mirror']['revs'][0];v=e.rendered_views(rev,self.fix['mirror']['ticks'],1);queries=[e.messages(v[k],q) for k in v];self.assertTrue(all(len(m)==2 for m in queries));self.assertEqual([x[0]['content'] for x in queries],[queries[0][0]['content']]*3);self.assertTrue(all(x[1]['content'].endswith(q['question']+'\\nReturn only the brief answer. No tools or external knowledge.') for x in queries))
+                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.057s
+
+FAILED (failures=4)

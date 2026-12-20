@@ -1,0 +1,12 @@
+questions 28 prompts 84 LLM calls 0
+compact_json view UTF8 bytes 12580 sum ceil(Unicode chars +3)//4 3152 range 99 122
+terminal view UTF8 bytes 7562 sum ceil(Unicode chars +3)//4 1867 range 58 74
+verbose_jsonl view UTF8 bytes 45095 sum ceil(Unicode chars +3)//4 11284 range 168 589
+Traceback (most recent call last):
+  File "C:\111\herness\lab\tasks\T-626-evidence\baseline-no-llm.py", line 15, in <module>
+    comp=json.loads((e/'completeness.json').read_text(encoding='utf8'));print('all fields roundtrip',all(x['terminal_roundtrip_fields_equal'] for x in comp['questions']))
+                                                                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\lab\tasks\T-626-evidence\baseline-no-llm.py", line 15, in <genexpr>
+    comp=json.loads((e/'completeness.json').read_text(encoding='utf8'));print('all fields roundtrip',all(x['terminal_roundtrip_fields_equal'] for x in comp['questions']))
+                                                                                                         ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'terminal_roundtrip_fields_equal'

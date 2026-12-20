@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-20T04:27:02.830749+00:00",
+  "partial_weights_bytes": 504365056,
+  "complete_weights_exists": false,
+  "download_nominal_timebox_seconds": 300,
+  "why_model_outcome_unavailable": "Correct loader requires completed model.safetensors; only incomplete transfer received within timebox. Attempt error was FileNotFoundError due to default temp then explicitly checked correct local loader with working temp: OSError no model.safetensors/pytorch_model.bin in incomplete partial directory. Background fetch ended before producing full file. No inference calls or successful answers made.",
+  "qa_accuracy": null,
+  "tokenizer_completion_random_answers_hidden": false
+}

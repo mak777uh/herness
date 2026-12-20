@@ -1,0 +1,28 @@
+{
+  "verdict": "PARTIAL",
+  "measured": true,
+  "llm_comprehension_measured": false,
+  "protocol_tests": {
+    "passed": 10,
+    "rc": 0
+  },
+  "questions": 28,
+  "prepared_prompts": 84,
+  "successful_model_answers": 0,
+  "answer_accuracy": null,
+  "user_delay_shorter_than_5_minutes": false,
+  "partial_model_bytes": 504365056,
+  "whole_model_bytes": 723674912,
+  "budget_download_seconds": 300,
+  "views_utf8_bytes": [
+    12580,
+    7562,
+    45095
+  ],
+  "views_ceil_chars4": [
+    3152,
+    1867,
+    11284
+  ],
+  "terminal_vs_compact_bytes_reduction_percent": 39.89
+}

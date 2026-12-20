@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "dataset_sha256": "65e2491157f7c8c3445b9fadced717e724c282942f8071d982f0769cdefe7f31",
+    "questions": 28,
+    "views": 3,
+    "runs": 1,
+    "temperature": 0.0,
+    "max_new_tokens": 32,
+    "batch_decode_size": 1,
+    "threads": 4,
+    "prompt_count": 84,
+    "llm_executed": false,
+    "model": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-626-evidence\\tmp-model-incomplete",
+    "model_size_free_name": "tmp-model-incomplete",
+    "completion_complete": false,
+    "failure": "Initial loader attempt failed earlier because default TEMP unavailable; after supplying task temp directory, correct installed loader explicitly raised OSError: no model.safetensors (pytorch_model.bin) in final incomplete snapshot. Download timed out/continued beyond 300s.",
+    "failure_time_seconds": 7.5518,
+    "loader_probe_verified": true
+  },
+  "views": {
+    "compact_json": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    },
+    "terminal": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    },
+    "verbose_jsonl": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    }
+  },
+  "rows": [],
+  "unattempted_or_exceptions": []
+}

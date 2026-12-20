@@ -1,0 +1,28 @@
+{
+  "observed_at_utc": "2026-12-20T04:22:35.977017+00:00",
+  "ollama_executable_on_PATH": false,
+  "ollama_http_ready": false,
+  "host_ollama_dirs_found": false,
+  "host_python": {
+    "torch": false,
+    "transformers": false
+  },
+  "temporary_cpu_env": {
+    "torch_installed": true,
+    "torch_variant": "2.16.0+cpu",
+    "transformers_installed": false
+  },
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "observed_snapshot_files_bytes": {
+    "config.json": 846,
+    "generation_config.json": 132,
+    "model.safetensors.partial": 137363456,
+    "special_tokens_map.json": 655,
+    "tokenizer.json": 2104556,
+    "tokenizer_config.json": 3764
+  },
+  "accuracy": "No verdict from failed/incomplete setup. Actual model results need completed model files + inference evidence.",
+  "observation_kind": "observed after setup",
+  "full_weights_downloaded": false,
+  "later_download_note": "see download-failure-observed.json; partial remained incomplete"
+}
