@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:30:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:40:05Z`.
 
 ## Сводка
-- всего задач: 289
-- open: 0; active: 6; blocked: 63; done: 220
+- всего задач: 292
+- open: 0; active: 4; blocked: 63; done: 225
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,11 +19,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-591` — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update · owner: executor-research · status: claimed
-- `T-592` — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper · owner: executor-research · status: claimed
-- `T-593` — AV-UIA-FALLBACK (P1 code): honest Win32 fallback panel reader (EnumChildWindows/GetWindowText/GetWindowRect, read-only) — typed degraded labels, tests, p50/p95 on own temp Tk window; no UIA claims · owner: executor-code · status: claimed
-- `T-594` — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs · owner: executor-code · status: claimed
-- `T-595` — AV-R3-UI-PLAIN2 (P1 docs, executor-ui): update plain-RU quickstart with outcome-first next-step guide after T-578..590 PASSes — index to all current R3/AV docs and commands (verification one-pager for owner audit) · owner: executor-ui · status: claimed
+- `T-596` — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits · owner: executor-research · status: claimed
+- `T-597` — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0 · owner: executor-code · status: claimed
+- `T-598` — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -156,6 +154,11 @@
 
 ## Закрытые (последние)
 
+- `T-594` — PASS · 2026-12-20T02:38:51Z — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs
+- `T-592` — PASS · 2026-12-20T02:38:15Z — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper
+- `T-595` — PASS · 2026-12-20T02:36:38Z — AV-R3-UI-PLAIN2 (P1 docs, executor-ui): update plain-RU quickstart with outcome-first next-step guide after T-578..590 PASSes — index to all current R3/AV docs and commands (verification one-pager for owner audit)
+- `T-591` — PASS · 2026-12-20T02:31:59Z — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update
+- `T-593` — PASS · 2026-12-20T02:31:15Z — AV-UIA-FALLBACK (P1 code): honest Win32 fallback panel reader (EnumChildWindows/GetWindowText/GetWindowRect, read-only) — typed degraded labels, tests, p50/p95 on own temp Tk window; no UIA claims
 - `T-590` — PASS · 2026-12-20T02:27:20Z — AV-CODEBOOK (P1 research): effect-contract ledger R2 design + synthetic Beta calibrator/ECE tool (ghost transitions from tools/av_fixture_app.ghost_transitions)
 - `T-589` — PASS · 2026-12-20T02:27:20Z — AV-GRID (P1 code): packed occupancy-grid encoder/decoder — palette+uint8 idx b64 + edge bitmask for 64x36 <=4KB, pure stdlib tests; from AUDIT-02 packed-grid claim
 - `T-587` — PARTIAL · 2026-12-20T02:26:51Z — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API
@@ -171,11 +174,6 @@
 - `T-557` — PASS · 2026-12-20T02:16:19Z — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged
 - `T-579` — PASS · 2026-12-20T02:14:29Z — AV-FINISH-GATE (P1 code): integrated R3 pass CLI — CSV->XLSX temp fixture through Independent Finish Gate receipts + negative tamper controls
 - `T-577` — PARTIAL · 2026-12-20T02:11:53Z — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits
-- `T-574` — PARTIAL · 2026-12-20T02:11:22Z — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline
-- `T-575` — PASS · 2026-12-20T01:59:20Z — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests
-- `T-572` — PASS · 2026-12-20T01:59:19Z — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready)
-- `T-566` — PASS · 2026-12-20T01:59:18Z — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only)
-- `T-576` — PARTIAL · 2026-12-20T01:58:32Z — AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario
 
 ## Stuck-guard
 

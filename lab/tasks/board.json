@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:30:24Z",
+"updated_at": "2026-12-20T02:40:05Z",
 "tasks": [
 {
 "id": "T-566",
@@ -16248,26 +16248,57 @@
 "kind": "research",
 "goal": "From T-587 PARTIAL (f2297787 docs only; prototypes tools/av_event_invalidation_demo.py, tools/av_event_model_r0.py uncommitted, 14/16 controls pass, 2 failing fixture-state/recovery-model expectations): fix the two failing controls honestly (correct fixture expectations if code is right OR fix model logic; never weaken to hide bug), get 16/16 rc0, add unittest wrapper tests/test_av_event_invalidation.py running deterministic checks; commit model+demo+tests; update docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md with actual green run evidence; limitation design-only/synthetic, no runtime recovery claim. Pure stdlib, no network/UI.",
 "acceptance": "unittest tests.test_av_event_invalidation rc0 + log 16/16; report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1080,
 "created_at": "2026-12-20T02:27:27Z",
 "claimed_at": "2026-12-20T02:27:27Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:31:59Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-591-evidence/test-unittest.log",
+"rc": 0,
+"sha256": "26823c751554cc03b1c399e5b1e0db33cef904097cc0b0e5aced165fc0a5f221"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-591-evidence/demo.json",
+"rc": 0,
+"sha256": "3e61a4cbae6cae32ca0ae5c83bb7ea09434af45bfd4c14222b6b41446931024f"
+},
+{
+"kind": "file",
+"ref": "tools/av_event_model_r0.py",
+"sha256": "560e534ac2bc8750598ca0e44a9306842a2891712bab36eaff03880fd6225998"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md",
+"sha256": "58deaf8d3c38fb355650ef02eb8c758530a9bda1ac89c5fe72524df12d7f52fd"
+}
+],
+"limitations": "No runtime, capture, OS recovery, compacting implementation or event transport. Timestamp mismatch and arbitrary substrate failure remain enforced. T-566 unmodified.",
+"reason": "T-591 corrected model fixture isolation and checkpoint/source freshness semantics, exposed real gaps rather than weakening checks. 16/16 offline tests and demo rc0. Committed model, demo, test and corrected report via d37eba57; pushed origin main rc0. Validation covers synthetic graph/checkpoint invariants, not runtime recovery.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first helper/probe; no UI runtime changes",
-"revision": 1,
+"ui_note": "Deterministic design helper only; no live UI actions, screenshot, or runtime change.",
+"agent_impact": "yes",
+"agent_note": "Synthetic only; adds a non-wired test model with explicit stale-plan gate, not integrated into execution.",
+"agent_evidence": [
+"contract: tools/av_event_model_r0.py uses T-566 TaskLedger as persisted fact history and limits invalidation/recovery to explicit synthetic events and checkpoints, no OS effects",
+"positive: unittest tests.test_av_event_invalidation rc0 16/16; demo rc0 shows changed fingerprint invalidates root, downstream reopened and restored provenance remains r1",
+"negative: tests check stale plan dispatch rejected, conflicting sources retained, invalid sequence/tampered checkpoint rejected, unresolved timeout/tail cannot be treated as successful recovery",
+"limitations: design-only tests not a real recovery kernel; no compaction or OS rollback implementation"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -16276,26 +16307,56 @@
 "kind": "research",
 "goal": "From T-580 PARTIAL (WinRT OCR types/languages present in PS5.1 but async bridge absent; pytesseract wheel recorded, bare tesseract absent). Owner mandate allows installs/network/temp. Options: (1) disposable temp venv pip install pytesseract+pillow and fetch portable tesseract binary (winget/choco/scoop or official portable zip into temp dir), run OCR on synthetic invoice PNG from tools/av_ocr_probe.py, record ms, CER/recall vs ground truth with tools/av_ocr_metrics.py; or (2) compile C# helper via Add-Type/pwsh WinRT await pattern for Windows.Media.Ocr. Update docs/nexus/AV-OCR-PROBE-R0.md with real results table and provenance (versions, hashes); if still unavailable honest PARTIAL with exact error. No secrets.",
 "acceptance": "doc updated with real ms/CER or honest PARTIAL; tools/tests rc0; report/evidence/result; commit+push.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1080,
 "created_at": "2026-12-20T02:27:27Z",
 "claimed_at": "2026-12-20T02:27:28Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:38:15Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/tasks/T-592-evidence/tesseract-measurement.json",
+"sha256": "55a7600eb90aac764ff82c0e5bbec5ef9ae3617e0ee3258ab7b8699224e9d7ea"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-592-evidence/tesseract-recheck.json",
+"sha256": "c894476992b89e5d7f9cc5f352720d68adced4dcbf2e623108056e360dadfc0e"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-592-evidence/tests.log",
+"rc": 0,
+"sha256": "0fbea129aac0fa20b77bc522b018b2438595450e216bcca7ee77a083e82d427b"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-592-evidence/tesseract-probe.log",
+"rc": 0,
+"sha256": "65743640bc8127a8095f005682a06e2a0ec101c9d2cc130842908268850f9dbb"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-PROBE-R0.md",
+"sha256": "ba50dc87c00a69f4ad5317600e4e286ce0c438b388a39f2b5f7cfcd832e06f5c"
+}
+],
+"limitations": "One tiny artificial PNG on this host; 232.2763 ms median in run A, 193.3645 in separate B. No live UI screenshot/desktop OCR/WinRT full run or 3rd-party released binary authenticity validation beyond matching observed release metadata. Temp-only payload, direct subprocess CLI measured, not pytesseract run_and_get_output; pure metric/regression tests invoke no new OCR. No runtime capture or model claim.",
+"reason": "PASS bounded synthetic slice. Owner-authorized portable Tesseract v5.4.0.20240606 extracted for use under TEMP, native stdout returned actual nonempty OCR twice (7 samples each). Direct read text was 'Export saved. Invoice 2026.' plus CRLF; unnormalized codepoint CER=2/27=0.074074, char and white word recalls=1.0. Original PNG pinned hash unchanged and pixel round-trip diagnostic zero difference. Temporary extraction no installer run or PATH/registry edits. Earlier empty PIL-wrapper calls excluded from measured results. Commit b0d9ffde pushed to main rc0, tests rc0 16 tests.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first helper/probe; no UI runtime changes",
-"revision": 1,
+"ui_note": "Only synthetic PNG processed in memory/temp; no GUI state, input, screenshots or installed runtime settings altered.",
+"agent_impact": "no",
+"agent_note": "Research-only measurement scripts and tests. No change to current runtime behavior, defaults, execution permissions or tools.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16304,26 +16365,67 @@
 "kind": "research",
 "goal": "From docs/nexus/AV-R3-BASELINE-AUDIT.md (CUIAutomation2 CLSID missing REGDB_E_CLASSNOTREG) and Q7 of AGENT-VIEW-TASK-SPEC: implement core/agent_view_win_fallback.py + tests/test_agent_view_win_fallback.py + docs/nexus/AV-WIN-FALLBACK-R0.md: read-only Win32 enumeration of child windows of a chosen hwnd (or own temp Tk window launched by helper): title text via GetWindowTextW (bounded), class name, rect (physical px), visibility, enabled flags if possible; output clearly labelled degraded source_layer=\"win32\" (not uia evidence), typed errors WINDOW_NOT_FOUND/UNAVAILABLE; measure p50/p95 ms over 20 runs on own process window; no clicks/writes/SendMessage blocking (use SendMessageTimeout or plain GetWindowText only). Pure ctypes preferred (no pip needed). Note Win32 fallback cannot see Tk widgets (Tk is single native window) — test should show that honestly: expect empty panel children and report absence of child controls; if you can create a tiny Win32 native window (Tk is okay but children absent) show what works. Tests pure helpers on fake window list. State clearly not UIA replacement; PARTIAL acceptable.",
 "acceptance": "unittest tests.test_agent_view_win_fallback rc0; evidence log JSON with ms; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1070,
 "created_at": "2026-12-20T02:28:30Z",
 "claimed_at": "2026-12-20T02:28:32Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:31:15Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-593-evidence/unittest.log",
+"rc": 0,
+"sha256": "1e5db1d0a5fa6e36e5ec608a066c10c1aa7e52eb15df3243765bc2a266b25366"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-593-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "752ccb327c59b89628623bd393d720a6aa369005c4a62db76598d86d725f49e4"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-593-evidence/win32_fallback_measure.json",
+"rc": 0,
+"sha256": "c6ab6cc77270e9fde7e3ada12aeab9ed8308a8fc431437231e1d24bf16e414be"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_win_fallback.py",
+"sha256": "e6d86497119a6d97daf7f73d90651eb67601d26d0719bc7da73bdfaf0fa40a40"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_win_fallback.py",
+"sha256": "68e485ae8cdc4cd2f630617014b8aac3f4b58040c0bac9e3b417eb0ba6fe14db"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-WIN-FALLBACK-R0.md",
+"sha256": "b9affc3fc4c619535692577b2e75adb5ab3f112ac12594e4f0e72029305e6cdb"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-593-win32-fallback.md",
+"sha256": "e6209732c011562502244a175b05a5eb3cfa7295281c1e33b670f9356977d8ee"
+}
+],
+"limitations": "Degraded fallback only, NOT a UIA replacement: no AutomationIds/patterns, no Tk/Qt/GTK widget text (Tk children enumerated with empty text on this build; older single-HWND Tk yields zero children); rects raw physical px; no runtime wiring.",
+"reason": "core/agent_view_win_fallback.py honest read-only ctypes Win32 fallback: EnumChildWindows + GetWindowTextW (bounded, no SendMessage) + class name + GetWindowRect physical px + visible/enabled; output labelled source_layer=win32, degraded=True, evidence_class=degraded, is_uia=False; typed WINDOW_NOT_FOUND/UNAVAILABLE; pure offline helpers. On own temp Tk window: 3 child HWNDs (TkChild, TkChild, Button) with empty GetWindowTextW texts; 20-run p50 0.107 ms / p95 0.158 ms. On own native Win32 popup with two Static children: children_count 2 with texts Alpha/Beta, class Static, rects, visible True; p50 0.109 / p95 16.3 ms. Destroyed window -> WINDOW_NOT_FOUND. 9 tests OK x2.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first Windows fallback helper; no UI changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Офлайн-модуль деградированного чтения Win32-окон; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16332,26 +16434,73 @@
 "kind": "research",
 "goal": "From T-580/T-592 OCR probe: create tools/av_ocr_env.py: creates disposable temp venv (.venv in temp dir), pip installs pytesseract Pillow into it (network allowed per owner mandate), attempts to locate/fetch a portable tesseract binary into same temp dir (e.g., if available via winget download or GitHub official release zip; record URL/version/hash), prints env JSON {python, pillow version, pytesseract version, tesseract path/version or OCR_UNAVAILABLE}; does not modify global Python. Tests: --dry-run JSON structure offline. Docs docs/nexus/AV-OCR-ENV-R0.md. If network/pip fails, typify error. Keep bounded; PASS/PARTIAL honest. (executor-research is working T-592 in parallel — this is code-side helper; coordinate by message if needed.)",
 "acceptance": "tools/av_ocr_env.py --dry-run rc0 JSON; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1070,
 "created_at": "2026-12-20T02:28:30Z",
 "claimed_at": "2026-12-20T02:28:34Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:38:51Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-594-evidence/unittest.log",
+"rc": 0,
+"sha256": "a44e6992dedd4c546c05e028804218517a9b342834997f32495f3c302f02402d"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-594-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "7a42603b299e2f738dc097949011ddcb2b516987bd1f0fa0cfb8d2493822a3a8"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-594-evidence/dry_run.json",
+"rc": 0,
+"sha256": "570058bb483a7330ce5a5493cc0266a966b42698b0c7468c07b01be7f2d0f99e"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-594-evidence/run4.json",
+"rc": 0,
+"sha256": "0fbfe3f460ff8ad599a33e6fb580961943e0a54bdeef4331e916904317506694"
+},
+{
+"kind": "file",
+"ref": "tools/av_ocr_env.py",
+"sha256": "90f83e3429150fdfb4fe257b57c9a56aa347d8f43b64e199e4f120c9d22e23c2"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_ocr_env.py",
+"sha256": "74d1ed32febba5eb5505e3d35d3e993f124fc62f12821baded472c7065e6260a"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-ENV-R0.md",
+"sha256": "5e36473f35d68c9924166a381bfc9e62d13f8d10775635a6ea4e682d12631751"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-594-av-ocr-env.md",
+"sha256": "2d3b9570bd46fd09803a08b1830b59b988765fc03221affdc3b8ace0015c3688"
+}
+],
+"limitations": "Real setup needs network/pip; NSIS extraction without elevation requires 7z (present on this host; otherwise installer run may need elevation and status honest OCR_UNAVAILABLE); temp root left for caller cleanup; OCR quality metrics not part of this task (T-592 side).",
+"reason": "tools/av_ocr_env.py pure-stdlib helper: temp venv under system temp, pip pytesseract+Pillow into it (global Python untouched), portable tesseract fetch (GitHub UB-Mannheim v5.4.0 release, sha256 pin c885fff6...78b60c9 recorded and checked, NSIS extracted with 7z into temp, never elevated/global), env.json manifest + OCR_UNAVAILABLE/SETUP_FAILED typed statuses; --dry-run offline JSON rc0. Measured fresh run rc0 OCR_READY: Python 3.13.15 venv, Pillow 13.0.0, pytesseract 0.3.13, tesseract v5.4.0.20240606 at temp path, tessdata_prefix set; smoke OCR via temp venv of PIL text HELLO AV -> HELLOAV rc0 (eng/osd); global pytesseract absent, tesseract not on PATH. 9 offline tests OK x2.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first Windows fallback helper; no UI changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Офлайн-хелпер временного OCR-окружения; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16360,13 +16509,114 @@
 "kind": "fix",
 "goal": "From owner audits & T-566..590 PASS: write docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md (plain Russian, non-jargon): what works now (TaskContract/Ledger/FinishGate 23 tests, R3 pass CLI 10 tests PASS+2 tamper controls, grid codec ≤4KB, ledger Beta/ECE, verifier 21 tests, identity metrics 14 tests), what is design-only/PARTIAL (UIA unavailable REGDB_E_CLASSNOTREG, OCR unavailable, event invalidation 14/16, token economics synthetic, benchmark no live run), what next (Win32 fallback in progress T-593, OCR env T-594, real UIA via registered COM when available). Include 6 exact commands to run now with expected output. Check all relative links exist. No code/README changes unless needed. This is a human-readable verification index for owner. Push green.",
 "acceptance": "docs file with link check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "S",
 "tie": 1060,
 "created_at": "2026-12-20T02:30:22Z",
 "claimed_at": "2026-12-20T02:30:24Z",
+"finished_at": "2026-12-20T02:36:38Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+"sha256": "aa805e144cd091f698833878dea4ee5cd4e4f96030f89e577445aadd9d55ba11"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-595-OWNER-ONEPAGER.md",
+"sha256": "bd967ac9e84408f0e55fc03fa609b1b19b1aaf1e62a86c6a7b7e23c5556c514f"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/check-onepager.log",
+"rc": 0,
+"sha256": "7de8c9265205e0a6b6e70253f21e626d4ad5d1e9a1b7cceea6072bccd3581af3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-595-evidence/green-replay-summary.json",
+"sha256": "ad44764bdf1af3a2807ccdb90ba16640c1c2108e0caa5793a6c0f26026f246e8"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/identity-14.stderr.log",
+"rc": 0,
+"sha256": "2525fa5f0015d673a69bce01032a8285d0affce91c2aef6963252c07c6bb0e2f"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/grid-13.stderr.log",
+"rc": 0,
+"sha256": "287c36494357bbe9347a8f76477e8a37fc6bb21e70c151bd1d1ef161b862fb91"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/ledger-17.stderr.log",
+"rc": 0,
+"sha256": "cb2d2b8fd3e1f2828f8ed7952ed7f559aa6f0e4775c6e98e8da7e2034259d960"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/task-23.stderr.log",
+"rc": 0,
+"sha256": "632bb0d5946db2df302079134960cd0a9c5e84b7ad09bef3507b3891ebfe4d89"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-595-evidence/extra-counts.log",
+"rc": 0,
+"sha256": "ffe6f4d7f5b7ffda0b86ccbc225815a3cad50241093360453f30344d8e41a1e9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-595-evidence/r3pass.stdout.log",
+"rc": 0,
+"sha256": "75cb6b5ae896bab9d62212884056c826fd8c5246f282c3ac568275a27f7258a5"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-595-evidence/ledger.stdout.log",
+"rc": 0,
+"sha256": "16a751d540dacacb4e549912645a1b1a5ef70ad63ed6e9de1002d84953e53772"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-595-evidence/event.stdout.log",
+"rc": 0,
+"sha256": "d2190dec29a498bb1fc202b81445d771f8c77db660a58db4b58043b7caeeb02e"
+}
+],
+"limitations": "Docs-only and scoped offline/synthetic replay. No new UIA/OCR live scan, real benchmark, Windows performance certification or Office calculation claim. T-580 OCR is PARTIAL and T-593 degraded Win32 is not UIA. Run-time numbers can vary; TEMP aliases can diverge. README unchanged and no UI/deploy.",
+"reason": "Docs-only owner one-pager with six exact commands, current code/test and CLI outcomes, synthetic/grading limits, synthetic grid 3885 compact JSON/3857 declared bytes not universal 4KB, OCR session failure not Windows-wide detection, verified current Win32 fallback vs UIA COM unavailable, T-591 16/16 synthetic. Live replay rc0: identity 14, grid 13, ledger 17, R3 CLI 10, TaskContract 23; result verifier + current events 37 (21+16), R3 PASS and ledger/event demos rc0. 17 relative targets exist. No README/UI change/deploy.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only index; no UI runtime changes",
+"ui_evidence": "No new live UI or visual evidence: six offline/file/temp commands validated; explicit PARTIAL/no UIA OCR or shared benchmark claim.",
+"agent_impact": "no",
+"agent_note": "не влияет: сводка для владельца и проверки ссылок; runtime, права и данные не изменялись.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-596",
+"title": "AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits",
+"kind": "research",
+"goal": "From T-592 PASS (synthetic PNG OCR works: portable Tesseract temp-only, CER ~0.074, 232/193 ms) and T-593/T-577 (real UIA unavailable REGDB_E_CLASSNOTREG; Win32 fallback shows Tk children but empty text). Next: prove OCR can read an actual window screenshot. Use tools/av_ocr_env.py real run to obtain temp venv tesseract (or reuse T-592 env if still present); launch our own Tk window (e.g. Tkinter: title \"AV OCR probe\", Label \"Export saved. Invoice 2026.\", Button \"Save\") optionally offscreen/visible; capture its pixels via PrintWindow(PW_RENDERFULLCONTENT) or BitBlt into PIL Image (Pillow in temp venv); run tesseract CLI on that image; record ms, OCR text, CER/word recall vs ground truth; save PNG + raw OCR output; if PrintWindow yields black/empty (GPU/compositing) try BitBlt or tkinter canvas postscript fallback and document what worked. Output docs/nexus/AV-OCR-UI-PROBE-R0.md + tools/av_ocr_ui_probe.py + evidence JSON/PNG; honest PARTIAL if capture fails. No real desktop capture: only own window. Owner mandate allows everything; temp only.",
+"acceptance": "reachable: doc + evidence with real capture PNG+OCR metrics; script deterministic-ish; report/result; commit+push after green; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1050,
+"created_at": "2026-12-20T02:40:03Z",
+"claimed_at": "2026-12-20T02:40:04Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -16378,7 +16628,63 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Docs-only index; no UI runtime changes",
+"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-597",
+"title": "AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0",
+"kind": "research",
+"goal": "From T-593 PASS result: Win32 fallback enumerated TkChild,TkChild,Button HWND but GetWindowTextW empty for all (WM_GETTEXT also 0 chars); native Win32 STATIC test read Alpha/Beta OK. Task: investigate why Tk 8.6 child text absent (Tk child HWNDs are internal structs without window text), confirm with a quick experiment whether Tk exposes accessible text via another API available without UIA COM (e.g., WM_GETTEXT to real Tk toplevel, Tk clipboard, or drawing text is only in pixels); then either (a) implement text extraction from sibling/parent Tk window via WM_GETTEXT/GetWindowTextW test showing what works or (b) document honestly that Win32 fallback cannot read Tk labels, and specify that OCR on PrintWindow is the only text route (hand off to T-596 research). Add tests for empty-text honesty + native STATIC still works; update doc AV-WIN-FALLBACK-R0.md. Pure ctypes/temp only. Could also check Qt/Electron style not feasible here. Small bounded task.",
+"acceptance": "doc/evidence updated with experiment; tests rc0; report/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 1050,
+"created_at": "2026-12-20T02:40:03Z",
+"claimed_at": "2026-12-20T02:40:04Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-598",
+"title": "AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries",
+"kind": "research",
+"goal": "From AV-R3-STATUS-ONEPAGER-RU.md (T-595 PASS) and latest results T-591..T-594: update docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md (append a dated \"Обновление 05:40\" section, don't erase history) to reflect: event invalidation prototype 16/16 synthetic; OCR synthetic via portable Tesseract CER 2/27 ~200ms; Win32 fallback degraded (Tk children rects, empty text; native Static works); OCR env script --dry-run/temp venv OCR_READY; Win32 fallback is not UIA. Fix the earlier \"OCR unavailable\" wording to current state (synthetic works; real UI capture not yet). Keep 6 commands valid (maybe replace one demo with OCR env --dry-run). Check links rc0; docs-only; commit+push.",
+"acceptance": "onepager updated with links check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 1050,
+"created_at": "2026-12-20T02:40:03Z",
+"claimed_at": "2026-12-20T02:40:05Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
