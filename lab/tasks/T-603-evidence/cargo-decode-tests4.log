@@ -1,0 +1,100 @@
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: unused import: `QueueTask`
+  --> src\assignments.rs:11:30
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                              ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:47
+    |
+135 |     let help_area = egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `handle` is never read
+   --> src\board.rs:167:22
+    |
+167 |     let mut handle = 0usize;
+    |                      ^^^^^^ this value is reassigned later and never used
+...
+172 |         handle = h as usize;
+    |         ------------------- `handle` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:712:10
+    |
+712 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\human.rs:798:13
+    |
+798 |         let mut r = row("x", text, "PASS", "2026-12-15T19:00:00");
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_archive_once` is never used
+   --> src\board.rs:355:4
+    |
+355 | fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+
+warning: `herness-ui` (lib test) generated 7 warnings (run `cargo fix --lib -p herness-ui --tests` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 34s
+     Running unittests src\lib.rs (target-t435\release\deps\herness_ui-02f6589aab61f885.exe)
+
+running 5 tests
+test room::t549_decode_output_bytes_tests::t549_valid_utf8_remains_utf8 ... ok
+test room::t549_decode_output_bytes_tests::t549_cp866_russian_error_decodes_readable_without_fffd ... ok
+test room::t549_decode_output_bytes_tests::t549_python_children_and_stderr_use_utf8_env_and_decoder ... ok
+test room::t549_decode_output_bytes_tests::t552_real_fixture_bytes_decode_best_effort ... FAILED
+test room::t549_decode_output_bytes_tests::t603_valid_utf8_with_nul_is_not_utf16 ... FAILED
+
+failures:
+
+---- room::t549_decode_output_bytes_tests::t552_real_fixture_bytes_decode_best_effort stdout ----
+DBG utf8_ok=true nuls=86
+DBG decoded starts: "образ не смонтировался или хеши не снялись:оступе. \nКод ошиб"
+
+thread 'room::t549_decode_output_bytes_tests::t552_real_fixture_bytes_decode_best_effort' (5940) panicked at src\room.rs:1507:9:
+образ не смонтировался или хеши не снялись:оступе. 
+Код ошибки: Wsl/E_ACCESSDENIED
+Если эта ошибка была непредвиденной, попробуйте найти существующие проблемы или сообщить о новой проблеме по адресу https://github.com/microsoft/WSL/issues.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- room::t549_decode_output_bytes_tests::t603_valid_utf8_with_nul_is_not_utf16 stdout ----
+
+thread 'room::t549_decode_output_bytes_tests::t603_valid_utf8_with_nul_is_not_utf16' (33936) panicked at src\room.rs:1534:9:
+plain cp866 юшсър
+
+
+failures:
+    room::t549_decode_output_bytes_tests::t552_real_fixture_bytes_decode_best_effort
+    room::t549_decode_output_bytes_tests::t603_valid_utf8_with_nul_is_not_utf16
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 235 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

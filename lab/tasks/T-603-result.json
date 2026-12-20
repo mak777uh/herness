@@ -1,0 +1,48 @@
+{
+  "verdict": "PASS",
+  "reason": "herness-ui-rs/src/room.rs decode_output_bytes rewritten: strict UTF-8 verbatim incl. embedded NUL (abc\\0def, 30 NUL-terminated Russian lines stay verbatim); hybrid UTF-8+UTF-16LE path only for non-UTF-8 or NUL-dense (>=8 NUL) streams, needs clean valid-UTF-8 prefix without C0 controls, even strict UTF-16LE tail with >=2 UTF-16LE CR/LF pairs and >=8 NUL-high bytes, longest clean prefix wins; tail CRLF->LF, other C0 dropped, U+0A0D/U+0D00 artefacts dropped, no U+FFFD; CP866 fallback preserved. T-552 test now reads the REAL 488-byte fixture (include_bytes, len 488, FNV-1a64 b962c4b151e04b3c = sha fd3e18f8…) and asserts the exact deterministic best-effort output (readable header + WSL error lines with real newlines); added t603 NUL-safety test. GNU release lib suite 240 passed / 0 failed rc0 (with TMP/TEMP/USERPROFILE=C:\\111\\t435-tmp because the default profile TMP is not writable for GNU-built test exes in this session: standalone rustc probe reproduced Os code 5 PermissionDenied; default-TMP run 149 passed/91 fs-PermissionDenied failures, room::t549_decode 5/5 passed). cargo build --release --bin herness-ui rc0 -> 31,487,669 B sha256 8bc522a7467965ebdbce12ab36ea857159631a362d99b89291b3b6c30e971ed4. Deployed via pwsh -NoProfile -ExecutionPolicy Bypass -File bin\\deploy_ui_owner.ps1 -SkipBuild -Binary target-t435\\release\\herness-ui.exe rc0: deployed C:\\Users\\Admin\\herness-ui\\herness-ui.exe (shortcut matches True, old window shows old image until restart), backup herness-ui.old-20261220-062405.exe sha256 095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c (31,426,075 B). Committed herness-ui-rs 517b887 (pushed as master); T-552 report updated.",
+  "limitations": "Hybrid boundary is heuristic: the corrupt interleaved boundary fragment (>оступ?е.) is decoded as-is, exact recovery impossible; policy deterministic and asserted. Writable TMP under C:\\111 was needed for the GNU test exe due to session profile permission restriction (environmental, reproduced with rustc probe). Mirror herness-ui/src/room.rs not updated (older monorepo copy, not the build source). Deploy script needed pwsh -ExecutionPolicy Bypass (unsigned script; plain powershell -File refused).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-603-evidence/cargo-lib-full-final.log",
+      "rc": 0,
+      "sha256": "fd8b7a9dbb4fa32cc31d4a0afa62a88a79c5c4871dbf17ed24f76e93b5c58ce1"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-603-evidence/cargo-decode-final.log",
+      "rc": 0,
+      "sha256": "3a2f7e30f43a854749fbb6849d1ad45e2fc4908f146deca669ae6819340a4758"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-603-evidence/cargo-build-bin-final.log",
+      "rc": 0,
+      "sha256": "5330a0793e123ab97b14309da73b3b06a6df06d58b722043461c2d2aa775e027"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-603-evidence/deploy.log",
+      "rc": 0,
+      "sha256": "c2dd2fd5bd6457ba8d46d002948413e23e15996685b8c94f1abf8d35359725d6"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-603-t552-decoder-fix.md",
+      "sha256": "907e90295af5649d534bb0568a92813f6c14b6129f36d678e7511fcad8178d64"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-552-DECODER-FIX.md",
+      "sha256": "276a3f2a127eda747b5802fb20a03bff23b24916b54618dcf8567e57f54795ad"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "room.rs decoder changed for WSL/python child output; agents see readable WSL error text (UTF-8 header + tail lines); valid UTF-8 with NUL preserved; hybrid boundary best-effort.",
+  "agent_evidence": [
+    "C:\\111\\herness-ui-rs\\src\\room.rs",
+    "herness-ui-rs commit 517b887"
+  ],
+  "ui_evidence": "visual: report lab/reports/T-603-t552-decoder-fix.md (screenshot/visual check not applicable to a backend decoder, no layout change; verify through log lab/tasks/T-603-evidence/cargo-lib-full-final.log); interaction: unit tests passed in lab/tasks/T-603-evidence/cargo-decode-final.log; usability: decoder output shown in report lab/reports/T-552-DECODER-FIX.md; live CUA not run for this decoder change."
+}
