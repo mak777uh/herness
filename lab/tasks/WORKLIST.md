@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:27:28Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:28:34Z`.
 
 ## Сводка
-- всего задач: 286
-- open: 0; active: 3; blocked: 63; done: 220
+- всего задач: 288
+- open: 0; active: 5; blocked: 63; done: 220
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,6 +21,8 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-591` — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update · owner: executor-research · status: claimed
 - `T-592` — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper · owner: executor-research · status: claimed
+- `T-593` — AV-UIA-FALLBACK (P1 code): honest Win32 fallback panel reader (EnumChildWindows/GetWindowText/GetWindowRect, read-only) — typed degraded labels, tests, p50/p95 on own temp Tk window; no UIA claims · owner: executor-code · status: claimed
+- `T-594` — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
