@@ -56,8 +56,11 @@ pub fn status_kind(status: &str) -> DenseStatusKind {
     match status {
         "pending" => DenseStatusKind::Pending,
         "in_progress" => DenseStatusKind::InProgress,
-        "completed" => DenseStatusKind::Completed,
-        "blocked" => DenseStatusKind::Blocked,
+        "completed" | "accepted" => DenseStatusKind::Completed,
+        "blocked" | "rejected" => DenseStatusKind::Blocked,
+        // T-347 staged: submitted/verified/needs_revision — открытая работа
+        // на контуре приёмки, не завершена и не заблокирована.
+        "submitted" | "verified" | "needs_revision" => DenseStatusKind::InProgress,
         _ => DenseStatusKind::Other,
     }
 }
@@ -71,6 +74,12 @@ pub fn status_label(status: &str) -> &'static str {
         "in_progress" => "выполняется",
         "completed" => "выполнена",
         "blocked" => "заблокирована",
+        // T-347 staged acceptance statuses.
+        "submitted" => "на проверке",
+        "verified" => "проверено",
+        "accepted" => "принято",
+        "rejected" => "отклонено",
+        "needs_revision" => "на доработке",
         _ => "?",
     }
 }

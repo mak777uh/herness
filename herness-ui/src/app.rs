@@ -11102,8 +11102,11 @@ fn status_color_for_board(status: &str) -> Color32 {
     match status {
         "pending" => DIM,
         "in_progress" => TEXT,
-        "completed" => OK,
-        "blocked" => WARN,
+        "completed" | "accepted" => OK,
+        "blocked" | "rejected" => WARN,
+        // T-347 staged: submitted/verified ждут проверку, needs_revision — доработка.
+        "submitted" | "verified" => ACCENT,
+        "needs_revision" => WARN,
         _ => DIM,
     }
 }

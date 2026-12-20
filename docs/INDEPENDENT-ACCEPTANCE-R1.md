@@ -71,7 +71,7 @@ python bin/task_protocol.py accept BOARD T-NNN --by owner     # important decisi
 ## Границы среза / не заявляем
 
 - Не менялись права/владельцы, active root/GUI/data, агенты/ячейки, сеть, LLM, схема `board.schema` (`herness.tasks.v1` остаётся).
-- Legacy `finish()` всё ещё доступен и всё ещё смешивает submit/accept для старых сценариев; это осознанная совместимость, а не новый путь. Автоматический `task_loop` пока использует его; перевод loop на staged-контур — следующий срез.
+- Legacy `finish()` всё ещё доступен и всё ещё смешивает submit/accept для старых сценариев; это осознанная совместимость, а не новый путь. `task_loop` переведён на staged-контур (срез 2): verdict executor → `submit`; с `--verifier` отдельный executor проводит `verify` (`role=verifier`, submission в контексте), `PASS` → `verified` → auto-`accept` от `lead` только для рутинной authority, owner-authority остаётся `verified`; `NEEDS_REVISION` возвращается в бюджет попыток, `FAIL` → `rejected`, ошибка/невалидный outcome verifier → fail-closed `verify_error` (задача остаётся `submitted`). Без `--verifier` задача паркуется в `submitted` до внешней приёмки. Проверки: `tests/t347_loop_staged.py` (13 кейсов).
 - Нет append-only журнала раундов приёмки: при resubmit `verification` сбрасывается; stored evidence/verification текущего раунда. Нет отдельного постоянного агента-верификатора; роль задаётся актором строки (не новый агент/полномочие).
 - `acceptance_record` с `decision=REJECTED` валидируется, но отдельного accept-reject API/CLI нет; `REJECTED` достигается через verifier FAIL.
 - Никаких UI-изменений; отображение новых статусов в UI (если понадобится) — отдельная `ui_impact=yes` задача.

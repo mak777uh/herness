@@ -1,9 +1,16 @@
-"""T-104: ограниченный автономный исполнитель task-цикла.
+"""T-104/T-347: ограниченный автономный исполнитель task-цикла.
 
 Раннер — контроллер, а не новая модель: он сам берёт `next`, делает `claim`,
-вызывает внешний executor, пишет `attempt`/`finish`/`block`, соблюдает
+вызывает внешний executor, пишет `attempt`/`submit`/`block`, соблюдает
 stuck-guard и бюджеты, не отвечает на вопросы владельца и не меняет правила.
 Работу выполняет переданная команда/агент; без executor раннер ничего не делает.
+
+T-347 staged-контур: вердикт executor больше не закрывает задачу напрямую.
+`submit` → (опционально) независимый `verify` через отдельный verifier-executor
+→ `accept` от lead для рутинной работы. Задачи с owner-authority остаются
+`verified` до решения владельца; `needs_revision` возвращается в цикл попыток
+в пределах бюджета. Без verifier задача паркуется в `submitted` — честное
+ожидание независимой приёмки, а не самоподтверждение.
 """
 
 from __future__ import annotations
@@ -16,9 +23,10 @@ from pathlib import Path
 from typing import Callable
 
 from core.task_protocol import (
-    ACTIVE_STATUSES, WIP_STATUSES, AttemptLog, QuestionQueue, Task, TaskBoard, TaskProtocolError,
-    block_task, ensure_questions, load_stuck, record_attempt, render_agent_state,
-    render_worklist, utc_now,
+    ACTIVE_STATUSES, WIP_STATUSES, VERIFICATION_OUTCOMES,
+    Attempt, AttemptLog, QuestionQueue, Task, TaskBoard, TaskProtocolError,
+    block_task, ensure_questions, load_stuck, record_attempt,
+    render_agent_state, render_worklist, required_acceptance_authority, utc_now,
 )
 from core.task_comments import TaskCommentsError, TaskCommentsStore, build_context_pack
 from core.task_history import (
@@ -130,15 +138,74 @@ def _write_visibility(board: TaskBoard, questions: QuestionQueue, attempts: Atte
     return [str(work_path), str(state_path)]
 
 
+def _staged_acceptance(board: TaskBoard, board_path: Path, task_id: str,
+                       submit_result: dict, verifier: "Executor | None",
+                       verifier_actor: str, auto_accept: bool,
+                       attempt_no: int) -> tuple[str, dict]:
+    """T-347: после submit — независимый verify и accept по authority.
+
+    Возвращает (status, info): status — durable-статус задачи после контура
+    (submitted/verified/accepted/rejected/needs_revision) либо "verify_error",
+    если верификатор не смог отработать (тогда задача остаётся submitted).
+    """
+    task = board.task(task_id)
+    if verifier is None:
+        return task.status, {"stage": "submitted"}
+    verify_context = {
+        "role": "verifier",
+        "owner": verifier_actor,
+        "task": task.as_dict(),
+        "submission": submit_result,
+        "attempt": attempt_no,
+    }
+    response = _call_executor(verifier, verify_context)
+    if response.get("action") == "error":
+        return "verify_error", {"error": str(response.get("error"))[:2000]}
+    outcome = response.get("outcome")
+    if outcome not in VERIFICATION_OUTCOMES:
+        return "verify_error", {
+            "error": f"verifier outcome {outcome!r} не из {VERIFICATION_OUTCOMES}"}
+    verify_result = {
+        "outcome": outcome,
+        "evidence": response.get("evidence") or [],
+        "note": response.get("note"),
+    }
+    try:
+        board.verify(task_id, verifier_actor, verify_result)
+        board.save(board_path)
+    except TaskProtocolError as error:
+        return "verify_error", {"error": str(error)[:2000]}
+    status = board.task(task_id).status
+    info = {"outcome": outcome, "note": verify_result.get("note")}
+    if (status == "verified" and auto_accept
+            and required_acceptance_authority(task) == "lead"):
+        try:
+            board.accept(task_id, "lead", "lead",
+                         note="task_loop: auto-accept routine staged task")
+            board.save(board_path)
+            status = "accepted"
+        except TaskProtocolError as error:
+            info["accept_error"] = str(error)[:500]
+    return status, info
+
+
 def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 1,
-             max_attempts: int = 3) -> LoopReport:
-    """Один ограниченный цикл: next → claim → executor → attempt/finish/block.
+             max_attempts: int = 3, verifier: "Executor | None" = None,
+             verifier_actor: str = "verifier", auto_accept: bool = True) -> LoopReport:
+    """Один ограниченный цикл: next → claim → executor → submit/verify/accept.
 
     Условия отказа: пустой owner, недопустимые бюджеты, занятый lock, уже есть
     активные задачи. Вопросы/блокировки останавливают цикл; ответы не выдумываются.
+    `verifier` — отдельный executor-контур независимой приёмки (T-347);
+    `verifier_actor` — его actor-строка, обязана отличаться от owner.
     """
     if not isinstance(owner, str) or not owner.strip():
         raise LoopError("owner обязателен")
+    if verifier is not None:
+        if not isinstance(verifier_actor, str) or not verifier_actor.strip():
+            raise LoopError("verifier_actor обязателен при verifier")
+        if verifier_actor == owner:
+            raise LoopError("verifier_actor не может совпадать с owner (независимость)")
     if not isinstance(max_tasks, int) or isinstance(max_tasks, bool) or not (1 <= max_tasks <= 20):
         raise LoopError("max_tasks: целое 1..20")
     if not isinstance(max_attempts, int) or isinstance(max_attempts, bool) or not (1 <= max_attempts <= 10):
@@ -308,17 +375,44 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                             break
                     else:
                         try:
-                            board.finish(task.id, owner, result)
+                            board.submit(task.id, owner, result)
                             board.save(paths.board)
                         except TaskProtocolError as error:
-                            if fail_attempt(attempt_no, "FAIL", "finish-error", str(error)[:2000]):
+                            if fail_attempt(attempt_no, "FAIL", "submit-error", str(error)[:2000]):
                                 task_stopped = True
                                 break
                         else:
+                            status, info = _staged_acceptance(
+                                board, paths.board, task.id, result, verifier,
+                                verifier_actor, auto_accept, attempt_no)
+                            if status == "verify_error":
+                                report.finished.append({
+                                    "task": task.id, "verdict": result.get("verdict"),
+                                    "evidence": len(result.get("evidence") or []),
+                                    "status": "submitted",
+                                    "verify_error": info.get("error"),
+                                })
+                                report.stop_reason = "verify_error"
+                                task_stopped = True
+                                break
                             report.finished.append({
                                 "task": task.id, "verdict": result.get("verdict"),
                                 "evidence": len(result.get("evidence") or []),
+                                "status": status,
                             })
+                            if status == "needs_revision" and attempt_no < max_attempts:
+                                note = info.get("note")
+                                revision_attempt = Attempt(
+                                    task_id=task.id, owner=owner, at=utc_now(),
+                                    outcome="FAIL", measure="needs-revision",
+                                    note=(str(note)[:2000] if note else "verifier: NEEDS_REVISION"))
+                                attempts.append(revision_attempt)
+                                report.attempts.append({
+                                    "task": task.id, "attempt": attempt_no,
+                                    "outcome": "FAIL", "measure": "needs-revision",
+                                    "stuck": False,
+                                })
+                                continue
                             task_finished = True
                             break
                 elif action == "attempt":
@@ -430,6 +524,9 @@ class SubprocessExecutor:
                 ),
                 "HERNESS_KNOWLEDGE_REFS_JSON": json.dumps(context.get("knowledge_refs") or [], ensure_ascii=False),
                 "HERNESS_KNOWLEDGE_SUGGESTIONS_JSON": json.dumps(context.get("knowledge_suggestions") or [], ensure_ascii=False),
+                "HERNESS_ROLE": str(context.get("role") or "executor"),
+                "HERNESS_SUBMISSION_JSON": json.dumps(context.get("submission") or {}, ensure_ascii=False),
+                "HERNESS_VERIFICATION_JSON": json.dumps(context.get("verification") or {}, ensure_ascii=False),
             })
             proc = subprocess.run(
                 self.command, cwd=self.workdir, env=env, capture_output=True, text=True,

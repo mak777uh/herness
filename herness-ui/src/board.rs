@@ -90,6 +90,12 @@ impl BoardTask {
             "pending" => "ожидает",
             "in_progress" => "в работе",
             "completed" => "выполнено",
+            // T-347 staged acceptance statuses (forward-compatible labels).
+            "submitted" => "на проверке",
+            "verified" => "проверено",
+            "accepted" => "принято",
+            "rejected" => "отклонено",
+            "needs_revision" => "на доработке",
             _ => "?",
         }
     }

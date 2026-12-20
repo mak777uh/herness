@@ -177,7 +177,7 @@ with tempfile.TemporaryDirectory(prefix="t355-") as td:
           and "task" in calls[0] and calls[0]["task"]["id"] == "T-001")
     check("executor without ack cannot finish work; ack on retry finishes + writes receipt",
           calls[0].get("unread_comment_ids") == [c.id] and report.finished
-          and TaskBoard.load(bpath).task("T-001").status == "done"
+          and TaskBoard.load(bpath).task("T-001").status == "submitted"
           and TaskHistoryStore.load(context_path).is_read(c.id, "herness-dev")
           and TaskHistoryStore.load(context_path).unread_comments("T-001", "herness-dev") == [])
 
@@ -296,7 +296,7 @@ with tempfile.TemporaryDirectory(prefix="t355-") as td:
           and (not ctx_first.get("acknowledged_comment_ids"))
           and report371.attempts[0].get("outcome") == "FAIL"
           and report371.attempts[0].get("measure") == "comment-ack-required"
-          and TaskBoard.load(t371_board).task("T-371").status == "done"
+          and TaskBoard.load(t371_board).task("T-371").status == "submitted"
           and after.is_read(bridged.id, "herness-dev")
           and after.unread_comments("T-371", "herness-dev") == [])
     check("T-371 T-360 context push: source_refs reach executor context with confirmed knowledge ref",

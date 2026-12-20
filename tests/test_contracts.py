@@ -348,6 +348,8 @@ def _():
         "verdict": "PASS",
         "evidence": [{"kind": "command", "ref": "python -c pass", "rc": 0}],
         "limitations": "только синтетический fixture",
+        "agent_impact": "no",
+        "agent_note": "не влияет",
     })
     board.validate()
     assert board.task("T-001").status == "done"
@@ -527,7 +529,7 @@ def _():
         assert TaskBoard.load(dry_path).task("T-305").status == "open", "dry-run не меняет доску"
 
 
-@case("T-104: раннер сам берёт next, finish, пишет видимость и соблюдает бюджет", False)
+@case("T-104/T-347: раннер сам берёт next, submit, пишет видимость и соблюдает бюджет", False)
 def _():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -550,7 +552,7 @@ def _():
         assert report.stop_reason == "max_tasks"
         assert report.finished and report.finished[0]["task"] == "T-001"
         assert seen["task"] == "T-001"
-        assert TaskBoard.load(board_path).task("T-001").status == "done"
+        assert TaskBoard.load(board_path).task("T-001").status == "submitted"
         assert not paths.lock.exists(), "lock должен освобождаться"
         assert (root / "WORKLIST.md").exists() and (root / "AGENT_STATE.md").exists()
         assert "T-002" in (root / "AGENT_STATE.md").read_text(encoding="utf-8")

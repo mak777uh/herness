@@ -7,9 +7,11 @@
 
 Executor получает задачу через HERNESS_TASK_JSON/HERNESS_TASK_ID и пишет
 JSON-результат в HERNESS_RESULT_JSON (или stdout). Результат:
-  {"verdict":"PASS","evidence":[...],"limitations":"..."}       — finish
+  {"verdict":"PASS","evidence":[...],"limitations":"..."}       — submit (T-347)
   {"action":"attempt","outcome":"FAIL","measure":"0","note":"..."} — attempt
   {"action":"block","question":"..."}                            — вопрос владельцу
+С --verifier контур продолжается: verifier-executor получает role=verifier и
+submission, отвечает {"outcome":"PASS|FAIL|NEEDS_REVISION","evidence":[...],"note":"..."}.
 Раннер сам не отвечает на вопросы, не меняет правила и не обходит owner-gate.
 """
 
@@ -52,6 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir")
     parser.add_argument("--workdir", help="рабочий каталог executor")
     parser.add_argument("--timeout", type=int, default=600, help="секунд на один запуск executor")
+    parser.add_argument("--verifier", help="T-347: команда независимого верификатора (shlex-строка); "
+                        "без неё submit паркует задачу в submitted до внешней приёмки")
+    parser.add_argument("--verifier-name", default="verifier", help="actor-строка верификатора (≠ owner)")
+    parser.add_argument("--no-auto-accept", action="store_true",
+                        help="T-347: не accept'ить рутинные verified-задачи от lead (оставить verified)")
     args = parser.parse_args(argv)
     if not args.executor:
         print("FAIL: executor не задан", file=sys.stderr)
@@ -71,9 +78,16 @@ def main(argv: list[str] | None = None) -> int:
         knowledge=Path(args.knowledge) if args.knowledge else None,
         knowledge_refs=Path(args.knowledge_refs) if args.knowledge_refs else None,
     )
-    executor = SubprocessExecutor(args.executor, Path(args.workdir) if args.workdir else None, args.timeout)
+    workdir = Path(args.workdir) if args.workdir else None
+    executor = SubprocessExecutor(args.executor, workdir, args.timeout)
+    verifier = None
+    if args.verifier:
+        import shlex
+        verifier = SubprocessExecutor(shlex.split(args.verifier), workdir, args.timeout)
     try:
-        report = run_loop(paths, args.owner, executor, args.max_tasks, args.max_attempts)
+        report = run_loop(paths, args.owner, executor, args.max_tasks, args.max_attempts,
+                          verifier=verifier, verifier_actor=args.verifier_name,
+                          auto_accept=not args.no_auto_accept)
     except LoopError as error:
         print(f"STOP: {error}", file=sys.stderr)
         return error.exit_code
