@@ -70,3 +70,13 @@ Throughput target is **event-driven**: an unchanged screen costs one capture + d
 - OCR evidence: docs/nexus/AV-OCR-UI-PROBE-R0.md, AV-OCR-E2E-R0.md, AV-OCR-SCALE-R0.md, AV-OCR-ROI-R0.md, AV-OCR-ROOT-R0.md
 - UIA evidence: docs/nexus/AV-UIA-DIAGNOSTICS-R0.md, AV-WIN-FALLBACK-R0.md
 - Owner one-pager: docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md
+
+
+## 8. Owner addendum 06:37–06:39 (verbatim intent)
+
+1. **Точная симуляция-зеркало.** «Симуляция интерфейса должна абсолютно воспроизводить реальный интерфейс: нажимаешь кнопку или печатаешь — то же самое происходит у тебя и у агента. Он управляет реальной машиной, реальными интерфейсами, но видит симуляцию в удобной для него форме.» Meaning: the mirror/simulation is not a separate toy; it is the same state as the real desktop rendered in an agent-friendly form. Action semantics: agent intent in the mirror (click element eid, type text into eid) → resolve to real rect/pid/hwnd → precondition check → OS input on the real machine → re-capture/re-observe real screen → delta → verify expected change via TaskContract/FinishGate → receipt. If the mirror and reality diverge (occlusion, missed change), re-observe and resync; never claim mirror success without real observation.
+2. **Text-only agent is first-class.** The mirror must be consumable without seeing pictures: element list/state in text/JSON (button "Save" at [x,y], field value changed, new line appeared). Colour transitions/vision features may be attached as metadata for vision-capable agents, but text-only models must work from the event stream alone.
+3. **Incremental, not full regeneration.** «Не обязательно на каждом шаге перегенерировать полностью всю симуляцию интерфейса. Меняться могут только те части, которые реально меняются на экране.» State store holds full current state; each frame emits only deltas (appeared/changed/gone/moved/reparented) for changed regions; unchanged elements are reused with TTL/staleness and are not re-OCR'd or re-sent. Full snapshot/resync only on start, explicit request, or loss of sync (flagged). Events carry seq/ts/revision/eid; agent may request a full snapshot from the store when needed; text rendering updates incrementally.
+4. **Latency follows the interface.** Agent acts at the speed limited by UI reaction; no artificial fixed sleep beyond debounce for visual settling (e.g., 30–80 ms coalescing window); measures: capture ms, diff ms, OCR ROI ms, action dispatch ms, observe-after-action ms.
+
+This refines T-612 (spec), T-613 (mock state store + action→delta mirror + incremental events), T-614 (own-window capture probe emitting deltas only, measuring latency).
