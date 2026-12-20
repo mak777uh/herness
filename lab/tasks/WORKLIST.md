@@ -1,32 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:24:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:42:01Z`.
 
 ## Сводка
-- всего задач: 259
-- open: 1; active: 6; blocked: 63; done: 189
+- всего задач: 263
+- open: 0; active: 4; blocked: 63; done: 196
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-565` — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
-  - goal: Make AGENT-VIEW plain explainer discoverable: add a short "С чего начать" section at top of docs/nexus/AGENT-VIEW-PLAIN-RU.md linking docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-02-SKETCH.md, docs/nexus/AUDIT-01.md; optionally add ONE plain-Russian sentence with link to AGENT-VIEW-PLAIN-RU.md in README.md near the «Сетевой поиск» section (do NOT alter numbers block or other text); run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report; no code/deploy.
-  - acceptance: docs only; readme guards rc0 if README touched; links valid; no code/deploy.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-565` · impact 3 · S · tie 850 — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
-  - acceptance: docs only; readme guards rc0 if README touched; links valid; no code/deploy.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs · owner: executor-code · status: claimed
-- `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) · owner: executor-code · status: claimed
-- `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) · owner: executor-code · status: claimed
-- `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist · owner: executor-research · status: claimed
-- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes · owner: executor-research · status: claimed
+- `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) · owner: executor-code · status: claimed
+- `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -159,6 +154,13 @@
 
 ## Закрытые (последние)
 
+- `T-568` — PARTIAL · 2026-12-20T01:42:01Z — AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit
+- `T-561` — PARTIAL · 2026-12-20T01:34:01Z — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits)
+- `T-563` — PASS · 2026-12-20T01:33:09Z — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
+- `T-569` — PASS · 2026-12-20T01:31:26Z — AV-R3-PLAIN-RU (P2 docs, executor-ui): plain Russian update for outcome-first direction (AGENT-VIEW-R3-PLAIN-RU.md)
+- `T-562` — PARTIAL · 2026-12-20T01:31:04Z — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist
+- `T-565` — PASS · 2026-12-20T01:29:55Z — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
+- `T-560` — PASS · 2026-12-20T01:28:12Z — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32)
 - `T-564` — PARTIAL · 2026-12-20T01:24:04Z — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code
 - `T-559` — PARTIAL · 2026-12-20T01:21:20Z — P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy
 - `T-558` — PASS · 2026-12-20T01:20:21Z — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution
@@ -172,13 +174,6 @@
 - `T-551` — PASS · 2026-12-20T00:57:27Z — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime
 - `T-550` — PASS · 2026-12-20T00:56:09Z — P1 code: journal witness store API contract tests + docs — pin/verify codes, containment outside journal dir, allow_repin explicit only, invalid witness chain typed dict; offline only
 - `T-548` — PARTIAL · 2026-12-20T00:53:57Z — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report
-- `T-543` — PASS · 2026-12-20T00:51:30Z — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
-- `T-547` — PARTIAL · 2026-12-20T00:50:10Z — P2 ui: narrow window readiness warning — add inline «Подробности» / details affordance near top chip or message when sidebar hidden (<1100px), keep top chip + composer cue; headless ui tests + offscreen evidence, no deploy/active GUI
-- `T-545` — PARTIAL · 2026-12-20T00:50:09Z — P1 code: witness external pinning design + helper core/journal_witness_store.py — append-only external witness log outside journal dir (path validation refuses inside journal directory; includes prev witness digest chain) so rewriting journal alone fails verify against latest witness; tests; no runtime wiring/network
-- `T-529` — PARTIAL · 2026-12-20T00:45:39Z — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change
-- `T-539` — PARTIAL · 2026-12-20T00:44:41Z — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test
-- `T-544` — PASS · 2026-12-20T00:41:32Z — P2 code: add checkpoint log command CLI bin/journal_checkpoint_cli.py — verify/append/head for local journal_checkpoint files with explicit --file; prints JSON, refuses non-monotonic; stub tests no secrets
-- `T-542` — PASS · 2026-12-20T00:40:01Z — P1 code: checkpoint witness/tail-recall helper core/journal_anchor.py — external expected_root/seq pin (published witness file, re-read) verification against CheckpointLog; verify detects truncation/reorder vs pinned head; tests
 
 ## Stuck-guard
 

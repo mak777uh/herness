@@ -1,20 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:24:10Z`; задач: 259; open: 1; active: 6; blocked: 63; done: 189; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:42:01Z`; задач: 263; open: 0; active: 4; blocked: 63; done: 196; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-565` — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
-- acceptance: docs only; readme guards rc0 if README touched; links valid; no code/deploy.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs (owner: executor-code)
-- `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) (owner: executor-code)
-- `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) (owner: executor-code)
-- `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist (owner: executor-research)
-- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes (owner: executor-research)
+- `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) (owner: executor-code)
+- `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

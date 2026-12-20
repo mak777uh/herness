@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:28:53Z",
+"updated_at": "2026-12-20T01:42:01Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14293,26 +14293,107 @@
 "kind": "research",
 "goal": "From docs/nexus/AGENT-VIEW-TASK-SPEC.md AV-1 and owner answers (own temp test window only; read + real verification in temp; active window on request; no network). Deliver core/agent_view_win.py + bin/agent_view.py + tests/test_agent_view_win.py + docs/nexus/AGENT-VIEW-R0-WIN.md. Scope: enumerate top-level windows with Win32 (ctypes User32 EnumWindows/GetWindowRect/GetWindowText), capture UIA tree for a chosen hwnd via UIAutomationCore COM (comtypes/pywin32 if present; otherwise raw ctypes COM vtable with graceful typed error UIA_UNAVAILABLE), fields role/control_type, name, automation_id, class, enabled, offscreen, focused, bounds (DIP), patterns/actions (Invoke/Toggle/SelectionItem/Value/ExpandCollapse/Scroll), masked: never expose value of password/edit fields (is_password / password control type), limit nodes <=500 and bytes <=64KB, skip hidden/offscreen by default; CLI: list-windows, snapshot --window active|--hwnd --detail auto --out path, diff --prev --cur, metrics (bytes json, build_ms p95 over 3 runs, node counts) -> JSON; optional smoke on self-created temp test window (e.g. Tkinter/WinForms label+button+entry or a disposable Notepad with temp file) and save evidence; if GUI/UIA unavailable in environment report honest PARTIAL with exact typed code and never fake results. No clicks/writes/keyboard/network; no secrets, no active owner desktop. Tests pure helpers offline + optional smoke skipped gracefully.",
 "acceptance": "python -B -m unittest tests.test_agent_view_win -v rc0 and CLI smoke evidence or honest PARTIAL; report/evidence/result JSON; no foreign files.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1004,
 "created_at": "2026-12-20T01:20:46Z",
 "claimed_at": "2026-12-20T01:20:51Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:34:01Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-561-evidence/unittest.log",
+"rc": 0,
+"sha256": "b266a7d366f9af1339e0b8128bd8a2008e027456f4de98a6bbfe5b9f37aeaea9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-561-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "c06c14c48b4d62db43063de3f1c63ddd25fc38e6f9dc41fc71b78a84f94b41d9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/cli-probe.log",
+"rc": 4,
+"sha256": "a3d491f99d10b99277b6542e0b6000350beea80b79ce082c9efa0e410f4b4199"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/uia-probe.log",
+"rc": 0,
+"sha256": "3fe2e482438c94ad981630f1e4917da16653ef2d13163ff5ebc7f3485c48e6d9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/smoke-snapshot.log",
+"rc": 3,
+"sha256": "4c1d1a1add9ca0cfb636ba0cc7466d64fd9ab60db70d7466284b10c2e31258af"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/cli-list-windows.log",
+"rc": 0,
+"sha256": "6394f4232fe998765392c0d9605a9f1020b312182c8a4f9cb02600086549f300"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/cli-diff.log",
+"rc": 0,
+"sha256": "345bb8eefa210d7df6af0a86dbc3b7f1d336bfd7dcf63417390015f6bf25dee9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-561-evidence/cli-metrics.log",
+"rc": 0,
+"sha256": "c769d8ebd0fe10a03da567ab9789083092e87748f5364c445a8d42371785dd3c"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_win.py",
+"sha256": "c3c9444cf82982307b0d6a48a764202c3fefb77b1601b80f2e2888e6afa214d0"
+},
+{
+"kind": "file",
+"ref": "bin/agent_view.py",
+"sha256": "6b96a0416bf4ebce4831d1bcdee0e2bdcdc9f45bcd5bc04d034e16a56148115b"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_win.py",
+"sha256": "ad95f7acd2e564e54e708b725ffb00edaba44a8cbc281a4d7d70ff384b0cb33c"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-R0-WIN.md",
+"sha256": "53accd9b22b4e76aaab2aa9f77120d73e2cc7acc0f3290752d98c00871b1b408"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-561-agent-view-win.md",
+"sha256": "2d87ffd712ca66c3278117bd3308841468a1e1a20017629a299923dcd0eb79b5"
+}
+],
+"limitations": "Real UIA CacheRequest+FindAll vtable traversal not wired/verified on this host (COM class missing); no real-UIA bytes/tokens/p50-p95 measured (metrics are fixture re-encode only); no PNG comparison; frame is a sidecar next to the frozen v1 envelope; no runtime wiring; no clicks/keys/writes/network.",
+"reason": "AV-1 narrow collector delivered: raw UIA mapping/pattern-flag actions/password masking/offscreen skip/limits/frame phys_px+dpi sidecar/MTA worker kill-timeout/metrics; CLI list-windows/probe/snapshot/diff/metrics/self-test; 20 tests rc0 (19 ok + 1 optional smoke skipped), Tk temp window smoke returned typed UIA_UNAVAILABLE honestly.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Research verification for AGENT-VIEW; no runtime/UI changes.",
-"revision": 1,
+"agent_impact": "yes",
+"agent_note": "AV-1 read-only collector for temp windows; docs/nexus/AGENT-VIEW-R0-WIN.md states PARTIAL and why.",
+"agent_evidence": [
+"contract: one own temp Tk window + UIA CacheRequest one FindAll in separate MTA worker with kill-timeout; phys_px+dpi frame; password masking; <=500 nodes/64KiB limits; CLI snapshot/diff/metrics/list-windows",
+"positive: python -B -m unittest tests.test_agent_view_win -v -> Ran 20 tests, OK (skipped=1) rc0 twice; list-windows rc0 (28 windows); diff/metrics on fixtures rc0",
+"negative: COM probe 0x80040154 REGDB_E_CLASSNOTREG for CUIAutomation/CUIAutomation8 -> probe rc4 and snapshot rc3 UIA_UNAVAILABLE with hresult, no fabricated nodes; sleeping worker -> TIMEOUT_PROVIDER; missing hwnd -> WINDOW_NOT_FOUND; password canary absent from payload; AST gate bans input/network calls"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -14321,26 +14402,72 @@
 "kind": "research",
 "goal": "From docs/nexus/AGENT-VIEW-TASK-SPEC.md §9 and owner answers (small honest experiment: one scenario, known cause, negative control, compare size/completeness; no claim of beating humans). Independently verify AV-0/AV-1 deliverables if they exist by repo commit, else produce the executable checklist/protocol (docs/nexus/AGENT-VIEW-VERIFICATION-R0.md + tests/test_agent_view_verification.py + docs/nexus/agent-view-sample.json synthetic realistic snapshot). Scope: (1) schema validation of herness.agent-view.v1 incl synthetic sample: 2 windows, 20 nodes, 3 deltas, 1 unknown; assert canonical JSON deterministic, <=16KB typical, node/delta fields honest; (2) negative controls run against core helper: hidden/password node never in value output; removed node without event yields gone delta; TTL expired -> stale; UIA failure -> unknowns not fabricated; 0x0 window -> typed WINDOW_NOT_FOUND/empty; (3) payload comparison table: json bytes vs PNG bytes of a synthetic 1280x720 window screenshot (generate tiny PNG with stdlib zlib) and build-time mock; (4) define acceptance checklist mapping §9 DoD items to file/command evidence; state design-only where AV-1 not yet available. No network/live clicks; temp files only.",
 "acceptance": "docs/nexus/AGENT-VIEW-VERIFICATION-R0.md + tests/test_agent_view_verification.py rc0; report/evidence/result JSON; honest PASS/PARTIAL; no live network/active root.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1004,
 "created_at": "2026-12-20T01:20:46Z",
 "claimed_at": "2026-12-20T01:20:52Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:31:04Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-562-evidence/unittest.log",
+"rc": 1,
+"sha256": "5dd0a75226236a4c9d6e9f88c15722bcfc99eeebe66f29512a15d608c66f660d"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-562-evidence/av0-baseline.log",
+"rc": 0,
+"sha256": "aa7fe013e6addb00a7861434b7c728038af4e3d984f1ea4f0e28b9a7c9f6df40"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-562-evidence/av0-probes.log",
+"rc": 0,
+"sha256": "f00e92110eb2f0e6cec85ecbbe5ac1e07c6d3d3468e41b648da2363835150562"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_verification.py",
+"sha256": "e5a50cfd8bae92b9395428de6f9c41bf96ce456163e1329ee2d610b70e5a7ed4"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/agent-view-sample.json",
+"sha256": "1d0d1f476abd3cfe566d07383bf8cb1afd0a9a9b6cc85bf67f022b10573ca946"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-VERIFICATION-R0.md",
+"sha256": "0375bae2bc902fcad26a36426a4e49240c624b18bb7183f26e0f7fb6b28ff511"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-562-agent-view-verification.md",
+"sha256": "92118dc4afdd4039db0e28e5c2ada166d44456f620b676435e3b599bce68b91b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-562-evidence/summary.json",
+"sha256": "34074e9389ba4aa914ff9de3d83631db613f641210da4aee139fdd635197af89"
+}
+],
+"limitations": "No AV-1/CLI p95/UIA measurement, real captures, screenshots, tokenizers, clicks or network. The synthetic PNG and mock timings do not establish performance. The oracle must be repaired before use; the actual-core probes are preliminary and tested hash pinned in the report. No AV-0 code fixed or overwritten and QF gates untouched.",
+"reason": "Added AV-4 verification protocol, synthetic two-window sample with primary scene 20 nodes/3 deltas/1 unknown, and independent in-test reference controls. Author AV-0 became available during slice; its 35 baseline tests pass, but early actual-core probes record acceptance concerns for 0x0 windows, stale observed nodes, and hidden descendant filtering. Independent suite is red/incomplete (15 ran, 7 failures/6 errors), so no implementation or live AV-1 PASS claimed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Research verification for AGENT-VIEW; no runtime/UI changes.",
-"revision": 1,
+"ui_note": "Research reference fixtures and documentation; no UI/runtime changes.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: design-only offline reference oracle, test additions and design prose; no runtime implementation or product defaults modified.",
+"revision": 2,
 "auto": true
 },
 {
@@ -14349,26 +14476,61 @@
 "kind": "research",
 "goal": "Connect T-558 NEXUS-02 sketch to owner AGENT-VIEW spec: write docs/nexus/AGENT-VIEW-V2-DRAFT.md (design-only NOT RUN): propose minimal additive mock-first schema fields herness.agent-view.v2 (draft, not runtime): role_raw_uia, name_source enum + name_confidence low/medium/high, state_unknown per property, bounds_space + occlusion/visible_rect, ancestry + sibling_index, scan timings/provider_latency_ms/source_snapshot_id, ttl_ms, provenance source_layers/provider_version/truncated, UnknownItem {area,node_id,what,evidence_class,suggested_probe,freshness}; synthetic JSON example for a file-dialog window (invented names, no personal data); validation rules fail-closed for missing/unknown/stale; backward compatibility with herness.agent-view.v1; tests/docs links to AGENT-VIEW-TASK-SPEC §5-10, NEXUS-02-SKETCH.md, T-556 evidence classes; no code/runtime/database changes (docs only).",
 "acceptance": "docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 880,
 "created_at": "2026-12-20T01:20:59Z",
 "claimed_at": "2026-12-20T01:24:10Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:33:09Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-563-v2-unit.log",
+"rc": 0,
+"sha256": "446518d9fb0345ce47d5e0175922751f8076d8af6d95a917637aa742d4b2958e"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-V2-DRAFT.md",
+"sha256": "bedaaeaf0d90c82e8bc8d715351cfd3793a9004cb788743f9e1d4f14d95677ba"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/agent-view-v2-example.json",
+"sha256": "6ba46d942897d01942959bbdbee54a55629d4b7484383d5e13fb2dc7e1e78af4"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_v2_draft.py",
+"sha256": "051979afb42c58a2c60b7d2e65c7c998bfce4e33863a0ca18447489efda5727c"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-563-agent-view-v2-draft.md",
+"sha256": "cd974ca09c6de1b38bcb9b172beece6c3c1c77bd35c99c8d56a934911b746e0a"
+}
+],
+"limitations": "Design-only, original AUDIT-02 §4 not locally present, synthetic id_conf and timings unmeasured. Not an accepted final schema or AV-0.2 implementation; protected store and policy filters described, not exercised. No live data/network/desktop/secrets.",
+"reason": "Delivered bounded v2 draft with minimal additive frame/coverage/codec/entity/capability/provenance/unknown fields aligned to owner audit and fabric documents. Six offline checks validate the synthetic sample and design invariants; no model codec, live benchmark or v1 behavior changed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Research/docs; no UI",
-"revision": 2
+"ui_note": "Design document and synthetic example only; no UI/runtime changes.",
+"agent_impact": "yes",
+"agent_note": "Proposed Agent-View v2 unexecuted draft vocabulary extends no live or implemented agent surface; all sample capabilities remain not_granted.",
+"agent_evidence": [
+"contract: docs/nexus/AGENT-VIEW-V2-DRAFT.md proposes draft schema and explicit v1 compatibility boundary",
+"positive: tests/test_agent_view_v2_draft.py 6/6 OK rc0 validates synthetic fields, local-pixel scale, coverage/codec, provenance witnesses, unknown probes",
+"negative: incomplete coverage example uses maybe_gone not gone; masked field has null value_present and unknown actions disabled; no value/canary keys; provenance provides no authorization",
+"schema: draft herness.agent-view.v2.draft only; frozen schema/AV-0.2 not implemented or claimed"
+],
+"revision": 3
 },
 {
 "id": "T-564",
@@ -14423,26 +14585,66 @@
 "kind": "fix",
 "goal": "Make AGENT-VIEW plain explainer discoverable: add a short \"С чего начать\" section at top of docs/nexus/AGENT-VIEW-PLAIN-RU.md linking docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-02-SKETCH.md, docs/nexus/AUDIT-01.md; optionally add ONE plain-Russian sentence with link to AGENT-VIEW-PLAIN-RU.md in README.md near the «Сетевой поиск» section (do NOT alter numbers block or other text); run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report; no code/deploy.",
 "acceptance": "docs only; readme guards rc0 if README touched; links valid; no code/deploy.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "S",
 "tie": 850,
 "created_at": "2026-12-20T01:24:34Z",
 "claimed_at": "2026-12-20T01:26:46Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:29:55Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "lab/tasks/T-565-evidence/readme-check.log",
+"rc": 0,
+"sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-565-evidence/readme-readability.log",
+"rc": 0,
+"sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae"
+},
+{
+"kind": "file",
+"ref": "README.md",
+"sha256": "d4dd83471d13a22ca667a7dbebc8a4eb838335c6e44d4aab53581905cb3c7c65"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-PLAIN-RU.md",
+"sha256": "f4540610075d80d1a48f7be173ea6880e934f74ea343e2bb9abb15735c52ad99"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-565-evidence/docs.diff",
+"sha256": "c06526f861e85d408a451efc0c45ad23fd7341c11ba73e7b2d1bcd36747c9126"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-565-agent-view-pointer.md",
+"sha256": "5a925665f59d7c7d8708a1e6244bc6354686b815a87fd1d5d1197ff9d6189b10"
+}
+],
+"limitations": "Docs only: pointer to design/format docs, Agent-View is a draft not shipped in the product; no code/runtime/deploy changes.",
+"reason": "Docs-only plain-Russian AGENT-VIEW pointer added to README.md (after «Сетевой поиск») with links to AGENT-VIEW-PLAIN-RU.md, AGENT-VIEW-R0.md, AGENT-VIEW-TASK-SPEC.md, AGENT-VIEW-SPEC-0.2-DIGEST.md and AGENT-VIEW-R3-SYNTHESIS-LEAD.md; «С чего начать» index added at top of AGENT-VIEW-PLAIN-RU.md; README numbers/skeleton untouched; readme_check rc0 + readability rc0; all relative links resolve.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Docs-only plain Russian pointer; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Agent-facing README pointer to AGENT-VIEW plain explainer and format docs; no runtime changes.",
+"agent_evidence": [
+"contract: short Russian README section pointing to AGENT-VIEW-PLAIN-RU.md + R0/TASK-SPEC + v0.2 digest/synthesis; start-here index in plain explainer",
+"positive: bin/readme_check.py rc0 and bin/readme_readability.py rc0 after using plain link texts; relative links resolved (README 57, PLAIN-RU 19, none missing)",
+"negative: no digit-abbreviation jargon in visible prose (R0/R3 only in link targets), numbers block untouched"
+],
+"revision": 2
 },
 {
 "id": "T-566",
@@ -14506,26 +14708,107 @@
 "kind": "research",
 "goal": "From owner AUDIT-02 H3/H-AV... and docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md + AGENT-VIEW-R3-SYNTHESIS-LEAD.md: extend core/agent_view.py (or new core/agent_view_v2.py if cleaner) with schema herness.agent-view.v2 draft: frame{origin:client, units:phys_px, dpi, window_rect_screen, client_rect_screen, to_dip}; coverage{scope,provider,complete,truncated_by,unobserved_areas,stale,age_ms,side_effects}; codec{level,dropped,recoverable_by}; entities[{eid,id_conf,kind,role_id,name,name_norm,rect,state,value:null,value_policy,caps,src,ev,conf,first_seq,last_seq,ttl_ms}]; capabilities[{cid,eid,verb,pre,args_schema,effect,effect_ev,effect_conf,support,verify,authority,risk,cost_ms_est,status}]; deltas seq/at/type/eid/before/after/ev; unknowns[{area,what,suggested_probe{cost_ms_est,bytes_est,expected_gain}}]; provenance{reads[{provider,call,at_ms,dur_ms,rc,count}]}; limits. Hard rules: observed requires provenance.reads witness; gone observed only if coverage.complete and not stale else maybe_gone/unknown; view_id hash excludes wall-clock; DIP derived; no raw secret values; password value_policy redacted, canary absent. Packed grid encode/roundtrip: palette + idx uint8 base64 + edge bitmask for 64x36 ≤4KB. preserve v1 compatibility/tests; >=40 final tests if feasible; design-only for now, no Win32/network; docs AGENT-VIEW-R0.md update.",
 "acceptance": "unittest tests.test_agent_view + new v2 tests rc0; canonical determinism 100x or seeded; report/evidence/result JSON; honest PASS/PARTIAL; no live network/active root.",
-"status": "claimed",
-"owner": "executor-code",
+"status": "done",
+"owner": "lead",
 "impact": 5,
 "cost": "M",
 "tie": 1005,
 "created_at": "2026-12-20T01:28:41Z",
-"claimed_at": "2026-12-20T01:28:52Z",
-"finished_at": null,
+"claimed_at": "2026-12-20T01:41:44Z",
+"finished_at": "2026-12-20T01:42:01Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/agent_view.py",
+"sha256": "4e65a2598fbbda35baa9bc8f3f6f4cb413a1c10806460efbac4f34c33d872fab"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_identity.py",
+"sha256": "e533fa695ae6aa248412638791161b2b871705967eb58e7bea00c7b70d3a9abc"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_caps.py",
+"sha256": "7f91239d65c320d25d7dfcbfd3bc09232e5781817b76f474e32077185c64d305"
+},
+{
+"kind": "file",
+"ref": "core/agent_view_codec.py",
+"sha256": "ff4624fe2d08173d73fa5317299daade5498573f0c9d06b86d51759cfe1655a9"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/av.schema.v2.json",
+"sha256": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/av.schema.v2.sha256",
+"sha256": "58fe81738446bb715d97266d4ce962f76924a90aebe6d791295c3f76d3ed410a"
+},
+{
+"kind": "file",
+"ref": "tools/av_fixture_app.py",
+"sha256": "2226714208a59d02ef4aa245ca16801dc3902aba6fc50a8676b6f4147d181666"
+},
+{
+"kind": "file",
+"ref": "tools/av_recall_exam.py",
+"sha256": "76fafe25bed146bce02e7021db75dbd6be4f0c51f696a063a3a76e3cf9eec3c9"
+},
+{
+"kind": "file",
+"ref": "tools/av_preflight.py",
+"sha256": "0817b4a9a9fa6e3002eee15d37f1243c51b3854797c361b512073fcd76929958"
+},
+{
+"kind": "file",
+"ref": "tools/av_gate_fast.py",
+"sha256": "d1cedee88ac552db4fe506a58a84e460ce7687db4a78ba51fa1affe26a912220"
+},
+{
+"kind": "file",
+"ref": "bin/agent_view.py",
+"sha256": "35421476070629516e82ba93be7213d54dfe73b9f920115a65d4a28d2b55d4fc"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_core.py",
+"sha256": "ef2f442531260a6bc1e78e1ead2ef685a6eb9b66b59f8c0955117d340417e5dd"
+},
+{
+"kind": "log",
+"ref": "lab/tasks/T-av-evidence/gate_fast.json",
+"rc": 0,
+"sha256": "d920268f47896d2e2a26aaac4ec64de64b5aa9325940649aec81d3549e5f700a"
+},
+{
+"kind": "log",
+"ref": "lab/tasks/T-av-evidence/preflight.json",
+"rc": 0,
+"sha256": "4d2cf6c0cd292b236c6ecd58bb68595ae8414962fd9f0050870fb3cadec946fc"
+}
+],
+"limitations": "Windows collector R0.3 not delivered (list-windows NOT_IMPLEMENTED_R03, snapshot without --raw refused); control_type IDs/patterns from memory — must verify against UIAutomationClient.h on host; greedy association, not Hungarian; effects are predicted conf 0.5 support 0 (no Ledger); VOI is static cost table; Lean not written; canonical/view_id invariant across seq patched by changing new_eid seed (documented lead change); old v1 test suite red on v2 (v1 kept separately); token counts are estimates; no network/secret/active root used.",
+"reason": "Owner-supplied R0.1+R0.2 artifact integrated and executed by lead: av.schema.v2.json frozen (sha256 in av.schema.v2.sha256, preflight PASS); tests.test_agent_view_core 52/52 OK; offline gate_fast status PARTIAL with all non-Windows checks PASS (AST_READONLY_NO_NETWORK, SCHEMA_DRIFT, DETERMINISM_100 distinct=1, DELTA_COMPLETENESS_EXAM, CODEC_MONOTONIC, RECALL_EXAM_SENSITIVITY clean 1.0 vs planted 0.9286, PASSWORD_CANARY no leak) and WINDOWS_COLLECTOR SKIP expected; CLI snapshot L0 18413B / L3 delta 2039B (1 entity, 1 delta, 22→1 entities view); list-windows typed NOT_IMPLEMENTED_R03 rc2. Lead fixed 2 artifact defects found by running: twins_swap KeyError (_rect on raw nodes) and new_eid/state_core seq dependence (view_id must not change with seq; test_04 failed) — now canonical across seq; also fixed emit ordering. Existing v1 tests (tests/test_agent_view.py 35 tests, test_agent_view_win.py 20) expectedly fail against v2 core — v1 baseline preserved as core/agent_view_v1.py, not rewritten. No real UIA capture/tokens/timing measured; all numbers synthetic.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
-"revision": 1,
+"agent_impact": "yes",
+"agent_note": "Agent-View v2 offline core (R0.1/R0.2) — pure stdlib schema/canonical/diff/query/codec/identity/caps/fixture/exam/gate/CLI; no capture/input/network; Windows collector R0.3 absent (NOT_IMPLEMENTED_R03).",
+"agent_evidence": [
+"contract: docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md + docs/nexus/av.schema.v2.json (frozen pin)",
+"positive: unittest tests.test_agent_view_core 52/52 OK rc0; gate_fast PARTIAL all offline checks PASS",
+"negative: RECALL_EXAM_SENSITIVITY clean 1.0 vs planted 0.9286; PASSWORD_CANARY leak False; AST_READONLY_NO_NETWORK PASS",
+"limits: Windows collector SKIP (NOT_IMPLEMENTED_R03), no real UIA/tokens measured"
+],
+"revision": 3,
 "auto": true
 },
 {
@@ -14534,26 +14817,55 @@
 "kind": "research",
 "goal": "From owner audits: docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md + AGENT-VIEW-R3-SYNTHESIS-LEAD.md. Produce docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md: простым русским объяснить, что изменилось после аудитов: главный объект — Task Contract/желаемый результат + независимая проверка (Finish Gate), а не «язык экрана»; AgentView/UIA/скриншоты — вспомогательные каналы фактов; «100% реалистичности» нет — причина и что делаем вместо (unknown/confidence/честная граница); один воспроизводимый проход в temp (по ответам владельца); почему байты≠токены и выигрыш на эпизоде; что не делаем (свой capture/OCR/input, универсальный драйвер). Ссылки на R3/FABRIC/SPEC-0.2DIGEST/synthesis. Без кода/деплоя/live claims; docs-only.",
 "acceptance": "doc exists linked; no overclaim; report/evidence/result; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 5,
 "cost": "M",
 "tie": 1005,
 "created_at": "2026-12-20T01:28:41Z",
 "claimed_at": "2026-12-20T01:28:46Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:31:26Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md",
+"sha256": "08083054a4a05ee3afb653d2a7db2815754f9ee7d794977bddb79369a71ba280"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-569-PLAIN-RU.md",
+"sha256": "6a25efcc70bd796c3c3f3cbdb108d870866b7fc81603f3ebd754f51ec68516ab"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-569-evidence/check_doc.py",
+"sha256": "3f8faaca05788ebb76d5f35af1c45c0d1b0fa36dee7e370c206bceb2182843f9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-569-evidence/check-doc.txt",
+"sha256": "9ce663d60ea776d1fe4060ffba00bd35d62ab52db1336565f640042bb3e19ffe"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-569-evidence/t564-regression.txt",
+"rc": 0,
+"sha256": "a563fd24bbf235e7425c37e635e971540f21c8e778e6f8b0c072708f6ff246cd"
+}
+],
+"limitations": "Scope is prose and local link/phrase checks only; no runtime, benchmark, CUA, README check, or source/UI/deploy change. T-564 existing note has other uncommitted concurrent additions, left untouched and not in this commit. Specs are descriptive sources of architecture, not proof of an end-to-end implementation.",
+"reason": "Docs-only T-569: created new AGENT-VIEW-R3-PLAIN-RU.md explaining Task Contract, independent Finish Gate, auxiliary AgentView/UIA/screenshots; explicit unknown/confidence, no 100% realism claim, one reproducible temp scenario as plan not measured, bytes vs tokens/episode economics, and excluded own capture/OCR/input/universal driver. Five relative links resolve; Python doc checks rc0, T-564 regression rc0. Existing plain note not included in commit.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "не влияет: docs-only пояснение направления без изменений агентного runtime, прав или интерфейса.",
+"revision": 2,
 "auto": true
 }
 ]

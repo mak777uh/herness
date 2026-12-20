@@ -1,0 +1,1590 @@
+{
+ "schema": "herness.agent-view.v2",
+ "view_id": "av2-05826f536ffb",
+ "generation": 1,
+ "seq": 1,
+ "clock": {
+  "mono_ms": 1000,
+  "wall_iso": "1970-01-01T00:00:00Z"
+ },
+ "frame": {
+  "origin": "client",
+  "units": "phys_px",
+  "dpi": 96,
+  "window_rect_screen": [
+   100,
+   100,
+   816,
+   639
+  ],
+  "client_rect_screen": [
+   108,
+   131,
+   800,
+   600
+  ],
+  "to_dip": 1.0
+ },
+ "window": {
+  "hwnd": 197602,
+  "pid": 4242,
+  "class": "AVFixture",
+  "title": {
+   "text": "AV Fixture — synth",
+   "redacted": false
+  }
+ },
+ "coverage": {
+  "scope": "subtree",
+  "provider": "synthetic",
+  "complete": true,
+  "truncated_by": [],
+  "unobserved_areas": [
+   [
+    0,
+    240,
+    400,
+    300
+   ]
+  ],
+  "stale": false,
+  "age_ms": 0,
+  "side_effects": []
+ },
+ "codec": {
+  "level": "L0_full",
+  "lossy": false,
+  "dropped": {
+   "nodes": 0,
+   "fields": []
+  },
+  "recoverable_by": []
+ },
+ "entities": [
+  {
+   "eid": "e_02b53a01",
+   "id_conf": 1.0,
+   "kind": "list_item",
+   "role_id": 50007,
+   "name": "Элемент 3",
+   "name_norm": "элемент 3",
+   "rect": [
+    424,
+    100,
+    352,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_bdbd5ad0"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "item3",
+    "cls": "FixtureCtl",
+    "ct": 50007,
+    "nm": "элемент 3",
+    "rect": [
+     424,
+     100,
+     352,
+     24
+    ],
+    "pkey": "lstItems"
+   },
+   "parent": "e_0931ee44"
+  },
+  {
+   "eid": "e_086d0b2f",
+   "id_conf": 1.0,
+   "kind": "button",
+   "role_id": 50000,
+   "name": "OK",
+   "name_norm": "ok",
+   "rect": [
+    72,
+    100,
+    60,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_e4b00dd9"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "",
+    "cls": "FixtureCtl",
+    "ct": 50000,
+    "nm": "ok",
+    "rect": [
+     72,
+     100,
+     60,
+     24
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_0931ee44",
+   "id_conf": 1.0,
+   "kind": "list",
+   "role_id": 50008,
+   "name": "Список",
+   "name_norm": "список",
+   "rect": [
+    420,
+    40,
+    360,
+    300
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_c52919b4"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "lstItems",
+    "cls": "FixtureCtl",
+    "ct": 50008,
+    "nm": "список",
+    "rect": [
+     420,
+     40,
+     360,
+     300
+    ],
+    "pkey": "50032:av fixture — synth"
+   },
+   "parent": "e_917b3f66"
+  },
+  {
+   "eid": "e_0e6d3b07",
+   "id_conf": 1.0,
+   "kind": "statusbar",
+   "role_id": 50017,
+   "name": "Статус",
+   "name_norm": "статус",
+   "rect": [
+    0,
+    560,
+    800,
+    40
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "sbMain",
+    "cls": "FixtureCtl",
+    "ct": 50017,
+    "nm": "статус",
+    "rect": [
+     0,
+     560,
+     800,
+     40
+    ],
+    "pkey": "50032:av fixture — synth"
+   },
+   "parent": "e_917b3f66"
+  },
+  {
+   "eid": "e_2b1f643c",
+   "id_conf": 1.0,
+   "kind": "list_item",
+   "role_id": 50007,
+   "name": "Элемент 2",
+   "name_norm": "элемент 2",
+   "rect": [
+    424,
+    72,
+    352,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_bdbd5d42"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "item2",
+    "cls": "FixtureCtl",
+    "ct": 50007,
+    "nm": "элемент 2",
+    "rect": [
+     424,
+     72,
+     352,
+     24
+    ],
+    "pkey": "lstItems"
+   },
+   "parent": "e_0931ee44"
+  },
+  {
+   "eid": "e_3be9e9ae",
+   "id_conf": 1.0,
+   "kind": "pane",
+   "role_id": 50033,
+   "name": "Холст",
+   "name_norm": "холст",
+   "rect": [
+    0,
+    240,
+    400,
+    300
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "pnlCanvas",
+    "cls": "FixtureCtl",
+    "ct": 50033,
+    "nm": "холст",
+    "rect": [
+     0,
+     240,
+     400,
+     300
+    ],
+    "pkey": "50032:av fixture — synth"
+   },
+   "parent": "e_917b3f66"
+  },
+  {
+   "eid": "e_415fa555",
+   "id_conf": 1.0,
+   "kind": "group",
+   "role_id": 50026,
+   "name": "Форма",
+   "name_norm": "форма",
+   "rect": [
+    0,
+    40,
+    400,
+    180
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "grpForm",
+    "cls": "FixtureCtl",
+    "ct": 50026,
+    "nm": "форма",
+    "rect": [
+     0,
+     40,
+     400,
+     180
+    ],
+    "pkey": "50032:av fixture — synth"
+   },
+   "parent": "e_917b3f66"
+  },
+  {
+   "eid": "e_465f388d",
+   "id_conf": 1.0,
+   "kind": "list_item",
+   "role_id": 50007,
+   "name": "Элемент 5",
+   "name_norm": "элемент 5",
+   "rect": [
+    424,
+    156,
+    352,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": false,
+    "focused": false,
+    "offscreen": true,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:offscreen",
+   "caps": [
+    "c_f13541a2"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "item5",
+    "cls": "FixtureCtl",
+    "ct": 50007,
+    "nm": "элемент 5",
+    "rect": [
+     424,
+     156,
+     352,
+     24
+    ],
+    "pkey": "lstItems"
+   },
+   "parent": "e_0931ee44"
+  },
+  {
+   "eid": "e_49357f29",
+   "id_conf": 1.0,
+   "kind": "list_item",
+   "role_id": 50007,
+   "name": "Элемент 4",
+   "name_norm": "элемент 4",
+   "rect": [
+    424,
+    128,
+    352,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": false,
+    "focused": false,
+    "offscreen": true,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:offscreen",
+   "caps": [
+    "c_decc4eb0"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "item4",
+    "cls": "FixtureCtl",
+    "ct": 50007,
+    "nm": "элемент 4",
+    "rect": [
+     424,
+     128,
+     352,
+     24
+    ],
+    "pkey": "lstItems"
+   },
+   "parent": "e_0931ee44"
+  },
+  {
+   "eid": "e_54f23a4c",
+   "id_conf": 1.0,
+   "kind": "checkbox",
+   "role_id": 50002,
+   "name": "Согласен",
+   "name_norm": "согласен",
+   "rect": [
+    8,
+    72,
+    120,
+    20
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": false,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_b595cc3d"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "chkAgree",
+    "cls": "FixtureCtl",
+    "ct": 50002,
+    "nm": "согласен",
+    "rect": [
+     8,
+     72,
+     120,
+     20
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_5b89688a",
+   "id_conf": 1.0,
+   "kind": "text",
+   "role_id": 50020,
+   "name": "Готово",
+   "name_norm": "готово",
+   "rect": [
+    8,
+    8,
+    200,
+    20
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "lblStatus",
+    "cls": "FixtureCtl",
+    "ct": 50020,
+    "nm": "готово",
+    "rect": [
+     8,
+     8,
+     200,
+     20
+    ],
+    "pkey": "sbMain"
+   },
+   "parent": "e_0e6d3b07"
+  },
+  {
+   "eid": "e_6b27a3c0",
+   "id_conf": 1.0,
+   "kind": "text_field",
+   "role_id": 50004,
+   "name": "Пароль",
+   "name_norm": "пароль",
+   "rect": [
+    72,
+    40,
+    300,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "redacted:password",
+   "caps": [
+    "c_6d24cda8"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "txtSecret",
+    "cls": "FixtureCtl",
+    "ct": 50004,
+    "nm": "пароль",
+    "rect": [
+     72,
+     40,
+     300,
+     24
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_6f17a779",
+   "id_conf": 1.0,
+   "kind": "button",
+   "role_id": 50000,
+   "name": "Сохранить",
+   "name_norm": "сохранить",
+   "rect": [
+    4,
+    4,
+    80,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_41134cba"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "btnSave",
+    "cls": "FixtureCtl",
+    "ct": 50000,
+    "nm": "сохранить",
+    "rect": [
+     4,
+     4,
+     80,
+     24
+    ],
+    "pkey": "tbMain"
+   },
+   "parent": "e_f4ea62b0"
+  },
+  {
+   "eid": "e_7d9db66a",
+   "id_conf": 1.0,
+   "kind": "button",
+   "role_id": 50000,
+   "name": "Открыть",
+   "name_norm": "открыть",
+   "rect": [
+    88,
+    4,
+    80,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_b58a7c06"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "btnOpen",
+    "cls": "FixtureCtl",
+    "ct": 50000,
+    "nm": "открыть",
+    "rect": [
+     88,
+     4,
+     80,
+     24
+    ],
+    "pkey": "tbMain"
+   },
+   "parent": "e_f4ea62b0"
+  },
+  {
+   "eid": "e_8233bec0",
+   "id_conf": 1.0,
+   "kind": "text",
+   "role_id": 50020,
+   "name": "Имя",
+   "name_norm": "имя",
+   "rect": [
+    8,
+    8,
+    60,
+    20
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "lblName",
+    "cls": "FixtureCtl",
+    "ct": 50020,
+    "nm": "имя",
+    "rect": [
+     8,
+     8,
+     60,
+     20
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_917b3f66",
+   "id_conf": 1.0,
+   "kind": "window",
+   "role_id": 50032,
+   "name": "AV Fixture — synth",
+   "name_norm": "av fixture — synth",
+   "rect": [
+    0,
+    0,
+    800,
+    600
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "",
+    "cls": "FixtureCtl",
+    "ct": 50032,
+    "nm": "av fixture — synth",
+    "rect": [
+     0,
+     0,
+     800,
+     600
+    ],
+    "pkey": "root"
+   },
+   "parent": null
+  },
+  {
+   "eid": "e_93988d45",
+   "id_conf": 1.0,
+   "kind": "button",
+   "role_id": 50000,
+   "name": "OK",
+   "name_norm": "ok",
+   "rect": [
+    8,
+    100,
+    60,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_3826eab0"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "",
+    "cls": "FixtureCtl",
+    "ct": 50000,
+    "nm": "ok",
+    "rect": [
+     8,
+     100,
+     60,
+     24
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_976df0d3",
+   "id_conf": 1.0,
+   "kind": "text",
+   "role_id": 50020,
+   "name": "Пароль",
+   "name_norm": "пароль",
+   "rect": [
+    8,
+    40,
+    60,
+    20
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "lblPwd",
+    "cls": "FixtureCtl",
+    "ct": 50020,
+    "nm": "пароль",
+    "rect": [
+     8,
+     40,
+     60,
+     20
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_c46c0e4c",
+   "id_conf": 1.0,
+   "kind": "button",
+   "role_id": 50000,
+   "name": "Запустить",
+   "name_norm": "запустить",
+   "rect": [
+    172,
+    4,
+    90,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_664c9a39"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "btnRun",
+    "cls": "FixtureCtl",
+    "ct": 50000,
+    "nm": "запустить",
+    "rect": [
+     172,
+     4,
+     90,
+     24
+    ],
+    "pkey": "tbMain"
+   },
+   "parent": "e_f4ea62b0"
+  },
+  {
+   "eid": "e_d85657e8",
+   "id_conf": 1.0,
+   "kind": "list_item",
+   "role_id": 50007,
+   "name": "Элемент 1",
+   "name_norm": "элемент 1",
+   "rect": [
+    424,
+    44,
+    352,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [
+    "c_df747151"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "item1",
+    "cls": "FixtureCtl",
+    "ct": 50007,
+    "nm": "элемент 1",
+    "rect": [
+     424,
+     44,
+     352,
+     24
+    ],
+    "pkey": "lstItems"
+   },
+   "parent": "e_0931ee44"
+  },
+  {
+   "eid": "e_e821d030",
+   "id_conf": 1.0,
+   "kind": "text_field",
+   "role_id": 50004,
+   "name": "Имя",
+   "name_norm": "имя",
+   "rect": [
+    72,
+    8,
+    300,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": true,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": "Анна",
+   "value_policy": "provided",
+   "caps": [
+    "c_f42bedf5"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "txtName",
+    "cls": "FixtureCtl",
+    "ct": 50004,
+    "nm": "имя",
+    "rect": [
+     72,
+     8,
+     300,
+     24
+    ],
+    "pkey": "grpForm"
+   },
+   "parent": "e_415fa555"
+  },
+  {
+   "eid": "e_f4ea62b0",
+   "id_conf": 1.0,
+   "kind": "toolbar",
+   "role_id": 50021,
+   "name": "Панель",
+   "name_norm": "панель",
+   "rect": [
+    0,
+    0,
+    800,
+    32
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": false,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": null,
+   "value_policy": "omitted:empty",
+   "caps": [],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "first_seq": 1,
+   "last_seq": 1,
+   "ttl_ms": 800,
+   "sig": {
+    "aid": "tbMain",
+    "cls": "FixtureCtl",
+    "ct": 50021,
+    "nm": "панель",
+    "rect": [
+     0,
+     0,
+     800,
+     32
+    ],
+    "pkey": "50032:av fixture — synth"
+   },
+   "parent": "e_917b3f66"
+  }
+ ],
+ "capabilities": [
+  {
+   "cid": "c_41134cba",
+   "eid": "e_6f17a779",
+   "verb": "invoke",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "invoked",
+    "target": "e_6f17a779",
+    "fields": [
+     "state",
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "action",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_b58a7c06",
+   "eid": "e_7d9db66a",
+   "verb": "invoke",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "invoked",
+    "target": "e_7d9db66a",
+    "fields": [
+     "state",
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "action",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_664c9a39",
+   "eid": "e_c46c0e4c",
+   "verb": "invoke",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "invoked",
+    "target": "e_c46c0e4c",
+    "fields": [
+     "state",
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "action",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_f42bedf5",
+   "eid": "e_e821d030",
+   "verb": "set_text",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "string"
+   },
+   "effect": {
+    "kind": "value_changed",
+    "target": "e_e821d030",
+    "fields": [
+     "value"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "value_equals",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_6d24cda8",
+   "eid": "e_6b27a3c0",
+   "verb": "set_text",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "string"
+   },
+   "effect": {
+    "kind": "value_changed",
+    "target": "e_6b27a3c0",
+    "fields": [
+     "value"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "value_equals",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_b595cc3d",
+   "eid": "e_54f23a4c",
+   "verb": "toggle",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "boolean"
+   },
+   "effect": {
+    "kind": "checked_changed",
+    "target": "e_54f23a4c",
+    "fields": [
+     "state.checked"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "checked_equals",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_c52919b4",
+   "eid": "e_0931ee44",
+   "verb": "scroll",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "viewport_changed",
+    "target": "e_0931ee44",
+    "fields": [
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "navigate",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_df747151",
+   "eid": "e_d85657e8",
+   "verb": "select",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "selection_changed",
+    "target": "e_d85657e8",
+    "fields": [
+     "state.selected"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "selection_contains",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_bdbd5d42",
+   "eid": "e_2b1f643c",
+   "verb": "select",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "selection_changed",
+    "target": "e_2b1f643c",
+    "fields": [
+     "state.selected"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "selection_contains",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_bdbd5ad0",
+   "eid": "e_02b53a01",
+   "verb": "select",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "selection_changed",
+    "target": "e_02b53a01",
+    "fields": [
+     "state.selected"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "selection_contains",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_decc4eb0",
+   "eid": "e_49357f29",
+   "verb": "select",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "selection_changed",
+    "target": "e_49357f29",
+    "fields": [
+     "state.selected"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "selection_contains",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_f13541a2",
+   "eid": "e_465f388d",
+   "verb": "select",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "selection_changed",
+    "target": "e_465f388d",
+    "fields": [
+     "state.selected"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "selection_contains",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "cost_ms_est": 40,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_3826eab0",
+   "eid": "e_93988d45",
+   "verb": "invoke",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "invoked",
+    "target": "e_93988d45",
+    "fields": [
+     "state",
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "action",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  },
+  {
+   "cid": "c_e4b00dd9",
+   "eid": "e_086d0b2f",
+   "verb": "invoke",
+   "pre": {
+    "enabled": true
+   },
+   "args_schema": {
+    "type": "null"
+   },
+   "effect": {
+    "kind": "invoked",
+    "target": "e_086d0b2f",
+    "fields": [
+     "state",
+     "children"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "node_exists",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "action",
+   "cost_ms_est": 60,
+   "status": "not_executable_in_R0"
+  }
+ ],
+ "deltas": [],
+ "unknowns": [
+  {
+   "area": [
+    0,
+    240,
+    400,
+    300
+   ],
+   "what": "no UIA descendants",
+   "ev": "unknown",
+   "suggested_probe": {
+    "kind": "ocr",
+    "cost_ms_est": 90,
+    "bytes_est": 2200
+   }
+  }
+ ],
+ "provenance": {
+  "detail": "auto",
+  "reads": [
+   {
+    "call": "Fixture.Read",
+    "at_ms": 1000,
+    "dur_ms": 12,
+    "rc": 0,
+    "count": 22,
+    "provider": "synthetic"
+   }
+  ]
+ },
+ "limits": {
+  "max_nodes": 500,
+  "max_bytes": 65536,
+  "hit": []
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "build_ms": 5.819,
+ "bytes_l0": 18413,
+ "bytes_view": 18413,
+ "level": "L0_full",
+ "entities": 22,
+ "capabilities": 14,
+ "deltas": 0,
+ "limits_hit": [],
+ "view_id": "av2-05826f536ffb",
+ "coverage_complete": true
+}

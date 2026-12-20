@@ -1,0 +1,184 @@
+[
+ {
+  "key": "save",
+  "aid": "btnSave",
+  "kind_ct": 50000,
+  "name": "Сохранить",
+  "rect_screen": [
+   112,
+   135,
+   80,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "open",
+  "aid": "btnOpen",
+  "kind_ct": 50000,
+  "name": "Открыть",
+  "rect_screen": [
+   196,
+   135,
+   80,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "run",
+  "aid": "btnRun",
+  "kind_ct": 50000,
+  "name": "Запустить",
+  "rect_screen": [
+   280,
+   135,
+   90,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "name",
+  "aid": "txtName",
+  "kind_ct": 50004,
+  "name": "Имя",
+  "rect_screen": [
+   180,
+   139,
+   300,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "secret",
+  "aid": "txtSecret",
+  "kind_ct": 50004,
+  "name": "Пароль",
+  "rect_screen": [
+   180,
+   171,
+   300,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "agree",
+  "aid": "chkAgree",
+  "kind_ct": 50002,
+  "name": "Согласен",
+  "rect_screen": [
+   116,
+   203,
+   120,
+   20
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "list",
+  "aid": "lstItems",
+  "kind_ct": 50008,
+  "name": "Список",
+  "rect_screen": [
+   528,
+   171,
+   360,
+   300
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "item1",
+  "aid": "item1",
+  "kind_ct": 50007,
+  "name": "Элемент 1",
+  "rect_screen": [
+   532,
+   175,
+   352,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "item2",
+  "aid": "item2",
+  "kind_ct": 50007,
+  "name": "Элемент 2",
+  "rect_screen": [
+   532,
+   203,
+   352,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "item3",
+  "aid": "item3",
+  "kind_ct": 50007,
+  "name": "Элемент 3",
+  "rect_screen": [
+   532,
+   231,
+   352,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "item4",
+  "aid": "item4",
+  "kind_ct": 50007,
+  "name": "Элемент 4",
+  "rect_screen": [
+   532,
+   259,
+   352,
+   24
+  ],
+  "offscreen": true
+ },
+ {
+  "key": "item5",
+  "aid": "item5",
+  "kind_ct": 50007,
+  "name": "Элемент 5",
+  "rect_screen": [
+   532,
+   287,
+   352,
+   24
+  ],
+  "offscreen": true
+ },
+ {
+  "key": "twinA",
+  "aid": "",
+  "kind_ct": 50000,
+  "name": "OK",
+  "rect_screen": [
+   116,
+   231,
+   60,
+   24
+  ],
+  "offscreen": false
+ },
+ {
+  "key": "twinB",
+  "aid": "",
+  "kind_ct": 50000,
+  "name": "OK",
+  "rect_screen": [
+   180,
+   231,
+   60,
+   24
+  ],
+  "offscreen": false
+ }
+]

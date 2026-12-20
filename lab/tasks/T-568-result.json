@@ -1,0 +1,87 @@
+{
+  "verdict": "PARTIAL",
+  "agent_impact": "yes",
+  "agent_note": "Agent-View v2 offline core (R0.1/R0.2) — pure stdlib schema/canonical/diff/query/codec/identity/caps/fixture/exam/gate/CLI; no capture/input/network; Windows collector R0.3 absent (NOT_IMPLEMENTED_R03).",
+  "reason": "Owner-supplied R0.1+R0.2 artifact integrated and executed by lead: av.schema.v2.json frozen (sha256 in av.schema.v2.sha256, preflight PASS); tests.test_agent_view_core 52/52 OK; offline gate_fast status PARTIAL with all non-Windows checks PASS (AST_READONLY_NO_NETWORK, SCHEMA_DRIFT, DETERMINISM_100 distinct=1, DELTA_COMPLETENESS_EXAM, CODEC_MONOTONIC, RECALL_EXAM_SENSITIVITY clean 1.0 vs planted 0.9286, PASSWORD_CANARY no leak) and WINDOWS_COLLECTOR SKIP expected; CLI snapshot L0 18413B / L3 delta 2039B (1 entity, 1 delta, 22→1 entities view); list-windows typed NOT_IMPLEMENTED_R03 rc2. Lead fixed 2 artifact defects found by running: twins_swap KeyError (_rect on raw nodes) and new_eid/state_core seq dependence (view_id must not change with seq; test_04 failed) — now canonical across seq; also fixed emit ordering. Existing v1 tests (tests/test_agent_view.py 35 tests, test_agent_view_win.py 20) expectedly fail against v2 core — v1 baseline preserved as core/agent_view_v1.py, not rewritten. No real UIA capture/tokens/timing measured; all numbers synthetic.",
+  "limitations": "Windows collector R0.3 not delivered (list-windows NOT_IMPLEMENTED_R03, snapshot without --raw refused); control_type IDs/patterns from memory — must verify against UIAutomationClient.h on host; greedy association, not Hungarian; effects are predicted conf 0.5 support 0 (no Ledger); VOI is static cost table; Lean not written; canonical/view_id invariant across seq patched by changing new_eid seed (documented lead change); old v1 test suite red on v2 (v1 kept separately); token counts are estimates; no network/secret/active root used.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/agent_view.py",
+      "sha256": "4e65a2598fbbda35baa9bc8f3f6f4cb413a1c10806460efbac4f34c33d872fab"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_identity.py",
+      "sha256": "e533fa695ae6aa248412638791161b2b871705967eb58e7bea00c7b70d3a9abc"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_caps.py",
+      "sha256": "7f91239d65c320d25d7dfcbfd3bc09232e5781817b76f474e32077185c64d305"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_codec.py",
+      "sha256": "ff4624fe2d08173d73fa5317299daade5498573f0c9d06b86d51759cfe1655a9"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/av.schema.v2.json",
+      "sha256": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/av.schema.v2.sha256",
+      "sha256": "58fe81738446bb715d97266d4ce962f76924a90aebe6d791295c3f76d3ed410a"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_fixture_app.py",
+      "sha256": "2226714208a59d02ef4aa245ca16801dc3902aba6fc50a8676b6f4147d181666"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_recall_exam.py",
+      "sha256": "76fafe25bed146bce02e7021db75dbd6be4f0c51f696a063a3a76e3cf9eec3c9"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_preflight.py",
+      "sha256": "0817b4a9a9fa6e3002eee15d37f1243c51b3854797c361b512073fcd76929958"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_gate_fast.py",
+      "sha256": "d1cedee88ac552db4fe506a58a84e460ce7687db4a78ba51fa1affe26a912220"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/agent_view.py",
+      "sha256": "35421476070629516e82ba93be7213d54dfe73b9f920115a65d4a28d2b55d4fc"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_core.py",
+      "sha256": "ef2f442531260a6bc1e78e1ead2ef685a6eb9b66b59f8c0955117d340417e5dd"
+    },
+    {
+      "kind": "log",
+      "ref": "lab/tasks/T-av-evidence/gate_fast.json",
+      "sha256": "d920268f47896d2e2a26aaac4ec64de64b5aa9325940649aec81d3549e5f700a",
+      "rc": 0
+    },
+    {
+      "kind": "log",
+      "ref": "lab/tasks/T-av-evidence/preflight.json",
+      "sha256": "4d2cf6c0cd292b236c6ecd58bb68595ae8414962fd9f0050870fb3cadec946fc",
+      "rc": 0
+    }
+  ],
+  "agent_evidence": [
+    "contract: docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md + docs/nexus/av.schema.v2.json (frozen pin)",
+    "positive: unittest tests.test_agent_view_core 52/52 OK rc0; gate_fast PARTIAL all offline checks PASS",
+    "negative: RECALL_EXAM_SENSITIVITY clean 1.0 vs planted 0.9286; PASSWORD_CANARY leak False; AST_READONLY_NO_NETWORK PASS",
+    "limits: Windows collector SKIP (NOT_IMPLEMENTED_R03), no real UIA/tokens measured"
+  ]
+}

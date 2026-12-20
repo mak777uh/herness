@@ -1,0 +1,190 @@
+{
+ "schema": "herness.agent-view.v2",
+ "view_id": "av2-740b7fa6517c",
+ "generation": 1,
+ "seq": 2,
+ "clock": {
+  "mono_ms": 1500,
+  "wall_iso": "1970-01-01T00:00:00Z"
+ },
+ "frame": {
+  "origin": "client",
+  "units": "phys_px",
+  "dpi": 96,
+  "window_rect_screen": [
+   100,
+   100,
+   816,
+   639
+  ],
+  "client_rect_screen": [
+   108,
+   131,
+   800,
+   600
+  ],
+  "to_dip": 1.0
+ },
+ "window": {
+  "hwnd": 197602,
+  "pid": 4242,
+  "class": "AVFixture",
+  "title": {
+   "text": "AV Fixture — synth",
+   "redacted": false
+  }
+ },
+ "coverage": {
+  "scope": "subtree",
+  "provider": "synthetic",
+  "complete": true,
+  "truncated_by": [],
+  "unobserved_areas": [
+   [
+    0,
+    240,
+    400,
+    300
+   ]
+  ],
+  "stale": false,
+  "age_ms": 500,
+  "side_effects": []
+ },
+ "codec": {
+  "level": "L3_delta",
+  "lossy": true,
+  "dropped": {
+   "nodes": 20,
+   "fields": [
+    "sig",
+    "role_id",
+    "first_seq",
+    "last_seq",
+    "cap:pre",
+    "cap:args_schema",
+    "cap:cost_ms_est"
+   ]
+  },
+  "recoverable_by": [
+   "explain(eid)",
+   "snapshot(level=L0_full)"
+  ]
+ },
+ "entities": [
+  {
+   "eid": "e_e821d030",
+   "id_conf": 1.0,
+   "kind": "text_field",
+   "name": "Имя",
+   "name_norm": "имя",
+   "rect": [
+    72,
+    8,
+    300,
+    24
+   ],
+   "state": {
+    "enabled": true,
+    "visible": true,
+    "focused": true,
+    "offscreen": false,
+    "checked": null,
+    "expanded": null
+   },
+   "value": "Анна",
+   "value_policy": "provided",
+   "caps": [
+    "c_f42bedf5"
+   ],
+   "src": [
+    "synthetic"
+   ],
+   "ev": "observed",
+   "conf": 1.0,
+   "ttl_ms": 800,
+   "parent": "e_415fa555"
+  }
+ ],
+ "capabilities": [
+  {
+   "cid": "c_f42bedf5",
+   "eid": "e_e821d030",
+   "verb": "set_text",
+   "effect": {
+    "kind": "value_changed",
+    "target": "e_e821d030",
+    "fields": [
+     "value"
+    ]
+   },
+   "effect_ev": "predicted",
+   "effect_conf": 0.5,
+   "support": 0,
+   "verify": {
+    "predicate": "value_equals",
+    "args_ref": "$arg",
+    "timeout_ms": 300
+   },
+   "authority": "owner",
+   "risk": "write",
+   "status": "not_executable_in_R0"
+  }
+ ],
+ "deltas": [
+  {
+   "seq": 2,
+   "at": 1500,
+   "type": "gone",
+   "eid": "e_c46c0e4c",
+   "before": {
+    "eid": "e_c46c0e4c",
+    "kind": "button",
+    "name": "Запустить",
+    "rect": [
+     172,
+     4,
+     90,
+     24
+    ]
+   },
+   "after": null,
+   "ev": "observed"
+  }
+ ],
+ "unknowns": [
+  {
+   "area": [
+    0,
+    240,
+    400,
+    300
+   ],
+   "what": "no UIA descendants",
+   "ev": "unknown",
+   "suggested_probe": {
+    "kind": "ocr",
+    "cost_ms_est": 90,
+    "bytes_est": 2200
+   }
+  }
+ ],
+ "provenance": {
+  "detail": "auto",
+  "reads": [
+   {
+    "call": "Fixture.Read",
+    "at_ms": 1000,
+    "dur_ms": 12,
+    "rc": 0,
+    "count": 21,
+    "provider": "synthetic"
+   }
+  ]
+ },
+ "limits": {
+  "max_nodes": 500,
+  "max_bytes": 65536,
+  "hit": []
+ }
+}

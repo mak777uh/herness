@@ -1,0 +1,2 @@
+{"error": "NOT_IMPLEMENTED_R03", "message": "Windows UIA collector is R0.3; use --raw for offline core", "ctx": {}}
+Windows UIA collector is R0.3; use --raw for offline core

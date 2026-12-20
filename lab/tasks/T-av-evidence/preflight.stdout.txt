@@ -1,0 +1,49 @@
+{
+ "tool": "av_preflight",
+ "schema": "herness.av-gate.v1",
+ "outcomes_enum": [
+  "PASS",
+  "FAIL",
+  "PARTIAL",
+  "UNKNOWN",
+  "SKIP"
+ ],
+ "checks": [
+  {
+   "id": "PY_VERSION",
+   "status": "PASS",
+   "detail": "3.13.15"
+  },
+  {
+   "id": "PLATFORM",
+   "status": "PASS",
+   "detail": "Windows; UIA lanes must be SKIP, never PASS, off-Windows"
+  },
+  {
+   "id": "SCHEMA_PRESENT",
+   "status": "PASS",
+   "detail": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\nexus\\av.schema.v2.json"
+  },
+  {
+   "id": "SCHEMA_FROZEN",
+   "status": "PASS",
+   "detail": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6"
+  },
+  {
+   "id": "EVIDENCE_WRITABLE",
+   "status": "PASS",
+   "detail": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-av-evidence"
+  },
+  {
+   "id": "NO_NETWORK_POLICY",
+   "status": "PASS",
+   "detail": "core imports audited by av_gate_fast"
+  },
+  {
+   "id": "PY_DONTWRITEBYTECODE",
+   "status": "PASS",
+   "detail": "run with python -B"
+  }
+ ],
+ "status": "PASS"
+}

@@ -1,0 +1,599 @@
+{
+ "provider": "synthetic",
+ "read": {
+  "call": "Fixture.Read",
+  "at_ms": 1000,
+  "dur_ms": 12,
+  "rc": 0,
+  "count": 23
+ },
+ "complete": true,
+ "window": {
+  "hwnd": 197602,
+  "pid": 4242,
+  "class": "AVFixture",
+  "title": "AV Fixture — synth",
+  "window_rect_screen": [
+   100,
+   100,
+   816,
+   639
+  ],
+  "client_rect_screen": [
+   108,
+   131,
+   800,
+   600
+  ],
+  "dpi": 96,
+  "minimized": false
+ },
+ "nodes": [
+  {
+   "_key": "root",
+   "_parent_key": null,
+   "control_type": 50032,
+   "automation_id": "",
+   "name": "AV Fixture — synth",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-root",
+   "parent": null,
+   "rect_screen": [
+    108,
+    131,
+    800,
+    600
+   ]
+  },
+  {
+   "_key": "tb",
+   "_parent_key": "root",
+   "control_type": 50021,
+   "automation_id": "tbMain",
+   "name": "Панель",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-tb",
+   "parent": 0,
+   "rect_screen": [
+    108,
+    131,
+    800,
+    32
+   ]
+  },
+  {
+   "_key": "save",
+   "_parent_key": "tb",
+   "control_type": 50000,
+   "automation_id": "btnSave",
+   "name": "Сохранить",
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-save",
+   "parent": 1,
+   "rect_screen": [
+    112,
+    135,
+    80,
+    24
+   ]
+  },
+  {
+   "_key": "open",
+   "_parent_key": "tb",
+   "control_type": 50000,
+   "automation_id": "btnOpen",
+   "name": "Открыть",
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-open",
+   "parent": 1,
+   "rect_screen": [
+    196,
+    135,
+    80,
+    24
+   ]
+  },
+  {
+   "_key": "run",
+   "_parent_key": "tb",
+   "control_type": 50000,
+   "automation_id": "btnRun",
+   "name": "Запустить",
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-run",
+   "parent": 1,
+   "rect_screen": [
+    280,
+    135,
+    90,
+    24
+   ]
+  },
+  {
+   "_key": "form",
+   "_parent_key": "root",
+   "control_type": 50026,
+   "automation_id": "grpForm",
+   "name": "Форма",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-form",
+   "parent": 0,
+   "rect_screen": [
+    108,
+    171,
+    400,
+    180
+   ]
+  },
+  {
+   "_key": "lblname",
+   "_parent_key": "form",
+   "control_type": 50020,
+   "automation_id": "lblName",
+   "name": "Имя",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-lblname",
+   "parent": 5,
+   "rect_screen": [
+    116,
+    139,
+    60,
+    20
+   ]
+  },
+  {
+   "_key": "name",
+   "_parent_key": "form",
+   "control_type": 50004,
+   "automation_id": "txtName",
+   "name": "Имя",
+   "patterns": [
+    "ValuePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": true,
+   "is_password": false,
+   "value": "Анна",
+   "runtime_id": "rt-name",
+   "parent": 5,
+   "rect_screen": [
+    180,
+    139,
+    300,
+    24
+   ]
+  },
+  {
+   "_key": "lblpwd",
+   "_parent_key": "form",
+   "control_type": 50020,
+   "automation_id": "lblPwd",
+   "name": "Пароль",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-lblpwd",
+   "parent": 5,
+   "rect_screen": [
+    116,
+    171,
+    60,
+    20
+   ]
+  },
+  {
+   "_key": "secret",
+   "_parent_key": "form",
+   "control_type": 50004,
+   "automation_id": "txtSecret",
+   "name": "Пароль",
+   "patterns": [
+    "ValuePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": true,
+   "value": "CANARY-SECRET-8f3a2b",
+   "runtime_id": "rt-secret",
+   "legacy_value": "CANARY-SECRET-8f3a2b",
+   "text_document": "CANARY-SECRET-8f3a2b",
+   "parent": 5,
+   "rect_screen": [
+    180,
+    171,
+    300,
+    24
+   ]
+  },
+  {
+   "_key": "agree",
+   "_parent_key": "form",
+   "control_type": 50002,
+   "automation_id": "chkAgree",
+   "name": "Согласен",
+   "patterns": [
+    "TogglePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-agree",
+   "toggle_state": false,
+   "parent": 5,
+   "rect_screen": [
+    116,
+    203,
+    120,
+    20
+   ]
+  },
+  {
+   "_key": "list",
+   "_parent_key": "root",
+   "control_type": 50008,
+   "automation_id": "lstItems",
+   "name": "Список",
+   "patterns": [
+    "ScrollPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-list",
+   "parent": 0,
+   "rect_screen": [
+    528,
+    171,
+    360,
+    300
+   ]
+  },
+  {
+   "_key": "item1",
+   "_parent_key": "list",
+   "control_type": 50007,
+   "automation_id": "item1",
+   "name": "Элемент 1",
+   "patterns": [
+    "SelectionItemPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-item1",
+   "parent": 11,
+   "rect_screen": [
+    532,
+    175,
+    352,
+    24
+   ]
+  },
+  {
+   "_key": "item2",
+   "_parent_key": "list",
+   "control_type": 50007,
+   "automation_id": "item2",
+   "name": "Элемент 2",
+   "patterns": [
+    "SelectionItemPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-item2",
+   "parent": 11,
+   "rect_screen": [
+    532,
+    203,
+    352,
+    24
+   ]
+  },
+  {
+   "_key": "item3",
+   "_parent_key": "list",
+   "control_type": 50007,
+   "automation_id": "item3",
+   "name": "Элемент 3",
+   "patterns": [
+    "SelectionItemPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-item3",
+   "parent": 11,
+   "rect_screen": [
+    532,
+    231,
+    352,
+    24
+   ]
+  },
+  {
+   "_key": "item4",
+   "_parent_key": "list",
+   "control_type": 50007,
+   "automation_id": "item4",
+   "name": "Элемент 4",
+   "patterns": [
+    "SelectionItemPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": true,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-item4",
+   "parent": 11,
+   "rect_screen": [
+    532,
+    259,
+    352,
+    24
+   ]
+  },
+  {
+   "_key": "item5",
+   "_parent_key": "list",
+   "control_type": 50007,
+   "automation_id": "item5",
+   "name": "Элемент 5",
+   "patterns": [
+    "SelectionItemPattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": true,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-item5",
+   "parent": 11,
+   "rect_screen": [
+    532,
+    287,
+    352,
+    24
+   ]
+  },
+  {
+   "_key": "canvas",
+   "_parent_key": "root",
+   "control_type": 50033,
+   "automation_id": "pnlCanvas",
+   "name": "Холст",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-canvas",
+   "parent": 0,
+   "rect_screen": [
+    108,
+    371,
+    400,
+    300
+   ]
+  },
+  {
+   "_key": "sb",
+   "_parent_key": "root",
+   "control_type": 50017,
+   "automation_id": "sbMain",
+   "name": "Статус",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-sb",
+   "parent": 0,
+   "rect_screen": [
+    108,
+    691,
+    800,
+    40
+   ]
+  },
+  {
+   "_key": "status",
+   "_parent_key": "sb",
+   "control_type": 50020,
+   "automation_id": "lblStatus",
+   "name": "Готово",
+   "patterns": [],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-status",
+   "parent": 18,
+   "rect_screen": [
+    116,
+    139,
+    200,
+    20
+   ]
+  },
+  {
+   "_key": "twinA",
+   "_parent_key": "form",
+   "control_type": 50000,
+   "automation_id": "",
+   "name": "OK",
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-twinA",
+   "parent": 5,
+   "rect_screen": [
+    116,
+    231,
+    60,
+    24
+   ]
+  },
+  {
+   "_key": "twinB",
+   "_parent_key": "form",
+   "control_type": 50000,
+   "automation_id": "",
+   "name": "OK",
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-twinB",
+   "parent": 5,
+   "rect_screen": [
+    180,
+    231,
+    60,
+    24
+   ]
+  },
+  {
+   "_key": "print",
+   "_parent_key": "tb",
+   "control_type": 50000,
+   "automation_id": "btnPrint",
+   "name": "Печать",
+   "_rect": [
+    266,
+    4,
+    80,
+    24
+   ],
+   "patterns": [
+    "InvokePattern"
+   ],
+   "class": "FixtureCtl",
+   "enabled": true,
+   "offscreen": false,
+   "focused": false,
+   "is_password": false,
+   "value": null,
+   "runtime_id": "rt-print",
+   "parent": 1,
+   "rect_screen": [
+    374,
+    135,
+    80,
+    24
+   ]
+  }
+ ],
+ "unobserved_areas": [
+  [
+   108,
+   371,
+   400,
+   300
+  ]
+ ],
+ "unknowns": [
+  {
+   "area": [
+    108,
+    371,
+    400,
+    300
+   ],
+   "what": "no UIA descendants",
+   "suggested_probe": "ocr"
+  }
+ ],
+ "side_effects": []
+}

@@ -1,0 +1,12 @@
+{
+ "build_ms": 19.506,
+ "bytes_l0": 17649,
+ "bytes_view": 2039,
+ "level": "L3_delta",
+ "entities": 1,
+ "capabilities": 1,
+ "deltas": 1,
+ "limits_hit": [],
+ "view_id": "av2-740b7fa6517c",
+ "coverage_complete": true
+}
