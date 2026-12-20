@@ -1,0 +1,29 @@
+{
+ "downloads": [
+  {
+   "bytes": 50175248,
+   "expected_sha256": null,
+   "extract": {
+    "method": "7z",
+    "ok": true
+   },
+   "extracted_into_temp": true,
+   "name": "tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+   "ok": true,
+   "reason": null,
+   "sha256": "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9",
+   "url": "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe"
+  }
+ ],
+ "dry_run": false,
+ "global_install": false,
+ "pillow": "13.0.0",
+ "pytesseract": "0.3.13",
+ "python": "3.13.15",
+ "root": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-9d9mdsmp",
+ "schema": "agentview.ocr-env.v1",
+ "status": "OCR_READY",
+ "tesseract_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-9d9mdsmp\\tesseract\\tesseract.exe",
+ "tesseract_version": "tesseract v5.4.0.20240606",
+ "venv": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-9d9mdsmp\\.venv"
+}

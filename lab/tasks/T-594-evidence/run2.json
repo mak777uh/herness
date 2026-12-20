@@ -1,0 +1,14 @@
+{
+ "downloads": [],
+ "dry_run": false,
+ "global_install": false,
+ "pillow": "13.0.0",
+ "pytesseract": "0.3.13",
+ "python": "3.13.15",
+ "root": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-ev5usa8x",
+ "schema": "agentview.ocr-env.v1",
+ "status": "OCR_READY",
+ "tesseract_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-ev5usa8x\\tesseract-extracted\\tesseract.exe",
+ "tesseract_version": "tesseract v5.3.0.20221214",
+ "venv": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-ev5usa8x\\.venv"
+}

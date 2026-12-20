@@ -1,0 +1,22 @@
+{
+ "dry_run": true,
+ "global_install": false,
+ "network_needed": true,
+ "note": "dry run: nothing created, nothing installed, no network used",
+ "packages": [
+  "pytesseract",
+  "Pillow"
+ ],
+ "schema": "agentview.ocr-env.v1",
+ "temp_root": "C:\\Users\\Admin\\AppData\\Local\\Temp",
+ "temp_venv": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-<random>\\.venv",
+ "tesseract_found": null,
+ "tesseract_sha256": {
+  "https://digi.bib.uni-mannheim.de/tesseract/tesseract-ocr-w64-setup-v5.3.0.20221214.exe": "175a326853f87474132c284072a821dd819c63b707b01879b309f80bd6c0ab1e",
+  "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe": "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9"
+ },
+ "tesseract_urls": [
+  "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+  "https://digi.bib.uni-mannheim.de/tesseract/tesseract-ocr-w64-setup-v5.3.0.20221214.exe"
+ ]
+}

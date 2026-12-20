@@ -1,0 +1,53 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_ocr_env.py pure-stdlib helper: temp venv under system temp, pip pytesseract+Pillow into it (global Python untouched), portable tesseract fetch (GitHub UB-Mannheim v5.4.0 release, sha256 pin c885fff6...78b60c9 recorded and checked, NSIS extracted with 7z into temp, never elevated/global), env.json manifest + OCR_UNAVAILABLE/SETUP_FAILED typed statuses; --dry-run offline JSON rc0. Measured fresh run rc0 OCR_READY: Python 3.13.15 venv, Pillow 13.0.0, pytesseract 0.3.13, tesseract v5.4.0.20240606 at temp path, tessdata_prefix set; smoke OCR via temp venv of PIL text HELLO AV -> HELLOAV rc0 (eng/osd); global pytesseract absent, tesseract not on PATH. 9 offline tests OK x2.",
+  "limitations": "Real setup needs network/pip; NSIS extraction without elevation requires 7z (present on this host; otherwise installer run may need elevation and status honest OCR_UNAVAILABLE); temp root left for caller cleanup; OCR quality metrics not part of this task (T-592 side).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-594-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "a44e6992dedd4c546c05e028804218517a9b342834997f32495f3c302f02402d"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-594-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "7a42603b299e2f738dc097949011ddcb2b516987bd1f0fa0cfb8d2493822a3a8"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-594-evidence/dry_run.json",
+      "rc": 0,
+      "sha256": "570058bb483a7330ce5a5493cc0266a966b42698b0c7468c07b01be7f2d0f99e"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-594-evidence/run4.json",
+      "rc": 0,
+      "sha256": "0fbfe3f460ff8ad599a33e6fb580961943e0a54bdeef4331e916904317506694"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_ocr_env.py",
+      "sha256": "90f83e3429150fdfb4fe257b57c9a56aa347d8f43b64e199e4f120c9d22e23c2"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_ocr_env.py",
+      "sha256": "74d1ed32febba5eb5505e3d35d3e993f124fc62f12821baded472c7065e6260a"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-OCR-ENV-R0.md",
+      "sha256": "5e36473f35d68c9924166a381bfc9e62d13f8d10775635a6ea4e682d12631751"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-594-av-ocr-env.md",
+      "sha256": "2d3b9570bd46fd09803a08b1830b59b988765fc03221affdc3b8ace0015c3688"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-хелпер временного OCR-окружения; на поведение агента не влияет."
+}
