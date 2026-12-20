@@ -1,0 +1,147 @@
+test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final (tests.test_av_shell_view.ViewProjection.test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final) ... FAIL
+test_02_see_keeps_id_rect_conf_focus_flags_and_no_inferred_semantics (tests.test_av_shell_view.ViewProjection.test_02_see_keeps_id_rect_conf_focus_flags_and_no_inferred_semantics) ... ERROR
+test_03_snapshot_structural_fields_and_omitted_optional_flags_not_invented (tests.test_av_shell_view.ViewProjection.test_03_snapshot_structural_fields_and_omitted_optional_flags_not_invented) ... FAIL
+test_04_delta_only_changed_row_add_del_and_exact_keyed_replay (tests.test_av_shell_view.ViewProjection.test_04_delta_only_changed_row_add_del_and_exact_keyed_replay) ... ERROR
+test_05_same_elements_with_new_revision_and_header_aware_view_body (tests.test_av_shell_view.ViewProjection.test_05_same_elements_with_new_revision_and_header_aware_view_body) ... ERROR
+test_06_delta_moved_and_flag_changed_same_eid_no_copy_of_unchanged_rows (tests.test_av_shell_view.ViewProjection.test_06_delta_moved_and_flag_changed_same_eid_no_copy_of_unchanged_rows) ... ok
+test_07_replay_accepts_only_bare_body_or_exact_banner_and_checks_revision_not_arbitrary_lines (tests.test_av_shell_view.ViewProjection.test_07_replay_accepts_only_bare_body_or_exact_banner_and_checks_revision_not_arbitrary_lines) ... ERROR
+test_08_brief_under_499_bytes_exact_labels_count_and_explicit_omission (tests.test_av_shell_view.ViewProjection.test_08_brief_under_499_bytes_exact_labels_count_and_explicit_omission) ... ok
+test_09_utf8_budget_multibyte_and_actual_t635_brief_budget (tests.test_av_shell_view.ViewProjection.test_09_utf8_budget_multibyte_and_actual_t635_brief_budget) ... ok
+test_10_value_commands_revisions_and_control_input (tests.test_av_shell_view.ViewProjection.test_10_value_commands_revisions_and_control_input) ... ERROR
+test_11_act_is_inert_not_input_or_receipt_and_input_unchanged (tests.test_av_shell_view.ViewProjection.test_11_act_is_inert_not_input_or_receipt_and_input_unchanged) ... ok
+test_12_duplicate_eids_and_delimiters_are_not_merged (tests.test_av_shell_view.ViewProjection.test_12_duplicate_eids_and_delimiters_are_not_merged) ... ok
+test_13_malformed_trace_and_state_and_invalid_input_rejected (tests.test_av_shell_view.ViewProjection.test_13_malformed_trace_and_state_and_invalid_input_rejected) ... FAIL
+test_14_cli_see_brief_delta_out_dir_and_error_rc (tests.test_av_shell_view.ViewProjection.test_14_cli_see_brief_delta_out_dir_and_error_rc) ... ok
+test_15_compare_projection_not_raw_report_scope (tests.test_av_shell_view.ViewProjection.test_15_compare_projection_not_raw_report_scope) ... ERROR
+
+======================================================================
+ERROR: test_02_see_keeps_id_rect_conf_focus_flags_and_no_inferred_semantics (tests.test_av_shell_view.ViewProjection.test_02_see_keeps_id_rect_conf_focus_flags_and_no_inferred_semantics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 30, in test_02_see_keeps_id_rect_conf_focus_flags_and_no_inferred_semantics
+    s=material('b',"Save [x] — fine",x=12,y=40,**{'enabled':True,'selected':True,'focused':True,'conf':.92});txt=v.see(s);self.assertIn('focus=b',txt.splitlines()[1]);self.assertTrue(txt.startswith(v.BANNER));row=txt.splitlines()[3];self.assertEqual(row,'[b] @(12,40) text enabled selected — Save [x] — fine | 120x32 ocr_simulated c=0.920');self.assertEqual(v.see(material('role','text')).splitlines()[3],'[role] @(0,0) text — text | 120x32 ocr_simulated c=1.000');self.assertEqual(v._snapshot(material('b','ready'))['source'],'retained')
+                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_04_delta_only_changed_row_add_del_and_exact_keyed_replay (tests.test_av_shell_view.ViewProjection.test_04_delta_only_changed_row_add_del_and_exact_keyed_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 34, in test_04_delta_only_changed_row_add_del_and_exact_keyed_replay
+    a=material('change','Before');a['elements'].append(material('same','Untouched')['elements'][0]);a['elements'].append(material('gone','Removed')['elements'][0]);b=copy.deepcopy(a);b['rev']=3;b['elements'][0]['text']='After';b['elements'].pop();b['elements'].append(material('new','Added')['elements'][0]);d=v.delta(a,b);self.assertIn('~set change ',d);self.assertIn('~del gone',d);self.assertIn('~add new ',d);self.assertNotIn('[same]',d);self.assertNotIn('Untouched',d);self.assertNotIn('Removed',d);self.assertEqual(v.replay_delta(v.see(a),d),v._plain(b));self.assertEqual(v.replay_delta(v._plain(a),d),v._plain(b));self.assertEqual(d.count('~set'),1)
+                                                                                                                                                                                                                                                                                                                      ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 102, in delta
+    assert _body(replay_delta(see(a),d,b['rev']),b['rev'])==_plain(b),'view replay mismatch'
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 88, in replay_delta
+    _body(body,rev)
+    ~~~~~^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in _body
+    if expected_rev is not None and int(h[1])!=expected_rev:raise ViewError('body header revision mismatch')
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: body header revision mismatch
+
+======================================================================
+ERROR: test_05_same_elements_with_new_revision_and_header_aware_view_body (tests.test_av_shell_view.ViewProjection.test_05_same_elements_with_new_revision_and_header_aware_view_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 36, in test_05_same_elements_with_new_revision_and_header_aware_view_body
+    a=material('one','unchanged');b=copy.deepcopy(a);b['rev']=18;d=v.delta(a,b);self.assertIn('rev=18',d);self.assertNotIn('~',d);self.assertEqual(v.replay_delta(v.see(a),d),v._plain(b));self.assertEqual(v.replay_delta(v._plain(a),d),v._plain(b));self.assertEqual(v.delta(a,a),'');self.assertEqual(v.replay_delta(v.see(a),''),v._plain(a));self.assertIn('rev=18',v.see(b));self.assertEqual(v.brief(a).count('=unchanged'),1)
+                                                                   ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 102, in delta
+    assert _body(replay_delta(see(a),d,b['rev']),b['rev'])==_plain(b),'view replay mismatch'
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 88, in replay_delta
+    _body(body,rev)
+    ~~~~~^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in _body
+    if expected_rev is not None and int(h[1])!=expected_rev:raise ViewError('body header revision mismatch')
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: body header revision mismatch
+
+======================================================================
+ERROR: test_07_replay_accepts_only_bare_body_or_exact_banner_and_checks_revision_not_arbitrary_lines (tests.test_av_shell_view.ViewProjection.test_07_replay_accepts_only_bare_body_or_exact_banner_and_checks_revision_not_arbitrary_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 40, in test_07_replay_accepts_only_bare_body_or_exact_banner_and_checks_revision_not_arbitrary_lines
+    a=material('a','before',rev=4);b=material('a','after',rev=5,selected=True);d=v.delta(a,b);self.assertTrue(d);self.assertEqual(v.replay_delta(v.see(a),d),v._plain(b));self.assertEqual(v.replay_delta(v._plain(a),d),v._plain(b));self.assertEqual(v.replay_delta(v.see(a),d,5),v._plain(b))
+                                                                                 ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 102, in delta
+    assert _body(replay_delta(see(a),d,b['rev']),b['rev'])==_plain(b),'view replay mismatch'
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 88, in replay_delta
+    _body(body,rev)
+    ~~~~~^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in _body
+    if expected_rev is not None and int(h[1])!=expected_rev:raise ViewError('body header revision mismatch')
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: body header revision mismatch
+
+======================================================================
+ERROR: test_10_value_commands_revisions_and_control_input (tests.test_av_shell_view.ViewProjection.test_10_value_commands_revisions_and_control_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 56, in test_10_value_commands_revisions_and_control_input
+    a=material('b','ready');b=material('b','done',rev=3);h={2:v._snapshot(a),3:v._snapshot(b)};self.assertEqual(v.command(' brief 2 ',h),v.brief(h[2]));self.assertEqual(v.command('see 2',h),v.see(h[2]));self.assertEqual(v.command('brief',h),v.brief(h[3]));self.assertEqual(v.command('delta 2 3',h),v.delta(a,b));self.assertEqual(v.replay_delta(v.command('see 2',h),v.command('delta 2 3',h)),v._plain(b));self.assertEqual(v.command('delta 2 2',h),'');self.assertEqual(v.command('act 2 b click',h),'act 2 b click | intent only; not an authorization or execution receipt\n')
+                                                                                                                                                                                                                                                                                 ~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 191, in command
+    return delta(history[nums[0]],history[nums[1]]) if parts[0]=='delta' else brief(history[nums[0]])
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 102, in delta
+    assert _body(replay_delta(see(a),d,b['rev']),b['rev'])==_plain(b),'view replay mismatch'
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 88, in replay_delta
+    _body(body,rev)
+    ~~~~~^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in _body
+    if expected_rev is not None and int(h[1])!=expected_rev:raise ViewError('body header revision mismatch')
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: body header revision mismatch
+
+======================================================================
+ERROR: test_15_compare_projection_not_raw_report_scope (tests.test_av_shell_view.ViewProjection.test_15_compare_projection_not_raw_report_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 85, in test_15_compare_projection_not_raw_report_scope
+    a=material('long_identifier','ready',rev=2);raw=json.dumps({'rev':2,'elements':[{'eid':'long_identifier','text':'ready','rect_px':[0,0,120,32],'source':'retained','conf':1.0,'role':'text'}]},ensure_ascii=False,separators=(',',':'));self.assertLessEqual(len(v.brief(a).encode('utf8')),499);self.assertLess(len(v.terminal.render_screen(v.terminal._from_input(a)).encode('utf8')),len(raw.encode('utf8')));self.assertEqual(v.delta(a,a),'');self.assertLess(113,7401);self.assertLess(len(v.see(material('x','x')).encode('utf8')),7401)
+                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_terminal.py", line 110, in _from_input
+    elements = _normalize(value)
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_terminal.py", line 86, in _normalize
+    raise TerminalInput('state needs screen or mirror cells')
+tools.av_screen_terminal.TerminalInput: state needs screen or mirror cells
+
+======================================================================
+FAIL: test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final (tests.test_av_shell_view.ViewProjection.test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 28, in test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final
+    s=v.evidence_history(EVENTS,REPORT);self.assertEqual([x['rev'] for x in s],[1,2]);self.assertEqual([e['eid'] for e in s[0]['elements']],['el-1','el-2','el-3']);a,b=keyed(s[0]),keyed(s[1]);self.assertEqual(b['el-1']['text'],'Export saved. Invoice 2026.');self.assertEqual(b['el-1']['rect_px'],[0,0,560,55]);self.assertEqual(a['el-2'],b['el-2']);self.assertEqual(a['el-3'],b['el-3']);r=json.loads(REPORT.read_text(encoding='utf8'));self.assertEqual(r['final_state']['elements'],b);self.assertTrue(s[1]['evidence']['reported_final_checked'])
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_03_snapshot_structural_fields_and_omitted_optional_flags_not_invented (tests.test_av_shell_view.ViewProjection.test_03_snapshot_structural_fields_and_omitted_optional_flags_not_invented)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 32, in test_03_snapshot_structural_fields_and_omitted_optional_flags_not_invented
+    source=material('n','ready',rev=7,conf=.73);one=v._snapshot(source);self.assertEqual(one['rev'],7);self.assertEqual(one['elements'][0]['conf'],.73);parsed=v.terminal.parse_screen(v._plain(source));self.assertEqual(parsed['elements']['n']['text'],'ready');self.assertEqual(parsed['elements']['n']['rect_px'],[0,0,120,32]);self.assertEqual(parsed['elements']['n']['conf'],.73);self.assertEqual(parsed['rev'],7);self.assertIn('role',parsed['elements']['n']);self.assertNotIn('enabled',parsed['elements']['n']);self.assertEqual(v._snapshot(material('n','ready',source='ocr',rev=7))['source'],'ocr');self.assertEqual(one['source'],'retained')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'retained' != 'ocr'
+- retained
++ ocr
+
+
+======================================================================
+FAIL: test_13_malformed_trace_and_state_and_invalid_input_rejected (tests.test_av_shell_view.ViewProjection.test_13_malformed_trace_and_state_and_invalid_input_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 73, in test_13_malformed_trace_and_state_and_invalid_input_rejected
+    with self.assertRaises(v.ViewError):cmd()
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: ViewError not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.692s
+
+FAILED (failures=3, errors=6)

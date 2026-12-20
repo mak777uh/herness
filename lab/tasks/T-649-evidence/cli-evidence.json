@@ -1,0 +1,38 @@
+{
+  "see": {
+    "rc": 0,
+    "out": "SHELL — retained observation view, not a live desktop\nscreen rev=2 cursor=- focus=- opaque=0 simulated=1\n[el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n[el-2] @(0,52) text — Save Clear | 560x48 ocr_simulated c=1.000\n[el-3] @(0,100) text — T Auto-export | 560x44 ocr_simulated c=1.000\n",
+    "stderr": "",
+    "out_utf8_bytes": 325
+  },
+  "brief": {
+    "rc": 0,
+    "out": "view r2 3 bands: el-1=Export saved. Invoice 2026. ; el-2=Save Clear ; el-3=T Auto-export | not an action receipt\n",
+    "stderr": "",
+    "out_utf8_bytes": 113
+  },
+  "delta": {
+    "rc": 2,
+    "out": "",
+    "stderr": "ViewError: body header revision mismatch\n",
+    "out_utf8_bytes": 0
+  },
+  "audit": {
+    "tests": 15,
+    "ok_count": 6,
+    "fail": 3,
+    "errors": 6,
+    "rc": 1,
+    "no_pass_claim": true,
+    "delta_143b_not_confirmed_current": true
+  },
+  "sha256": {
+    "tools/av_shell_view.py": "9289c7ea9655fd183c78f51f01c8f40b81a3ab91b917eb52e5701729694efea6",
+    "tests/test_av_shell_view.py": "ad306728f5d148d83817cf33867ac1746ddea26f1eac89b4a3d5c72a8f36cdd9",
+    "docs/nexus/AV-AGENT-VIEW-R0.md": "1f5af0a3bf679fb75b2f335d8c1a269bf104e4bfeeed2ecaa33e66b48b21a9eb",
+    "lab/reports/T-649-view-patch-fix.md": "62a7cf65640b3ba0b234fe4fd4ae771ab452590d6d5d50f21994b5d5a6ea5a0d",
+    "lab/tasks/T-649-evidence/tests.log": "30d5edfc1fa948c65fcd6620b947037baee626eb782ceeae3118c6b543bd0e81"
+  },
+  "see_brief_basis": "actual read-only CLI in T-649; same see/brief used old T-647 path for measurements, unchanged outputs 325/113",
+  "partial_evidence_t648": true
+}

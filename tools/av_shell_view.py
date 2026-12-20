@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""T-647 READ-ONLY retained shell view (not live GUI). see/brief/delta text; act only an inert request.
-Python stdlib only: no capture, UIA, input, OCR engines, network or model. No claim of general efficacy.
+"""T-649/T-647 retained read-only shell viewer. Text see/brief/delta, act only an inert intent.
+No capture, OS input, UIA/OCR engine or LLM. Common text envelope is separate from strict T-620 body.
 """
 from __future__ import annotations
-import argparse,copy,hashlib,json,sys
+import argparse,copy,hashlib,json,re
 from pathlib import Path
+import sys
 if __name__=='__main__':sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from tools import av_screen_terminal as terminal
 
 BANNER='SHELL — retained observation view, not a live desktop\n'
+HEADER_LINE=re.compile(r'^screen rev=(\d+) cursor=([^ \r\n]+) focus=([^ \r\n]+) opaque=(\d+) simulated=1$')
 
 class ViewError(ValueError):
     code='VIEW_INPUT'
@@ -59,53 +61,71 @@ def _plain(state):
 
 
 def see(state):
-    """Annotated full projection: EID, geometry, role/observed flags, OCR text, stub-source/conf.
-    Header is used only for text layout; its `simulated` tag is NOT an actual screenshot/OCR claim.
-    """
+    """Annotated projection. simulated source tags are layout metadata, not claims of real capture."""
     return BANNER+_plain(state)
 
 
-def delta(before,after):
-    """Keyed ~set/add/del for changed rows or header. Unchanged observations not repeated.
-    No terminal ANSI escape actions, no blind AI-generated patch executed on host; text only.
+def _body(text,expected_rev=None):
+    """Explicit view-envelope adapter. Optional exact viewer banner on first line; then exactly
+    one body header, strict T-620 rows, no extra trailing lines. Do NOT silently strip arbitrary lines.
+    Last newline is required. Revision in parsed header must match expected_rev when given.
     """
-    a=_snapshot(before);b=_snapshot(after)
-    pa=_project(a);pb=_project(b)
-    # Shared terminal takes validated dict state with its actual elements key. Save rendered boundaries,
-    # not raw OCR model objects (different source vocabulary).
+    if not isinstance(text,str) or not text.endswith('\n'):raise ViewError('text must end in newline')
+    if text.startswith(BANNER):text=text[len(BANNER):]
+    lines=text.splitlines();h=HEADER_LINE.fullmatch(lines[0]) if lines else None
+    if not h:raise ViewError('expected optional viewer banner then screen header')
+    if expected_rev is not None and int(h[1])!=expected_rev:raise ViewError('body header revision mismatch')
+    return text
+
+
+def replay_delta(old,delta_text,expected_rev=None):
+    """Accept EITHER a bare canonical render_screen body OR the full see(...) output with the exact
+    banner. Verify body header, then delegate strictly to T-620 replay_delta (no arbitrary banner
+    peeling there). Without explicit expected_rev read the declared revision from body header.
+    An absent delta preserves state and returns canonical plain render_screen (view banner is framing).
+    """
+    body=_body(old);h=HEADER_LINE.fullmatch(body.splitlines()[0]);rev=int(h[1]) if expected_rev is None else expected_rev
+    _body(body,rev)
+    try:out=terminal.replay_delta(body,delta_text)
+    except terminal.TerminalInput as exc:raise ViewError(str(exc)) from exc
+    _body(out,rev)
+    return out
+
+
+def delta(before,after):
+    """Keyed ~set/add/del only for content/header differences. Unchanged rows not reprinted.
+    Replay with av_shell_view.replay_delta for full-see text, or strict terminal body with T-620.
+    """
+    a=_snapshot(before);b=_snapshot(after);pa=_project(a);pb=_project(b)
     d=terminal.render_delta(pa,pb)
-    assert terminal.replay_delta(BANNER+terminal.render_screen(pa),d)==BANNER+terminal.render_screen(pb)
+    # View contract test: full and bare output old, full after replay. Strict shared sender remains.
+    assert _body(replay_delta(see(a),d,b['rev']),b['rev'])==_plain(b),'view replay mismatch'
+    assert terminal.replay_delta(_plain(a),d)==_plain(b),'terminal body replay mismatch'
     return d
 
 
 def brief(state,max_bytes=499):
-    text=_brief(state,max_bytes)
-    assert len(text.encode('utf8'))<=max_bytes
-    return text
-
-
-def _brief(state,max_bytes):
+    """Bounded terse projection, never a receipt: IDs+OCR text only as room permits. Count omitted."""
     s=_snapshot(state)
     if s['rev']==0:raise ViewError('revision 0 has no observed layout')
     if type(max_bytes)is not int or max_bytes<90:raise ViewError('budget must be integer >=90')
-    els=sorted(s['elements'],key=lambda e:(e['rect_px'][1],e['rect_px'][0],e['eid']));take=len(els)
-    while take>=0:
+    els=sorted(s['elements'],key=lambda e:(e['rect_px'][1],e['rect_px'][0],e['eid']))
+    for take in range(len(els),-1,-1):
         shown=els[:take];omit=len(els)-take;body=' ; '.join(str(e['eid'])+'='+e['text'] for e in shown)
         out=f"view r{s['rev']} {len(els)} bands"+((': '+body) if body else '')+(f' (+{omit} omitted)' if omit else '')+' | not an action receipt\n'
         if len(out.encode('utf8'))<=max_bytes:return out
-        take-=1
     raise ViewError('cannot fit honest brief')
 
 
 def act_request(rev,eid,verb):
-    """Chosen intent only, emitted with observed revision/id; not executed and not authorized."""
+    """Intent only: no OS input/authorization/receipt. A separate policy must authorize and verify."""
     if type(rev)is not int or rev<0 or not isinstance(eid,str) or not eid or verb not in ('click','type'):raise ViewError('act needs revision,EID,click/type')
     return f'act {rev} {eid} {verb} | intent only; not an authorization or execution receipt\n'
 
 
 def derive_order(trace):
-    """Apply recorded stable-EID events to reconstruct view snapshots; does not guess identity.
-    Empty observation windows rejected rather than hidden. Simulated-independent replayer for evidence.
+    """Replay recorded stable-EID operations; output observed snapshots rev 1..N, not Tk frame IDs.
+    Unknown or empty-event updates are rejected rather than guessed. Moved and changed can co-occur.
     """
     els={};snaps=[];last=-1
     for idx,tr in enumerate(trace):
@@ -137,22 +157,22 @@ def derive_order(trace):
 
 
 def evidence_history(path,trace=None):
-    """T-635 own-window event projection, optional validation against the original full final_state."""
-    raw=path.read_bytes();ticks=[json.loads(x) for x in raw.decode('utf8').splitlines() if x.strip()];snaps=derive_order(ticks)
+    """T-635 own-window event projection. Optional report validation against original final_state."""
+    raw=path.read_bytes();ticks=[json.loads(x) for x in raw.decode('utf8').splitlines() if x.strip()];snaps=derive_order(ticks);recorded=False
     if trace is not None:
         obj=json.loads(trace.read_text(encoding='utf8'));recorded=obj.get('trace')==ticks;final=obj.get('final_state')
         if recorded and isinstance(final,dict) and isinstance(final.get('elements'),(dict,list)):
             raw_els=final['elements'];source_dict=raw_els if isinstance(raw_els,dict) else {e['eid']:e for e in raw_els}
-            normalized={k:_row({'eid':k,'text':v['text'],'rect_px':v.get('rect_px'),'role':v.get('role','text'),'source':v.get('source','ocr'),'conf':v.get('conf',1.0),**{f:v[f] for f in ('enabled','selected') if f in v}}) for k,v in source_dict.items()}
-            current={e['eid']:e for e in snaps[-1]['elements']}
-            if current!=normalized:raise ViewError('recorded journal and final_state disagree')
-    for s in snaps:s['evidence']={'journal_sha256':hashlib.sha256(raw).hexdigest(),'reported_final_checked':bool(recorded) if trace else False,'scope':'T-635 OCR text bands and recorded state events'}
+            norm={k:_row({'eid':k,'text':v['text'],'rect_px':v.get('rect_px'),'role':v.get('role','text'),'source':v.get('source','ocr'),'conf':v.get('conf',1.0),**{f:v[f] for f in ('enabled','selected') if f in v}}) for k,v in source_dict.items()}
+            if {e['eid']:e for e in snaps[-1]['elements']}!=norm:raise ViewError('journal and final_state disagree')
+        elif recorded:recorded=False
+    for s in snaps:s['evidence']={'journal_sha256':hashlib.sha256(raw).hexdigest(),'reported_final_checked':recorded,'scope':'T-635 OCR text bands and recorded state events'}
     return snaps
 
 
 def command(line,history):
-    """Value protocol, not an ANSI shell: 'see r', 'delta r1 r2', 'brief [r]', 'act r eid click|type'.
-    Histories map integer rev to retained state. No command feeds arbitrary text into an OS shell.
+    """Value protocol: 'see r' | 'delta r1 r2' | 'brief [r]' | 'act r eid click|type'.
+    No ANSI commands, no arbitrary OS shell text; history maps retained integer revisions.
     """
     if not isinstance(line,str) or not line.strip() or '\n' in line or '\r' in line:raise ViewError('one command per line required')
     parts=line.strip().split();argc={'see':(1,),'delta':(2,),'brief':(0,1),'act':(3,)}
@@ -163,7 +183,6 @@ def command(line,history):
     if parts[0]=='brief' and len(parts)==1:
         if not history:raise ViewError('no retained observations')
         return brief(history[max(history)])
-    if not all(c.isdigit() for c in parts[1:ic+2] if False) if False else False:pass
     vals=parts[1:3] if parts[0]=='delta' else parts[1:2]
     if not all(c.isdigit() for c in vals):raise ViewError('revision must nonnegative int')
     nums=list(map(int,vals))
@@ -178,7 +197,7 @@ def load_history(state_file=None,events_file=None,report=None):
         q=json.loads(Path(state_file).read_text(encoding='utf8'));vals=q.values() if isinstance(q,dict) and q and all(k.isdigit() for k in q) else [q]
         for v in vals:
             st=_snapshot(v)
-            if not isinstance(v.get('source'),str) or not v['source']:raise ViewError('native snapshot requires recorded source')
+            if not isinstance(v.get('source'),str) or not v['source'] or v['source'] not in ('ocr','retained'):raise ViewError('native snapshot requires recorded source')
             if st['rev'] in h:raise ViewError('duplicate observed revision')
             h[st['rev']]=st
     if events_file:
@@ -193,13 +212,10 @@ def main(argv=None):
     try:
         if not a.events and not a.state:raise ViewError('--events or --state required')
         h=load_history(a.state,a.events,a.report)
-        # Optional --state is for exported native T-635 snapshot collections. T-636 is attention
-        # evidence, not a state journal; do not synthesize elements/IDs from its metrics.
         if not h:raise ViewError('no retained observations')
         out=command(' '.join(a.command) or 'brief',h)
         if a.out_dir:
-            a.out_dir.mkdir(parents=True,exist_ok=True)
-            (a.out_dir/'view-output.txt').write_text(out,encoding='utf8',newline='\n')
+            a.out_dir.mkdir(parents=True,exist_ok=True);(a.out_dir/'view-output.txt').write_text(out,encoding='utf8',newline='\n')
         print(out,end='');return 0
     except (ViewError,terminal.TerminalInput,KeyError,FileNotFoundError,ValueError,json.JSONDecodeError) as exc:print(type(exc).__name__+': '+str(exc)[:200],file=sys.stderr);return 2
 
