@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "error_hr": null,
+  "error_process_code": "0xC0000005",
+  "error_text": "Native interop access violation in hand-built IDXGIOutputDuplication vtable delegate. Prior genuine hardware D3D11CreateDevice, CreateDXGIFactory1, EnumAdapters1, EnumOutputs, DuplicateOutput calls returned S_OK.",
+  "adapter": "adapter index0 from actual hardware EnumAdapters1; native hardware device/factory returned S_OK",
+  "output": "actual output index0 IDXGIOutput1 returned S_OK from DuplicateOutput; no frame data obtained",
+  "frame_size": null,
+  "frames": 0,
+  "frames_requested": 20,
+  "frames_requested_in_final_three_frame_trace": 3,
+  "unavailable_metrics": ["frame_size", "dirty_rects_per_frame", "move_rects_per_frame", "acquire_ms"]
+}

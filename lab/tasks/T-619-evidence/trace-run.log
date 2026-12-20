@@ -1,0 +1,34 @@
+native_exit 3221225477
+D3D11CreateDevice=0
+
+CreateDXGIFactory1=0
+
+EnumAdapter0=0
+
+EnumOutput0=0
+
+DuplicateOutput0=0 ptr=1773679846944
+
+VTABLES_TAIL=7FFE3EC75EB0
+
+
+
+Unhandled Exception: System.AccessViolationException: Attempted to read or write protected memory. This is often an indication that other memory is corrupt.
+
+   at Trace619.Run(Int32 count)
+
+   at CallSite.Target(Closure , CallSite , Type , Int32 )
+
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+
+   at System.Management.Automation.Interpreter.DynamicInstruction`3.Run(InterpretedFrame frame)
+
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+
+   at System.Management.Automation.Interpreter.Interpreter.Run(InterpretedFrame frame)
+
+   at System.Management.Automation.Interpreter.LightLambda.RunVoid1[T0](T0 arg0)
+
+   at System.Management.Automation.DlrScriptCommandProcessor.RunC

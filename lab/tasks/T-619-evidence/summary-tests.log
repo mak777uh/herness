@@ -1,0 +1,8 @@
+test_interop_crash_is_not_unavailable_hresult (tests.test_av_dxgi_metadata_r0.DXGIrecord.test_interop_crash_is_not_unavailable_hresult) ... ok
+test_numeric_measured_record_valid (tests.test_av_dxgi_metadata_r0.DXGIrecord.test_numeric_measured_record_valid) ... ok
+test_zero_hardware_not_claimed_measured (tests.test_av_dxgi_metadata_r0.DXGIrecord.test_zero_hardware_not_claimed_measured) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
