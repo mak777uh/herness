@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:59:58Z",
+"updated_at": "2026-12-20T04:00:43Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17667,26 +17667,45 @@
 "kind": "research",
 "goal": "OWNER 2026-12-20 06:35 idea: \"оболочка поверх дисплея, который считывает абсолютно всё, что на экране происходит, и передаёт в каком-то формате удобном для агента реалтайм. И он поэтому ориентируется и кликает на реальные интерфейсы уже мышкой или чем-то подобным. ... позволит вообще любыми интерфейсами управлять. Настолько быстро, насколько сам интерфейс позволяет.\" Write docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md (design, no live capture of user windows): (1) target loop: Screen Capture (DXGI Desktop Duplication/WGC) -> frame diff (tiles/regions changed) -> OCR (Windows.Media.Ocr or portable Tesseract temp) only changed ROIs -> structured event stream JSONL {ts, event: appeared|changed|gone, elements:[{id_role, text, rect_px, conf, source:\"ocr\"}], frame_ref, staleness_ms, metrics}; (2) how agent consumes: view/state summary + actions (click at rect center, type, key) through OS input; action->expected change->verify contract (reuse Outcome-First TaskContract/FinishGate as acceptance, AgentView as channel); (3) identity tracking across frames (reuse T-574/T-578 identity ideas: text+rect distance, OCR noise tolerance, split/merge); (4) performance budget: full-screen OCR too slow (~200ms per OCR of small image; full 1080p/4K much more) -> event-driven ROI, tile cache, coalescing; expected latency numbers with honest unknowns; (5) limits: OCR errors on small text T-600/T-605/T-608/T-610, Tk/native; no DOM/UIA needed but UIA can enrich native; password fields/canary never emit; (6) safety: read-only observe first, then act only our own test windows with explicit allowlist/stop; input goes to a specific window pid/hwnd; (7) phased plan with measurable milestones and what we can build in temp next. Link existing T-561..T-611 docs. This is high-priority input from owner — treat as product direction. Commit+push green; PARTIAL/PASS design.",
 "acceptance": "tests/logs/evidence rc0 where applicable; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1500,
 "created_at": "2026-12-20T03:36:02Z",
 "claimed_at": "2026-12-20T03:36:04Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:00:27Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md",
+"sha256": "f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-CAPTURE-R0.md",
+"sha256": "3f924e26b01da7e873545e80b6410870c1ada777e45f0a50931aa5a5e96067ec"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-614-evidence/tests-pass.log",
+"rc": 0,
+"sha256": "ebba767ce666b1bb56d00d93f49c4bfcd9f63f66ad24352f568372ee9d012be4"
+}
+],
+"limitations": "Design only, no production mirror, DXGI/WGC capture, arbitrary app success or action/security runtime claim. Source design report references observable T-614 bounded implementation (separate PARTIAL record).",
+"reason": "Owner-facing R0 design PASS at research scope (record PARTIAL overall delivery because real full-screen display and action verified loop remain planned). Commit 993e4fdd etc and c56059f5 contain updated docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md, sha f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d. Includes pixel-first app-agnostic mirror: authorized real effects via OS input; fresh re-observation→delta→outcome verification, text/event view including honest uncertainty/color metadata not image-only. Full state store reused with delta/TTL/staleness/invalidation; snapshot only start/resync/explicit request. Captured-vs-semantic separation, safety, UIA optional enrichment, PrintWindow own fallback bounded, DXGI/WGC planned. No extra full-screen capability or arbitrary UI testing claimed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Screen-shell research/mock/capture probe; no changes to main UI runtime",
-"revision": 1,
+"ui_note": "Design-only owner-aligned AV screen-shell specification. Original scope explicitly requires no live external capture; no live capture or UI runtime changed by T-612.",
+"agent_impact": "no",
+"agent_note": "Research-only design; no change to current runtime or agent integrations",
+"revision": 2,
 "auto": true
 },
 {
@@ -17901,26 +17920,50 @@
 "kind": "research",
 "goal": "From T-614 commit c56059f5: tools/av_shell_capture.py (T-614 final) + exploratory tests tests/test_shell_tile_core.py and tests/test_shell_core_guards.py committed together; lead ran: tests.test_shell_tile_core → 10 tests, FAILED (failures=1: test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords ValueError not raised); tests.test_shell_core_guards → 2 tests, FAILED (1). Task: (1) inspect why: tile_diff validation may need stricter checks (wrong byte lengths/zero or bad tile args/illegal coords) — add input validation raising ValueError as final contract expects; or if the exploratory test expects old API semantics no longer true, rewrite the test to assert current documented contract (with rationale in commit); (2) also make crop_ocr_tiles validate region args; (3) get tests.test_shell_tile_core + test_shell_core_guards + test_shell_byte_guards_r1 + test_shell_capture_observations all green; keep final capture behavior (10-frame JSONL, changed ROI only) unchanged and re-verify no live capture needed (pure logic tests); (4) update docs/nexus/AV-SHELL-CAPTURE-R0.md with test status; report/evidence/result; commit+push. Do not weaken assertions to hide bugs.",
 "acceptance": "tests rc0/evidence; report+result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 980,
 "created_at": "2026-12-20T03:49:57Z",
 "claimed_at": "2026-12-20T03:49:57Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:00:22Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-616-evidence/final-suite.log",
+"rc": 0,
+"sha256": "6a4dc0517aa0b67634122868b903385527d37bc427cae2c6cedd5a0866c5867e"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-CAPTURE-R0.md",
+"sha256": "3f924e26b01da7e873545e80b6410870c1ada777e45f0a50931aa5a5e96067ec"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-616-evidence/T-616-fix-report.md",
+"sha256": "aedbfe14bef1fa8bf48cab90d902c9913663e4088d229c4d98fe9a5c51fff5c0"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_capture.py",
+"sha256": "5c099674880476dae7b556d779a3c1a5c6e3c0f9ccb39a583d3e18dc6121ac10"
+}
+],
+"limitations": "Offline scope: no claim arbitrary UI semantic accuracy, no recapture; validation helper-module APIs are additive. Original T-614 PARTIAL scope and limits stand.",
+"reason": "PASS strict RGB byte count/type and pixel bounds/coalescing/ROI schema/validation with original four requested modules green. Exact source-width*height*3 checks reject short/extra malformed buffers; no absent baseline accepted by tile_diff; only crop initial frame can lack prior and still validates current. Valid 1x1 RGB and in-bounds rects were wrongly listed as reject in exploratory cases; moved to explicit positive assertions with real invalid variants still rejecting. Event schema rejects bool/nonfinite timing. AST of run/main identical to authenticated original T-614 source, real raw JSONL summary hashes unchanged. Final 31-test offline suite rc0 including four previous red modules, regression extension, runner guard. Commit e14bfee4 pushed origin/main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first shell helper; no UI runtime changes",
-"revision": 1,
+"ui_note": "Pure offline validation and test repair only. No live window capture or OCR orchestration rerun; real T-614 logs/pixels unchanged.",
+"agent_impact": "no",
+"agent_note": "Research-only API input-contract fix; no change to runtime tools or desktop capture behavior/permissions.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18041,13 +18084,13 @@
 "kind": "research",
 "goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; parallel small experiments. Experiment 2 (AV-MIRROR audit H1): implement tools/av_dxgi_probe.py (ctypes or C# Add-Type/powershell — Windows-only; pure stdlib if ctypes works, else small C# via Add-Type) to test DXGI Desktop Duplication availability on this host: D3D11CreateDevice, IDXGIFactory1 EnumerateAdapters, IDXGIOutput1::DuplicateOutput; capture 20-50 frames (static or while our own temp window changes), record per-frame acquire timing, dirty rects count/area supplied by DXGI (DXGI_OUTDUPL_FRAME_INFO, GetFrameDirtyRects/GetFrameMoveRects, ReleaseFrame), frame size; compute p50/p95 acquire ms; emit JSON {ok, error(HRESULT/text), adapter, output, frame_size, frames, dirty_rects_per_frame, timings, notes}. If DXGI fails (headless/RDP/session0), try Windows.Graphics.Capture via WinRT/pwsh if easy, else honest PARTIAL with exact error. Do NOT capture/store user private screen content; only count dirty rects and optionally capture our own test window; never write full-screen screenshots to repo. Docs docs/nexus/AV-DXGI-PROBE-R0.md with actual results; report/evidence/result. Bounded ~15 min; commit+push after green; record-result/worklist.",
 "acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1590,
 "created_at": "2026-12-20T03:59:58Z",
-"claimed_at": null,
+"claimed_at": "2026-12-20T04:00:39Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18058,8 +18101,27 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
+"plan": {
+"items": [
+{
+"content": "Real D3D11/DXGI native metadata-only probe: hardware availability and exact HRESULT",
+"status": "in_progress"
+},
+{
+"content": "Read-only frame observation counters/timings, return JSON with no pixel persistence",
+"status": "pending"
+},
+{
+"content": "Report evidence and honest scope limits; own-window fallback if useful",
+"status": "pending"
+}
+],
+"revision": 1,
+"updated_at": "2026-12-20T04:00:43+00:00"
+},
 "ui_impact": "no",
 "ui_note": "Outcome-first experiment; no UI runtime changes",
+"revision": 1,
 "auto": true
 },
 {
@@ -18088,6 +18150,33 @@
 "ui_impact": "no",
 "ui_note": "Outcome-first experiment; no UI runtime changes",
 "revision": 1,
+"auto": true
+},
+{
+"id": "T-621",
+"title": "AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first",
+"kind": "research",
+"goal": "OWNER delegated: run multiple small experiments, adopt what works. From audit H9/1A: design and implement bounded oracle exam harness: tools/av_oracle_exam.py (pure stdlib + optional Tk synthetic capture): (1) deterministic scenario generator producing frame sequences with known ground truth: own synthetic form(s) with elements (label, button, textbox, checkbox) and planted mutations at known frames: text changed, element appeared/gone, moved, disabled/enabled, 1px shift, color-only change, plus decoys: clock text change, blinking caret/spinner animation; (2) emits frames PNG/minimal RGB? To keep stdlib offline, represent frames as simple deterministic bitmap fixtures (e.g. solid-background boxes with known text labels or pixel patterns) OR use mock state events as \"perceived stream\"; (3) evaluator computes metrics from perceived events vs ground truth: element recall/precision, mutation recall (appeared/gone/moved/renamed), false-change rate on decoys, ID churn (same eid preserved when object unchanged in snapshot), latency (if timestamps), CER if text given; (4) CLI prints metrics JSON for a baseline \"perfect perceiver\" and a couple of deliberately broken perceivers (e.g. ignores moves, emits spurious changes on decoys) to prove the evaluator catches failures (positive & negative controls); (5) prereg file docs/prereg/AV-MIRROR-R1.md with thresholds M-AV-01..12 adapted honestly (note some require real capture — mark PLAN vs MEASURED). Tests ≥12 pure stdlib. Doc docs/nexus/AV-ORACLE-EXAM-R0.md. No user windows; no real capture required. Bounded; commit+push after green; record-result/worklist.",
+"acceptance": "unittest tests.test_av_oracle_exam rc0; metrics demo positive+negative controls; prereg doc; report/evidence/result; commit+push; honest PASS/PARTIAL",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "M",
+"tie": 1620,
+"created_at": "2026-12-20T04:01:00Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first oracle exam harness/research; no UI runtime changes",
 "auto": true
 }
 ]
