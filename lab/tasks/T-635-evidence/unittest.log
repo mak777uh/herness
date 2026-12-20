@@ -1,0 +1,22 @@
+test_iou_and_center (tests.test_av_shell_task.IdentityTests.test_iou_and_center) ... ok
+test_new_label_elsewhere_or_too_far_is_new (tests.test_av_shell_task.IdentityTests.test_new_label_elsewhere_or_too_far_is_new) ... ok
+test_render_state_and_delta (tests.test_av_shell_task.IdentityTests.test_render_state_and_delta) ... ok
+test_same_element_label_text_change_keeps_identity (tests.test_av_shell_task.IdentityTests.test_same_element_label_text_change_keeps_identity) ... ok
+test_text_similarity (tests.test_av_shell_task.IdentityTests.test_text_similarity) ... ok
+test_update_state_gone_when_inside_observed_roi_and_persist_outside (tests.test_av_shell_task.IdentityTests.test_update_state_gone_when_inside_observed_roi_and_persist_outside) ... ok
+test_update_state_initial_appeared (tests.test_av_shell_task.IdentityTests.test_update_state_initial_appeared) ... ok
+test_update_state_moved (tests.test_av_shell_task.IdentityTests.test_update_state_moved) ... ok
+test_update_state_new_text_new_eid (tests.test_av_shell_task.IdentityTests.test_update_state_new_text_new_eid) ... ok
+test_update_state_text_change_keeps_eid_changed (tests.test_av_shell_task.IdentityTests.test_update_state_text_change_keeps_eid_changed) ... ok
+test_weak_overlap_needs_text_similarity (tests.test_av_shell_task.IdentityTests.test_weak_overlap_needs_text_similarity) ... ok
+test_live_run_artifact_if_present (tests.test_av_shell_task.PipesTests.test_live_run_artifact_if_present) ... ok
+test_merge_neighbor_rois (tests.test_av_shell_task.PipesTests.test_merge_neighbor_rois) ... ok
+test_precondition_ok_and_refusals (tests.test_av_shell_task.PipesTests.test_precondition_ok_and_refusals) ... ok
+test_rois_for_tiles_full_width_band (tests.test_av_shell_task.PipesTests.test_rois_for_tiles_full_width_band) ... ok
+test_time_to_first_change_and_ocr_matches (tests.test_av_shell_task.PipesTests.test_time_to_first_change_and_ocr_matches) ... ok
+test_verdicts (tests.test_av_shell_task.PipesTests.test_verdicts) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.022s
+
+OK

@@ -1,0 +1,61 @@
+{
+  "verdict": "PASS",
+  "reason": "T-635 PILOT-TASK multi-element closed loop CONFIRMED on own 560x220 Tk window (Label 'Invoice export', tk.Button 'Save' → Label 'Export saved. Invoice 2026.' (first use) / 2027 + status 'Saved', tk.Button 'Clear', Checkbutton 'Auto-export'): DXGI dxcam capture in memory (full_frames_saved false) → tile_diff 16px/coalesce_tiles → ROI with margin (thin rows full-width line bands) → Tesseract psm 6 changed ROIs only → persistent state stable eids (IoU≥0.30, centre shift≤0.60h, height ratio≤1.5, text similarity≥0.25 or IoU≥0.5; label text change keeps same eid as changed; elements outside observed ROI persist; gone only centre-inside observed ROI unmatched) → events appeared 3 / changed 1 (el-1 'Invoice export'→'Export saved. Invoice 2026.') / moved 1 / gone 0 → av_screen_terminal render/delta → precondition ok, guarded OS click on Save (known geometry; SM_SWAPBUTTON RIGHTDOWN/RIGHTUP; activation click on title text) → OCR 'Export saved. Invoice 2026.' → verdict CONFIRMED. Timings: initial scan 1551 ms (3 band OCR 403/458/398 ms), dispatch 48.3 ms, first changed frame 216.6 ms, warm changed-ROI OCR 506.7 ms, changed-frame latency ~559 ms, total after action ~1.5 s. 17 pure stdlib tests OK x2; docs AV-SHELL-TASK-R0.",
+  "limitations": "Small buttons/checkbox OCR fragmentary ('Save Clear', 'T Auto-export') — click target from known geometry not OCR; first Save press yields 2026 (2027 transition covered by tests); elements are OCR line-band texts (one eid per band, not per widget); DWM topmost quirk T-627; SM_SWAPBUTTON=1 + activation click T-631; only own window clicked/observed; status 'Saved' verified in Tk state; timings vary with Tesseract warm state; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-635-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "80184b67cab769ff66ed9c1dbba320349cc8b3f5f7bf938e4c7466afd12173b3"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-635-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "918adb56a6d01c3671a9ba4f5c57f59467055a490f999b3c0ddf8b861d5ceccf"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-635-evidence/task-run.log",
+      "rc": 0,
+      "sha256": "1e327b90713b152f9e5468ecd05f221f8fa68bb8e40b36c63a69cdc74d723932"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-635-evidence/run/task-report.json",
+      "sha256": "e734e05481c3b91514bf4319fddff7cf1358213fedf830c60e04815fddc900d6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-635-evidence/run/events.jsonl",
+      "sha256": "3994ec2545069010a0660059c5370afa8af7638deffcc3c21851fc6eed8f44c5"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_task.py",
+      "sha256": "699ee8afde38556a027fd213c67fe63abe707a62bdd84fcdac23d487ad73d284"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_task.py",
+      "sha256": "3cf7be113b31233224b74db87748881a34b9f3b248a3e5b2f6415239b6cbe479"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-TASK-R0.md",
+      "sha256": "30b1fb8a72a8c1ab97f0b3dda369d39738595dd23348ecd107095185dfbc1fde"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-635-av-shell-task.md",
+      "sha256": "faf59e4e52050a312c0e3718677255d5db9801d0ac9fe2fef889364d967b2300"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Multi-element closed-loop pilot: stable eids across frames (appeared/changed/moved/gone), guarded OS click on own Tk Save, OCR CONFIRMED event (T-635 PILOT-TASK).",
+  "agent_evidence": [
+    "tools/av_shell_task.py",
+    "lab/tasks/T-635-evidence/run/task-report.json"
+  ]
+}
