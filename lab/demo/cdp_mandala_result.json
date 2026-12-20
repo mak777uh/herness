@@ -1,0 +1,37 @@
+{
+ "verdict": "PASS",
+ "stats": {
+  "strokes": 75,
+  "ok": 75,
+  "fail": 0,
+  "by_group": {
+   "garland": {
+    "ok": 24,
+    "fail": 0
+   },
+   "rings": {
+    "ok": 2,
+    "fail": 0
+   },
+   "petals": {
+    "ok": 16,
+    "fail": 0
+   },
+   "rays": {
+    "ok": 24,
+    "fail": 0
+   },
+   "rosette": {
+    "ok": 9,
+    "fail": 0
+   }
+  }
+ },
+ "elapsed_s": 37.1,
+ "ink_all": 40620,
+ "size": [
+  987,
+  658
+ ],
+ "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\cdp_mandala_final.png"
+}

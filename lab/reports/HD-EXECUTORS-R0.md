@@ -410,3 +410,15 @@ accept в главном цикле, keep-alive conn, один вызов на �
 Порог prereg HD-CDP-LATENCY-R1 (per-step p50 ≤120, total ≤700)
 выполняется с запасом ~2–4×. Остаток click_p50=55.9 — это
 Page.bringToFront + 2×dispatchMouseEvent, честная цена trusted input.
+
+## R2-14: цветная мандала через CDP-контур (20.12.2026)
+
+`cdp_mandala.py` — второй сценарий на painter.html: 75 штрихов
+(гирлянда 24, кольца 2, лепестки 16, лучи 24, розетка 9) в 5 цветах
+через `setColor`, каждый штрих с popиксельной верификацией
+(cdp_draw.CDP.stroke). Результат: **75/75 ok, 0 fail, 37.1 с,
+ink_all=40620, verdict PASS**. Скриншот `cdp_mandala_final.png`.
+
+Попутно: posted-mouse `draw` на Tk task_app — повторно FAIL
+(WM_LBUTTON* в client-координаты не доходят до Tk event loop;
+проверены оба варианта координат). Tk-путь остаётся UIA-паттерны.
