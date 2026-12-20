@@ -721,3 +721,38 @@ T-344 / VF-343-1 (UI c0ba4c7, main 4775fc68): reserve toolbar width, short hint 
 ## 41. D-138 — задачи и общая очередь на дереве/карте + третья вкладка «Очередь» (T-345)
 
 Владелец 21:28: граф отличный; нужно автоматически видеть задачи и очередь на графе и в списке — кто в работе у агента (анимация), что требует решения владельца, что выполнено; распределение очереди числами; третья вкладка общей очереди задач с перетаскиванием порядка владельцем и возможностью агента менять. R0 дизайн: `docs/TASK-QUEUE-R0.md`. T-345 `ui_impact=yes`: отдельный `C:\Users\Admin\AppData\Local\herness-ui\data\taskqueue.json` (`herness.taskqueue.r1`; states queued/running/waiting_owner/done/blocked; worker; note; revision; array order queued = queue order); вкладки Дерево|Карта связей|Очередь; секции running spinner, waiting_owner amber !, numbered queued with drag/↑↓, done collapsed; tree/map per-goal task summaries; click -> shared inspector; UI owner write atomic/revision, external agent reload by mtime; no worker launch/LLM/new powers; goalmap schema untouched. Seed real tasks after implementation.
+
+## 42. D-141 — переезд владельца в HerNess: очередь перестроена на ежедневное использование (20.12.2026)
+
+**Директива владельца (дословно по смыслу):** PC-control трек (hidden
+desktop, рисование, UIA/CDP-исполнители) — не первостепенный, переезд
+в HerNess он не ускоряет; всё остальное владелец доделает изнутри.
+Очередь перестроить импактно: ускорить переезд и обеспечить
+необходимый функционал внутри приложения.
+
+**Что сделано:**
+
+1. Знания по управлению компьютером консолидированы в
+   `lab/reports/PC-CONTROL-CAPABILITIES-R0.md` — матрица каналов,
+   карта приложений, латентности, инциденты и уроки. Трек переведён
+   в «спящий»: артефакты и worker живы, активной разработки нет.
+2. `taskqueue.json` (herness-ui data) перестроен агентом
+   (`updated_by:"agent"`, rev 7). Новый порядок queued:
+
+   | # | Задача | Почему здесь |
+   |---|---|---|
+   | 1 | tq-347 Независимая приёмка SUBMITTED→VERIFIED→ACCEPTED | критический путь «дал задачу → получил проверенный результат» |
+   | 2 | tq-351 D-140 автопул: галочки, 2 исполнителя, приёмка | ежедневный цикл использования владельцем |
+   | 3 | tq-350 D-139 комментарии к задачам (в т.ч. голос) | канал обратной связи владелец↔агент внутри |
+   | 4 | tq-346 жизненный цикл: lock, outbox, lease, recovery | надёжность, нужная для доверия, но не блокирует первый день |
+   | 5 | tq-348 F-AUD-1 seccomp/AF_PACKET | security audit — до live-сети всё равно не обходится |
+   | 6 | tq-349 F-AUD-2 Landlock | то же |
+
+3. Логика порядка: сначала то, без чего «переезд» не состоится
+   (приёмка результата и автопул задач), затем надёжность, затем
+   аудитные P1 — они остаются в очереди и не отменены.
+
+**Что это не меняет:** Q0–Q4 полосы §6 остаются рамкой для
+kernel/security/network работ; D-141 меняет только порядок
+owner-visible очереди и статус PC-control трека. Гейты, prereg,
+N/A≠PASS — без изменений.
