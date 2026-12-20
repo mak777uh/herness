@@ -1,0 +1,30 @@
+{
+  "doc": "docs/nexus/AV-OCR-PLAIN-RU.md",
+  "links": [
+    "../../lab/tasks/T-596-evidence/ui-printwindow.png",
+    "../../lab/tasks/T-596-evidence/ui-ocr-measurement.json",
+    "AV-OCR-UI-PROBE-R0.md",
+    "../../tools/av_ocr_e2e.py",
+    "../../lab/tasks/T-599-evidence/live/ui.png",
+    "../../lab/tasks/T-599-evidence/live/transcript.json",
+    "AV-OCR-E2E-R0.md",
+    "AV-OCR-SCALE-R0.md",
+    "../../lab/tasks/T-600-evidence/table.md",
+    "AV-UIA-DIAGNOSTICS-R0.md",
+    "AV-OCR-ENV-R0.md",
+    "../../lab/tasks/T-607-evidence/dry-run.out",
+    "AV-R3-STATUS-ONEPAGER-RU.md"
+  ],
+  "required_links_present": [
+    "AV-OCR-UI-PROBE-R0.md",
+    "AV-OCR-E2E-R0.md",
+    "AV-OCR-SCALE-R0.md",
+    "AV-UIA-DIAGNOSTICS-R0.md",
+    "AV-R3-STATUS-ONEPAGER-RU.md"
+  ],
+  "relative_links_valid": true,
+  "verified_commands": 2,
+  "dry_run_rc": 0,
+  "dry_run_does_not_capture_or_create_run_artifacts": true,
+  "command_text_verified": "dry-run and documented live invocation; no new live GUI launched"
+}
