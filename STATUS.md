@@ -5,12 +5,12 @@
 Ежедневная фактическая сводка (commit, CI, релизы). Идея, реализованное, план и ограничения — в [README.md](README.md). Историю решений см. также в `docs/` и релизах.
 
 <!-- status-facts:begin -->
-_Автообновление: 18.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
+_Автообновление: 20.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
 
-- **Runtime `main`:** `242f637` — chore(readme): daily install block 2026-12-18 09:00 UTC
-- **CI gates:** —
+- **Runtime `main`:** `eb40dd4` — chore: regenerate WORKLIST/AGENT_STATE after T-662..T-667
+- **CI gates:** completed/failure · [run](https://github.com/mak777uh/herness/actions/runs/50601883206)
 - **Full bundle herness:** stable [v0.2.2](https://github.com/mak777uh/herness/releases/tag/v0.2.2) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
-- **UI herness-ui:** stable [ui-v0.2.6](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.6) · rolling [ui-daily](https://github.com/mak777uh/herness/releases/tag/ui-daily)
+- **UI herness-ui:** stable [ui-v0.2.7](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.7) · rolling [ui-daily](https://github.com/mak777uh/herness/releases/tag/ui-daily)
 <!-- status-facts:end -->
 
 ## Фокус и известные проблемы
