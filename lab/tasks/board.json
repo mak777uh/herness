@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:21:21Z",
+"updated_at": "2026-12-20T01:22:04Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14286,6 +14286,33 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Research/docs; no UI",
+"revision": 1
+},
+{
+"id": "T-564",
+"title": "P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code",
+"kind": "fix",
+"goal": "Owner wants plain Russian docs for newcomers. From owner AGENT-VIEW task spec (docs/nexus/AGENT-VIEW-TASK-SPEC.md, herness.agent-view.v1) and T-558 sketch/NEXUS-02: write docs/nexus/AGENT-VIEW-PLAIN-RU.md in simple Russian: что это (снимок экрана как понятная карта окна/полей без пикселей), зачем (агент видит какие поля/кнопки и что изменилось), пример синтетического JSON окна «Открыть файл» (invented), таблица полей простыми словами, что такое observed/inferred/proved/predicted и свежесть/UnknownItem, чего это НЕ делает (не подключено к runtime, не live-бенчмарк, UIA может врать/не видеть canvas), где шаги далее; links AGENT-VIEW-TASK-SPEC.md, NEXUS-02-SKETCH.md, AUDIT-01.md. Docs only, no interface code/deploy, no live claims.",
+"acceptance": "docs only; plain Russian; synthetic example labelled; links valid; no UI code/deploy; honest limits.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "S",
+"tie": 850,
+"created_at": "2026-12-20T01:21:59Z",
+"claimed_at": "2026-12-20T01:22:04Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Docs-only plain-language explainer; no deploy",
 "revision": 1
 }
 ]

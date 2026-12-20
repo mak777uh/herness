@@ -1,22 +1,22 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:21:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:22:04Z`.
 
 ## Сводка
-- всего задач: 257
-- open: 1; active: 5; blocked: 63; done: 188
+- всего задач: 258
+- open: 1; active: 6; blocked: 63; done: 188
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md with minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + JSON examples synthetic only; no live/schema runtime changes
-  - goal: Connect T-558 NEXUS-02 sketch to owner AGENT-VIEW spec: write docs/nexus/AGENT-VIEW-V2-DRAFT.md (design-only NOT RUN): propose minimal additive mock-first schema fields herness.agent-view.v2 (draft, not runtime): role_raw_uia, name_source enum + name_confidence low/medium/high, state_unknown per property, bounds_space + occlusion/visible_rect, ancestry + sibling_index, scan timings/provider_latency_ms/source_snapshot_id, ttl_ms, provenance source_layers/provider_version/truncated, UnknownItem {area,node_id,what,evidence_class,suggested_probe,freshness}; synthetic JSON example for a file-dialog window (invented names, no personal data); validation rules fail-closed for missing/unknown/stale; backward compatibility with herness.agent-view.v1; tests/docs links to AGENT-VIEW-TASK-SPEC §5-10, NEXUS-02-SKETCH.md, T-556 evidence classes; no code/runtime/UI/DB changes (docs only).
+- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
+  - goal: Connect T-558 NEXUS-02 sketch to owner AGENT-VIEW spec: write docs/nexus/AGENT-VIEW-V2-DRAFT.md (design-only NOT RUN): propose minimal additive mock-first schema fields herness.agent-view.v2 (draft, not runtime): role_raw_uia, name_source enum + name_confidence low/medium/high, state_unknown per property, bounds_space + occlusion/visible_rect, ancestry + sibling_index, scan timings/provider_latency_ms/source_snapshot_id, ttl_ms, provenance source_layers/provider_version/truncated, UnknownItem {area,node_id,what,evidence_class,suggested_probe,freshness}; synthetic JSON example for a file-dialog window (invented names, no personal data); validation rules fail-closed for missing/unknown/stale; backward compatibility with herness.agent-view.v1; tests/docs links to AGENT-VIEW-TASK-SPEC §5-10, NEXUS-02-SKETCH.md, T-556 evidence classes; no code/runtime/database changes (docs only).
   - acceptance: docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-563` · impact 4 · M · tie 880 — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md with minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + JSON examples synthetic only; no live/schema runtime changes
+- `T-563` · impact 4 · M · tie 880 — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
   - acceptance: docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.
 
 ## Активные
@@ -26,6 +26,7 @@
 - `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) · owner: executor-code · status: claimed
 - `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) · owner: executor-code · status: claimed
 - `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist · owner: executor-research · status: claimed
+- `T-564` — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
