@@ -1,0 +1,30 @@
+# AGENT-VIEW SPEC v0.2 — рабочая выжимка (owner paste, не оригинал)
+
+> Владелец прислал полный текст «AUDIT-02 + TASK-SPEC v0.2» сообщением 2026-12-20 (не файлом). Здесь — фиксируем ключевые положения для исполнителей и traceability; оригинальный текст остаётся в истории владельца. Статус: design brief; ничего не измерялось.
+
+## Что меняется относительно v0.1 (`AGENT-VIEW-TASK-SPEC.md`)
+
+1. **Токены ≠ байты.** 16 КБ JSON ≈ 4–5k токенов; скриншот 1280×720 ≈ 0.3–1.4k vision-токенов `[verify]`. На одном кадре UIA-снимок может быть дороже. Экономика A1 выигрывает на **дельтax по эпизоду** (TPD), а не на кадре. Байтовое сравнение с PNG — отдельно; токенное — реальным токенизатором и правилами провайдера.
+2. **«Пассивное чтение» не полностью пассивно.** UIA-запрос к Chromium/Electron/Qt может включить в приложении accessibility-режим (аллокации, изменение пути рендера). Надо декларировать `coverage.side_effects` и измерять, а не заявлять «ноль воздействия».
+3. **Ключевая ставка — контракты эффектов + VOI-планировщик проб + эпистемическая квитанция.** Агент получает «что можно сделать, что изменится, чем проверяется, чего я не знаю и какое одно наблюдение это разрешит», а не «что видно».
+4. **Идентичность — гипотеза с уверенностью.** `stable path hash` ломается на ре-рендере/виртуализации. Сигнатура (automation_id, class, role, name, геометрия, контекст) + ассоциация (Hungarian) + порог → новая сущность; неоднозначность → явные `identity_split/merge` с confidence; метрики MOT: IDF1, ID-switches. Иначе — «ложные gone».
+5. **Ноль потерь достигается разделением хранилища и проекции.** Lossless store (всё прочитанное, content-addressed) + lossy view с сертификатом `{level, dropped, recoverable_by}`. «Полнота» и «≤16 КБ» не должны противоречить в одном объекте.
+6. **Клиент-относительные координаты (MDL).** Абсолютные экранные координаты → перетаскивание окна порождает N дельт `moved`. Клиент-относительные → одна frame-дельта; DPI полем, не молчаливым DIP.
+7. **События UIA + anti-entropy** вместо polling; события best-effort (ловить транзиенты), плюс периодическая сверка хешем (1–2 с) и heartbeat; провайдер молчит → деградация в polling + stale.
+8. **UIA-сборщик:** один `FindAll(TreeScope_Subtree)` с `CacheRequest`, заранее объявленные свойства/паттерны; отдельный процесс MTA, жёсткий таймаут и kill, никогда в GUI-потоке; CLSID/IID из Windows SDK, не из памяти.
+9. **Codes L0–L4:** L0 full (≤64 КБ), L1 interactive (2–6 КБ), L2 task (0.5–2 КБ), L3 delta (50–300 Б), L4 handle (<100 Б); каждый уровень обязан нести `codec.dropped` и `recoverable_by`; порядок прунинга — эмпирически (DRR).
+10. **Grid не поэлементный JSON:** палитра + `idx_b64` (uint8 на ячейку) + `edge_b64` (битмаска) → 64×36 ≈ 3.5 КБ вместо ~27 КБ. OCR по умолчанию — `Windows.Media.Ocr` (Win10/11, локально, ~30–80 мс `[verify]`), только по VOI-выбранным прямоугольникам; fallback RapidOCR/ONNX, Tesseract — третий.
+11. **Le forme:** `maybe_gone` при неполном/устаревшем покрытии; `gone` с `ev=observed` только если `coverage.complete && !stale`; `observed` конструируется только при наличии свидетеля в `provenance.reads`; `view_id`-хеш без wall-clock.
+12. **Пароли:** canary-контроль по всем каналам — `IsPassword`, `LegacyIAccessible.Value`, `TextPattern`, `Name` — отсутствие canary в payload, логах, evidence (grep артефактов).
+13. **Lean-лейн (опционально, R2):** теоремы о чистых функциях `diff_complete`, `no_false_gone` (при `stale ∨ ¬complete`), `canon_idempotent`, `canon_permutation_invariant`, `observed_requires_provenance`.
+14. **AST-гейт:** в сборщике R0–R2 физически отсутствуют вызовы Invoke/SetValue/SendInput и т.п.; сеть — audit-hook запрет; OCR/grid не вызываются при `detail=minimal`.
+15. **Lit-лейн `lit_verify`:** заполнить таблицу §A точными версиями/числами/лицензиями с sha256 источников; проверить (a) существует ли «DeepSeek Harness» (b) токенные формулы провайдеров (c) SOTA ScreenSpot-Pro/OSWorld-Verified (d) UFO²/SkillWeaver/OS-Genesis/AgentOccam. Выход `docs/nexus/AUDIT-02-VERIFIED.md`; до этого §A — непроверенные гипотезы.
+16. **Гипотезы (предрегистрация, пороги до прогонов):** H-AV1′ (ER_interactive A1 ≥ A0 − 0.02 и TPD ≤ 0.25·TPD(A0) на ≥3 окнах, N=20), H-AV2 (FGR ≤1%, ID-switches ≤2/100 planted, IDF1 ≥0.95), H-AV3 (DRR@L2 ≤5% при tokens(L2) ≤ 0.2·full), H-AV4 (CTA(VOI) ≤0.5·CTA(full-scan) при acc ≥0.95 на 30 вопросах), H-AV5 (postcondition-F1 ≥0.7 held-out, ECE ≤0.1), H-AV6 (side-effect rate фиксируется, FAIL только при сокрытии).
+17. **Пакеты:** R0.1 типы/схема v2/canonical/diff/query ≥40 unit; R0.2 fixture-app с точной описью + ghost-скелет; R0.3 UIA CacheRequest отдельным процессом; R0.4 CLI+metrics; R0.5 docs; R1.1 identity tracking+planted-exam; R1.2 events+anti-entropy; R1.3 codec+rate-curve; R1.4 packed grid + Win OCR; R2.1 VOI; R2.2 capability+ledger+ghost; R2.3 Lean; V независимый verifier.
+18. **Kill-критерии:** p95>500 мс на 3 окнах → пересмотр обхода; IDF1<0.85 → откат к path-hash+флаг; DRR@L2>15% → L2/L3 не decision-safe; grid не закрывает canvas ≥20 п.п. → слой выключен; CTA-выигрыш<1.5× → статическая эвристика; F1<0.5 → эффекты только predicted conf<0.5.
+19. **Кратчайший путь (если делать только три вещи):** (1) CacheRequest одним вызовом — ~10× латентность; (2) клиент-относительные координаты + трекинг eid — дельты схлопываются до сотен байт, отсюда экономика эпизода; (3) ghost-переходы → ledger с verify-предикатами — минимальный falsifiable эксперимент новизны.
+20. **DoD:** ≥40 offline-тестов (не «≥90% зелёных»), замороженная `av.schema.v2.json` с sha256 в preflight, CLI `snapshot --detail auto` L1 ≤6 КБ p95≤200 мс (цель 80), diff полон на ≥20 парах, FGR ≤1%, NC-1..15 независимым verifier или честно FAIL/UNKNOWN, таблица метрик (bytes+квант/tokens+vision tokens+TPD; p50/p95; ER/EP; DRR; CTA; effect-F1/ECE), AST/no-network гейты, docs+report с sha256, QF-hold не тронут.
+
+## Примечание lead
+
+Полный оригинал §A (ландшафт 6 классов) и §4 (пример JSON v2) — в сообщении владельца; ключевые поля v2 перенесены в `docs/nexus/AGENT-VIEW-R3-DRAFT-FIELDS.md` (задача T-563) и сводку `AGENT-VIEW-R3-SYNTHESIS-LEAD.md`.

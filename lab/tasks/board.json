@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:26:46Z",
+"updated_at": "2026-12-20T01:28:53Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14183,26 +14183,108 @@
 "kind": "research",
 "goal": "Owner approved a reproducible read→act→verify pass in a temp test window, API/UIA reliability first. Deliver pure core/agent_view.py + tests/test_agent_view.py + tests/fixtures/agent-view/*.json + docs/nexus/AGENT-VIEW-R0.md per docs/nexus/AGENT-VIEW-TASK-SPEC.md (AV-0). Scope: dataclasses/schema validate for envelope {schema,snapshot_id,seq,at_monotonic_ms,ttl_ms,source,window,scene{nodes,roots},deltas,unknowns,limits}, node {id (stable path/geometry hash, deterministic), parent, kind, name, bounds[x,y,w,h], state(enabled,offscreen,focus...), actions[], value_present(bool) only (never store password/secret values in this slice), evidence_class observed|inferred|proved|predicted|unknown, confidence 0..1, source_layer uia|grid|ocr|vision, provenance}; make_snapshot(raw_tree, window, seq, ttl_ms, detail) canonical sorted deterministic; canonical_json stable; diff(prev,cur) emits appeared/gone/moved/value_changed/focus/enabled_changed/reparented deltas only for changes, distinguishes disappearance vs unavailable(stale=true) ; query(find role/name/actions/area), explain(node), what_can_change(node) marking predictions as inferred; unknown/limits never promoted to fact. 20+ offline unittest methods on synthetic fixtures incl negative controls: deleted node without event -> gone delta; expired TTL -> stale; unknown never treated as proved. No network, no runtime wiring, no clicks, no active GUI; docs must state S0 design-only and non-claims.",
 "acceptance": "python -B -m unittest tests.test_agent_view -v rc0 (>=20 tests, deterministic 2 runs); fixtures valid; report/evidence/result JSON/commit only own files; honest PASS/PARTIAL; no live network/secrets/active root.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1003,
 "created_at": "2026-12-20T01:20:36Z",
 "claimed_at": "2026-12-20T01:20:51Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:28:12Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-560-evidence/final-tests.log",
+"rc": 0,
+"sha256": "d2e00988c1d67c68833611d30d44b072f9785ee84f6f44065ddb597e4d7198b4"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-560-evidence/determinism-run2.log",
+"rc": 0,
+"sha256": "36823380252c9304904a2d2ed844bf670938c961f14628beebebe65c3467a728"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-560-evidence/determinism-run3.log",
+"rc": 0,
+"sha256": "4bc0a2d0fa6846d7a0c918b8118e1ff638feb3ca09665cc8946c395633081707"
+},
+{
+"kind": "file",
+"ref": "core/agent_view.py",
+"sha256": "a3e8cfaaf8df776bc3168aa06530e720b37aa6b163e0cd509fdd61ccd394610c"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view.py",
+"sha256": "5272a693b559313319a14887efa84634412625cd9c342f6bde71ae83c4c1625b"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AGENT-VIEW-R0.md",
+"sha256": "d32891967b9e8296469192ccad1cecc5774ad712bfa034135d65eee806dc070e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-560-evidence/diff.patch",
+"sha256": "c5364f0a4ba520e084a94459f88c7004c1416f07f131015103b8851a1d253e58"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-560-agent-view.md",
+"sha256": "e86615f9cbd05137c222b349f8357a7b858068dcf1aa827c088c5dd54a5f6f50"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/diff_a1_a2.json",
+"sha256": "9b9f1f71dcaf1e6db443d47160fbbe4ff3ea3515cd3817bb5f4dca1ba48fccec"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/window_a_seq1.json",
+"sha256": "4f009f00e1410df22d5e8e49833988cacc4dfb30f11e7341ddb292915f31c434"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/window_a_seq2.json",
+"sha256": "ba5e299c54501218516812c9edda559c2e878df66e8dd27b096de7ea9f65172b"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/window_a_seq3_unchanged.json",
+"sha256": "43161038070aa3a9d477b3d6560f0cb96f2af6c515dd84a9cd67989b6cdb03c9"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/window_a_seq4_moved.json",
+"sha256": "74547172531e27d70c8cc0598a05c01ca851a2851c1d4ad8f9ce3bc6e913e76e"
+},
+{
+"kind": "file",
+"ref": "tests/fixtures/agent-view/window_b_seq1.json",
+"sha256": "93f6a65ee74ef741385d511e804ca68022c5cdf475f07454336d2c6907029980"
+}
+],
+"limitations": "AV-0 data/diff/query only: no UIA collector/CLI (AV-1 T-561), no real window, no OCR/grid engine; path-derived ids do not survive rename/reparent (old id gone + new appeared; reparented type only for id-stable cases); password masking is flag-based, not heuristic; canonical node ~298 bytes so dense snapshots hit 64 KiB cap typed before 500 nodes; no runtime wiring, no network/live actions.",
+"reason": "Pure stdlib core/agent_view.py AV-0 (herness.agent-view.v1): validate + canonical_json + deterministic path-hash node ids + make_snapshot with secret/offscreen/layer demotion, TTL stale, typed diff (all delta types, gone with/without event, unavailable != gone) and read-only query/explain/what_can_change (predictions inferred); 5 synthetic fixtures + expected diff; 35 offline unittest methods OK rc0 x3; docs S0 design-only; no Win32/network/runtime wiring.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Pure schema/helper; no runtime/UI changes.",
-"revision": 1,
+"agent_impact": "yes",
+"agent_note": "Agent-facing AV-0 snapshot format docs/nexus/AGENT-VIEW-R0.md; no runtime or behavior changes.",
+"agent_evidence": [
+"contract: herness.agent-view.v1 envelope/node schema, canonical_json, stable n<12hex> ids, diff types appeared/gone/moved/value_changed/focus/enabled_changed/reparented, query by role/name/actions/area, explain, what_can_change inferred-only",
+"positive: python -B -m unittest tests.test_agent_view -v -> Ran 35 tests OK rc0, three runs (final-tests.log, determinism-run2/3.log); all five fixture snapshots validate and roundtrip",
+"negative: secrets never stored ([password], value_present=false), offscreen hidden by default, deleted-without-event -> gone delta, expired TTL -> stale + unknown demotion, unknown never promoted, vision/ocr layers demoted not upgraded, >max_nodes and >max_bytes -> typed LIMIT_REACHED, cur=None -> stale/unavailable with zero deltas",
+"schema: pure stdlib without Win32 imports; temp-free fixtures; no journal/network/runtime wiring; docs state S0 design-only and non-claims"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -14361,6 +14443,118 @@
 "ui_impact": "no",
 "ui_note": "Docs-only plain Russian pointer; no UI",
 "revision": 1
+},
+{
+"id": "T-566",
+"title": "AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input)",
+"kind": "research",
+"goal": "From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md (R3 Outcome-First Runtime) and AGENT-VIEW-R3-SYNTHESIS-LEAD.md: implement pure core/agentview_task.py + tests/test_agentview_task.py + docs/nexus/AGENT-VIEW-R3-TASK-CONTRACT-R0.md. Scope: Task Contract dataclasses/validators {schema:agentview.task.v1, task_id, goal[{id,predicate,target,value,required}], invariants, constraints, authority{observe,modify_local_files,send_external...}, ambiguity_policy, risk_profile}; requirement states unknown|supported|planned|attempted|verified|contradicted|invalidated|blocked|waived_by_owner|not_applicable (not boolean); provenance/origin per requirement (user/confirmed clarification/data source/agent inference — agent inference is not user permission). Task State Ledger: fact {fact_id,subject,predicate,value,source{adapter,method,evidence_ref},observed_at,valid_until,revision,sensitivity}, evidence classes direct|observed|visual|inferred|predicted|unknown, no class promotion without new observation; consistency/conflict detection between sources; revision/compare-and-set; invalidation of facts and dependent plan nodes; compact restore after compaction/restart (JSON only in temp, no network). Independent Finish Gate: given original contract + read-only facts/artifacts snapshot, verify each goal, invariant, persisted artifact condition and forbidden side-effects; never trust executor self-report; if no independent source -> unknown; return typed result verified|contradicted|unknown|partial with evidence refs and receipt. Minimal Intent primitives schema inspect/ensure/invoke/extract/wait_until/compare/checkpoint/recover with ensure-idempotent vs invoke-non-idempotent semantics (declarative, no execution). Negative controls: goal true but invariant violated -> not verified; file saved wrong path/format -> not verified; displayed result right but formula wrong -> structural check catches; conflicting sources -> conflict typed; verifier lacks independent evidence -> unknown; model claims success without evidence -> refused; retry irreversible invoke with unknown first outcome -> refused without idempotency key/approval. 25+ offline unittest in temp; no UI click/capture/input/network; docs state S0/design-only; QF-hold untouched; reuse existing HSJ2/HSJ3 references only, no second journal/TaskBoard/policy layer. Depends on T-560/563 optional (pure implementation can stand alone).",
+"acceptance": "python -B -m unittest tests.test_agentview_task -v rc0; docs+report+evidence+result JSON; honest PASS/PARTIAL; no live network/active root.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1005,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:52Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-567",
+"title": "AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven)",
+"kind": "research",
+"goal": "From owner AUDIT-02 v0.2 (digest docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md) and existing docs/nexus/AGENTVIEW-FABRIC-SPEC-R0.md §15/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md §16 sources: produce docs/nexus/AUDIT-02-VERIFIED.md verifying by primary sources only (github repo pages/arxiv abstracts/official docs; record URL, fetch date, sha256 of saved excerpt or response where possible) the claims in §A that matter for decisions: DeepSeek-OCR ~10× optical compression; OmniParser v1/v2 (YOLO+caption, timing); Playwright MCP a11y snapshot + refs; UFO² hybrid UIA+vision; Windows-MCP/windows-use; AppAgent/SkillWeaver/OS-Genesis/AgentOccam existence+what they do; HCU microsoft/Hybrid-Computer-Use, DMI, StateAct; OSWorld/WindowsAgentArena/AndroidWorld/WebArena/ScreenSpot(-Pro) status; LLMLingua. Also check whether github.com/deepseek-ai/deepseek-harness exists (AUDIT-02 says it was not identified; do not assert without primary evidence). AGENTS.md rules: no claims from SEO aggregators; unverified → [verify]/UNCONFIRMED; numbers in audit are hypotheses not measurements. Offline writing OK; web fetch allowed read-only only for this lit task by research executor; no installs/no active profile changes. Report/evidence/result JSON; record/close.",
+"acceptance": "docs/nexus/AUDIT-02-VERIFIED.md with table claim|source|date|sha256|verdict(CONFIRMED/REFUTED/UNCONFIRMED) + report/evidence; honest PASS/PARTIAL; no live runtime actions.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 5,
+"cost": "M",
+"tie": 1005,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:53Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-568",
+"title": "AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit",
+"kind": "research",
+"goal": "From owner AUDIT-02 H3/H-AV... and docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md + AGENT-VIEW-R3-SYNTHESIS-LEAD.md: extend core/agent_view.py (or new core/agent_view_v2.py if cleaner) with schema herness.agent-view.v2 draft: frame{origin:client, units:phys_px, dpi, window_rect_screen, client_rect_screen, to_dip}; coverage{scope,provider,complete,truncated_by,unobserved_areas,stale,age_ms,side_effects}; codec{level,dropped,recoverable_by}; entities[{eid,id_conf,kind,role_id,name,name_norm,rect,state,value:null,value_policy,caps,src,ev,conf,first_seq,last_seq,ttl_ms}]; capabilities[{cid,eid,verb,pre,args_schema,effect,effect_ev,effect_conf,support,verify,authority,risk,cost_ms_est,status}]; deltas seq/at/type/eid/before/after/ev; unknowns[{area,what,suggested_probe{cost_ms_est,bytes_est,expected_gain}}]; provenance{reads[{provider,call,at_ms,dur_ms,rc,count}]}; limits. Hard rules: observed requires provenance.reads witness; gone observed only if coverage.complete and not stale else maybe_gone/unknown; view_id hash excludes wall-clock; DIP derived; no raw secret values; password value_policy redacted, canary absent. Packed grid encode/roundtrip: palette + idx uint8 base64 + edge bitmask for 64x36 ≤4KB. preserve v1 compatibility/tests; >=40 final tests if feasible; design-only for now, no Win32/network; docs AGENT-VIEW-R0.md update.",
+"acceptance": "unittest tests.test_agent_view + new v2 tests rc0; canonical determinism 100x or seeded; report/evidence/result JSON; honest PASS/PARTIAL; no live network/active root.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1005,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:52Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-569",
+"title": "AV-R3-PLAIN-RU (P2 docs, executor-ui): plain Russian update for outcome-first direction (AGENT-VIEW-R3-PLAIN-RU.md)",
+"kind": "research",
+"goal": "From owner audits: docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md + AGENT-VIEW-R3-SYNTHESIS-LEAD.md. Produce docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md: простым русским объяснить, что изменилось после аудитов: главный объект — Task Contract/желаемый результат + независимая проверка (Finish Gate), а не «язык экрана»; AgentView/UIA/скриншоты — вспомогательные каналы фактов; «100% реалистичности» нет — причина и что делаем вместо (unknown/confidence/честная граница); один воспроизводимый проход в temp (по ответам владельца); почему байты≠токены и выигрыш на эпизоде; что не делаем (свой capture/OCR/input, универсальный драйвер). Ссылки на R3/FABRIC/SPEC-0.2DIGEST/synthesis. Без кода/деплоя/live claims; docs-only.",
+"acceptance": "doc exists linked; no overclaim; report/evidence/result; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 5,
+"cost": "M",
+"tie": 1005,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:46Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
 }
 ]
 }
