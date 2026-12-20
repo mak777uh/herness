@@ -16,72 +16,58 @@ from av_ocr_metrics import observe
 W,H=680,220
 
 
-def tile_diff(previous,current,width,height,tile,coordinates=False):
-    """Actual raw RGB bytes. Changed iff any pixel in tile differs; returns tile-aligned pixel rectangles (not tile indices)."""
-    stride=width*3
-    if width<=0 or height<=0 or tile<1 or len(previous)!=len(current) or len(current)!=height*stride:raise ValueError('invalid packed-RGB or tile size')
-    found=[]
-    for y in range(0,height,tile):
-        for x in range(0,width,tile):
-            ww=min(width-x,tile);hh=min(height-y,tile)
-            if any(previous[(y+dy)*stride+x*3:(y+dy)*stride+(x+ww)*3]!=current[(y+dy)*stride+x*3:(y+dy)*stride+(x+ww)*3] for dy in range(hh)):found.append({'x':x,'y':y,'w':ww,'h':hh})
-    return found if coordinates else [(x//tile,y//tile) for x,y in [(r['x'],r['y']) for r in found]]
 
+
+from collections.abc import Mapping,Sequence
+import time
+import av_shell_checked_ops as _ops
+import av_shell_payload_validate as _payload
+integer=_payload._v.integer
+import av_shell_validate as validate
+from av_shell_validate_events import to_event_checked
+
+
+
+def packed_rgb(previous,current,width,height):
+    """Validate declared arrays; full-baseline optional absence only, never in tile_diff."""
+    return _payload.packed_rgb(previous,current,width,height,allow_absent_baseline=current is not None and previous is None)
+
+def tile_diff(previous,current,width,height,tile,coordinates=False):
+    w,h,want=_payload.packed_rgb(previous,current,width,height,allow_absent_baseline=False)
+    stride=w*3;tile=integer(tile,positive=True,label='tile');a=memoryview(previous);b=memoryview(current);found=[]
+    for y in range(0,h,tile):
+        for x in range(0,w,tile):
+            ww=min(w-x,tile);hh=min(h-y,tile)
+            if any(a[(y+dy)*stride+x*3:(y+dy)*stride+(x+ww)*3]!=b[(y+dy)*stride+x*3:(y+dy)*stride+(x+ww)*3] for dy in range(hh)):found.append({'x':x,'y':y,'w':ww,'h':hh})
+    return found if coordinates else [(q['x']//tile,q['y']//tile) for q in found]
 
 def coalesce_tiles(changed,width,height,gap=0):
-    """Join touching or Chebyshev-near coords; returns isolated conservative bboxes, no overlap. gap ≥0 coords."""
-    if width<1 or height<1 or gap<0:raise ValueError('bad geometry/gap')
-    rects=[]
-    for r in changed:
-        if isinstance(r,dict):x,y,w0,h0=r['x'],r['y'],r['w'],r['h']
-        else:x,y=r[:2];w0,h0=None,None
-        if not all(isinstance(v,int) and not isinstance(v,bool) for v in (x,y)) or x<0 or y<0 or x>=width or y>=height or (w0 is not None and (w0<1 or h0<1 or x+w0>width or y+h0>height)):raise ValueError('out of range rect/coord')
-        rects.append({'x':x,'y':y,'w':w0 if w0 is not None else min(width-x,32),'h':h0 if h0 is not None else min(height-y,32)})
-    # Ignore duplicate inputs through index-near graph; representative only.
-    unique=[];seen=set()
-    for r in rects:
-        k=(r['x'],r['y'],r['w'],r['h'])
-        if k not in seen:seen.add(k);unique.append(r)
-    parent=list(range(len(unique)))
-    def root(i):
-        while parent[i]!=i:parent[i]=parent[parent[i]];i=parent[i]
-        return i
-    def near(a,b):return max(0,max(b['x']-a['x']-a['w'],a['x']-b['x']-b['w']))<=gap and max(0,max(b['y']-a['y']-a['h'],a['y']-b['y']-b['h']))<=gap
-    for i,a in enumerate(unique):
-        for j in range(i+1,len(unique)):
-            if near(a,unique[j]):parent[root(j)]=root(i)
-    buckets={}
-    for i,r in enumerate(unique):buckets.setdefault(root(i),[]).append(r)
-    merged=[]
-    for g in buckets.values():
-        x0=min(r['x'] for r in g);y0=min(r['y'] for r in g);x1=max(r['x']+r['w'] for r in g);y1=max(r['y']+r['h'] for r in g);merged.append({'x':x0,'y':y0,'w':x1-x0,'h':y1-y0})
-    return sorted(merged,key=lambda r:(r['y'],r['x'],r['w'],r['h']))
+    return _ops.coalesce(changed,width,height,gap)
 
+
+def _crop_event_checked(prev,current,width,height,tile,ocr_roi,use_full=False):
+    """T-616 pure validation/diff/callback seam, same public return shape as adjacent crop_ocr_tiles. No clock/timing guarantee here."""
+    w,h,want=packed_rgb(prev,current,width,height);tile=integer(tile,positive=True,label='tile')
+    if not isinstance(use_full,bool):raise ValueError('use_full must be bool')
+    if not callable(ocr_roi):raise ValueError('ocr_roi must be callable')
+    flags=tile_diff(prev,current,w,h,tile,True) if prev is not None else []
+    if prev is None:regions=[{'x':0,'y':0,'w':w,'h':h}] if use_full else []
+    else:regions=coalesce_tiles(flags,w,h)
+    events=[];total_roi=0.0
+    for i,r in enumerate(regions):
+        rect=validate.rect_bounds(r,w,h,label=f'region[{i}]')
+        try:
+            res=ocr_roi(rect,f'region-{i}');ms=res['ms'];total_roi+=ms;events.append({'type':'initial' if prev is None else 'changed','text':res['text'],'rect':[r['x'],r['y'],r['w'],r['h']],'roi_ms':ms})
+        except Exception as exc:events.append({'type':'ocr_failed','text':None,'rect':[r['x'],r['y'],r['w'],r['h']],'roi_ms':0.0,'error':type(exc).__name__+': '+str(exc)[:130]})
+    return events,flags,total_roi
 
 def to_event(ts_ms,frame,events,capture_ms,ocr_ms,changed_tiles,total_ms):
-    if frame<0 or not isinstance(changed_tiles,list) or not isinstance(events,list):raise ValueError('frame/events/regions schema')
-    if not all(isinstance(n,(int,float)) and not isinstance(n,bool) and n>=0 for n in (ts_ms,capture_ms,ocr_ms,total_ms)):raise ValueError('negative timing')
-    built=[]
-    for x in events:
-        if x.get('type') not in {'initial','changed','ocr_failed','capture_failed'}:raise ValueError('unknown event type')
-        r=x.get('rect')
-        if not (isinstance(r,list) and len(r)==4 and all(isinstance(v,int) and v>=0 for v in r) and r[2]>0 and r[3]>0):raise ValueError('invalid rect x y w h')
-        built.append(copy.deepcopy(x))
-    return json.dumps({'ts_ms':ts_ms,'frame':frame,'events':built,'capture_ms':capture_ms,'ocr_ms':ocr_ms,'changed_tiles':changed_tiles,'total_ms':total_ms},ensure_ascii=False,separators=(',',':'),allow_nan=False)
+    return to_event_checked(ts_ms,frame,events,capture_ms,ocr_ms,changed_tiles,total_ms)
 
 
 def crop_ocr_tiles(prev,current,width,height,tile,ocr_roi,use_full=False):
-    """One frame diff → conservative clusters. Re-OCR only ROI; no OCR for prev==cur. Does not detect invisible/unchanged semantics."""
-    flags=tile_diff(prev,current,width,height,tile,True) if prev is not None else []
-    if prev is None:regions=[{'x':0,'y':0,'w':width,'h':height}] if use_full else []
-    else:regions=coalesce_tiles(flags,width,height)
-    events=[];total_roi=0.0;corr=[]
-    for i,r in enumerate(regions):
-        ocr_start=time.perf_counter_ns()
-        try:
-            res=ocr_roi(r,f'region-{i}');ms=res['ms'];total_roi+=ms;events.append({'type':'initial' if prev is None else 'changed','text':res['text'],'rect':[r['x'],r['y'],r['w'],r['h']],'roi_ms':ms})
-        except Exception as exc:events.append({'type':'ocr_failed','text':None,'rect':[r['x'],r['y'],r['w'],r['h']],'roi_ms':round((time.perf_counter_ns()-ocr_start)/1e6,4),'error':type(exc).__name__+': '+str(exc)[:130]})
-    return events,flags,total_roi
+    start=time.perf_counter_ns();events,flags,ocr_ms=_crop_event_checked(prev,current,width,height,tile,ocr_roi,use_full);wall=(time.perf_counter_ns()-start)/1e6
+    return events,flags,(wall if any(e["type"]=="ocr_failed" for e in events) else ocr_ms)
 
 
 def run(args):

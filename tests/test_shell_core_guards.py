@@ -5,8 +5,11 @@ import sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import av_shell_capture as shell
 class Guards(TestCase):
-    def test_mismatched_buffer_size_raises(self):
-        with self.assertRaises(ValueError):shell.tile_diff(b'123',b'123',1,1,2)
-    def test_empty_width_raises(self):
+    def test_short_packed_buffer_raises(self):
+        # T-616 repair: literal parser b'12' is two bytes, not a deliberately short test. Require 7 bytes for this case, supply 2.
+        with self.assertRaises(ValueError):shell.tile_diff(b'\x00\x01',b'\x00\x02',2,1,2)
+    def test_extra_packed_buffer_raises(self):
+        with self.assertRaises(ValueError):shell.tile_diff(b'\x00\x12\x34\x56',b'\x00\x12\x34\x56',1,1,2)
+    def test_zero_width_raises(self):
         with self.assertRaises(ValueError):shell.tile_diff(b'',b'',0,1,1)
 if __name__=='__main__':main()

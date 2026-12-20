@@ -27,10 +27,15 @@ class Core(TestCase):
     def test_07_zero_and_negative_channel_values_are_valid_raw_pixels(self):
         a=bytes(8*8*3);self.assertEqual(shell.tile_diff(a,a,8,8,4),[]);b=bytearray(a);b[23]=255;self.assertEqual(shell.tile_diff(a,bytes(b),8,8,4),[(1,0)])
     def test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords(self):
-        for arguments in [(b'123',b'123',1,1,1),(b'123',b'123',1,1,0),(b'123',b'12',1,1,2),(b'123',b'',1,1,1)]:
+                # T-616: the first case is a valid byte buffer (three bytes for 1x1 RGB), so it belongs to the positive control, not ValueError.
+        self.assertEqual(shell.tile_diff(b'\x00\x12\x34',b'\x00\x12\x34',1,1,1),[])
+        for arguments in [(b'\x00\x12\x34',b'\x00\x12\x34',1,1,0),(b'\x00\x12\x34',b'\x00\x12',1,1,2),(b'\x00\x12\x34',b'',1,1,1),(b'\x00\x12\x34\x56',b'\x00\x12\x34\x56',1,1,1)]:
             with self.assertRaises(ValueError):shell.tile_diff(*arguments)
-        for rects in [[{'x':10,'y':0,'w':2,'h':2}],[{'x':0,'y':0,'w':0,'h':2}],[{'x':-1,'y':0,'w':2,'h':2}],[{'x':0,'y':0,'w':2,'h':2}]]:
-            with self.assertRaises(ValueError):shell.coalesce_tiles(rects,10,10 if len(rects)<4 else 1)
+        # T-616 repair of exploratory table: first three are out of bounds; last is a valid in-bounds rect for 10x10 and must not raise.
+        for rects in [[{'x':10,'y':0,'w':2,'h':2}],[{'x':0,'y':0,'w':0,'h':2}],[{'x':-1,'y':0,'w':2,'h':2}]]:
+            with self.assertRaises(ValueError):shell.coalesce_tiles(rects,10,10)
+        self.assertEqual(shell.coalesce_tiles([{'x':0,'y':0,'w':2,'h':2}],10,10),[{'x':0,'y':0,'w':2,'h':2}])
+        with self.assertRaises(ValueError):shell.coalesce_tiles([{'x':0,'y':0,'w':2,'h':2}],10,1)
     def test_09_event_json_required_keys_numbers_and_raw_values(self):
         s=shell.to_event(153.2,3,[{'type':'changed','text':'some new pixels','rect':[1,2,32,64],'roi_ms':123.4}],17.23,123.4,[{'x':1,'y':2,'w':32,'h':32}],132.88);d=json.loads(s);self.assertEqual(set(d),{'ts_ms','frame','events','capture_ms','ocr_ms','changed_tiles','total_ms'});self.assertEqual(d['events'][0]['text'],'some new pixels');self.assertEqual(d['events'][0]['rect'],[1,2,32,64]);self.assertEqual(d['frame'],3);self.assertEqual(d['changed_tiles'],[{'x':1,'y':2,'w':32,'h':32}])
     def test_10_schema_fails_closed_type_bounds_typing_not_coercion(self):
