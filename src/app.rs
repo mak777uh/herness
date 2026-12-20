@@ -5454,39 +5454,37 @@ impl HerenessApp {
         let content_w = (modal_w - 32.0).max(300.0);
         let inspector_w = 380.0_f32.min((content_w * 0.34).max(300.0));
         let tree_w = (content_w - inspector_w - 12.0).max(280.0);
-        let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
-            .frame(
+        // Владелец 20.12.2026: Задачи — полноэкранный рабочий стол (Area фиксированно от верха окна), шапка с крестиком закреплена, контент прокручивается.
+        let sheet_rect = egui::Rect::from_min_size(content.min + egui::vec2(4.0, 4.0), egui::vec2((content.width() - 8.0).max(320.0), (content.height() - 8.0).max(260.0)));
+        let _ = egui::Area::new(egui::Id::new("goal-map-modal"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(sheet_rect.min)
+            .interactable(true)
+            .show(ctx, |ui| {
+                ui.set_min_size(sheet_rect.size());
+                ui.set_max_size(sheet_rect.size());
+                ui.set_clip_rect(sheet_rect);
                 Frame::new()
                     .fill(PANEL)
                     .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
-                    .corner_radius(CornerRadius::same(12))
-                    .inner_margin(Margin::symmetric(12, 8)),
-            )
-            .show(ctx, |ui| {
+                    .corner_radius(CornerRadius::same(10))
+                    .inner_margin(Margin::symmetric(14, 10))
+                    .show(ui, |ui| {
+                        ui.set_width((sheet_rect.width() - 28.0).max(600.0));
+                        // Закреплённая шапка — всегда видна наверху, крестик справа.
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("Задачи").size(herness_ui::typography::px(23.0)).strong().color(TEXT));
+                            let counts_top = view.as_ref().map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions())).unwrap_or_else(|| project_title.clone());
+                            ui.label(RichText::new(counts_top).color(DIM).size(herness_ui::typography::px(12.5)));
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if ui.add(egui::Button::new(RichText::new("✕ Закрыть  (Esc)").size(herness_ui::typography::px(14.0)).strong()).fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER)).min_size(egui::vec2(132.0, 34.0))).on_hover_text("Закрыть Задачи и вернуться в интерфейс (Esc)").clicked() { close = true; }
+                            });
+                        });
+                        ui.separator();
+                        let sheet_body_h = (sheet_rect.height() - 86.0).max(220.0);
+                        let _modal_w = modal_w;
+                        ScrollArea::vertical().id_salt("goal-map-fullscreen-scroll").max_height(sheet_body_h).auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_width(modal_w);
-                ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new("Карта целей")
-                            .size(herness_ui::typography::px(23.0))
-                            .strong()
-                            .color(TEXT),
-                    );
-                    let counts = view
-                        .as_ref()
-                        .map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions()))
-                        .unwrap_or_else(|| project_title.clone());
-                    ui.label(
-                        RichText::new(counts)
-                            .color(DIM)
-                            .size(herness_ui::typography::px(12.5)),
-                    );
-                                        if ui.add(egui::Button::new(RichText::new("✕ Закрыть (Esc)").size(herness_ui::typography::px(13.0)).color(TEXT)).fill(theme::S2).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Закрыть раздел задач (Esc или клик вне окна)").clicked() { close = true; }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if small_btn(ui, "Закрыть").clicked() {
-                            close = true;
-                        }
-                    });
-                });
                 ui.label(
                     RichText::new("Цель — утверждение и критерий готовности. Каждая правка создаёт новую ревизию; старые формулировки сохраняются.")
                         .color(DIM)
@@ -6211,7 +6209,9 @@ impl HerenessApp {
                 }
             }
         }
-        if close || response.should_close() {
+                        }); // ScrollArea
+                    }); // Frame (Area closure handled by original trailing braces)
+        if close {
             self.goal_map_open = false;
             self.goal_edit = None;
             self.goal_notice = None;
