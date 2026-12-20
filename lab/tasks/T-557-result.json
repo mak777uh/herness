@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS",
+  "reason": "Pure stdlib core/task_result_verifier.py: verify_result(result, task=None) returns typed Problems for verdict/reason/limitations, evidence ref/kind/sha256, integer non-negative rc for test/command/ci, agent_impact=no note plain-phrase + suspect-words rules, agent_impact=yes agent_evidence path list, task-declared impacts, visual evidence flag; deterministic, input not mutated; 21 offline tests OK x2; not wired into runtime.",
+  "limitations": "Phrase/word heuristics are conservative (schema inside schematic flagged); verifier is a pure dict check without file existence or content sha recomputation; FAIL accepted as honest verdict besides PASS/PARTIAL; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-557-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "c8f054e7277a45195b407102a8ae0b2f80199059fed471e09467e6ceb940ac1c"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-557-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "78458a3582953000f16e40f46ebc73f3928ce2b10aa4e88072202f88e8b67e29"
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_result_verifier.py",
+      "sha256": "6d0ed344623fcad3cf0fd97cafc65ae60c932267792ed7daae60d0d4056adaa1"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_task_result_verifier.py",
+      "sha256": "da48c7658b290997f59973e97f69d27a0251188f329f860bdd5c4e7ae0735897"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/TASK-RESULT-VERIFIER-R0.md",
+      "sha256": "acb6274db83958158a3337c32f79dc5c803ec43b74871d4e980d3bd64a89a4e2"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-557-task-result-verifier.md",
+      "sha256": "4f0773c5c42c3397e3b6bee6b280f81d7281e943750754351812e1a927c2be05"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Чистый helper для lab-файлов результатов; на поведение агента не влияет."
+}

@@ -1,0 +1,26 @@
+test_agent_impact_from_task_declaration_when_missing_in_result (tests.test_task_result_verifier.AgentImpactTests.test_agent_impact_from_task_declaration_when_missing_in_result) ... ok
+test_agent_impact_no_note_with_suspect_words_flagged (tests.test_task_result_verifier.AgentImpactTests.test_agent_impact_no_note_with_suspect_words_flagged) ... ok
+test_agent_impact_no_requires_note_with_plain_phrase (tests.test_task_result_verifier.AgentImpactTests.test_agent_impact_no_requires_note_with_plain_phrase) ... ok
+test_agent_impact_yes_requires_agent_evidence_list_of_paths (tests.test_task_result_verifier.AgentImpactTests.test_agent_impact_yes_requires_agent_evidence_list_of_paths) ... ok
+test_invalid_agent_impact_value (tests.test_task_result_verifier.AgentImpactTests.test_invalid_agent_impact_value) ... ok
+test_unknown_agent_impact_with_no_impact_claim_still_flags_suspects (tests.test_task_result_verifier.AgentImpactTests.test_unknown_agent_impact_with_no_impact_claim_still_flags_suspects) ... ok
+test_evidence_must_be_nonempty_list_of_dicts (tests.test_task_result_verifier.EvidenceTests.test_evidence_must_be_nonempty_list_of_dicts) ... ok
+test_rc_must_be_nouneg_non_negative_int_not_bool_or_string (tests.test_task_result_verifier.EvidenceTests.test_rc_must_be_nouneg_non_negative_int_not_bool_or_string) ... ok
+test_rc_required_for_test_command_ci (tests.test_task_result_verifier.EvidenceTests.test_rc_required_for_test_command_ci) ... ok
+test_ref_and_kind (tests.test_task_result_verifier.EvidenceTests.test_ref_and_kind) ... ok
+test_sha256_format_and_presence (tests.test_task_result_verifier.EvidenceTests.test_sha256_format_and_presence) ... ok
+test_good_sample_passes (tests.test_task_result_verifier.GoodSampleTests.test_good_sample_passes) ... ok
+test_good_sample_with_task_declaration (tests.test_task_result_verifier.GoodSampleTests.test_good_sample_with_task_declaration) ... ok
+test_partial_verdict_is_accepted_and_reason_required (tests.test_task_result_verifier.GoodSampleTests.test_partial_verdict_is_accepted_and_reason_required) ... ok
+test_report_is_deterministic_and_jsonable (tests.test_task_result_verifier.GoodSampleTests.test_report_is_deterministic_and_jsonable) ... ok
+test_accepts_extra_keys_and_does_not_mutate_input (tests.test_task_result_verifier.MultipleProblemsTests.test_accepts_extra_keys_and_does_not_mutate_input) ... ok
+test_all_problems_reported_together_in_stable_order (tests.test_task_result_verifier.MultipleProblemsTests.test_all_problems_reported_together_in_stable_order) ... ok
+test_reason_and_limitations_nonempty_strings (tests.test_task_result_verifier.VerdictAndTextTests.test_reason_and_limitations_nonempty_strings) ... ok
+test_result_must_be_dict (tests.test_task_result_verifier.VerdictAndTextTests.test_result_must_be_dict) ... ok
+test_verdict_values (tests.test_task_result_verifier.VerdictAndTextTests.test_verdict_values) ... ok
+test_visual_flag_requires_nonempty_visual_evidence (tests.test_task_result_verifier.VisualTests.test_visual_flag_requires_nonempty_visual_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.020s
+
+OK
