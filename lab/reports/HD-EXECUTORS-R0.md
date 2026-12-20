@@ -433,3 +433,12 @@ worker пишет фактический порт в `hd_agent_port` рядом 
 клиент читает порт только из своего state_dir — нет файла = файловый
 транспорт. `spawn_worker` чистит и port-файл. Тесты 5/5 OK,
 ping rtt 0.1–0.2 мс.
+
+## R2-16: hd_gc — hygiene-инвентарь hidden desktop (20.12.2026)
+
+`lab/demo/hd_gc.py`: инвентарь окон → классификация
+keep-infra (CDP-Chrome)/stale (тестовые Блокноты и пр.)/unknown
+(никогда не закрывается автоматически) → `--close` шлёт WM_CLOSE
+только stale. Первый прогон: 5 окон → unknown=1 (task_app текущей
+сессии), keep-infra=1, stale=3 → закрыто 3/3. Десктоп теперь:
+Chrome (webapp+painter) + task_app + worker.
