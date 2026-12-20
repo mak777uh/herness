@@ -1,0 +1,246 @@
+{
+ "window": {
+  "title": "AV shell pilot",
+  "x": 108,
+  "y": 131,
+  "w": 520,
+  "h": 160,
+  "hwnd": 8531272,
+  "font": [
+   "Segoe UI",
+   11
+  ],
+  "label_old": "Export saved. Invoice 2026.",
+  "label_new": "Export saved. Invoice 2027.",
+  "button": "Save"
+ },
+ "capture": "auto",
+ "tile": 16,
+ "margin": 60,
+ "mutation_at_frame": 8,
+ "tesseract": "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+ "full_frames_saved": false,
+ "ocr_pngs": [
+  "lab\\tasks\\T-627-evidence\\run2\\roi_f9_0.png",
+  "lab\\tasks\\T-627-evidence\\run2\\roi_f12_0.png"
+ ],
+ "ocr_pngs_saved": 2,
+ "backend": "dxgi-dxcam",
+ "capture_meta": {
+  "backend": "dxgi-dxcam",
+  "region": [
+   108,
+   131,
+   628,
+   291
+  ],
+  "nones": 0,
+  "errors": [],
+  "frames": 14
+ },
+ "events": [
+  {
+   "ts": 1797741624314.1467,
+   "frame": 0,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 21.65,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624330.4653,
+   "frame": 1,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 2.56,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624340.9392,
+   "frame": 2,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 3.04,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624350.8992,
+   "frame": 3,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 2.93,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624359.7805,
+   "frame": 4,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 1.22,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624367.5671,
+   "frame": 5,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 1.1,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624385.7173,
+   "frame": 6,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 1.34,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624395.3896,
+   "frame": 7,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 2.9,
+   "event_ms": null
+  },
+  {
+   "ts": 1797741624403.3743,
+   "frame": 8,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 0.0,
+   "event_ms": 943.27
+  },
+  {
+   "ts": 1797741625445.4783,
+   "frame": 9,
+   "changed_tiles": [
+    {
+     "x": 11,
+     "y": 1,
+     "w": 33,
+     "h": 33
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      104,
+      94
+     ],
+     "ocr_text": "Export save\r\nSave",
+     "ms": 799.12
+    }
+   ],
+   "capture_ms": 2.43,
+   "event_ms": 1985.37
+  },
+  {
+   "ts": 1797741625453.638,
+   "frame": 10,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 1.17,
+   "event_ms": 1993.53
+  },
+  {
+   "ts": 1797741625464.4893,
+   "frame": 11,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 1.4,
+   "event_ms": 2004.38
+  },
+  {
+   "ts": 1797741626148.5837,
+   "frame": 12,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 64,
+     "h": 41
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      124,
+      101
+     ],
+     "ocr_text": ") Hopaa ceccy\r\nbl",
+     "ms": 577.88
+    }
+   ],
+   "capture_ms": 1.92,
+   "event_ms": 2688.48
+  },
+  {
+   "ts": 1797741626156.467,
+   "frame": 13,
+   "changed_tiles": [],
+   "rois": [],
+   "capture_ms": 10.96,
+   "event_ms": 2696.36
+  }
+ ],
+ "summary": {
+  "frames": 14,
+  "changed_frames": [
+   9,
+   12
+  ],
+  "roi_observations": 2,
+  "ocr_texts": [
+   "Export save\r\nSave",
+   ") Hopaa ceccy\r\nbl"
+  ],
+  "old_text_roi_hits": 0,
+  "new_text_roi_hits": 0,
+  "new_text_seen": false,
+  "ocr_ms_mean": 688.5,
+  "capture_ms_mean": 3.9,
+  "event_ms_mean": 2051.9,
+  "event_ms_max": 2696.36
+ },
+ "timings_ms": {
+  "capture_ms": 3.9,
+  "diff_ms": 17.98,
+  "ocr_ms": 688.5,
+  "total_ms": 131.59
+ },
+ "window_rect_screen": [
+  108,
+  131,
+  628,
+  291
+ ],
+ "mut_ts_ms": 1797741623460.108,
+ "new_text_seen_at_frame": null,
+ "final_state": {
+  "rev": 13,
+  "elements": {
+   "roi-0": {
+    "eid": "roi-0",
+    "role": "text",
+    "rect_px": [
+     0,
+     0,
+     124,
+     101
+    ],
+    "text": ") Hopaa ceccy  bl",
+    "source": "ocr_simulated",
+    "conf": 1.0,
+    "enabled": true
+   }
+  },
+  "opaque_count": 0
+ },
+ "terminal_screen": "screen rev=13 cursor=- focus=- opaque=0 simulated=1\n[roi-0] @(0,0) text enabled — ) Hopaa ceccy  bl | 124x101 ocr_simulated c=1.000\n",
+ "frames_in_memory_only": 14
+}

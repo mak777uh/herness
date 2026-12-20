@@ -1,0 +1,22 @@
+import sys, time
+sys.path.insert(0, r"C:\111\herness")
+import tkinter as tk
+import numpy as np, dxcam
+r = tk.Tk(); r.title("AV shell pilot"); r.geometry("520x160+100+100"); r.resizable(False, False); r.configure(bg="#f4f4f4")
+lbl = tk.Label(r, text="Export saved. Invoice 2026.", bg="#f4f4f4", fg="#101010", font=("Segoe UI", 11)); lbl.place(x=20, y=20)
+r.update_idletasks(); r.deiconify()
+for _ in range(5): r.update_idletasks(); r.update(); time.sleep(0.03)
+x, y, w, h = r.winfo_rootx(), r.winfo_rooty(), r.winfo_width(), r.winfo_height()
+cam = dxcam.create(output_idx=0, processor_backend="numpy")
+def grab(): return np.asarray(cam.grab(region=(x, y, x+w, y+h)))[:, :, :3].copy()
+a = grab(); time.sleep(0.15); a2 = grab()
+print("a vs a2 changed px", int(np.any(a != a2, axis=2).sum()))
+lbl.configure(text="Export saved. Invoice 2027."); r.update_idletasks(); r.update(); time.sleep(0.05)
+r.wm_attributes("-topmost", 1); r.update(); time.sleep(0.05); r.wm_attributes("-topmost", 0); r.update(); time.sleep(0.1); r.update()
+b = grab()
+d = np.abs(a.astype(int) - b.astype(int)).sum(axis=2)
+print("changed px", int((d > 0).sum()), "d>2", int((d > 2).sum()), "d>10", int((d > 10).sum()))
+ys, xs = np.nonzero(d > 2)
+print("bbox d>2:", (xs.min(), xs.max(), ys.min(), ys.max()) if len(xs) else None)
+print("d value hist", np.bincount(d.ravel())[:10])
+r.destroy()

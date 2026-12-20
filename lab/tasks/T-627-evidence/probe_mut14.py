@@ -1,0 +1,20 @@
+import sys, time
+sys.path.insert(0, r"C:\111\herness")
+import tkinter as tk
+import numpy as np, dxcam
+r = tk.Tk(); r.title("AV shell pilot"); r.geometry("520x160+100+100"); r.resizable(False, False); r.configure(bg="#f4f4f4")
+lbl = tk.Label(r, text="Export saved. Invoice 2026.", bg="#f4f4f4", fg="#101010", font=("Segoe UI", 11)); lbl.place(x=20, y=20)
+r.update_idletasks(); r.deiconify()
+for _ in range(5): r.update_idletasks(); r.update(); time.sleep(0.03)
+x, y, w, h = r.winfo_rootx(), r.winfo_rooty(), r.winfo_width(), r.winfo_height()
+cam = dxcam.create(output_idx=0, processor_backend="numpy")
+def grab(): return np.asarray(cam.grab(region=(x, y, x+w, y+h)))[:, :, :3].copy()
+a = grab()
+lbl.configure(text="Export saved. Invoice 2027."); r.update_idletasks(); r.update(); time.sleep(0.05)
+r.wm_attributes("-topmost", 1); r.update(); time.sleep(0.05); r.wm_attributes("-topmost", 0); r.update(); time.sleep(0.1); r.update()
+b = grab()
+print("a[100,300]", a[100,300], "b[100,300]", b[100,300])
+print("a[130,5]", a[130,5], "b[130,5]", b[130,5])
+print("a[5,500]", a[5,500], "b[5,500]", b[5,500])
+print("unique a", len(np.unique(a.reshape(-1,3),axis=0)), "unique b", len(np.unique(b.reshape(-1,3),axis=0)))
+r.destroy()

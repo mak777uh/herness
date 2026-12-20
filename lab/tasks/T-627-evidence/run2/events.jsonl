@@ -1,0 +1,14 @@
+{"ts": 1797741624314.1467, "frame": 0, "changed_tiles": [], "rois": [], "capture_ms": 21.65, "event_ms": null}
+{"ts": 1797741624330.4653, "frame": 1, "changed_tiles": [], "rois": [], "capture_ms": 2.56, "event_ms": null}
+{"ts": 1797741624340.9392, "frame": 2, "changed_tiles": [], "rois": [], "capture_ms": 3.04, "event_ms": null}
+{"ts": 1797741624350.8992, "frame": 3, "changed_tiles": [], "rois": [], "capture_ms": 2.93, "event_ms": null}
+{"ts": 1797741624359.7805, "frame": 4, "changed_tiles": [], "rois": [], "capture_ms": 1.22, "event_ms": null}
+{"ts": 1797741624367.5671, "frame": 5, "changed_tiles": [], "rois": [], "capture_ms": 1.1, "event_ms": null}
+{"ts": 1797741624385.7173, "frame": 6, "changed_tiles": [], "rois": [], "capture_ms": 1.34, "event_ms": null}
+{"ts": 1797741624395.3896, "frame": 7, "changed_tiles": [], "rois": [], "capture_ms": 2.9, "event_ms": null}
+{"ts": 1797741624403.3743, "frame": 8, "changed_tiles": [], "rois": [], "capture_ms": 0.0, "event_ms": 943.27}
+{"ts": 1797741625445.4783, "frame": 9, "changed_tiles": [{"x": 11, "y": 1, "w": 33, "h": 33}], "rois": [{"rect": [0, 0, 104, 94], "ocr_text": "Export save\r\nSave", "ms": 799.12}], "capture_ms": 2.43, "event_ms": 1985.37}
+{"ts": 1797741625453.638, "frame": 10, "changed_tiles": [], "rois": [], "capture_ms": 1.17, "event_ms": 1993.53}
+{"ts": 1797741625464.4893, "frame": 11, "changed_tiles": [], "rois": [], "capture_ms": 1.4, "event_ms": 2004.38}
+{"ts": 1797741626148.5837, "frame": 12, "changed_tiles": [{"x": 0, "y": 0, "w": 64, "h": 41}], "rois": [{"rect": [0, 0, 124, 101], "ocr_text": ") Hopaa ceccy\r\nbl", "ms": 577.88}], "capture_ms": 1.92, "event_ms": 2688.48}
+{"ts": 1797741626156.467, "frame": 13, "changed_tiles": [], "rois": [], "capture_ms": 10.96, "event_ms": 2696.36}

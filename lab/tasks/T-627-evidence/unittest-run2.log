@@ -1,0 +1,18 @@
+test_crop_rgb24_and_validation (tests.test_av_shell_pilot.HelperTests.test_crop_rgb24_and_validation) ... ok
+test_event_line_shape (tests.test_av_shell_pilot.HelperTests.test_event_line_shape) ... ok
+test_measure_text_and_match (tests.test_av_shell_pilot.HelperTests.test_measure_text_and_match) ... ok
+test_merge_neighbor_rois (tests.test_av_shell_pilot.HelperTests.test_merge_neighbor_rois) ... ok
+test_merge_observation_state_keeps_ids_on_overlap (tests.test_av_shell_pilot.HelperTests.test_merge_observation_state_keeps_ids_on_overlap) ... ok
+test_pack_rgb24_from_rows_and_bytes (tests.test_av_shell_pilot.HelperTests.test_pack_rgb24_from_rows_and_bytes) ... ok
+test_render_state_and_delta_use_terminal_projector (tests.test_av_shell_pilot.HelperTests.test_render_state_and_delta_use_terminal_projector) ... ok
+test_repo_run_artifacts_shape_if_present (tests.test_av_shell_pilot.HelperTests.test_repo_run_artifacts_shape_if_present) ... ok
+test_rgb24_to_rows_luma (tests.test_av_shell_pilot.HelperTests.test_rgb24_to_rows_luma) ... ok
+test_rois_from_tiles_with_margin (tests.test_av_shell_pilot.HelperTests.test_rois_from_tiles_with_margin) ... ok
+test_summary_metrics (tests.test_av_shell_pilot.HelperTests.test_summary_metrics) ... ok
+test_text_line_roi_full_width_band (tests.test_av_shell_pilot.HelperTests.test_text_line_roi_full_width_band) ... ok
+test_tile_rects_and_expand (tests.test_av_shell_pilot.HelperTests.test_tile_rects_and_expand) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.793s
+
+OK
