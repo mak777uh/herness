@@ -1,0 +1,555 @@
+{
+ "at_monotonic_ms": 1000750,
+ "deltas": [],
+ "limits": {
+  "hit": false,
+  "max_bytes": 65536,
+  "max_nodes": 500
+ },
+ "scene": {
+  "nodes": [
+   {
+    "actions": [
+     "expand_collapse"
+    ],
+    "bounds": [
+     160,
+     100,
+     70,
+     24
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n09d45d924d8d",
+    "kind": "menu_item",
+    "name": "Справка",
+    "parent": "n86236b0d0912",
+    "provenance": {
+     "path": [
+      "window",
+      "menu_bar",
+      "menu_item"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "select"
+    ],
+    "bounds": [
+     110,
+     130,
+     90,
+     28
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n18d3c86646a0",
+    "kind": "tab_item",
+    "name": "История",
+    "parent": "n420b89ecf6de",
+    "provenance": {
+     "path": [
+      "window",
+      "tab_list",
+      "tab_item"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false,
+     "selected": true
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     640,
+     604,
+     220,
+     40
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n26b308687ab4",
+    "kind": "last_page",
+    "name": "Последняя страница",
+    "parent": "n98509befcf2b",
+    "provenance": {
+     "path": [
+      "window",
+      "panel",
+      "last_page"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     110,
+     130,
+     500,
+     28
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n420b89ecf6de",
+    "kind": "tab_list",
+    "name": "Вкладки",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "tab_list"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "expand_collapse"
+    ],
+    "bounds": [
+     100,
+     100,
+     60,
+     24
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n637ee59e80ff",
+    "kind": "menu_item",
+    "name": "Файл",
+    "parent": "n86236b0d0912",
+    "provenance": {
+     "path": [
+      "window",
+      "menu_bar",
+      "menu_item"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     100,
+     100,
+     800,
+     24
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n86236b0d0912",
+    "kind": "menu_bar",
+    "name": "Главное меню",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "menu_bar"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     130,
+     290,
+     500,
+     150
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n88fd43ff1add",
+    "kind": "document",
+    "name": "report.docx",
+    "parent": "n98509befcf2b",
+    "provenance": {
+     "path": [
+      "window",
+      "panel",
+      "document"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": true
+   },
+   {
+    "actions": [
+     "invoke"
+    ],
+    "automation_id": "btn.save",
+    "bounds": [
+     640,
+     420,
+     110,
+     32
+    ],
+    "class": "Button",
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n96af4b42d2f2",
+    "kind": "button",
+    "name": "Сохранить",
+    "parent": "n98509befcf2b",
+    "provenance": {
+     "path": [
+      "window",
+      "panel",
+      "button"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": false,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     120,
+     280,
+     760,
+     180
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n98509befcf2b",
+    "kind": "panel",
+    "name": "Карточка документа",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "panel"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     100,
+     100,
+     800,
+     600
+    ],
+    "class": "TestWindow",
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n985ce5865ce8",
+    "kind": "window",
+    "name": "Документы — тестовое окно",
+    "parent": null,
+    "provenance": {
+     "path": [
+      "window"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     120,
+     230,
+     300,
+     26
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "nb4854a900cdf",
+    "kind": "password_field",
+    "name": "[password]",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "password_field"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false,
+     "password": true
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     120,
+     170,
+     120,
+     22
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "nbde15ab1ec59",
+    "kind": "text",
+    "name": "Имя",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "text"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "select"
+    ],
+    "bounds": [
+     220,
+     130,
+     130,
+     28
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "ncecc511b0a74",
+    "kind": "tab_item",
+    "name": "Дополнительно",
+    "parent": "n420b89ecf6de",
+    "provenance": {
+     "path": [
+      "window",
+      "tab_list",
+      "tab_item"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false,
+     "selected": true
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "invoke"
+    ],
+    "bounds": [
+     400,
+     420,
+     110,
+     32
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "ncf787aeafc1f",
+    "kind": "button",
+    "name": "Отмена",
+    "parent": "n98509befcf2b",
+    "provenance": {
+     "path": [
+      "window",
+      "panel",
+      "button"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     446,
+     196,
+     200,
+     26
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "nf529059d3a06",
+    "kind": "text",
+    "name": "Поле ввода имени",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "text"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "set_value"
+    ],
+    "automation_id": "edit.name",
+    "bounds": [
+     120,
+     196,
+     300,
+     26
+    ],
+    "class": "Edit",
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "nfc0a0827d923",
+    "kind": "edit",
+    "name": "",
+    "parent": "n985ce5865ce8",
+    "provenance": {
+     "path": [
+      "window",
+      "edit"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": true
+   }
+  ],
+  "roots": [
+   "n985ce5865ce8"
+  ]
+ },
+ "schema": "herness.agent-view.v1",
+ "seq": 4,
+ "snapshot_id": "av-0be60e1e90a0",
+ "source": {
+  "detail": "auto",
+  "grid": false,
+  "ocr": false,
+  "uia": true,
+  "vision": false
+ },
+ "ttl_ms": 1000,
+ "unknowns": [
+  {
+   "evidence_class": "unknown",
+   "node_or_area": "canvas[620,300,240,100]",
+   "suggested_probe": "grid+ocr",
+   "what": "no UIA descendants in drawing area"
+  }
+ ],
+ "window": {
+  "hwnd": 4096,
+  "pid": 1001,
+  "rect": [
+   100,
+   100,
+   800,
+   600
+  ],
+  "title": "Документы — тестовое окно"
+ }
+}

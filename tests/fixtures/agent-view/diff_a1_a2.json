@@ -1,0 +1,97 @@
+{
+ "at_monotonic_ms": 1000250,
+ "cur_snapshot_id": "av-b64413f694a1",
+ "deltas": [
+  {
+   "after": "История",
+   "at": 1000250,
+   "before": null,
+   "evidence_class": "observed",
+   "node_id": "n18d3c86646a0",
+   "seq": 2,
+   "type": "appeared"
+  },
+  {
+   "after": true,
+   "at": 1000250,
+   "before": false,
+   "evidence_class": "observed",
+   "node_id": "n88fd43ff1add",
+   "seq": 2,
+   "type": "value_changed"
+  },
+  {
+   "after": false,
+   "at": 1000250,
+   "before": true,
+   "evidence_class": "observed",
+   "node_id": "n96af4b42d2f2",
+   "seq": 2,
+   "type": "enabled_changed"
+  },
+  {
+   "after": null,
+   "at": 1000250,
+   "before": "Основное",
+   "evidence_class": "observed",
+   "node_id": "nc0f3aa47ba68",
+   "seq": 2,
+   "type": "gone"
+  },
+  {
+   "after": "Отмена",
+   "at": 1000250,
+   "before": null,
+   "evidence_class": "observed",
+   "node_id": "ncf787aeafc1f",
+   "seq": 2,
+   "type": "appeared"
+  },
+  {
+   "after": [
+    446,
+    196,
+    200,
+    26
+   ],
+   "at": 1000250,
+   "before": [
+    440,
+    196,
+    200,
+    26
+   ],
+   "evidence_class": "observed",
+   "node_id": "nf529059d3a06",
+   "seq": 2,
+   "type": "moved"
+  },
+  {
+   "after": false,
+   "at": 1000250,
+   "before": true,
+   "evidence_class": "observed",
+   "node_id": "nfc0a0827d923",
+   "seq": 2,
+   "type": "focus"
+  }
+ ],
+ "limits_hit": false,
+ "prev_snapshot_id": "av-10a21b8c5986",
+ "seq": 2,
+ "stale": false,
+ "summary": {
+  "appeared": 2,
+  "by_type": {
+   "appeared": 2,
+   "enabled_changed": 1,
+   "focus": 1,
+   "gone": 1,
+   "moved": 1,
+   "value_changed": 1
+  },
+  "gone": 1,
+  "total": 7
+ },
+ "unavailable": false
+}

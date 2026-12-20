@@ -1,0 +1,294 @@
+{
+ "at_monotonic_ms": 1000100,
+ "deltas": [],
+ "limits": {
+  "hit": false,
+  "max_bytes": 65536,
+  "max_nodes": 500
+ },
+ "scene": {
+  "nodes": [
+   {
+    "actions": [
+     "toggle"
+    ],
+    "automation_id": "note.autosave",
+    "bounds": [
+     160,
+     470,
+     160,
+     24
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n0f9a4059bf76",
+    "kind": "toggle_button",
+    "name": "Автосохранение",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "toggle_button"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "checked": false,
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "invoke"
+    ],
+    "automation_id": "note.close",
+    "bounds": [
+     720,
+     470,
+     60,
+     24
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n2f657359a2b9",
+    "kind": "button",
+    "name": "Закрыть",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "button"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     640,
+     470,
+     60,
+     20
+    ],
+    "confidence": 0.0,
+    "evidence_class": "unknown",
+    "id": "n3da32954def0",
+    "kind": "text",
+    "name": "???",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "text"
+     ],
+     "source": "",
+     "source_layer": "ocr"
+    },
+    "source_layer": "ocr",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     160,
+     130,
+     200,
+     22
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n56219bbde77d",
+    "kind": "text",
+    "name": "Черновик",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "text"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     150,
+     120,
+     640,
+     480
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "n77faaabaede7",
+    "kind": "window",
+    "name": "Заметка — тестовое окно",
+    "parent": null,
+    "provenance": {
+     "path": [
+      "window"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     460,
+     470,
+     180,
+     24
+    ],
+    "confidence": 0.91,
+    "evidence_class": "observed",
+    "id": "n85c4eb20a9cb",
+    "kind": "text",
+    "name": "Статус: сохранено",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "text"
+     ],
+     "source": "",
+     "source_layer": "ocr"
+    },
+    "source_layer": "ocr",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [],
+    "bounds": [
+     420,
+     470,
+     24,
+     24
+    ],
+    "confidence": 0.62,
+    "evidence_class": "predicted",
+    "id": "nd748720ba110",
+    "kind": "image",
+    "name": "",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "image"
+     ],
+     "source": "",
+     "source_layer": "vision"
+    },
+    "source_layer": "vision",
+    "state": {
+     "enabled": true,
+     "focus": false,
+     "offscreen": false
+    },
+    "value_present": false
+   },
+   {
+    "actions": [
+     "scroll",
+     "value"
+    ],
+    "automation_id": "note.body",
+    "bounds": [
+     160,
+     160,
+     620,
+     300
+    ],
+    "confidence": 1.0,
+    "evidence_class": "observed",
+    "id": "nfcae88a3e6bd",
+    "kind": "edit",
+    "name": "Текст заметки",
+    "parent": "n77faaabaede7",
+    "provenance": {
+     "path": [
+      "window",
+      "edit"
+     ],
+     "source": "",
+     "source_layer": "uia"
+    },
+    "source_layer": "uia",
+    "state": {
+     "enabled": true,
+     "focus": true,
+     "offscreen": false
+    },
+    "value_present": true
+   }
+  ],
+  "roots": [
+   "n77faaabaede7"
+  ]
+ },
+ "schema": "herness.agent-view.v1",
+ "seq": 1,
+ "snapshot_id": "av-844dacbe7745",
+ "source": {
+  "detail": "auto",
+  "grid": false,
+  "ocr": true,
+  "uia": true,
+  "vision": false
+ },
+ "ttl_ms": 500,
+ "unknowns": [
+  {
+   "evidence_class": "unknown",
+   "what": "status area unreadable by OCR"
+  }
+ ],
+ "window": {
+  "hwnd": 4097,
+  "pid": 1002,
+  "rect": [
+   150,
+   120,
+   640,
+   480
+  ],
+  "title": "Заметка — тестовое окно"
+ }
+}

@@ -1,0 +1,40 @@
+test_duplicate_names_get_distinct_ids_and_slice_is_immutable (tests.test_agent_view.DeterminismTests.test_duplicate_names_get_distinct_ids_and_slice_is_immutable) ... ok
+test_node_ids_stable_across_moves_and_geometry_independent (tests.test_agent_view.DeterminismTests.test_node_ids_stable_across_moves_and_geometry_independent) ... ok
+test_node_shape_fixed_fields (tests.test_agent_view.DeterminismTests.test_node_shape_fixed_fields) ... ok
+test_same_raw_tree_gives_identical_snapshot (tests.test_agent_view.DeterminismTests.test_same_raw_tree_gives_identical_snapshot) ... ok
+test_diff_against_previous_different_window_refused (tests.test_agent_view.DiffTests.test_diff_against_previous_different_window_refused) ... ok
+test_diff_is_deterministic_and_json_roundtrips (tests.test_agent_view.DiffTests.test_diff_is_deterministic_and_json_roundtrips) ... ok
+test_each_delta_type (tests.test_agent_view.DiffTests.test_each_delta_type) ... ok
+test_gone_without_event_and_no_false_gone_on_unavailable (tests.test_agent_view.DiffTests.test_gone_without_event_and_no_false_gone_on_unavailable) ... ok
+test_no_change_gives_empty_deltas (tests.test_agent_view.DiffTests.test_no_change_gives_empty_deltas) ... ok
+test_all_fixture_snapshots_validate (tests.test_agent_view.FixtureIntegrityTests.test_all_fixture_snapshots_validate) ... ok
+test_canonical_json_is_sorted_compact_and_stable (tests.test_agent_view.FixtureIntegrityTests.test_canonical_json_is_sorted_compact_and_stable) ... ok
+test_snapshot_id_matches_canonical_body_hash (tests.test_agent_view.FixtureIntegrityTests.test_snapshot_id_matches_canonical_body_hash) ... ok
+test_tampered_snapshot_id_refused (tests.test_agent_view.FixtureIntegrityTests.test_tampered_snapshot_id_refused) ... ok
+test_two_windows_with_node_counts_above_twenty (tests.test_agent_view.FixtureIntegrityTests.test_two_windows_with_node_counts_above_twenty) ... ok
+test_byte_limit_reached_and_defaults_recorded (tests.test_agent_view.LimitsTests.test_byte_limit_reached_and_defaults_recorded) ... ok
+test_custom_limits_and_hit_flag (tests.test_agent_view.LimitsTests.test_custom_limits_and_hit_flag) ... ok
+test_dense_nodes_hit_the_byte_cap_with_typed_refusal (tests.test_agent_view.LimitsTests.test_dense_nodes_hit_the_byte_cap_with_typed_refusal) ... ok
+test_node_limit_reached (tests.test_agent_view.LimitsTests.test_node_limit_reached) ... ok
+test_deleted_node_without_event_is_gone_delta (tests.test_agent_view.NegativeControlTests.test_deleted_node_without_event_is_gone_delta) ... ok
+test_expired_ttl_marked_stale (tests.test_agent_view.NegativeControlTests.test_expired_ttl_marked_stale) ... ok
+test_layers_are_demoted_not_upgraded (tests.test_agent_view.NegativeControlTests.test_layers_are_demoted_not_upgraded) ... ok
+test_offscreen_nodes_hidden_by_default (tests.test_agent_view.NegativeControlTests.test_offscreen_nodes_hidden_by_default) ... ok
+test_secret_values_never_stored (tests.test_agent_view.NegativeControlTests.test_secret_values_never_stored) ... ok
+test_stale_snapshot_query_demotes_to_unknown (tests.test_agent_view.NegativeControlTests.test_stale_snapshot_query_demotes_to_unknown) ... ok
+test_unknown_is_never_promoted_to_proved (tests.test_agent_view.NegativeControlTests.test_unknown_is_never_promoted_to_proved) ... ok
+test_explain_and_what_can_change (tests.test_agent_view.QueryTests.test_explain_and_what_can_change) ... ok
+test_find_alias_and_node_by_id (tests.test_agent_view.QueryTests.test_find_alias_and_node_by_id) ... ok
+test_query_by_role_name_actions_area (tests.test_agent_view.QueryTests.test_query_by_role_name_actions_area) ... ok
+test_whitespace_normalisation_and_name_search (tests.test_agent_view.QueryTests.test_whitespace_normalisation_and_name_search) ... ok
+test_bad_field_types_and_values_refused (tests.test_agent_view.SchemaValidationTests.test_bad_field_types_and_values_refused) ... ok
+test_json_schema_is_well_formed_and_consistent (tests.test_agent_view.SchemaValidationTests.test_json_schema_is_well_formed_and_consistent) ... ok
+test_make_snapshot_input_validation (tests.test_agent_view.SchemaValidationTests.test_make_snapshot_input_validation) ... ok
+test_missing_or_extra_envelope_keys_refused (tests.test_agent_view.SchemaValidationTests.test_missing_or_extra_envelope_keys_refused) ... ok
+test_node_level_negative_cases (tests.test_agent_view.SchemaValidationTests.test_node_level_negative_cases) ... ok
+test_roundtrip_helpers (tests.test_agent_view.SchemaValidationTests.test_roundtrip_helpers) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.116s
+
+OK

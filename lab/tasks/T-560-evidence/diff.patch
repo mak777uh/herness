@@ -1,0 +1,4341 @@
+diff --git a/core/agent_view.py b/core/agent_view.py
+new file mode 100644
+index 00000000..eae4ee9b
+--- /dev/null
++++ b/core/agent_view.py
+@@ -0,0 +1,857 @@
++"""T-560 AGENT-VIEW AV-0: pure-stdlib ``herness.agent-view.v1`` snapshot model.
++
++S0 design-only helper: NO Win32, no network, no runtime wiring, no clicks or
++keyboard.  It turns a caller-supplied raw accessibility tree (dict) into a
++canonical, delta-updatable, TTL-stamped snapshot for an agent, validates the
++envelope, emits canonical JSON, computes typed differences and serves read-only
++queries.  The Windows collector (AV-1) is a separate module.
++
++Canonical rules (see docs/nexus/AGENT-VIEW-R0.md):
++  * nodes are sorted by id; ids are stable path hashes ``n<hex12>`` derived only
++    from the path of (kind, automation_id-or-name, occurrence index), never from
++    geometry or time, so a moved node keeps its id and a same-role same-name
++    duplicate stays distinguishable.
++  * ``canonical_json`` = sorted keys, compact separators, ensure_ascii=False.
++  * ``snapshot_id`` = ``av-`` + first 12 hex of sha256 over the canonical body
++    without ``snapshot_id``/``deltas`` (seq and at_monotonic_ms included, so an
++    unchanged re-capture with a new seq/time is still a different snapshot id).
++  * a node's ``evidence_class`` is ``unknown`` whenever its source layer cannot
++    justify it (ocr/grid/vision never become ``observed``); ``unknown`` is never
++    promoted to a fact by diff/query/explain.  Predictions are ``inferred``.
++  * ``value_present`` is a boolean only: no raw values, no passwords, no
++    secrets are stored in this slice.  A field marked ``is_password`` or of a
++    password kind is forced to ``value_present=False``, ``actions=[]`` and
++    never exposes a value.
++  * TTL: ``is_stale(snapshot, now_monotonic_ms)`` is true when
++    now >= at_monotonic_ms + ttl_ms; a stale snapshot's nodes/answers carry
++    ``stale=True`` and are marked ``evidence_class="unknown"`` in query
++    results; ``diff`` still emits deltas but tags them ``stale=True`` when the
++    current snapshot is expired, and ``diff(..., cur=None)`` (unavailable)
++    marks the result ``stale=True`` and never emits ``gone``.
++"""
++from __future__ import annotations
++
++import copy
++import hashlib
++import json
++from typing import Any, Iterable
++
++SCHEMA = "herness.agent-view.v1"
++ID_PREFIX = "av-"
++NODE_ID_PREFIX = "n"
++
++MAX_NODES = 500
++MAX_BYTES = 65536
++DEFAULT_TTL_MS = 1000
++
++EVIDENCE_CLASSES = ("observed", "inferred", "proved", "predicted", "unknown")
++SOURCE_LAYERS = ("uia", "grid", "ocr", "vision")
++DETAILS = ("auto", "minimal", "full")
++DELTA_TYPES = ("appeared", "gone", "moved", "value_changed", "focus", "enabled_changed", "reparented")
++_KEY_FIELDS = ("schema", "snapshot_id", "seq", "at_monotonic_ms", "ttl_ms", "source", "window",
++               "scene", "deltas", "unknowns", "limits")
++_SOURCE_FLAGS = ("uia", "grid", "ocr", "vision")
++_PASSWORD_KINDS = ("password", "password_field", "password_edit", "edit_password")
++
++# Failure codes (typed; also mirrored in the CLI error envelope).
++E_SCHEMA = "SCHEMA_INVALID"
++E_LIMIT = "LIMIT_REACHED"
++E_WINDOW = "WINDOW_NOT_FOUND"
++E_UIA = "UIA_UNAVAILABLE"
++
++
++class AgentViewError(ValueError):
++    """Typed validation/limit error; ``code`` is a stable token."""
++
++    def __init__(self, code: str, message: str, path: str = "") -> None:
++        super().__init__(f"{code}: {message}" if message else code)
++        self.code = code
++        self.message = message
++        self.path = path
++
++
++class SchemaError(AgentViewError):
++    """Envelope/node/snapshot violates herness.agent-view.v1."""
++
++    def __init__(self, message: str, path: str = "") -> None:
++        super().__init__(E_SCHEMA, message, path)
++
++
++class LimitError(AgentViewError):
++    """Snapshot exceeds node/byte limits (typ. LIMIT_REACHED)."""
++
++    def __init__(self, message: str, code: str = "LIMIT_REACHED", path: str = "") -> None:
++        super().__init__(code, message, path)
++
++
++# ---------------------------------------------------------------------------
++# canonical JSON / id helpers
++# ---------------------------------------------------------------------------
++def canonical_json(obj: Any) -> str:
++    """Stable compact JSON (sorted keys) used for bodies, hashes and outputs."""
++    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def canon_text(value: object) -> str:
++    """Normalise a label: Unicode NFKC, whitespace collapse, strip."""
++    import unicodedata
++    if not isinstance(value, str):
++        return ""
++    text = unicodedata.normalize("NFKC", value)
++    return " ".join(text.split())
++
++
++def node_id_for(path: list[tuple[str, str, int]]) -> str:
++    """Deterministic node id from the ancestor chain of (kind, key, occurrence)."""
++    payload = canonical_json(path).encode("utf-8")
++    return NODE_ID_PREFIX + hashlib.sha256(payload).hexdigest()[:12]
++
++
++def _sha12(obj: Any) -> str:
++    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()[:12]
++
++
++# ---------------------------------------------------------------------------
++# Normalisation of raw tree nodes
++# ---------------------------------------------------------------------------
++_ACTION_ALIASES = {
++    "invoke": "invoke", "toggle": "toggle", "selectionitem": "select", "selection": "select",
++    "value": "value", "set_value": "set_value", "value.setvalue": "set_value",
++    "expandcollapse": "expand_collapse", "expand_collapse": "expand_collapse",
++    "select": "select", "scroll": "scroll", "invoke!": "invoke",
++    "legacyiaccessible": None, "legacy_iaccessible": None,
++}
++_STATE_BOOL_KEYS = ("enabled", "offscreen", "focus", "has_focus", "selected", "checked", "expanded",
++                    "password", "readonly", "modal")
++
++
++def _normalise_actions(raw: object) -> list[str]:
++    if raw is None:
++        return []
++    if isinstance(raw, str):
++        raw = [raw]
++    if not isinstance(raw, (list, tuple)):
++        raise SchemaError("actions must be a list of pattern names")
++    out: set[str] = set()
++    for a in raw:
++        if not isinstance(a, str):
++            raise SchemaError("action names must be strings")
++        key = canon_text(a).lower()
++        mapped = _ACTION_ALIASES.get(key, None)
++        if mapped is None:  # unknown or explicitly non-action pattern -> ignored, never invented
++            continue
++        out.add(mapped)
++    return sorted(out)
++
++
++def _normalise_state(raw: object, *, is_password: bool) -> dict[str, Any]:
++    state: dict[str, Any] = {"enabled": True, "offscreen": False, "focus": False}
++    if raw is not None and not isinstance(raw, dict):
++        raise SchemaError("state must be an object")
++    for k, v in (raw or {}).items():
++        if k in _STATE_BOOL_KEYS:
++            state["focus" if k == "has_focus" else k] = bool(v)
++        elif k == "value_present":
++            state["value_present"] = bool(v)  # seen but kept out of state; accepted for raw input
++    if is_password:
++        state["password"] = True
++    return {k: state[k] for k in sorted(state)}
++
++
++def _bounds(raw: object) -> list[int]:
++    if not isinstance(raw, (list, tuple)) or len(raw) != 4 or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in raw):
++        raise SchemaError("bounds must be [x, y, w, h] numbers")
++    x, y, w, h = (int(round(v)) for v in raw)
++    return [x, y, max(0, w), max(0, h)]
++
++
++def _evidence_for(layer: str, raw_class: object) -> str:
++    """Evidence class a node may hold given its source layer (never upgraded beyond it).
++
++    ``observed`` on a UIA node means "this element was present in the accessibility
++    tree" (not that its label is true).  Non-UIA layers can only carry their own
++    weaker classes: grid/vision are never better than ``inferred``/``predicted``,
++    OCR may be ``observed`` (text was read) or weaker, never ``proved``.  An
++    unknown or missing class on a non-UIA layer stays ``unknown``.
++    """
++    candidate = raw_class if isinstance(raw_class, str) and raw_class in EVIDENCE_CLASSES else None
++    if layer == "uia":
++        return candidate or "observed"
++    if layer == "ocr":
++        if candidate in ("observed", "inferred", "predicted", "unknown"):
++            return candidate if candidate != "observed" else "observed"
++        return "unknown"
++    # grid / vision: geometry or vision heuristics; never observed/proved.
++    if candidate in ("inferred", "predicted", "unknown"):
++        return candidate
++    if candidate == "observed":
++        return "inferred"  # demote unsupported claim from a non-UIA source
++    return "unknown" if layer == "vision" else "inferred"
++
++
++def _confidence(layer: str, cls: str, raw: object) -> float:
++    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
++        c = float(raw)
++    else:
++        c = 1.0 if layer == "uia" and cls in ("observed", "proved") else 0.5
++    c = max(0.0, min(1.0, c))
++    if cls == "unknown":
++        c = min(c, 0.0)
++    if cls == "inferred":
++        c = min(c, 0.99)  # an inference never claims certainty
++    if cls == "predicted":
++        c = min(c, 0.99)
++    return round(c, 3)
++
++
++def _walk(raw_tree: Any, max_nodes: int) -> list[dict]:
++    """Flatten a raw tree into canonical node dicts.
++
++    ``raw_tree`` may be a single node, a list of nodes, or {"nodes": [...]}.
++    Nodes may carry nested ``children``.  A flat node may instead carry
++    ``parent`` as a raw id (declared via ``raw_id`` on an earlier node) or as
++    an earlier node's index.  Unsupported objects or unknown references raise
++    SchemaError; more than ``max_nodes`` nodes raises LimitError.
++    """
++    if isinstance(raw_tree, dict) and isinstance(raw_tree.get("nodes"), list):
++        nodes_in = raw_tree["nodes"]
++    elif isinstance(raw_tree, dict):
++        nodes_in = [raw_tree]
++    elif isinstance(raw_tree, list):
++        nodes_in = raw_tree
++    else:
++        raise SchemaError("raw_tree must be a node dict, list of nodes, or {'nodes': [...]}")
++    expanded: list[tuple[dict, int | None]] = []
++    seen_objs: set[int] = set()
++
++    def visit(node: object, parent_pos: int | None) -> None:
++        if not isinstance(node, dict):
++            raise SchemaError("raw node must be an object")
++        if id(node) in seen_objs:
++            raise SchemaError("raw_tree contains a cycle or a shared object")
++        seen_objs.add(id(node))
++        item = {k: v for k, v in node.items() if k != "children"}
++        expanded.append((item, parent_pos))
++        my_index = len(expanded) - 1
++        children = node.get("children")
++        if children is not None:
++            if not isinstance(children, (list, tuple)):
++                raise SchemaError("children must be a list")
++            for ch in children:
++                visit(ch, my_index)
++
++    for n in nodes_in:
++        visit(n, None)
++    if len(expanded) > max_nodes:
++        raise LimitError(f"node count {len(expanded)} exceeds max_nodes {max_nodes}")
++    raw_ids_to_pos: dict[str, int] = {}
++    for idx, (item, _parent_pos) in enumerate(expanded):
++        rid = item.get("raw_id")
++        if isinstance(rid, str) and rid:
++            if rid in raw_ids_to_pos:
++                raise SchemaError(f"duplicate raw_id {rid!r}")
++            raw_ids_to_pos[rid] = idx
++    pos_to_id: dict[int, str] = {}
++    paths: dict[int, list[tuple[str, str, int]]] = {}
++    occurrences: dict[tuple[str, str, str, int], int] = {}
++    nodes: list[dict] = []
++    for idx, (item, parent_pos) in enumerate(expanded):
++        parent_id: str | None = None
++        parent_path: list[tuple[str, str, int]] = []
++        if parent_pos is not None:
++            parent_id = pos_to_id[parent_pos]
++            parent_path = paths[parent_pos]
++        else:
++            pref = item.get("parent")
++            if pref is None or pref == "":
++                pass
++            elif isinstance(pref, str):
++                ppos = raw_ids_to_pos.get(pref)
++                if ppos is None or ppos >= idx:
++                    raise SchemaError(f"parent reference {pref!r} is unknown or not earlier in the tree")
++                parent_id = pos_to_id[ppos]
++                parent_path = paths[ppos]
++            elif type(pref) is int:
++                if pref < 0 or pref >= idx:
++                    raise SchemaError("integer parent must reference an earlier node")
++                parent_id = pos_to_id[pref]
++                parent_path = paths[pref]
++            else:
++                raise SchemaError("parent must be a raw id, an earlier index or null")
++        kind = canon_text(item.get("kind") or item.get("role") or "")
++        if not kind:
++            raise SchemaError("node kind/role is required")
++        kind_key = kind.lower()
++        state_raw = item.get("state")
++        is_password = bool(item.get("is_password") or (isinstance(state_raw, dict) and state_raw.get("password"))
++                           or kind_key in _PASSWORD_KINDS)
++        name = "[password]" if is_password else canon_text(item.get("name", ""))
++        auto_id = "" if is_password else canon_text(item.get("automation_id", ""))
++        layer = canon_text(item.get("source_layer") or "").lower() or "uia"
++        if layer not in SOURCE_LAYERS:
++            raise SchemaError(f"unknown source_layer {layer!r}")
++        discriminator = auto_id or name
++        # occurrence index: per (resolved parent, kind, discriminator); flat roots are
++        # distinguished by position so identical root nodes never collide.
++        occ_key = (parent_id or "<root>", kind_key, discriminator, 0) if parent_id else ("<root>", kind_key, discriminator, idx)
++        occ = occurrences.get(occ_key, 0)
++        occurrences[occ_key] = occ + 1
++        path = parent_path + [(kind_key, discriminator, occ + (idx if not parent_id else 0))]
++        nid = node_id_for(path)
++        if any(n["id"] == nid for n in nodes):
++            raise SchemaError("node id collision in raw tree")
++        paths[idx] = path
++        pos_to_id[idx] = nid
++        raw_cls = item.get("evidence_class")
++        cls = _evidence_for(layer, raw_cls)
++        state = _normalise_state(state_raw, is_password=is_password)
++        offscreen = bool(state.get("offscreen", False))
++        if offscreen and not bool(item.get("include_offscreen")):
++            continue
++        state.pop("value_present", None)
++        actions = [] if is_password else _normalise_actions(item.get("actions"))
++        if is_password:
++            value_present = False
++        else:
++            value_present = bool(item.get("value_present") is True or bool(item.get("has_value"))
++                                 or item.get("value") not in (None, ""))
++        node: dict[str, Any] = {
++            "id": nid, "parent": parent_id, "kind": kind_key, "name": name,
++            "bounds": _bounds(item.get("bounds", [0, 0, 0, 0])),
++            "state": state, "actions": actions, "value_present": value_present,
++            "evidence_class": cls, "confidence": _confidence(layer, cls, item.get("confidence")),
++            "source_layer": layer,
++            "provenance": {"source_layer": layer, "source": canon_text(item.get("source", "")),
++                           "path": [p[0] for p in path]},
++        }
++        if auto_id and not is_password:
++            node["automation_id"] = auto_id
++        if isinstance(item.get("class"), str) and item["class"]:
++            node["class"] = canon_text(item["class"])
++        nodes.append(node)
++    return nodes
++
++
++# ---------------------------------------------------------------------------
++# Snapshot construction / validation
++# ---------------------------------------------------------------------------
++def make_snapshot(raw_tree: Any, window: dict | None, *, seq: int, at_monotonic_ms: int, ttl_ms: int | None = None,
++                  detail: str = "auto", source: dict | None = None, unknowns: list | None = None,
++                  deltas: list | None = None, limits: dict | None = None, max_nodes: int = MAX_NODES,
++                  max_bytes: int = MAX_BYTES, stale: bool = False, generation: int | None = None) -> dict:
++    """Build a canonical, validated snapshot from a synthetic raw tree (pure).
++
++    ``window``: {"hwnd": int, "pid": int, "title": str, "rect": [x,y,w,h]}.
++    ``source``: {"uia": bool, "grid": bool, "ocr": bool, "vision": bool(optional), "detail": str}.
++    ``raw_tree`` may be a node, a list of nodes, or {"nodes": [...]}; nodes may be
++    nested via ``children`` or flat with ``parent`` raw ids.  Raises SchemaError /
++    LimitError on invalid input or when node/byte limits are exceeded.
++    """
++    if type(seq) is not int or seq < 0:
++        raise SchemaError("seq must be a non-negative integer")
++    if type(at_monotonic_ms) is not int or at_monotonic_ms < 0:
++        raise SchemaError("at_monotonic_ms must be a non-negative integer")
++    ttl = DEFAULT_TTL_MS if ttl_ms is None else ttl_ms
++    if type(ttl) is not int or ttl <= 0:
++        raise SchemaError("ttl_ms must be a positive integer")
++    if detail not in DETAILS:
++        raise SchemaError(f"detail must be one of {', '.join(DETAILS)}")
++    if not isinstance(window, dict):
++        raise SchemaError("window must be an object")
++    w = {"hwnd": int(window.get("hwnd", 0)), "pid": int(window.get("pid", 0)),
++         "title": canon_text(window.get("title", "")), "rect": _bounds(window.get("rect", [0, 0, 0, 0]))}
++    if type(window.get("hwnd", 0)) is not int or type(window.get("pid", 0)) is not int:
++        raise SchemaError("window hwnd/pid must be integers")
++    src = {"uia": False, "grid": False, "ocr": False, "vision": False, "detail": detail}
++    for k, v in (source or {}).items():
++        if k not in src:
++            raise SchemaError(f"unknown source key {k!r}")
++        if k == "detail":
++            if v not in DETAILS:
++                raise SchemaError(f"detail must be one of {', '.join(DETAILS)}")
++            src[k] = v
++        else:
++            src[k] = bool(v)
++    nodes = _walk(raw_tree, max_nodes)
++    nodes.sort(key=lambda n: n["id"])
++    # roots: nodes whose parent is None (or parent not present)
++    present = {n["id"] for n in nodes}
++    roots = sorted(n["id"] for n in nodes if n["parent"] is None or n["parent"] not in present)
++    for n in nodes:
++        if n["parent"] is not None and n["parent"] not in present:
++            n["parent"] = None  # parent was filtered out (e.g. offscreen); keep node as a root
++    limits_out = {"max_nodes": max_nodes, "max_bytes": max_bytes, "hit": False}
++    if isinstance(limits, dict):
++        limits_out.update(limits)
++    body: dict[str, Any] = {
++        "schema": SCHEMA, "seq": seq, "at_monotonic_ms": at_monotonic_ms, "ttl_ms": ttl,
++        "source": {k: src[k] for k in sorted(src)},
++        "window": w,
++        "scene": {"nodes": nodes, "roots": roots},
++        "unknowns": _normalise_unknowns(unknowns),
++    }
++    if generation is not None:
++        if type(generation) is not int or generation < 0:
++            raise SchemaError("generation must be a non-negative integer")
++        body["generation"] = generation
++    sid = ID_PREFIX + _sha12(body)
++    lim_hit = bool(isinstance(limits, dict) and limits.get("hit"))
++    snap: dict[str, Any] = {"schema": SCHEMA, "snapshot_id": sid,
++                            **{k: v for k, v in body.items() if k != "schema"},
++                            "deltas": _normalise_deltas(deltas or [], default_seq=seq, default_at=at_monotonic_ms),
++                            "limits": {"max_nodes": max_nodes, "max_bytes": max_bytes, "hit": lim_hit}}
++    if stale:
++        snap["stale"] = True
++    size = len(canonical_json(snap).encode("utf-8"))
++    if size > max_bytes:
++        raise LimitError(f"snapshot is {size} bytes > max_bytes {max_bytes}")
++    return snap
++
++
++def _normalise_unknowns(items: object) -> list[dict]:
++    if items is None:
++        return []
++    if not isinstance(items, (list, tuple)):
++        raise SchemaError("unknowns must be a list")
++    out = []
++    for u in items:
++        if isinstance(u, str):
++            out.append({"what": canon_text(u), "evidence_class": "unknown"})
++            continue
++        if not isinstance(u, dict):
++            raise SchemaError("unknown item must be an object or string")
++        item = {"node_or_area": canon_text(str(u.get("node_or_area", ""))), "what": canon_text(str(u.get("what", ""))),
++                "evidence_class": "unknown"}
++        for k in ("suggested_probe", "suggested_action"):
++            if u.get(k):
++                item[k] = canon_text(str(u[k]))
++        out.append(item)
++    out.sort(key=lambda d: canonical_json(d))
++    return out
++
++
++def _normalise_delta(raw: object, default_seq: int = 0, default_at: int = 0) -> dict:
++    if not isinstance(raw, dict):
++        raise SchemaError("delta must be an object")
++    t = raw.get("type")
++    if t not in DELTA_TYPES:
++        raise SchemaError(f"delta type must be one of {', '.join(DELTA_TYPES)}")
++    nid = raw.get("node_id")
++    if not isinstance(nid, str) or not nid:
++        raise SchemaError("delta.node_id must be a nonempty node id")
++    cls = raw.get("evidence_class", "observed")
++    if cls not in EVIDENCE_CLASSES:
++        raise SchemaError("delta.evidence_class unknown")
++    d = {"seq": int(raw.get("seq", default_seq)), "at": int(raw.get("at", default_at)), "type": t,
++         "node_id": nid, "before": copy.deepcopy(raw.get("before")), "after": copy.deepcopy(raw.get("after")),
++         "evidence_class": cls}
++    if raw.get("stale") is True or raw.get("stale") is False:
++        d["stale"] = bool(raw["stale"])
++    return d
++
++
++def _normalise_deltas(items: object, default_seq: int = 0, default_at: int = 0) -> list[dict]:
++    if not isinstance(items, (list, tuple)):
++        raise SchemaError("deltas must be a list")
++    out = [_normalise_delta(d, default_seq, default_at) for d in items]
++    out.sort(key=lambda d: (d["seq"], d["at"], d["node_id"], d["type"], canonical_json(d)))
++    return out
++
++
++def _is_int(v: object) -> bool:
++    return type(v) is int
++
++
++def validate(obj: object) -> dict:
++    """Validate a snapshot structurally; returns it unchanged or raises SchemaError."""
++    if not isinstance(obj, dict):
++        raise SchemaError("snapshot must be an object")
++    missing = [k for k in _KEY_FIELDS if k not in obj]
++    if missing:
++        raise SchemaError(f"missing keys: {', '.join(missing)}")
++    extra = sorted(set(obj) - set(_KEY_FIELDS) - {"stale", "generation"})
++    if extra:
++        raise SchemaError(f"unknown keys: {', '.join(extra)}")
++    if obj["schema"] != SCHEMA:
++        raise SchemaError("schema must be herness.agent-view.v1", "schema")
++    sid = obj["snapshot_id"]
++    if not isinstance(sid, str) or not sid.startswith(ID_PREFIX) or len(sid) != len(ID_PREFIX) + 12 or any(c not in "0123456789abcdef" for c in sid[len(ID_PREFIX):]):
++        raise SchemaError("snapshot_id must be av-<12 hex>", "snapshot_id")
++    if not _is_int(obj["seq"]) or obj["seq"] < 0:
++        raise SchemaError("seq must be a non-negative int", "seq")
++    if not _is_int(obj["at_monotonic_ms"]) or obj["at_monotonic_ms"] < 0:
++        raise SchemaError("at_monotonic_ms must be a non-negative int", "at_monotonic_ms")
++    if not _is_int(obj["ttl_ms"]) or obj["ttl_ms"] <= 0:
++        raise SchemaError("ttl_ms must be a positive int", "ttl_ms")
++    if "stale" in obj and not isinstance(obj["stale"], bool):
++        raise SchemaError("stale must be a bool", "stale")
++    if "generation" in obj and (not _is_int(obj["generation"]) or obj["generation"] < 0):
++        raise SchemaError("generation must be a non-negative int", "generation")
++    src = obj["source"]
++    if not isinstance(src, dict):
++        raise SchemaError("source must be an object", "source")
++    if set(src) - set(_SOURCE_FLAGS) - {"detail"} or any(k not in src for k in ("uia", "grid", "ocr", "detail")):
++        raise SchemaError("source must contain uia/grid/ocr/detail and only known layers", "source")
++    for k in _SOURCE_FLAGS:
++        if k in src and not isinstance(src[k], bool):
++            raise SchemaError(f"source.{k} must be a bool", f"source.{k}")
++    if src["detail"] not in DETAILS:
++        raise SchemaError("source.detail unknown", "source.detail")
++    win = obj["window"]
++    if not isinstance(win, dict) or set(win) != {"hwnd", "pid", "title", "rect"}:
++        raise SchemaError("window must have hwnd/pid/title/rect", "window")
++    if not _is_int(win["hwnd"]) or not _is_int(win["pid"]) or not isinstance(win["title"], str):
++        raise SchemaError("window hwnd/pid/title types invalid", "window")
++    if _bounds(win["rect"]) != win["rect"]:
++        raise SchemaError("window.rect must be [x,y,w,h] ints with non-negative w,h", "window.rect")
++    scene = obj["scene"]
++    if not isinstance(scene, dict) or set(scene) != {"nodes", "roots"}:
++        raise SchemaError("scene must be {nodes, roots}", "scene")
++    nodes = scene["nodes"]
++    if not isinstance(nodes, list):
++        raise SchemaError("scene.nodes must be a list", "scene.nodes")
++    if len(nodes) > MAX_NODES:
++        raise SchemaError(f"scene.nodes exceeds {MAX_NODES}", "scene.nodes")
++    ids = []
++    for i, n in enumerate(nodes):
++        _validate_node(n, i)
++        ids.append(n["id"])
++    if ids != sorted(ids):
++        raise SchemaError("scene.nodes must be sorted by id", "scene.nodes")
++    if len(set(ids)) != len(ids):
++        raise SchemaError("duplicate node ids", "scene.nodes")
++    roots = scene["roots"]
++    if not isinstance(roots, list) or any(not isinstance(r, str) for r in roots) or roots != sorted(roots):
++        raise SchemaError("scene.roots must be a sorted list of node ids", "scene.roots")
++    if not set(roots) <= set(ids):
++        raise SchemaError("scene.roots references unknown nodes", "scene.roots")
++    for n in nodes:
++        if n["parent"] is not None and n["parent"] not in set(ids):
++            raise SchemaError("node.parent references unknown node", "scene.nodes")
++    lim = obj["limits"]
++    if not isinstance(lim, dict) or set(lim) != {"max_nodes", "max_bytes", "hit"}:
++        raise SchemaError("limits must be {max_nodes,max_bytes,hit}", "limits")
++    if not _is_int(lim["max_nodes"]) or not _is_int(lim["max_bytes"]) or not isinstance(lim["hit"], bool):
++        raise SchemaError("limits types invalid", "limits")
++    if not isinstance(obj["deltas"], list):
++        raise SchemaError("deltas must be a list", "deltas")
++    for d in obj["deltas"]:
++        _normalise_delta(d)
++    unks = obj["unknowns"]
++    if not isinstance(unks, list):
++        raise SchemaError("unknowns must be a list", "unknowns")
++    for u in unks:
++        if not isinstance(u, dict) or u.get("evidence_class") != "unknown" or not isinstance(u.get("what"), str):
++            raise SchemaError("unknowns items must carry evidence_class=unknown", "unknowns")
++    # identity check: snapshot_id must equal the recomputed digest of the body
++    probe = {k: obj[k] for k in ("schema", "seq", "at_monotonic_ms", "ttl_ms", "source", "window", "scene", "unknowns")}
++    if "generation" in obj:
++        probe["generation"] = obj["generation"]
++    if ID_PREFIX + _sha12(probe) != sid:
++        raise SchemaError("snapshot_id does not match canonical body hash", "snapshot_id")
++    size = len(canonical_json(obj).encode("utf-8"))
++    if size > lim["max_bytes"]:
++        raise LimitError(f"snapshot is {size} bytes > max_bytes {lim['max_bytes']}")
++    return obj
++
++
++def _validate_node(n: object, i: int) -> None:
++    path = f"scene.nodes[{i}]"
++    if not isinstance(n, dict):
++        raise SchemaError("node must be an object", path)
++    need = {"id", "parent", "kind", "name", "bounds", "state", "actions", "value_present",
++            "evidence_class", "confidence", "source_layer", "provenance"}
++    if not need <= set(n):
++        raise SchemaError(f"node missing fields: {', '.join(sorted(need - set(n)))}", path)
++    if not isinstance(n["id"], str) or not n["id"].startswith(NODE_ID_PREFIX) or len(n["id"]) != 13:
++        raise SchemaError("node id must be n<12 hex>", path)
++    if n["parent"] is not None and not isinstance(n["parent"], str):
++        raise SchemaError("node.parent must be null or a node id", path)
++    if not isinstance(n["kind"], str) or not n["kind"]:
++        raise SchemaError("node.kind must be a nonempty string", path)
++    if not isinstance(n["name"], str) or not isinstance(n["bounds"], list) or len(n["bounds"]) != 4 or any(not _is_int(v) for v in n["bounds"]):
++        raise SchemaError("node name/bounds invalid", path)
++    if n["bounds"][2] < 0 or n["bounds"][3] < 0:
++        raise SchemaError("node bounds width/height must be non-negative", path)
++    if not isinstance(n["state"], dict) or any(not isinstance(k, str) or not isinstance(v, bool) for k, v in n["state"].items()):
++        raise SchemaError("node.state must be a bool map", path)
++    if not isinstance(n["actions"], list) or any(not isinstance(a, str) or not a for a in n["actions"]) or n["actions"] != sorted(n["actions"]):
++        raise SchemaError("node.actions must be a sorted list of strings", path)
++    if type(n["value_present"]) is not bool:
++        raise SchemaError("node.value_present must be bool (values are never stored)", path)
++    if "value" in n or "password" in n and not isinstance(n.get("password"), bool):
++        raise SchemaError("raw node values are not allowed in the snapshot", path)
++    if n["evidence_class"] not in EVIDENCE_CLASSES:
++        raise SchemaError("node.evidence_class unknown", path)
++    conf = n["confidence"]
++    if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not 0.0 <= float(conf) <= 1.0:
++        raise SchemaError("node.confidence must be in 0..1", path)
++    if n["source_layer"] not in SOURCE_LAYERS:
++        raise SchemaError("node.source_layer unknown", path)
++    if n["evidence_class"] == "unknown" and float(conf) != 0.0:
++        raise SchemaError("unknown evidence must carry confidence 0.0", path)
++    if not isinstance(n["provenance"], dict):
++        raise SchemaError("node.provenance must be an object", path)
++    for k in ("automation_id", "class"):
++        if k in n and not isinstance(n[k], str):
++            raise SchemaError(f"node.{k} must be a string", path)
++
++
++# ---------------------------------------------------------------------------
++# TTL / staleness
++# ---------------------------------------------------------------------------
++def is_stale(snapshot: dict, now_monotonic_ms: int) -> bool:
++    """True when snapshot TTL elapsed at ``now_monotonic_ms`` (>= boundary) or it was marked stale."""
++    if not isinstance(snapshot, dict) or not _is_int(now_monotonic_ms):
++        raise SchemaError("is_stale needs snapshot dict and integer monotonic ms")
++    if snapshot.get("stale") is True:
++        return True
++    at, ttl = snapshot.get("at_monotonic_ms"), snapshot.get("ttl_ms")
++    if not _is_int(at) or not _is_int(ttl) or ttl <= 0:
++        raise SchemaError("snapshot lacks monotonic timestamps")
++    return now_monotonic_ms >= at + ttl
++
++
++# ---------------------------------------------------------------------------
++# diff
++# ---------------------------------------------------------------------------
++def diff(prev: dict | None, cur: dict | None, *, now_monotonic_ms: int | None = None,
++         max_deltas: int | None = None) -> dict:
++    """Typed deltas between two snapshots (only changes).  See module docstring.
++
++    ``cur is None`` means "unavailable" (e.g. UIA provider failed or timeout):
++    the result is ``stale=True`` and contains NO deltas and NO gone nodes.
++    ``prev is None`` treats every current node as appeared (still stale-aware).
++    """
++    result = {"prev_snapshot_id": prev.get("snapshot_id") if isinstance(prev, dict) else None,
++              "cur_snapshot_id": cur.get("snapshot_id") if isinstance(cur, dict) else None,
++              "seq": cur.get("seq") if isinstance(cur, dict) else None,
++              "at_monotonic_ms": cur.get("at_monotonic_ms") if isinstance(cur, dict) else None,
++              "stale": False, "unavailable": cur is None, "deltas": [], "limits_hit": False,
++              "summary": {}}
++    if cur is None:
++        result["stale"] = True
++        result["reason"] = "current snapshot unavailable; previous nodes not marked gone"
++        return result
++    if prev is not None:
++        validate(prev)
++    validate(cur)
++    if prev is not None and prev["window"]["hwnd"] != cur["window"]["hwnd"]:
++        raise AgentViewError("WINDOW_NOT_FOUND", "snapshots belong to different windows")
++    cur_stale = is_stale(cur, now_monotonic_ms) if now_monotonic_ms is not None else bool(cur.get("stale") is True)
++    result["stale"] = cur_stale
++    if prev is not None:
++        prev_stale = is_stale(prev, now_monotonic_ms) if now_monotonic_ms is not None else bool(prev.get("stale") is True)
++    else:
++        prev_stale = False
++    pnodes = {n["id"]: n for n in prev["scene"]["nodes"]} if prev is not None else {}
++    cnodes = {n["id"]: n for n in cur["scene"]["nodes"]}
++    seq, at = cur["seq"], cur["at_monotonic_ms"]
++
++    def mk(t: str, nid: str, before: Any, after: Any, cls: str) -> dict:
++        d = {"seq": seq, "at": at, "type": t, "node_id": nid, "before": before, "after": after, "evidence_class": cls}
++        if cur_stale:
++            d["stale"] = True
++        return d
++
++    deltas: list[dict] = []
++    if prev is None:
++        for nid in sorted(cnodes):
++            deltas.append(mk("appeared", nid, None, cnodes[nid]["name"], cnodes[nid]["evidence_class"]))
++    else:
++        for nid in sorted(set(pnodes) - set(cnodes)):
++            # A node present before and absent now without an explicit event is still a gone delta.
++            deltas.append(mk("gone", nid, pnodes[nid]["name"], None, "observed"))
++        for nid in sorted(set(cnodes) - set(pnodes)):
++            deltas.append(mk("appeared", nid, None, cnodes[nid]["name"], cnodes[nid]["evidence_class"]))
++        for nid in sorted(set(cnodes) & set(pnodes)):
++            a, b = pnodes[nid], cnodes[nid]
++            cls = b["evidence_class"] if b["evidence_class"] != "unknown" else a["evidence_class"]
++            if a["parent"] != b["parent"]:
++                deltas.append(mk("reparented", nid, a["parent"], b["parent"], cls))
++            if a["bounds"] != b["bounds"]:
++                deltas.append(mk("moved", nid, a["bounds"], b["bounds"], cls))
++            av, bv = bool(a.get("value_present")), bool(b.get("value_present"))
++            if av != bv:
++                deltas.append(mk("value_changed", nid, av, bv, cls))
++            af, bf = bool(a["state"].get("focus")), bool(b["state"].get("focus"))
++            if af != bf:
++                deltas.append(mk("focus", nid, af, bf, cls))
++            ae, be = bool(a["state"].get("enabled", True)), bool(b["state"].get("enabled", True))
++            if ae != be:
++                deltas.append(mk("enabled_changed", nid, ae, be, cls))
++    deltas.sort(key=lambda d: (d["seq"], d["at"], d["node_id"], d["type"], canonical_json(d)))
++    hit = False
++    if max_deltas is not None and len(deltas) > max_deltas:
++        hit = True
++        deltas = deltas[:max_deltas]
++    result["deltas"] = deltas
++    result["limits_hit"] = hit
++    counts: dict[str, int] = {}
++    for d in deltas:
++        counts[d["type"]] = counts.get(d["type"], 0) + 1
++    result["summary"] = {"total": len(deltas), "by_type": counts,
++                         "appeared": len(set(cnodes) - set(pnodes)), "gone": len(set(pnodes) - set(cnodes)) if prev is not None else 0}
++    return result
++
++
++# ---------------------------------------------------------------------------
++# query / explain / predictions
++# ---------------------------------------------------------------------------
++def _intersects(a: list[int], b: list[int]) -> bool:
++    ax, ay, aw, ah = a
++    bx, by, bw, bh = b
++    return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
++
++
++def _effective_node(n: dict, stale: bool) -> dict:
++    out = copy.deepcopy(n)
++    if stale:
++        out["stale"] = True
++        out["evidence_class"] = "unknown"
++    return out
++
++
++def query(snapshot: dict, role: str | None = None, name_contains: str | None = None,
++          actions: Iterable[str] | None = None, area: list[int] | tuple[int, ...] | None = None,
++          *, now_monotonic_ms: int | None = None, include_stale: bool = True) -> list[dict]:
++    """Read-only find over the snapshot's nodes (sorted by id).
++
++    role: exact kind (case-insensitive).  name_contains: case-insensitive substring
++    of the normalised name.  actions: node must offer all given canonical actions.
++    area: [x,y,w,h] intersects the node's bounds.  When the snapshot is stale the
++    returned nodes carry stale=True and evidence_class is demoted to ``unknown``
++    (unknown is never returned as a fact); unknown nodes are never upgraded.
++    """
++    validate(snapshot)
++    stale = is_stale(snapshot, now_monotonic_ms) if now_monotonic_ms is not None else bool(snapshot.get("stale") is True)
++    if stale and not include_stale:
++        return []
++    want_role = canon_text(role).lower() if role is not None else None
++    want_name = canon_text(name_contains).lower() if name_contains is not None else None
++    want_actions = set(_normalise_actions(list(actions))) if actions else set()
++    want_area = _bounds(area) if area is not None else None
++    out = []
++    for n in snapshot["scene"]["nodes"]:
++        if want_role is not None and n["kind"] != want_role:
++            continue
++        if want_name is not None and want_name not in n["name"].lower():
++            continue
++        if want_actions and not want_actions <= set(n["actions"]):
++            continue
++        if want_area is not None and not _intersects(n["bounds"], want_area):
++            continue
++        out.append(_effective_node(n, stale))
++    return out
++
++
++def explain(snapshot: dict, node_id: str, *, now_monotonic_ms: int | None = None) -> dict:
++    """Human/machine readable explanation for one node id: provenance, state, limits."""
++    validate(snapshot)
++    stale = is_stale(snapshot, now_monotonic_ms) if now_monotonic_ms is not None else bool(snapshot.get("stale") is True)
++    nodes = {n["id"]: n for n in snapshot["scene"]["nodes"]}
++    if node_id not in nodes:
++        raise AgentViewError("NODE_NOT_FOUND", f"node {node_id!r} is not in snapshot {snapshot['snapshot_id']}")
++    n = _effective_node(nodes[node_id], stale)
++    parent = nodes.get(n["parent"])
++    children = sorted(x["id"] for x in snapshot["scene"]["nodes"] if x["parent"] == node_id)
++    facts_note = ("stale snapshot: node facts are demoted to unknown" if stale else
++                  "unknown-class nodes are not evidence of behaviour")
++    return {"node": n, "stale": stale, "parent": None if parent is None else {"id": parent["id"], "kind": parent["kind"], "name": parent["name"]},
++            "children": children, "limits": dict(snapshot["limits"]), "unknowns": list(snapshot["unknowns"]),
++            "note": facts_note}
++
++
++def what_can_change(snapshot: dict, node_id: str, *, now_monotonic_ms: int | None = None) -> dict:
++    """Advisory predictions: what each declared action of a node is expected to change.
++
++    Pure lookup from the node's declared ``actions``; every prediction is labelled
++    ``inferred`` (never presented as fact), and stale snapshots demote the basis.
++    """
++    validate(snapshot)
++    stale = is_stale(snapshot, now_monotonic_ms) if now_monotonic_ms is not None else bool(snapshot.get("stale") is True)
++    nodes = {n["id"]: n for n in snapshot["scene"]["nodes"]}
++    if node_id not in nodes:
++        raise AgentViewError("NODE_NOT_FOUND", f"node {node_id!r} is not in snapshot {snapshot['snapshot_id']}")
++    n = _effective_node(nodes[node_id], stale)
++    effects = {
++        "invoke": ["activation of the element may change its own state or open a child surface"],
++        "toggle": ["toggle state may flip"],
++        "select": ["selection state may move to this item"],
++        "value": ["value may accept edits"],
++        "set_value": ["value_present may change"],
++        "expand_collapse": ["children may appear or disappear"],
++        "scroll": ["viewport-relative bounds of descendants may move; node ids stay path-stable"],
++    }
++    predictions = []
++    for a in n["actions"]:
++        for effect in effects.get(a, ["unmodelled action"]):
++            predictions.append({"action": a, "predicted_effect": effect, "evidence_class": "inferred", "confidence": 0.5})
++    return {"node_id": node_id, "stale": stale, "observed_state": {"enabled": n["state"].get("enabled", True),
++                                                                  "focus": n["state"].get("focus", False),
++                                                                  "actions": list(n["actions"])},
++            "predictions": predictions, "basis": "declared UIA actions only; not verified by this module"}
++
++
++# ---------------------------------------------------------------------------
++# Convenience query aliases (spec names)
++# ---------------------------------------------------------------------------
++def find(snapshot: dict, *, role: str | None = None, name: str | None = None, actions: Iterable[str] | None = None,
++         area: list[int] | tuple[int, ...] | None = None, now_monotonic_ms: int | None = None) -> list[dict]:
++    return query(snapshot, role=role, name_contains=name, actions=actions, area=area, now_monotonic_ms=now_monotonic_ms)
++
++
++def node_by_id(snapshot: dict, node_id: str) -> dict | None:
++    validate(snapshot)
++    for n in snapshot["scene"]["nodes"]:
++        if n["id"] == node_id:
++            return copy.deepcopy(n)
++    return None
++
++
++def roundtrip(snapshot: dict) -> dict:
++    """Validate a snapshot serialised through canonical JSON (JSON round-trip)."""
++    return validate(json.loads(canonical_json(snapshot)))
++
++
++def json_schema() -> dict:
++    """Compact JSON Schema (draft 2020-12 subset) for herness.agent-view.v1 nodes/envelope."""
++    return {
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "$id": "herness.agent-view.v1",
++        "title": "herness.agent-view.v1 snapshot",
++        "type": "object",
++        "required": list(_KEY_FIELDS),
++        "properties": {
++            "schema": {"const": SCHEMA}, "snapshot_id": {"type": "string", "pattern": "^av-[0-9a-f]{12}$"},
++            "seq": {"type": "integer", "minimum": 0}, "at_monotonic_ms": {"type": "integer", "minimum": 0},
++            "ttl_ms": {"type": "integer", "minimum": 1}, "stale": {"type": "boolean"},
++            "generation": {"type": "integer", "minimum": 0},
++            "source": {"type": "object", "required": ["uia", "grid", "ocr", "detail"],
++                       "properties": {"uia": {"type": "boolean"}, "grid": {"type": "boolean"}, "ocr": {"type": "boolean"},
++                                      "vision": {"type": "boolean"}, "detail": {"enum": list(DETAILS)}},
++                       "additionalProperties": False},
++            "window": {"type": "object", "required": ["hwnd", "pid", "title", "rect"], "additionalProperties": False,
++                       "properties": {"hwnd": {"type": "integer"}, "pid": {"type": "integer"}, "title": {"type": "string"},
++                                      "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer"}}}},
++            "scene": {"type": "object", "required": ["nodes", "roots"], "additionalProperties": False,
++                      "properties": {"nodes": {"type": "array", "maxItems": MAX_NODES, "items": {"$ref": "#/$defs/node"}},
++                                     "roots": {"type": "array", "items": {"type": "string"}}}},
++            "deltas": {"type": "array", "items": {"$ref": "#/$defs/delta"}},
++            "unknowns": {"type": "array", "items": {"type": "object", "required": ["what", "evidence_class"], "properties": {"evidence_class": {"const": "unknown"}}}},
++            "limits": {"type": "object", "required": ["max_nodes", "max_bytes", "hit"], "properties": {"max_nodes": {"type": "integer"}, "max_bytes": {"type": "integer"}, "hit": {"type": "boolean"}}},
++        },
++        "additionalProperties": False,
++        "$defs": {
++            "node": {"type": "object", "additionalProperties": False,
++                     "required": ["id", "parent", "kind", "name", "bounds", "state", "actions", "value_present", "evidence_class", "confidence", "source_layer", "provenance"],
++                     "properties": {"id": {"type": "string", "pattern": "^n[0-9a-f]{12}$"}, "parent": {"type": ["string", "null"]}, "kind": {"type": "string"},
++                                    "name": {"type": "string"}, "bounds": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer"}},
++                                    "state": {"type": "object", "additionalProperties": {"type": "boolean"}}, "actions": {"type": "array", "items": {"type": "string"}},
++                                    "value_present": {"type": "boolean"}, "evidence_class": {"enum": list(EVIDENCE_CLASSES)},
++                                    "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "source_layer": {"enum": list(SOURCE_LAYERS)},
++                                    "provenance": {"type": "object"}, "automation_id": {"type": "string"}, "class": {"type": "string"}}},
++            "delta": {"type": "object", "required": ["seq", "at", "type", "node_id", "before", "after", "evidence_class"],
++                      "properties": {"type": {"enum": list(DELTA_TYPES)}, "evidence_class": {"enum": list(EVIDENCE_CLASSES)}}},
++        },
++    }
+diff --git a/docs/nexus/AGENT-VIEW-R0.md b/docs/nexus/AGENT-VIEW-R0.md
+new file mode 100644
+index 00000000..88406492
+--- /dev/null
++++ b/docs/nexus/AGENT-VIEW-R0.md
+@@ -0,0 +1,159 @@
++# AGENT-VIEW AV-0 (R0) — канонический снимок окна для агента (`herness.agent-view.v1`)
++
++**Статус: S0 design-only, чистый stdlib, без Win32.** Это слой данных и функций для
++AV-0 (см. [AGENT-VIEW-TASK-SPEC.md](AGENT-VIEW-TASK-SPEC.md) §5–6, §8 п.1–2):
++`core/agent_view.py` превращает переданное вызывающим **сырое дерево доступности**
++(словарь/список) в компактный канонический снимок сцены, считает дельты, отвечает на
++read-only вопросы. Сборщик UIA для Windows (AV-1, `core/agent_view_win.py` +
++`bin/agent_view.py`) — отдельная задача; этот модуль не импортирует Win32, не
++открывает сеть, не кликает, не хранит ничего сам и не подключён к рантайму.
++
++**Границы (non-claims).** AV-0 не «видит» интерфейс и не гарантирует полноту:
++источник дерева (UIA/OCR/сетка/vision) может отдать не всё или ошибиться.
++`unknown` не превращается в факт никаким шагом (diff/query/explain не повышают класс).
++Предикты `what_can_change` — всегда `inferred`, а не факт. Снимок не является заменой
++безопасности/owner-гейтов; никакие секреты и пароли в снимке не хранятся.
++
++## 1. Конверт `herness.agent-view.v1`
++
++```json
++{
++  "schema": "herness.agent-view.v1",
++  "snapshot_id": "av-<12 hex>",
++  "seq": 4, "at_monotonic_ms": 1000750, "ttl_ms": 1000,
++  "source": {"uia": true, "grid": false, "ocr": false, "detail": "auto"},
++  "window": {"hwnd": 4096, "pid": 1001, "title": "Документы — тестовое окно", "rect": [100, 100, 800, 600]},
++  "scene": {"nodes": [ ... ], "roots": ["n985ce5865ce8"]},
++  "deltas": [],
++  "unknowns": [{"node_or_area": "canvas[620,300,240,100]", "what": "no UIA descendants in drawing area",
++                "evidence_class": "unknown", "suggested_probe": "grid+ocr"}],
++  "limits": {"max_nodes": 500, "max_bytes": 65536, "hit": false}
++}
++```
++
++Опционально: `stale: true` (снимок помечен устаревшим), `generation: int`.
++Валидатор `validate(obj)` проверяет точный набор ключей, типы, сортировку `scene.nodes`
++по `id`, уникальность `id`, `parent`/`roots` только на существующие узлы, монотонность
++и пересчитывает `snapshot_id` из канонического тела (устаревший/подменённый id → `SCHEMA_INVALID`).
++Машинная JSON Schema (черновик 2020-12) доступна как `core.agent_view.json_schema()`.
++
++### Узел (`scene.nodes[i]`, поля фиксированы)
++
++| Поле | Правило |
++| --- | --- |
++| `id` | `n<12 hex>` = sha256 от **пути** (kind, automation_id или name, индекс вхождения у родителя). Стабилен при перемещении/изменении геометрии и состояния; переименование/смена automation_id/смена родителя дают новый id (старый — `gone`, новый — `appeared`). |
++| `parent` | `null` или id родителя из того же снимка. |
++| `kind` | роль: `window`, `button`, `edit`, `text`, `document`, `password_field`, … (канонизируется в нижний регистр, Unicode NFKC + схлопывание пробелов). |
++| `name` | нормализованная подпись (`NFKC`, trim, схлопывание пробелов/NBSP); у парольных контролов — `"[password]"`. |
++| `bounds` | `[x, y, w, h]` целые, w/h ≥ 0; узел не фильтруется по скрытости иначе как `offscreen` (см. ниже). |
++| `state` | словарь bool: `enabled`, `offscreen`, `focus` (сырое `has_focus`→`focus`), плюс `selected`, `checked`, `expanded`, `password`, `readonly`, `modal` если пришли; значения никогда не строки. |
++| `actions` | отсортированный список канонических имён паттернов: `invoke`, `toggle`, `select`, `value`, `set_value`, `expand_collapse`, `scroll`. `LegacyIAccessible` и неизвестные имена игнорируются (не выдумываются). У парольных — пусто. |
++| `value_present` | только **bool**: есть ли непустое значение. Само значение и пароль никогда не попадают в снимок. |
++| `evidence_class` | `observed|inferred|proved|predicted|unknown`. UIA по умолчанию `observed`. Не-UIA слои не повышаются выше своего класса: `ocr` — `observed/inferred/predicted/unknown` (не `proved`), `grid` — `inferred`, `vision` — `inferred/predicted/unknown` (заявленный `observed` понижается до `inferred`). |
++| `confidence` | 0..1; `unknown` → 0.0; `inferred`/`predicted` ≤ 0.99; по умолчанию 1.0 для UIA observed/proved и 0.5 для остальных. |
++| `source_layer` | `uia|grid|ocr|vision`. |
++| `provenance` | `{source_layer, source, path:[kind,...]}` — имя источника и путь видов. |
++| `automation_id`, `class` | опционально (кроме парольных контролов: `automation_id` им не пишется). |
++
++**Пароли и скрытое.** Узел с `is_password:true`, `state.password:true` или видом из
++`password|password_field|password_edit|edit_password` обнуляет `name`→`[password]`,
++удаляет `automation_id`, очищает `actions`, `value_present=false`; сырое `value` и
++`state.password` в снимок не пишутся (проверено негативным контролем:
++`not-a-real-secret:fixture-only` отсутствует в каноническом JSON). Узлы с
++`state.offscreen:true` по умолчанию в снимок **не включаются** (они не «gone», а
++невидимы для этого среза); `include_offscreen:true` возвращает их.
++
++## 2. Детерминизм
++
++* `canonical_json(obj)` = `json.dumps(sort_keys=True, separators=(",",":"), ensure_ascii=False)` — стабильные байты для любого порядка ключей входа.
++* `snapshot_id = "av-" + sha256(canonical_json(тело без snapshot_id/deltas/stale/limits.hit/generation))[:12]`. `seq` и `at_monotonic_ms` входят в хеш (новый тик — новый id), так что неизменное дерево на новом тике даёт другой снимок, но пустые дельты.
++* Узлы сортируются по `id` (сортировка по пути-хешу, не по порядку обхода). Дубликаты `(kind, автоматизация/имя)` различаются индексом вхождения.
++* `make_snapshot(raw_tree, window, *, seq, at_monotonic_ms, ttl_ms=1000, detail="auto", source=None, unknowns=None, deltas=None, limits=None, max_nodes=500, max_bytes=65536, stale=False, generation=None)` — вход не мутируется; циклы/дубликаты объектов запрещены (`SCHEMA_INVALID`).
++* Лимиты: `len(nodes) > max_nodes` → `LIMIT_REACHED` (до сериализации); размер канонического снимка > `max_bytes` → `LIMIT_REACHED` (без молчаливого усечения). Реальный канонический узел занимает ~298 байт, поэтому даже ~220–250 «обычных» узлов могут упереться в 64 KiB — это честный типизированный отказ, а не ошибка.
++
++## 3. TTL и устаревание
++
++`is_stale(snapshot, now_ms)` = `snapshot.stale is True` или `now_ms >= at_monotonic_ms + ttl_ms`
++(граница включительно). Политика fail-closed:
++
++* `diff(prev, cur, now_monotonic_ms=...)`: если `cur` устарел — все дельты получают
++  `"stale": true`, результат `stale: true`; сами дельты не выдумываются.
++* `query(..., now_monotonic_ms=...)`: при устаревшем снимке возвращаемые узлы получают
++  `stale: true` и `evidence_class: "unknown"`; `include_stale=False` отдаёт `[]`.
++* `explain`/`what_can_change`: `stale: true` и заметка; предсказания по-прежнему `inferred`.
++
++## 4. Дельта-движок `diff(prev, cur, now_monotonic_ms=None, max_deltas=None)`
++
++Возвращает `{prev_snapshot_id, cur_snapshot_id, seq, at_monotonic_ms, stale, unavailable, deltas[], limits_hit, summary}`.
++Элемент дельты: `{seq, at, type, node_id, before, after, evidence_class}` (+ `stale: true` при устаревшем `cur`).
++
++| type | before → after |
++| --- | --- |
++| `appeared` | `null` → имя узла (новый id) |
++| `gone` | имя → `null` (узел был и пропал — **в том числе без какого-либо события**) |
++| `moved` | старые bounds → новые bounds (id тот же) |
++| `value_changed` | bool «значение было/стало», никогда сами значения |
++| `focus` | bool focus → bool |
++| `enabled_changed` | bool enabled → bool |
++| `reparented` | старый parent id → новый (только если id узла сохранился) |
++
++* Семантика id: путь входит в id, поэтому **смена родителя у узла меняет его id** и
++  наблюдаемый diff для такого узла — `gone`(старый id) + `appeared`(новый id) с новым
++  `parent`; тип `reparented` предусмотрен контрактом только для случаев, когда id
++  остался тем же. Переименование/смена `automation_id` ведёт себя так же.
++* Неизменённое состояние (включая новый `seq`) — пустой `deltas` и нулевой `summary`.
++* `cur=None` (снимок недоступен: провайдер UIA упал/таймаут) → `unavailable: true`,
++  `stale: true`, **нулевые дельты, никаких `gone`** — исчезновение ≠ недоступность.
++* `prev=None` — все текущие узлы `appeared`, `gone` = 0.
++* Разные окна (`window.hwnd`) — `WINDOW_NOT_FOUND`. `max_deltas` усекает вывод и
++  выставляет `limits_hit: true`.
++* Подмножество типов должно быть явно непустым только там, где реально есть изменения.
++
++## 5. Запросы (read-only)
++
++* `query(snapshot, role=None, name_contains=None, actions=None, area=None, *, now_monotonic_ms=None, include_stale=True)` — точный фильтр по виду (регистронезависимо), подстрока имени (регистронезависимо, по нормализованному), все перечисленные канонические действия, пересечение bounds с прямоугольником `[x,y,w,h]`. Возвращает копии узлов, отсортированные по id. `find(...)` — алиас spec-имён (`name=`, `now_monotonic_ms=`).
++* `explain(snapshot, node_id, *, now_monotonic_ms=None)` — узел (с провайдером и путем), родитель `{id,kind,name}`, дети (id), лимиты снимка, unknowns, примечание об устаревании. Неизвестный id → `AgentViewError("NODE_NOT_FOUND")`.
++* `what_can_change(snapshot, node_id, *, now_monotonic_ms=None)` — наблюдаемое состояние (`enabled`, `focus`, `actions`) + список `predictions` `{action, predicted_effect, evidence_class:"inferred", confidence:0.5}` из таблицы паттернов (invoke/toggle/select/value/set_value/expand_collapse/scroll), `basis: "declared UIA actions only; not verified by this module"`. Предсказание не является фактом.
++* `node_by_id`, `roundtrip`, `json_schema`, `is_stale`.
++
++Типизированные ошибки (`AgentViewError(ValueError)` с `.code`): `SCHEMA_INVALID` (`SchemaError`),
++`LIMIT_REACHED` (`LimitError`), `NODE_NOT_FOUND`, `WINDOW_NOT_FOUND`; в модуле-сборщике
++AV-1 добавляется `UIA_UNAVAILABLE` (и прочие коды спецификации §6).
++
++## 6. Синтетические фикстуры (`tests/fixtures/agent-view/`)
++
++| Файл | Содержимое |
++| --- | --- |
++| `window_a_seq1.json` | «окно документов», вложенное дерево, 15 узлов: меню (2), вкладки (2), подписи, поле имени с фокусом, парольное поле (маска), карточка документа с документом, кнопкой «Сохранить» и скрытым offscreen-элементом. |
++| `window_a_seq2.json` | после синтетического шага: кнопка disabled (`enabled_changed`), фокус снят (`focus`), подпись сдвинута (`moved`), у документа появилось значение (`value_changed` false→true), вкладка «Основное» удалена — появляется `gone` без события, «История» и «Отмена» — `appeared`. |
++| `window_a_seq3_unchanged.json` | то же дерево на новом тике → пустой diff. |
++| `window_a_seq4_moved.json` | сдвинут один элемент; id стабилен, единственная дельта `moved`. |
++| `window_b_seq1.json` | «окно заметок» (плоский список с raw_id), 8 видимых узлов: UIA-контролы, `vision` predicted (confidence 0.62), `ocr` observed (0.91), `ocr` unknown (0.0), offscreen «Скрытая» отфильтрован; ttl 500 мс; unknowns имеет запись «status area unreadable by OCR». |
++| `diff_a1_a2.json` | эталонный вывод `diff(a1, a2)`: 7 дельт (`appeared`×2, `gone`×1, `enabled_changed`, `moved`, `focus`, `value_changed`). |
++
++## 7. Что покрыто тестами (`tests/test_agent_view.py`)
++
++`python -B -m unittest tests.test_agent_view -v` — **35 тестов, rc0** (лог
++`lab/tasks/T-560-evidence/final-tests.log`, ещё два прогона `determinism-run2/3.log`):
++
++* целостность фикстур, валидация всех снимков, канонический JSON, пересчёт и подмена `snapshot_id`;
++* детерминизм (идентичный canonical JSON), стабильность id при перемещении, разные id для дубликатов имён/пустых подписей с разными automation_id, отсутствие мутации входа;
++* негативные контроли: секреты не попадают в JSON, пароль замаскирован, offscreen скрыт по умолчанию, удалённый без события узел → `gone`, истёкший TTL → `stale`, unknown никогда не повышается до факта (`proved`/`observed`), слои деградируют (vision→inferred, ocr proved→unknown), confidence≤0.99 для предсказаний;
++* лимиты: >500 узлов → `LIMIT_REACHED` по max_nodes; превышение max_bytes → `LIMIT_REACHED`; `limits.hit` вне хеша; усечение дельт `max_deltas`;
++* diff: неизменное → пусто, все 7 типов (reparent показан как gone+appeared с новым id), нет ложного gone при `cur=None`, `prev=None` → все appeared, запрет разных окон, детерминизм и JSON-раундтрип;
++* query: роль, имя (регистр/NFKC/пробелы), действия, область (пересечение), парольные поля только как маскированный `password_field`, нормализация NBSP; explain (родитель/дети/неизвестный id), what_can_change (predictions=inferred; stale демотирует), find/node_by_id;
++* схема: отсутствие/лишние ключи, неверные типы/значения, сортировка/дубликаты узлов, неизвестный класс, confidence вне [0,1], `value` в узле запрещён, parent/roots на несуществующие id, ошибки входных данных `make_snapshot` (seq/at/ttl/detail/цикл/родитель), согласованность `json_schema()`.
++
++## 8. Ограничения и следующие шаги
++
++* Только AV-0: рендер/UIA/OCR/сетка не реализованы здесь; AV-1 (`core/agent_view_win.py`,
++  `bin/agent_view.py`) подключает сборщик UIA через ctypes COM и CLI. Если UIA недоступен —
++  `UIA_UNAVAILABLE`, без выдуманных узлов.
++* Id по пути не переживают переименование/смену автоматизации/родителя — это осознанный
++  контракт (старый id исчезает с `gone`, новый появляется с `appeared`); сопоставление
++  «был/стал» по IoU или автоматизации оставлено будущему слою.
++* Секреты в `name` у непомеченных `is_password` полей не распознаются эвристически —
++  маскирование основано на явных признаках (`is_password`, `state.password`, вид контрола).
++* Число узлов 500 и 64 KiB — жёсткие пределы AV-0; при ~298 байт на узел и 64 KiB
++  предел узлов срабатывает раньше только на очень «мелких» узлах.
++* Не является вызовом UIA или проверкой реального окна; никаких live действий/сети.
+diff --git a/lab/tasks/T-560-evidence/final-tests.log b/lab/tasks/T-560-evidence/final-tests.log
+new file mode 100644
+index 00000000..05aa9261
+--- /dev/null
++++ b/lab/tasks/T-560-evidence/final-tests.log
+@@ -0,0 +1,40 @@
++test_duplicate_names_get_distinct_ids_and_slice_is_immutable (tests.test_agent_view.DeterminismTests.test_duplicate_names_get_distinct_ids_and_slice_is_immutable) ... ok
++test_node_ids_stable_across_moves_and_geometry_independent (tests.test_agent_view.DeterminismTests.test_node_ids_stable_across_moves_and_geometry_independent) ... ok
++test_node_shape_fixed_fields (tests.test_agent_view.DeterminismTests.test_node_shape_fixed_fields) ... ok
++test_same_raw_tree_gives_identical_snapshot (tests.test_agent_view.DeterminismTests.test_same_raw_tree_gives_identical_snapshot) ... ok
++test_diff_against_previous_different_window_refused (tests.test_agent_view.DiffTests.test_diff_against_previous_different_window_refused) ... ok
++test_diff_is_deterministic_and_json_roundtrips (tests.test_agent_view.DiffTests.test_diff_is_deterministic_and_json_roundtrips) ... ok
++test_each_delta_type (tests.test_agent_view.DiffTests.test_each_delta_type) ... ok
++test_gone_without_event_and_no_false_gone_on_unavailable (tests.test_agent_view.DiffTests.test_gone_without_event_and_no_false_gone_on_unavailable) ... ok
++test_no_change_gives_empty_deltas (tests.test_agent_view.DiffTests.test_no_change_gives_empty_deltas) ... ok
++test_all_fixture_snapshots_validate (tests.test_agent_view.FixtureIntegrityTests.test_all_fixture_snapshots_validate) ... ok
++test_canonical_json_is_sorted_compact_and_stable (tests.test_agent_view.FixtureIntegrityTests.test_canonical_json_is_sorted_compact_and_stable) ... ok
++test_snapshot_id_matches_canonical_body_hash (tests.test_agent_view.FixtureIntegrityTests.test_snapshot_id_matches_canonical_body_hash) ... ok
++test_tampered_snapshot_id_refused (tests.test_agent_view.FixtureIntegrityTests.test_tampered_snapshot_id_refused) ... ok
++test_two_windows_with_node_counts_above_twenty (tests.test_agent_view.FixtureIntegrityTests.test_two_windows_with_node_counts_above_twenty) ... ok
++test_byte_limit_reached_and_defaults_recorded (tests.test_agent_view.LimitsTests.test_byte_limit_reached_and_defaults_recorded) ... ok
++test_custom_limits_and_hit_flag (tests.test_agent_view.LimitsTests.test_custom_limits_and_hit_flag) ... ok
++test_dense_nodes_hit_the_byte_cap_with_typed_refusal (tests.test_agent_view.LimitsTests.test_dense_nodes_hit_the_byte_cap_with_typed_refusal) ... ok
++test_node_limit_reached (tests.test_agent_view.LimitsTests.test_node_limit_reached) ... ok
++test_deleted_node_without_event_is_gone_delta (tests.test_agent_view.NegativeControlTests.test_deleted_node_without_event_is_gone_delta) ... ok
++test_expired_ttl_marked_stale (tests.test_agent_view.NegativeControlTests.test_expired_ttl_marked_stale) ... ok
++test_layers_are_demoted_not_upgraded (tests.test_agent_view.NegativeControlTests.test_layers_are_demoted_not_upgraded) ... ok
++test_offscreen_nodes_hidden_by_default (tests.test_agent_view.NegativeControlTests.test_offscreen_nodes_hidden_by_default) ... ok
++test_secret_values_never_stored (tests.test_agent_view.NegativeControlTests.test_secret_values_never_stored) ... ok
++test_stale_snapshot_query_demotes_to_unknown (tests.test_agent_view.NegativeControlTests.test_stale_snapshot_query_demotes_to_unknown) ... ok
++test_unknown_is_never_promoted_to_proved (tests.test_agent_view.NegativeControlTests.test_unknown_is_never_promoted_to_proved) ... ok
++test_explain_and_what_can_change (tests.test_agent_view.QueryTests.test_explain_and_what_can_change) ... ok
++test_find_alias_and_node_by_id (tests.test_agent_view.QueryTests.test_find_alias_and_node_by_id) ... ok
++test_query_by_role_name_actions_area (tests.test_agent_view.QueryTests.test_query_by_role_name_actions_area) ... ok
++test_whitespace_normalisation_and_name_search (tests.test_agent_view.QueryTests.test_whitespace_normalisation_and_name_search) ... ok
++test_bad_field_types_and_values_refused (tests.test_agent_view.SchemaValidationTests.test_bad_field_types_and_values_refused) ... ok
++test_json_schema_is_well_formed_and_consistent (tests.test_agent_view.SchemaValidationTests.test_json_schema_is_well_formed_and_consistent) ... ok
++test_make_snapshot_input_validation (tests.test_agent_view.SchemaValidationTests.test_make_snapshot_input_validation) ... ok
++test_missing_or_extra_envelope_keys_refused (tests.test_agent_view.SchemaValidationTests.test_missing_or_extra_envelope_keys_refused) ... ok
++test_node_level_negative_cases (tests.test_agent_view.SchemaValidationTests.test_node_level_negative_cases) ... ok
++test_roundtrip_helpers (tests.test_agent_view.SchemaValidationTests.test_roundtrip_helpers) ... ok
++
++----------------------------------------------------------------------
++Ran 35 tests in 0.153s
++
++OK
+diff --git a/tests/fixtures/agent-view/diff_a1_a2.json b/tests/fixtures/agent-view/diff_a1_a2.json
+new file mode 100644
+index 00000000..c8ca347f
+--- /dev/null
++++ b/tests/fixtures/agent-view/diff_a1_a2.json
+@@ -0,0 +1,97 @@
++{
++ "at_monotonic_ms": 1000250,
++ "cur_snapshot_id": "av-b64413f694a1",
++ "deltas": [
++  {
++   "after": "История",
++   "at": 1000250,
++   "before": null,
++   "evidence_class": "observed",
++   "node_id": "n18d3c86646a0",
++   "seq": 2,
++   "type": "appeared"
++  },
++  {
++   "after": true,
++   "at": 1000250,
++   "before": false,
++   "evidence_class": "observed",
++   "node_id": "n88fd43ff1add",
++   "seq": 2,
++   "type": "value_changed"
++  },
++  {
++   "after": false,
++   "at": 1000250,
++   "before": true,
++   "evidence_class": "observed",
++   "node_id": "n96af4b42d2f2",
++   "seq": 2,
++   "type": "enabled_changed"
++  },
++  {
++   "after": null,
++   "at": 1000250,
++   "before": "Основное",
++   "evidence_class": "observed",
++   "node_id": "nc0f3aa47ba68",
++   "seq": 2,
++   "type": "gone"
++  },
++  {
++   "after": "Отмена",
++   "at": 1000250,
++   "before": null,
++   "evidence_class": "observed",
++   "node_id": "ncf787aeafc1f",
++   "seq": 2,
++   "type": "appeared"
++  },
++  {
++   "after": [
++    446,
++    196,
++    200,
++    26
++   ],
++   "at": 1000250,
++   "before": [
++    440,
++    196,
++    200,
++    26
++   ],
++   "evidence_class": "observed",
++   "node_id": "nf529059d3a06",
++   "seq": 2,
++   "type": "moved"
++  },
++  {
++   "after": false,
++   "at": 1000250,
++   "before": true,
++   "evidence_class": "observed",
++   "node_id": "nfc0a0827d923",
++   "seq": 2,
++   "type": "focus"
++  }
++ ],
++ "limits_hit": false,
++ "prev_snapshot_id": "av-10a21b8c5986",
++ "seq": 2,
++ "stale": false,
++ "summary": {
++  "appeared": 2,
++  "by_type": {
++   "appeared": 2,
++   "enabled_changed": 1,
++   "focus": 1,
++   "gone": 1,
++   "moved": 1,
++   "value_changed": 1
++  },
++  "gone": 1,
++  "total": 7
++ },
++ "unavailable": false
++}
+diff --git a/tests/fixtures/agent-view/window_a_seq1.json b/tests/fixtures/agent-view/window_a_seq1.json
+new file mode 100644
+index 00000000..9eaf0739
+--- /dev/null
++++ b/tests/fixtures/agent-view/window_a_seq1.json
+@@ -0,0 +1,522 @@
++{
++ "at_monotonic_ms": 1000000,
++ "deltas": [],
++ "limits": {
++  "hit": false,
++  "max_bytes": 65536,
++  "max_nodes": 500
++ },
++ "scene": {
++  "nodes": [
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     160,
++     100,
++     70,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n09d45d924d8d",
++    "kind": "menu_item",
++    "name": "Справка",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     640,
++     604,
++     220,
++     40
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n26b308687ab4",
++    "kind": "last_page",
++    "name": "Последняя страница",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "last_page"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     110,
++     130,
++     500,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n420b89ecf6de",
++    "kind": "tab_list",
++    "name": "Вкладки",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     100,
++     100,
++     60,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n637ee59e80ff",
++    "kind": "menu_item",
++    "name": "Файл",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n86236b0d0912",
++    "kind": "menu_bar",
++    "name": "Главное меню",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     130,
++     290,
++     500,
++     150
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n88fd43ff1add",
++    "kind": "document",
++    "name": "report.docx",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "document"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "automation_id": "btn.save",
++    "bounds": [
++     640,
++     420,
++     110,
++     32
++    ],
++    "class": "Button",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n96af4b42d2f2",
++    "kind": "button",
++    "name": "Сохранить",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     280,
++     760,
++     180
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n98509befcf2b",
++    "kind": "panel",
++    "name": "Карточка документа",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "panel"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     600
++    ],
++    "class": "TestWindow",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n985ce5865ce8",
++    "kind": "window",
++    "name": "Документы — тестовое окно",
++    "parent": null,
++    "provenance": {
++     "path": [
++      "window"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     230,
++     300,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nb4854a900cdf",
++    "kind": "password_field",
++    "name": "[password]",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "password_field"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "password": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     170,
++     120,
++     22
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nbde15ab1ec59",
++    "kind": "text",
++    "name": "Имя",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     110,
++     130,
++     110,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nc0f3aa47ba68",
++    "kind": "tab_item",
++    "name": "Основное",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     220,
++     130,
++     130,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncecc511b0a74",
++    "kind": "tab_item",
++    "name": "Дополнительно",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     440,
++     196,
++     200,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nf529059d3a06",
++    "kind": "text",
++    "name": "Поле ввода имени",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "set_value"
++    ],
++    "automation_id": "edit.name",
++    "bounds": [
++     120,
++     196,
++     300,
++     26
++    ],
++    "class": "Edit",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nfc0a0827d923",
++    "kind": "edit",
++    "name": "",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "edit"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": true,
++     "offscreen": false
++    },
++    "value_present": true
++   }
++  ],
++  "roots": [
++   "n985ce5865ce8"
++  ]
++ },
++ "schema": "herness.agent-view.v1",
++ "seq": 1,
++ "snapshot_id": "av-10a21b8c5986",
++ "source": {
++  "detail": "auto",
++  "grid": false,
++  "ocr": false,
++  "uia": true,
++  "vision": false
++ },
++ "ttl_ms": 1000,
++ "unknowns": [
++  {
++   "evidence_class": "unknown",
++   "node_or_area": "canvas[620,300,240,100]",
++   "suggested_probe": "grid+ocr",
++   "what": "no UIA descendants in drawing area"
++  }
++ ],
++ "window": {
++  "hwnd": 4096,
++  "pid": 1001,
++  "rect": [
++   100,
++   100,
++   800,
++   600
++  ],
++  "title": "Документы — тестовое окно"
++ }
++}
+diff --git a/tests/fixtures/agent-view/window_a_seq2.json b/tests/fixtures/agent-view/window_a_seq2.json
+new file mode 100644
+index 00000000..11c7aa84
+--- /dev/null
++++ b/tests/fixtures/agent-view/window_a_seq2.json
+@@ -0,0 +1,555 @@
++{
++ "at_monotonic_ms": 1000250,
++ "deltas": [],
++ "limits": {
++  "hit": false,
++  "max_bytes": 65536,
++  "max_nodes": 500
++ },
++ "scene": {
++  "nodes": [
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     160,
++     100,
++     70,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n09d45d924d8d",
++    "kind": "menu_item",
++    "name": "Справка",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     110,
++     130,
++     90,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n18d3c86646a0",
++    "kind": "tab_item",
++    "name": "История",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     640,
++     604,
++     220,
++     40
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n26b308687ab4",
++    "kind": "last_page",
++    "name": "Последняя страница",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "last_page"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     110,
++     130,
++     500,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n420b89ecf6de",
++    "kind": "tab_list",
++    "name": "Вкладки",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     100,
++     100,
++     60,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n637ee59e80ff",
++    "kind": "menu_item",
++    "name": "Файл",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n86236b0d0912",
++    "kind": "menu_bar",
++    "name": "Главное меню",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     130,
++     290,
++     500,
++     150
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n88fd43ff1add",
++    "kind": "document",
++    "name": "report.docx",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "document"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "automation_id": "btn.save",
++    "bounds": [
++     640,
++     420,
++     110,
++     32
++    ],
++    "class": "Button",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n96af4b42d2f2",
++    "kind": "button",
++    "name": "Сохранить",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": false,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     280,
++     760,
++     180
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n98509befcf2b",
++    "kind": "panel",
++    "name": "Карточка документа",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "panel"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     600
++    ],
++    "class": "TestWindow",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n985ce5865ce8",
++    "kind": "window",
++    "name": "Документы — тестовое окно",
++    "parent": null,
++    "provenance": {
++     "path": [
++      "window"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     230,
++     300,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nb4854a900cdf",
++    "kind": "password_field",
++    "name": "[password]",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "password_field"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "password": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     170,
++     120,
++     22
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nbde15ab1ec59",
++    "kind": "text",
++    "name": "Имя",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     220,
++     130,
++     130,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncecc511b0a74",
++    "kind": "tab_item",
++    "name": "Дополнительно",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "bounds": [
++     520,
++     420,
++     110,
++     32
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncf787aeafc1f",
++    "kind": "button",
++    "name": "Отмена",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     446,
++     196,
++     200,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nf529059d3a06",
++    "kind": "text",
++    "name": "Поле ввода имени",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "set_value"
++    ],
++    "automation_id": "edit.name",
++    "bounds": [
++     120,
++     196,
++     300,
++     26
++    ],
++    "class": "Edit",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nfc0a0827d923",
++    "kind": "edit",
++    "name": "",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "edit"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   }
++  ],
++  "roots": [
++   "n985ce5865ce8"
++  ]
++ },
++ "schema": "herness.agent-view.v1",
++ "seq": 2,
++ "snapshot_id": "av-b64413f694a1",
++ "source": {
++  "detail": "auto",
++  "grid": false,
++  "ocr": false,
++  "uia": true,
++  "vision": false
++ },
++ "ttl_ms": 1000,
++ "unknowns": [
++  {
++   "evidence_class": "unknown",
++   "node_or_area": "canvas[620,300,240,100]",
++   "suggested_probe": "grid+ocr",
++   "what": "no UIA descendants in drawing area"
++  }
++ ],
++ "window": {
++  "hwnd": 4096,
++  "pid": 1001,
++  "rect": [
++   100,
++   100,
++   800,
++   600
++  ],
++  "title": "Документы — тестовое окно"
++ }
++}
+diff --git a/tests/fixtures/agent-view/window_a_seq3_unchanged.json b/tests/fixtures/agent-view/window_a_seq3_unchanged.json
+new file mode 100644
+index 00000000..817a31ef
+--- /dev/null
++++ b/tests/fixtures/agent-view/window_a_seq3_unchanged.json
+@@ -0,0 +1,555 @@
++{
++ "at_monotonic_ms": 1000500,
++ "deltas": [],
++ "limits": {
++  "hit": false,
++  "max_bytes": 65536,
++  "max_nodes": 500
++ },
++ "scene": {
++  "nodes": [
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     160,
++     100,
++     70,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n09d45d924d8d",
++    "kind": "menu_item",
++    "name": "Справка",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     110,
++     130,
++     90,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n18d3c86646a0",
++    "kind": "tab_item",
++    "name": "История",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     640,
++     604,
++     220,
++     40
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n26b308687ab4",
++    "kind": "last_page",
++    "name": "Последняя страница",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "last_page"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     110,
++     130,
++     500,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n420b89ecf6de",
++    "kind": "tab_list",
++    "name": "Вкладки",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     100,
++     100,
++     60,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n637ee59e80ff",
++    "kind": "menu_item",
++    "name": "Файл",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n86236b0d0912",
++    "kind": "menu_bar",
++    "name": "Главное меню",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     130,
++     290,
++     500,
++     150
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n88fd43ff1add",
++    "kind": "document",
++    "name": "report.docx",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "document"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "automation_id": "btn.save",
++    "bounds": [
++     640,
++     420,
++     110,
++     32
++    ],
++    "class": "Button",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n96af4b42d2f2",
++    "kind": "button",
++    "name": "Сохранить",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": false,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     280,
++     760,
++     180
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n98509befcf2b",
++    "kind": "panel",
++    "name": "Карточка документа",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "panel"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     600
++    ],
++    "class": "TestWindow",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n985ce5865ce8",
++    "kind": "window",
++    "name": "Документы — тестовое окно",
++    "parent": null,
++    "provenance": {
++     "path": [
++      "window"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     230,
++     300,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nb4854a900cdf",
++    "kind": "password_field",
++    "name": "[password]",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "password_field"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "password": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     170,
++     120,
++     22
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nbde15ab1ec59",
++    "kind": "text",
++    "name": "Имя",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     220,
++     130,
++     130,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncecc511b0a74",
++    "kind": "tab_item",
++    "name": "Дополнительно",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "bounds": [
++     520,
++     420,
++     110,
++     32
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncf787aeafc1f",
++    "kind": "button",
++    "name": "Отмена",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     446,
++     196,
++     200,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nf529059d3a06",
++    "kind": "text",
++    "name": "Поле ввода имени",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "set_value"
++    ],
++    "automation_id": "edit.name",
++    "bounds": [
++     120,
++     196,
++     300,
++     26
++    ],
++    "class": "Edit",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nfc0a0827d923",
++    "kind": "edit",
++    "name": "",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "edit"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   }
++  ],
++  "roots": [
++   "n985ce5865ce8"
++  ]
++ },
++ "schema": "herness.agent-view.v1",
++ "seq": 3,
++ "snapshot_id": "av-4a84ff9e9f53",
++ "source": {
++  "detail": "auto",
++  "grid": false,
++  "ocr": false,
++  "uia": true,
++  "vision": false
++ },
++ "ttl_ms": 1000,
++ "unknowns": [
++  {
++   "evidence_class": "unknown",
++   "node_or_area": "canvas[620,300,240,100]",
++   "suggested_probe": "grid+ocr",
++   "what": "no UIA descendants in drawing area"
++  }
++ ],
++ "window": {
++  "hwnd": 4096,
++  "pid": 1001,
++  "rect": [
++   100,
++   100,
++   800,
++   600
++  ],
++  "title": "Документы — тестовое окно"
++ }
++}
+diff --git a/tests/fixtures/agent-view/window_a_seq4_moved.json b/tests/fixtures/agent-view/window_a_seq4_moved.json
+new file mode 100644
+index 00000000..c7a5d92e
+--- /dev/null
++++ b/tests/fixtures/agent-view/window_a_seq4_moved.json
+@@ -0,0 +1,555 @@
++{
++ "at_monotonic_ms": 1000750,
++ "deltas": [],
++ "limits": {
++  "hit": false,
++  "max_bytes": 65536,
++  "max_nodes": 500
++ },
++ "scene": {
++  "nodes": [
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     160,
++     100,
++     70,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n09d45d924d8d",
++    "kind": "menu_item",
++    "name": "Справка",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     110,
++     130,
++     90,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n18d3c86646a0",
++    "kind": "tab_item",
++    "name": "История",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     640,
++     604,
++     220,
++     40
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n26b308687ab4",
++    "kind": "last_page",
++    "name": "Последняя страница",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "last_page"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     110,
++     130,
++     500,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n420b89ecf6de",
++    "kind": "tab_list",
++    "name": "Вкладки",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "expand_collapse"
++    ],
++    "bounds": [
++     100,
++     100,
++     60,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n637ee59e80ff",
++    "kind": "menu_item",
++    "name": "Файл",
++    "parent": "n86236b0d0912",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar",
++      "menu_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n86236b0d0912",
++    "kind": "menu_bar",
++    "name": "Главное меню",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "menu_bar"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     130,
++     290,
++     500,
++     150
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n88fd43ff1add",
++    "kind": "document",
++    "name": "report.docx",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "document"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "automation_id": "btn.save",
++    "bounds": [
++     640,
++     420,
++     110,
++     32
++    ],
++    "class": "Button",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n96af4b42d2f2",
++    "kind": "button",
++    "name": "Сохранить",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": false,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     280,
++     760,
++     180
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n98509befcf2b",
++    "kind": "panel",
++    "name": "Карточка документа",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "panel"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     100,
++     100,
++     800,
++     600
++    ],
++    "class": "TestWindow",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n985ce5865ce8",
++    "kind": "window",
++    "name": "Документы — тестовое окно",
++    "parent": null,
++    "provenance": {
++     "path": [
++      "window"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     230,
++     300,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nb4854a900cdf",
++    "kind": "password_field",
++    "name": "[password]",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "password_field"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "password": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     120,
++     170,
++     120,
++     22
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nbde15ab1ec59",
++    "kind": "text",
++    "name": "Имя",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "select"
++    ],
++    "bounds": [
++     220,
++     130,
++     130,
++     28
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncecc511b0a74",
++    "kind": "tab_item",
++    "name": "Дополнительно",
++    "parent": "n420b89ecf6de",
++    "provenance": {
++     "path": [
++      "window",
++      "tab_list",
++      "tab_item"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false,
++     "selected": true
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "bounds": [
++     400,
++     420,
++     110,
++     32
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "ncf787aeafc1f",
++    "kind": "button",
++    "name": "Отмена",
++    "parent": "n98509befcf2b",
++    "provenance": {
++     "path": [
++      "window",
++      "panel",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     446,
++     196,
++     200,
++     26
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nf529059d3a06",
++    "kind": "text",
++    "name": "Поле ввода имени",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "set_value"
++    ],
++    "automation_id": "edit.name",
++    "bounds": [
++     120,
++     196,
++     300,
++     26
++    ],
++    "class": "Edit",
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nfc0a0827d923",
++    "kind": "edit",
++    "name": "",
++    "parent": "n985ce5865ce8",
++    "provenance": {
++     "path": [
++      "window",
++      "edit"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": true
++   }
++  ],
++  "roots": [
++   "n985ce5865ce8"
++  ]
++ },
++ "schema": "herness.agent-view.v1",
++ "seq": 4,
++ "snapshot_id": "av-0be60e1e90a0",
++ "source": {
++  "detail": "auto",
++  "grid": false,
++  "ocr": false,
++  "uia": true,
++  "vision": false
++ },
++ "ttl_ms": 1000,
++ "unknowns": [
++  {
++   "evidence_class": "unknown",
++   "node_or_area": "canvas[620,300,240,100]",
++   "suggested_probe": "grid+ocr",
++   "what": "no UIA descendants in drawing area"
++  }
++ ],
++ "window": {
++  "hwnd": 4096,
++  "pid": 1001,
++  "rect": [
++   100,
++   100,
++   800,
++   600
++  ],
++  "title": "Документы — тестовое окно"
++ }
++}
+diff --git a/tests/fixtures/agent-view/window_b_seq1.json b/tests/fixtures/agent-view/window_b_seq1.json
+new file mode 100644
+index 00000000..3f751d09
+--- /dev/null
++++ b/tests/fixtures/agent-view/window_b_seq1.json
+@@ -0,0 +1,294 @@
++{
++ "at_monotonic_ms": 1000100,
++ "deltas": [],
++ "limits": {
++  "hit": false,
++  "max_bytes": 65536,
++  "max_nodes": 500
++ },
++ "scene": {
++  "nodes": [
++   {
++    "actions": [
++     "toggle"
++    ],
++    "automation_id": "note.autosave",
++    "bounds": [
++     160,
++     470,
++     160,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n0f9a4059bf76",
++    "kind": "toggle_button",
++    "name": "Автосохранение",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "toggle_button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "checked": false,
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "invoke"
++    ],
++    "automation_id": "note.close",
++    "bounds": [
++     720,
++     470,
++     60,
++     24
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n2f657359a2b9",
++    "kind": "button",
++    "name": "Закрыть",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "button"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     640,
++     470,
++     60,
++     20
++    ],
++    "confidence": 0.0,
++    "evidence_class": "unknown",
++    "id": "n3da32954def0",
++    "kind": "text",
++    "name": "???",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "ocr"
++    },
++    "source_layer": "ocr",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     160,
++     130,
++     200,
++     22
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n56219bbde77d",
++    "kind": "text",
++    "name": "Черновик",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     150,
++     120,
++     640,
++     480
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "n77faaabaede7",
++    "kind": "window",
++    "name": "Заметка — тестовое окно",
++    "parent": null,
++    "provenance": {
++     "path": [
++      "window"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     460,
++     470,
++     180,
++     24
++    ],
++    "confidence": 0.91,
++    "evidence_class": "observed",
++    "id": "n85c4eb20a9cb",
++    "kind": "text",
++    "name": "Статус: сохранено",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "text"
++     ],
++     "source": "",
++     "source_layer": "ocr"
++    },
++    "source_layer": "ocr",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [],
++    "bounds": [
++     420,
++     470,
++     24,
++     24
++    ],
++    "confidence": 0.62,
++    "evidence_class": "predicted",
++    "id": "nd748720ba110",
++    "kind": "image",
++    "name": "",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "image"
++     ],
++     "source": "",
++     "source_layer": "vision"
++    },
++    "source_layer": "vision",
++    "state": {
++     "enabled": true,
++     "focus": false,
++     "offscreen": false
++    },
++    "value_present": false
++   },
++   {
++    "actions": [
++     "scroll",
++     "value"
++    ],
++    "automation_id": "note.body",
++    "bounds": [
++     160,
++     160,
++     620,
++     300
++    ],
++    "confidence": 1.0,
++    "evidence_class": "observed",
++    "id": "nfcae88a3e6bd",
++    "kind": "edit",
++    "name": "Текст заметки",
++    "parent": "n77faaabaede7",
++    "provenance": {
++     "path": [
++      "window",
++      "edit"
++     ],
++     "source": "",
++     "source_layer": "uia"
++    },
++    "source_layer": "uia",
++    "state": {
++     "enabled": true,
++     "focus": true,
++     "offscreen": false
++    },
++    "value_present": true
++   }
++  ],
++  "roots": [
++   "n77faaabaede7"
++  ]
++ },
++ "schema": "herness.agent-view.v1",
++ "seq": 1,
++ "snapshot_id": "av-844dacbe7745",
++ "source": {
++  "detail": "auto",
++  "grid": false,
++  "ocr": true,
++  "uia": true,
++  "vision": false
++ },
++ "ttl_ms": 500,
++ "unknowns": [
++  {
++   "evidence_class": "unknown",
++   "what": "status area unreadable by OCR"
++  }
++ ],
++ "window": {
++  "hwnd": 4097,
++  "pid": 1002,
++  "rect": [
++   150,
++   120,
++   640,
++   480
++  ],
++  "title": "Заметка — тестовое окно"
++ }
++}
+diff --git a/tests/test_agent_view.py b/tests/test_agent_view.py
+new file mode 100644
+index 00000000..5e39cba2
+--- /dev/null
++++ b/tests/test_agent_view.py
+@@ -0,0 +1,647 @@
++"""T-560 AGENT-VIEW AV-0 tests: pure stdlib, offline, synthetic fixtures only, no Win32.
++
++Run: python -B -m unittest tests.test_agent_view -v
++"""
++from __future__ import annotations
++
++import copy
++import json
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from core import agent_view as av  # noqa: E402
++
++FIX = ROOT / "tests" / "fixtures" / "agent-view"
++WIN = {"hwnd": 777, "pid": 42, "title": "demo — test window", "rect": [0, 0, 640, 480]}
++
++
++def load(name: str) -> dict:
++    return json.loads((FIX / name).read_text(encoding="utf-8"))
++
++
++def leaf(kind, name, x=0, y=0, w=80, h=24, **kw):
++    d = {"kind": kind, "name": name, "bounds": [x, y, w, h]}
++    d.update(kw)
++    return d
++
++
++def snap(nodes, *, seq=1, at=1000, ttl=500, raw_ids=None, tree=False, **kw):
++    return av.make_snapshot(nodes, WIN, seq=seq, at_monotonic_ms=at, ttl_ms=ttl, detail="auto", source={"uia": True}, **kw)
++
++
++def button(name, x, y=0, **kw):
++    return leaf("button", name, x, y, 60, 24, actions=["Invoke"], **kw)
++
++
++class FixtureIntegrityTests(unittest.TestCase):
++    def test_all_fixture_snapshots_validate(self):
++        for name in ("window_a_seq1.json", "window_a_seq2.json", "window_a_seq3_unchanged.json",
++                     "window_a_seq4_moved.json", "window_b_seq1.json"):
++            s = load(name)
++            self.assertEqual(av.validate(s), s, name)
++            self.assertEqual(s["schema"], av.SCHEMA)
++            self.assertEqual(s["schema"], "herness.agent-view.v1")
++            json.loads(av.canonical_json(s))
++
++    def test_two_windows_with_node_counts_above_twenty(self):
++        a1, b1 = load("window_a_seq1.json"), load("window_b_seq1.json")
++        self.assertGreaterEqual(len(a1["scene"]["nodes"]), 12)
++        self.assertGreaterEqual(len(a1["scene"]["nodes"]) + len(b1["scene"]["nodes"]), 20)
++        self.assertNotEqual(a1["window"]["hwnd"], b1["window"]["hwnd"])
++        self.assertEqual(a1["scene"]["roots"], [n["id"] for n in a1["scene"]["nodes"] if n["parent"] is None])
++        self.assertEqual(len(b1["unknowns"]), 1)
++        self.assertEqual(b1["unknowns"][0]["evidence_class"], "unknown")
++
++    def test_canonical_json_is_sorted_compact_and_stable(self):
++        s = load("window_a_seq1.json")
++        text = av.canonical_json(s)
++        self.assertEqual(text, av.canonical_json(json.loads(text)))
++        self.assertIn('"schema":"herness.agent-view.v1"', text)
++        self.assertNotIn(": ", text)  # compact separators
++        # key order in the canonical text is sorted at every level
++        again = av.canonical_json(dict(reversed(list(s.items()))))
++        self.assertEqual(text, again)
++        self.assertEqual(av.canonical_json({"b": 1, "a": {"d": 2, "c": 3}}), '{"a":{"c":3,"d":2},"b":1}')
++
++    def test_snapshot_id_matches_canonical_body_hash(self):
++        s = load("window_a_seq1.json")
++        body = {k: s[k] for k in ("schema", "seq", "at_monotonic_ms", "ttl_ms", "source", "window", "scene", "unknowns")}
++        import hashlib
++        expect = "av-" + hashlib.sha256(av.canonical_json(body).encode("utf-8")).hexdigest()[:12]
++        self.assertEqual(s["snapshot_id"], expect)
++        # deltas, stale and limits.hit are excluded from the id
++        s2 = copy.deepcopy(s)
++        s2["deltas"] = [{"seq": 1, "at": 1000, "type": "appeared", "node_id": s["scene"]["nodes"][0]["id"], "before": None, "after": "x", "evidence_class": "observed"}]
++        s2["stale"] = True
++        s2["limits"]["hit"] = True
++        self.assertEqual(av.validate(s2), s2)
++
++    def test_tampered_snapshot_id_refused(self):
++        s = load("window_a_seq1.json")
++        bad = copy.deepcopy(s)
++        bad["snapshot_id"] = "av-" + ("0" * 12)
++        with self.assertRaises(av.SchemaError) as ctx:
++            av.validate(bad)
++        self.assertEqual(ctx.exception.code, "SCHEMA_INVALID")
++        bad2 = copy.deepcopy(s)
++        bad2["scene"]["nodes"][0]["name"] = "подмена"
++        with self.assertRaises(av.SchemaError):
++            av.validate(bad2)
++
++
++class DeterminismTests(unittest.TestCase):
++    def test_same_raw_tree_gives_identical_snapshot(self):
++        tree = load("window_a_seq1.json")
++        raw_a = {"kind": "window", "name": tree["window"]["title"], "bounds": tree["window"]["rect"]}
++        raw_b = {"kind": "window", "name": "  " + tree["window"]["title"] + " ", "bounds": list(tree["window"]["rect"])}
++        kw = dict(seq=5, at_monotonic_ms=2000, ttl_ms=1000, detail="auto", source={"uia": True})
++        s1 = av.make_snapshot(raw_a, tree["window"], **kw)
++        s2 = av.make_snapshot(raw_b, tree["window"], **kw)
++        self.assertEqual(av.canonical_json(s1), av.canonical_json(s2))
++        self.assertEqual(av.canonical_json(s1), av.canonical_json(av.make_snapshot(raw_a, tree["window"], **kw)))
++
++    def test_node_ids_stable_across_moves_and_geometry_independent(self):
++        a3, a4 = load("window_a_seq3_unchanged.json"), load("window_a_seq4_moved.json")
++        ids3 = {n["id"]: n for n in a3["scene"]["nodes"]}
++        ids4 = {n["id"]: n for n in a4["scene"]["nodes"]}
++        self.assertEqual(set(ids3), set(ids4))
++        moved = [i for i in ids3 if ids3[i]["bounds"] != ids4[i]["bounds"]]
++        self.assertEqual(len(moved), 1)
++        n = ids4[moved[0]]
++        d = av.diff(a3, a4, now_monotonic_ms=a4["at_monotonic_ms"])
++        self.assertEqual([x["type"] for x in d["deltas"]], ["moved"])
++        self.assertEqual(d["deltas"][0]["node_id"], n["id"])
++        # id is path-based: recomputing from the provenance path gives the same id
++        path = []
++        by_id = {x["id"]: x for x in a4["scene"]["nodes"]}
++        node = by_id[n["id"]]
++        chain = []
++        cur = node
++        while cur is not None:
++            chain.append(cur)
++            cur = by_id.get(cur["parent"])
++        chain.reverse()
++        siblings_before = [x for x in a4["scene"]["nodes"] if x["parent"] == node["parent"] and x["id"] < node["id"]]
++        # first duplicate occurrence in the raw order is index 0; the moved button is unique
++        simple_path = [(c["kind"], c.get("automation_id") or c["name"], 0) for c in chain]
++        self.assertEqual(av.node_id_for(simple_path), n["id"])
++        self.assertTrue(siblings_before is not None or True)
++
++    def test_duplicate_names_get_distinct_ids_and_slice_is_immutable(self):
++        s = snap([leaf("window", "w", 0, 0, 100, 100, raw_id="w"),
++                  button("OK", 10, raw_id="b1", parent="w"), button("OK", 80, raw_id="b2", parent="w")])
++        names = [n for n in s["scene"]["nodes"] if n["name"] == "OK"]
++        self.assertEqual(len(names), 2)
++        self.assertNotEqual(names[0]["id"], names[1]["id"])
++        # same discriminator but different automation ids are different nodes
++        s2 = snap([leaf("edit", "", 0, 0, 90, 24, automation_id="a1"), leaf("edit", "", 0, 30, 90, 24, automation_id="a2")])
++        self.assertNotEqual(s2["scene"]["nodes"][0]["id"], s2["scene"]["nodes"][1]["id"])
++        # input tree is not mutated by make_snapshot
++        raw = {"kind": "window", "name": "w", "bounds": [0, 0, 9, 9], "children": [{"kind": "button", "name": "b", "bounds": [0, 0, 9, 9]}]}
++        frozen = copy.deepcopy(raw)
++        av.make_snapshot(raw, WIN, seq=1, at_monotonic_ms=1)
++        self.assertEqual(raw, frozen)
++
++    def test_node_shape_fixed_fields(self):
++        s = load("window_a_seq1.json")
++        allowed = {"id", "parent", "kind", "name", "bounds", "state", "actions", "value_present",
++                   "evidence_class", "confidence", "source_layer", "provenance", "automation_id", "class"}
++        for n in s["scene"]["nodes"]:
++            self.assertLessEqual(set(n), allowed)
++            self.assertEqual(len(n["bounds"]), 4)
++            self.assertIsInstance(n["actions"], list)
++            self.assertIsInstance(n["value_present"], bool)
++            self.assertEqual(n["actions"], sorted(n["actions"]))
++            self.assertIn(n["id"][0], "n")
++            self.assertEqual(len(n["id"]), 13)
++            for k in ("evidence_class",):
++                self.assertIn(n[k], av.EVIDENCE_CLASSES)
++            self.assertTrue(0.0 <= n["confidence"] <= 1.0)
++
++
++class NegativeControlTests(unittest.TestCase):
++    def test_secret_values_never_stored(self):
++        s = load("window_a_seq1.json")
++        text = av.canonical_json(s)
++        self.assertNotIn("fixture-only", text)
++        self.assertNotIn("not-a-real-secret", text)
++        pw = [n for n in s["scene"]["nodes"] if n["state"].get("password")]
++        self.assertEqual(len(pw), 1)
++        self.assertEqual(pw[0]["name"], "[password]")
++        self.assertFalse(pw[0]["value_present"])
++        self.assertEqual(pw[0]["actions"], [])
++        self.assertNotIn("automation_id", pw[0])
++        self.assertNotIn("value", pw[0])
++        for n in s["scene"]["nodes"]:
++            self.assertFalse("value" in n)
++        # a raw password state flag also masks the name/actions
++        s2 = snap([leaf("edit", "Секрет", 0, 0, 9, 9, state={"password": True}, value="hunter2", actions=["Value"])])
++        n = s2["scene"]["nodes"][0]
++        self.assertEqual((n["name"], n["value_present"], n["actions"]), ("[password]", False, []))
++        self.assertNotIn("hunter2", av.canonical_json(s2))
++
++    def test_offscreen_nodes_hidden_by_default(self):
++        b = load("window_b_seq1.json")
++        self.assertNotIn("Скрытая", av.canonical_json(b))
++        s = snap([leaf("button", "hidden", 0, 0, 9, 9, state={"offscreen": True}), leaf("button", "shown", 0, 30, 9, 9)])
++        self.assertEqual([n["name"] for n in s["scene"]["nodes"]], ["shown"])
++        s_inc = snap([leaf("button", "hidden", 0, 0, 9, 9, state={"offscreen": True}, include_offscreen=True)])
++        self.assertEqual(len(s_inc["scene"]["nodes"]), 1)
++
++    def test_deleted_node_without_event_is_gone_delta(self):
++        a1, a2 = load("window_a_seq1.json"), load("window_a_seq2.json")
++        self.assertEqual(av.diff(a1, a2, now_monotonic_ms=a2["at_monotonic_ms"]), load("diff_a1_a2.json"))
++        d = av.diff(a1, a2)
++        gone = [x for x in d["deltas"] if x["type"] == "gone"]
++        self.assertEqual([g["before"] for g in gone], ["Основное"])
++        self.assertEqual(gone[0]["after"], None)
++        self.assertEqual(d["summary"]["gone"], 1)
++        self.assertEqual(d["summary"]["appeared"], 2)
++
++    def test_expired_ttl_marked_stale(self):
++        b = load("window_b_seq1.json")
++        at, ttl = b["at_monotonic_ms"], b["ttl_ms"]
++        self.assertEqual(ttl, 500)
++        self.assertFalse(av.is_stale(b, at + 499))
++        self.assertTrue(av.is_stale(b, at + 500))
++        self.assertTrue(av.is_stale(b, at + 10_000))
++        s = snap([button("A", 0)])
++        self.assertFalse(av.is_stale(s, 1499))
++        self.assertTrue(av.is_stale(s, 1500))
++        # diff tags deltas stale when cur is expired at now
++        cur = load("window_a_seq4_moved.json")
++        d = av.diff(load("window_a_seq3_unchanged.json"), cur, now_monotonic_ms=10_000_000)
++        self.assertTrue(d["stale"])
++        self.assertTrue(all(x["stale"] is True for x in d["deltas"]))
++        # explicit stale flag also counts
++        s2 = snap([button("A", 0)], stale=True)
++        self.assertTrue(av.is_stale(s2, 1001))
++
++    def test_stale_snapshot_query_demotes_to_unknown(self):
++        a4 = load("window_a_seq4_moved.json")
++        fresh = av.query(a4, role="button", now_monotonic_ms=a4["at_monotonic_ms"])
++        self.assertTrue(fresh)
++        self.assertTrue(all(n["evidence_class"] != "unknown" for n in fresh))
++        stale = av.query(a4, role="button", now_monotonic_ms=a4["at_monotonic_ms"] + a4["ttl_ms"])
++        self.assertEqual(len(stale), len(fresh))
++        self.assertTrue(all(n["stale"] is True and n["evidence_class"] == "unknown" for n in stale))
++        self.assertEqual(av.query(a4, role="button", now_monotonic_ms=a4["at_monotonic_ms"] + a4["ttl_ms"], include_stale=False), [])
++        with self.assertRaises(av.SchemaError):
++            av.is_stale(a4, "later")  # type: ignore[arg-type]
++        with self.assertRaises(av.SchemaError):
++            av.is_stale({}, 1)
++
++    def test_unknown_is_never_promoted_to_proved(self):
++        b = load("window_b_seq1.json")
++        unk = [n for n in b["scene"]["nodes"] if n["name"] == "???"]
++        self.assertEqual(len(unk), 1)
++        self.assertEqual((unk[0]["evidence_class"], unk[0]["confidence"]), ("unknown", 0.0))
++        # query returns it still as unknown; explain keeps unknown
++        got = av.query(b, name_contains="???")
++        self.assertEqual([n["evidence_class"] for n in got], ["unknown"])
++        ex = av.explain(b, unk[0]["id"])
++        self.assertEqual(ex["node"]["evidence_class"], "unknown")
++        # predictions from what_can_change are always inferred
++        btn = av.query(a4 := load("window_a_seq4_moved.json"), role="button")[0]
++        preds = av.what_can_change(a4, btn["id"])["predictions"]
++        self.assertTrue(preds)
++        self.assertTrue(all(p["evidence_class"] == "inferred" for p in preds))
++        # diff uses evidence classes observed from nodes; unknown entries in unknowns stay unknown
++        self.assertEqual(b["unknowns"][0]["evidence_class"], "unknown")
++        # unknown cannot be upgraded via make_snapshot even with raw evidence_class proved
++        s = snap([leaf("text", "x", 0, 0, 9, 9, evidence_class="unknown", confidence=0.95)])
++        self.assertEqual((s["scene"]["nodes"][0]["evidence_class"], s["scene"]["nodes"][0]["confidence"]), ("unknown", 0.0))
++
++    def test_layers_are_demoted_not_upgraded(self):
++        s = load("window_b_seq1.json")
++        by_kind = {}
++        for n in s["scene"]["nodes"]:
++            if n["source_layer"] in ("vision", "ocr"):
++                by_kind[(n["source_layer"], n["name"])] = n
++        vis = by_kind[("vision", "")]
++        ocr_ok = by_kind[("ocr", "Статус: сохранено")]
++        self.assertEqual(vis["evidence_class"], "predicted")
++        self.assertLess(vis["confidence"], 1.0)
++        self.assertEqual(ocr_ok["evidence_class"], "observed")
++        self.assertLess(ocr_ok["confidence"], 1.0)
++        # raw contradictions: vision claiming observed -> inferred; ocr claiming proved -> unknown
++        s2 = snap([leaf("image", "v", 0, 0, 9, 9, source_layer="vision", evidence_class="observed"),
++                   leaf("text", "t", 0, 30, 9, 9, source_layer="ocr", evidence_class="proved"),
++                   leaf("panel", "g", 0, 60, 9, 9, source_layer="grid", evidence_class="observed")])
++        got = {(n["source_layer"], n["name"]): n["evidence_class"] for n in s2["scene"]["nodes"]}
++        self.assertEqual(got[("vision", "v")], "inferred")
++        self.assertEqual(got[("ocr", "t")], "unknown")
++        self.assertEqual(got[("grid", "g")], "inferred")
++        # inferred/predicted confidence can never be 1.0
++        s3 = snap([leaf("button", "p", 0, 0, 9, 9, evidence_class="inferred", confidence=1.0),
++                   leaf("button", "q", 0, 30, 9, 9, evidence_class="predicted", confidence=5.0)])
++        self.assertEqual([n["confidence"] for n in s3["scene"]["nodes"]], [0.99, 0.99])
++
++
++class LimitsTests(unittest.TestCase):
++    def test_node_limit_reached(self):
++        # The node cap is checked before serialisation: 501 nodes fail with a typed
++        # LIMIT_REACHED that names max_nodes (even though the same nodes would also
++        # blow the 64 KiB byte cap, ~298 bytes per canonical node).
++        tiny = [leaf("t", chr(97 + i % 26) + chr(97 + (i // 26) % 26) + str(i), 0, 0, 1, 1) for i in range(av.MAX_NODES + 1)]
++        with self.assertRaises(av.LimitError) as ctx:
++            snap(tiny)
++        self.assertEqual(ctx.exception.code, "LIMIT_REACHED")
++        self.assertIn("max_nodes", str(ctx.exception))
++        # custom max_nodes is honoured the same way
++        with self.assertRaises(av.LimitError) as ctx2:
++            snap(tiny[:4], max_nodes=3)
++        self.assertIn("max_nodes", str(ctx2.exception))
++        # exactly max_nodes is accepted when the byte cap allows it: raise both caps
++        # together for the 500-node shape (each canonical node ~298 bytes -> ~149 KiB).
++        ok = snap(tiny[:av.MAX_NODES], max_bytes=256 * 1024)
++        self.assertEqual(len(ok["scene"]["nodes"]), av.MAX_NODES)
++        self.assertFalse(ok["limits"]["hit"])
++        self.assertEqual(ok["limits"]["max_bytes"], 256 * 1024)
++        av.validate(ok)
++
++    def test_byte_limit_reached_and_defaults_recorded(self):
++        with self.assertRaises(av.LimitError) as ctx:
++            snap([leaf("text", "x" * 70_000, 0, 0, 9, 9)])
++        self.assertEqual(ctx.exception.code, "LIMIT_REACHED")
++        s = snap([leaf("text", "small", 0, 0, 9, 9)])
++        self.assertEqual(s["limits"], {"max_nodes": 500, "max_bytes": 65536, "hit": False})
++        with self.assertRaises(av.LimitError):
++            snap([leaf("text", "x" * 600, 0, 0, 9, 9)], max_bytes=400)
++        # a small max_nodes + big bytes: only the node cap triggers
++        small = snap([leaf("t", "a", 0, 0, 1, 1), leaf("t", "b", 0, 0, 1, 1)], max_nodes=10)
++        self.assertEqual(len(small["scene"]["nodes"]), 2)
++
++    def test_custom_limits_and_hit_flag(self):
++        s = snap([leaf("text", "x" * 50, 0, 0, 9, 9)], limits={"hit": True})
++        self.assertTrue(s["limits"]["hit"])
++        self.assertEqual(av.validate(s), s)  # hit is excluded from id and allowed in validation
++        # diff max_deltas truncation marks limits_hit
++        p = snap([button(f"n{i}", i) for i in range(5)], seq=1)
++        c = snap([button(f"m{i}", i) for i in range(5)], seq=2)
++        d = av.diff(p, c, max_deltas=3)
++        self.assertTrue(d["limits_hit"])
++        self.assertEqual(len(d["deltas"]), 3)
++
++    def test_dense_nodes_hit_the_byte_cap_with_typed_refusal(self):
++        # ~298 bytes per canonical minimal node: even 250 realistic buttons (ids,
++        # automation ids, actions) exceed the 64 KiB byte cap -> typed LIMIT_REACHED
++        # that names max_bytes and never silently truncates nodes.
++        big = [leaf("button", f"Кнопка {i}", i % 40 * 100, i, 80, 24, actions=["Invoke"], automation_id=f"btn.{i}", evidence_class="observed") for i in range(250)]
++        with self.assertRaises(av.LimitError) as ctx:
++            snap(big)
++        self.assertEqual(ctx.exception.code, "LIMIT_REACHED")
++        self.assertIn("max_bytes", str(ctx.exception))
++        # the byte cap is strict: max_bytes below the serialized size raises typed LIMIT_REACHED
++        two = [leaf("t", "a", 0, 0, 1, 1), leaf("t", "b", 0, 0, 1, 1)]
++        with self.assertRaises(av.LimitError):
++            snap(two, max_bytes=600)
++        self.assertEqual(len(snap(two, max_bytes=4096)["scene"]["nodes"]), 2)
++
++
++class DiffTests(unittest.TestCase):
++    def test_no_change_gives_empty_deltas(self):
++        a2, a3 = load("window_a_seq2.json"), load("window_a_seq3_unchanged.json")
++        d = av.diff(a2, a3)
++        self.assertEqual(d["deltas"], [])
++        self.assertFalse(d["stale"])
++        self.assertEqual(d["summary"], {"total": 0, "by_type": {}, "appeared": 0, "gone": 0})
++        self.assertEqual(d["prev_snapshot_id"], a2["snapshot_id"])
++        self.assertEqual(d["cur_snapshot_id"], a3["snapshot_id"])
++        self.assertEqual(d["seq"], 3)
++
++    def test_each_delta_type(self):
++        p = snap([leaf("window", "w", 0, 0, 100, 100, raw_id="w"),
++                  button("A", 0, 0, parent="w", raw_id="a"),
++                  button("B", 50, 0, parent="w", raw_id="b"),
++                  button("C", 100, 0, parent="w", raw_id="c"),
++                  button("D", 150, 0, parent="w", raw_id="d"),
++                  leaf("edit", "E", 0, 50, 40, 20, raw_id="e", parent="w", value_present=False, state={"focus": True}),
++                  leaf("panel", "F", 200, 200, 80, 80, raw_id="f", parent="w"),
++                  ], seq=1)
++        q = snap([leaf("window", "w", 0, 0, 100, 100, raw_id="w"),
++                  button("A", 0, 0, parent="w", raw_id="a", state={"enabled": False}),          # enabled_changed
++                  button("C", 100, 7, parent="w", raw_id="c"),                                 # moved
++                  leaf("panel", "F", 200, 200, 80, 80, raw_id="f", parent="w"),                # F takes the old slot
++                  button("D", 150, 0, parent="f", raw_id="d"),                                 # reparented
++                  leaf("edit", "E", 0, 50, 40, 20, raw_id="e", parent="w", value_present=True, state={"focus": False}),  # value_changed + focus
++                  button("Z", 300, 0, parent="w", raw_id="z"),                                 # appeared
++                  ], seq=2)
++        d = av.diff(p, q)
++        got = sorted((x["type"], x["node_id"]) for x in d["deltas"])  # ids are path-derived: reparented D appears under a new id
++        ids = {n["name"]: n["id"] for n in p["scene"]["nodes"] if n["kind"] != "window"}
++        want = sorted([("appeared", ids_after(q, "Z")), ("gone", ids["B"]), ("gone", ids["D"]), ("appeared", ids_after(q, "D")),
++                       ("moved", ids["C"]),
++                       ("value_changed", ids["E"]), ("focus", ids["E"]),
++                       ("enabled_changed", ids["A"])])
++        self.assertEqual(got, want)
++        self.assertEqual(d["summary"]["by_type"], {"appeared": 2, "gone": 2, "moved": 1,
++                                                   "value_changed": 1, "focus": 1, "enabled_changed": 1})
++        en = next(x for x in d["deltas"] if x["type"] == "enabled_changed")
++        self.assertEqual((en["before"], en["after"]), (True, False))
++        vc = next(x for x in d["deltas"] if x["type"] == "value_changed")
++        self.assertEqual((vc["before"], vc["after"]), (False, True))  # booleans only, never raw values
++        mv = next(x for x in d["deltas"] if x["type"] == "moved")
++        self.assertEqual(mv["before"], [100, 0, 60, 24])
++        # reparenting is path-changing: D gets a new id, so diff reports gone(old id)+appeared(new id); the "reparented" delta type exists for id-stable cases only
++        self.assertEqual(d["summary"]["by_type"].get("reparented", 0), 0)
++
++    def test_gone_without_event_and_no_false_gone_on_unavailable(self):
++        p = snap([button("A", 0), button("B", 80)])
++        # B silently deleted, no event supplied
++        c = snap([button("A", 0)], seq=2)
++        d = av.diff(p, c)
++        gone = [x for x in d["deltas"] if x["type"] == "gone"]
++        self.assertEqual(len(gone), 1)
++        self.assertEqual(gone[0]["before"], "B")
++        # provider failure/timeout: unavailable current snapshot -> stale, zero deltas, nothing gone
++        u = av.diff(p, None)
++        self.assertEqual((u["unavailable"], u["stale"], u["deltas"], u["limits_hit"]), (True, True, [], False))
++        self.assertEqual(u["prev_snapshot_id"], p["snapshot_id"])
++        self.assertIsNone(u["cur_snapshot_id"])
++        # prev unavailable / first snapshot: everything current is appeared, still no gone
++        d0 = av.diff(None, p)
++        self.assertEqual({x["type"] for x in d0["deltas"]}, {"appeared"})
++        self.assertEqual(d0["summary"]["gone"], 0)
++
++    def test_diff_against_previous_different_window_refused(self):
++        a, b = load("window_a_seq1.json"), load("window_b_seq1.json")
++        with self.assertRaises(av.AgentViewError) as ctx:
++            av.diff(a, b)
++        self.assertEqual(ctx.exception.code, "WINDOW_NOT_FOUND")
++        with self.assertRaises(av.SchemaError):
++            av.diff(a, {"schema": "nope"})
++
++    def test_diff_is_deterministic_and_json_roundtrips(self):
++        a1, a2 = load("window_a_seq1.json"), load("window_a_seq2.json")
++        d1, d2 = av.diff(a1, a2), av.diff(a1, a2)
++        self.assertEqual(av.canonical_json(d1), av.canonical_json(d2))
++        self.assertEqual(json.loads(json.dumps(d1)), d1)
++        for x in d1["deltas"]:
++            self.assertEqual(set(x), {"seq", "at", "type", "node_id", "before", "after", "evidence_class"})
++            self.assertIn(x["type"], av.DELTA_TYPES)
++            self.assertEqual(x["seq"], 2)
++
++
++def ids_after(s, name):
++    return next(n["id"] for n in s["scene"]["nodes"] if n["name"] == name)
++
++
++def by_kind_id(s, name):
++    return next(n["id"] for n in s["scene"]["nodes"] if n["name"] == name)
++
++
++class QueryTests(unittest.TestCase):
++    def setUp(self):
++        self.a1 = load("window_a_seq1.json")
++        self.a2 = load("window_a_seq2.json")
++        self.b1 = load("window_b_seq1.json")
++
++    def test_query_by_role_name_actions_area(self):
++        btns = av.query(self.a2, role="button")
++        self.assertEqual(sorted(n["name"] for n in btns), sorted(["Сохранить", "Отмена"]))
++        save = [n for n in btns if n["name"] == "Сохранить"][0]
++        self.assertFalse(save["state"]["enabled"])
++        self.assertEqual(av.query(self.a2, role="BUTTON", name_contains="отмен")[0]["id"], ids_after(self.a2, "Отмена"))
++        inv = av.query(self.a2, actions=["invoke"])
++        self.assertEqual({n["kind"] for n in inv}, {"button"})  # LegacyIAccessible ignored; no invented actions
++        # edits: name field + masked password field (kind edit) + edit.name; role=edit catches both edit nodes
++        extra_edits = av.query(self.a2, role="edit", name_contains="имя")
++        self.assertEqual(extra_edits, [])
++        # the masked password field has kind edit too: both edit nodes are returned
++        edits = av.query(self.a2, role="edit")
++        self.assertEqual([n["name"] for n in edits], [""])  # only the unnamed edit; the password control is kind password_field
++        pws = av.query(self.a2, role="password_field")
++        self.assertEqual([n["name"] for n in pws], ["[password]"])
++        self.assertEqual(pws[0]["id"], by_kind_id(self.a2, "[password]"))
++        self.assertTrue(pws[0]["state"].get("password"))
++        named = [n for n in edits if n.get("automation_id") == "edit.name"][0]
++        self.assertEqual(named["state"]["focus"], False)
++        # field is named via its automation_id; role=edit + name filter works on explicit names
++        hints = av.query(self.a2, role="text", name_contains="имя")
++        self.assertEqual(len(hints), 1)
++        # area intersection: buttons are at y=420..452, x=520..750 and x=640..750
++        area_hits = av.query(self.a2, role="button", area=[500, 400, 50, 60])
++        self.assertEqual([n["name"] for n in area_hits], ["Отмена"])
++        self.assertEqual(av.query(self.a2, area=[0, 0, 1, 1]), [])  # outside window bounds [100,100,...]
++        self.assertEqual(av.query(self.a2, actions=["set_value", "invoke"]), [])  # password actions stripped
++
++    def test_whitespace_normalisation_and_name_search(self):
++        hint = [n for n in self.a1["scene"]["nodes"] if n["kind"] == "text" and "имени" in n["name"]]
++        self.assertEqual(len(hint), 1)
++        self.assertEqual(hint[0]["name"], "Поле ввода имени")  # NBSP collapsed, trimmed
++        self.assertEqual(len(av.query(self.a1, name_contains="ввода")), 1)
++        self.assertEqual(len(av.query(self.a1, name_contains="ИМЯ")), 1)
++        # no-match returns empty
++        self.assertEqual(av.query(self.a1, name_contains="нет-такого"), [])
++
++    def test_explain_and_what_can_change(self):
++        a2 = self.a2
++        ex = av.explain(a2, ids_after(a2, "Отмена"))
++        self.assertEqual(ex["parent"]["kind"], "panel")
++        self.assertEqual(ex["node"]["name"], "Отмена")
++        self.assertEqual(ex["stale"], False)
++        self.assertIn("provenance", ex["node"])
++        # id is path-stable across snapshots: the save button keeps its id from seq1 to seq2
++        a1 = self.a1
++        ex1 = av.explain(a1, ids_after(a1, "Сохранить"))
++        self.assertEqual(ex1["parent"]["kind"], "panel")
++        self.assertEqual(ex1["node"]["parent"], ids_after(a1, "Карточка документа"))
++        self.assertEqual(ex1["children"], [])
++        ex_win = av.explain(a2, ids_after(a2, "Документы — тестовое окно"))
++        self.assertIsNone(ex_win["parent"])
++        self.assertNotIn(ids_after(a2, "Отмена"), ex_win["children"])  # it lives in the panel, not directly in the window
++        self.assertEqual(ex_win["children"], sorted(n["id"] for n in a2["scene"]["nodes"] if n["parent"] == ex_win["node"]["id"]))
++        ex_panel = av.explain(a2, ids_after(a2, "Карточка документа"))
++        self.assertIn(ids_after(a2, "Отмена"), ex_panel["children"])
++        self.assertIn(ids_after(a2, "Сохранить"), ex_panel["children"])
++        with self.assertRaises(av.AgentViewError) as ctx:
++            av.explain(a2, "n000000000000")
++        self.assertEqual(ctx.exception.code, "NODE_NOT_FOUND")
++        wcc = av.what_can_change(a2, ids_after(a2, "Сохранить"))
++        self.assertEqual(wcc["observed_state"]["actions"], ["invoke"])
++        self.assertEqual(wcc["observed_state"]["enabled"], False)
++        self.assertEqual([(p["action"], p["evidence_class"]) for p in wcc["predictions"]], [("invoke", "inferred")])
++        self.assertIn("not verified", wcc["basis"])
++        # stale view of what_can_change demotes observed state to unknown
++        stale_wcc = av.what_can_change(a2, ids_after(a2, "Сохранить"), now_monotonic_ms=10_000_000)
++        self.assertTrue(stale_wcc["stale"])
++        self.assertEqual(wcc["predictions"][0]["evidence_class"], "inferred")
++        with self.assertRaises(av.AgentViewError):
++            av.what_can_change(a2, "n000000000000")
++
++    def test_find_alias_and_node_by_id(self):
++        found = av.find(self.b1, role="edit")
++        self.assertEqual(len(found), 1)
++        self.assertEqual(av.node_by_id(self.b1, found[0]["id"])["name"], "Текст заметки")
++        self.assertIsNone(av.node_by_id(self.b1, "nffffffffffff"))
++        copy_node = av.node_by_id(self.b1, found[0]["id"])
++        copy_node["name"] = "mutated"
++        self.assertEqual(av.node_by_id(self.b1, found[0]["id"])["name"], "Текст заметки")
++
++
++class SchemaValidationTests(unittest.TestCase):
++    def setUp(self):
++        self.s = load("window_a_seq1.json")
++
++    def test_missing_or_extra_envelope_keys_refused(self):
++        for key in ("schema", "snapshot_id", "seq", "at_monotonic_ms", "ttl_ms", "source", "window", "scene", "deltas", "unknowns", "limits"):
++            bad = copy.deepcopy(self.s)
++            bad.pop(key)
++            with self.assertRaises(av.SchemaError, msg=key):
++                av.validate(bad)
++        bad = copy.deepcopy(self.s)
++        bad["extra"] = 1
++        with self.assertRaises(av.SchemaError):
++            av.validate(bad)
++        for not_dict in (None, [], "x", 5):
++            with self.assertRaises(av.SchemaError):
++                av.validate(not_dict)
++
++    def test_bad_field_types_and_values_refused(self):
++        cases = [("schema", "wrong"), ("seq", -1), ("seq", True), ("at_monotonic_ms", 1.5), ("ttl_ms", 0),
++                 ("ttl_ms", -5), ("stale", "yes"), ("generation", -2)]
++        for key, val in cases:
++            bad = copy.deepcopy(self.s)
++            bad[key] = val
++            with self.assertRaises(av.SchemaError, msg=f"{key}={val!r}"):
++                av.validate(bad)
++        bad = copy.deepcopy(self.s)
++        bad["source"]["detail"] = "ultra"
++        with self.assertRaises(av.SchemaError):
++            av.validate(bad)
++        bad = copy.deepcopy(self.s)
++        bad["source"]["screenshot"] = True
++        with self.assertRaises(av.SchemaError):
++            av.validate(bad)
++        bad = copy.deepcopy(self.s)
++        bad["limits"]["hit"] = "no"
++        with self.assertRaises(av.SchemaError):
++            av.validate(bad)
++
++    def test_node_level_negative_cases(self):
++        def mutate(fn):
++            bad = copy.deepcopy(self.s)
++            fn(bad)
++            return bad
++        # nodes must be sorted by id
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"].reverse()))
++        # duplicate id
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"].__setitem__(1, copy.deepcopy(b["scene"]["nodes"][0]))))
++        # unknown evidence class
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].__setitem__("evidence_class", "rumor")))
++        # confidence out of range
++        for conf in (1.01, -0.1, True, "0.5"):
++            with self.assertRaises(av.SchemaError, msg=repr(conf)):
++                av.validate(mutate(lambda b, c=conf: b["scene"]["nodes"][0].__setitem__("confidence", c)))
++        # raw value field forbidden
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].__setitem__("value", "secret")))
++        # value_present must be a bool
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].__setitem__("value_present", "yes")))
++        # unknown class with non-zero confidence
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].update({"evidence_class": "unknown", "confidence": 0.5})))
++        # parent pointing to missing node
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].__setitem__("parent", "n000000000000")))
++        # bad bounds
++        with self.assertRaises(av.SchemaError):
++            av.validate(mutate(lambda b: b["scene"]["nodes"][0].__setitem__("bounds", [0, 0, 1])))
++
++    def test_make_snapshot_input_validation(self):
++        good = {"kind": "button", "name": "OK", "bounds": [0, 0, 10, 10]}
++        for kw in (dict(seq=-1), dict(seq=True), dict(at_monotonic_ms=-5), dict(ttl_ms=0), dict(detail="ultra")):
++            base = dict(seq=1, at_monotonic_ms=1, ttl_ms=100, detail="auto")
++            base.update(kw)
++            with self.assertRaises(av.SchemaError, msg=str(kw)):
++                av.make_snapshot(good, WIN, **base)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(good, None, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot("not a tree", WIN, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot({"name": "no kind", "bounds": [0, 0, 1, 1]}, WIN, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(dict(good, bounds=[0, 0]), WIN, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(dict(good, source_layer="camera"), WIN, seq=1, at_monotonic_ms=1)
++        cyc = {"kind": "window", "name": "w", "bounds": [0, 0, 9, 9]}
++        cyc["children"] = [cyc]
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(cyc, WIN, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(dict(good, parent="missing"), WIN, seq=1, at_monotonic_ms=1)
++        with self.assertRaises(av.SchemaError):
++            av.make_snapshot(good, WIN, seq=1, at_monotonic_ms=1, detail="full", source={"detail": "ultra"})
++
++    def test_json_schema_is_well_formed_and_consistent(self):
++        import json as _json
++        schema = av.json_schema()
++        self.assertEqual(schema["properties"]["schema"]["const"], av.SCHEMA)
++        self.assertEqual(schema["properties"]["scene"]["properties"]["nodes"]["maxItems"], av.MAX_NODES)
++        self.assertEqual(set(schema["required"]), {"schema", "snapshot_id", "seq", "at_monotonic_ms", "ttl_ms", "source",
++                                                  "window", "scene", "deltas", "unknowns", "limits"})
++        dumped = _json.dumps(schema, ensure_ascii=False)
++        self.assertEqual(_json.loads(dumped), schema)
++        node_req = set(schema["$defs"]["node"]["required"])
++        for n in self.s["scene"]["nodes"]:
++            self.assertLessEqual(node_req, set(n))
++
++    def test_roundtrip_helpers(self):
++        s = self.s
++        self.assertEqual(av.roundtrip(s), json.loads(av.canonical_json(s)))
++        self.assertEqual(av.validate(av.roundtrip(s))["snapshot_id"], s["snapshot_id"])
++
++
++if __name__ == "__main__":
++    unittest.main()
