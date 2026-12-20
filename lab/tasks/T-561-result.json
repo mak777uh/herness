@@ -1,0 +1,88 @@
+{
+  "verdict": "PARTIAL",
+  "verdict_reason": "Pure layer + CLI verified offline; real UIA capture unavailable on this host (CUIAutomation COM class not registered, REGDB_E_CLASSNOTREG 0x80040154 -> typed UIA_UNAVAILABLE, no fabricated tree).",
+  "reason": "AV-1 narrow collector delivered: raw UIA mapping/pattern-flag actions/password masking/offscreen skip/limits/frame phys_px+dpi sidecar/MTA worker kill-timeout/metrics; CLI list-windows/probe/snapshot/diff/metrics/self-test; 20 tests rc0 (19 ok + 1 optional smoke skipped), Tk temp window smoke returned typed UIA_UNAVAILABLE honestly.",
+  "limitations": "Real UIA CacheRequest+FindAll vtable traversal not wired/verified on this host (COM class missing); no real-UIA bytes/tokens/p50-p95 measured (metrics are fixture re-encode only); no PNG comparison; frame is a sidecar next to the frozen v1 envelope; no runtime wiring; no clicks/keys/writes/network.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-561-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "b880b443aff529f6eb9421fffbaf0a689a58ca55a5ad7fc7f0919d050a508f0f"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-561-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "77686348f7c2a2732d1beed9b8370cfb8d7c1dfb8e41605b13f237349fecb8ed"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/cli-probe.log",
+      "rc": 4,
+      "sha256": "efa7f1b6cee012c373d5b714787595e1589b485c09926ab55d5051fe17acc652"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/uia-probe.log",
+      "rc": 0,
+      "sha256": "2eb3a1d82134951449046678be479dd298315b0dd46ee62b79e8e37ccb5fd088"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/smoke-snapshot.log",
+      "rc": 3,
+      "sha256": "4c1d1a1add9ca0cfb636ba0cc7466d64fd9ab60db70d7466284b10c2e31258af"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/cli-list-windows.log",
+      "rc": 0,
+      "sha256": "6ffe6079acccfec9e163413063f5f774947023544bd87be8a384d729f7c94107"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/cli-diff.log",
+      "rc": 0,
+      "sha256": "b762e6b38db755f366df6431b96733b622db0bf5b095e4266ef261905fa08283"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-561-evidence/cli-metrics.log",
+      "rc": 0,
+      "sha256": "a89120766aa6589bbe0e80804e1cd566581cfe1ff35b0bc3d64c37e8d850a713"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_win.py",
+      "sha256": "c3c9444cf82982307b0d6a48a764202c3fefb77b1601b80f2e2888e6afa214d0"
+    },
+    {
+      "kind": "file",
+      "ref": "bin/agent_view.py",
+      "sha256": "6b96a0416bf4ebce4831d1bcdee0e2bdcdc9f45bcd5bc04d034e16a56148115b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_win.py",
+      "sha256": "ad95f7acd2e564e54e708b725ffb00edaba44a8cbc281a4d7d70ff384b0cb33c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-R0-WIN.md",
+      "sha256": "53accd9b22b4e76aaab2aa9f77120d73e2cc7acc0f3290752d98c00871b1b408"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-561-agent-view-win.md",
+      "sha256": "2d87ffd712ca66c3278117bd3308841468a1e1a20017629a299923dcd0eb79b5"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "AV-1 read-only collector for temp windows; docs/nexus/AGENT-VIEW-R0-WIN.md states PARTIAL and why.",
+  "agent_evidence": [
+    "contract: one own temp Tk window + UIA CacheRequest one FindAll in separate MTA worker with kill-timeout; phys_px+dpi frame; password masking; <=500 nodes/64KiB limits; CLI snapshot/diff/metrics/list-windows",
+    "positive: python -B -m unittest tests.test_agent_view_win -v -> Ran 20 tests, OK (skipped=1) rc0 twice; list-windows rc0 (28 windows); diff/metrics on fixtures rc0",
+    "negative: COM probe 0x80040154 REGDB_E_CLASSNOTREG for CUIAutomation/CUIAutomation8 -> probe rc4 and snapshot rc3 UIA_UNAVAILABLE with hresult, no fabricated nodes; sleeping worker -> TIMEOUT_PROVIDER; missing hwnd -> WINDOW_NOT_FOUND; password canary absent from payload; AST gate bans input/network calls"
+  ]
+}

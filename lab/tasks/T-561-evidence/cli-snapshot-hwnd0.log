@@ -1,0 +1,2 @@
+WINDOW_NOT_FOUND: no window with hwnd 0
+{"error": "WINDOW_NOT_FOUND", "message": "no window with hwnd 0", "hwnd": 0}
