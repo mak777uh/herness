@@ -1,0 +1,17 @@
+CHECK                      STATUS DETAIL
+test_av_shell_v1           FAIL   unittest did not pass with at least one executed test
+test_av_shell_v1_hardening FAIL   unittest did not pass with at least one executed test
+test_av_shell_task         FAIL   unittest did not pass with at least one executed test
+test_av_shell_action       FAIL   unittest did not pass with at least one executed test
+test_t636_attention_policy FAIL   unittest did not pass with at least one executed test
+test_av_screen_terminal    FAIL   unittest did not pass with at least one executed test
+test_av_oracle_exam        FAIL   unittest did not pass with at least one executed test
+T-631-action               PASS   verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2
+T-635-task                 FAIL   CheckFailed: task frame shape
+T-646-shell                PASS   verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2
+T-651-shell-warm           PASS   verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2
+T-635-events               FAIL   CheckFailed: event count differs from original trace
+T-651-agent-events         PASS   2 event records; agrees with original report
+T-651-events               PASS   5 event records; agrees with original report
+T-636-attention-schema     FAIL   CheckFailed: A proxy count mismatch or unsupported schema
+TOTAL 5/15 checks PASS (7 test modules, evidence+keys); NO LIVE RUN

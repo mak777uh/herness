@@ -1,0 +1,61 @@
+test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed (tests.test_av_shell_smoke.SmokeContract.test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed) ... FAIL
+test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected (tests.test_av_shell_smoke.SmokeContract.test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected) ... ERROR
+test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors (tests.test_av_shell_smoke.SmokeContract.test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors) ... ok
+test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy (tests.test_av_shell_smoke.SmokeContract.test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy) ... FAIL
+test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red (tests.test_av_shell_smoke.SmokeContract.test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red) ... ERROR
+test_06_internal_time_budget_missing_module_or_subprocess_error_cannot_be_green (tests.test_av_shell_smoke.SmokeContract.test_06_internal_time_budget_missing_module_or_subprocess_error_cannot_be_green) ... ok
+test_07_xmlrpc_or_variant_external_loader_refused_not_silently_skipped (tests.test_av_shell_smoke.SmokeContract.test_07_xmlrpc_or_variant_external_loader_refused_not_silently_skipped) ... ok
+test_08_failed_module_or_failed_evidence_changes_aggregate_status_and_return_nonzero (tests.test_av_shell_smoke.SmokeContract.test_08_failed_module_or_failed_evidence_changes_aggregate_status_and_return_nonzero) ... ok
+test_09_helper_writes_only_output_paths_and_real_repository_tests_are_unmodified (tests.test_av_shell_smoke.SmokeContract.test_09_helper_writes_only_output_paths_and_real_repository_tests_are_unmodified) ... ok
+test_10_table_contains_module_count_and_corrupt_evidence_schema_is_fail_not_crash (tests.test_av_shell_smoke.SmokeContract.test_10_table_contains_module_count_and_corrupt_evidence_schema_is_fail_not_crash) ... ok
+
+======================================================================
+ERROR: test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected (tests.test_av_shell_smoke.SmokeContract.test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 37, in test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected
+    raw=json.loads((ROOT/'lab/tasks/T-635-evidence/run/task-report.json').read_text(encoding='utf8'));self.assertIn('final_eids=3',s.validate_contract(raw,'task'))
+                                                                                                                                   ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_smoke.py", line 50, in validate_contract
+    if not isinstance(frames,list) or len(frames)!=5 or any(not _mapping(f) or not _require_bool(f,'changed') for f in frames):raise CheckFailed('task frame shape')
+                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_smoke.CheckFailed: task frame shape
+
+======================================================================
+ERROR: test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red (tests.test_av_shell_smoke.SmokeContract.test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 55, in test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red
+    self.assertEqual(s.parse_unittest('Ran 7 tests in 1.2s\n\nOK\n'),7);self.assertEqual(s.parse_unittest('INFO loading...\nRan 1 test in 0.00s\n\nOK (skipped=0)\n'),1)
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_smoke.py", line 130, in parse_unittest
+    if kind!='OK' or count<1:raise CheckFailed('unittest did not pass with at least one executed test')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_smoke.CheckFailed: unittest did not pass with at least one executed test
+
+======================================================================
+FAIL: test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed (tests.test_av_shell_smoke.SmokeContract.test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 33, in test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed
+    with self.assertRaises(s.CheckFailed):s.validate_contract(q,'action')
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: CheckFailed not raised
+
+======================================================================
+FAIL: test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy (tests.test_av_shell_smoke.SmokeContract.test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 50, in test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy
+    raw=json.loads((ROOT/'lab/tasks/T-636-evidence/attention-live.json').read_text(encoding='utf8'));tests=s.validate_attention(raw);self.assertEqual(tests[0]['status'],'PASS');self.assertIn('PARTIAL rows=20 pairs=19 B_changed=16 B_miss=0 C_unknown_tiles=1016 errors=0',tests[0]['detail'])
+                                                                                                                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'PASS'
+- FAIL
++ PASS
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.065s
+
+FAILED (failures=2, errors=2)
+FAIL

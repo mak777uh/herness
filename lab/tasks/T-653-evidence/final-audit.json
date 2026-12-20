@@ -1,0 +1,51 @@
+{
+  "verdict": "PARTIAL",
+  "runner_acceptance": false,
+  "actual_table_tail": "TOTAL 5/15 checks PASS (7 test modules, evidence+keys); NO LIVE RUN",
+  "raw_table_sha256": "b7a1b327ab35a5a4e8e148158cc2e75dfdee43434852d7803297f8fe040245fe",
+  "modules_log_summary": {
+    "test_av_oracle_exam": {
+      "ran_declared": 16,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_av_screen_terminal": {
+      "ran_declared": 15,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_av_shell_action": {
+      "ran_declared": 16,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_av_shell_task": {
+      "ran_declared": 17,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_av_shell_v1": {
+      "ran_declared": 13,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_av_shell_v1_hardening": {
+      "ran_declared": 10,
+      "ok_line": true,
+      "failed_line": false
+    },
+    "test_t636_attention_policy": {
+      "ran_declared": 11,
+      "ok_line": true,
+      "failed_line": false
+    }
+  },
+  "helper_log_has_failures": true,
+  "known_bugs_of_own_smoke": [
+    "parse_unittest treats OK (skipped=0) as failure; required zero-skip OK accepted",
+    "T-635 original frame range is 1..5, not0..4; canonical negative cases in contract checks",
+    "contract mismatch between assertion-free test helpers and final checker"
+  ],
+  "no_evidence_modified": true,
+  "prior_development_check_14_of_15_is_not_final": true
+}

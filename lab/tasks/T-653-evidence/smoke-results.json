@@ -1,0 +1,86 @@
+{
+  "root": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness",
+  "checks": [
+    {
+      "check": "test_av_shell_v1",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_av_shell_v1_hardening",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_av_shell_task",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_av_shell_action",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_t636_attention_policy",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_av_screen_terminal",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "test_av_oracle_exam",
+      "status": "FAIL",
+      "detail": "unittest did not pass with at least one executed test"
+    },
+    {
+      "check": "T-631-action",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2",
+      "sha256": "ba611b8457e45f25c2159379fcb753d3a0dd113cb3422941f6c1dc732561a3fd"
+    },
+    {
+      "check": "T-635-task",
+      "status": "FAIL",
+      "detail": "CheckFailed: task frame shape"
+    },
+    {
+      "check": "T-646-shell",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2",
+      "sha256": "0ca496518f7e27b033a6588f9272692f63f8619463fa13b7f8a89dc21964b9d4"
+    },
+    {
+      "check": "T-651-shell-warm",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2",
+      "sha256": "6436e1cc1e2a012c2bfde37076be2b44363f9385d8fb599f2a503e97edfe1ce1"
+    },
+    {
+      "check": "T-635-events",
+      "status": "FAIL",
+      "detail": "CheckFailed: event count differs from original trace"
+    },
+    {
+      "check": "T-651-agent-events",
+      "status": "PASS",
+      "detail": "2 event records; agrees with original report"
+    },
+    {
+      "check": "T-651-events",
+      "status": "PASS",
+      "detail": "5 event records; agrees with original report"
+    },
+    {
+      "check": "T-636-attention-schema",
+      "status": "FAIL",
+      "detail": "CheckFailed: A proxy count mismatch or unsupported schema"
+    }
+  ],
+  "passed": 5,
+  "total": 15,
+  "live_actions": false
+}
