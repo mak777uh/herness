@@ -1,0 +1,56 @@
+{
+ "id": "T-515",
+ "title": "executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report",
+ "kind": "fix",
+ "goal": "Derived from OLD-001 shared-state leakage caution + executor incident: implement bin/executor_liveness_report.py read-only using core/executor_liveness.py; observations only from attempt log + closed assignments; default no writes/network; tests temp fixtures; report shows current claims dead when no observations. Honest partial: not wired into pulse/loop decisions.",
+ "acceptance": "temp tests, evidence, report commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 3,
+ "cost": "S",
+ "tie": 940,
+ "created_at": "2026-12-20T00:55:00Z",
+ "claimed_at": "2026-12-19T21:36:54Z",
+ "finished_at": "2026-12-19T21:37:23Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "bin/executor_liveness_report.py",
+   "sha256": "7bcd85230c7e021c281af18fe2955a9c4b641bf2888e071581d5b5641065fd04"
+  },
+  {
+   "kind": "file",
+   "ref": "core/executor_liveness.py",
+   "sha256": "9b761dbf7e30e9eb3bd8a2fba8e96737198e4c6574bfbd14e88c0bf7e9f5c3db"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_executor_liveness_report.py",
+   "sha256": "c73435da6c6b432a15f455ff60308b80b07f45e2792ede39423a0bb82ddc9916"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/executor-liveness-report.json",
+   "sha256": "5899cba493350fee8790ab6dc08188e4e59522d94e61fa4fbafb731c19366af5"
+  },
+  {
+   "kind": "test",
+   "ref": "python tests/test_executor_liveness_report.py -> 2 tests OK; python tests/test_executor_liveness.py earlier 5 tests OK",
+   "rc": 0
+  }
+ ],
+ "limitations": "Read-only report CLI not wired into executor_loop/pulse/board decisions; observations limited to local attempts.jsonl and closed assignment events (no DSH turn transcript probing); current snapshot shows 0 active/4 dead claims because three subagents unavailable in session tree; no send_message/network; all-dead exit code 1 is diagnostic not automatic release; no live subagent turns; heuristic not foolproof (old closed observation may false-dead if attempts logging absent).",
+ "reason": "Goal round 27/256 T-515: implemented bin/executor_liveness_report.py read-only CLI using core.executor_liveness.summarize_claims. Reads board + attempts.jsonl + executor-assignments.jsonl only (no writes/network/DSH calls); active only on recent real observations (attempt or closed assignment), claim time alone not execution proof. Tests temp fixtures 2/2 OK (exit 1 when any dead claim; exit 0 all active). Live snapshot lab/tasks/executor-liveness-report.json: 4 claimed tasks (T-361 room-ui, T-485 executor-ui, T-498 executor-research, T-502 executor-code) all dead/no attempt or result observed at 2026-12-19T21:36:29Z -> confirms claims not proof of active work.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "нет UI изменений",
+ "agent_impact": "no",
+ "agent_note": "не влияет: читаемый отчёт и тест; существующий helper не менялся, агентский контракт не затронут",
+ "revision": 2,
+ "auto": false
+}

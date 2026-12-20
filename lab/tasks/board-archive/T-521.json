@@ -1,0 +1,74 @@
+{
+ "id": "T-521",
+ "title": "P1 NETWORK-SEARCH follow-up: real CLI for core/network_bridge.py (bin/network_bridge_cli.py) — explicit --allow-host, --url, --agent-id/--task-id, default live disabled; JSON output; tests with fake fetcher",
+ "kind": "fix",
+ "goal": "From T-484 PARTIAL: add opt-in CLI bin/network_bridge_cli.py wrapping core/network_bridge.py with explicit --allow-host exact hosts, --url, --agent-id, --task-id, --capability network.fetch, --max-bytes, default refuse network unless --allow-live AND HERNESS_WEB_SMOKE=1; --json; deterministic tests (in-process fake fetcher via env? use --stub-json input file) and no socket attempt in tests; docs; no runtime wiring.",
+ "acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 930,
+ "created_at": "2026-12-20T00:15:25Z",
+ "claimed_at": "2026-12-20T00:15:26Z",
+ "finished_at": "2026-12-20T00:17:22Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-521-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "61ab5bc0426ab585cc7a6af13f76caa5cbc95d1022a827587a4744dbe9bf84f1"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-521-evidence/bridge-regression.log",
+   "rc": 0,
+   "sha256": "d1dbdfaea6ed7dad0132e293731930330c0675fcf5d08f13714c1345e2771213"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-521-evidence/default-refusal.log",
+   "rc": 2,
+   "sha256": "acaa1002b72a6a57a386d6a3de7f9f868c4641d8eaf3bb762331fffefb6731a9"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/network_bridge_cli.py",
+   "sha256": "adb4ce19c43e60976a8118dba8c0e92e92b13122bd81cae947b035d5589795a2"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_network_bridge_cli.py",
+   "sha256": "8044c56f77231cedcd3e0c9332993904af4acb6630c8c18636ae658eca44709d"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/NETWORK-BRIDGE-CLI.md",
+   "sha256": "4d346c658251f8d614624253cf68d14632309337a3b9554388eefb3c95ce2bd4"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-521-EXECUTOR.md",
+   "sha256": "e24588edf6601cfa7c07ed5658c78eee942d2b4b8f109689990ed71efc29c335"
+  }
+ ],
+ "limitations": "No live network attempted, no runtime wiring, no OPAQUE fixture credential auth, no LeaseTable capability checker, no retry or egress modifications.",
+ "reason": "Bounded explicit CLI wrapper: default live refusal before bridge construction; both allow-live and HERNESS_WEB_SMOKE required; stub adapter offline and fail closed; real bridge policy retained. 7/7 new CLI tests + 9/9 core bridge regressions pass.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "CLI surface for agent tooling: opt-in network fetch bridge; no change to permission or live default.",
+ "agent_evidence": [
+  "contract/docs NETWORK-BRIDGE-CLI.md: explicit flags, JSON, default denial",
+  "positive: tests.test_network_bridge_cli 7/7 PASS; bridge regression 9/9 PASS",
+  "negative: default/one-gate-refused rc2 no bridge; bad fixture/backend/http-patch negative tests",
+  "schema: unchanged core network bridge schema; CLI JSON only"
+ ],
+ "revision": 2
+}

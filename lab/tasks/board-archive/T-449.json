@@ -1,0 +1,76 @@
+{
+ "id": "T-449",
+ "title": "P1 web_search Q3/Q4: result normalization + dedup + injection metadata (canonicalize URLs, strip tracking, cluster duplicates, rank/annotate data-only provenance; tests)",
+ "kind": "fix",
+ "goal": "From OPEN-QUESTIONS-NETWORK-SEARCH-20261219 Q3/Q4: implement pure helper core/web_result_normalize.py: URL canonicalization (scheme/host case, default ports, remove fragment/tracking params), dedup by canonical URL + content sha256/SimHash, snippet sanitize/injection_hits flag, rank metadata (score, sources count, unsafe flag) — deterministic; temp tests incl duplicate/tracking/injection and benign; evidence/report/commit; no network.",
+ "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 975,
+ "created_at": "2026-12-19T17:10:49Z",
+ "claimed_at": "2026-12-19T17:10:51Z",
+ "finished_at": "2026-12-19T17:14:28Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t449_web_result_normalize.py: 14/14 OK (canonicalize URL incl case/ports/fragment/tracking/dot-segments/IDN/IPv6, sanitize plain text, benign vs malicious injection metadata, sha256+SimHash dedup, url/content/near-dup merges, unsafe flag+penalty kept as data, invalid/tracking host drop, input cap)",
+   "rc": 0,
+   "sha256": "72ea71a6beced60a8ede735d3fed777119d46258f5b61d9ff873bb5bbf25319d"
+  },
+  {
+   "kind": "command",
+   "ref": "sample normalize_results: 5 raw -> count=3, unsafe_count=1, merged_url_duplicates=1, dropped_tracking_host=1",
+   "rc": 0,
+   "sha256": "ee2f1c80cf0c8cea11ba1d45b943fa6dc488add970b49d3b12e16b96fa79eba4"
+  },
+  {
+   "kind": "file",
+   "ref": "core/web_result_normalize.py",
+   "sha256": "5888e9746439fcfb22d8082734129f8cfe5bb63b373dd601e8a6d867a36412b0"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t449_web_result_normalize.py",
+   "sha256": "1dbf2b27846d7b32cde8553496e5dc33989855527944762e299e746567314d77"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-449-evidence/unittest-t449.log",
+   "sha256": "72ea71a6beced60a8ede735d3fed777119d46258f5b61d9ff873bb5bbf25319d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-449-evidence/sample-normalize.json",
+   "sha256": "ee2f1c80cf0c8cea11ba1d45b943fa6dc488add970b49d3b12e16b96fa79eba4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-449-evidence/summary.json",
+   "sha256": "61e70eaa786c8ecba1549556c0809dcfb288fd64f9ba55bbf6e1a675e8ae313c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-449-EXECUTOR.md",
+   "sha256": "9ab191633daf1947c42354578e2d21605818fbf3a80bbf3b8619809dd053be6c"
+  }
+ ],
+ "limitations": "Pure in-memory helper, not wired into Broker/wsr0/web_search_r0 yet. Injection detector is deterministic regex heuristics (not classifier/LLM judge), possible false negatives. SimHash near-dup threshold 3 is declared default on synthetic, not calibrated on real corpus; semantic duplicates with different wording not merged. No network/secrets/active root.",
+ "reason": "Implemented core/web_result_normalize.py: canonicalize_url (lower scheme/host, default ports, fragments, tracking params, dot-segments, IDN/IPv6), sanitize_snippet (plain text, markup neutralized, data kept), injection_metadata (signatures -> hits/unsafe/data_only, benign clean), content_sha256 + simhash64 near-dup, normalize_results with URL/content/near-dup merge, sources_count/engines/best_position, unsafe demotion and deterministic ranking. 14/14 tests + sample evidence.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing web_search result envelope gains canonical_url, content_sha256/simhash, injection_hits/unsafe and data_only note (metadata only, no runtime wiring yet).",
+ "agent_evidence": [
+  "core/web_result_normalize.py normalize_results schema herness.web-results.normalize.v1 (data_only note, canonical_url, score, sources_count, unsafe, injection_hits)",
+  "tests/test_t449_web_result_normalize.py 14/14: positive benign normalization + negative injurious/injection flagged and demoted, invalid/tracking dropped",
+  "lab/tasks/T-449-evidence/sample-normalize.json"
+ ]
+}

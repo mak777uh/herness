@@ -1,0 +1,157 @@
+{
+ "id": "T-142",
+ "title": "D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests",
+ "kind": "research",
+ "goal": "D-92 M32 law-aware bridge / R3-R4 pilot",
+ "acceptance": "one honest pilot: citizen cell with a law stack (anchored atoms), nomos checks/compat, norms_pipeline six steps, bridge_contract A_peer⊆G_self; policy bundle + generated read-only bridge/tests; CONFLICT/UNDETERMINED/UNCOVERED/NOT-TRANSLATABLE-LIVENESS fail-closed; evidence/deed; no family/territory/country union semantics (future T-146); no legal advice/validity; no active root/UI; T-141 prerequisite",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "L",
+ "tie": -26,
+ "created_at": "2026-12-16T15:33:34Z",
+ "claimed_at": "2026-12-16T16:19:33Z",
+ "finished_at": "2026-12-16T16:30:39Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "python3 tests/law_bridge_cases.py — 24/24 (WSL): lexspec CHECKED_ANCHORED coverage 1.0/2 atoms anchored; nomos COMPATIBLE gaps 0; norms_pipeline 6 steps rc0 (sources=3,rules=7,edges=5,refusals=1); bridge_contract rc0 (ports read/search, allow=2,deny=3,closure=2,runtime=2,refused=1, atoms=10); generated bridge tests 6/6; provider positive allow read/search/deny write+cite; negatives CONFLICT/UNDETERMINED/UNCOVERED-ATOM/NOT-TRANSLATABLE-LIVENESS/LEXSPEC_REFUSED; policy/lexspec mutations fail-closed; pilot files unchanged",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 tests/provider_cases.py — 37/37 (T-141 regression); python3 tests/test_contracts.py — 62/62 (WSL; Windows 62/62 с skip T-141/T-142 helper без cryptography)",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 bin/test_manifest.py --check — 151 Python + 4 Rust; allowlist_audit PASS; activation_guard --allow-dirty 0 проблем",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "Использованы pinned parts/nomos (Registry/stack.check_stack) и parts/lexspec (analyze_file), pinned norms_pipeline/bridge_contract через адаптер без копирования кода; T-141 provider получил опциональный --lexspec-root для pilot statement (default — pinned parts/lexspec; T-141 37/37 не сломан); deed unsigned (signed=false/signature=null)",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\law_bridge_pilot.py",
+   "sha256": "1db857fb60d25ba196ed1a8582064e42296b6c623f305216d2c988e9eb6aecef"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\README.md",
+   "sha256": "4f29ad12470161e31d8d5b87d797c2cfbb91387817b0e7dfe2a736855cdde090"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\law\\lexspec\\citizen-access.lex.json",
+   "sha256": "4356c91a20c8ea6318142b5cb176d2103b6d219a147e24e8af85d74a58bce576"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\law\\lexspec\\corpus\\citizen-access-2026-12-16.txt",
+   "sha256": "8f73aa19902e4320838db1bb4b63eca2155ebb5b9f48234d4a6d3402c4f0ed6c"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\norms\\source.jsonl",
+   "sha256": "b1cadcf0456eab12e6659823315434013f83b901433b92dbea60e11ed72bc1c1"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\norms\\rules.jsonl",
+   "sha256": "b051283694aaffdf268628b2c0fbe7095740a4c1b59d2830bcda7591448b830f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\norms\\priority.jsonl",
+   "sha256": "65a3f494633e8baec416b46892fa48064b6eaec670ee5dc5a93569b3be56f9ce"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\norms\\translation.json",
+   "sha256": "e4fb61475c2a6d1d506cd2c2884e9bb38834718d4c76647acebc053f3c964993"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\tools\\policy.json",
+   "sha256": "75e2959b2d04087ec81f6f0c86d707a009cfc8d412f68f7d55eb3ce9aab01665"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\tools\\contracts.json",
+   "sha256": "477e37fc76d51da12e0b031f7bc96e6aed8133c91c6dc9d2119ee5e75276822a"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\lab\\failures\\F-0095.md",
+   "sha256": "cc58f22fe6e2a0c14825b8e2f39a2b09141f9a3102277f5aa48f69a5b356b8a7"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\generated\\policy-bundle.json",
+   "sha256": "76349e7b159f1794f8d127ec0d4ee2a533ef4962bdd8956bbc6c20288356f620"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\generated\\read_only_bridge.py",
+   "sha256": "e08b8f3725fd3dce2cb35a1098683ce3b3ee0129c18cbceeceb9545139e124c5"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\generated\\test_read_only_bridge.py",
+   "sha256": "35010c72d9f9ec925cc061be0128e86a74d5e2697f5a8140aafee34bfbe1cc85"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\generated\\evidence\\deed.json",
+   "sha256": "9bb4ed218aa21dfe4d9294953a558cfa4b643f36fcf10271326ad7d74d69caa0"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\pilot\\citizen-cell\\generated\\summary.json",
+   "sha256": "661ff3e603332198d918d2a6fd200d80fca7352050625d998e983f71ca031dc3"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\law_bridge_cases.py",
+   "sha256": "24314642303a2b788d38479cf33f4b1caf7f074f987bb0963e46fd819970a267"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+   "sha256": "71434b5ff0dacdc611b0d705d4b6accfb61ea1039d8e05e710c4894f10898981"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\API-PROVIDER-LAW.md",
+   "sha256": "e8cda22cc16a5e49d37057aded74cd8f6a823bcd2fa91b68ac11fcb704ce5c51"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\law.py",
+   "sha256": "b3826c447abf3fc0753ab1b53f1cdb5508546e4f92ea0a3a911506b014133961"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\server.py",
+   "sha256": "bcb8775aec369f0350ddca3a9480815df74cca2e10756e3d20273238de429e9c"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\herness_provider.py",
+   "sha256": "08ccf6c805b71d12333ba6e6f1a26506e9ebb335bd109e033a6745c2b2c2cf34"
+  }
+ ],
+ "limitations": "T-142 — один citizen-cell pilot (citizen:pilot, kind=citizen, parent=null); Union/family/domus/territory/country не реализуются (future T-146). Модельный lexspec-текст/statement (INT/model, 2 атома, CHECKED_ANCHORED coverage 1.0), pinned nomos procedure-модуль ca-pipeda-4-10-2 (COMPATIBLE gaps 0; семантически это complaint procedure, не акт о доступе — структурный пилот, не legal advice/validity); norms_pipeline 6 шагов и bridge_contract A_peer⊆G_self проверены в temp через адаптер, фильтрующий RUNTIME_DELEGATED/REFUSED_LIVENESS до атомов пилота read/search (код bridge_contract не изменялся/не копировался; F-0095 live refusal NOT-TRANSLATABLE-LIVENESS). Policy bundle/contracts read/search получены из model/herness data с заменой /mnt→/citizen/archive; generated read-only bridge/tests allow read/search, deny write/cite/outside/subject; deed unsigned (signed=false, signature=null), внешний verify/deed — T-143/P2. T-141 provider расширен опциональным --lexspec-root для pilot-текста (pinned lexcheck/nomos код остаётся; T-141 tests 37/37); loopback only, no /auth,/deed,/run; активные root/GUI/state/history/keys/intake не менялись; deploy/rebuild не выполнялись; новых агентов/ячеек нет. Не заявлено: real legal corpus/validity, R3/R4 независимая верификация/формальная доказательность, GAS/GOS совместимость/сертификация (T-143), VecDHT (T-144), production/G1. Тесты WSL 24/24; на Windows helper пропускает T-141/T-142 из-за отсутствия cryptography (CI selftest ставит cryptography); generated deed/артефакты без private key; пилот не является союзом/family/domus/территорией/страной.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [
+  "T-141"
+ ]
+}

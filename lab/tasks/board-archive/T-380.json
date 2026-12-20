@@ -1,0 +1,93 @@
+{
+ "id": "T-380",
+ "title": "UI P1: focus/window autonomy + completion signal — auto-minimize setting default off, opt-in OS toast/FlashWindowEx, A/B counters",
+ "kind": "build",
+ "goal": "UI code review 19.12 findings 1–2: auto_minimize (focus.rs BUG-010) hides window on Alt+Tab, breaks D-124; add visible setting default not-minimize; no env-only; instead opt-in completion notification (FlashWindowEx/toast) so result reaches attention; test focus logic, default, restore cycles; preserve current BUG-010 history; no new powers. UI-REVIEW artifact UR-01/02: default no auto-minimize (lead direction), visible setting persisted; completion signal opt-in; A/B restore cycles; guard BUG-017 preserved.",
+ "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "M",
+ "tie": 998,
+ "created_at": "2026-12-19T01:47:16Z",
+ "claimed_at": "2026-12-19T02:46:37Z",
+ "finished_at": "2026-12-19T03:01:33Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "cargo test --release: 195 lib + 18 bin + 4 t380_attention + 6 t385_safety integration passed; 4 T-380 red→green tests",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-380-FOCUS-ATTENTION.md",
+   "sha256": "b6e2c218fd715e95ef9d75b90eaf3c2d393d585448e5fc7780e2df59b951edfe"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-380-FOCUS-ATTENTION.json",
+   "sha256": "55b4dc7dbb28c573b0d7c6c8a6b5515eaea677c49664529180c28bff28471aeb"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/summary.json",
+   "sha256": "2a00f91aab7b8053a1a0c16ae2c78ba039150b0bacda47a6af21ecce5d6df4e2"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/T-380-FOCUS-ATTENTION.md",
+   "sha256": "b6e2c218fd715e95ef9d75b90eaf3c2d393d585448e5fc7780e2df59b951edfe"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/t380-red.log",
+   "sha256": "64fe0493ca0899b836e533e226cd73044db78333d4bf848ddb5e0b9cad7b42de"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/cargo-test-release.log",
+   "sha256": "bbfbbbc3d7e690b98dda50cb0d2d8a71a1b5eacd09e79f60612079da476f0592"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/cargo-build-release.log",
+   "sha256": "fa0f55180592e2eb88ad09a5de91756278eba1bf36ad8af64af6eea4c39c64e0"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/capture-manifest.json",
+   "sha256": "2882e65bfafa9cfa101545d72c563ced9644cc050c1c2b963c8d00baddcb6b2c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/capture.log",
+   "sha256": "4e4ca2d3336b3780960525bf617f1cfc0a288bebccf81cd3b68c4c3d86d5c691"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/capture_t380.py",
+   "sha256": "5a81e280f8b3235882965003653cc7391e5e739b726a3641f7641942fd5b42cd"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/screens/settings-attention-off.png",
+   "sha256": "03884416d10e082c54e6f2b01815fdd3435cf1a6f1da611df534937bee768049"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-380-evidence/screens/settings-attention-on.png",
+   "sha256": "f7b06a571e3c9174ccc762b27b9214744612639ea1ec141d2ecfcb78ad1fd96d"
+  }
+ ],
+ "limitations": "Tested UI slice with red→green tests and synthetic temp-home screenshots; live CUA before/after and live OS FlashWindowEx delivery are lead after deploy (not observed in delegated session); no toast/tray, no CI claim; default OFF persisted/visible with legacy absent fields OFF; BUG-017 guard unchanged; no active prod/root, T-347/T-385/T-379 untouched; no new powers/network/deps; A/B counters local measurement, not randomized trial; FindWindowW assumes single herness window title.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "T-380: visible persisted auto_minimize default OFF and opt-in completion_notify (FlashWindowEx) in Settings → Окно и внимание; BUG-017 guard preserved; persisted A/B focus/restore/minimize/completion counters; 4 red→green tests; 2 temp-home screenshots; live CUA after deploy by lead pending.",
+ "ui_evidence": "(T-380 UI focus/window autonomy: lab/reports/T-380-FOCUS-ATTENTION.md; 2 temp-home screenshots + capture-manifest.json; UI commit f71d2de on c8e2a7f; exe 4A926186…; live CUA by lead pending)"
+}

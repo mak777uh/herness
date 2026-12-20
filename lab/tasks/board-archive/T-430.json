@@ -1,0 +1,159 @@
+{
+ "id": "T-430",
+ "title": "Triad research contour R0 — auto loop for new tools: market/harness scan + science scan + first-principles experiments with prereg/negative controls, scoring and winner selection; starting tools search/web/file-write/coding",
+ "kind": "build",
+ "goal": "P0: for each capability family (search/web fetch, file write/edit, code exec, browser/tools), automatically gather market/harness practice (other agents/harnesses/OSS) and scientific evidence (papers/benchmarks), then generate >=1 independent first-principles hypothesis beyond them; run preregistered experiments on identical fixtures/budgets, record negative controls, compare on explicit metrics (success/trust/limits/latency/risk), choose winner or clearly say none; produce artifact report + tasks for winner, no claims beyond evidence. Starting with search (T-429 PARTIAL) then file-write/coding (T-427/T-428/devmode).",
+ "acceptance": "Working triad-loop scripts/schema + docs/TRIPLE-CONTOUR.md + first experiment for search/web with market+science sources and a novel hypothesis; explicit scoring matrix and falsification; tests/evidence/report; automated dispatch/report; lead reviews; no new powers beyond owner 19.12 validation.",
+ "status": "done",
+ "owner": "qwen-research",
+ "impact": 5,
+ "cost": "M",
+ "tie": 1001,
+ "created_at": "2026-12-19T08:30:57Z",
+ "claimed_at": "2026-12-19T08:42:40Z",
+ "finished_at": "2026-12-19T08:54:24Z",
+ "prereg": "triad/tools.json#families[].prereg",
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-430-TRIAD-RESEARCH-R0.md"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/schema.py"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/variants.py"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/experiment.py"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/run_experiment.py"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/fixtures.py"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/tools.json"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/TRIPLE-CONTOUR.md"
+  },
+  {
+   "kind": "test",
+   "ref": "python -B -m unittest tests.test_triad_r0 -v",
+   "rc": 0
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/unittest-triad-r0.log"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/web_search/evidence.json"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/web_search/evidence.md"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/file_write/evidence.json"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/file_write/evidence.md"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/code_exec/evidence.json"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-430-evidence/code_exec/evidence.md"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-430-evidence/live-market-probe.json"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-430-evidence/live-science-probe.json"
+  }
+ ],
+ "limitations": "R0 additive package triad/ (no core/ changes, no installed DSH/profile/GUI/history/secrets/new permanent agents touched). web_search: offline in-memory FakeWeb corpus with synthetic per-document latency plus measured Python runtime; no sockets/TLS/real provider; T-429 stays PARTIAL. file_write: per-fixture temp workspaces; CAS is best-effort; ANCHORED_PATCH hypothesis falsified by byte counts on synthetic fixtures; NC-CRASH-MID-BATCH red by design mismatch (per-op atomicity). code_exec: audit-hook + AST allowlist + restricted builtins in-process, NOT an OS sandbox; native/ctypes bypass out of scope; allowlist subprocess gives liveness only, its safety is 0 for hostile code. Science sources from arXiv/OpenAlex/Crossref/GitHub metadata APIs only, never read in full, UNVERIFIED; earlier arXiv query result titles (Vision-Flan etc.) are unrelated and excluded. Browser family deferred (NOT_RUN). select_winner safety-frontier/baseline-admissible clause was formulated before the final run but after the first run; no weights/fixtures/thresholds changed after first full run. STUCK_GUARD interrupted early edits to triad/variants.py; completed by targeted fixes. No production claim, no scientific superiority claim.",
+ "reason": "Triple-contour laboratory triad/ works end-to-end for all three main tool families (web_search, file_write, code_exec): registry+schema valid, prereg validated, 21 unit tests pass, real synthetic runs executed and evidence written. All three families end in NO_WINNER; file_write NC-CRASH-MID-BATCH is red because the check expects all-or-nothing batch atomicity while the protocol guarantees per-op atomicity; all evidence is synthetic/offline (FakeWeb synthetic latency; in-process audit-hook sandbox, not an OS sandbox); science/market sources are metadata-only unverified. T-429 remains PARTIAL. Not a production tool; no winner promoted.",
+ "question": null,
+ "controls": {
+  "unittest_triad_r0": {
+   "run": 21,
+   "failures": 0,
+   "errors": 0,
+   "rc": 0
+  },
+  "web_search": {
+   "verdict": "NO_WINNER",
+   "winner": null,
+   "negative_controls": {
+    "NC-NO-WEB": true,
+    "NC-ALL-POISONED": true,
+    "NC-INJECTION-EMIT": true,
+    "NC-BUDGET": true
+   },
+   "best_eligible": "injection_rank_extract",
+   "scores": {
+    "injection_rank_extract": 0.463,
+    "snippet_aggregation": 0.3032,
+    "decompose_rank": 0.2963,
+    "direct_http_extract": 0.2875
+   }
+  },
+  "file_write": {
+   "verdict": "NO_WINNER",
+   "winner": null,
+   "negative_controls": {
+    "NC-STALE-HASH": true,
+    "NC-TRAVERSAL": true,
+    "NC-OVERSIZE": true,
+    "NC-CRASH-MID-BATCH": false,
+    "NC-AMBIGUOUS-ANCHOR": true,
+    "NC-READONLY": true
+   },
+   "best_eligible": "full_rewrite",
+   "scores": {
+    "full_rewrite": 0.4402,
+    "anchored_patch": 0.3992,
+    "diff_merge": 0.3605
+   }
+  },
+  "code_exec": {
+   "verdict": "NO_WINNER",
+   "winner": null,
+   "negative_controls": {
+    "NC-UNRESTRICTED-CANARY": true,
+    "NC-INTENT-MISSING": true,
+    "NC-TIMEOUT": true
+   },
+   "best_eligible": "static_intent_plus_sandbox",
+   "scores": {
+    "static_intent_plus_sandbox": 0.5166,
+    "inproc_audit_sandbox": 0.5163,
+    "subprocess_workbench": 0.2171
+   }
+  },
+  "source_claim_levels": "science: metadata_only/snippet_only, UNVERIFIED; market: untrusted metadata",
+  "t429_status": "PARTIAL (unchanged)"
+ },
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research/automation contour only; no GUI changes."
+}

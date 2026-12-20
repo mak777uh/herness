@@ -1,0 +1,72 @@
+{
+ "id": "T-417",
+ "title": "Task protocol reject-path integrity: finish/submit rollback all fields, from_dict strict null/types, rejected visible/requeue, ui_impact unknown blocked",
+ "kind": "fix",
+ "goal": "F-08/F-09/F-18/F-23/F-29/F-31. Validate before mutation or full rollback incl prereg/controls/updated_at/running status; reject JSON null coerced to \"None\"; rejected appears worklist with reason/owner/resubmit path; ui_impact unknown must not next/claim/finish; staged contract coordinated T-421/T-347 (no silent direct done).  Wide audit v2 §12.1/12.3/12.6/12.12/12.13: typed durable submission packet (task/attempt/parent_intent/idempotency/schema, intent/goal/Context revisions, base HEAD/dirty, authenticated principal/grant ref, deliverable digests, executed commands/rc/count/journal/proof state, limitations/not_claimed/questions, requested next transition); glossary roles owner/lead/host/worker/verifier/acceptor/integrator; ack≠submitted≠verified≠accepted≠integrated≠released; UI board.complete→completed without verify/accept (12.6) targeted test; typed cancellation op.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T05:01:38Z",
+ "finished_at": "2026-12-19T05:17:45Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/t417_protocol_cases.py 32/32 ok after red: rollback snapshots, strict null/types, unknown ui gate, rejected visible+requeue+CLI, staged non-bypass, packet/cancellation",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-417-PROTOCOL-INTEGRITY.md",
+   "sha256": "5f825c52219d63fbd4c87800a7f030d8720d38aefc6d85519b9005088d5c5a67"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-417-PROTOCOL-INTEGRITY.json",
+   "sha256": "854ccdb57f79981a154f445ebbca4dfd9191b0aa597983808bbadf880d928c19"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/summary.json",
+   "sha256": "63e93de05df099ee632f994f8998c21210395c118505be7d796961d6cc4af3e9"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/T-417-PROTOCOL-INTEGRITY.md",
+   "sha256": "5f825c52219d63fbd4c87800a7f030d8720d38aefc6d85519b9005088d5c5a67"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/t417-red.log",
+   "sha256": "32040375c4602e111c6755f45bbd4196acc85bfb319489614483c11372c0d312"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/t417-green.log",
+   "sha256": "e8ef8e57da81ebd74903c869349c6cb90a00f814755004b2cc139777e0ba2805"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/t417-regression.log",
+   "sha256": "0ce79e7a9cd0fc5345900bed6ef15ad0fc224b4c4461db1836b01e91ea763a06"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-417-evidence/test-contracts.log",
+   "sha256": "1bde25d8accca37e510504943ab5441f66f4b6395d9b966b0ecebd9f6acce15b"
+  }
+ ],
+ "limitations": "Minimal protocol slice only: F-08/F-23 full snapshot rollback and F-09 strict from_dict null/type refusal; F-29 unknown ui_impact gate next/claim/finish/submit/verify/accept; F-31 rejected visible in WORKLIST/AGENT_STATE + explicit requeue_rejected/reopen_rejected/requeue object and CLI; staged submit/verify cannot be bypassed by finish, T-347 legacy finish compatibility preserved. Full F-18 task_loop/dispatcher/docs/UI board.complete->completed integration not changed (ui_impact=no; T-421/T-347/T-424); legacy finish->done remains documented; requeue does not persist actor/note audit; cancellation/packet concept module only, no state transition/passport issuer/idempotent store/authenticated principals (F-30); no new tools/network/write/shell/keys/LLM/agents/production. test_contracts stops at unrelated T-157 loopmod R19 pin baseline; no full CI claim.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Task protocol backend; no UI."
+}

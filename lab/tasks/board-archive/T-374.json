@@ -1,0 +1,44 @@
+{
+ "id": "T-374",
+ "title": "Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)",
+ "kind": "build",
+ "goal": "UI audit 19.12: review all main screens/work scenarios; fresh screenshots vs actual source vs live CUA where available; check VF-343-1..6 actual status after T-344..T-368; review usability of key workflows; produce concrete queue with acceptance criteria; preserve graphite/centered chat/palette; no subjective redesign; no UI code change in this audit. UI code review 19.12: include findings 1–13 and cheap polish in audit; runtime verify layout/focus/DPI/alpha-tint/CVD; reproduce 960@150% geometry headless first. UI static audit §8.2: add Windows interactive matrix — 1180×780@100%; 900×600 / 900–960 /130–150%, long project names; deletion undo/error; manual finish; mass reply; errors; keyboard/screenreader; motion/model. periodic probe screenshot-by-timer does not click. System audit H-028/§12: UI audit uses actual owner scenarios, metrics; entity inspector highest value; no redesign. Full audit F-18: UI impact owner-accepted not lead; owner attention per accepted artifact; prereg owner judgment.",
+ "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 980,
+ "created_at": "2026-12-19T01:20:57Z",
+ "claimed_at": "2026-12-19T10:34:38Z",
+ "finished_at": "2026-12-19T10:36:37Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\lab\\tasks\\T-374-evidence\\code-scan.txt",
+   "sha256": "fadffb6959c7d4bc74a90c3b63b8493749ae87a3ce24b593d2b3aa82f8d2bab5"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\lab\\tasks\\T-387-evidence\\bin-t387-ui.log",
+   "rc": 0,
+   "sha256": "c8ff9a0bc7e3bbf8d34a3bbad6c88e1e378e79b04f0fa2ef641976345bf8dee0"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-374-EXECUTOR.md",
+   "sha256": "01dbaccc789b8eb7966befe75ddcb02c62046e57351cb42d5960120742c85682"
+  }
+ ],
+ "limitations": "No live desktop GUI/CUA and no fresh screenshots (isolated --screenshot hangs, killed). VF-343 statuses are code-level, not owner-accepted live; F-18 owner acceptance required. Audit-only, no UI code changed by T-374.",
+ "reason": "Audit R2 done as source scan + real headless gates: prior T-386/T-387/T-391/T-392/T-393 fixes listed; VF-343-2/4/6 (scroll cue/clipping) and VF-343-3 (board fold) remain open by source; prioritized queue with acceptance criteria produced. Live Windows GUI/CUA and fresh screenshots unavailable in this executor environment, so visual/live claims are unverified.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Only UI audit document/evidence; no runtime UI change.",
+ "ui_evidence": "Audit source scan lab/tasks/T-374-evidence/code-scan.txt + headless gates from T-387 evidence (bin-t387-ui.log rc 0; T-386/T-391/T-392/T-393 logs green); report lab/reports/T-374-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
+}

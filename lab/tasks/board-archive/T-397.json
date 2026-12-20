@@ -1,0 +1,63 @@
+{
+ "id": "T-397",
+ "title": "P2 module extraction by boundaries + cross-language parity map (app.rs, loopmod.rs, task_protocol.py, knowledge_refs.py)",
+ "kind": "build",
+ "goal": "System audit H-019/H-020: monoliths 333/253/75/26KB; gradual extract app/state/chat/tasks/goals/inbox/inspector/settings/shell, loopmod lifecycle/tool registry/fs filesystem/network/journal/budgets/recovery, task_protocol model/board/attempts/acceptance/dispatch/leases; preserve public API re-exports/tests; no big-bang/plugin framework. For Python/Rust/Lean policy mirrors: canonical representation+version+differential vectors/parity gate; don’t migrate to one language. Full audit F-08: split loopmod after anchor/DRT with equivalence tests; DRT tracked T-405.  Wide audit F-48: monolith validators (~230–342 lines) shared state machine; characterization tests first.",
+ "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "L",
+ "tie": 957,
+ "created_at": "2026-12-19T01:58:30Z",
+ "claimed_at": "2026-12-19T11:33:27Z",
+ "finished_at": "2026-12-19T11:36:17Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-397-evidence/lib-human.log",
+   "rc": 0,
+   "sha256": "777154717bafb7e32c7063f52f695f1464a4600250ea62ab7c05b4e28cb9650d"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-397-evidence/lib-human-errors.log",
+   "rc": 0,
+   "sha256": "03d183480f38635820453125ef5456619ec407975d1154a0e1a431a601ffa9a1"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-397-evidence/check-bins.log",
+   "rc": 0,
+   "sha256": "2b9a8ac266b79d801a5e115dd046b78f055e32b615202e4bd70fff26eaa2aba9"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\human_errors.rs",
+   "sha256": "0d9aab1b0f56c76ed16b6a494d95b9ad721fbec51882629328644b00567e37d3"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\human.rs",
+   "sha256": "01aef9c6842272841b04f5c787b111928cb4a8b5f5a8a1eddbb6ee380808df70"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-397-EXECUTOR.md",
+   "sha256": "6b3c801af27c39d7237539b23a92105b9b2ae59218ca01dea88976cd1c37de39"
+  }
+ ],
+ "limitations": "Single small boundary; no parity map; no live UI.",
+ "reason": "Slice 1: extracted human_errors.rs boundary (taxonomy+verbs) from human.rs with API-preserving pub use re-exports; tests human 8/8 + human_errors 1/1 + cargo check rc0. Not done: full monolith boundaries, cross-language parity map/vectors/gate.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Refactor/parity docs; no UI behavior required.",
+ "ui_evidence": "Refactor slice (no visible UI change): tests lib-human.log 8/8 + lib-human-errors.log 1/1 + check-bins.log rc0; Visual/Interaction/Usability not applicable (no visual change), live CUA not run; report lab/reports/T-397-EXECUTOR.md; source C:/111/herness-ui-rs/src/human_errors.rs, C:/111/herness-ui-rs/src/human.rs.",
+ "agent_impact": "no",
+ "agent_note": "refactor only (local Rust module extraction preserving public API); не влияет на агентские контракты"
+}

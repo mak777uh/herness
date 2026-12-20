@@ -1,0 +1,58 @@
+{
+ "id": "T-438",
+ "title": "P1 dispatch projection stale: rebuild lab/tasks/dispatch.json from live board stamped source revision; reject stale open/remaining_open/timestamp mismatch (N-PY-16, future audit T-437)",
+ "kind": "fix",
+ "goal": "Rebuild dispatch projection from live lab/tasks/board.json with source revision/stamp; verify open==remaining_open and timestamps; add check/CLI tests; it is currently stale board open 0 vs dispatch 44.",
+ "acceptance": "Real tests on HEAD (temp fixtures), evidence/report, no secrets/active root; honest verdict.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "S",
+ "tie": 1002,
+ "created_at": "2026-12-19T13:45:43Z",
+ "claimed_at": "2026-12-19T13:46:16Z",
+ "finished_at": "2026-12-19T13:47:31Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-438-evidence/unittest-t438.log",
+   "rc": 0,
+   "sha256": "86465858d69b9b40d8bb7eef16400d800b19172a12b71a67c73e4c577cb8e5b6"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-438-evidence/pre-check.log",
+   "rc": 1,
+   "sha256": "af8e7fa0f8be2fd5104bfdb5ee07158a9b772aa825987e6b8693b9000cd0b101"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-438-evidence/post-check.json",
+   "rc": 0,
+   "sha256": "bf28c7b31d980faf719c4f8f9937f2096fa1e0a3043550ac1c6499af9f7f9c00"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\core\\dispatch_projection.py",
+   "sha256": "0f0aae07463cafe29b6e23dad65779f7c8fe2412b9ecf67220cd8bbc9bac610e"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-438-EXECUTOR.md",
+   "sha256": "23d82149d0c677a349da86fe351c9d9abac471ed4a47c57b5c1d059551351b25"
+  }
+ ],
+ "limitations": "task_dispatch._write_dispatch_file not changed to stamp; rebuilt projection assignments=[]; check must be wired into dispatch/pulse for regression guard.",
+ "reason": "dispatch projection freshness: core/dispatch_projection.py builds/checks stamped projection (schema r1, source_revision+sha256, open==remaining_open==live, timestamp), 4/4 tests; real dispatch.json rebuilt from live board (open 1 vs stale 7/44) and post-check fresh rc0. Not integrated into task_dispatch write path; assignments empty (no claims).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/projection; no UI",
+ "ui_evidence": "Backend projection slice (no UI): unittest-t438.log 4/4 rc0, pre-check rc1 stale, post-check rc0 fresh; source C:/111/herness/core/dispatch_projection.py; report lab/reports/T-438-EXECUTOR.md.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: локальная проекция dispatch.json и checker; существующие контракты задач/агентов не менялись"
+}

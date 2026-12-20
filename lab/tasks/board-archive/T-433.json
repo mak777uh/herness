@@ -1,0 +1,42 @@
+{
+ "id": "T-433",
+ "title": "P0 Workbench containment: N-PY-22/N-PY-23 — CLI must accept only server-side registered ws_id (no raw roots), close only registered snapshot, rollback bound to same workspace + expected hashes; verify production reachability via devmode/ToolRouter",
+ "kind": "fix",
+ "goal": "External audit T-432 (PR #5, pinned 782a9a5): REAL_CLI_DISPOSABLE_FIXTURE P0 candidates N-PY-22 (bin/workbench.py read/apply/close accept arbitrary roots) and N-PY-23 (rollback trusts root from request outside supplied workspace). Contain immediately: server-side registry of workspaces with unguessable ws_id; reject raw/or absolute root; close only registered snapshot; rollback requires registered same workspace_id and expected current/new hashes; add negative tests for arbitrary root/foreign rollback/close unregistered. Re-check devmode wrapper + bin/workbench.py CLI. Production agent reachability UNKNOWN; do not claim remote exploit. Source docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md.",
+ "acceptance": "CLI negative tests prove arbitrary root refused for read/apply/close and rollback bound to same registered ws_id; existing T-427 tests still pass (update platform-specific expectations honestly); evidence/report/commit; no new secrets/active root touched.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 5,
+ "cost": "M",
+ "tie": 1005,
+ "created_at": "2026-12-19T09:16:42Z",
+ "claimed_at": "2026-12-19T09:17:57Z",
+ "finished_at": "2026-12-19T09:23:19Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "bin/workbench.py",
+   "sha256": "7b4f891c26e2eb848a11d8bff7701df9cb7dc79a855dc7b670a514c124c8b8fb"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_workbench.py",
+   "sha256": "721c71204a71a0adff9164a2c6b44330a1f37b6d3f96edb400dd167f1da58d18"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-433-evidence/unittest.log",
+   "sha256": "59bc1bbd6c5d0a69ac16a5e4eca5a30359b2ad597bdc05b6914903af1a5777e0"
+  }
+ ],
+ "limitations": "T-433 containment: bin/workbench.py now registers snapshot roots server-side in .workbench-registry.json and refuses raw/unregistered roots for read/apply/dry-run/test/verify/close; rollback requires registered workspace and rejects cross-workspace token. 18 T-427 workbench tests pass (17 old incl 1 symlink skip + new T-433). NOT OS sandbox; devmode wrapper already server-side ws_id but bin/workbench.py remains raw CLI for host operator; production agent reachability still UNKNOWN; registry file not protected beyond path (owner-only planned).",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend workbench CLI containment; no UI"
+}

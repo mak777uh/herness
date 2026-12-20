@@ -1,0 +1,72 @@
+{
+ "id": "T-552",
+ "title": "P1 ui: diagnose real encoding of WSL check_room stderr — T-549 CP866 fallback did not change frame (byte-identical); capture raw bytes via temporary debug file, detect UTF-8-with-invalid/UTF-16/CP1251/CP437/BAT OEM 866 by content; fix correct decoder or sanitize non-decodable output; verify readable frame",
+ "kind": "fix",
+ "goal": "T-549 frame is byte-identical to T-548 (still mojibake). Root cause unknown: WSL/build_room.py stderr may be binary/UTF-16LE/mixed/codepage not CP866, or check_room error text actually comes from another path (not manifest_check_attempt stderr), or screenshot binary stale. Steps: (1) confirm fresh build gnu actually produced target binary timestamp newer than commit and capture used it; (2) instrument temporarily check_room (dev-only env HERNESS_UI_DEBUG_STDERR=path) to dump raw output.stdout/stderr bytes from build_room.py --check; inspect bytes (hex/first 64, BOM, FFFD presence, Python tool decode attempts gbk/cp1251/cp866/cp437/mbcs) read-only; (3) find where that mojibake text originates (maybe Python writing already-mojibake UTF-8 due PYTHONIOENCODING mismatch in nested WSL/PowerShell call or our own log file read with wrong enc); decode accordingly in verify; (4) unit test reproducing actual bytes; fresh frame CSS1024x768 with HARNESS details showing readable Russian; report lab/reports/T-549-ENCODING-DIAGNOSIS.md; no deploy/active GUI. Honest PARTIAL if still unknown.",
+ "acceptance": "ui_evidence mandatory fresh frame sha256 + Visual readable or reasoned PARTIAL; gnu tests rc0; no deploy.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 850,
+ "created_at": "2026-12-20T00:59:52Z",
+ "claimed_at": "2026-12-20T00:59:54Z",
+ "finished_at": "2026-12-20T01:14:13Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/child.stdout.bin",
+   "sha256": "fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/child.stderr.bin",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/child.meta.txt",
+   "sha256": "6763319d6de8bfd5b4b1d561975bf32dc288a82db3609971f0f3e2cd48b967b7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/analyze-stream.py",
+   "sha256": "c2c81f0c299932f49b1074705f756ec1f07c59e4abfe4ee56b0fbc5e0bde8dc7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/analyze-stream.log",
+   "sha256": "ea9d563f22e75eb7329bd8ca8dfa4e7a26e91b6b20cc36154232aab351e0ef45"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-552-evidence/lib-final.log",
+   "rc": 101,
+   "sha256": "b3b684eb59ba5141514e7b6853e3b268cb38b0d099c68e48cb6cd67d23e33b74"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-552-evidence/shot-1024x768-diag.png",
+   "sha256": "8886eea88a64c4a4a2e1a9c740ceb5eddc7dd9ad3ebd24371409313ce364a4ae"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-549-ENCODING-DIAGNOSIS.md",
+   "sha256": "6a6b846b74c3ba3a7c3b8bf729cd23ce66d90e13894145c58e9b86cc4f5f27df"
+  }
+ ],
+ "limitations": "No readable offscreen frame from a verified fix, no live GUI/CUA, no deploy. Source overwritten concurrently; my attempted lossy patch was not verified, debug-only capture path not production-ready. Current WIP may still output mojibake; the lossy strict-UTF8 path and UTF-16 framing probe need an agreed design plus tests. Underlying producer of mixed raw stdout still unknown beyond actual bytes.",
+ "reason": "Raw capture confirms the actual checker text is on stdout, not stderr: 488 bytes stdout, 0 stderr, exit 1, use_cmd=false. Bytes 0..44 are UTF-8, byte 45 and beyond contain mixed text; around 80..96 a UTF-16LE tail with Cyrillic and malformed CR/LF occurs, but no reliable offset yields coherent decoded WSL line endings. Fresh debug capture at 04:01:59 still mojibake, hash 8886eea8 identical to T-548; release exe is older, not fresh. GNU test lib-final.log rc101 (3 passed, 1 failed); concurrent dirty WIP not certified, no new readable UI frame. Diagnosis delivered, safe fix not accepted.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI ready details stderr decode diagnosis",
+ "ui_evidence": "Visual: PARTIAL. Pre-fix frame lab/tasks/T-552-evidence/shot-1024x768-diag.png (1280x960 physical @1.25, CSS 1024x768) still shows mojibake in details; byte-identical to T-548 SHA-256 8886eea8. Raw captured bytes lab/tasks/T-552-evidence/child.stdout.bin 488B, stderr 0; analysis lab/tasks/T-552-evidence/analyze-stream.log. Actual GNU tests lab/tasks/T-552-evidence/lib-final.log rc101: 3 passed, 1 failed; no passing source result. Report lab/reports/T-549-ENCODING-DIAGNOSIS.md. No new automated UI screenshot and no live CUA.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: только диагностика и WIP разбора диагностического вывода UI; внешние контракты не менялись, полного исправления нет.",
+ "revision": 2
+}

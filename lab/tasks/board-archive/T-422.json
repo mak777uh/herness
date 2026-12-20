@@ -1,0 +1,59 @@
+{
+ "id": "T-422",
+ "title": "Automation truth: lead_cycle E2E selection by content/run identity/verdict/freshness; Check ok/info/warn/unknown/not_run; overall not OK if deployed UI unverified",
+ "kind": "fix",
+ "goal": "F-35/F-36. _last_e2e must not pick only by mtime: validate verdict/run identity/freshness; fresh FAIL -> not-green; non-Windows/missing UI repo -> unknown/not_run not ok=true; Check(ok=True,warn) must surface; overall OK not when deployed UI not verified. Keep release gate semantics honest.  Wide audit v2 §12.11: lead_cycle не release gate; accepted≠integrated≠released; check actual release channel/artifact.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T10:36:42Z",
+ "finished_at": "2026-12-19T10:39:07Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-422-evidence/test_t422_e2e_truth.py",
+   "sha256": "26c17ea3165ecfac93add3a68d87c5c0fe486e02ba70d256b23860ad803cfaa9"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-422-evidence/unittest-t422.log",
+   "rc": 0,
+   "sha256": "5686985610d43ec3a6b8885f5d68b125e59714fb62e5634b1c5bc4cba106d103"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-422-evidence/lead-cycle-real.json",
+   "rc": 1,
+   "sha256": "178b1662a13a9bb2cfc3ec759a9f6b81b7be4a4a78293cbd12102995e240f158"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/lead_cycle.py",
+   "sha256": "3f1e5bb098f562acd7f82ed195bd489d382b49890aedb12a98274d32d75841e7"
+  },
+  {
+   "kind": "file",
+   "ref": "core/lead_cycle.py",
+   "sha256": "9c251f8fd14a56515dd73858dbd8ce4c51bbeb659a345cb41c547e04bfd67332"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-422-EXECUTOR.md",
+   "sha256": "e462cefae4f14917fb0ea5b78c54c16c5570734592d42b1107d498d4d395ed36"
+  }
+ ],
+ "limitations": "Automation-only slice, not deployed to active root; lead_cycle remains a local readiness probe, actual release channel/artifact is not verified (honest release-channel warn). Legacy global-verdict-absent E2E evaluated by rows. T-421 governance test suite has 3 pre-existing unrelated errors. Real lab untouched (--no-write).",
+ "reason": "lead_cycle now selects/evaluates E2E results by content (verdict/rows/run identity/freshness) not mtime; fresh FAIL/abort/empty/unreadable never green; stale PASS warn not ok; Check summary exposes DEGRADED for warn/degraded and overall green requires no fail/warn; explicit release-channel not-verified warn. 7/7 unittest + real --no-write CLI run.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Lead cycle automation; no UI."
+}

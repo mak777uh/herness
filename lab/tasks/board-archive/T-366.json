@@ -1,0 +1,72 @@
+{
+ "id": "T-366",
+ "title": "Unified Context API R0: ContextPack by task ID with required/unread-first, budget, freshness and eligibility reason codes (Phase 4+10)",
+ "kind": "build",
+ "goal": "P0/P1 after scheduler. Unify T-355 build_context_pack with task loop/dispatcher: context.get(task_id, reader_id, budget) → required (id/revision, goal ancestry, acceptance/constraints, eligibility, unread owner comments first, dependencies, knowledge ref IDs) + relevant + optional; no full history in prompt; revision snapshot/freshness; comment ack reuse T-355; priority≠eligibility; reuse D-136/T-347/T-350/T-352/T-353; machine reason_codes; no parallel engine. INBOX audit: minimal verbs capture/propose/accept/reclassify/route/link/defer/ask/supersede; queries inbox by state/raw by id/context/knowledge search/explain/allowed transitions; deterministic bounded ContextPack with sources/validity/supersede; proposed links optional, not facts. INBOX-R2: every state/tool response includes state_digest, unread[], legal_moves[] with preconditions; errors carry exact repair hint; context push includes knowledge refs (explicit), suggestions optional; no hidden mode. System audit H-011/H-012: snapshot_digest/revisions, bounded history, budget reasons, unread-first, legal_moves/reason_codes, freshness invalidates on critical comments after snapshot.  Wide audit F-39: ContextPack unbounded 1000 comments >1MB; bounded item/byte budget with links.",
+ "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "L",
+ "tie": 989,
+ "created_at": "2026-12-19T01:12:34Z",
+ "claimed_at": "2026-12-19T06:32:15Z",
+ "finished_at": "2026-12-19T06:43:30Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/t366_context_api_cases.py 31/31 ok (incl F-39 1000 comments >1MB bounded to 31,926<=32,000 bytes); t355 35/35; t360 26/26",
+   "rc": 0
+  },
+  {
+   "kind": "test",
+   "ref": "py_compile core/context_api.py tests/t366_context_api_cases.py",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "docs/CONTEXT-API-R0.md",
+   "sha256": "bbdf2b728c9d74674d040da52e453dd915417f0e1ab2661097e8085e725c07c6"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-366-CONTEXT-API-R0.md",
+   "sha256": "c9fe82135c3bbed4fffa53ff997bd5872d393ad452d276518ff349274a3d6e1e"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-366-CONTEXT-API-R0.json",
+   "sha256": "684c651d4a56c875b46fb3bcda738dece571072b036723ee1fb34121e33cb063"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-366-evidence/summary.json",
+   "sha256": "d8eef32948e157bd162fddc4dd30df60898b221908f3df3ad5e0655a0fd8bc1c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-366-evidence/context-api-tests.log",
+   "sha256": "c385af22867d4e31d475857be330f64875ae65456b751e3b752ec4c0b4a427b1"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-366-evidence/t355-regression.log",
+   "sha256": "da891489166665b42b7240eb1e9824b9c2f8813a758781af238126b8b7146d32"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-366-evidence/t360-regression.log",
+   "sha256": "f75bdb491fd6ee4004d2dbd6d0aec9220936f24c3cd2275a4f16be0352a32e2c"
+  }
+ ],
+ "limitations": "T-366 Context API R0 in core/context_api.py: ContextApi.get/context_get(task_id,reader_id,budget) / validate/context_validate; ContextBudget max_items=32/max_bytes=64000/max_item_chars=1600; required task/goal/acceptance/constraints/dependencies/eligibility reason_codes/priority.not_eligibility/unread IDs/knowledge ref IDs; top-level unread-first from T-355 unread_comments with T-371 source_refs preserved, full_ref links, text_truncated, unread_overflow total/omitted/link; compact newest-first history max 8 non-unread; explicit T-360 knowledge_refs and suggested-only knowledge_suggestions; legal_moves with preconditions/reason_codes (comment/link_knowledge/claim/submit_or_finish/verify_or_continue/acknowledge_unread); snapshot_digest==state_digest, freshness, revisions; validate detects changed task/board/history revision/unread ids/knowledge sha/refs revision -> stale + exact repair_hint to rebuild; budget_report used_items/used_bytes/truncated/reasons/omitted with stable final byte count; hard item+byte bound; structured ContextApiError code+repair_hint; read-only no claim/write/receipt/send/spawn/LLM. Tests t366 31/31 including F-39 1000 owner comments >1MB: serialized pack 31,926<=32,000 bytes (25 unread included of 1000; overflow total/omitted/link; clipped text/full_ref; truncated report); byte-only case 11,199<=12,000; t355 35/35; t360 26/26; py_compile ok. Limitations: read-only R0 not wired into task_loop/SubprocessExecutor/dispatcher/UI; existing T-355 build_context_pack/gate unchanged; no legacy taskcomments unread merge (links only; T-355 history authoritative); goal_ancestry empty (no main goal graph); unread overflow ack IDs/legal move only bounded included page, consumer must page linked history before acknowledging omitted IDs; API does not enforce ack gate or write receipts; no CLI; conservative any-change freshness; no new powers/agents/tools/network/LLM; no runtime CUA; active prod/root untouched.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "API/контекст; видимый UI не меняется."
+}

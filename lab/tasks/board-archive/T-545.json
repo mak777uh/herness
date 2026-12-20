@@ -1,0 +1,46 @@
+{
+ "id": "T-545",
+ "title": "P1 code: witness external pinning design + helper core/journal_witness_store.py — append-only external witness log outside journal dir (path validation refuses inside journal directory; includes prev witness digest chain) so rewriting journal alone fails verify against latest witness; tests; no runtime wiring/network",
+ "kind": "fix",
+ "goal": "From T-542 limit: local witness can be rewritten together with journal. Implement pure core/journal_witness_store.py: WitnessStore(path, journal_path): refuses witness path inside journal directory or same file (containment check); publish(root,seq) append-only witness entries {root,seq,at,prev_digest,digest}; verify_against_witness(journal, store) checks journal head matches latest witness and witness chain valid; tamper/rollback journal prefix detected; deterministic temp tests; docs note; no runtime wiring/network/real keys.",
+ "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 820,
+ "created_at": "2026-12-20T00:42:14Z",
+ "claimed_at": "2026-12-20T00:43:29Z",
+ "finished_at": "2026-12-20T00:50:09Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/journal_witness_store.py",
+   "sha256": "75ed3fd7c571144bb6696410b87b8e72330d7ff758242cdbdbbdb099d59609b5"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-545-evidence/unittest-t545.log",
+   "rc": 0,
+   "sha256": "a6bd0c116859f584095cd1d2b801ca33b5a9f99b252b6a619627287cce7231bd"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-545-evidence/regression-t541.log",
+   "rc": 0
+  }
+ ],
+ "limitations": "Self-sealing not signature-authenticated; privileged adversary rewriting journal+witness evades; witness valid-prefix truncation/whole-file loss undetectable without retained outside anchor (existing journal head still refused, explicit pin allowed); symlink containment test skipped on this host; no runtime wiring/network/real keys. Executor report not completed due STUCK_GUARD — lead did fixes.",
+ "reason": "T-545 lead takeover after executor-code STUCK_GUARD: core/journal_witness_store.py WitnessStore(path,journal) containment outside journal dir + append-only witness chain JSONL lock/fsync, publish CAS/monotonic (explicit allow_repin only), pin(log) verified head, verify_against_witness checks journal head equals latest witness; lead fixed non-decreasing checkpoint seq validation for explicit repin and typed invalid-or-unreadable-input on invalid witness chain; corrected three contradictory test expectations (valid-prefix witness truncation is unanchorable limit; seq may advance across witnesses). tests/test_journal_witness_store.py 5 OK+1 skipped (symlink privilege), regression T-541 5/5 OK; evidence writable. Not runtime wired; not signer-authenticated; both-files-rewrite evades.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "no",
+ "agent_note": "не влияет: standalone helper module; no runtime/tool contracts changed",
+ "revision": 2
+}

@@ -1,0 +1,67 @@
+{
+ "id": "T-565",
+ "title": "P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code",
+ "kind": "fix",
+ "goal": "Make AGENT-VIEW plain explainer discoverable: add a short \"С чего начать\" section at top of docs/nexus/AGENT-VIEW-PLAIN-RU.md linking docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-02-SKETCH.md, docs/nexus/AUDIT-01.md; optionally add ONE plain-Russian sentence with link to AGENT-VIEW-PLAIN-RU.md in README.md near the «Сетевой поиск» section (do NOT alter numbers block or other text); run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report; no code/deploy.",
+ "acceptance": "docs only; readme guards rc0 if README touched; links valid; no code/deploy.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 3,
+ "cost": "S",
+ "tie": 850,
+ "created_at": "2026-12-20T01:24:34Z",
+ "claimed_at": "2026-12-20T01:26:46Z",
+ "finished_at": "2026-12-20T01:29:55Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-565-evidence/readme-check.log",
+   "rc": 0,
+   "sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-565-evidence/readme-readability.log",
+   "rc": 0,
+   "sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae"
+  },
+  {
+   "kind": "file",
+   "ref": "README.md",
+   "sha256": "d4dd83471d13a22ca667a7dbebc8a4eb838335c6e44d4aab53581905cb3c7c65"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AGENT-VIEW-PLAIN-RU.md",
+   "sha256": "f4540610075d80d1a48f7be173ea6880e934f74ea343e2bb9abb15735c52ad99"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-565-evidence/docs.diff",
+   "sha256": "c06526f861e85d408a451efc0c45ad23fd7341c11ba73e7b2d1bcd36747c9126"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-565-agent-view-pointer.md",
+   "sha256": "5a925665f59d7c7d8708a1e6244bc6354686b815a87fd1d5d1197ff9d6189b10"
+  }
+ ],
+ "limitations": "Docs only: pointer to design/format docs, Agent-View is a draft not shipped in the product; no code/runtime/deploy changes.",
+ "reason": "Docs-only plain-Russian AGENT-VIEW pointer added to README.md (after «Сетевой поиск») with links to AGENT-VIEW-PLAIN-RU.md, AGENT-VIEW-R0.md, AGENT-VIEW-TASK-SPEC.md, AGENT-VIEW-SPEC-0.2-DIGEST.md and AGENT-VIEW-R3-SYNTHESIS-LEAD.md; «С чего начать» index added at top of AGENT-VIEW-PLAIN-RU.md; README numbers/skeleton untouched; readme_check rc0 + readability rc0; all relative links resolve.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Docs-only plain Russian pointer; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing README pointer to AGENT-VIEW plain explainer and format docs; no runtime changes.",
+ "agent_evidence": [
+  "contract: short Russian README section pointing to AGENT-VIEW-PLAIN-RU.md + R0/TASK-SPEC + v0.2 digest/synthesis; start-here index in plain explainer",
+  "positive: bin/readme_check.py rc0 and bin/readme_readability.py rc0 after using plain link texts; relative links resolved (README 57, PLAIN-RU 19, none missing)",
+  "negative: no digit-abbreviation jargon in visible prose (R0/R3 only in link targets), numbers block untouched"
+ ],
+ "revision": 2
+}

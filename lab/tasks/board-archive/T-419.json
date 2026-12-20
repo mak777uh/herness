@@ -1,0 +1,42 @@
+{
+ "id": "T-419",
+ "title": "Trust boundary hardening: owner-auth limits/chmod, self-spawn CAS, activation_guard parser, KeyBroker nonce/revoke/capability, law_stack engine digest, dry-run scope",
+ "kind": "fix",
+ "goal": "F-11/F-12/F-37/F-30/F-38/F-55/F-56/F-57/F-58/F-59. Owner-auth chmod errors/verify length/throttle; self-spawn lock/CAS+transaction; activation_guard untrusted parser no compile-exec; KeyBroker atomic nonce reserve, authenticated revoke, per-action capability; law_stack_digest include nomos/lexspec/provider code bytes; policy_evaluate capability_scope/evaluated_action/dry_run/authorization_granted:false. Crypto orchestration only; no production keys/new powers.  Wide audit v2 §12.1/12.11: authenticated principal/capability on verify/accept; caller-supplied lead/owner string never authority.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "L",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T11:01:02Z",
+ "finished_at": "2026-12-19T11:03:55Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "bin/activation_guard.py",
+   "sha256": "1bd237a3b43acdca29b18e8fc6920204855e6e8bd4777b685b4fb27ba8a2c93b"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-419-evidence/orig-before.log",
+   "sha256": "65e23c533d353a3106461bcad278a351d1efcaace01f2dd83dc0c544379a3133"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-419-evidence/patched-after.log",
+   "sha256": "3a91af0f4a4db32e8c389ce749afc852539777e8186ad3513032b367ded38cf4"
+  }
+ ],
+ "limitations": "Security slice only: AST parser supports literal assignments (SEALED etc.) and fails closed (guard permanently red matrix until audit is ported safely); no safe implementation of enforcement_matrix.audit; test_activation_guard tests now fail due fail-closed; runtime/output red by design; original script needed placing under bin/ to resolve ROOT, copied temporarily then removed; not OS sandbox, only removes compile-exec sink.",
+ "reason": "T-419 slice: bin/activation_guard.py load_matrix no longer compile()+exec()s audited bin/enforcement_matrix.py; AST literal parser extracts SEALED only, unknown code never executed; fail-closed _StaticMatrix audit returns red matrix (activation claims not evaluable). Original guard rc=2, patched guard rc=1 with explicit matrix load denied. Negative control: injected write_text call in fake matrix source is not executed (marker absent). NOTE: full enforcement matrix audit/activation green path is intentionally disabled until safe non-exec implementation exists: activation guard tests fail (known regression).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Security/trust boundary backend; no UI"
+}

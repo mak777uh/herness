@@ -1,0 +1,78 @@
+{
+ "id": "T-425",
+ "title": "Release/CI provenance: SHA-pinned actions/toolchain, no curl|sh, split publish perms, no git mutation in build, actual ref/dirty state, immutable stable vs rolling, source tarball",
+ "kind": "fix",
+ "goal": "F-44/F-45/F-46. Pin actions by SHA, toolchain version/expected hash; separate build/publish jobs; ui-daily must not mutate repository inside build; record actual build ref+dirty state; immutable stable channel vs rolling --clobber; include HEAD/dirty/source tarball in release assets; T-390 7 UI source snapshots exist but pipeline provenance still needs. Tests/negative controls.  Wide audit v2 §12.11: acceptance→integrated→built→released; actual integrated HEAD/dirty/digest/evidence на integrated HEAD; immutable candidate+source archive; rollback/archive path; integrated changed→needs_reverification.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T10:39:11Z",
+ "finished_at": "2026-12-19T10:43:06Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-425-evidence/test_t425_static_and_provenance.py",
+   "sha256": "34adb19d570792d297e92cc87323abf2856430d0c251c81f9be6df9b26297abe"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-425-evidence/unittest-t425.log",
+   "rc": 0,
+   "sha256": "5a94fea5f037fe949054c6b575b9e0520d67e5ead2b6cfc22904d34eed21a584"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\.github\\workflows\\ci.yml",
+   "sha256": "af627a66616942451c78843aef9f223daec5d8a5900728ded95c06f28a14d190"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\.github\\workflows\\daily.yml",
+   "sha256": "26c159a9c43769eb4753682650d5cfc8230f9205acb713fd418667e146198685"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\.github\\workflows\\release.yml",
+   "sha256": "2ac3b708c50ce6e638bad08ac494bc5191c3bf52a53fc5995a1e5b8da26eef0f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\scripts\\write_build_provenance.ps1",
+   "sha256": "14420dc92edf09ee102b2ad2f031a8966c11a84750770654fd27d12e41c1430c"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\scripts\\verify_release_archive.ps1",
+   "sha256": "016d1775d67cb869ef04a25ce1591bbfe1d83d2c8ef42ad9b37db8c02a4374c8"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\rust-toolchain.toml",
+   "sha256": "f3cbc722f56a1c22005c05444301e52fc0cbf8969aeba107e1cb3ab1a9209ede"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\.github\\actions\\herness-provenance\\action.yml",
+   "sha256": "f28835a8e9ce277f55aec638aea67507441861b616c7a38e380ec6c32490fc11"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-425-EXECUTOR.md",
+   "sha256": "f4f570fa8c78b3641dbf4497ed7c51032800d86733afd8da2655586e6a8fbec3"
+  }
+ ],
+ "limitations": "Local commit 5aaf94f only, not pushed. GitHub Actions not executed here: pinned SHAs/toolchain availability not verified against real runner; full verifier PASS path with real built exe/CLI not run locally (PowerShell syntax only). Stable/rolling immutability enforced by workflow only.",
+ "reason": "Workflows now pin actions by SHA, pin toolchain 1.95.0 (rust-toolchain.toml + exact rustc check), split read-only build job from write publish job (daily/release), daily build no longer mutates git (README commit removed), rolling daily publishes new immutable assets without --clobber while stable is create-once tagged release, provenance script records commit/ref/rustc/dirty false and SOURCE.tar.gz+manifest (refusing dirty tree) and verifier checks provenance. Static/unit checks passed locally.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "CI/release pipeline; no UI."
+}

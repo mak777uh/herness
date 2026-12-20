@@ -1,0 +1,73 @@
+{
+ "id": "T-391",
+ "title": "UI P1: corrupted tasks.json fail-closed — recovery_required instead of empty BoardState + mutation; explicit restore from backup",
+ "kind": "build",
+ "goal": "System audit H-002: Board::load warns, but locked() copies corrupt tasks.json to .corrupt-<ts>, creates empty BoardState and writes mutation. Ordinary create/claim/delete/clear must fail recovery_required, original unchanged, backup+dígito; explicit owner restore shows backup/time/digest. Tests on corrupted JSON. No silent empty state.  Wide audit F-65: Board::load warning but locked() reset bypass; explicit recovery mode verified backup + owner-confirmed reset; empty file warning.",
+ "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 987,
+ "created_at": "2026-12-19T01:58:30Z",
+ "claimed_at": "2026-12-19T09:05:29Z",
+ "finished_at": "2026-12-19T09:25:31Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-391-evidence/lib-board-tests.log",
+   "rc": 0,
+   "sha256": "ea352ab6687127c8249134a5152f16bb7fb2e7b7787c392af4e794757be4008a"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-391-evidence/ui-t391-tests.log",
+   "rc": 0,
+   "sha256": "4cc9fe7b3c4bc180322db213d1a3aa51a465c642eb03ee620943700b9841f3f5"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-391-evidence/ui-lib-full.log",
+   "rc": 101,
+   "sha256": "4ba41d2661a128a41da891b156412dd2b8234d0660989ef32342cf0ad561f0e9"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-391-evidence/ui-bin-full.log",
+   "rc": 101,
+   "sha256": "ece828c0e81fc56d2a24806e30f578d44aa5097c6f1b76d2b5e92a659cadc02c"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-391-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "7fc967136d73bcd1e429aa19b876e5175bbe949e1fcd43f8bf84a8255fb57824"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\board.rs",
+   "sha256": "5cbca83592e253fa1253d219281225916a98e6ca56136904b031d6e6632e3105"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "9603d2795c975fa2422cd57be6d270daa70cb3dc11a07a517a6b43a8b184c4b0"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-391-EXECUTOR.md",
+   "sha256": "6965b29abeac5f3df19b72070cce1be08eeff309a2e06e86288251ad0e22f526"
+  }
+ ],
+ "limitations": "Local committed slice only (herness-ui-rs 095cb13), not deployed to active GUI/prod/root. No live desktop screenshot: isolated headless --screenshot run hung without output and was killed; UI verified by real headless egui gate (board_ui + board_recovery_ui, painted shapes + pointer click). Full lib 208/1 and bin 20/2 failures are pre-existing epaint Dropped TexturesDelta tests unrelated to T-391. Tests ran with TEMP/TMP under target/tmp/t391 due to sandbox os error 5 on default temp.",
+ "reason": "Corrupted/empty tasks.json is now failed-closed (recovery_required, no reset-mutation, original unchanged) and explicit owner-confirmed restore/reset with backup time+sha256 is implemented and tested (13/13 board lib tests + headless egui gate with real pointer click).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI board recovery/error flow.",
+ "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t391, rc 0; log lab/tasks/T-391-evidence/ui-t391-tests.log): real board_ui + board_recovery_ui paint recovery_required banner with time+sha256, real pointer press on «Восстановить доску…» opens modal listing backup with sha256, explicit restore returns task and removes banner; board lib tests 13/13. Details: lab/reports/T-391-EXECUTOR.md; source C:/111/herness-ui-rs/src/board.rs, C:/111/herness-ui-rs/src/app.rs. No live desktop screenshot (isolated --screenshot run hung, killed)."
+}

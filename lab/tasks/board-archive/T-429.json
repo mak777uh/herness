@@ -1,0 +1,85 @@
+{
+ "id": "T-429",
+ "title": "P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix",
+ "kind": "build",
+ "goal": "Owner 19.12.2026: grants full validation to lead for agent coding/search/file-write — do not block on old read-only owner-gated decisions; implement ASAP or reorder queue. Scope for this slice only: P0 network search R0 (owner 19.12 validation): minimal host fetch/broker search/open/extract with per-run namespace, pinned peer, allowlist, redirect recheck, provenance/limits; S4 prereg + negative matrix. Preserve typed refusals, bounds, evidence, rollback; no secret/key handling.",
+ "acceptance": "Minimal working slice with tests incl negative controls, evidence, report, commit; lead reviews and deploys via active-guard. No new permanent agents/cells.",
+ "status": "done",
+ "owner": "qwen-search",
+ "impact": 5,
+ "cost": "S",
+ "tie": 998,
+ "created_at": "2026-12-19T07:39:39Z",
+ "claimed_at": "2026-12-19T07:48:56Z",
+ "finished_at": "2026-12-19T08:03:17Z",
+ "prereg": "lab/prereg/T-429-network-search-r0.json",
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "& $py -B -m unittest tests.test_web_search_r0 -v",
+   "rc": 1
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-429-NETWORK-SEARCH-R0.md",
+   "sha256": "f317fc5cc7241de066197b170f6fda90c7e6d376a2e00b8cadc0a59cb6ce9fa4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-429-evidence/unittest-final.log",
+   "sha256": "1226154a56aae54bb4ce70be1316ba3a87caa1dd6fbf0faee8d72fee62c52f14"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-429-evidence/unittest-final.json",
+   "sha256": "706e1dc0aded01ec90b0f85f6b0628572dfce2b6407c4cf5000ed4f7a4ef7c46"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-429-evidence/probe-before-final.json",
+   "sha256": "77a007a9e110423066ba183b7f49eac0b57572b7c68f3b5b8a73c50d602c668a"
+  },
+  {
+   "kind": "file",
+   "ref": "herness_search/__init__.py",
+   "sha256": "41c8131a9f4a5d3c492f24848b702fae1f2fb61385896af0a7ba61a424a5249d"
+  },
+  {
+   "kind": "file",
+   "ref": "herness_search/wsr0.py",
+   "sha256": "270399c5b32bc8cf415c8bbb6f2446e134c186f3f2541063480a4c2592c24069"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/wsr0_search.py",
+   "sha256": "35c27d60a21e2c035b30097287a5efd807b694cf5cd30d41bb49cb6bd4646e19"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_web_search_r0.py",
+   "sha256": "c6eaa973d71e179d5c9b97aa127eaa52de6038d54c77ba25e6bd700c742863c1"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/NETWORK-SEARCH-R0.md",
+   "sha256": "3fad323e57739c5e78e5efaa88fad0401fdb7e9859bb96858ec1d0f7bdeea242"
+  }
+ ],
+ "limitations": "Finite R0 host-side only. Actual test run is red; task is handed back for correction, not accepted as a production search capability. Live probes of DDG/Bing are preliminary stdlib GET results, not successful R0 live validation. DDG challenged; Bing RSS preliminary status 200 only. Existing net security/TLS path not conclusively validated in live R0. No API keys, secrets, GUI, root, history, sealed gates or new permanent agents changed. Network/TLS/OS stack remains trust boundary; timeout only per-hop, not atomic cancellation of DNS. Temporary scripts and draft edits in repository are to be reviewed by lead or reverted.",
+ "reason": "Network search R0 is incomplete: final offline unittest matrix fails (34 run, 12 failures, 1 error, rc 1), no successful R0 live run. Draft core and new herness_search package both retained; do not treat as working production search.",
+ "question": null,
+ "controls": {
+  "unittest_rc": 1,
+  "tests_run": 34,
+  "failures": 12,
+  "errors": 1,
+  "live_r0_executed": false,
+  "new_entrypoint": "bin/wsr0_search.py",
+  "final_implementation": "herness_search/wsr0.py"
+ },
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/host R0 only; no GUI impact."
+}

@@ -1,0 +1,53 @@
+{
+ "id": "T-412",
+ "title": "Owner fix: inline Continuous error limit control in main-chat + menu (slider 1..=15), not only Settings",
+ "kind": "fix",
+ "goal": "Owner 19.12: previous T-411 changed Settings but main-chat + menu «Continuous — не спать» still shows «ошибок 0/3» as text and is not editable. Add inline slider + numeric DragValue «Ошибок подряд» 1..=15 next to quick rounds in the plus menu, action continuous-failures → apply_continuous_limits_ui(rounds, wall, failures, \"меню +\"), persist; show legacy >15 warning; do not change Settings path or T-411 constants. Tests + screenshot + live CUA after deploy by lead.",
+ "acceptance": "UI plus menu shows editable Ошибок подряд slider/numeric 1..=15; persists; action wired; warnings; tests; screenshots; ui_impact=yes.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "S",
+ "tie": 991,
+ "created_at": "2026-12-19T03:32:15Z",
+ "claimed_at": "2026-12-19T03:32:15Z",
+ "finished_at": "2026-12-19T03:38:41Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "src/app.rs",
+   "sha256": "d8a07a76a5b2eb82141eeb708f52cf65f8271064468347f45c3352abdb8f834d"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/t412_inline_continuous_fail_control.rs",
+   "sha256": "f39148d090de38069aa5eea82d982f57e731dc0d683447a1843e98b81d80477c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-412-INLINE-CONTINUOUS-FAIL-CONTROL.md",
+   "sha256": "cad1d9f944db4cca071171583548e50c04d1d6cd7a7100d0fc91367e9ec6f145"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-412-evidence/screens/lead-deployed-plus-menu-errors15.png",
+   "sha256": "0f4d382607f2b99b7b6f06302107a592fefee3bc607f08d033e5a2cf8b6a4ac2"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-412-evidence/cargo-test-release.log",
+   "sha256": "32e80d1e31bdf0329539544e53cbaf6a005b70a097222437f51c3f741f5a0f22"
+  }
+ ],
+ "limitations": "T-412 implementation + unit/source-level tests; deployed-exe screenshot from synthetic temp-home; interactive CUA click remains pending. Legacy >15 warning visible. No new powers; default 3, max 15.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Main-chat + menu Continuous: inline Ошибок подряд slider+DragValue 1..=15; no change in Settings.",
+ "ui_evidence": "lab/reports/T-412-INLINE-CONTINUOUS-FAIL-CONTROL.md; deployed-exe screenshot lab/tasks/T-412-evidence/screens/lead-deployed-plus-menu-errors15.png (error 0/15, slider 15); UI commit c3e0776; full cargo test release passed; interactive click pending."
+}

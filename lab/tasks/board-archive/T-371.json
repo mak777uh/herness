@@ -1,0 +1,72 @@
+{
+ "id": "T-371",
+ "title": "Inbox↔history ack bridge: triage decisions append taskhistory comment/link, T-355 ack gate forces next executor to account",
+ "kind": "build",
+ "goal": "INBOX-R2 audit §4c: connect two contours using existing history; triage resolution that adds info/change to a task appends comment/link in taskhistory with source_refs raw/decision; T-355 unread/ack gate applies to next executor before action; receipts; no parallel unread system; coordinate T-360 context push. Acceptance: duplicate resolution/idempotent; new owner-directed comment from inbox acknowledged; executor cannot act before ack; tests no duplicate; no new powers. System audit H-014: conservation loop raw→outcome→decision→target/link→receipt→executor ack; one effective state for each raw; unknown valid.",
+ "acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "M",
+ "tie": 996,
+ "created_at": "2026-12-19T01:18:31Z",
+ "claimed_at": "2026-12-19T03:58:57Z",
+ "finished_at": "2026-12-19T04:12:54Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/t355_history_cases.py 35/35 ok (T-371 bridge, duplicate/idempotence, ack gate receipts, T-360 context + SubprocessExecutor); t360 26/26; UI cargo 196 lib+18 bin passed",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-371-INBOX-HISTORY-ACK-BRIDGE.md",
+   "sha256": "be25a275e286a4cee9cece20dd8540a2eb5dbb37e19b6465e70f981c1a3a8fae"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-371-INBOX-HISTORY-ACK-BRIDGE.json",
+   "sha256": "29e38e98066305d6d4f2d0e9952fa2f2fe31f903074a90d177bd44ad1f9257b4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/summary.json",
+   "sha256": "85c1fe0d182dd546de9b4efbea58f7e8542a064fead5c05c373b9176d210e377"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/T-371-INBOX-HISTORY-ACK-BRIDGE.md",
+   "sha256": "be25a275e286a4cee9cece20dd8540a2eb5dbb37e19b6465e70f981c1a3a8fae"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/t371-red.log",
+   "sha256": "86ff20a6037739c4e7dc05ca2f1aafb7e00c8ab721a7c5610b5fd73b4d3c306e"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/t371-green.log",
+   "sha256": "da891489166665b42b7240eb1e9824b9c2f8813a758781af238126b8b7146d32"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/t360-regression.log",
+   "sha256": "f75bdb491fd6ee4004d2dbd6d0aec9220936f24c3cd2275a4f16be0352a32e2c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-371-evidence/cargo-test-release.log",
+   "sha256": "220751351e4a3f6ad60e2cfc18a917bd71a355e24b01d62cc0526940c84e051d"
+  }
+ ],
+ "limitations": "Backend/history slice; bridge is explicit after main-agent triage (no auto daemon/UI click flow); GtdDecision has no id so deterministic digest over complete decision; all task_refs decisions bridged (semantic adds-info judgment stays main-agent); no receipts written by bridge; existing T-355 gate unchanged and writes receipts on executor ack; no board/task creation, no new powers/network; active prod/root untouched; no CI claim; no screenshots (ui_impact=no); UI commit 38a0929 only parser compatibility for source_refs; T-360 context tested 26/26.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/history integration; no UI change."
+}

@@ -1,0 +1,50 @@
+{
+ "id": "T-464",
+ "title": "web_search audit F2 P0: publish missing test helper(s) so clean checkout unittest tests.test_web_search_r0 collects (currently cannot import _web_r0_imports) — verify from temp copy",
+ "kind": "fix",
+ "goal": "Owner external network-search audit F2 (P0 reproducibility): `python -B -m unittest tests.test_web_search_r0 -v` on clean checkout fails at import: cannot import name `_web_r0_imports`. Check tests/test_web_search_r0.py imports; find required helper(s) in untracked/other location (herness_search/wsr0*.py?) or add missing helper file(s) to repo with provenance; ensure tests collect from clean copy; run unittest and report rc/actual count (do not fake green; 12 fails/1 error documented is expected until separate fix). Commit required helper files. Evidence/report/commit.",
+ "acceptance": "Real tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 965,
+ "created_at": "2026-12-19T17:34:03Z",
+ "claimed_at": "2026-12-19T17:37:14Z",
+ "finished_at": "2026-12-19T17:40:45Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "python -B -m unittest tests.test_web_search_r0 -v (main worktree, after helper): 34 collected; failures=12 errors=1 (expected T-429 baseline, not import error)",
+   "rc": 1,
+   "sha256": "7966db89c5a32989ee7e258208870631f5db9de9865d6e61bd06752d3007436e"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/_web_r0_imports.py",
+   "sha256": "2e2139c50da5f353a9860519dfc08fb7452f078cf203f5eaad25bfc3a0f08732"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-464-evidence/summary.json",
+   "sha256": "e71af1f0c43f45e358d4bb049cea6634f4ea7d247d478b8c22c4b3fb606388c7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-464-EXECUTOR.md",
+   "sha256": "fde7033adea86538f7aa1dfe31f99c40b6c908ad1e8ea0a209dd4d0d5156f0e4"
+  }
+ ],
+ "limitations": "Only F2 helper publication fixed (commit 39fb24d6); unittest tests.test_web_search_r0 still has expected T-429 baseline 12 failures + 1 error (not masked, separate task). No network used; push not performed (local commit only).",
+ "reason": "Published untracked test helper tests/_web_r0_imports.py as commit 39fb24d6; fresh temp clone collects 34 tests (no import error) and gives same baseline 12 failures/1 error as T-429 acceptance; main-worktree verbose log stored.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Test helper publication only; no UI change.",
+ "agent_impact": "no",
+ "agent_note": "no agent-contract/runtime change: commit 39fb24d6 only publishes test-only path bootstrap helper tests/_web_r0_imports.py so clean-checkout unittest collects test_web_search_r0; no production code touched."
+}

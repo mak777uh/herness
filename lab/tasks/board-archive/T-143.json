@@ -1,0 +1,158 @@
+{
+ "id": "T-143",
+ "title": "D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода",
+ "kind": "build",
+ "goal": "D-92 M7/M32 GAS/GOS compatibility / repo coordination",
+ "acceptance": "fixtures manifest/capability/task/deed; двусторонняя проверка (наш verifier ↔ gnu.*); COMPATIBILITY-GAS.md с версиями/полями/тестами; issue/PR drafts для gas-gos-gus и herness; pinned commit; CI без сети; security — приватно; никакого копирования/форка GAS; лицензии/attribution; после T-141; no active root/UI",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 4,
+ "cost": "M",
+ "tie": -25,
+ "created_at": "2026-12-16T15:38:57Z",
+ "claimed_at": "2026-12-16T16:31:14Z",
+ "finished_at": "2026-12-16T16:48:56Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "python3 tests/gas_compat_cases.py — 18/18 (WSL, gnu_external=yes): наш verifier и gnu.verify на pinned commit a008190d63ea15535a65c5325774a802f1006c9d согласованно принимают manifest/capability/deed; tampered/expired отвергаются обоими; наши generated GAS-форматные fixtures из T-142 metadata проходят gnu.*; T-141 provider fixtures проходят наш verifier; GAS task — finding (нет verifier/подписи в pinned)",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 bin/gas_compat_verify.py --fixtures compat/gas/fixtures — ok=True manifest/capability/deed/task/herness provider; python3 tests/test_contracts.py — 63/63 (WSL; Windows 63/63 с skip helper без cryptography); provider 37/37; law_bridge 24/24; manifest 151 Python+4 Rust; allowlist PASS; activation_guard 0 проблем",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "pointer gate: python3 bin/pointers.py --check — проблем 0 после staging/compat path root-relative; drafts/README/COMPATIBILITY-GAS только существующие root-relative пути; чужие WIP не включались",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "Внешняя gnu.*-часть — только локальный pinned checkout (env GAS_REPO или lab/review), без сети/загрузок; в CI без checkout SKIP, наш verifier/fixtures/negative всё равно проверяются. Внешняя отправка issue/PR не выполнялась; исходники GAS/GOS не копировались/не форкались; только публичные fixture-ключи, private keys не сохранялись; security — приватно",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\PINNED.json",
+   "sha256": "757ade4a6336e52eb1ac8474caa2b635e6f0f9a2e3c40de0096fdccffb8235eb"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\verify.py",
+   "sha256": "15085aa4ed5bb2aecfb85e581d4e2467cc414c0b822ff51c294c82fd509c827d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\build_fixtures.py",
+   "sha256": "4a7aa11e8261d3b0e533f741dde7c939595ceb7b84433a31a18780832935f1f3"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\README.md",
+   "sha256": "6238598d6986aa4f761e609dc4e8b968a07460031fa552074537a160d54217e1"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\gas\\manifest.json",
+   "sha256": "b0aa329c5e947df09b0c6c025f826b58cd5e04474d7fdce6056882841f33806d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\gas\\capability.json",
+   "sha256": "0869e75a9c8e8dc84484faab655c1ca24515681e18e8bd490a798a9633a19927"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\gas\\task.json",
+   "sha256": "3c9a158349e7a0f89b1db252011e774192c766c1058bd8f36470b8330c3cc64b"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\gas\\deed.json",
+   "sha256": "b0d6a8f92e4c5bf02adb4854b6ccf1c1c8598a2922e9a42ad205b94bb07884b6"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\keys\\node.pub",
+   "sha256": "712d718f9d80a52c2c9b49ea8d3aa0756dfd746a597e807f2fa2877b14967890"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\keys\\owner.pub",
+   "sha256": "77b8ec1d2c3c69dfce5e887e7fd4be96b998cd5f4339f330701e58e3f5a8b66a"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\keys\\executor.pub",
+   "sha256": "05329d53f18b0aad94dd9a06337a17c801e1e567c366ae866845a8e186026933"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\herness\\provider-manifest.json",
+   "sha256": "3d52f8c923429ce91e8f6d6051cf0391b1567af1f7c84355e80a474682c3b124"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\fixtures\\herness\\provider-capability.json",
+   "sha256": "6a9fc0c0fb7666eb46574e4831b8455a00dc4eb0c9d651f49ff78e626f83e607"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\drafts\\gas-gos-gus-issue.md",
+   "sha256": "09453a9f64ce111a9061dc58074bdaee4943acc44f5248d90c73dc132b3c3bdd"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\drafts\\gas-gos-gus-pr.md",
+   "sha256": "076524d7513ce1f534556ba7c765ee8489ab12b9e1ef9b6d2d2f585296326d23"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\drafts\\herness-issue.md",
+   "sha256": "49009709d2ecee9acb7b74b21a2d7ad8c638f9d2d62890ba16ab55cd909c8e2d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\compat\\gas\\drafts\\herness-pr.md",
+   "sha256": "ea4a7d88cd69dc86aadfeeaa4293fdabd85c8cb198a973a4a8af4a493e06b3f3"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\gas_compat_verify.py",
+   "sha256": "cec4297d1f0587d8637a20d35b7807de85e7938220459234ed32613913439056"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\gas_compat_cases.py",
+   "sha256": "79fb7e758b27abd92424d7793ea1c6cc979dd098152480087f5da060d3f22bfc"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+   "sha256": "dfeaf5539953a3382a9d0e1dfab782a1f9c71a4ad6d1507ee8856751c011fc95"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\COMPATIBILITY-GAS.md",
+   "sha256": "7b1bcaab5be035f2bb66ac12a201bcfa8230e59c345e02907fbb2f6549ad1535"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\API-PROVIDER-LAW.md",
+   "sha256": "280b6469dc8623e1ec0384397ed0e439c0d5df9f44b4ed0251627715c7eb1c84"
+  }
+ ],
+ "limitations": "T-143 — black-box compatibility kit (fixtures/verifier/drafts/docs), НЕ сертификация и НЕ «полная совместимость». Pinned gas-gos-gus commit a008190d63ea15535a65c5325774a802f1006c9d (Apache-2.0; herness MIT) проверен локально в WSL: наш независимый verifier и gnu.verify согласны на manifest/capability/deed; deed с --cap; tampered manifest/cap/деed и expired capability отвергаются обоими; наши generated GAS-форматные fixtures (из T-142 metadata citizen:pilot, law/policy digests) приняты gnu.*. В pinned GAS task не подписан и не имеет verifier — наш verifier только структурный + optional capability_hash (finding, не parity). GAS ALLOWED_ACTIONS (infer/summarize/ocr/transcribe/docs/reflex) не содержит herness actions (cell/law/policy/bridge); fixture использует docs как compat-действие, без semantic mapping. GAS /auth не trust anchor herness; /deed не proof/signing oracle; /run не используются; T-141 provider manifest/capability — своя схема (ed25519:<hex>/canonical JSON), GAS gnu.* её не проверяет; прямая взаимозаменяемость не заявлена. T-142 deed unsigned (внешний verify/P2); T-141 provider/T-142 pilot не менялись; T-144 (room-ui) и T-146 future не затрагивались. Внешняя gnu.*-часть выполняется только при локальном checkout; в CI без сети/без checkout — SKIP, наш verifier/fixtures/negative обязательны. Черновики issue/PR (gas-gos-gus и herness) лежат локально и НЕ отправлены; security — только приватно; секретов/private keys в fixtures нет (эфемерные тестовые signing keys не сохранялись). Исходники GAS/GOS не копировались/не форкались; атрибуция/лицензии в PINNED.json/README/COMPATIBILITY-GAS.md. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новых агентов/ячеек нет; production/G1 и юридические claims не заявляются.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [
+  "T-141",
+  "T-142"
+ ]
+}

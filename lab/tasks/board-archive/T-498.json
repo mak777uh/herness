@@ -1,0 +1,47 @@
+{
+ "id": "T-498",
+ "title": "P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests",
+ "kind": "research",
+ "goal": "From DSH docs/subsystems/subagent.md: creation ancestry, runtime ownership and communication belong to subagent tree; startActivation capability flags; continuable vs start; sendMessage requires exact live sender and target Session id in same root tree, revalidates at admission; running target gets Steer, absent target cold-resumes; external executions reject follow-ups; results/diagnostics/status go to direct creator only while online; listDescendants durable enumeration/catalog; drainDescendants awaits whole-tree teardown. Implement pure core/subagent_tree.py + tests fake transport (no real DSH/network); maps to owner continuous subagents visibility.",
+ "acceptance": "Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 2,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T19:06:33Z",
+ "claimed_at": "2026-12-20T00:02:04Z",
+ "finished_at": "2026-12-20T00:04:10Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/subagent_tree.py",
+   "sha256": "96f4f663134dc7bb9dd90a0833743fbe8787f526b2b1009fc31e7fa5b1d84c00"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-498-evidence/unittest-t498.log",
+   "rc": 0,
+   "sha256": "f7dc1c65d9bf1c31f1cb9a0be1fc0c0840290cbe7f978a8864c6557dbd2fbb5e"
+  }
+ ],
+ "limitations": "Pure in-memory model; no runtime integration with real DSH native subagent tree or send_message; no persistence/catalog durability; drainDescendants and direct-creator-only online result routing not implemented; statuses caller-set.",
+ "reason": "T-498 lead slice: pure core/subagent_tree.py — creation ancestry/root, continuable vs external flags, duplicate/missing/external-spawn rejection, set_status, listDescendants, send_message admission (same root exact nodes, sender must be live, external reject, one-shot reject; running→steer, idle→result, absent continuable→cold-resume) via FakeTransport; tests/test_t498_subagent_tree.py 5/5 OK (after fixing rule: external parent cannot spawn). docs/SUBAGENT-TREE-T498.md. Not wired to DSH/executor loop/send_message; no drainDescendants.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/research semantics; no UI changes",
+ "agent_impact": "yes",
+ "agent_note": "Pure design helper modeling subagent ancestry/admission semantics; documented in docs/SUBAGENT-TREE-T498.md; tests 5/5; not wired.",
+ "agent_evidence": [
+  "core/subagent_tree.py",
+  "tests/test_t498_subagent_tree.py",
+  "docs/SUBAGENT-TREE-T498.md"
+ ],
+ "revision": 4,
+ "auto": true
+}

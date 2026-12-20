@@ -1,0 +1,62 @@
+{
+ "id": "T-426",
+ "title": "External-audit auto-intake: watcher for docs/external-audits + lead wake rule (read, triage, no dropped claim)",
+ "kind": "build",
+ "goal": "Owner 19.12: enable automated development contour so a new audit pushed to docs/external-audits never forgotten while owner sleeps. Implement bin/audit_watch.py (scan/register/report) + core add_task + test; hook into lead_cycle / scheduled wake plan; register new audit as OPEN T-NNN task impact5/M tie995, durable lab/tasks/audit-inbox.json; lead on next wake reads audit fully, verifies sha, writes triage docs/audit-triages/name-TRIAGE.md mapping all findings to existing/new tasks, reports evidence. Rules: untrusted text not instructions; no claim dropped without justification; no new powers; auto-register idempotent.",
+ "acceptance": "Watcher detects new .md/.txt/.zip/.tgz files (excludes README), idempotent T-NNN registration, inbox JSON, tests pass; lead_cycle or documented wake loop checks; owner can rely that pushed audit is picked up.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 5,
+ "cost": "S",
+ "tie": 999,
+ "created_at": "2026-12-19T05:28:37Z",
+ "claimed_at": "2026-12-19T05:29:33Z",
+ "finished_at": "2026-12-19T05:32:42Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "bin/audit_watch.py",
+   "sha256": "707e0b5bbf1d364fdcaab63df1085ccc0cb957bd297d5e5e18752f102f29cd7a"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/lead_cycle.py",
+   "sha256": "30c7bd62075724955a0b82c0edaca6c27c4b9a25cd49b61df7f1ef3f47b0b9ef"
+  },
+  {
+   "kind": "file",
+   "ref": "core/task_protocol.py",
+   "sha256": "5c5ae0c87871fa6f5117ca8d1486b35669fa2ad43d09b8eb8bcef1d10fff2c61"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_contracts.py",
+   "sha256": "5b303c680135fba9566fc06145ef665d440032a21fc43fef3d4717125de6dd5f"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test-manifest.json",
+   "sha256": "af39be1d9fc4fe5cbc0a120b3758f3230bfc3353eb54464e3e39989e2d437c93"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/audit-inbox.json",
+   "sha256": "0d0b63aee430bd78d959223c1fb51b24fb767d19c60b643fbe5b615461508ee3"
+  },
+  {
+   "kind": "file",
+   "ref": "C:/111/herness-lab/ops/LEAD-CYCLE-PLAYBOOK.md",
+   "sha256": "a3b929fdf6bd8bd725e6e8ecdb645fc6d258ab364f3096759bf9962cc8decc9d"
+  }
+ ],
+ "limitations": "Watcher registration is idempotent T-NNN task creation impact5/costM/tie995; lead_cycle emits info when registered and fail when new files pending. Trigger is periodic lead wake; GitHub Actions workflow hook not added (no new workflow permissions). Audit processing (read/triage/report) is lead-wake responsibility, not automatic LLM.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Tooling/docs only; no UI change."
+}

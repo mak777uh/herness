@@ -1,0 +1,76 @@
+{
+ "id": "T-483",
+ "title": "P2 ORCA adoption: core/lease_consent.py — per-agent per-cell consent record (explicit owner consent version/expiry, revoke, list outstanding asks) + tests",
+ "kind": "fix",
+ "goal": "From ORCA plugin capability+consent: pure core/lease_consent.py: ConsentRecord(agent, cell, capability, granted_at, expires_at, granted_by, reason, generation), ConsentStore append-only JSONL: ask() returns pending, grant() only explicit owner id string, revoke increments generation; check(lease/capability) requires valid unexpired consent + T-461-like lease; deterministic tests, no secrets; evidence/report.",
+ "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 940,
+ "created_at": "2026-12-19T18:01:06Z",
+ "claimed_at": "2026-12-19T18:03:46Z",
+ "finished_at": "2026-12-19T18:05:21Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t483_lease_consent.py: 8/8 OK (ask pending -> grant requires explicit owner id (system/auto/agent/self/empty refused); check requires unexpired consent AND valid lease (no lease lease-required, denied code passthrough, exception contained); expiry; revoke generation++; double grant already-granted; append-only JSONL replay restores state; corrupt-log; record/records)",
+   "rc": 0,
+   "sha256": "d8ddb7256e68f9708a970c31250c2b3ff3667dc98a8f251d07ba7241b03a6869"
+  },
+  {
+   "kind": "command",
+   "ref": "sample consent: ask pending, grant generation 1, check ok with lease, no-lease lease-required, revoke generation 2 consent-revoked, 3 JSONL lines",
+   "rc": 0,
+   "sha256": "e0e13bd0f50a75e16a3d1b654171006a6affc6c69665faa6c23c40f298efb7c9"
+  },
+  {
+   "kind": "file",
+   "ref": "core/lease_consent.py",
+   "sha256": "b8195d83c3627a75261bb23f3cb6e6ef7ac8c152a2416ab1cb5ceff0fc056139"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t483_lease_consent.py",
+   "sha256": "c4190ff47178fdf060752a15ff4002e64422ff5bb1c677b088b061c0fe15a60c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-483-evidence/unittest-t483.log",
+   "sha256": "d8ddb7256e68f9708a970c31250c2b3ff3667dc98a8f251d07ba7241b03a6869"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-483-evidence/sample-consent.json",
+   "sha256": "e0e13bd0f50a75e16a3d1b654171006a6affc6c69665faa6c23c40f298efb7c9"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-483-evidence/summary.json",
+   "sha256": "dd1d4a2165f7552b0317ac16135ffbb432ef1081c03d55d127b9809bcdf5e91f"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-483-EXECUTOR.md",
+   "sha256": "b6fb68c95d043db2f64b87be428e46192712129fda2fa48b4d9d1f649d11185d"
+  }
+ ],
+ "limitations": "Pure helper not wired to runtime ToolRouter; lease integration via caller-provided lease_check/lease object adapter (e.g. T-461 LeaseTable.check wrapper); granted_by is a declared string not cryptographic authentication; JSONL has no signature/HMAC so external tampering not detectable; grant without prior ask allowed with explicit owner id; no network/secrets.",
+ "reason": "Implemented core/lease_consent.py: ConsentRecord + ConsentStore append-only JSONL (ask pending, grant only explicit owner id rejecting system/auto/agent/self/empty, expires_at/ttl, revoke increments generation, replay restores, corrupt-log), check requires valid unexpired consent AND valid lease (lease_check/lease object; consent alone -> lease-required), pending/records; 8/8 deterministic tests + samples.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python consent store helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing consent contract (herness.lease-consent.v1): ConsentRecord/ConsentStore ask->pending, grant requires explicit owner id string, revoke increments generation, check requires unexpired consent AND valid lease evidence (lease_check or lease dict/object), append-only JSONL replay — not wired to runtime.",
+ "agent_evidence": [
+  "core/lease_consent.py ConsentRecord/ConsentStore/ConsentError",
+  "tests/test_t483_lease_consent.py 8/8: explicit owner validation, expiry/revoke generation, check lease-required/lease-expired/ok, append-only JSONL replay/corrupt-log",
+  "lab/tasks/T-483-evidence/sample-consent.json"
+ ]
+}

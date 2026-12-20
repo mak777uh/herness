@@ -1,0 +1,50 @@
+{
+ "id": "T-359",
+ "title": "Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact",
+ "kind": "build",
+ "goal": "D-141: every feature has both human UI and agent-native interface: stable JSON schema/ids, CLI/API exit codes, context pack, reasons/limits. Add policy doc + agent_impact field/gate or checklist (unknown blocks like ui_impact?), require manifest of agent-facing contract/evidence; no changes to existing sealed gates without successor. Design + tests + adopted docs. AUDIT 19.12: agent_impact yes|no|unknown|legacy, agent_note, agent_evidence; unknown fail-closed; yes needs schema/contract + positive+negative tests + deterministic errors + backward compatibility; no needs reason; suspect warning; separate from ui_impact. INBOX audit: executable agent-impact contract (typed commands, structured errors, idempotency, context pack, negative tests); priority P1 after capture/context; not just a field. INBOX-R2: naturalness exam (T-373) is core; state_digest/unread/legal_moves in every response; typed idempotent commands, errors with repair hints, negative tests; not just a field.\n[MERGED T-373] INBOX-R2 audit §7: prereg before runs; fresh executor WITHOUT AGENT-GUIDE prose receives turn-payload only {state, unread, legal_moves}; parser accuracy on planted messages; measure protocol weight in tokens (ideal 0); prereg thresholds/kill criteria (fallback_share/needs_context_share); replay agreement is observation not proof; no new powers. Coordinate T-359 agent_impact and T-366 API. System audit §16/G-1: naturalness proof-state; measure useful outcomes per attention/compute, no arbitrary scores.",
+ "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "M",
+ "tie": 965,
+ "created_at": "2026-12-19T00:20:28Z",
+ "claimed_at": "2026-12-19T11:16:35Z",
+ "finished_at": "2026-12-19T11:19:49Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-359-evidence/unittest-t359-agent-impact.log",
+   "rc": 0,
+   "sha256": "b84bd3b199a65e8e4bb66b7721c40c9c22da3a869e21a091687b1ca35b79a932"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-359-evidence/board-load-compat.log",
+   "rc": 0,
+   "sha256": "9f067d441d81b374e0272ebcdea99fb9eb2724580cc3de61e3d0fa004579f4f0"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\core\\task_protocol.py",
+   "sha256": "e51126272416431b33ce258fe0f80af17a4a1a688f18e03a1b9e93dc9af19218"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-359-EXECUTOR.md",
+   "sha256": "278dd3c2a5a5117ddafa318efd85dbcb9843d9b5a0c0c7c2573499d0471a2aca"
+  }
+ ],
+ "limitations": "Gate wired only in finish; no docs/prompt checklist; T-373 exam not implemented; no UI changes.",
+ "reason": "Slice 1: agent_impact additive field/gate in Task (legacy/unknown/yes/no) + agent_note/agent_evidence rules, pre-policy legacy compat, finish gate blocks unknown/yes-without-evidence; unittest 4/4 incl. real board load. Not done: policy doc, checklist/prompt integration, claim/assign gating, T-373 naturalness exam.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Policy/tooling; no UI surface change.",
+ "ui_evidence": "Non-UI protocol slice: unittests lab/tasks/T-359-evidence/unittest-t359-agent-impact.log (4/4) and board-load-compat.log; report lab/reports/T-359-EXECUTOR.md; source C:/111/herness/core/task_protocol.py."
+}

@@ -1,0 +1,92 @@
+{
+ "id": "T-579",
+ "title": "AV-FINISH-GATE (P1 code): integrated R3 pass CLI — CSV->XLSX temp fixture through Independent Finish Gate receipts + negative tamper controls",
+ "kind": "research",
+ "goal": "From T-566/T-572 PASS: core/agentview_task.py + core/agentview_finish.py + tools/av_r3_fixture.py exist. Integrate into one CLI tools/av_r3_pass.py: materialise temp fixture (av_r3_fixture.materialise), optional --tamper formula|path|source, run core.agentview_finish.verify_goal with evidence dict source sha, print receipt JSON + verdict mapped into TaskContract (goal/invariants/authority) through finish_gate; add tests for CLI rc/JSON schema, source unchanged invariant, formula wrong but cached right -> CONTRADICTED. Add docs/nexus/AV-R3-PASS-R0.md with commands/evidence; temp dirs only, no office/network needed. Also fix legacy tests/test_agent_view_win.py import (point its v1-dependent test to core/agent_view_v1 or document as legacy) if time.",
+ "acceptance": "tools/av_r3_pass.py tests rc0 + docs/report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 1150,
+ "created_at": "2026-12-20T02:12:28Z",
+ "claimed_at": "2026-12-20T02:12:34Z",
+ "finished_at": "2026-12-20T02:14:29Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-579-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "4b323f62a7f90870a20b8b4b6bc883aa8b22d365b2121f6cef51a49e1dd3301b"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-579-evidence/unittest-run2.log",
+   "rc": 0,
+   "sha256": "ee6a2133a75a7a8a43a0ab6c876e39c65792014c93d3157427b89843bc001cc6"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-579-evidence/pass.log",
+   "rc": 0,
+   "sha256": "96b50e233fd24e48c6499d6833fece676c6514a2daf13a6c03d5d5b897762ac3"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-579-evidence/tamper-formula.log",
+   "rc": 1,
+   "sha256": "a6acf7f518ebe5939aaa5dc57592d5c1d1f5e12035c84fcc6d7f65c893540091"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-579-evidence/tamper-path.log",
+   "rc": 1,
+   "sha256": "168320686ea78442a1cd6826a71db03dfe4ef49505f2b7f7834e418cc90d1aed"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-579-evidence/tamper-source.log",
+   "rc": 1,
+   "sha256": "fd9de6f23b7af7d98be51814a2c4468e339f1822d2a33dbd4fb672db122c8da0"
+  },
+  {
+   "kind": "file",
+   "ref": "tools/av_r3_pass.py",
+   "sha256": "fba6cc62141efa00d38157ae19c87469046c6a831d48c6e959230a374303de04"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_av_r3_pass.py",
+   "sha256": "d2cdf28356d81d2392f45ec6cab6654047f9377131591c985f7d1fce323500dd"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AV-R3-PASS-R0.md",
+   "sha256": "70f4a0ddb474525110c0d802feea48c9349d594d57084f56ba5619022d470ed3"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-579-av-r3-pass.md",
+   "sha256": "c5b96cc1e813472b62517bd799c80d503a75523dcd89ea81cb9b037ed2a28432"
+  }
+ ],
+ "limitations": "Minimal stdlib single-sheet xlsx, no office software; formula comparison textual and cached value checked separately; forbidden-effect absence is caller evidence dict; positive run removes its temp dir after printing; legacy tests/test_agent_view_win.py still targets pre-swap core.agent_view API (TECHDEBT, not touched).",
+ "reason": "tools/av_r3_pass.py integrates the R3 pass: temp CSV->XLSX fixture (av_r3_fixture.materialise) -> independent baseline evidence sha -> agentview_finish.verify_goal (13 structural zip/xml checks) -> mapped agentview.task.v1 TaskContract (goals with exact path, source-unchanged invariant, no-external-send constraint, authority) -> finish_gate with independent-adapter GateFacts -> single JSON with verdicts/receipts/sha256. Positive PASS rc0; --tamper formula|path|source -> CONTRADICTED rc1 (formula: cached value 397800 right, B11 formula B2/B3 wrong -> g_product contradicted; path -> g_path; source -> i_source_unchanged only). 10 offline tests OK x2.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Outcome-first research/code; no UI runtime changes.",
+ "agent_impact": "yes",
+ "agent_note": "Integrated AV-R3 pass CLI through the Independent Finish Gate; docs/nexus/AV-R3-PASS-R0.md; temp only, no runtime/network.",
+ "agent_evidence": [
+  "contract: one CLI combines temp CSV->XLSX fixture, verify_goal with source sha evidence, TaskContract mapping (goal/invariants/authority) and finish_gate; --tamper formula|path|source",
+  "positive: python -B -m unittest tests.test_av_r3_pass -v -> Ran 10 tests OK rc0 twice; positive CLI rc0 verdict PASS held 13/13 verified",
+  "negative: tamper formula -> rc1 CONTRADICTED g_product (cached 397800 kept, formula B2/B3); tamper path -> rc1 CONTRADICTED g_path; tamper source -> rc1 CONTRADICTED i_source_unchanged with xlsx goals verified; bad tamper choice -> argparse rc2; gate UNKNOWN without independent facts even with self-report PASS"
+ ],
+ "revision": 2,
+ "auto": true
+}

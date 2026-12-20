@@ -1,0 +1,85 @@
+{
+ "id": "T-368",
+ "title": "Unified Inbox R1.1 / human UI R2: unclassified + intent, neutral labels, effective state, owner corrections, declutter, local time (Inbox audit P0/P2)",
+ "kind": "build",
+ "goal": "INBOX audit accepted. On ingress use captured|unclassified, then intent types (question/task/note candidate/decision/preference/correction); fallback/quick capture never called knowledge; deterministic atom ids raw+index+version. Human UI: hide internal IDs/schema/source raw; one effective state; [знание]→Не разобрано; visible owner actions В задачу/В заметку/Отложить/Связать/Это неверно; lower density+filters; hide empty groups/raw by default; 2 атома из одного сообщения; terminology Задача/Заметка/Не разобрано; local/relative time in UI, UTC in API. Preserve good: dark UI, list+detail, quick capture, provenance, decisions. Capability matrix labels. Live CUA required. INBOX-R2: main human surface = очередь «требует тебя» (questions needs_context acceptances) with default+deadline; silence only for reversible records, never irreversible/execution; selector status bar from same state; no buttons making owner dispatcher (D-144 assignment allowed); meta-notes owner-gated; conversation noise outcome; debt summary; preserve graph/list/task attachment requirements. UI audit 19.12: human labels raw→Исходное сообщение, parent_id→Исходная запись, source=quick_capture→Быстрый захват, note_refs→Связанные заметки, status=new→Ждёт разбора; technical details in collapsed «Происхождение и технические данные»; keep original text accessible.",
+ "acceptance": "AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "L",
+ "tie": 975,
+ "created_at": "2026-12-19T01:15:54Z",
+ "claimed_at": "2026-12-19T10:51:19Z",
+ "finished_at": "2026-12-19T10:55:39Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/lib-gtd.log",
+   "rc": 0,
+   "sha256": "40cdd0ccc0f89663d5255094d73790bcc344fb5d73cdf37d15c88aa68da84584"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/bin-t368-ui.log",
+   "rc": 0,
+   "sha256": "05be207bbc2dc7d1b998372fd753186e52f749aff9bc63b5657b556e80946514"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/bin-t363-reg.log",
+   "rc": 0,
+   "sha256": "91f0b5624ebc3542e649f8d6c5308f3354bc6d1733ba612b5f327d2fad55282b"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/bin-t386-reg.log",
+   "rc": 0,
+   "sha256": "0e941d604cde5134273907f46d403fa0c6ff4e91ee55d940aea00564c37f73e7"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/lib-full.log",
+   "rc": 101,
+   "sha256": "b1dad26c7b82acab65053251452c86bf76232b815174150c7755743121a7b393"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-368-evidence/bin-full.log",
+   "rc": 101,
+   "sha256": "5b797ad037d920be80a58e39abd7962441f927f8fa6cb949409e6a31f2c041c2"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-368-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "67c55ab00e680a06b08f2d31e274ddf73093e29c05e759264256a67e4507957c"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\gtd.rs",
+   "sha256": "3f6f507934d8623d453341924d55f9f6940d34c48d25a42525ce4e470e329ecd"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "e80f8f1e80ab19ae38fe839f9ccf0520125e23f3842e53380540a0b3d54c8063"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-368-EXECUTOR.md",
+   "sha256": "290f285b8cef50ecd3c8ab6eba0cb5a1ef93c5eb532ec907db996b82ca26c722"
+  }
+ ],
+ "limitations": "PARTIAL: live CUA walkthrough/screenshots unavailable (headless only); INBOX-R2 queue/deadline/status bar/debt/flags, filters/declutter and real task/goal linking not implemented. Tests ran with TEMP/TMP=target/tmp/t391 and RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu. Full lib 222/1 and bin 29/2 failures are pre-existing epaint Dropped TexturesDelta.",
+ "reason": "Slice 1 done: Inbox human labels (Не разобрано/Ждёт разбора/Вы), local relative time, technical data collapsed, owner correction actions В задачу/В заметку/Отложить/Это неверно persisted as append-only owner decisions; gtd 17/17 and headless t368 UI gate pass. Not done: INBOX-R2 requires-you queue with default/deadline, selector status bar, debt summary, filters/declutter, atom ids, live CUA.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Inbox human UI R2 + visible owner correction actions/labels.",
+ "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t368, rc 0; log lab/tasks/T-368-evidence/bin-t368-ui.log): real gtd_row_ui/gtd_detail_ui paint «Не разобрано», «Ждёт разбора», owner actions «В задачу/В заметку/Отложить/Это неверно», collapsed «Происхождение и технические данные», no internal enum text; lib-gtd.log 17/17 incl owner correction append-only decision. Details lab/reports/T-368-EXECUTOR.md; sources C:/111/herness-ui-rs/src/gtd.rs, C:/111/herness-ui-rs/src/app.rs."
+}

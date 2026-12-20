@@ -1,0 +1,49 @@
+{
+ "id": "T-382",
+ "title": "UI P1/P2 truthful errors + unified verdict + notification cap + confirm-dialog safety",
+ "kind": "build",
+ "goal": "UI code review findings 9–13: tabs status shape+color (no color-only, active keeps status); human_error taxonomy refusal/validation/connectivity/readiness/internal with correct recovery verbs (retry not for refusal); one human verdict_label both feed/sidebar + FAIL badge; notifications cap3+more N, success auto-expire ~6s, errors sticky, per-item close; confirm safe default, destructive danger, Esc/focus trap, undo toast for archive only where reversible; tests. UI static audit 4.3/4.7: structured error type reason/explanation/next action with original details; no substring guessing; retry only transient; no retry for refusal; activity one indicator; consistent Russian tone, PASS/FAIL in details only, PENDING_TEXT no double. UI-REVIEW artifact UR-09..13: status glyph, ErrorKind classification, unified verdict, notification cap, confirm safe default/Esc/focus trap/undo; tests.",
+ "acceptance": "UI code review 19.12; lead review; smallest tested slice; live CUA where UI changed; no redesign; report/commit; see docs/AGENT-ENV-UI-CODE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "L",
+ "tie": 974,
+ "created_at": "2026-12-19T01:47:16Z",
+ "claimed_at": "2026-12-19T10:55:45Z",
+ "finished_at": "2026-12-19T10:56:59Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-382-evidence/lib-t382.log",
+   "rc": 0,
+   "sha256": "def046d42d432d1fa941472f803b54b599ddf7a6088392c6d1c65d4151eb21f4"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\human.rs",
+   "sha256": "865c85a56a783f08b9c10271a6ed7392a54b883329cb9290fcb17e785fab5758"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "a7b36f7efd5e2ddad69773c6d671e4f98cd65df3d07c4ddc031901128b4c6124"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-382-EXECUTOR.md",
+   "sha256": "3ee27fa868c513a063c8ea35379e784c2b17af416d4d095e126a377d133cdcfa"
+  }
+ ],
+ "limitations": "Partial slice; remaining items open; tests run with gnu toolchain (MSVC link.exe missing for pinned 1.95.0); no live screenshot.",
+ "reason": "Error taxonomy Refusal/Validation/Connectivity/Readiness/Internal implemented in human_error with correct recovery verbs; retry button gated by error_retryable; notifications capped to 3 + ещё N. Remaining findings 9-13 (tabs status shape, unified verdict/badge, auto-expire/sticky/per-item close, confirm tests) not done in this slice.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Statuses/errors/verdict/notifications/confirm dialogs.",
+ "ui_evidence": "human::t382_error_taxonomy_tests pass (lab/tasks/T-382-evidence/lib-t382.log); code in C:/111/herness-ui-rs/src/human.rs and C:/111/herness-ui-rs/src/app.rs; report lab/reports/T-382-EXECUTOR.md."
+}

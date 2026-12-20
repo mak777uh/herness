@@ -1,0 +1,57 @@
+{
+ "id": "T-533",
+ "title": "P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)",
+ "kind": "fix",
+ "goal": "Combine T-525 NetworkBridge(use_facade=True) + T-526 make_capability_check(lease_table, consent_store) + T-531 FakeFetchBackend in tests/test_t533_bridge_end_to_end.py: missing consent refused, granted consent + valid lease allowed once (single-use replay second fetch refused), unknown host refused, facade output data_only. Offline tests + short docs note; no defaults/runtime change.",
+ "acceptance": "Offline tests/evidence/report; honest PASS/PARTIAL; no live network or active root.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "S",
+ "tie": 880,
+ "created_at": "2026-12-20T00:25:13Z",
+ "claimed_at": "2026-12-20T00:25:27Z",
+ "finished_at": "2026-12-20T00:26:12Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-533-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "5dfe7222343a5b5fd2ca51f2920986cb7415cb32706e7e115c1337ee1c06d7dd"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t533_bridge_end_to_end.py",
+   "sha256": "c0b7941f307ed85a6053291d7b45e72b8097f74884344f2616577d333d07c3ae"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/BRIDGE-END-TO-END-OFFLINE-NOTE.md",
+   "sha256": "cd69398de412d28a662fa7ddc2be72aa5ee5f778734d7a56a1848cd4bc05ddd2"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-533-EXECUTOR.md",
+   "sha256": "288b2c8963206c5c1b71c532edc9ba99adbf505c0529673bc21971dbd72179f1"
+  }
+ ],
+ "limitations": "Synthetic owner/issuer and in-process stores only; no authentication, runtime wiring, network I/O or crash recovery tested.",
+ "reason": "Real offline combined NetworkBridge(use_facade=True)+make_capability_check(ConsentStore,LeaseTable)+FakeFetchBackend path. Five deterministic tests pass, no live network.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend tests; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Offline test of agent-facing bridge capability integration; test and docs only, no default/runtime change.",
+ "agent_evidence": [
+  "contract: docs/BRIDGE-END-TO-END-OFFLINE-NOTE.md and lab/reports/T-533-EXECUTOR.md",
+  "positive: 5/5 tests: granted consent+valid lease single-use allow and facade cleaning data_only",
+  "negative: missing/expired consent, unknown host and single-use replay refuse with no extra backend fetch",
+  "schema: no production schema/API/defaults changed"
+ ],
+ "revision": 2
+}

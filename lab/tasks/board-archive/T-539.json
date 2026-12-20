@@ -1,0 +1,66 @@
+{
+ "id": "T-539",
+ "title": "P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test",
+ "kind": "fix",
+ "goal": "From T-534 R2: at narrow window sidebar hidden, red block disappears; top chip «комната: временно не готова» and composer «ввод недоступен» remain. Review code: ensure no case where only sidebar carried warning. Add explanatory note/docs UI-READINESS-WARNINGS-R0.md «narrow layout» section and if cheap an accessible button/tooltip near top chip linking to details; guard test where feasible. No deploy/active GUI; honest PARTIAL.",
+ "acceptance": "ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "M",
+ "tie": 860,
+ "created_at": "2026-12-20T00:31:04Z",
+ "claimed_at": "2026-12-20T00:35:28Z",
+ "finished_at": "2026-12-20T00:44:41Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-539-evidence/shot-1024x768.png",
+   "sha256": "1824b6543ed6d873a574a3eaddbbd1d3fa32fc8c02311796505973fd27475364"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-539-evidence/frame-check.json",
+   "sha256": "3835db7ed78a0010466d7d92ed78ef1b26e1fcd9a4ad78edc94f15e96510ddee"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-539-evidence/verify-frame.py",
+   "sha256": "7e6a513d47d3f1f6f10d7cd2421bf70e337030b6344741a82b78f678b4515a81"
+  },
+  {
+   "kind": "log",
+   "ref": "lab/tasks/T-539-evidence/shot.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "kind": "log",
+   "ref": "lab/tasks/T-539-evidence/shot.err",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-539-narrow-readiness.md",
+   "sha256": "0cc4d713468f79470a85e37f09b84d166162c6f845e35340e0396c32cc8901fc"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/UI-READINESS-WARNINGS-R0.md",
+   "sha256": "8c562900409434b75d103e5fb67643102c0de2e4bbcf186376458a7473b57954"
+  }
+ ],
+ "limitations": "One initial-state offscreen frame; not live CUA, no OS/click interaction, no hover/DPI matrix. App code remains on clean 1a9dba5 baseline: red sidebar diagnostics absent at narrow width, no implemented details tooltip/recheck alternative or new narrow unit test; composer wording still refers to sidebar in code. No deploy. New WIP source not committed. T-538 already recorded by lead/parallel execution, not duplicated.",
+ "reason": "Fresh offscreen narrow frame of unchanged GNU release 095293E8 with isolated HERNESS_UI_HOME: 1024x768 CSS / 1280x960 physical; top chip «комната: временно не готова» and bottom composer «ввод активен · комната не готова: сообщение сохранится во Входящие (pending)» remain visible without inline sidebar. Documentation added, gaps documented: no inline diagnostics/details/recheck on first open narrow layout; no new interactive affordance or narrow unit guard verified.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI contrast/narrow window readiness warning — no deploy",
+ "ui_evidence": "Visual and code review: PARTIAL. Fresh offscreen 1024x768 frame lab/tasks/T-539-evidence/shot-1024x768.png (1280x960 physical at 1.25 DPI) shows readable top chip and composer status beneath input without inline sidebar. Evidence includes original PNG, frame assertions lab/tasks/T-539-evidence/frame-check.json, exit 0 capture logs. No new automated test run or live UI interaction; narrow diagnostics affordance remains a documented gap. Docs updated: docs/UI-READINESS-WARNINGS-R0.md; report lab/reports/T-539-narrow-readiness.md. T-538 independent pixel check: 8.543:1, measured peak gated to BG; T-538 native guard/regression pass logs already exist.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: UI-only проверка baseline; объясняет уже видимое предупреждение и документирует пробел без изменения агентных контрактов.",
+ "revision": 2
+}

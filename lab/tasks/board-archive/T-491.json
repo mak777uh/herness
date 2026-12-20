@@ -1,0 +1,52 @@
+{
+ "id": "T-491",
+ "title": "P0 NETWORK-SEARCH: unified fail-closed egress gateway for HTTP/browser/provider/redirect; separate robots policy vs provider terms vs destination allowlist (robots 5xx/timeout != allow)",
+ "kind": "fix",
+ "goal": "From AUDIT-25 P0/Q11: all HTTP/browser/provider/redirect traffic through one fail-closed egress actuator; net_security pinned DNS/TLS is good base but webfetch bypass exists; robots policy, provider terms, destination allowlist distinct; robots 5xx/timeout not treated as permission; policy refusal not hidden by fallback. Implement pure policy helper/tests (no live network) extending web_egress_policy/docs; evidence/report.",
+ "acceptance": "Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "M",
+ "tie": 999,
+ "created_at": "2026-12-19T18:30:59Z",
+ "claimed_at": "2026-12-19T19:17:44Z",
+ "finished_at": "2026-12-19T19:17:44Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/egress_gateway_policy.py",
+   "sha256": "862d2e7b3224317e440ce9c4ae7ebfa0b360dd2ff3ba7ebc271d6d8b523f1923"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t491_egress_gateway_policy.py",
+   "sha256": "a66d96b613e9704932cb46e71700309c1f02e88d31de7a2c4969ba9a4f72776b"
+  },
+  {
+   "kind": "test",
+   "ref": "python tests/test_t491_egress_gateway_policy.py -> 5 tests OK; tests/test_t455_web_egress_policy.py 20/20 OK",
+   "rc": 0
+  }
+ ],
+ "limitations": "Pure helper NOT wired into runtime egress (net_security/webfetch/ToolRouter/browser/provider/redirect still separate paths); robots parser minimal (no wildcard $, crawl-delay, per-agent group merging subtleties), robots decision trusts caller-supplied text/status; provider_terms is caller-supplied allowed bool; no actual network fetch of robots.txt; T-447 old duplicate remains blocked superseded; no redirect-chain orchestration implemented here (caller must call gateway per hop).",
+ "reason": "Implemented T-491 pure unified egress gateway policy helper with separate gates: destination allowlist via existing web_egress_policy.check_url_hop (unchanged), robots decision fail-closed (None/empty/5xx/408/429 unknown not permission; minimal User-agent/Disallow/Allow parser, longest-prefix allow wins), provider terms separate record gate; typed GatewayRefusal; fallback_policy makes any policy refusal terminal (fallback cannot hide it). Tests 5/5 OK; existing T-455 web_egress_policy tests 20/20 OK. T-491 claimed lead -> PARTIAL because pure helper only: NOT wired into webfetch/ToolRouter/browser/provider/redirect actual paths; no real robots fetch (caller supplies text/status); robots parser minimal (no crawl-delay/wildcards); no audit logging/redirect chain integration.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/policy/research task; no UI changes",
+ "agent_impact": "yes",
+ "agent_note": "new pure helper core/egress_gateway_policy.py (additive, no existing policy/module changed); test_t491 5/5 OK; test_t455 20/20 OK; not wired to ToolRouter/network_bridge/webfetch",
+ "agent_evidence": [
+  "contract: core/egress_gateway_policy.py gateway_check(category,url,policy,peer_ip,dns_ips,robots,provider_terms,hop)->GatewayRefusal(allowed,code,reason,category,url,host); robots_decision(text,status,user_agent); robots_allows_path(text,path,user_agent); fallback_policy(gate)->{fallback_allowed,terminal,reason}",
+  "schema: GatewayRefusal frozen dataclass as_dict; categories http/browser/provider/redirect only; unknown category -> category_not_allowed; policy refusals never fallback",
+  "positive: tests/test_t491_egress_gateway_policy.py 5/5 OK — all 4 categories allowed on allowlisted host; robots None/503 -> robots_unavailable; Disallow -> robots_disallowed, Allow path ok; provider_terms False -> terms_not_allowed; combining gates neither hides other; policy refusal fallback_terminal True; allowed fallback allowed; robots parser longest-prefix Allow wins",
+  "negative: unknown category refused; destination not in allowlist refused; robots unknown/5xx refused not permission; fallback_policy returns terminal for any policy refusal; provider terms missing allowed refused"
+ ],
+ "revision": 2,
+ "auto": true
+}

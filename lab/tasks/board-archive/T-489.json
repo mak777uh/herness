@@ -1,0 +1,51 @@
+{
+ "id": "T-489",
+ "title": "P0 NETWORK-SEARCH: CallController budget — reserve before contact, refund ONLY on proven no external contact; no refund on timeout/ambiguous send; durable anti-replay",
+ "kind": "fix",
+ "goal": "Confirmed in lead spot-check: web_call_budget.CallController.call except Exception: self.budget.refund(agent,cell) — refunds after potential external contact. From AUDIT-25 P0: reserve before contact; on timeout/error after possible send do NOT refund budget or anti-replay; refund only proven no contact (e.g. pre-send validation error). Add explicit outcome classification, tests for timeout/exception-after-send, idempotent retry caps; evidence/report; no runtime live wiring.",
+ "acceptance": "Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "M",
+ "tie": 999,
+ "created_at": "2026-12-19T18:30:59Z",
+ "claimed_at": "2026-12-19T18:45:56Z",
+ "finished_at": "2026-12-19T18:46:05Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/web_call_budget.py",
+   "sha256": "5b68569f27cbc49a0f667bde7761332423134e5b04a5e3fbec96b15dc0ff9f4e"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t489_call_budget_conservative.py",
+   "sha256": "58e81e5480a65bf8f108d477e65a99e66f382fa323bf91febfda9da63a3a4b6f"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-489-evidence/unittest-t489.log",
+   "rc": 0,
+   "sha256": "4cd49ad0c73a8aa832fab522c6a78b7c7920d0020aa82b81b4234fa118a1a5f0"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-489-evidence/regression-t452.log",
+   "rc": 0,
+   "sha256": "35a7b04503b2563f0fdc21fbd7085a9ea4d6fe57e5ffc6996e6ce0ac6fe50b96"
+  }
+ ],
+ "limitations": "Only CallController conservative refund; no pre-send validation phase API/no integration with web_call_budget callers/broker; no live network; legacy T-452 expected refunds for provider_unavailable updated to conservative values; full T-489 scope (explicit outcome classification, idempotent retry caps etc.) not all done.",
+ "reason": "T-489 P0 lead slice: core/web_call_budget.CallController no longer refunds reserved budget slot on generic exceptions/provider_unavailable after invoke (may have contacted network). Refund ONLY explicit local no-contact Refusal with detail no-contact/not-sent/local; added tests/test_t489_call_budget_conservative.py 2/2 OK (TimeoutError keeps slot total_calls=1; explicit no-contact refund total_calls=0); T-452 suite 17/17 OK after updating 2 legacy assertions to conservative semantics. Remaining: pre-send validation hook/outcome classification API from full audit, actor wiring is not done.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/policy/research task; no UI changes",
+ "agent_impact": "no",
+ "agent_note": "не влияет: internal backend helper policy; no external tool definitions/UI changed; tests updated"
+}

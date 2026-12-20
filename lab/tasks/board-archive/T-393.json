@@ -1,0 +1,85 @@
+{
+ "id": "T-393",
+ "title": "UI P1: Store recovery report (primary/LKG/default), surfaced critical save errors, durability classes/fsync contract",
+ "kind": "build",
+ "goal": "System audit H-004/005/009: Store load ignores errors and falls back to LKG/default invisibly; several important UI saves let _ = store.save() yet show success; fsync/atomicity uneven. Add LoadReport loaded_from/error/digest/mtime/backup and visible degraded state; classify critical vs best-effort saves, confirm only after write or say not saved; durability classes critical/history/receipt vs work state vs telemetry vs prefs; tests failures. No global DB.  Wide audit F-13: Store.save fixed temp names and LKG write/rename errors ignored; fault-injection tests.",
+ "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 986,
+ "created_at": "2026-12-19T01:58:30Z",
+ "claimed_at": "2026-12-19T09:25:37Z",
+ "finished_at": "2026-12-19T09:37:29Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/lib-t393-store.log",
+   "rc": 0,
+   "sha256": "a22a153c98f464d63886bd7eec1e1e28a9da9447c911562ee224311d460fc616"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/lib-cells.log",
+   "rc": 0,
+   "sha256": "e0988bc4b9a8be6c28746b7c8e567deff7a36786e2d08d66c4eb8a69832b1891"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/bin-t393-ui.log",
+   "rc": 0,
+   "sha256": "5df69193278ec98d1807cddd4b4919637ffa871b8b30b5e1a4de519b9de87ea5"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/bin-t391-regression.log",
+   "rc": 0,
+   "sha256": "b28c7aaa9d7518f5328c4b467e1a37f352704f338c4abff3c1f0b2d6b55ae83b"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/lib-full.log",
+   "rc": 101,
+   "sha256": "6e0a4b940761f109bea3e63b7a9ab61a6b4f93c00fdc06775ab086ffd259e4a0"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-393-evidence/bin-full.log",
+   "rc": 101,
+   "sha256": "a14f332f9b9557fd683e5d2e03697e16c0b29674da7da8f6e1a33e5e9ac535c3"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-393-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "88a5b0e0ae350864eba5de9c50738f85b8aea30b9219c9af7faf45006f32e270"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\cells.rs",
+   "sha256": "7df91fcc3742ae7d6fea0e85d00acbb7c292b076c03f9ee0df721d42e1df3cc8"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "a1527ee2f69b9a64db4a711f52aa36db614c4d7b030970b1e7ea89dbe3e34969"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-393-EXECUTOR.md",
+   "sha256": "3e19f84481b5130d43cc6f6cc220719c9bfa39d0f7497998166b8084250ed720"
+  }
+ ],
+ "limitations": "Local committed slice only (herness-ui-rs 86c0608), not deployed to active GUI/prod/root. No live desktop screenshot; UI verified by real headless egui header gate. Full lib 212/1 and bin 21/2 failures are pre-existing epaint Dropped TexturesDelta tests unrelated to T-393. Tests ran with TEMP/TMP=target/tmp/t391 due to sandbox os error 5 on default temp. Durability classes are a tested contract; not every save call site auto-wired to save_class.",
+ "reason": "Store now reports load source (primary/LKG/default) with error/digest/mtime/backup and surfaces a visible degraded header banner; save uses unique tmp+fsync+atomic rename and returns LKG errors; critical UI handlers check save result and only confirm after Ok; durability classes defined; tests cover faults.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Store recovery status and save-error visibility.",
+ "ui_evidence": "Degraded-state banner verified headless egui gate (cargo test --bin herness-ui t393, rc 0; log lab/tasks/T-393-evidence/bin-t393-ui.log): header paints «восстановлено из резервной копии», sha256, state.json.lkg when Store loaded from LKG after corrupt primary; focused save-error paths tested in lib-t393-store.log; report lab/reports/T-393-EXECUTOR.md; source C:/111/herness-ui-rs/src/cells.rs, C:/111/herness-ui-rs/src/app.rs."
+}

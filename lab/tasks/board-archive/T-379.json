@@ -1,0 +1,82 @@
+{
+ "id": "T-379",
+ "title": "Board >1 MiB gate: archive/compact completed tasks with lossless lookup, keep history and tests; headroom for new tasks",
+ "kind": "build",
+ "goal": "CI big-files gate fails: lab/tasks/board.json 1,084,524 bytes > 1,048,576. Lossless archival/sharding/compact scheme for completed tasks (196 done, 56 blocked, 20 open) preserving board protocol, tests, IDs, lookup via board/archive, TaskBoard load/save and existing gates. Do NOT silently delete/alter history; archive full original entries with sha256 in lab/tasks/archive/ maybe add resolver. Ensure routine TaskBoard.save no longer exceeds 1MiB; add tests for archive read by ID and no lookup loss; document. Current T-360/T-361 should remain active board. Oversized T-361 raw chooser removed by lead c7a3c64f. No new powers. System audit H-001: board >1MiB with no loss; T-390 handles remaining broken links/gate; raw artifacts must have SHA/manifest; do not minify blindly.",
+ "acceptance": "Lead review; lossless archive with hashes; board below 1MiB with headroom; all existing task references/tests still resolve; no silent history loss; report/commit.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 5,
+ "cost": "L",
+ "tie": 995,
+ "created_at": "2026-12-19T01:43:02Z",
+ "claimed_at": "2026-12-19T02:26:11Z",
+ "finished_at": "2026-12-19T02:30:42Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/task_protocol.py",
+   "sha256": "fc58e845f240e2afbc0dcc7b7bd7f4e645a85b38b98677bcfaf4966706ce6440"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/board_archive.py",
+   "sha256": "bc9c50e55b300f1c89f957b17572bd0929dcbcbfc5f2e747131294db2dc9f6e0"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_contracts.py",
+   "sha256": "5dcdeca82950d77ae929391a1fb16bc8abfbfa3b1725741742fa9d25dc1e13f3"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test-manifest.json",
+   "sha256": "af39be1d9fc4fe5cbc0a120b3758f3230bfc3353eb54464e3e39989e2d437c93"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/BOARD-ARCHIVE.md",
+   "sha256": "b08eb83698a64a28b8e83c55db30c68067a7c5a802dfbe89e050f518a27f9f35"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/archive/board-20261219T023004Z-978c7c5c.json",
+   "sha256": "978c7c5cebde54b481a817e1bcc0b2a4002f1926f3b9a6d1d93e7c3d07333f34"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-379-evidence/archive-result.json",
+   "sha256": "2f7d4476de6e4066299d39173220b3790ac1be5ef0216aaa714d627c095d5137"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-379-evidence/test.log",
+   "sha256": "f0f3c23065dcdb75b5a48ed1545b3478e0b3ae95883d1980b964d985419a9aaa"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-379-evidence/validate.log",
+   "sha256": "0d71215aa156ea7fea5a77db1c19c50b490fe5271cb8ae2b7b4bb7b7765f3e2e"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-379-evidence/verify.log",
+   "sha256": "97e09ed825aebcfc4fe81449346cb3ca9c0403a65dcc4e2e87450e665607c501"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-379-evidence/manifest-check.log",
+   "sha256": "4e41976579626814a59f90b28be5e833a896cc353739bf1b6cca5ae0a23bd6a2"
+  }
+ ],
+ "limitations": "Lossless archive changes storage only; one unrelated T-263 saved-row strict test failure in tests/test_contracts.py (86/87 pass). Archived tasks are read-only via TaskBoard.task; restore to active board not implemented. ui_impact=no; no new powers.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Board storage/tooling; no UI change."
+}

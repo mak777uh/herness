@@ -1,0 +1,109 @@
+{
+ "id": "T-561",
+ "title": "AV-1 (P1 Windows adapter): real UIA capture on temp fixture window — CacheRequest+FindAll via vtable, verify control_type IDs against SDK; complete from PARTIAL",
+ "kind": "research",
+ "goal": "Existing deliverable core/agent_view_win.py pure layer + tests (20 OK, 1 optional Windows smoke skipped). Real capture blocked by missing CUIAutomation CLSID registration (CoCreateInstance 0x80040154 REGDB_E_CLASSNOTREG). Owner mandate now allows installing/registering components, running local processes, reading SDK headers. Task: (1) verify UIAutomationClient.h control_type numeric IDs vs core/agent_view_caps.py CONTROL_TYPES; fix mismatches (document evidence); (2) on host, make real UIA tree available (register/install UI Automation COM client e.g. via existing Windows component/regsvr32/API set or pure C++/PowerShell UIAutomationClient bridge child process) and capture OUR temp Tk/WinForms window with known title; if UIA still unavailable, produce a typed, reproducible blocker report with exact command/hresult and alternative via GetWindowText/EnumChildWindows fallback labels clearly as degraded (not UIA evidence); (3) measure p50/p95 build_ms, bytes, node count on that window; (4) no clicks/writes; evidence/report/result. Integrate with v2 core if feasible (adapter make_snapshot raw input from real nodes) else document gap.",
+ "acceptance": "Either real UIA capture evidence (raw tree JSON + metrics + typed errors for stale hwnd/empty tree/provider unavailable) as PASS, or honest PARTIAL with exact reproducible BLOCKED environment evidence; tests rc0; commit+push when green.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 5,
+ "cost": "M",
+ "tie": 1280,
+ "created_at": "2026-12-20T01:20:46Z",
+ "claimed_at": "2026-12-20T01:20:51Z",
+ "finished_at": "2026-12-20T01:34:01Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-561-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "b266a7d366f9af1339e0b8128bd8a2008e027456f4de98a6bbfe5b9f37aeaea9"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-561-evidence/unittest-run2.log",
+   "rc": 0,
+   "sha256": "c06c14c48b4d62db43063de3f1c63ddd25fc38e6f9dc41fc71b78a84f94b41d9"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/cli-probe.log",
+   "rc": 4,
+   "sha256": "a3d491f99d10b99277b6542e0b6000350beea80b79ce082c9efa0e410f4b4199"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/uia-probe.log",
+   "rc": 0,
+   "sha256": "3fe2e482438c94ad981630f1e4917da16653ef2d13163ff5ebc7f3485c48e6d9"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/smoke-snapshot.log",
+   "rc": 3,
+   "sha256": "4c1d1a1add9ca0cfb636ba0cc7466d64fd9ab60db70d7466284b10c2e31258af"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/cli-list-windows.log",
+   "rc": 0,
+   "sha256": "6394f4232fe998765392c0d9605a9f1020b312182c8a4f9cb02600086549f300"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/cli-diff.log",
+   "rc": 0,
+   "sha256": "345bb8eefa210d7df6af0a86dbc3b7f1d336bfd7dcf63417390015f6bf25dee9"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-561-evidence/cli-metrics.log",
+   "rc": 0,
+   "sha256": "c769d8ebd0fe10a03da567ab9789083092e87748f5364c445a8d42371785dd3c"
+  },
+  {
+   "kind": "file",
+   "ref": "core/agent_view_win.py",
+   "sha256": "c3c9444cf82982307b0d6a48a764202c3fefb77b1601b80f2e2888e6afa214d0"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/agent_view.py",
+   "sha256": "6b96a0416bf4ebce4831d1bcdee0e2bdcdc9f45bcd5bc04d034e16a56148115b"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_agent_view_win.py",
+   "sha256": "ad95f7acd2e564e54e708b725ffb00edaba44a8cbc281a4d7d70ff384b0cb33c"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AGENT-VIEW-R0-WIN.md",
+   "sha256": "53accd9b22b4e76aaab2aa9f77120d73e2cc7acc0f3290752d98c00871b1b408"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-561-agent-view-win.md",
+   "sha256": "2d87ffd712ca66c3278117bd3308841468a1e1a20017629a299923dcd0eb79b5"
+  }
+ ],
+ "limitations": "Real UIA CacheRequest+FindAll vtable traversal not wired/verified on this host (COM class missing); no real-UIA bytes/tokens/p50-p95 measured (metrics are fixture re-encode only); no PNG comparison; frame is a sidecar next to the frozen v1 envelope; no runtime wiring; no clicks/keys/writes/network.",
+ "reason": "AV-1 narrow collector delivered: raw UIA mapping/pattern-flag actions/password masking/offscreen skip/limits/frame phys_px+dpi sidecar/MTA worker kill-timeout/metrics; CLI list-windows/probe/snapshot/diff/metrics/self-test; 20 tests rc0 (19 ok + 1 optional smoke skipped), Tk temp window smoke returned typed UIA_UNAVAILABLE honestly.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research verification for AGENT-VIEW; no runtime/UI changes.",
+ "agent_impact": "yes",
+ "agent_note": "AV-1 read-only collector for temp windows; docs/nexus/AGENT-VIEW-R0-WIN.md states PARTIAL and why.",
+ "agent_evidence": [
+  "contract: one own temp Tk window + UIA CacheRequest one FindAll in separate MTA worker with kill-timeout; phys_px+dpi frame; password masking; <=500 nodes/64KiB limits; CLI snapshot/diff/metrics/list-windows",
+  "positive: python -B -m unittest tests.test_agent_view_win -v -> Ran 20 tests, OK (skipped=1) rc0 twice; list-windows rc0 (28 windows); diff/metrics on fixtures rc0",
+  "negative: COM probe 0x80040154 REGDB_E_CLASSNOTREG for CUIAutomation/CUIAutomation8 -> probe rc4 and snapshot rc3 UIA_UNAVAILABLE with hresult, no fabricated nodes; sleeping worker -> TIMEOUT_PROVIDER; missing hwnd -> WINDOW_NOT_FOUND; password canary absent from payload; AST gate bans input/network calls"
+ ],
+ "revision": 2,
+ "auto": true
+}

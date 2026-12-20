@@ -1,0 +1,62 @@
+{
+ "id": "T-542",
+ "title": "P1 code: checkpoint witness/tail-recall helper core/journal_anchor.py — external expected_root/seq pin (published witness file, re-read) verification against CheckpointLog; verify detects truncation/reorder vs pinned head; tests",
+ "kind": "fix",
+ "goal": "T-541 limitation: a valid shorter prefix or fully rehashed log passes verify() unless a trusted external expected_root/expected_seq is remembered. Add pure core/journal_anchor.py: Witness(expected_root, expected_seq, path optional) JSON file, pin(log) -> witness, verify_against_pinned(log, witness) -> ok/truncated (log last seq < expected_seq or root differs => fail), rejects rollback to prefix; tamper witness digest; deterministic temp tests; no runtime wiring/network/real keys. Docs note integration with T-541 CheckpointLog tail.",
+ "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 830,
+ "created_at": "2026-12-20T00:36:56Z",
+ "claimed_at": "2026-12-20T00:36:59Z",
+ "finished_at": "2026-12-20T00:40:01Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-542-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "873048d3b08ba7544a9fd4c039c6fd146bef4d1c429eeda0b8798e547de0ca30"
+  },
+  {
+   "kind": "file",
+   "ref": "core/journal_anchor.py",
+   "sha256": "b779a82d61eac626dec14a094c17a462e6e6f2c6c6188eff1fb0cb383ffbb6c7"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_journal_anchor.py",
+   "sha256": "01b7dbe461862d90d6dee2ee1011e2b07c364a245cd7b87fc9faa114cf2e50b3"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/JOURNAL-CHECKPOINT-WITNESS-R0.md",
+   "sha256": "4f616afc56efcaaa502ff38ccf49e145ff2c1d5203b3ec5d6312397b066282ad"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-542-EXECUTOR.md",
+   "sha256": "44736da648523e41e5688f58f17555254f2ee1d463f080375053ba6aceab82c7"
+  }
+ ],
+ "limitations": "Not independent authenticated anchor; caller must preserve trusted witness outside untrusted writer control. Rewriting both log and sole witness undetected; local temp tests only.",
+ "reason": "Local self-sealing Witness pins expected root and seq, verify_against_pinned rejects valid shorter prefix, rehashed different root and torn logs; keyed check supported; 10 tests green with T-541 regression. No runtime change.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Pure local rollback-detector helper for agent journal verification; no runtime wiring or permissions.",
+ "agent_evidence": [
+  "contract: docs/JOURNAL-CHECKPOINT-WITNESS-R0.md format/API/trust boundary",
+  "positive: 5 witness controls and 5 checkpoint regressions pass; unchanged and extended chain typed",
+  "negative: prefix rollback/full rehash, corrupt/torn log, tamper witness digest, wrong key/path mismatch",
+  "schema: additive herness.journal-checkpoint.witness.v1; T-541 unchanged"
+ ],
+ "revision": 2
+}

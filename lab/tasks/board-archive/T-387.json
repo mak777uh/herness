@@ -1,0 +1,86 @@
+{
+ "id": "T-387",
+ "title": "UI P1/P2 message roles + model chip honesty + accessible names/custom controls/keyboard",
+ "kind": "build",
+ "goal": "UI static audit 4.5/4.8: README says «Вы»/«herness» but code has no labels; add explicit compact role labels/accessible name per message (no color/position-only meaning) or align docs consciously; model chip opens plus menu and settings not propagated: separate read-only room model from local UI settings, disable non-working choices with explanation; accessible names for primary_btn and all custom controls (widget_info/name_button), test keyboard/screen reader, long project names/×/+ targets/tooltips. No false control. System audit H-027: Vision/Reasoning settings scope/honesty; no controls that look wired but are not.",
+ "acceptance": "UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 981,
+ "created_at": "2026-12-19T01:49:29Z",
+ "claimed_at": "2026-12-19T10:32:04Z",
+ "finished_at": "2026-12-19T10:34:37Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-t387-ui.log",
+   "rc": 0,
+   "sha256": "c8ff9a0bc7e3bbf8d34a3bbad6c88e1e378e79b04f0fa2ef641976345bf8dee0"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-t386-reg.log",
+   "rc": 0,
+   "sha256": "ac87a9b2575f99ae01099c1111cea6107c7a65601865ef4ec37cfaa8321d2822"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-t391-reg.log",
+   "rc": 0,
+   "sha256": "6901c4dc04f3fc241383fc0ec6ffa9631ea7d5c7cd85c0c612e68996be01fb28"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-t392-reg.log",
+   "rc": 0,
+   "sha256": "32e5fec20c7db0e4bfb96d576d2aa2e5e15f280abb2576120d0a25e166bfd581"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-t393-reg.log",
+   "rc": 0,
+   "sha256": "830279c285bf694be72511fe86bdacb03b12c7a57aae5b2bc22236205ca2fef0"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/lib-full.log",
+   "rc": 101,
+   "sha256": "452c4e1e4cf6025941c64ca124c9e7a01a9a22597bdfe8eef2139c0509873b15"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-387-evidence/bin-full.log",
+   "rc": 101,
+   "sha256": "e6fb793457daf291c67e0c35dd5b72ab6c49c49ab5256aeeefc0d98f2a7a90b5"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-387-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "281dc1f57f83307b22b2548f2e9967058a1b59c4b91492e572426a4615d91c00"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "b351389bb61e40e58f95f24d024bc88aba58d9825c0e4233dab738801b719ffb"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-387-EXECUTOR.md",
+   "sha256": "27796021eee9632daf9982401579dca9779d8178d3604ef42d2d995cc0915cbc"
+  }
+ ],
+ "limitations": "Local committed slice only (herness-ui-rs 79d4b29), not deployed to active GUI/prod/root. No live desktop screenshot; verified by real headless egui shapes + AccessKit tree. Full lib 216/1 and bin 28/2 failures are pre-existing epaint Dropped TexturesDelta tests. Other custom-painted controls and long project-name/target audit not fully re-audited. Tests ran with TEMP/TMP=target/tmp/t391.",
+ "reason": "Chat bubbles now carry explicit text role labels «Вы» / «herness» (no color/position-only meaning); primary_btn exposes accessible name and disabled state via widget_info; model chip/settings separate read-only room model from local vision/effort settings and disable non-working effort controls with explanation.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Message roles, model chip, accessible names and controls.",
+ "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t387, rc 0; log lab/tasks/T-387-evidence/bin-t387-ui.log): painted shapes for real user_bubble/assistant_bubble contain role labels «Вы» before user text and «herness» before answer; AccessKit tree for primary_btn has labeled Button nodes «Отправить» (enabled) and «Недоступно» (disabled). Details lab/reports/T-387-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
+}

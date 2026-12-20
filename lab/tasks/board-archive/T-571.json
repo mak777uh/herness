@@ -1,0 +1,59 @@
+{
+ "id": "T-571",
+ "title": "AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn",
+ "kind": "fix",
+ "goal": "Owner wants novice clarity. Review docs/nexus/AGENT-VIEW-PLAIN-RU.md, docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md, docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md and README.md: ensure all three plain-RU explainers are reachable from README (a short «С чего начать» docs list near «Сетевой поиск») and cross-linked; fix broken links/typos respecting README numbers block and contract; run bin/readme_check.py + bin/readme_readability.py rc0; add link-check test script/log in lab/tasks/T-571-evidence; report; docs-only no UI code/deploy.",
+ "acceptance": "docs-only; links valid; readme_check rc0 + readability rc0 if README touched; no code/deploy.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "S",
+ "tie": 900,
+ "created_at": "2026-12-20T01:49:37Z",
+ "claimed_at": "2026-12-20T01:49:42Z",
+ "finished_at": "2026-12-20T01:52:29Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-571-evidence/unittest-t571.log",
+   "rc": 0,
+   "sha256": "0d8fb6aa2ae496a13b6d06d73615d4a216c854f2c86546e53643a919553dff21"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-571-evidence/readme_check.log",
+   "rc": 0,
+   "sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-571-evidence/readme_readability.log",
+   "rc": 0,
+   "sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\README.md",
+   "sha256": "f18762dec5f5377012b5a5e3ad492e741a5d3fe27e779df89ec4af4b1dad5a2c"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-571-EXECUTOR.md",
+   "sha256": "6fc9519b681891805ed0d2a0ccfff4e09362143d5725a13c3f35491c6850edcb"
+  }
+ ],
+ "limitations": "Docs-only; T-377 gate -> verdict PARTIAL because ui_impact=yes PASS needs live CUA; no code/deploy/room.rs changes; README guard logs captured.",
+ "reason": "Discoverability audit done: README Agent-View section now links to AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md and AGENT-VIEW-R3-PLAIN-RU.md (already linked AGENT-VIEW-PLAIN-RU.md); AGENT-VIEW-PLAIN-RU.md cross-links to contract/R3/T-569; no broken links remain. readme_check rc0, readme_readability rc0, link test 1/1 rc0; numbers block untouched, docs-only.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Docs-only discoverability cross-links; no UI",
+ "ui_evidence": "Docs-only discoverability (no UI rendering change): Visual not evaluated live (no new screenshot); Interaction not run; Usability not run; live CUA not run — limitation. readme_check.log rc0, readme_readability.log rc0, unittest-t571.log 1/1 rc0; README.md + AGENT-VIEW-PLAIN-RU.md; report lab/reports/T-571-EXECUTOR.md.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: только ссылки в README/доках; контракты/код не менялись",
+ "revision": 2
+}

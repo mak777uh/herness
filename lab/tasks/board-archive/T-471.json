@@ -1,0 +1,45 @@
+{
+ "id": "T-471",
+ "title": "ORCA SUBTASK: UI/UX & REMOTE/MOBILE deep dive + adoption product review (stablyai/orca)",
+ "kind": "research",
+ "goal": "Owner Orca audit (T-468) subtask 3: full deep-dive into stablyai/orca UI/UX (desktop/mobile/web screens, panels, states, navigation, design system, accessibility) and remote/mobile runtime/sync/multidevice protocols; gather screenshots/media from repo/docs, document UX strengths to borrow for Herness UI/herness-ui-rs. Write docs/audits/ORCA-UI-REMOTE-20261219.md (pinned SHA, CODE/TEST/REPORTED), adoption plan table, licenses/attribution notes. Read-only no accounts/keys/activation. Commit/push regularly.",
+ "acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 2000,
+ "created_at": "2026-12-19T17:45:42Z",
+ "claimed_at": "2026-12-19T17:52:30Z",
+ "finished_at": "2026-12-19T17:53:54Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "10 pinned MDX docs downloaded from stablyai/orca@a897b7b and hashed; tree.json (T-470) gives renderer/mobile/cloud counts",
+   "rc": 0,
+   "sha256": "e222697ee788c598d320fbf0f4759096937dabde64fc676b94c7f19d36afaba9"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/audits/ORCA-UI-REMOTE-20261219.md",
+   "sha256": "11e14162d8e1d7dcd9e113ec08c9c5090eb85da63ccd1f43dafa39b61736e3d2"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-471-EXECUTOR.md",
+   "sha256": "26c87b2a56c66f2f7bf90750b51bddbcfc23d0814a1e1da3b29a123942f2fa97"
+  }
+ ],
+ "limitations": "Docs-level UI/remote/mobile review at pinned SHA: 10 MDX docs read (REPORTED); screenshots/videos not downloaded; renderer/mobile/cloud source not reviewed beyond file names; remote/rpc/relay protocols and accessibility UNKNOWN; no app/account/keys launched.",
+ "reason": "ORCA UI/UX & remote/mobile deep dive: desktop renderer structure, themes/contrast rules, tabs/panes/splits, session restore, notifications/activity inbox, markdown editor; mobile companion; remote worktrees/cloud/relay names; adoption table for Herness UI/herness-ui-rs (P1 status model, session restore, inbox/notifications, theme tokens; P2 mobile/markdown) + license notes. PARTIAL: documentation-level.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research report only; no UI code change; real Orca/mobile UI not launched.",
+ "agent_impact": "no",
+ "agent_note": "no agent-contract change: UI/UX and remote/mobile findings + adoption table (docs only); no runtime change."
+}

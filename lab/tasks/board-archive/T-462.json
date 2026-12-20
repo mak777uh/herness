@@ -1,0 +1,80 @@
+{
+ "id": "T-462",
+ "title": "AUD-001 P1 (T-456 follow-up): fix tests/t347_acceptance_cases.py red after T-377 ui_evidence gate (fixture ui_sub lacks visual/interaction/usability/live CUA evidence); align fixture with T-377 contract without weakening gate",
+ "kind": "fix",
+ "goal": "From T-456 audit AUD-001: tests/t347_acceptance_cases.py rc=1 TaskProtocolError T-377 ui_evidence PASS неполный: missing visual/interaction/usability/live CUA levels. Read core/task_protocol.py T-377 gate; update test fixture to provide valid ui_evidence record with concrete repo evidence file+sha256, or if ambiguous propose minimal gate fix without weakening T-377. Verify t347 green + t346/t353/t417 unaffected. Evidence/report/commit. Tests only, no UI code change.",
+ "acceptance": "tests rc0, evidence/report, honest PARTIAL.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "S",
+ "tie": 960,
+ "created_at": "2026-12-19T17:31:29Z",
+ "claimed_at": "2026-12-19T17:44:23Z",
+ "finished_at": "2026-12-19T17:45:49Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/t347_acceptance_cases.py: 25/25 ok (fixture ui_evidence aligned with T-377 levels+live CUA; fixture task agent_impact=no ui-only)",
+   "rc": 0,
+   "sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+  },
+  {
+   "kind": "test",
+   "ref": "regressions t346 8/8, t353 33/33, t417 32/32, t415 6/6 (rc=0 each)",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "tests/t347_acceptance_cases.py",
+   "sha256": "9ade992e4c76368820d94fdb7e4a9312ae8fb8432010c50f2baf7d37ab232af7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/unittest-t347.log",
+   "sha256": "36ac16497f8ee99cc3c7c0642ed31a04f6a6e319d75eee2fef9386d120be5af4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/reg-t346.log",
+   "sha256": "7a8b2aaade5437e5c56b51d548b1b790b81d7475a2a1b8b0804b304bd184a2db"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/reg-t353.log",
+   "sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/reg-t417.log",
+   "sha256": "e8ef8e57da81ebd74903c869349c6cb90a00f814755004b2cc139777e0ba2805"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/reg-t415.log",
+   "sha256": "7b70b177531cbc4e0b2d702e17c7d41446872179d544acda88bc7928b45dc9cd"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-462-evidence/summary.json",
+   "sha256": "7ba8c9cf0587ba0417eef50d15651d382cdaa047b02651ea5bbb9bf4224d1e6e"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-462-EXECUTOR.md",
+   "sha256": "739c076c94dc2267cff98c339b599a218df8542e721d30495f02295d829718be"
+  }
+ ],
+ "limitations": "Only tests/t347_acceptance_cases.py fixture changed (ui_evidence string + agent_impact/agent_note defaults in helper); gates unchanged; ui_evidence is synthetic protocol fixture, not real UI run; test_contracts/full CI not run; T-377 declarative text gate remains AUD-002 open.",
+ "reason": "AUD-001 fixed: T-347 fixture ui_sub now provides T-377-compliant ui_evidence (visual/interaction/usability evidence + live CUA) and helper task() sets agent_impact=no ui-only note for D-141 gate; T-347 25/25 ok, regressions t346/t353/t417/t415 green; no gate weakening.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Test fixture only; no UI code change.",
+ "agent_impact": "no",
+ "agent_note": "ui-only test fixture alignment; no agent change (gates unchanged, tests only)"
+}

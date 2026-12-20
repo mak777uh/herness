@@ -1,0 +1,57 @@
+{
+ "id": "T-487",
+ "title": "P0 NETWORK-SEARCH: canonical R0 offline tests RED (fix failures/errors) and enforce socket-attempt guard (zero sockets, N/A!=PASS)",
+ "kind": "fix",
+ "goal": "From AUDIT-NETWORK-SEARCH-25-OPEN-QUESTIONS-20261219: canonical R0 test contour reported RED (11 failures + 2 errors of 34; not fully offline) while selected helper suite 190/190 OK. Re-run canonical tests in clean temp env with socket guard (any socket attempt => FAIL), fix real failures, ensure offline hermetic; record measurements honestly; no live network. Evidence log + report + result.",
+ "acceptance": "Tests rc0 temp/no live network; evidence/report/commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "M",
+ "tie": 999,
+ "created_at": "2026-12-19T18:30:59Z",
+ "claimed_at": "2026-12-19T19:22:36Z",
+ "finished_at": "2026-12-19T19:22:57Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "herness_search/wsr0.py",
+   "sha256": "7e4bccf44d19aa4d19fe6cc2e9d5467d80aa4a603e63b3c76bb79386cd1f8595"
+  },
+  {
+   "kind": "test",
+   "ref": "python -m unittest tests.test_web_search_r0 -q: baseline 12F/1E, after 8F/1E (25 pass)",
+   "rc": 1
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-487-evidence/unittest-t487-baseline.log",
+   "sha256": "087322c17f1663ae7871a92944806095122b431a140752cfff784ecdda5a6042"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-487-evidence/unittest-t487-after.log",
+   "sha256": "134dc6c339ebd1cb0d9900d3be9a54bdd79bb08c25a3f505bb5286c82d9c0b4c"
+  }
+ ],
+ "limitations": "8 failures + 1 error remain; did not add a global socket-attempt guard; did not verify fully hermetic clean-clone offline; changes limited to wsr0 fixes, fixture special-case for stub example.test; remaining errors not diagnosed fully (n01b error taxonomy, n02 redirect mapping, n04 read-stage timeout, n05 oversize fake, n06b broker live stub-switch, n08 fake fallback, CLI count). PASS not claimed.",
+ "reason": "T-487 partial fix of canonical R0 test contour. Changes in herness_search/wsr0.py: strip leading/trailing spaces in extract_text; Bing RSS description strip tags; html.unescape entry URL before destination allowlist; process() stub mode adds example.test synthetic fixture to allowlist only for stub (live unchanged); live_fetch raises oversize if body exceeds max_bytes; fixture open page switched to _OLD_OPEN_PAGE; Bing title left raw sanitized inert as expected. Baseline run: 34 tests, 12 failures + 1 error. After fixes: 34 tests, 8 failures + 1 error. Remaining: n01b bad-input vs not-allowed taxonomy, n02 redirect expected unreachable, n04 read timeout stage shows connect, n05 oversize declared fixture, n06b live-stub switch, n08 auto fallback fixture, CLI default stub search count, Bing title. Claimed lead -> PARTIAL. No live network performed (fake connections).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/policy/research task; no UI changes",
+ "agent_impact": "yes",
+ "agent_note": "herness_search/wsr0.py canonical broker changes: extract strip, RSS snippet strip, URL unescape, stub policy fixture, oversize check, stub open fixture; no schema change",
+ "agent_evidence": [
+  "contract: wsr0.extract_text final strip; parse_search bing-rss snippet strips tags; _normalize_entries html.unescape result URL; process() stub-only policy adds example.test; live_fetch rejects len(body)>max_bytes; fixture_bypass uses _OLD_OPEN_PAGE; Bing title left raw sanitized inert",
+  "schema: no schema changes; response fields unchanged",
+  "positive: tests.test_web_search_r0 baseline 12F+1E -> after 8F+1E (25 pass); improvements verified for extract/stub open/Bing snippet/stub search 2 results; logs in evidence",
+  "negative: 8 failures + 1 error remain documented; no PASS declared"
+ ],
+ "revision": 2,
+ "auto": true
+}

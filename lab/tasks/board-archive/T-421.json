@@ -1,0 +1,40 @@
+{
+ "id": "T-421",
+ "title": "Governance/lifecycle automation: enforce 1MiB board save gate, hs.py cmd_live nonzero on flail/budget, WIP counts include submitted/verified/needs_revision, fairness/aging eligibility, question lifecycle/block reasons, rejected resubmit",
+ "kind": "fix",
+ "goal": "F-19/F-20/F-31/F-34/F-49/F-62. Board.save reject payload >1MiB before write (T-379 shrunk board; enforce); health metric size. cmd_live/budget nonzero on flail/budget/incomplete/internal; WIP classes shared dispatch/lead_cycle/task_loop; eligibility before priority, aging/fair shares; QuestionQueue tied to lifecycle with answered/superseded/not_applicable+reason link and block types; rejected resubmit path. Tests.  Wide audit v2 §12.12/12.13: typed cancellation as claim/submit with operation ID; owner cancel/intent revision stops new issuance, old passport stale; typed outcomes.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T09:42:34Z",
+ "finished_at": "2026-12-19T17:04:33Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "tests/test_t421_governance.py",
+   "sha256": "a2677de8662801ff1913e8eccb1d89217dcbd30e2f4f36ad34d3119b487f67df"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-421-evidence/unittest-t421.log",
+   "rc": 0,
+   "sha256": "69efc14641a38e5a16cdc3eac80f0329af6d6c917e31e4aca3e18175c59abada"
+  }
+ ],
+ "limitations": "Unit/script tests only (21/21); runtime integration/hs live budget/large live board untouched; executor-research had STUCK_GUARD after test fixes; lead finished fixture fields but did not modify runtime logic beyond prior agent work. Some sibling regression scripts not all rerun.",
+ "reason": "T-421 governance/lifecycle automation F-19/F-20/F-31/F-34/F-49/F-62: executor-research advanced implementation through STUCK_GUARD; lead finished remaining test fixture last fields (limitations/verification) and reran tests/test_t421_governance.py 21/21 OK. Changes: core/board_gate.py 1MiB board save gate before write (lead verified oversize 1565610 bytes rejected, temp board bytes unchanged), TaskBoard.save rejects >1MiB, WIP_STATUSES shared wip eligibility, QuestionQueue.close validates on copy before mutate, is_eligible_for_dispatch/aging_priority, hs live_exit_code/live_health, lead_cycle/task_loop use WIP.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Task governance/CLI; no UI.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: core board save gate/WIP governance changes only backend internal helpers; existing task contract semantics preserved, 21/21 + regressions t417 32/32 t415 16/16 t352 22/22"
+}

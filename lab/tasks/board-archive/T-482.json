@@ -1,0 +1,76 @@
+{
+ "id": "T-482",
+ "title": "P2 ORCA adoption: core/process_containment.py — scratch-edit + protected path + symlink/junction/TOCTOU-aware open helper design (prefer os.open nofollow where available) + tests",
+ "kind": "fix",
+ "goal": "From ORCA T-470 scratch-edit approval boundary + T-475 follow-up: pure helper core/process_containment.py: safe_open_under_root(root, rel, mode, *, flags) using canonical root + lstat check no symlink at each component, reject .git/.ssh/.env/secrets, reject hard links outside root, TOCTOU mitigation via open + fstat on open fd (verify inode/dev matches lstat), typed errors; deterministic tests incl junctions/symlink skip if unsupported; no runtime wiring; evidence/report.",
+ "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 940,
+ "created_at": "2026-12-19T18:01:06Z",
+ "claimed_at": "2026-12-19T18:02:50Z",
+ "finished_at": "2026-12-19T18:03:46Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t482_process_containment.py: 10 ran, 9 OK + 1 skipped (symlink creation not permitted); junction-refused ok; absolute/traversal/protected refused; create xb exclusive already-exists; missing not-exists; TOCTOU swapped open -> toctou-mismatch; hardlink refused (nlink>1); ab append; read_contained_text max_bytes",
+   "rc": 0,
+   "sha256": "aad1d111ef6a87da31fc9da59c2745407795592bd4c86898bc0da90eb653ee8d"
+  },
+  {
+   "kind": "command",
+   "ref": "sample containment: read ok; traversal/protected/missing typed codes",
+   "rc": 0,
+   "sha256": "f8be533f21ba875c4a8518b278ecb3719ec9a964346176971cd5780cff1e3fc2"
+  },
+  {
+   "kind": "file",
+   "ref": "core/process_containment.py",
+   "sha256": "7d0dbf226d116632f751aab65e74c071fb50ada817741760736edad81fef8112"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t482_process_containment.py",
+   "sha256": "2365e40da8c936d9760b66809df3ab8cc90c6a113abe5a7b470074d13d0acd50"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-482-evidence/unittest-t482.log",
+   "sha256": "aad1d111ef6a87da31fc9da59c2745407795592bd4c86898bc0da90eb653ee8d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-482-evidence/sample-containment.json",
+   "sha256": "f8be533f21ba875c4a8518b278ecb3719ec9a964346176971cd5780cff1e3fc2"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-482-evidence/summary.json",
+   "sha256": "6cf8627b43bf0d471d7b816ead87175af681a69cef36af55998c9b9c73e66606"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-482-EXECUTOR.md",
+   "sha256": "d694b2e737d71fc9697d30298a46ded7821612f7e55733d3801513bbeff1ebfa"
+  }
+ ],
+ "limitations": "Symlink-component test skipped in this environment (symlink creation not permitted); junction (mklink /J) exercised ok; hardlink test may skip if OS disallows; TOCTOU check is fstat(open fd) vs pre-open lstat dev/ino (swap between those detected in test via monkeypatch); hardlinks conservatively refused on nlink>1; no runtime wiring; Windows 8.3/Unicode normalization not tested; no network.",
+ "reason": "Implemented core/process_containment.py: safe_open_under_root(root, rel, mode) with canonical root, lstat each component refusing symlink/junction, protected .git/.ssh/.env/*.pem/*.key/credentials/secrets, hardlink refusal (nlink>1), O_NOFOLLOW/O_CLOEXEC, O_CREAT|O_EXCL for create/xb, fstat-vs-lstat (dev,ino) TOCTOU detection typed toctou-mismatch, read_contained_text/write_contained_text; tests 9 OK + 1 skipped symlink privilege; no runtime wiring.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python containment helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing contained-open contract (herness.process-containment.v1): safe_open_under_root canonical root + lstat each component refusing symlink/junction/protected/hardlink, TOCTOU fstat vs lstat dev/ino check, typed ContainmentError codes, read/write helpers; not wired to runtime.",
+ "agent_evidence": [
+  "core/process_containment.py safe_open_under_root/read_contained_text/write_contained_text/ContainmentError",
+  "tests/test_t482_process_containment.py 10 ran: 9 OK + 1 skipped symlink privilege; negative traversal/protected/symlink-skip/junction/hardlink/toctou + positive read/create/append",
+  "lab/tasks/T-482-evidence/sample-containment.json"
+ ]
+}

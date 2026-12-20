@@ -1,0 +1,82 @@
+{
+ "id": "T-403",
+ "title": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first",
+ "kind": "build",
+ "goal": "P0 egress enforcement: class-tag read output, mediator refusal before bridge, secret canary fixture must be 0 in payload, red repro first. Полный scope/acceptance: docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md (Full audit 19.12).",
+ "acceptance": "Full audit 19.12; lead review; smallest tested slice; no new powers; report/commit; see docs/AGENT-ENV-FULL-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "L",
+ "tie": 993,
+ "created_at": "2026-12-19T02:03:09Z",
+ "claimed_at": "2026-12-19T04:35:06Z",
+ "finished_at": "2026-12-19T04:55:02Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "core-rs/tests/t403_egress.rs 2/2 green after red; secret/confidential 0 in prompt+journal, class tag, no-socket mediator refusal; /mnt/c temp room rerun passed",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-403-EGRESS-ENFORCEMENT.md",
+   "sha256": "5f4ad52ce7ce234fa9c19bd3b0dd0d978993841bd0f70b6fd246c7c78a53cc41"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-403-EGRESS-ENFORCEMENT.json",
+   "sha256": "541657ffb2ac9a8d32f04e106045c0a28168ca83c73e6aa565032700d64bb57a"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/summary.json",
+   "sha256": "203b1a66f647c035220e2f203b459c452446796f3b45f942f5984541c332be5d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/T-403-EGRESS-ENFORCEMENT.md",
+   "sha256": "5f4ad52ce7ce234fa9c19bd3b0dd0d978993841bd0f70b6fd246c7c78a53cc41"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/t403-red.log",
+   "sha256": "7c642c3b2e199f01d296b61fd8bfb723b8728ccd364b91a2300a2f0a6d3c6f0a"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/t403-green.log",
+   "sha256": "1bd16c9f975ba861d340651cf6d3c32cfcf80ac3721af0cff75acff427bb82cd"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/t403-green-mnt.log",
+   "sha256": "81fa9d4e32d8469ef3181da67b0aaf2a82b1496a6b7b5113b99e5fe2b232396c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/cargo-targeted-regression.log",
+   "sha256": "1798035ca2692e68f9bf18fd3833b75b62890a50a888b4d732c9515bf8e2ef76"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/run-t403.sh",
+   "sha256": "147ec01b2bae277801c87d7db1595d3bc3032f5f1c3292abe290807075b66f81"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-403-evidence/run-t403-regression.sh",
+   "sha256": "cfb2cdea997b4a53f2366cf24fdba65b047cc0df967ed8192e7816a5f6a84c2a"
+  }
+ ],
+ "limitations": "Minimal T-403/F-04 enforcement only: heuristic classifier, allows project-internal for existing read-only bridge compatibility, refuses secret/confidential before bridge; no full T-312 gateway/allowlist/owner per-request approval/contracts/expiry/replay/receipts; no OS ACL/TPM/HSM/host-compromise protection, no external witness, no S2/S4/network/write/shell/new tools. Full cargo test --release WSL run hit service timeout (not claimed); targeted loopmod 118, model 55, t157 1, head 28 green. Synthetic temp fixture (WSL /mnt/c temp passed; /mnt root not writable); live /mnt and active prod/root untouched. No CI claim; ui_impact=no.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Security egress enforcement; no UI."
+}

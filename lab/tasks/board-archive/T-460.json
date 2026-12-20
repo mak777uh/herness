@@ -1,0 +1,81 @@
+{
+ "id": "T-460",
+ "title": "P2 web_search Q18: record/replay + CI harness split: StubTransport test-only dry by default, live smoke gated by explicit HERNESS_WEB_SMOKE=1 + --allow-live; skip reasons recorded; tests",
+ "kind": "fix",
+ "goal": "From OPEN-QUESTIONS Q18: add tests/test_web_live_gating.py + helper core/web_test_gate.py (env gate requires HERNESS_WEB_SMOKE=1 and --allow-live; default skip with explicit reason; record load/replay JSON from StubTransport equality; never silently falls back to network); deterministic tests; no live calls.",
+ "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T17:31:19Z",
+ "claimed_at": "2026-12-19T17:33:54Z",
+ "finished_at": "2026-12-19T17:37:13Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_web_live_gating.py: 8/8 OK (default skip with reason, env+flag both required, run_live_or_skip never calls live_fn by default, record/replay equality, replay-missing no live fallback, corrupt/tampered record typed, save refuses bad and leaves no file, StubTransport Fetch.body == replay)",
+   "rc": 0,
+   "sha256": "32c0c0c42964edb2266662df528626ddf465964c1a478e698ac42513f407452d"
+  },
+  {
+   "kind": "command",
+   "ref": "sample gate: default allowed=false reason=live-smoke-skipped: missing HERNESS_WEB_SMOKE=1 and --allow-live; both allowed=true; replay equal=True; live sentinel calls after default=0",
+   "rc": 0,
+   "sha256": "15a41e32ce6bafd486e84b25fc40ada6169e8133127df77802d83045aaaa2299"
+  },
+  {
+   "kind": "file",
+   "ref": "core/web_test_gate.py",
+   "sha256": "13c2cdd79d8fb709cff99f19bb78c290f614a3b344d15a119c6b1a49ecfdf55a"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_web_live_gating.py",
+   "sha256": "57598ebfa215ec05ede14bbc5e2dc198858004b07d00a51b54af2f007f1def12"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-460-evidence/unittest-t460.log",
+   "sha256": "32c0c0c42964edb2266662df528626ddf465964c1a478e698ac42513f407452d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-460-evidence/sample-gate.json",
+   "sha256": "15a41e32ce6bafd486e84b25fc40ada6169e8133127df77802d83045aaaa2299"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-460-evidence/sample-records.jsonl",
+   "sha256": "23ce528eab1f81818efe13c6b06a278876f0234b41ace1abe820058c05127ae0"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-460-evidence/summary.json",
+   "sha256": "629d04dea54a80f70d62c4777a542cdd3b874aab215aa8ee670befcdef159776"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-460-EXECUTOR.md",
+   "sha256": "8cee9f4f150a3f548f53beb00796c34854b2313e26ac228f7acb05840c204640"
+  }
+ ],
+ "limitations": "Pure helper + tests, not wired into wsr0/Broker; no live network was called. save_records rewrites record file on call (not append-only); replay stores bytes/status/content-type only (no redirect/peer modeling); sha256 is integrity not signature; live_fn is injected sentinel, gated path invokes caller-supplied function only when owner opts in via env+flag.",
+ "reason": "Implemented core/web_test_gate.py: affirmative-only live smoke gate (HERNESS_WEB_SMOKE=1 AND --allow-live), default skip with explicit recorded reason in record['runs'], Recorder/save/load JSONL with atomic validation and typed corrupt/tampered/missing refusals, ReplayTransport with no fallback, record_then_replay equality, run_live_or_skip harness; 8/8 deterministic tests + samples.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Test-gate helper and tests only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing live-smoke gate contract (herness.web-test-gate.v1): affirmative-only env+flag, skip reason recorded, offline replay with typed refusal, no automatic live fallback — not wired into runtime.",
+ "agent_evidence": [
+  "core/web_test_gate.py check_live_gate/run_live_or_skip/ReplayTransport/save_records/load_records",
+  "tests/test_web_live_gating.py 8/8: positive both-gates allowed + negative default skip/no-live-call/replay-missing/corrupt/tampered",
+  "lab/tasks/T-460-evidence/sample-gate.json"
+ ]
+}

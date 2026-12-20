@@ -1,0 +1,62 @@
+{
+ "id": "T-563",
+ "title": "P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes",
+ "kind": "research",
+ "goal": "Connect T-558 NEXUS-02 sketch to owner AGENT-VIEW spec: write docs/nexus/AGENT-VIEW-V2-DRAFT.md (design-only NOT RUN): propose minimal additive mock-first schema fields herness.agent-view.v2 (draft, not runtime): role_raw_uia, name_source enum + name_confidence low/medium/high, state_unknown per property, bounds_space + occlusion/visible_rect, ancestry + sibling_index, scan timings/provider_latency_ms/source_snapshot_id, ttl_ms, provenance source_layers/provider_version/truncated, UnknownItem {area,node_id,what,evidence_class,suggested_probe,freshness}; synthetic JSON example for a file-dialog window (invented names, no personal data); validation rules fail-closed for missing/unknown/stale; backward compatibility with herness.agent-view.v1; tests/docs links to AGENT-VIEW-TASK-SPEC §5-10, NEXUS-02-SKETCH.md, T-556 evidence classes; no code/runtime/database changes (docs only).",
+ "acceptance": "docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 880,
+ "created_at": "2026-12-20T01:20:59Z",
+ "claimed_at": "2026-12-20T01:24:10Z",
+ "finished_at": "2026-12-20T01:33:09Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-563-v2-unit.log",
+   "rc": 0,
+   "sha256": "446518d9fb0345ce47d5e0175922751f8076d8af6d95a917637aa742d4b2958e"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AGENT-VIEW-V2-DRAFT.md",
+   "sha256": "bedaaeaf0d90c82e8bc8d715351cfd3793a9004cb788743f9e1d4f14d95677ba"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/agent-view-v2-example.json",
+   "sha256": "6ba46d942897d01942959bbdbee54a55629d4b7484383d5e13fb2dc7e1e78af4"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_agent_view_v2_draft.py",
+   "sha256": "051979afb42c58a2c60b7d2e65c7c998bfce4e33863a0ca18447489efda5727c"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-563-agent-view-v2-draft.md",
+   "sha256": "cd974ca09c6de1b38bcb9b172beece6c3c1c77bd35c99c8d56a934911b746e0a"
+  }
+ ],
+ "limitations": "Design-only, original AUDIT-02 §4 not locally present, synthetic id_conf and timings unmeasured. Not an accepted final schema or AV-0.2 implementation; protected store and policy filters described, not exercised. No live data/network/desktop/secrets.",
+ "reason": "Delivered bounded v2 draft with minimal additive frame/coverage/codec/entity/capability/provenance/unknown fields aligned to owner audit and fabric documents. Six offline checks validate the synthetic sample and design invariants; no model codec, live benchmark or v1 behavior changed.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Design document and synthetic example only; no UI/runtime changes.",
+ "agent_impact": "yes",
+ "agent_note": "Proposed Agent-View v2 unexecuted draft vocabulary extends no live or implemented agent surface; all sample capabilities remain not_granted.",
+ "agent_evidence": [
+  "contract: docs/nexus/AGENT-VIEW-V2-DRAFT.md proposes draft schema and explicit v1 compatibility boundary",
+  "positive: tests/test_agent_view_v2_draft.py 6/6 OK rc0 validates synthetic fields, local-pixel scale, coverage/codec, provenance witnesses, unknown probes",
+  "negative: incomplete coverage example uses maybe_gone not gone; masked field has null value_present and unknown actions disabled; no value/canary keys; provenance provides no authorization",
+  "schema: draft herness.agent-view.v2.draft only; frozen schema/AV-0.2 not implemented or claimed"
+ ],
+ "revision": 3
+}

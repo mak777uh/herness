@@ -1,0 +1,51 @@
+{
+ "id": "T-573",
+ "title": "AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers",
+ "kind": "research",
+ "goal": "From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md Phase0: (1) primary-source facts with sha256/date for microsoft/Hybrid-Computer-Use, DMI, StateAct, deepseek-ai/deepseek-harness and its Computer Use guide/MCP guide (T-567 already has evidence manifest - reuse, do not duplicate); (2) local probe: is any of python/node packages installed? is DSH running? what UIA COM availability (CUIAutomation CLSID REGDB_E_CLASSNOTREG)? no installs or installs into temp venv allowed if time; (3) write docs/nexus/AV-R3-BASELINE-AUDIT.md with table candidate|what it offers|local availability (installed/absent/inaccessible)|cost to try|recommendation; verdict: simplest component or gap; explicitly do not claim Windows UIA works if not verified.",
+ "acceptance": "doc with primary links+sha256+local probe outputs; report/evidence/result; commit+push; honest PASS/PARTIAL/UNKNOWN.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 1180,
+ "created_at": "2026-12-20T01:51:34Z",
+ "claimed_at": "2026-12-20T01:51:53Z",
+ "finished_at": "2026-12-20T01:54:16Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AV-R3-BASELINE-AUDIT.md",
+   "sha256": "9914a1afbcba75cd247519dc09ec60aca966afcc7388d0e6931168ab5b165697"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-573-evidence/local-probe.log",
+   "sha256": "12ca81072908f7e5b5a2a3961b14f65a2310a7b436910a5258f0c27ad8f3423e"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-573-evidence/probe_availability.py",
+   "sha256": "f572330e0f880ecb1376958f605473daadc79b229e7246951e6c0591e2541821"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-573-evidence/summary.json",
+   "sha256": "5ba9071894ae3b15f886192fd115868c806a7216a7c4a06f6b4509959d54b7f8"
+  }
+ ],
+ "limitations": "Read-only Phase 0 metadata only. No live UIA tree or benchmark, installations or venv trials. Probe result does not exclude another UIA path or prove the running desktop helper cannot operate. Exact cost estimates unmeasured. No repeated public requests; reused T-567 manifest.",
+ "reason": "Bounded primary-source baseline audit written using T-567 evidence manifest: running harness/cua process names seen; generic HCU/DMI/StateAct entrypoints not present. Primary Windows CUIAutomation2 CLSID CoCreateInstance failed REGDB_E_CLASSNOTREG 0x80040154. Recommends suitable already-installed DSH temp fixture and state-first baseline only after explicit scoped test. UIA availability not verified and no actual benchmark run.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Read-only process and COM metadata availability audit; no UI actions, writes or runtime changes.",
+ "agent_impact": "no",
+ "agent_note": "No change: primary-source facts and local availability are research only, do not modify live tools or defaults.",
+ "revision": 2,
+ "auto": true
+}

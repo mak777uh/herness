@@ -1,0 +1,54 @@
+{
+ "id": "T-474",
+ "title": "AGENT-FRIENDLY BROWSER PROFILE R0: отдельный «Herness Browser Profile» для агентов (не личный профиль владельца), удобный агенту, по идее OpenCode Browse, постепенные входы владельца (Google и т.д.), снижение bot-блокировок",
+ "kind": "research",
+ "goal": "Владелец 19.12 20:58 (уточнение к T-467 BROWSER-OWNER-SESSION-R0): не личный профиль владельца по умолчанию — отдельный «Herness Browser Profile» (свой браузер для агентов), куда владелец сам постепенно логинится в свои сервисы (Google и т.д.), чтобы агенты могли ими пользоваться. Нужно из первых принципов спроектировать оптимальным образом: (1) agent-friendly браузерный профиль/транспорт, похожий по идее на OpenCode Browse (расширение/relay/CDP/MCP как транспорт), но без доступа к личному профилю владельца; (2) владелец НЕ смотрит в этот браузер постоянно — браузер должен быть удобен для управления агентом (не только человеком): программный API/структурированный DOM/accessibility tree/extraction, детерминированные селекторы, tabs/leases, наблюдаемость, скриншоты по запросу; (3) избегать блокировок как бота: «человеческий» браузер (реальный Chrome/Chromium с постоянным агентским профилем, стандартный fingerprint/настройки/расширения владельца по выбору, нормальная сетевая среда), вежливое поведение (ratelimits, сроки/attempts, robots/ToS, typed refusal при CAPTCHA/consent, человек-в-цикле для логина/2FA/платежей), не обещать обход защит; (4) отдельные Herness Browser Profile vs Owner-Lent Tab; (5) модель угроз: секреты/cookies остаются в профиле браузера, не отдаются агенту; egress учитывать; untrusted content; capability lease observe/navigate/interact; (6) исследовать кандидатов: OpenCode Browse (anomalyco/browse), Playwright persistent context, browser-use/Stagehand, Chrome CDP; выбрать, что брать/адаптировать; (7) первый R0 должен быть без активации личного профиля/без установки в него: дизайн-док docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md + prereg сравнения HTTP R0 vs isolated Playwright vs OpenCode Browse/agent profile vs Owner-Lent Tab; метрики успешность, логины, challenges, latency, tokens/bytes, side-effects; (8) добавить это в T-467 как приложение-направление; (9) не менять ещё активный профиль/расширение без явного разрешения — это research/design этап.",
+ "acceptance": "Research/design doc + prereg + comparison, честные ограничения (не обход ботов, не гарантии fingerprint), без установки/активации личного браузера владельца.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 5,
+ "cost": "M",
+ "tie": 988,
+ "created_at": "2026-12-19T17:53:44Z",
+ "claimed_at": "2026-12-19T17:53:55Z",
+ "finished_at": "2026-12-19T17:54:27Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md",
+   "sha256": "824eb45d20368fb896737dc8a0fd0fa96cbf231a4a93d9aa45da21972b3a807e"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/research/BROWSER-OWNER-SESSION-R0.md",
+   "sha256": "86659471a46ecb4b519ade0bd8e96cbfab9baca2ac5f2ae8ca8cc8f6207b364d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-474-EXECUTOR.md",
+   "sha256": "3d7582811837813c14e3fc7eb3c5bf63d11a33d4048347cf5c48e5816691bd4f"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-474-evidence/summary.json",
+   "sha256": "595f9a5f506e5a980386629d6505997977863ea4b5c3a01f5d9b1aae403c2b3f"
+  }
+ ],
+ "limitations": "Design/research only per owner stage (research/design, no activation): no extension install, no real Chrome/profile/Playwright/network/accounts; candidate facts about OpenCode Browse are metadata from owner proposal (unverified); no code implemented for the agent-friendly API beyond existing T-467 fake-backend skeleton; prereg not executed.",
+ "reason": "Produced design doc BROWSER-AGENT-FRIENDLY-PROFILE-R0: separate persistent Herness Browser Profile (not owner's personal), agent-friendly structured DOM/ARIA/ref/leases/observability API, polite behavior with typed refusal and HITL for logins/challenges, threat model (cookies stay in profile, egress/subresource risk, untrusted content, capability lease), transport candidates (Playwright persistent preferred, OpenCode Browse reference, browser-use/Stagehand P2, CDP under Playwright, Owner-Lent Tab separate), prereg comparison HTTP R0 vs isolated Playwright vs agent profile vs Owner-Lent Tab; appended to T-467. No activation.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research/design doc + prereg only; no UI/browser activation.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing design direction (herness browser profile R0): separate agent browser profile with structured DOM/ARIA refs, tags/leases observe/navigate/interact, typed errors, HITL login; design-only, no runtime change.",
+ "agent_evidence": [
+  "docs/research/BROWSER-AGENT-FRIENDLY-PROFILE-R0-20261219.md (design + API + threat model + candidate comparison + prereg 4 branches/20-30 scenarios)",
+  "docs/research/BROWSER-OWNER-SESSION-R0.md T-474 appendix",
+  "lab/reports/T-474-EXECUTOR.md"
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "id": "T-541",
+ "title": "P1 code: pure journal checkpoint digest chain helper core/journal_checkpoint.py — tamper-evident hash chain (leaf digest + prev root + optional HMAC owner-key) with verification and tests; no runtime change",
+ "kind": "fix",
+ "goal": "From handoff plan P0 (CRC-chain does not catch adversarial rewrite with recomputed CRC): implement pure core/journal_checkpoint.py: Checkpoint(seq,event_digest,prev_root,root=sha256(prev_root+event_digest+seq), at), CheckpointLog append-only JSONL (append rejects non-monotonic seq/torn tail, verify recomputes chain and detects mutation/truncation/reorder), optional keyed digest via stdlib hmac sha256 with key bytes (never log key), verify_keyed; deterministic temp tests; no runtime wiring; docs note. No live network/secrets.",
+ "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 840,
+ "created_at": "2026-12-20T00:33:44Z",
+ "claimed_at": "2026-12-20T00:34:04Z",
+ "finished_at": "2026-12-20T00:35:48Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-541-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "116ab382c620c595886ad799ebccb2d4d68ec72106fa11c5b89dee704f0fcf6b"
+  },
+  {
+   "kind": "file",
+   "ref": "core/journal_checkpoint.py",
+   "sha256": "ebad996925f0afdaff0606ce61a9a45f46b9c2c37911029cea0db78797f68031"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_journal_checkpoint.py",
+   "sha256": "4316274e39b897d92c1258c894b3e6ad6a19db1924022af66b093b316855a7e0"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/JOURNAL-CHECKPOINT-R0.md",
+   "sha256": "87436034abc632dec4328c8e60c312a0a74f12c35d9df9c63781711aa926ba40"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-541-EXECUTOR.md",
+   "sha256": "63ab1685a76521b31985163e2684b261db95f4eea8ca7fe11396b58035521198"
+  }
+ ],
+ "limitations": "Not a host anchor or independent witness; without remembered head a valid shorter prefix or fully rehashed log can verify. HMAC proves key possession if key secret. Temp synthetic tests only; no runtime integration.",
+ "reason": "Pure hash-chained checkpoint log with optional key bytes HMAC and deterministic negative controls. Five tests OK; no runtime wiring or real secrets; external head limitation disclosed.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Pure checkpoint verification helper for journals is agent-facing debugging tooling; not wired or a policy change.",
+ "agent_evidence": [
+  "contract: docs/JOURNAL-CHECKPOINT-R0.md formulas, API, verification limits",
+  "positive: 5 checkpoint tests OK incl append chain and keyed match",
+  "negative: mutations, truncation with remembered head, reorder, torn tail, wrong key/mixed mode rejected",
+  "schema: new additive herness.journal-checkpoint.v1; existing journal format and runtime unchanged"
+ ],
+ "revision": 2
+}

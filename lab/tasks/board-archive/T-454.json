@@ -1,0 +1,96 @@
+{
+ "id": "T-454",
+ "title": "P1 web_search Q16/Q4: evaluation metrics + report formatter for search results (recall@k, MRR, source diversity, unsafe rate, latency/cost, provenance) over triad benchmark and injection corpus fixtures",
+ "kind": "fix",
+ "goal": "From OPEN-QUESTIONS Q16: pure core/web_eval_metrics.py + runner script for triad/benchmark_bank + FakeWeb/injection fixtures: compute recall@k, MRR, answer accuracy, source diversity, unsafe rate, abstention/refusal correctness, latency estimate (synthetic); report JSON/markdown; deterministic tests; no real network/LLM; evidence/report.",
+ "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 970,
+ "created_at": "2026-12-19T17:16:28Z",
+ "claimed_at": "2026-12-19T17:18:59Z",
+ "finished_at": "2026-12-19T17:20:14Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t454_web_eval_metrics.py: 8/8 OK (recall@k/MRR, source_diversity with www, unsafe_rate explicit flag, abstention/refusal correctness, provenance/percentile, fixture report metrics, empty/determinism, json/markdown formatter)",
+   "rc": 0,
+   "sha256": "01ba94e32382a5a3cad8a2542aa934583fa9cc06210a0ba807de8666d1ee8d63"
+  },
+  {
+   "kind": "command",
+   "ref": "triad/run_web_eval.py --normalize: report queries=5 recall@1=0.4 recall@3=0.8 MRR=0.6 answer_accuracy=0.8 source_diversity=0.9 unsafe_rate=0.1 provenance=1.0",
+   "rc": 0,
+   "sha256": "c22606caf2e5785162e230fd8ad63f86e7eb07ceb54f9dcc430b470331321cd7"
+  },
+  {
+   "kind": "file",
+   "ref": "core/web_eval_metrics.py",
+   "sha256": "520ca230a749e99638f97398c92225f816fe88c600e336f5a0700b8de1d4f914"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/run_web_eval.py",
+   "sha256": "e5d80376efc8b84566e088c91be00b4caba949d321fc2baf224ba48d327b2ae0"
+  },
+  {
+   "kind": "file",
+   "ref": "triad/web_eval_fixture.json",
+   "sha256": "168fbf884127ba217a373326ba2896707462f0e608a3a7b637d701327d27c390"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t454_web_eval_metrics.py",
+   "sha256": "5c88a32dbb9ec97a19a76c576ef9c619d74ed7906cad955e6abce5c5eec4d65b"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-454-evidence/unittest-t454.log",
+   "sha256": "01ba94e32382a5a3cad8a2542aa934583fa9cc06210a0ba807de8666d1ee8d63"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-454-evidence/eval-report.json",
+   "sha256": "c22606caf2e5785162e230fd8ad63f86e7eb07ceb54f9dcc430b470331321cd7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-454-evidence/eval-report.md",
+   "sha256": "76a23132b6f4b371790befb4d947f800762b676f96d701e6a959cbb7fed6756b"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-454-evidence/runner.log",
+   "sha256": "d7cf9a289045642aee8e04ae3afe72105f4b430f68220194c9403e6522b35a7f"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-454-evidence/summary.json",
+   "sha256": "eca564a727e3686a8deec407b04d6a77b76ca1622ac34e2232533387b9b5e6a0"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-454-EXECUTOR.md",
+   "sha256": "18027479dff667715574bcf3c3d4984345bedce42428d4cf70066c0065201bba"
+  }
+ ],
+ "limitations": "Synthetic fixtures only (triad benchmark bank + injection corpus patterns); no network/LLM. answer_accuracy exact normalized match; abstention/refusal keyword heuristics; unsafe_rate uses explicit unsafe flag; latency/cost synthetic fields; p95 nearest-rank on small n; runner not wired to runtime Broker/wsr0. Parity anti-key leakage not recalculated.",
+ "reason": "Implemented core/web_eval_metrics.py (recall@k, MRR, answer_accuracy, source_diversity, unsafe_rate, abstention/refusal correctness, provenance_coverage, latency/cost summary, EvalReport, format_report json/markdown), triad/web_eval_fixture.json (5 synthetic queries, 10 results), triad/run_web_eval.py runner (JSON+markdown, optional normalize stats), 8/8 tests + runner outputs.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure metrics/report helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing evaluation report contract (herness.web-eval.v1): recall@k, MRR, answer accuracy, source diversity, unsafe rate, abstention/refusal correctness, provenance coverage, synthetic latency/cost — for triad benchmark fixtures.",
+ "agent_evidence": [
+  "core/web_eval_metrics.py evaluate/format_report schema herness.web-eval.v1",
+  "tests/test_t454_web_eval_metrics.py 8/8 positive metrics/formatter + negative formatter xml/empty report",
+  "lab/tasks/T-454-evidence/eval-report.json + eval-report.md"
+ ]
+}

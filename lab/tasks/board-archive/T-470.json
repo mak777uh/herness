@@ -1,0 +1,50 @@
+{
+ "id": "T-470",
+ "title": "ORCA SUBTASK: CORE ARCHITECTURE & CODE deep dive (stablyai/orca)",
+ "kind": "research",
+ "goal": "Owner Orca audit (T-468) subtask 2: full deep-dive into stablyai/orca architecture and core code: repo layout, stack (TypeScript/desktop/mobile/remote), agent loop, context/memory, subagents/concurrency, planning, task queue, tool calling/MCP, provider integrations, auth/sessions/keys, permissions/approvals safety, error handling, tests/CI. Write docs/audits/ORCA-ARCHITECTURE-20261219.md with pinned SHA refs, CODE/TEST/REPORTED markers, comparison with Herness files and adoption recommendations (what to take/adapt vs not). Read-only, no secrets/activation. Commit/push regularly.",
+ "acceptance": "Report in docs/audits/ with pinned refs, regular commits, honest CODE/TEST/REPORTED, no secrets/activation; result/evidence/report.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "L",
+ "tie": 2000,
+ "created_at": "2026-12-19T17:45:42Z",
+ "claimed_at": "2026-12-19T17:49:21Z",
+ "finished_at": "2026-12-19T17:51:17Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "GitHub tree API pinned SHA a897b7b6541ec3511bd7cd82026a711f486ceb84: 53782 entries, 49091 blobs, 7671 .test. files, truncated=false; raw files stored with sha256",
+   "rc": 0,
+   "sha256": "21258d39b0947ff519d214f602c8b032ebdb78f2163d76096ba11f89bc41cb83"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/audits/ORCA-ARCHITECTURE-20261219.md",
+   "sha256": "fe19ad7895f5a508da6347813c378e42e3c29ddf424fb0e8de71c00c9d14c477"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-470-EXECUTOR.md",
+   "sha256": "6bb60d107a6c0b7f16ea034df876c2a7dc5505677409a3cad404ea0999a37071"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-470-evidence/summary.json",
+   "sha256": "a7cce97a4959fc5619ab7a2c8afd3c18922833f6fc9a6d237bdb5ee2a8d6ca86"
+  }
+ ],
+ "limitations": "Partial code audit: full pinned tree enumerated and 10 key files + README/AGENTS/package.json read; agent loop/context compaction/memory internals, provider auth/sessions and remaining ~49k files not reviewed; no runtime/tests executed; docs-level facts marked REPORTED; no keys/subscriptions.",
+ "reason": "ORCA CORE ARCHITECTURE deep dive at pinned SHA: repo layout (Electron TS main+renderer+shared+cli, mobile, cloud, Rust native), agents via ACP dialects, bounded stdio write queue, permission modes/deferred retry/scratch-edit boundary, tool-call hooks/MCP/plugins, CI gates; comparison with Herness and adoption recommendations. PARTIAL: read-only sample of code.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research report only; no UI change.",
+ "agent_impact": "no",
+ "agent_note": "no agent-contract change: research report docs/audits/ORCA-ARCHITECTURE-20261219.md only; recommendations documented, no runtime change."
+}

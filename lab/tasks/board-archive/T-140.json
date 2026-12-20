@@ -1,0 +1,101 @@
+{
+ "id": "T-140",
+ "title": "D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth",
+ "kind": "build",
+ "goal": "D-92 M7/M32 GAS/GOS verified bridge (strategic)",
+ "acceptance": "отдельный сайдкар herness-gas-bridge: Ed25519 owner/node keys; owner-подписанная capability (action/resource/limits/TTL/nonce) как trust anchor, не /auth; manifest/health/node_pub; read-only cell forge; artifact+deed подпись/verify; негативные тесты (bad sig/level/replay/expiry/cross-project/output tamper); не использовать открытый /deed как proof и /run; не доверять /auth; no root/UI/state, no network except local; P1 спека/тест-векторы; учесть GAS-GOS-PROPOSAL.md и private security notification; blocked_by T-137; no deploy",
+ "status": "done",
+ "owner": "room-ui",
+ "impact": 4,
+ "cost": "L",
+ "tie": -28,
+ "created_at": "2026-12-16T15:23:44Z",
+ "claimed_at": "2026-12-16T17:35:27Z",
+ "finished_at": "2026-12-16T18:01:19Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "T-140 gas_bridge_cases.py — 54/54 checks (Windows + WSL; cryptography)",
+   "rc": 0
+  },
+  {
+   "kind": "test",
+   "ref": "tests/test_contracts.py WSL — 65/65 ok, includes T-140 case",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python bin/herness_gas_bridge.py verify --node-pub compat/gas/bridge/keys/node.pub --artifact .../artifact.json --deed .../deed.json -> artifact_ok=true deed_ok=true ok=true",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python bin/test_manifest.py --check -> 151 Python + 4 Rust entries; allowlist audit PASS; activation_guard --allow-dirty -> 0 problems",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "gas_bridge/bridge.py",
+   "sha256": "6675085807de9603e1b065559256ebe5fae2891a94d32ca309e6a199577e3234"
+  },
+  {
+   "kind": "file",
+   "ref": "gas_bridge/server.py",
+   "sha256": "09a17de4c8c14948109034dbad368b463c4c045b7b42542d3fcf90bf0a79fa30"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/herness_gas_bridge.py",
+   "sha256": "1bd89ebf57886670f758a5d6ebc0c22b601bba4b79fa22c753bac56bf13ee074"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/gas_bridge_cases.py",
+   "sha256": "e7094686320018669643dcc156a038cb683c0fcdcf7e18f07f8e00c807a4c7d6"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/GAS-BRIDGE-P1.md",
+   "sha256": "b0aaf031d63e45c764b2ccc13cc330276eb07c9bb2ec982be285c5da4c380d58"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-140-evidence/gas-bridge-cases-windows.txt",
+   "sha256": "71a425250447b115f343c4ef24401d0760a084f893b36d47c6ee3b01347c24c4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-140-evidence/gas-bridge-cases-wsl.txt",
+   "sha256": "71a425250447b115f343c4ef24401d0760a084f893b36d47c6ee3b01347c24c4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-140-evidence/test-contracts-wsl.txt",
+   "sha256": "4ecc4ffa1b795350ef666d6485339beff0c22db5b9a30a8347fad62a7df5d27c"
+  },
+  {
+   "kind": "file",
+   "ref": "compat/gas/bridge/vectors.json",
+   "sha256": "bad9932493636d2a2790ac9e20c6cdc468ce6dc9d08286e73318ede6f37b84c7"
+  },
+  {
+   "kind": "command",
+   "ref": "commits: 596f776 (implementation/docs/vectors), 86cf9bd (pointer fix); no GAS code copy/fork; no external send; no active root/UI/state",
+   "rc": 0
+  }
+ ],
+ "limitations": "T-140 — P1 read-only срез, не сертификация GAS/GOS и не полная совместимость: GAS-схемы manifest/capability/deed/task отличаются (T-143 findings), внешняя отправка/приём не выполнялись; кода GAS/GOS не копировали/не форкали. Нет /auth (404), /deed как signing oracle, /deed/verify и /run (404); Bearer/Authorization не доверяется. Только approved read-only cell forge (read/list/search) в temp; Python audit-hook — не OS-изоляция; artifact/deed/CAS/nonce/audit in-memory P1, без TLS/mTLS, persistent CAS, revocation/ротации (T-138), LLM/GUS/локального инференса, VecDHT discovery (T-144 R4). Статические векторы — только публичные ключи, короткий TTL (signature/format); полный flow — tests/gas_bridge_cases.py с эфемерными ключами. Owner capability optional law_stack_digest/policy_digest — только координация T-142/T-143, не allow/legal. Тесты: Windows test_contracts local падает на T-143 gnu.* subprocess без cryptography (окружение; T-143 отдельно PASS в WSL); WSL test_contracts 65/65. Pointer gate сейчас красный только из-за coordination/external/* (другие агенты; T-140-доки pointer-clean). Private security-детали не публиковались; GAS-GOS-PROPOSAL — внутренний (раздел «Только приватно» не публиковать). Активный root/UI/state/история не изменялись, deploy не выполнялся.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [
+  "T-137",
+  "T-240",
+  "T-235",
+  "T-141",
+  "T-142"
+ ]
+}

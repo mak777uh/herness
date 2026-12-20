@@ -1,0 +1,50 @@
+{
+ "id": "T-376",
+ "title": "Unified entity inspector/work view: one task/goal shows queue state, goal, source/raw, history, comments, evidence, knowledge refs/context across tree/queue/Inbox",
+ "kind": "build",
+ "goal": "UI audit §5: one working entity across tree, queue, history, Inbox source, comments, evidence, context; unify inspectors and cross-links without duplicate data; not four new buttons; reduce navigation; reuse T-355/T-360/T-366/T-368; design + smallest safe UI slice, live CUA. System audit H-028: Entity Inspector / Work View is highest-value UI feature; human meaning compact, agent typed pack, one state; not internal table. Full audit F-18/I-6: UI pure projection ledger equality gate; owner-accepted metric; Entity Inspector.  Wide audit F-68: completed mixes manual owner assertion and verified result; keep manual as explicit owner assertion not independent verification; coordinate T-368/T-399.",
+ "acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "L",
+ "tie": 970,
+ "created_at": "2026-12-19T01:20:57Z",
+ "claimed_at": "2026-12-19T11:09:55Z",
+ "finished_at": "2026-12-19T11:11:37Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-376-evidence/bin-t376-ui.log",
+   "rc": 0,
+   "sha256": "56a3faa7f20590288d18d5b3dadff9b2bb85a982ce1fec915ddb32bf477a28c1"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-376-evidence/check-bins.log",
+   "rc": 0,
+   "sha256": "ebaf321e0285d9e2ea1403a79dd5c618ab024839af42fff42c8eca9332cbb210"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "3219bcca5312db15ce1516f34a04fb5edea9854be780cbc7cb9c158c28d0da70"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-376-EXECUTOR.md",
+   "sha256": "4efdfce8de413b3491f0a72f23971d5b21ad6933d12b9c3adc8760cb4679d863"
+  }
+ ],
+ "limitations": "PARTIAL: inspector has no UI trigger button wired yet (state-driven modal); goal side and cross-view navigation missing; tests gnu toolchain TEMP=target/tmp/t391.",
+ "reason": "Slice 1: read-only unified entity inspector projection + modal (state, manual vs checked verdict, context/source, comments/history counts, knowledge notes, evidence) tested headless. Not done: view triggers/cross-links, goal inspector, agent typed pack, live CUA.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Unified task/goal inspector/work entity view.",
+ "ui_evidence": "Headless egui gate cargo test --bin herness-ui t376 rc 0 (lab/tasks/T-376-evidence/bin-t376-ui.log): projection contains task title, queue state, manual-not-checked verdict, context, evidence, linked note; modal paints «Карточка сущности». Report lab/reports/T-376-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
+}

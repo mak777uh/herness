@@ -1,0 +1,68 @@
+{
+ "id": "T-540",
+ "title": "P1 code: docs index — link offline bridge checks runner and web helper status guide in README or NETWORK-SEARCH-R0",
+ "kind": "fix",
+ "goal": "Add short pointer section in README.md or docs/NETWORK-SEARCH-R0.md to offline runner bin/run_bridge_checks.py (9 suites, 69 tests verified), helper status guide docs/WEB-SEARCH-HELPERS-STATUS-20261220.md. Plain Russian/English, do not alter numbers block/skeleton; run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report.",
+ "acceptance": "readme_check rc0 + readability rc0; evidence/report; honest PASS/PARTIAL; no live network/active root.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 3,
+ "cost": "S",
+ "tie": 850,
+ "created_at": "2026-12-20T00:31:20Z",
+ "claimed_at": "2026-12-20T00:32:01Z",
+ "finished_at": "2026-12-20T00:32:53Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-540-evidence/readme-check.log",
+   "rc": 0,
+   "sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-540-evidence/readme-readability.log",
+   "rc": 0,
+   "sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/NETWORK-SEARCH-R0.md",
+   "sha256": "04f6fdd64848b90f871fda4400670383c87511b6eb16b1862be25dd8e1c089b9"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/BRIDGE-CHECKS-RUNNER.md",
+   "sha256": "d612444d6253f6844a012c96158451adb74eb48c81ab438237112a991f8609fe"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-540-evidence/docs.diff",
+   "sha256": "ce1c7faad9afddf0d0079a1e1f0ba6a10ebb564d0107a03ea9ca1eb5d3f4288e"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-540-EXECUTOR.md",
+   "sha256": "876acefef5b879877db7d5f7e62dd9e17ac4e19166933d8cf05f34631477759e"
+  }
+ ],
+ "limitations": "Docs index only; dated helper status is historical snapshot, no live network/runtime/default change.",
+ "reason": "Docs-only section links a nine-suite/69-test offline verification entry and dated helper guide; both readme check and readability returned rc0, README skeleton untouched.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Docs only; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Docs index for agent-facing offline bridge verification; no runtime or behavior changes.",
+ "agent_evidence": [
+  "contract: docs/NETWORK-SEARCH-R0.md short verification and status entry",
+  "positive: bin/readme_check.py rc0 and bin/readme_readability.py rc0",
+  "negative: dated historical T-528 snapshot warning and no live network claim",
+  "schema: README skeleton/numbers block unchanged; docs-only diff"
+ ],
+ "revision": 2
+}

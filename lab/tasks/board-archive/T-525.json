@@ -1,0 +1,74 @@
+{
+ "id": "T-525",
+ "title": "P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)",
+ "kind": "fix",
+ "goal": "From T-520/T-484: add opt-in parameter to core/network_bridge.py NetworkBridge.handle: if request.op==\"fetch\" and getattr(self,\"facade\",False) or env? No — explicit construction NetworkBridge(..., use_facade=True) then route allowed fetch through core.web_search_facade.search_or_fetch with same bridge/capability check? Must avoid recursion (facade calls bridge). Better: facade already accepts bridge. Integration: create constructors or helper default_secure_bridge(allowlist, backend, capability_check) returning facade? Simpler: add docs/tests showing ToolRouter-like caller uses facade; but code: add NetworkBridge.handle_request(...) using web_search_facade when self.use_facade and passing internal bridge=_RawBridge (no recursion) — design carefully, tests with FakeFetchBackend, default no change. Honest PARTIAL if recursion.",
+ "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 910,
+ "created_at": "2026-12-20T00:20:49Z",
+ "claimed_at": "2026-12-20T00:20:54Z",
+ "finished_at": "2026-12-20T00:22:29Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-525-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "8144322287734cf247bfe37394250c6910db82d7f65c6d9cc59c298d7d5cd401"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-525-evidence/bridge-after.log",
+   "rc": 0,
+   "sha256": "c07b30b7378703be03260bfd12546941f7582da7e82a08e2c173f653e78a3322"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-525-evidence/facade-after.log",
+   "rc": 0,
+   "sha256": "1a54a61fdb719263a74e5ff45ad0664cd14bfd1b61e6b927cccba3c0f0e2f6c1"
+  },
+  {
+   "kind": "file",
+   "ref": "core/network_bridge.py",
+   "sha256": "20798184ec143ca027dc1be73facdad20be7da03f2e70716a97007780ddc71c4"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t525_bridge_facade.py",
+   "sha256": "556599cb758b37e5c5917713b449ff1ea06a1e10f6948bdeae5c5621f56805b9"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/NETWORK-BRIDGE-FACADE.md",
+   "sha256": "04f9f50ad6a1cf94e00065105b861ba7c1546e33616b3807f840f68fcd261941"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-525-EXECUTOR.md",
+   "sha256": "e3c92e737244068b9d1895eeafb0fb6f6af58a4d4b33ce66beab344053955cd2"
+  }
+ ],
+ "limitations": "No live network; bridge envelope preserves cleaned text/data_only not full facade metadata; no runtime callers changed; in-process adapter not authenticated sandbox.",
+ "reason": "Explicit use_facade=True routes validated fetch through existing facade once, internal validated bridge prevents recursion, default stays raw path. Six controls, 9 bridge and 10 facade regressions pass offline.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/docs; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Network bridge opt-in tooling adapter; default raw path and network permissions unchanged; no runtime wiring.",
+ "agent_evidence": [
+  "contract: docs/NETWORK-BRIDGE-FACADE.md use_facade=False default, explicit validated inner bridge",
+  "positive: new facade tests 6/6; bridge 9/9; facade 10/10; default legacy raw text unchanged",
+  "negative: opt-in gate/fake denied no backend; IP literal blocked; facade parameter mismatch and errors typed refusal",
+  "schema: only additive optional constructor bool; existing response schema unchanged"
+ ],
+ "revision": 2
+}

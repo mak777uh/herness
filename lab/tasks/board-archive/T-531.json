@@ -1,0 +1,52 @@
+{
+ "id": "T-531",
+ "title": "P2 bridge: write minimal adapter test that passes core/bridge_capability.make_capability_check (once T-526 done) into NetworkBridge.capability_check with FakeFetchBackend — offline allowed/denied scenarios; if T-526 not done, write adapter locally against interface stub and mark PARTIAL",
+ "kind": "fix",
+ "goal": "Follow core/bridge_capability.py interface (make_capability_check(lease_table, consent_store, now=None)): once T-526 exists, wire test into NetworkBridge(capability_check=...) with fake lease/consent stores + FakeFetchBackend: no consent deny, consent+lease allow, single-use replay deny; pure tests, no runtime change; if module absent, implement in tests/ local fake adapter only and mark PARTIAL.",
+ "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 3,
+ "cost": "M",
+ "tie": 900,
+ "created_at": "2026-12-20T00:22:43Z",
+ "claimed_at": "2026-12-20T00:24:03Z",
+ "finished_at": "2026-12-20T00:24:30Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-531-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "5503df0d4efe8bfd5449bf3853a2585a99afe152c1da0f0a1b2493e50a16aa76"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t531_bridge_capability_integration.py",
+   "sha256": "6e823dbf3bc0820325d137389ab2aab9677013ac60e3bcac864800a6241181bd"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-531-EXECUTOR.md",
+   "sha256": "c972831f869b55bf7dfa0ed57b7d2e49f04fd580a728ed472b8062fc459d0438"
+  }
+ ],
+ "limitations": "Offline in-process test seam only; synthetic owner and lease issuer are not authenticated; no network, runtime wiring or durable crash recovery.",
+ "reason": "Test-only NetworkBridge integration with real make_capability_check over LeaseTable/ConsentStore and FakeFetchBackend: no consent denies, granted allows once, replay/revoked/host denied without fetch. Three tests pass, default unchanged.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Tests/docs/backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Test of agent-facing bridge integration seam; only new test, no runtime behavior changed.",
+ "agent_evidence": [
+  "contract: lab/reports/T-531-EXECUTOR.md direct injected real adapter",
+  "positive: tests.test_t531_bridge_capability_integration 3/3, allow after grant one fake fetch",
+  "negative: no consent no fetch, replay and revoked/host denied, default capability_check None",
+  "schema: no production schema/API change"
+ ],
+ "revision": 2
+}

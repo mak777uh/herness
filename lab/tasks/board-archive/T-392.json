@@ -1,0 +1,91 @@
+{
+ "id": "T-392",
+ "title": "UI P1: chat history read_rows report — partial/missing/permission errors visible, no silent filter_map drop",
+ "kind": "build",
+ "goal": "System audit H-003: read_rows returns empty on read error and drops bad JSONL lines. Return ReadReport {rows,file_state,skipped_lines,trailing_partial,read_error,last_valid_offset}; valid rows visible but label partial N skipped; distinguish absent vs error vs empty; no auto rewrite. Tests mid-corrupt/trailing partial/read denied/missing/valid empty.",
+ "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 985,
+ "created_at": "2026-12-19T01:58:30Z",
+ "claimed_at": "2026-12-19T09:37:52Z",
+ "finished_at": "2026-12-19T10:18:59Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/lib-t392.cells.log",
+   "rc": 0,
+   "sha256": "6af3051df8b15b3e956686b84d4b563d96de0e069fea828435d3a5ff91052b35"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/lib-cells.log",
+   "rc": 0,
+   "sha256": "62820041b21c91e6554d4fcf0d5d846f02b7e0d56fe87d616a6d24627a651696"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/bin-t392.ui.log",
+   "rc": 0,
+   "sha256": "5da203559b6d472a949c3ed8279345bee4b993fcb303941d2ec805723859bc20"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/bin-t391-regression.log",
+   "rc": 0,
+   "sha256": "1143c97703e54e8d2b85d6aba6bd61ee344862e792484512f0acd5b3694c2836"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/bin-t393-regression.log",
+   "rc": 0,
+   "sha256": "141d4024022322fdf67c66e4f311db35069089c4d82e5ff3963b4d49372d0efe"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/lib-full.log",
+   "rc": 101,
+   "sha256": "39095e1b1679369807c59fa1b184ea3e8f04dc973534828fd9bf2842e7ff4625"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-392-evidence/bin-full.log",
+   "rc": 101,
+   "sha256": "2500057549388f02a5624579c6fdebd392e042bf0b45ddd35ede03206512538a"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-392-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "6499249b2c291d81e956e2ea0cb71fe5909eaf7ef26e06825fa0aa1a31e613df"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\cells.rs",
+   "sha256": "1b5604083be8329ee37d952dfa868e23c0033dd602db0913b0180e0d0453838f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "9b00338882126311c3434bfefbecbeeb01170e7ad914831a3ea7dc37893019e0"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-392-EXECUTOR.md",
+   "sha256": "633d1e3f6def1e928d0cf5bfae67d76942c13d2903b9480da75c383358682880"
+  }
+ ],
+ "limitations": "Local committed slice only (herness-ui-rs 844e2da), not deployed to active GUI/prod/root. No live desktop screenshot; UI verified by headless egui painted-shape gate. Full lib 214/1 and bin 24/2 failures are pre-existing epaint Dropped TexturesDelta tests. Tests ran with TEMP/TMP=target/tmp/t391 due to sandbox os error 5 on default temp. Direct read_rows callers (cli) keep Vec-only compat.",
+ "reason": "Chat history reads now return ReadReport (file_state missing/empty/ok/error, skipped_lines, trailing_partial, read_error, last_valid_offset); valid rows still shown while partial/permission errors surface as a visible chat banner; file never rewritten. Tests cover mid-corrupt, trailing partial, missing, empty, directory/permission error.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Chat history partial-read warning.",
+ "ui_evidence": "Chat partial-read banner verified by headless egui gate (cargo test --bin herness-ui t392, rc 0; log lab/tasks/T-392-evidence/bin-t392.ui.log): real rows_report_with_telemetry + history_warning_ui paint «прочитана частично», «пропущено строк: 1», «недописана», «Файл не изменён» and no banner for healthy history. Details lab/reports/T-392-EXECUTOR.md; sources C:/111/herness-ui-rs/src/cells.rs, C:/111/herness-ui-rs/src/app.rs."
+}

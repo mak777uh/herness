@@ -1,0 +1,76 @@
+{
+ "id": "T-461",
+ "title": "P2 web_search Q17/Q19: tool-map capability lease contract helper core/web_tool_lease.py — CapabilityLease(scope, ttl, single_use, issuer, revoke), check capability for web_search/browser in tool router integration design; tests",
+ "kind": "fix",
+ "goal": "From OPEN-QUESTIONS Q17/Q19: pure core/web_tool_lease.py CapabilityLease dataclass + LeaseTable (issue/revoke/consume atomic under lock, expiry via injectable clock, single_use replay refused, scope must match capability+cell); adapter check against ToolMap from triad/tool_cells.py semantics but independent; deterministic tests; docs note how core/tools.py ToolRouter could consult it later; no live integration.",
+ "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 960,
+ "created_at": "2026-12-19T17:31:19Z",
+ "claimed_at": "2026-12-19T17:40:46Z",
+ "finished_at": "2026-12-19T17:41:34Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t461_web_tool_lease.py: 9/9 OK (issue/check/consume/expire, scope-mismatch, capability/agent mismatch, single_use replay refused, revoke generation++, concurrent 20 threads single_use -> exactly 1 ok/19 lease-consumed, snapshot serialization, tool_map adapter)",
+   "rc": 0,
+   "sha256": "df5270df7a2dbd5bb881bc673b2fab4ec92f51a13a07122ada973a3f13d340d7"
+  },
+  {
+   "kind": "command",
+   "ref": "sample lease: initial check allowed=true, wrong capability=capability-mismatch, after consume status=consumed, replay code=lease-consumed",
+   "rc": 0,
+   "sha256": "553b7415c40b84bd6093e702b854b57650854a5e2743635f9478dfd022946c9d"
+  },
+  {
+   "kind": "file",
+   "ref": "core/web_tool_lease.py",
+   "sha256": "e876fd828112ff0752e7eb253b575cbb0176826b44675ce0b6e071a1f2f1dc5b"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t461_web_tool_lease.py",
+   "sha256": "326674bd27c6a5c0b044f75f82351aa9cdd25d3fedf4db5a5293c5cd88932cf4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-461-evidence/unittest-t461.log",
+   "sha256": "df5270df7a2dbd5bb881bc673b2fab4ec92f51a13a07122ada973a3f13d340d7"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-461-evidence/sample-lease.json",
+   "sha256": "553b7415c40b84bd6093e702b854b57650854a5e2743635f9478dfd022946c9d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-461-evidence/summary.json",
+   "sha256": "a040e3a2b1482a99f07477bc80d87911c0d2cf10f9171e1d3e1c34c7b6f5e84f"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-461-EXECUTOR.md",
+   "sha256": "35862b462e7b6804f945e851fd8e9f98fa19ad4e475d0f9e6ff235c9b758cec7"
+  }
+ ],
+ "limitations": "Pure in-memory helper not integrated into core/tools.py ToolRouter/wsr0/Broker (design note only in report). In-memory leases not persisted/signed (issuer is declared string, not authenticated); scope supports two exact string forms only; atomic under in-process lock only; no network/LLM/secrets.",
+ "reason": "Implemented core/web_tool_lease.py: CapabilityLease dataclass + LeaseTable (issue/revoke/check/consume atomic under lock, injectable clock, ttl expiry, scope must match cell+capability+agent, single_use replay refused, generation bump on revoke) + duck-typed ToolMap adapter; 9/9 deterministic tests incl concurrent single-use exactly-once.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing capability lease contract (herness.web-tool-lease.v1): CapabilityLease/LeaseTable issue/check/consume/revoke with typed refusals, thread-safe, injectable clock — contract only, not wired to ToolRouter.",
+ "agent_evidence": [
+  "core/web_tool_lease.py CapabilityLease/LeaseTable/scope_matches/check_against_tool_map",
+  "tests/test_t461_web_tool_lease.py 9/9: positive issue/check/consume + negative scope/agent/capability mismatch, revoked, expired, single-use replay, concurrent",
+  "lab/tasks/T-461-evidence/sample-lease.json"
+ ]
+}

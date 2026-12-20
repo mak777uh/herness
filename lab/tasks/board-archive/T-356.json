@@ -1,0 +1,67 @@
+{
+ "id": "T-356",
+ "title": "Knowledge Base R1: working notes with tags/links/goal+task refs, nested outline + graph; new «Заметки» window; links optional (unplaced allowed)",
+ "kind": "build",
+ "goal": "D-142: curated project knowledge base separate from journals; knowledge.json herness.knowledge.r1 notes with id/title/summary/body/tags/links/goal_refs/source_refs/author/revisions; strict validation; list+search/tags, node-link graph with zoom/pan/fit/selection; notes linkable to one/many goals; agent-readable context/search; UI consistent with Goal Map. No arbitrary dump; knowledge enters via Inbox triage. Design + smallest tested slice. D-143: two structures (nested tree/list + graph) over same data; tags & backlinks; long working docs (harness lists) not only atomic cards; new working notes may be saved unlinked/unplaced (owner decision 19.12: min-1-link revoked); fast structured add for agents. Insight/scientific graph deferred. AUDIT 19.12: schema/API/read first (stable ids, revisions, source_refs, tags/aliases, links/backlinks, goal_refs/task_refs), then human views (nested outline+graph); epistemic_status for claims (fact/hypothesis/opinion/decision/assumption/unknown/conflicted, no pseudo confidence); owner decision 19.12: unplaced allowed; min-1-link revoked for working notes; no vector search R1. INBOX audit: knowledge fields candidate|accepted|deprecated, author/source, scope, validity_start/end, supersedes/superseded_by, observation/preference/decision/verified claim; reference existing CLAIMS/NOT-CLAIMED/ASSUMPTIONS/ADR by stable ID without parallel truth; links optional; raw capture unaffected. INBOX-R2: knowledge = claim + validity context + provenance; source_refs may point to inbox raw envelope; agent push into ContextPack with ack, human pull via graph/list; conflicts explicit COMPATIBLE<RESOLVED<UNDETERMINED<CONFLICT and supersedes; NOT-KNOWN register; no silent overwrite. OWNER 19.12.2026: видимой «системы знаний»/кнопки пока нет; T-360 — только provisional knowledge refs в инспекторе. Полная система «Заметки» остаётся T-356 open (не потеряна, стоит в R2-плане).",
+ "acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "L",
+ "tie": 971,
+ "created_at": "2026-12-19T00:20:28Z",
+ "claimed_at": "2026-12-19T11:03:01Z",
+ "finished_at": "2026-12-19T11:09:48Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-356-evidence/lib-t356.log",
+   "rc": 0,
+   "sha256": "6ba502bb9a7e0cbe684de3d985a44fe926a9aa47b36dc3a0b259380befb455fe"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-356-evidence/lib-knowledge-refs.log",
+   "rc": 0,
+   "sha256": "cc7a877db2622d6e4a5efcd21605c971cceb3b6491f1e848bec2eef96052fdac"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-356-evidence/bin-t356-ui.log",
+   "rc": 0,
+   "sha256": "3e369d32d7d1eec231faa6e27d48387a4ae4f46a484fb88e6e2751ca6b5acd05"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-356-evidence/build-bins.log",
+   "rc": 0,
+   "sha256": "b512efd559e623dbd772af9a0824de23d143db87387f2200275e143e75c4a37d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\knowledge_refs.rs",
+   "sha256": "63621d82426159dec227ea3c9e39a65e03977762fa43df32b8a788295422e089"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "9e91eddbbd6ad5b032c7dbc70bdd01e6332e5863e56223c37df050dfd960286d"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-356-EXECUTOR.md",
+   "sha256": "7cc4bd12a46b55cc8f63fa2135a2f5068d85828d0ec2bebf2593dbd19ecc2624"
+  }
+ ],
+ "limitations": "PARTIAL; graph/outline/backlinks/Inbox-triage not implemented; link buttons pick first task/main as goal heuristic; no live CUA; tests with TEMP=target/tmp/t391 and gnu toolchain.",
+ "reason": "Slice 1: WorkingNote/KnowledgeStore with unplaced notes, search, optional task/goal links, strict load + headless «Заметки» window (list/search/add/link hints) and home button wiring; lib 1/1+5/5 and t356 UI 1/1 pass. Not done: graph/outline/zoom, backlinks UI, Inbox-triage creation, agent-readable context, live screenshots.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "New «Знания» window with list and graph views.",
+ "ui_evidence": "Headless egui gate cargo test --bin herness-ui t356 rc 0 (lab/tasks/T-356-evidence/bin-t356-ui.log): notes modal paints «Заметки», «Новая заметка», «Сохранить заметку», search hint, note title from store; lib-t356.log 1/1. Report lab/reports/T-356-EXECUTOR.md; sources C:/111/herness-ui-rs/src/knowledge_refs.rs, C:/111/herness-ui-rs/src/app.rs."
+}

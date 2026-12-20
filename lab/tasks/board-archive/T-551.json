@@ -1,0 +1,68 @@
+{
+ "id": "T-551",
+ "title": "P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime",
+ "kind": "fix",
+ "goal": "From T-542/T-545 limits: if attacker rewrites both journal and witness store, self-sealing is bypassable; require a root/seq anchor remembered outside the store. Add pure function to core/journal_witness_store.py verify_against_trusted_anchor(journal, store, expected_root, expected_seq) that: validates store/journey chain as today AND requires journal head root==expected_root and seq==expected_seq (authoritative trusted value held elsewhere); returns ok only all match; detects full rewrite (root differs), rollback prefix (seq<expected). Deterministic temp tests incl attacker rewriting journal+witness consistently to new root → refused vs expected_root; valid unchanged passes; optional helper write_trusted_anchor(path, obj)/read with digest self-check; no runtime wiring/network/real secrets. Update docs JOURNAL-WITNESS-STORE-R0.md.",
+ "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 820,
+ "created_at": "2026-12-20T00:56:32Z",
+ "claimed_at": "2026-12-20T00:56:33Z",
+ "finished_at": "2026-12-20T00:57:27Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-551-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "7598fcb6d2eac7e738f1b2edc16d216ff6569490d4c49a0255bafd35edf025d6"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-551-evidence/regressions.log",
+   "rc": 0,
+   "sha256": "36596abf21da2e61724250591c61318d9821f291981694e73120d0e641e56bcf"
+  },
+  {
+   "kind": "file",
+   "ref": "core/journal_witness_store.py",
+   "sha256": "b40086126ec1aaddf328570d49d5e0d2d232e79089b17e6b2cd52249df02f32b"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_journal_trusted_anchor.py",
+   "sha256": "32065406746c53da1f474789e3b1af47057eca6e46af6b71629ef21a50cc93f7"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/JOURNAL-WITNESS-STORE-R0.md",
+   "sha256": "e325de2376f5d3d5af2194a22df295e34ba4661322034a2113dcb746d783befa"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-551-EXECUTOR.md",
+   "sha256": "fc343bfcbad3f7e717914a12993683e01fd7dcee405b2c8f08d0f1135a0eff24"
+  }
+ ],
+ "limitations": "Anchor file self-digest is not signer authentication; attacker who can rewrite trusted anchor too can substitute expected values. External retention and advance policy are caller duties; no runtime/network/real keys.",
+ "reason": "verify_against_trusted_anchor requires checked journal+witness chain AND caller-held expected_root/expected_seq, rejects consistently forged pair and rollback; optional anchor read/write self-digest helpers. Five controls and 21 combined tests pass offline (one existing skip).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing trusted-head verification API in witness helper; additive, no runtime wiring/defaults.",
+ "agent_evidence": [
+  "contract: docs/JOURNAL-WITNESS-STORE-R0.md T-551 expected-head API and trust boundary",
+  "positive: 5 tests, unchanged exact anchored match ok; legitimate growth requires anchor advancement",
+  "negative: consistently rewritten journal+witness new root refused; rollback prefix and tampered anchor digest rejected",
+  "schema: additive trusted-anchor-v1 self-digest JSON; existing witness/checkpoint entry formats unchanged"
+ ],
+ "revision": 2
+}

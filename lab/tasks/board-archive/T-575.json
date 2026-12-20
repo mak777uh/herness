@@ -1,0 +1,68 @@
+{
+ "id": "T-575",
+ "title": "AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests",
+ "kind": "research",
+ "goal": "From AUDIT-02 v2 H-AV4 (static heuristic acceptable for MVP): implement pure core/agent_view_voi.py: given a snapshot (v2) and a question spec (e.g. find(role/name) or has_text(area)), compute candidate probes from unknowns[]{area,what,suggested_probe} + costs table {kind: (cost_ms_est, bytes_est)} and heuristic expected_gain (prior over unknown area: if UIA failed there -> grid/ocr; text question -> ocr higher gain; canvas -> vision), rank argmax(gain/cost) up to budget_ms/bytes, return plan [{probe,kind,area,cost_ms_est,bytes_est,expected_gain,cost_eff}] + receipt {question,covered_by_view,unresolved,plan,total_cost}. No real probe execution. 15+ unit tests incl no unknowns -> empty plan; budget exhausted; unknown cost -> not chosen or fallback; deterministic ordering. Doc docs/nexus/AGENT-VIEW-VOI-R0.md. Pure stdlib.",
+ "acceptance": "unittest tests.test_agent_view_voi rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 1140,
+ "created_at": "2026-12-20T01:51:34Z",
+ "claimed_at": "2026-12-20T01:51:54Z",
+ "finished_at": "2026-12-20T01:59:20Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-575-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "8211afe282fd9dad7058df717f4d181dadc1961735f675ac696214b7d07cc3d8"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-575-evidence/unittest-run2.log",
+   "rc": 0,
+   "sha256": "65137c59e817c9c3ade84d9b020c278cb074f5b6984a891771c568e0ecfee0b4"
+  },
+  {
+   "kind": "file",
+   "ref": "core/agent_view_voi.py",
+   "sha256": "cded7e9fa28682ff5cbcd00e6844fe620e8fe8c1d90e499f22c06aa7f7bcdb2d"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_agent_view_voi.py",
+   "sha256": "a25b875f4022610c9e8535295a7c05d7ed655f3f0e407989456f78b39d3d7152"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AGENT-VIEW-VOI-R0.md",
+   "sha256": "053c6dbebaf43f4b7b7852d0b959e35d0ce3b8f8a958308fb19986c5dbc3bc6b"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-575-agent-view-voi.md",
+   "sha256": "e155a9b463750ea80781ff2a614d9e01a88a00583b2704a3e1f25df0b40a211c"
+  }
+ ],
+ "limitations": "Static heuristic only: gains/costs are priors, no probe is executed and no tool calls emitted; calibration of weights/thresholds pending (H-AV4). Tests build v1 snapshots via core/agent_view_v1.py frozen copy because lead's T-568 swapped core/agent_view.py to v2 draft; VOI code itself handles v2 shape (entities/coverage/unknowns dict).",
+ "reason": "Pure stdlib core/agent_view_voi.py static VOI planner + epistemic receipt: speculative (non-executing) candidates uia_refresh/ocr/grid/vision from unknowns (v1 snapshots and v2 draft entities/coverage.suggested_probe), priced costs table, heuristic expected_gain priors, cost_eff deterministic ranking, greedy budget_ms/bytes with skips, unknown/zero cost excluded, covered_by_view strong non-stale only, receipt_sha256; 18 tests OK x2; docs.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Outcome-first research/code lane; pure offline unless stated",
+ "agent_impact": "yes",
+ "agent_note": "Static VOI planner + epistemic receipt for Agent-View unknowns; docs/nexus/AGENT-VIEW-VOI-R0.md; no probe execution.",
+ "agent_evidence": [
+  "contract: plan_probes/epistemic_receipt over unknowns with costs table and budget",
+  "positive: python -B -m unittest tests.test_agent_view_voi -v -> Ran 18 tests OK rc0 twice",
+  "negative: no unknowns -> empty plan; zero budget -> no plan all skipped; unknown/zero cost not chosen; stale/inferred hits do not cover; invalid question -> ValueError"
+ ],
+ "revision": 2,
+ "auto": true
+}

@@ -1,0 +1,66 @@
+{
+ "id": "T-555",
+ "title": "P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop",
+ "kind": "research",
+ "goal": "From T-553 PASS design slice (docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md): create docs/nexus/NEXUS-01-PREREG-READY.md reviewing protocol for reproducibility: clearly label what is synthetic fixture vs OSWorld task IDs; verify design has no answer key leaks; propose machine-readable manifest JSON of 32 instances/8 families with seeds/plant types and inert controls; note owner gates/owner approval needed before any live desktop/OSWorld run; no live execution/network/browser.",
+ "acceptance": "Docs/research only; links existing evidence, honest limits; no live network/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 880,
+ "created_at": "2026-12-20T01:15:40Z",
+ "claimed_at": "2026-12-20T01:15:41Z",
+ "finished_at": "2026-12-20T01:18:54Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t555_nexus_prereg_manifest.py: 6/6 OK (schema/counts 32/8/4; synthetic_fixture/osworld_task_id null; 256 active/256 inert kinds+phases unique per (instance,rep,kind); seed hex/streams/source sha256; plant types+owner gates; review doc links)",
+   "rc": 0,
+   "sha256": "d3611ef0a226ff8cfda0fc0070c977ca4c7c1fbe71bf74b80592a8fac2c5d332"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/NEXUS-01-PREREG-READY.md",
+   "sha256": "ff43ccf0131c3c2fe80191e338bb03eff6ec9155f7ea02c960a75a07ed07dfc9"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/NEXUS-01-PREREG-MANIFEST.json",
+   "sha256": "ef317842a696219140cef67acf284318f00af21ccb2e452c25981929753d14c5"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t555_nexus_prereg_manifest.py",
+   "sha256": "1599043c9dbbe282bd11f72dc4b5cce8402e1b5f61e9fab0d0ac77897f9e4949"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-555-evidence/unittest-t555.log",
+   "sha256": "d3611ef0a226ff8cfda0fc0070c977ca4c7c1fbe71bf74b80592a8fac2c5d332"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-555-evidence/summary.json",
+   "sha256": "637c16e806de7cfdd8d96aff5e0c373844c8ba98a71271e561a388b330fb790f"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-555-EXECUTOR.md",
+   "sha256": "fe68eaf7a294d9c2b1cda80fd8bc567c85717b37cb5b8d18b20b141ab98ee30b"
+  }
+ ],
+ "limitations": "Static docs/research review only: no live desktop/OSWorld/UIA/screenshot/network/browser; real OSWorld task files/VM not present so real-task answer-key leakage status UNKNOWN until owner-gated preflight; manifest synthetic IDs are placeholders not OSWorld selection; T-553 in-memory test correction limitation remains; no secrets.",
+ "reason": "T-555 prereg quality review: docs/nexus/NEXUS-01-PREREG-READY.md separating synthetic fixtures from real OSWorld IDs, answer-key leak check (no answer_key/media/solution fields; ground truth only evaluator-side rules; public fixture seed warning), machine-readable docs/nexus/NEXUS-01-PREREG-MANIFEST.json (32 synthetic instances/8 families, seeds/BLAKE2s, plant types incl. inert fired_D false, inert controls, owner gates, owner gate required for live), A0 screenshot vs A1 UIA execution plan without live desktop; tests 6/6 OK.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research/doc review only; no UI change.",
+ "agent_impact": "no",
+ "agent_note": "no agent-contract change: prereg quality review doc + synthetic-only manifest JSON + test; no runtime/permission change; live desktop/OSWorld requires owner gate.",
+ "revision": 2
+}

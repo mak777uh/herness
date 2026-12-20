@@ -1,0 +1,47 @@
+{
+ "id": "T-559",
+ "title": "P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy",
+ "kind": "fix",
+ "goal": "After T-547/T-548/T-549 wave: create docs/UI-READINESS-WARNINGS-R0.md (or RU/plain) summarizing current readiness warning surfaces: sidebar block «Комната не готова» with «Подробности»/«Проверить снова» wide; narrow (<~1100px) sidebar hidden -> top chip clickable opens «Подробности готовности комнаты» details window (problems/hints + buttons + Esc); composer cue «ввод активен · комната не готова…»; placeholder contrast fixed TEXT3 opaque 8.54:1 vs 2.65:1 before; honest open encoding mojibake T-549/T-552 (raw mixed UTF-8/UTF-16LE stdout, no verified fix yet). Use plain Russian for novices per owner README directive, link lab/reports/T-524-VISUAL-R2.md, T-539-FIX.md, T-539-VISUAL-FINAL.md, T-548-MOJIBAKE-FIX.md, T-549-ENCODING-DIAGNOSIS.md; no source code change, no deploy/active GUI.",
+ "acceptance": "docs only; link evidence, honest limits; no deploy; no README number contradictions (readme guards rc0 if README touched).",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "S",
+ "tie": 850,
+ "created_at": "2026-12-20T01:19:59Z",
+ "claimed_at": "2026-12-20T01:20:00Z",
+ "finished_at": "2026-12-20T01:21:20Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-559-evidence/unittest-t559.log",
+   "rc": 0,
+   "sha256": "bfba73989fd3fece7e0741ef122837d2409ae3b532dbdea952da25c88e1d4e1f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\docs\\UI-READINESS-WARNINGS-R0.md",
+   "sha256": "fb95d45c644f140d60af8f9636537cc7de9a90657a8f36ee7578467e74b5f195"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-559-EXECUTOR.md",
+   "sha256": "717af1d7bd23cb73f899ba728b989d4215760284b9a9043e17ddc6974ba514bf"
+  }
+ ],
+ "limitations": "Docs-only; mojibake still open; no live CUA re-run.",
+ "reason": "Docs-only slice accepted as PARTIAL (no live CUA): plain-Russian summary appended to docs/UI-READINESS-WARNINGS-R0.md covering wide sidebar red notice, narrow clickable chip + details window, composer cue, placeholder contrast 2.65→8.54:1, honest open UTF-8/UTF-16LE mojibake issue, links to cited reports; link test 1/1 rc0. No code/room.rs/deploy changes.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "Docs-only UI convention summary; no deploy",
+ "ui_evidence": "Docs-only convention note (no UI rendering change in this slice): Visual: not re-evaluated live — relies on prior offscreen frames in T-524-VISUAL-R2/T-539-VISUAL-FINAL (not new); Interaction: not run; Usability: not run; live CUA not run — limitation. unittest-t559.log 1/1 rc0; docs/UI-READINESS-WARNINGS-R0.md; report lab/reports/T-559-EXECUTOR.md.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: только документация UI-конвенции и ссылки на отчёты",
+ "revision": 2
+}

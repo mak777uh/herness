@@ -1,0 +1,58 @@
+{
+ "id": "T-547",
+ "title": "P2 ui: narrow window readiness warning — add inline «Подробности» / details affordance near top chip or message when sidebar hidden (<1100px), keep top chip + composer cue; headless ui tests + offscreen evidence, no deploy/active GUI",
+ "kind": "fix",
+ "goal": "From T-539 baseline: at 1024x768 sidebar hidden, red readiness block gone; only top chip «комната: временно не готова» and composer «ввод активен · комната не готова…» remain — user cannot open details. Implement additive affordance: when sidebar collapsed/not rendered, top chip clickable to open details popup/tooltip or add compact «Подробности» button in top bar / composer line that opens the same details (blocked_reason + Проверить снова action if feasible); keep existing warnings; guard test; capture fresh narrow 1280x960 offscreen screenshot, inspect it read-only and document in lab/reports/T-539-FIX.md with ui_evidence; no deploy/active GUI; temp home. Honest PARTIAL if not feasible.",
+ "acceptance": "ui_evidence mandatory (screenshot sha256 + Visual/Interaction); gnu tests rc0; honest PARTIAL; no deploy/active GUI.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "M",
+ "tie": 850,
+ "created_at": "2026-12-20T00:45:35Z",
+ "claimed_at": "2026-12-20T00:45:35Z",
+ "finished_at": "2026-12-20T00:50:10Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-547-evidence/shot-1024x768-narrow-after.png",
+   "sha256": "7557650b8d695ce9fa3e61e3ac760d503792e8de65f72df3f7edca66e394c0ea"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-547-evidence/bin-t547.log",
+   "rc": 0,
+   "sha256": "4146b2335b872257fbffa7541dfc0b720eae8f96187d99094c4c0c85189b736e"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-539-FIX.md",
+   "sha256": "b4e00a43af62818da24609d34abcd74d2c9ab20e36d64ad1d96b572c1f1c44eb"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-547-evidence/build-gnu.log",
+   "rc": 0,
+   "sha256": "1e46179c6546644f759a30f08695fef33cbfdf46570f95cba7228e2d92d2911b"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+   "sha256": "152c2ada8ad6b45491927e5fbc94edcc0bb473291127627267c727c1e4d95f0a"
+  }
+ ],
+ "limitations": "Static offscreen frame shows closed state (no click); window open/content verified by headless harness only, not live CUA/OS click; recheck click inside window not executed in test (only presence/code path); unknown/checking state does not open details.",
+ "reason": "Narrow readiness affordance: top status chip is clickable when room known not-ready and opens readiness_details_ui window with red title, problems/hints, Проверить снова and Закрыть (Esc closes); wide sidebar unaffected; guard test t547 1/1 + regressions t538/t534 rc0; fresh offscreen 1024x768 CSS frame confirms sidebar hidden and chip visible. Interactive verification headless egui (not live CUA).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI narrow readiness affordance — no deploy",
+ "ui_evidence": "Visual: PASSED one offscreen frame shot-1024x768-narrow-after.png (1280x960, CSS 1024x768): sidebar hidden (as before), top chip «комната: временно не готова» visible and now clickable (cursor/hover hint), composer cue visible; details window itself not on static frame. Interaction: PASSED headless egui harness bin-t547.log rc0 (chip click wiring asserted, window renders problems/hints/recheck/red title); not live CUA. Usability: not run; live CUA not run — limitation. Report lab/reports/T-539-FIX.md; source herness-ui-rs/src/app.rs.",
+ "agent_impact": "no",
+ "agent_note": "не влияет: локальная UI-доступность (кликабельный чип + окно деталей); контракты и предупреждения не менялись",
+ "revision": 2
+}

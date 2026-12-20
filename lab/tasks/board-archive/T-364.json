@@ -1,0 +1,55 @@
+{
+ "id": "T-364",
+ "title": "History/GTD concurrency integrity + idempotent cross-store placement saga (Agent Environment R0 Phase 2)",
+ "kind": "build",
+ "goal": "Audit §7.3/§11.3: reproduce concurrent taskhistory writers (save has no interprocess lock/digest per source); if lost update confirmed apply T-346 lock+optimistic digest+atomic save; explicit conflict/retry; receipts+entries; test gtd/knowledge writers; idempotent placement_operation saga (origin_message_id/operation_id), do NOT reuse T-352 dispatch outbox as generic inbox outbox; expose lease audit gap; no DB. System audit H-007: includes history/comments/knowledge_refs full-cycle lock/CAS; two-process concurrent append tests, no lost updates; plus H-010? no.  Wide audit F-32: TaskHistory/TaskComments prefix-check replace lost update; two-writer regression.",
+ "acceptance": "AUDIT R0; lead review; smallest tested slice; no new powers/agents/network; reuse existing mechanisms; report/commit; no scope creep. See docs/AGENT-ENVIRONMENT-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 4,
+ "cost": "L",
+ "tie": 977,
+ "created_at": "2026-12-19T01:12:34Z",
+ "claimed_at": "2026-12-19T10:45:45Z",
+ "finished_at": "2026-12-19T10:46:52Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/task_history.py",
+   "sha256": "f75bcf608e6b4300fdba5a1a9616ea71d411a2650b8668eda0be98a715f965a1"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/t364_history_concurrency.py",
+   "sha256": "8832a9d969eaad75697aa6fdb6f1e6e27c9c5dd3e4bbd3adf56603f40aefcd6e"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-364-evidence/concurrency.log",
+   "rc": 0,
+   "sha256": "9282ffdf2353ea2209fcb24b9acacb88137563dc305515170a2d9ce34f6540ec"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-364-evidence/history.log",
+   "rc": 0,
+   "sha256": "da891489166665b42b7240eb1e9824b9c2f8813a758781af238126b8b7146d32"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-364-evidence/comments.log",
+   "rc": 0,
+   "sha256": "6c16e41c025bc75234105fecaf0a0d5e5909ce44692ef3812441fb3157d0385c"
+  }
+ ],
+ "limitations": "Only TaskHistoryStore.save locked/CAS slice; TaskCommentsStore, knowledge writers, placement saga, concurrent append_entry (without save) not covered; conflict typed TaskHistoryError not separate retry API; Windows lock tested here only (POSIX fcntl branch untested); no DB. evidence logs are current.",
+ "reason": "T-364 slice 1: TaskHistoryStore.save now acquires interprocess lock (msvcrt/fcntl lock file) and re-reads disk under lock; stale snapshot/entries not prefix or revision behind raises TaskHistoryError conflict (no silent overwrite); atomic temp replace remains. Two-process test (tests/t364_history_concurrency.py): A wins, B conflict rc3, after reload/retry both entries preserved; sequential stale snapshot refused. Regressions t355 35/35, t350 19/19. Remaining T-364 scope (TaskCommentsStore lock/CAS, knowledge_refs writers, placement_operation saga origin_message_id/operation_id, full lease audit gap) NOT implemented.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend history concurrency; no UI"
+}

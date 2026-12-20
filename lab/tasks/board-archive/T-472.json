@@ -1,0 +1,49 @@
+{
+ "id": "T-472",
+ "title": "GAS/GOS/GUS coordination v0.2: update compat pin to 73885bac + re-run bilateral kit 18/18 + docs/COORDINATION-GAS.md handoff (owner will pass file; no external message sent)",
+ "kind": "fix",
+ "goal": "Owner 19.12 approved plan A: prepare all optimally and give handoff file for gas-gos-gus. Updated compat/gas/PINNED.json to commit 73885bac0d605d8778d86e5ba5e5efce40534a2e with previous pin kept; updated COMPATIBILITY-GAS.md and tests; ran gas_compat_cases.py with gas-venv and GAS_REPO temp checkout: 18/18 ok gnu_external=yes; wrote docs/COORDINATION-GAS.md (v0.2: roles, what verified, additive Offer/Lease/Task/Receipt extension contract, questions to them) + standalone handoff copy in Downloads/HERNESS-to-GAS-GOS-GUS-COORDINATION-20261219.md. No external issue/PR sent; owner passes file.",
+ "acceptance": "Pin updated; bilateral kit 18/18; docs and handoff written; no external actions.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 3,
+ "cost": "S",
+ "tie": 900,
+ "created_at": "2026-12-19T17:53:06Z",
+ "claimed_at": "2026-12-19T17:53:00Z",
+ "finished_at": "2026-12-19T17:53:06Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "compat/gas/PINNED.json",
+   "sha256": "c6ec29a8f2c6512831e4bf1cff2add4d64daba812236c7b8704840011dc83e32"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/COORDINATION-GAS.md",
+   "sha256": "e9717fb10c5421074b7c49aa0b903beddd883ed80668afefdc5caef3abf07ab0"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-143-evidence/gas-kit-73885bac.log",
+   "sha256": "b36c37665c4aa545c92a080e421730a8e086dfe8b5766effc45367d9bae7c295"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-143-evidence/gas-kit-73885bac-summary.txt",
+   "sha256": "597bbaabb0d0166284fb94788e247b1c63e30fb0b4028f58948073feee573dd5"
+  }
+ ],
+ "limitations": "Only black-box fixtures against a temp shallow checkout (not their full test suite; no network/lease/runner tests). Their docs say 145 tests at 555d638 (README/roadmap); we did not run them. No external message sent — owner will pass handoff file. Kit needs cryptography package (system python lacks it; gas-venv used).",
+ "reason": "Owner approved plan A. Updated compat/gas/PINNED.json to maerolove/gas-gos-gus commit 73885bac0d605d8778d86e5ba5e5efce40534a2e (2026-12-17; previous a008190… kept), COMPATIBILITY-GAS.md and tests. Bilateral black-box kit tests/gas_compat_cases.py re-run with gas-venv and local GAS_REPO: 18/18 ok, gnu_external=yes (lead verified; gnu.verify accepts our manifest/cap/deed, rejects tampered/expired). Wrote docs/COORDINATION-GAS.md v0.2 and standalone handoff copy in Downloads/HERNESS-to-GAS-GOS-GUS-COORDINATION-20261219.md: roles, what verified, additive Offer/Lease/Task/Receipt extension contract, action namespace/canonicalization/task-signature/receipt questions. No external issue/PR/comment sent; no activation.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Docs/kit only; no UI",
+ "agent_impact": "no",
+ "agent_note": "не влияет: compat kit/pin + docs only; no runtime action"
+}

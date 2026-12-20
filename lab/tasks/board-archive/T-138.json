@@ -1,0 +1,96 @@
+{
+ "id": "T-138",
+ "title": "D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»",
+ "kind": "research",
+ "goal": "D-92 crypto/threat model / scientific design",
+ "acceptance": "1) docs/CRYPTO-DESIGN.md: модель угроз (диск/бэкап, память, запущенный агент, удалённый провайдер, физический доступ, квант, кража ключа, потеря ключа, cross-project) и явные границы защиты; 2) примитивы без самописной криптографии: AEAD AES-256-GCM/XChaCha20-Poly1305, HKDF, Argon2id; PQ hybrid KEM X25519+ML-KEM-768 и подписи Ed25519+ML-DSA (учесть, что GAS сейчас Ed25519 и Shor его ломает); 3) иерархия: owner root → key broker/TCP → main/project DEK → subagent scoped grant; ключ не в prompt/логах; отдельная изолированная key-room (сеть/LLM/общий FS отключены), TPM/HSM/VBS/SEV как варианты; 4) cross-main делегирование через key wrapping после owner-approval, аудит/ротация/отзыв, не сырые ключи; 5) замеры throughput/latency (AES-GCM vs XChaCha, wrap/unwrap, startup), test vectors, негативные тесты; 6) ADR с рекомендацией, что делать первым (at-rest per-project + key broker) и что не делать (свои шифры/гарантии «невозможно»); 7) без реализации на активных данных/ключах, без root/GUI/деплоя, без новых агентов; учитывать, что шифрование at-rest не защищает plaintext в удалённом inference.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 4,
+ "cost": "L",
+ "tie": -27,
+ "created_at": "2026-12-16T15:15:39Z",
+ "claimed_at": "2026-12-16T17:35:27Z",
+ "finished_at": "2026-12-16T17:48:50Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "python3 tests/crypto_cases.py — 33/33 (WSL, skips=0): AES-256-GCM positive/negative AAD/key/tag; HKDF RFC5869 TC1 OKM; Argon2id known vector; XChaCha libsodium roundtrip/tamper; Ed25519; X25519 wrap; PQ hybrid KEM X25519+ML-KEM-768 (OpenSSL 3.5.5) incl tamper; Ed25519+ML-DSA-65 hybrid signatures incl tamper; broker create→owner approval→scoped envelope→use; bad approval/sig/scope/expiry/replay/recipient/envelope; cross-main via wrap; revoke/rotate/TTL; TCP loopback envelope-only; audit no raw keys/envelope; docs present",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 bin/crypto_bench.py --json-out lab/tasks/T-138-bench.json — WSL x86_64, 16 CPU, Python 3.14.4, cryptography 46.0.5, OpenSSL 3.5.5, libsodium/libargon2; AES-GCM vs XChaCha 64B/4KiB/1MiB; wrap/unwrap; HKDF; Argon2id 64MiB t=2 ~261.5 ms median (n=3); broker issue+use ~0.734 ms; PQ CLI KEM ~35.6 ms / sign ~33.9 ms (includes process/tempfile, not library throughput); startup noisy; JSON committed",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "regression: provider 37/37; law_bridge 24/24; gas_compat 18/18 gnu_external=yes; test_contracts 64/64 WSL и Windows (helper skip без cryptography); manifest 151 Python+4 Rust; allowlist PASS; activation_guard --allow-dirty 0 проблем; pointer gate 0 после staging",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "Использованы только проверенные библиотеки: cryptography (AES-GCM/HKDF/Ed25519/X25519), libsodium (XChaCha20-Poly1305), libargon2 (Argon2id), OpenSSL 3.5.5 CLI (ML-KEM-768/ML-DSA-65); самописной криптографии нет. PQ CLI subprocess/tempfile, не in-process; private/test keys эфемерные, не логируются/не сохраняются; audit только metadata; loopback TCP без TLS. T-141 provider/T-142/T-143 не менялись",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\CRYPTO-DESIGN.md",
+   "sha256": "7ec4e6fd8b4a2ed1c5aea29516a5669352554b3512ca8862928db45015614e24"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\ADR-0068-crypto-hierarchy.md",
+   "sha256": "f266e61090c572280369815c5711374a410be377798e9d23af0831fb6afe058d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\crypto\\__init__.py",
+   "sha256": "bf37850402fa575a35ac21ff39f9115fe6ce3554cd8e16fbee8dde72280f8439"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\crypto\\primitives.py",
+   "sha256": "d145c4ec8bd89bac3ad815196a99071b4900435ed945d79647a6960b242addff"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\crypto\\keybroker.py",
+   "sha256": "439fb9de1dd00a676fc63a1b86e8b32f57a8d08f4aa74b213829dab3c1501e58"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\crypto_bench.py",
+   "sha256": "91153522511415d1cb787ab382f8ec57a41ec387c101a81b55589fd99bc7885e"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\crypto_cases.py",
+   "sha256": "18f0a68ce3ad586c3c58b21f6bfd91b23a1040c9a3f19a5e33d169f901fec648"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+   "sha256": "a879285d95c05e081d8148126df906bee24858c3b241fad4c4c0cd5669eba13e"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-138-bench.json",
+   "sha256": "fa65ce4a4b75786b0562a7e4ddd712cdb51836d4c073661d1db7069e4d22eb83"
+  }
+ ],
+ "limitations": "T-138 — lab-дизайн+прототип (crypto/primitives.py, crypto/keybroker.py, tests/crypto_cases.py, bin/crypto_bench.py), НЕ production/FIPS/HSM/сертификация и НЕ «невозможно сломать». Модель угроз/границы в docs/CRYPTO-DESIGN.md; ADR-0068 рекомендует сначала at-rest per-project DEK + key broker, затем PQ-миграцию подписей. At-rest НЕ защищает plaintext в памяти/запущенном агенте/удалённом inference; root/broker/ОС/библиотеки — trust anchors; нет key-room как реальной VM/физической изоляции (только организационная мера и loopback TCP без TLS), TPM/HSM/VBS/SEV не реализованы/не проверены; нет recovery/escrow/бэкапа ключей; Python не zeroize, дампы/swap/cold boot вне границы; audit in-memory/tамper-proof не заявлен; nonce-кэш in-memory; отзыв не стирает уже выданный ключ; ротация/отзыв/короткий TTL — требуемые меры; side-channels не исследовались; XChaCha20-Poly1305 не имеет внешнего KAT в коде (roundtrip/tamper libsodium); PQ только через OpenSSL 3.5.5 CLI (не in-process; бенч включает subprocess/tempfile, не throughput библиотеки), ML-KEM/ML-DSA нами не аудированы; T-141 provider и T-143 GAS остаются Ed25519 (Shor ломает; hybrid — future owner-решение/миграция), старые подписи не становятся PQ-стойкими; Argon2id 64MiB t=2 медиана ~261 ms (n=3), параметры — owner-выбор; замеры один WSL хост/без pinning, p95 nearest-rank, startup шумный (baseline > cryptography — шум раннера); нет полного at-rest формата/миграции active data, HSM/FIPS/формальной верификации. Тесты WSL 33/33, skips 0; CI без libsodium/libargon2/OpenSSL PQ: соответствующие группы явно SKIP, базовые AES/HKDF/Ed25519/broker остаются; Windows helper skip без cryptography. Active root/UI/state/history/keys/intake не менялись; deploy/rebuild нет; новых агентов/ячеек нет; T-139 open (GUS не закрывается этим ADR), T-140/T-143/T-144/T-146 не затрагивались; T-137/T-240/T-235 учтены; T-141 provider/T-142 pilot не менялись; внешних отправок нет; production/G1 и legal/security-гарантии не заявляются.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [
+  "T-137",
+  "T-240",
+  "T-235",
+  "T-141",
+  "T-142"
+ ]
+}

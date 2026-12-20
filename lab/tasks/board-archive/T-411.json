@@ -1,0 +1,98 @@
+{
+ "id": "T-411",
+ "title": "Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)",
+ "kind": "fix",
+ "goal": "Owner 19.12: «режим не спать» — ошибок подряд слишком маленькое; можно менять до 15 максимум. Change CONT_FAILURES_MAX 50→15 (min1), UI hint «ошибки 1..=15», DragValue range, docs/tests; keep default 3 (owner can set to 15 in Settings), success resets failures, backoff/stop semantics unchanged, rounds/wall limits unchanged, no agent-set failures. Existing stored values >15 should be clamped on next apply; no silent loss. Use same settings UI path (Settings → Continuous).",
+ "acceptance": "Tests prove clamp 1..=15, hint and UI, existing >15 clamped, success resets; build/deploy temp screenshots; ui_impact=yes evidence; lead live after deploy. Do not change T-380 scope/rules.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 4,
+ "cost": "S",
+ "tie": 990,
+ "created_at": "2026-12-19T03:01:01Z",
+ "claimed_at": "2026-12-19T03:02:12Z",
+ "finished_at": "2026-12-19T03:12:59Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "cargo test --release: 195 lib + 18 bin + 4 t380_attention + 6 t385_safety + 4 t411_continuous_fail_limit passed; 4 T-411 red→green tests",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-411-CONTINUOUS-FAIL-LIMIT.md",
+   "sha256": "3f3bc19ba3739e815ce587928f86f4295d18edd3894f9b047f7ee9882fb415aa"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-411-CONTINUOUS-FAIL-LIMIT.json",
+   "sha256": "98a335dc2179b624cdd42a1abf7d334cf7a725788d591227d0d5ce09df324286"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/summary.json",
+   "sha256": "1119b0a9730cb35e704b16cbd6fe389d2eb8a61fafea645838652fd48a8caa46"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/T-411-CONTINUOUS-FAIL-LIMIT.md",
+   "sha256": "3f3bc19ba3739e815ce587928f86f4295d18edd3894f9b047f7ee9882fb415aa"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/t411-red.log",
+   "sha256": "e535f6d14c7d1942e2bc65f424a502a43c4aeb3dd7050f39ad4aa991ffec2070"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/cargo-test-release.log",
+   "sha256": "e843fab64768b8d6663994c3a5ef98a9ee83ea5dd376c72472c5b74026769525"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/cargo-build-release.log",
+   "sha256": "4390fa3a57609dc47b0a8a455946aa33d3c9ba2effe7fe9481dd4a1270c76067"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/capture-manifest.json",
+   "sha256": "871ae03b41f4863c32c7bd0c69fa8dff0a744618de09dca2f9d67844139a495d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/capture.log",
+   "sha256": "b1e278be0c4801763a48f1be122bdcf4bb8ea482caf50b626cab09cd026de7a8"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/capture_t411.py",
+   "sha256": "194c8b61f91ca86ac5fbafbb1b720c1a297f74fcf63d4532cce96e26c8db4298"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/screens/continuous-fail-limit-default-3.png",
+   "sha256": "b2bd66f4a751fd0cbcfe059efc364967311e9c73dcb53c7da2c66e572a4db3a5"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/screens/continuous-fail-limit-legacy-50.png",
+   "sha256": "55b9d5b30b0685bb99d003bbde3d65b517f0abf206bab5269c5be3176b7fea4a"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-411-evidence/screens/continuous-fail-limit-set-15.png",
+   "sha256": "eecfa869c24485026c90ee990b91d3652d99e71889a07bd6dcae32d3dcb9bfc4"
+  }
+ ],
+ "limitations": "Tested UI slice red→green with synthetic temp-home screenshots; live CUA after deploy is lead; no CI claim; existing stored >15 not auto-migrated—clamped on next apply with visible warning; default remains 3; no active prod/root, T-380 scope/T-347/T-385/T-379 untouched; no new powers/network/deps; agent can still change only max_rounds.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "T-411: Continuous «не спать» consecutive-failure limit max 15 (min 1), default stays 3; Settings hint 1..=15 and DragValue range; existing >15 retained on load then clamped with warning on next apply; success resets failures tested; 4 red→green tests + 3 temp-home screenshots; live CUA after deploy by lead pending.",
+ "ui_evidence": "(T-411: lab/reports/T-411-CONTINUOUS-FAIL-LIMIT.md; 3 temp-home screenshots + capture-manifest.json; UI commit cd51a3a; exe 3d54c430…; live CUA by lead pending)"
+}

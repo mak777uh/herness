@@ -1,0 +1,42 @@
+{
+ "id": "T-510",
+ "title": "Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review",
+ "kind": "research",
+ "goal": "From pi-the-shop (MITNC-1.0): per-message TTFT/tok/s/run time/timestamps as transcript-only custom entries (never sent to LLM), toggleable settings, cold-start first message excluded from averages, erroneous/aborted streams skipped. From osx-window-manager (MITNC-1.0, unmaintained macOS experiment): window chrome/control patterns (multi-space, maximize rules, no decorations gaps). Read both; herness-ui already has TTFT/tok/s metrics (metrics.rs) and custom graphite titlebar. Evaluate gaps (per-message transcript timestamp lines, session runtime ticker, settings toggles; window manager ideas portability limits macOS vs Windows). Implement only safe additive UI improvements with tests, or produce findings doc.",
+ "acceptance": "Doc/impl backed by herness-ui tests (cargo test relevant) + no LLM-context pollution; upstream pinned commits/licenses; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 2,
+ "cost": "M",
+ "tie": 955,
+ "created_at": "2026-12-19T20:05:40.017538Z",
+ "claimed_at": "2026-12-19T20:15:25Z",
+ "finished_at": "2026-12-19T20:16:44Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-510-evidence/cargo-test-t510.log",
+   "sha256": "8e48e0cdaa70b863fa9198e206be68d5444b2f81238ffe3a8f7a5f169b10819b"
+  },
+  {
+   "kind": "report",
+   "ref": "docs/TRANSCRIPT-TIMING-T510.md",
+   "sha256": "6ac3b56f235c276bdad48bb7bc7e4f7329292770b0a3dd6621e6bdc46205b4fa"
+  }
+ ],
+ "limitations": "cargo test cannot run in this host: native build scripts fail because MSVC Build Tools linker not installed (cargo rc101; log lab/tasks/T-510-evidence/cargo-test-t510.log); rustc syntax check reached only unresolved serde import (no syntax errors seen); tests not executed. UI wiring/transcript rendering/settings toggle not done. No upstream source newly cloned; metadata-only review from task description.",
+ "reason": "T-510 lead slice: additive pure Rust helpers in herness-ui-rs/src/metrics.rs — TranscriptTimingSummary + transcript_timing_summary(rows, session_id) (excludes first cold-start call, skips error/abort/fail notes, averages TTFT/wall/tok-s), transcript_timing_line (plain Russian data-only footer line); 3 unit tests t510_timing_tests inside metrics.rs. Docs docs/TRANSCRIPT-TIMING-T510.md. No wiring/UI toggle yet. Findings on osx-window-manager: macOS-only UX ideas, herness-ui already has graphite titlebar T-506; not ported.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI metrics/titlebar related research",
+ "ui_evidence": "Добавлены pure helpers в herness-ui-rs/src/metrics.rs (TranscriptTimingSummary, transcript_timing_summary, transcript_timing_line) + 3 unit-теста t510_timing_tests; UI пока не подключён, cargo test не выполнен — MSVC linker отсутствует в среде (log lab/tasks/T-510-evidence/cargo-test-t510.log, rc101); rustc syntax check only unresolved serde import. Visual/Interaction/Usability не проверялись (live CUA не запускался).",
+ "agent_impact": "no",
+ "agent_note": "не влияет: additive pure helper + unit tests in UI metrics; no agent-facing tool/contract change; not wired into UI",
+ "revision": 2,
+ "auto": true
+}

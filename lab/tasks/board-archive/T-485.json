@@ -1,0 +1,66 @@
+{
+ "id": "T-485",
+ "title": "P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents",
+ "kind": "fix",
+ "goal": "Owner 19.12 answers: OpenCode Browse extension already installed in owner personal Chrome, owner allows its use; one shared browser profile; hybrid: headless/fast for simple public research, Owner Chrome with window for challenge sites; primary concern is safe bridges. Implement pure core/browser_owner_adapter.py (frozen dataclasses): operation allowlist (observe: snapshot/page_text/screenshot/wait; navigate: goto/back; interact: click/fill/select/submit only with separate capability + approval for state-changing/dangerous), deny eval/WebMCP/free JS/cookies/storage read/network capture/upload/unrestricted tab control; capability lease {agent_id, task_id, capability in observe|navigate|interact, domains:[], max_pages/max_bytes/expires_at}; validate request(operation,url/node,lease,approved) -> Decision{allowed,reasons,min_capability_required}; typed refusals; denied operations never forwarded to MCP; fake MCP transport test double records forwarded calls only for allowed ones; unit tests for each allow/deny and approval gating, no real Chrome/MCP network/installs. Plus docs/bridges/BROWSER-OWNER-ADAPTER-R0.md explaining integration with OpenCode Browse local relay (wrap, not expose universal MCP to agents), egress caveats (subresources not net_security), untrusted content; report/evidence/commit; NOT live-wired.",
+ "acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 5,
+ "cost": "M",
+ "tie": 999,
+ "created_at": "2026-12-19T18:11:18Z",
+ "claimed_at": "2026-12-19T23:53:20Z",
+ "finished_at": "2026-12-20T00:08:05Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "a5f32a41:core/browser_owner_adapter.py",
+   "sha256": "cd2719f39f7d3f888c74e6e30086587484338af5237c5551686e1723b81d3b9c"
+  },
+  {
+   "kind": "file",
+   "ref": "a5f32a41:tests/test_t485_browser_owner_adapter.py",
+   "sha256": "83c630a4be5933ee9062aed319d5a21ba75efcb28580369aa824c5474ebec88c"
+  },
+  {
+   "kind": "file",
+   "ref": "a5f32a41:docs/bridges/BROWSER-OWNER-ADAPTER-R0.md",
+   "sha256": "9c394fbb6dbf604d15a2c892a11d1ee75816437a182ca042c5dff02eda6d82cd"
+  },
+  {
+   "kind": "report",
+   "ref": "a5f32a41:lab/reports/T-485-owner-adapter.md",
+   "sha256": "e77b4f8d66e553bdefdc0caaa5a2e214d5c61f17a822b29f307c8b154ae7277e"
+  },
+  {
+   "kind": "test",
+   "ref": "a5f32a41:lab/tasks/T-485-evidence/unit-tests.log",
+   "rc": 0,
+   "sha256": "34c43dc270f947c3605c770fac24dbe1866faf3fe04f141ea89efb8a18b43871"
+  },
+  {
+   "kind": "file",
+   "ref": "a5f32a41:lab/tasks/T-485-evidence/summary.txt",
+   "sha256": "ce74d7f46d73726a6a0ab72c957b9366a735d4a70a72d6919d7e4d1e1f7db716"
+  }
+ ],
+ "limitations": "Not live wired or a sandbox/egress proxy. The OpenCode Browse extension and relay were never contacted by this slice.; A literal approved=True is only a precondition trusting the caller; no owner-bound approval store, authenticated caller or replay/tab/payload binding is included; scope should be hardened in the host.; max_pages/max_bytes are validated statically but not consumed; transport only sends with an injected reservation callback (atomic enforcement and actual response/cancel byte accounting live in the host).; back denied when history target cannot be verified; query strings denied; wait only a logical op, no timing schema, node syntax is a forwardable identifier, not a selector or sandbox. Output sanitization, shared-profile isolation and subresource egress are outside net_security and not implemented.; Driver edits were repeatedly STUCK_GUARDed; repaired diagnostic runs led to final green run. Earlier failed runs are not acceptance evidence.",
+ "reason": "Pure request gate plus fake tool transport: 15 unittest methods rc0 (0.594s); no browser, MCP process, real egress, install, live relay, or owned quotas. Approval identity and state-change binding, real payload/result contracts, revocation, queries and back remain unimplemented.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend bridge/adapter; no UI",
+ "agent_impact": "yes",
+ "agent_note": "New opt-in Python module core/browser_owner_adapter.py changes the agent-surface contract with Lease, Decision, AdapterResult, typed BrokerRefusal and a browser tool-call protocol. It is not registered, invoked by agent hosts or wired to live relay; only owned tests import it. Host must enforce its preconditions.",
+ "agent_evidence": [
+  "core/browser_owner_adapter.py Lease/Decision signatures and typed request/result contract",
+  "tests/test_t485_browser_owner_adapter.py frozen types, positive allow/fake record cases and negative denial/approval-boundary cases rc0 (PARTIAL)"
+ ],
+ "revision": 4,
+ "auto": true
+}

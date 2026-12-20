@@ -1,0 +1,79 @@
+{
+ "id": "T-444",
+ "title": "N-013 acceptance oracle consistency: independent expected outcomes, trivial-agent negative controls (empty, whitespace, echo, marker) for acceptance fixtures",
+ "kind": "fix",
+ "goal": "Audit found empty-answer false PASS risk: inventory all acceptance fixtures, compute expectation from independent source not regex-only; add trivial agents empty/whitespace/echo/marker; do not rewrite historical raw answers; tests/evidence.",
+ "acceptance": "Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; docs updated where relevant.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 990,
+ "created_at": "2026-12-19T16:51:30Z",
+ "claimed_at": "2026-12-19T17:02:19Z",
+ "finished_at": "2026-12-19T17:07:37Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-444-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "2525160ceae628a856b221dfe81673d6b2c3af3e8d75166e3573143db6a4714a"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-444-evidence/triad-after.log",
+   "rc": 0,
+   "sha256": "c43a38c51ec37d84789421b8ea3c7823278b89780f47957a9674e9d02e463000"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-444-evidence/accept-after.log",
+   "rc": 0,
+   "sha256": "2cd47ef235ad091c81a525db0ee9a8637dbb911ec065c5ea3267bb3971e33f1f"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-444-evidence/t188-after.log",
+   "rc": 0,
+   "sha256": "058c0003a0b5a8a3905e4ae2e323a80b3c842130e357a8778573cf270dbc6a8a"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-444-evidence/inventory.json",
+   "sha256": "3bd0f0f5c2bac1c0b803ca30f18779efe97f1ceac3e99c38c7ba38293d1ce707"
+  },
+  {
+   "kind": "file",
+   "ref": "bin/acceptance_oracle_controls.py",
+   "sha256": "d8dc0b2bb302492e138efaa9ab7426d86bb7dbe9d7415201ec537ad72453e8aa"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_acceptance_oracle_controls.py",
+   "sha256": "7d4c2469de950b304656abc3659d1224064641bdbff8ac72d463af2e6f9f66e5"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-444-EXECUTOR.md",
+   "sha256": "d62069f8399f6cf036fcee4ef6072e3f94398cf14903187aed2d292feeb36f40"
+  }
+ ],
+ "limitations": "Not all unrelated Acceptance fixtures inventoried or live production regexes wired; synthetic temp controls only; no production gate, UI/root, secrets or authority changed.",
+ "reason": "Bounded additive oracle inventory and controls: 8 file + 14 code fixtures inventoried; 60/60 trivial-agent outcomes fail; isolated edit trials 4/8 valid, ambiguous/drift/conflict/noop fail; original fixture/raw output unchanged.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/research; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Acceptance-oracle control output is agent-facing evidence behavior; bounded additive tool does not change production accept gates.",
+ "agent_evidence": [
+  "contract/report: lab/reports/T-444-EXECUTOR.md",
+  "positive: 5/5 new controls; triad 21/21; accept 41/41; t188 16/16",
+  "negative: 60/60 trivial controls FAIL; wrong/typed/unknown transport refused in fixture tests",
+  "schema: new isolated schema herness.acceptance-controls.v1, no production schema changed"
+ ]
+}

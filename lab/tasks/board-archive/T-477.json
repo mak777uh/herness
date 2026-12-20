@@ -1,0 +1,76 @@
+{
+ "id": "T-477",
+ "title": "P1 ORCA adoption P1: core/agent_tool_call_hooks.py generic lifecycle hooks for tool calls (pre_tool/post_tool/on_refusal/on_error) with event list, ordered dispatch, capability arg, no real runtime wiring + tests",
+ "kind": "fix",
+ "goal": "From ORCA audit T-470: pure core/agent_tool_call_hooks.py: ToolCallEvent(call_id, agent, cell, tool, args_digest, decision), HookRegistry register_order priorities, emit_pre (can deny/rewrite args_digest? deny returns Decision denied), emit_post (record result digest), bounded event history, no exceptions escape; deterministic tests including deny precedence and ordering; no runtime/tools wiring; evidence/report.",
+ "acceptance": "Deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring; no network/secrets/active root.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 950,
+ "created_at": "2026-12-19T17:55:08Z",
+ "claimed_at": "2026-12-19T17:59:01Z",
+ "finished_at": "2026-12-19T17:59:53Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t477_agent_tool_call_hooks.py: 9/9 OK (register validation/ordering priority+order; pre allow order; deny precedence stops further hooks; rewrite sticky + deny overrides; hook exception never escapes fail_closed deny / fail_closed=False; post/refusal/error phases; bounded history snapshot clear; context fields; as_dict schema)",
+   "rc": 0,
+   "sha256": "55d6f01e87b48b4068b433ee6790f33c28f8c083b45f43d2c1eec2c0d96a050b"
+  },
+  {
+   "kind": "command",
+   "ref": "sample hooks: audit->lease ordered priority; click deny lease-required; search allow; post_tool recorded; history 3 events",
+   "rc": 0,
+   "sha256": "b5143d56ce72ff10f2ab0b7f21e1ced9938e81609938d92d020c072ac2ef5eb3"
+  },
+  {
+   "kind": "file",
+   "ref": "core/agent_tool_call_hooks.py",
+   "sha256": "f230e7c6931424224656d0be6431b6ca92b4b7381d8007a484cb6f0cc1ad2f64"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t477_agent_tool_call_hooks.py",
+   "sha256": "5c92131cc49ac21b82f1a33d10df6cf432c131444b92ef1325d30859b6c3d63c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-477-evidence/unittest-t477.log",
+   "sha256": "55d6f01e87b48b4068b433ee6790f33c28f8c083b45f43d2c1eec2c0d96a050b"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-477-evidence/sample-hooks.json",
+   "sha256": "b5143d56ce72ff10f2ab0b7f21e1ced9938e81609938d92d020c072ac2ef5eb3"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-477-evidence/summary.json",
+   "sha256": "93438d3f1eefdf9dc1a9cb365b92491577b5c7d10e8c41093a346f6d67650656"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-477-EXECUTOR.md",
+   "sha256": "bcb700e5d6275c21f2b355011e8b883f4704d0f8e46b72e436046b14b0924365"
+  }
+ ],
+ "limitations": "Pure in-memory registry not wired to core/tools.py ToolRouter/runtime; deny is advisory to caller; history in-memory only (no disk/evidence persistence yet); hooks synchronous, lock not held during hook execution (concurrent emit interleaving by seq); args_digest/payload opaque strings not validated; no network/secrets.",
+ "reason": "Implemented core/agent_tool_call_hooks.py: generic tool-call lifecycle hooks pre_tool/post_tool/on_refusal/on_error with priority+registration ordering, deny precedence stops further hooks, sticky args_digest rewrite with deny override, exceptions never escape with fail_closed deny default, bounded event history/snapshot; 9/9 deterministic tests + samples.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python hooks module only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing tool-call lifecycle hook contract (herness.tool-call-hooks.v1): ToolCallEvent/HookRegistry pre/post/refusal/error ordered hooks with deny precedence, sticky rewrite, fail-closed on hook errors, bounded in-memory history — not wired to runtime.",
+ "agent_evidence": [
+  "core/agent_tool_call_hooks.py HookRegistry/ToolCallEvent/HookContext/HookResult",
+  "tests/test_t477_agent_tool_call_hooks.py 9/9: ordering, deny precedence stops hooks, rewrite sticky+deny override, exception containment, bounded history",
+  "lab/tasks/T-477-evidence/sample-hooks.json"
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "id": "T-558",
+ "title": "P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution",
+ "kind": "research",
+ "goal": "Continuous development after NEXUS-01 design-only. Create docs/nexus/NEXUS-02-SKETCH.md: design-only sketch of next questions: UIA-first canonical scene schema gaps (role/name/state/bounds/ancestry/timestamp), what uncertainty or belief-state fields are needed, what cannot be claimed without a live run, overgeneralization risk from screenshot-only vs UIA-first; tie to docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-01-PREREG-READY.md, AUDIT-01.md; explicit NOT RUN, no new benchmark claims, no live execution/network/browser.",
+ "acceptance": "docs/research only; honest limits; no live network/desktop/browser; link existing evidence.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 880,
+ "created_at": "2026-12-20T01:19:31Z",
+ "claimed_at": "2026-12-20T01:19:31Z",
+ "finished_at": "2026-12-20T01:20:21Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "docs/nexus/NEXUS-02-SKETCH.md",
+   "sha256": "aec6167d40488d88e143bfa3a493984d85965e306a8336bc4182fcee570cb627"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AGENT-VIEW-TASK-SPEC.md",
+   "sha256": "17a6f28f0d997e6326fb7091ed8d4bdf50aa136567deb916d2fa824034aa76af"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+   "sha256": "e839c7e603c33cf08210f4118bb81bd4c0bff217589568e59289ee03f9dfad79"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/NEXUS-01-PREREG-READY.md",
+   "sha256": "ff43ccf0131c3c2fe80191e338bb03eff6ec9155f7ea02c960a75a07ed07dfc9"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AUDIT-01.md",
+   "sha256": "c3af61d10db3f7ca1d68572984f99978e17c773491e5287c7523fe2335b3c278"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-558-evidence/summary.json",
+   "sha256": "c5a64b66b9e0a1fb712d7cb7bddcff8243bfea89ab62f75cd55a88286bf496ab"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-558-EXECUTOR.md",
+   "sha256": "478c530559069c68351269dc0f73b008b57e81dd36fd6f8266c8f0d2a01554df"
+  }
+ ],
+ "limitations": "Design-only S0, NOT RUN: no live desktop/UIA/screenshot/OCR/network/browser; recommendations are hypotheses for review; UIA caveats from documentation not measured; no real OSWorld task data; existing T-553/T-555 synthetic fixtures are protocol math/consistency only, not results.",
+ "reason": "T-558 NEXUS-02 sketch docs/nexus/NEXUS-02-SKETCH.md: UIA-first canonical scene schema gaps (role/name/state/bounds/ancestry/timestamp/provenance), uncertainty/belief-state fields (belief, evidence classes, confidence split, stale/unknown, conflicts, tier/fresh witness), what cannot be claimed without live run, overgeneralization risk screenshot-only vs UIA-first, links to AGENT-VIEW-TASK-SPEC, NEXUS-01-BENCHMARK-DESIGN, NEXUS-01-PREREG-READY, AUDIT-01; explicit NOT RUN; no new benchmark claims.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Research doc only; no UI change.",
+ "agent_impact": "no",
+ "agent_note": "no agent-contract change: design-only sketch NEXUS-02 (docs only); no runtime/permission change; live requires owner gate.",
+ "revision": 2
+}

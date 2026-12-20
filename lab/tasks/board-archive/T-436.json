@@ -1,0 +1,51 @@
+{
+ "id": "T-436",
+ "title": "P2 hygiene backlog from external audit (N-PY-01,04,05,06,08,11,12,18,19,20,21,25,26,28,29,30: strict string None vs null, unified active+archive resolver, archive-dir location, plan closed-task actor gate, lead_cycle durable error report on corrupt board, watcher JSON error inbox+retry, skipped_agents reasons, declared AGENTS registry incl executor-*, remove inspect.stack in _plan_assignments, env override scope doc, CR-only hash normalization, streamed output byte limit, platform-gate sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, fix stale T-427 comments)",
+ "kind": "fix",
+ "goal": "External audit T-432 (PR #5, pinned 782a9a5) triage; see docs/audit-triages/HERNESS-T366-T429-EXTERNAL-AUDIT-20261219-TRIAGE.md. Implement minimal tested slices; re-check each finding against current HEAD first (board moved since pin); coordinate with existing T-424/T-416/T-417/T-429/T-391/T-385/T-394; evidence/report/commit; no secrets/active prod.",
+ "acceptance": "Targeted tests on current HEAD (real Python/CLI; UI tests for T-435 with herness-ui-rs); evidence/report; honest limitations; no secrets/active prod; commit.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 3,
+ "cost": "M",
+ "tie": 1002,
+ "created_at": "2026-12-19T09:17:11Z",
+ "claimed_at": "2026-12-19T10:19:15Z",
+ "finished_at": "2026-12-19T10:31:23Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/task_protocol.py",
+   "sha256": "0739afe13b33c102dbdef1da5f376e2443878dd7c2e534437c8ba13d0ef10036"
+  },
+  {
+   "kind": "file",
+   "ref": "core/task_comments.py",
+   "sha256": "dbbc6a8279cf776d4403fa45cafb34d0e2aa686cd3e258929448b382293c10a0"
+  },
+  {
+   "kind": "file",
+   "ref": "core/task_history.py",
+   "sha256": "196b3a76487c53f743c7ee07d3eb6719d4c6620034bb49ea6458b5c19716c0a7"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/tasks/T-436-evidence/strict-none.log",
+   "sha256": "d1c23be5787bfaa681b1b8951f676eac71ee85c6bdbaebc8cef21bc940f347fe"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/t436_strict_none_cases.py"
+  }
+ ],
+ "limitations": "Only N-PY-01 strict string None/null slice. Remaining T-436 audit items (unified active+archive resolver, archive-dir location, closed-task plan actor gate, lead_cycle durable error on corrupt board, watcher JSON error inbox/retry, skipped_agents reasons, declared AGENTS registry incl executor-*, inspect.stack in _plan_assignments, env override doc, CR-only hash normalization, streamed output cap, platform-gated sandbox tests, host site-packages boundary UNKNOWN, RW os.mkdir, stale T-427 comments) remain open/not done. Note task_protocol.py had concurrent executor-research T-421 uncommitted edits in worktree; only our strict validation lines are included in commit (review diff).",
+ "reason": "T-436 slice 1/N only: N-PY-01 strict rejection of string None/null for Question.owner/status/answer and optional fields, Attempt.owner/measure/note, Task optional text fields (owner/limitations/reason/claimed_at/finished_at/ui_note/ui_evidence/submitted_at/lease_owner/lease_until/heartbeat_at), TaskComment required strings, HistoryEntry required/optional strings. tests/t436_strict_none_cases.py 8/8; subagent_executor 9/9; test_contracts only pre-existing loopmod pin failures. Other T-436 hygiene items NOT implemented.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend strict validation; no UI"
+}

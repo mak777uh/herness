@@ -1,0 +1,58 @@
+{
+ "id": "T-549",
+ "title": "P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame",
+ "kind": "fix",
+ "goal": "From T-548 real frame: problem details window shows «Подробности готовности комнаты» with mojibake: WSL stderr from python bin/build_room.py --check in cp866 is decoded via String::from_utf8_lossy in herness-ui-rs/src/room.rs (check_room line ~355 stderr, ~779 stderr, other output decoders 442/489). Fix decoding: (a) cmd.env(\"PYTHONIOENCODING\",\"utf-8\") + PYTHONUTF8=1 for the python check_room child; and/or (b) decode bytes: try UTF-8 strict then cp866 (OEM_866) / CP437 fallback; add unit test decoding sample cp866 bytes of Russian WSL error produces readable text (no U+FFFD), and UTF-8 still passes. Build gnu, offscreen frame CSS 1024x768 HERNESS_UI_READINESS_DETAILS=1, read-only inspect readable error, report lab/reports/T-548-MOJIBAKE-FIX.md, ui_evidence, guard tests; no deploy/active GUI; honest PARTIAL if cannot reproduce.",
+ "acceptance": "ui_evidence required (frame readable error + sha256); gnu tests rc0; honest PARTIAL; no deploy/active GUI.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 4,
+ "cost": "M",
+ "tie": 860,
+ "created_at": "2026-12-20T00:54:59Z",
+ "claimed_at": "2026-12-20T00:54:59Z",
+ "finished_at": "2026-12-20T00:57:59Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-549-evidence/lib-t549.log",
+   "rc": 0,
+   "sha256": "541b3dabc7e347280f2c037657d9571f970a0cbb0e9a2bdf7935aed53461e169"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-549-evidence/shot-1024x768-mojibake-fixed.png",
+   "sha256": "8886eea88a64c4a4a2e1a9c740ceb5eddc7dd9ad3ebd24371409313ce364a4ae"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-548-MOJIBAKE-FIX.md",
+   "sha256": "65003df4d7d399c0d57df5dc6f9abce4edc3f22d9d6d5c6c6f837d8012e26608"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-549-evidence/build-gnu.log",
+   "rc": 0,
+   "sha256": "5a3e42cb391dc81c50b0f708ff707e5b27a0d789bc9f83241a7fa2e6cb56c07f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\src\\room.rs",
+   "sha256": "3d8caf4998183b95b8d1c711489771b15dd3a566f1a164427a14d6f0855a6e9a"
+  }
+ ],
+ "limitations": "Real frame mojibake persists (not cp866; likely UTF-16LE from WSL/PowerShell); CP866 fallback verified only by unit test; no live CUA; one offscreen frame.",
+ "reason": "decode_output_bytes strict UTF-8 → CP866 OEM Russian fallback wired into check_room + accept-run stdout/stderr; PYTHONIOENCODING=utf-8/PYTHONUTF8=1 for python child; unit tests 3/3 rc0 (CP866 russian text readable, no U+FFFD, UTF-8 preserved, wiring). BUT fresh offscreen frame still shows mojibake (identical to pre-fix), so real WSL stderr bytes are not cp866 (likely UTF-16LE/other) — live-frame fix not confirmed.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "yes",
+ "ui_note": "UI readiness details text decoding fix — no deploy",
+ "ui_evidence": "Visual: PARTIAL — fresh offscreen frame shot-1024x768-mojibake-fixed.png (1280x960 png, CSS 1024x768) still shows unreadable mojibake problem text (identical sha 8886eea8… to T-548), window/chrome/buttons/placeholder fine; capture hook HERNESS_UI_READINESS_DETAILS=1, gnu build rc0. Unit: lib-t549.log 3/3 rc0 (CP866 decoded readable, UTF-8 kept). Interaction: not run; Usability: not run; live CUA not run — limitation. Report lab/reports/T-548-MOJIBAKE-FIX.md; source herness-ui-rs/src/room.rs (decode_output_bytes).",
+ "agent_impact": "no",
+ "agent_note": "не влияет: только декодирование вывода дочерних процессов WSL/python в room.rs; внешние контракты не менялись",
+ "revision": 2
+}

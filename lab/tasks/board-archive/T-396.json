@@ -1,0 +1,51 @@
+{
+ "id": "T-396",
+ "title": "Security P1: head candidate dispatch branch + tests before admission; HSJ3 authenticity wording not cryptographic proof",
+ "kind": "build",
+ "goal": "System audit H-017/H-018: loopmod KNOWN_TOOLS includes head but run_tool_g has no dispatch branch, registry candidate; keep candidate until branch/tests/policy parity evidence. HSJ3 CRC-chain is corruption detection not adversarial authenticity; don’t overclaim; host anchor/T-309 separate. No activation.",
+ "acceptance": "System audit 19.12; lead review; smallest tested slice; no new powers; no big migration; report/commit; see docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "executor-ui",
+ "impact": 3,
+ "cost": "S",
+ "tie": 967,
+ "created_at": "2026-12-19T01:58:30Z",
+ "claimed_at": "2026-12-19T11:41:23Z",
+ "finished_at": "2026-12-19T11:43:08Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-396-evidence/unittest-t396.log",
+   "rc": 0,
+   "sha256": "78a576aee0d9a255adbf0e746cf57809b979a27eb63d1528d3b8a2e01c56db91"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-396-evidence/test_t396_hsj3_honesty.py",
+   "sha256": "5cbea328cd9f0dafa78a893ea127980e9afc494b42179dcb09db8847b1abea02"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness\\bin\\hsj2.py",
+   "sha256": "e471e3f3693c09b28d1fb19ee80f03fba66df1f14a4f8e6bd06a3e933d3efc67"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-396-EXECUTOR.md",
+   "sha256": "65f5ffe88dcea206b7c1af98fa38fb54cab429fcce656f759e42152725bcf0be"
+  }
+ ],
+ "limitations": "Only HSJ3 wording; head KNOWN_TOOLS without dispatch branch remains candidate; no loopmod/run_tool_g changes, no activation.",
+ "reason": "HSJ3 authenticity honesty wording fixed (docstring + INTEGRITY_ONLY + 2/2 tests: corruption detection not proof of authenticity; T-309 host anchor separate). Head candidate dispatch branch NOT implemented (sealed loopmod untouched, candidate status preserved, no activation).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Core security/contract; no UI.",
+ "ui_evidence": "Backend security wording slice (no UI): unittest-t396.log 2/2 rc0; source C:/111/herness/bin/hsj2.py; report lab/reports/T-396-EXECUTOR.md.",
+ "agent_impact": "no",
+ "agent_note": "documentation/test wording for HSJ3 integrity format; не влияет на агентские контракты"
+}

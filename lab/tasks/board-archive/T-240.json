@@ -1,0 +1,77 @@
+{
+ "id": "T-240",
+ "title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
+ "kind": "research",
+ "goal": "D-92 M31 self-extension / ex legacy task-76",
+ "acceptance": "docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "M",
+ "tie": -30,
+ "created_at": "2026-12-15T22:40:16Z",
+ "claimed_at": "2026-12-16T15:25:34Z",
+ "finished_at": "2026-12-16T15:32:27Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-EXTENSION-MVP.md",
+   "sha256": "b3663205e23d410b7a4db4538f8e25527fa66f8a1cc81e2b269e2a07eda3845f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-lab\\PLAN-ALIGNED.md",
+   "sha256": "f9b58308de62ff687bebb68f2ac8dcd3539bdc6be2c427642215ce7aa7f96b61"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\TECH-SELECTION.md",
+   "sha256": "18543bd88426717094feb0d317e17cc2f4e3c85cfe4ff3e94b910bb8e7fe0e6d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
+   "sha256": "c63813ea2ba8bc928afebfde16f073036b79be3033621f87bc82c423f02e6e82"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\CELL-FORGE.md",
+   "sha256": "27e4fdb92ca0f96df1cf610d6240be1ef5937b9fb43cc2ba9b79fb72eee1cb2d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-SPAWN.md",
+   "sha256": "c4c19977bbbbb95f6b71d3b705daec6b947579d07ee8597290325939f508d282"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\111\\herness-ui-rs\\docs\\UI-MODULES.md",
+   "sha256": "2706ba9f144f93d27170b5dc55bb7ee12675681897f9811580f7751d19962c40"
+  },
+  {
+   "kind": "command",
+   "ref": "python3 tests/test_contracts.py — 59/59; allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем (регрессии не сломаны; код/UI не менялись)",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "git status/diff: изменён только docs/SELF-EXTENSION-MVP.md (+ lab/tasks result/board/worklist); core/bin/tests/ui/root не менялись",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 bin/allowlist_audit.py PASS; no new secrets/code; прежние gates/contracts 59/59",
+   "rc": 0
+  }
+ ],
+ "limitations": "T-240 — только спека (docs/SELF-EXTENSION-MVP.md), без кода/CLI/тестов phase 1 и без переписывания/деплоя; MVP не реализован, не активен, не production/G1. Предусловия: T-235 open (owner break-glass/watchdog/rescue/R1-R10 не готовы; R1 допускается только temp/staging до T-235); T-241/T-242 в текущем board — legacy blocked (T-241 части/DESIGN-0002; T-242 верификация стен V2), их критерий/владелец не подтверждены — нельзя считать verified walls без evidence (Q4); T-226/T-227 blocked (WASM/слоты/ui.edit/cell builder не входят в R1); T-137 ADR proposed, WASM/WASI не проверялся, Python audit-hook не граница безопасности; T-138/T-140/T-139 (GAS/GUS/llm.asm) вне scope. Owner decisions Q1-Q11 открыты (phase 1 target declarative UI-module; отдельный owner-auth на apply; temp-only до T-235; no auto-enable; capability one-shot; локальный PBKDF2; rollback/T-235; CLI/host request без active end-to-end; отдельный audit). Digest T-116 — не подпись; owner-auth локальный PBKDF2; canonicalization parity Python/Rust требует отдельного corpus; TOCTOU/race/audit fail/rollback fail/secret scan — риски для реализации phase 1. Активный root/GUI/state/история/ключи/intake/research не менялись; deploy/rebuild не выполнялись (QEMU держит acc.img); новые агенты/ячейки не создавались; docs/SELF-EXTENSION-MVP.md в активный root не задеплоен — отдельный blocker/решение владельца. Никаких обещаний «production/всё работает» без active/G1 и owner acceptance.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": "legacy:task-76",
+ "blocked_by": [
+  "T-137"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "id": "T-453",
+ "title": "P1 web_search Q15: query decomposition planner helper (deterministic split into subqueries/synonyms/negative terms with caps, pure no LLM) tests",
+ "kind": "fix",
+ "goal": "From OPEN-QUESTIONS Q15: pure core/web_query_plan.py: decompose query into <=N subqueries, synonyms/abbreviation dictionary, negative terms extraction, locale/operator-safe quoting, caps, provenance (why each subquery); deterministic tests typical ru/en and edge cases (empty, long, injection text treated data); no LLM/network; evidence/report.",
+ "acceptance": "Real tests temp fixtures/evidence/report; no live network/secrets/active root; honest PASS/PARTIAL; document limitations.",
+ "status": "done",
+ "owner": "executor-research",
+ "impact": 4,
+ "cost": "M",
+ "tie": 970,
+ "created_at": "2026-12-19T17:16:28Z",
+ "claimed_at": "2026-12-19T17:17:33Z",
+ "finished_at": "2026-12-19T17:18:59Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/test_t453_web_query_plan.py: 14/14 OK (en/ru queries, split, negative terms quoted/inline/word-internal-safe, synonyms+abbreviations variants with provenance, caps max_subqueries/max_terms_per_query/dropped, long query cap, operators neutralized vs allow_operators, quoted phrase/boolean dropped, injection suspected flag as data, control chars stripped, determinism)",
+   "rc": 0,
+   "sha256": "216d91685cc2ab17b8fc98f7a90c9e11561cd6e3f73e465f6b5a9d3f9a178667"
+  },
+  {
+   "kind": "command",
+   "ref": "sample plans: en_simple/ru_split_synonym/injection/operators with stats+flags",
+   "rc": 0,
+   "sha256": "6ec314e5ea0a898ce0eb0c9ca21268eba7e9876a3a8bf7e0822687279122bb0d"
+  },
+  {
+   "kind": "file",
+   "ref": "core/web_query_plan.py",
+   "sha256": "a28bbbe6232d4a7920fb0b39109aa911a8175baaaee3e734c45b7ce905fd7211"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t453_web_query_plan.py",
+   "sha256": "96a0339cdb298bf6c2378c12cda4e703e78e8faba69c23f00bcd539500476414"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-453-evidence/unittest-t453.log",
+   "sha256": "216d91685cc2ab17b8fc98f7a90c9e11561cd6e3f73e465f6b5a9d3f9a178667"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-453-evidence/sample-plans.json",
+   "sha256": "6ec314e5ea0a898ce0eb0c9ca21268eba7e9876a3a8bf7e0822687279122bb0d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-453-evidence/summary.json",
+   "sha256": "7cefa544feadd83677bcb76e3714965964897666dc10a20084003bbeb0bc89e5"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-453-EXECUTOR.md",
+   "sha256": "6241b581196cb808a76ed94285761805e1de11cca167cd80bf8c09e2bdb1717c"
+  }
+ ],
+ "limitations": "Pure in-memory planner not wired into wsr0/web_search_r0/Broker; no LLM/network. Synonym/abbreviation dictionaries are small static lists (no morphology); chunking is mechanical; injection flags are regex metadata only; locale param reserved.",
+ "reason": "Implemented core/web_query_plan.py deterministic decomposition: negative term extraction (quoted/token/inline, hyphenated words safe), segments->subqueries with term cap chunking and max_subqueries caps with dropped, term-focus, en/ru synonym+abbreviation variants, locale/operator-safe quoting and boolean connector dropping, provenance why/kind/group/order, injection flags data-only, stats. 14/14 tests.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Pure Python planner helper only; no UI change.",
+ "agent_impact": "yes",
+ "agent_note": "Agent-facing deterministic query plan contract (herness.web-query-plan.v1): subqueries with provenance, negative terms, cap stats and flags — no runtime wiring yet.",
+ "agent_evidence": [
+  "core/web_query_plan.py QueryPlan/plan_query schema herness.web-query-plan.v1",
+  "tests/test_t453_web_query_plan.py 14/14: positive en/ru/synonym/abbr/caps + negative operator-neutralization, injection-as-data, control chars, caps drop",
+  "lab/tasks/T-453-evidence/sample-plans.json"
+ ]
+}

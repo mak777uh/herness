@@ -1,0 +1,52 @@
+{
+ "id": "T-496",
+ "title": "P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)",
+ "kind": "research",
+ "goal": "From docs/research/DSH-PRINCIPLES-TO-HERNESS-TASKS-20261219.md (DSH docs/subsystems/schedule.md, master 9e7a095). Implement pure schedule semantics + tests: delivery targets session (existing; recheck archived), new_once (reserve Session id before first delivery; keep on retries/restart), new (persist pendingDelivery.targetSessionId before creation); missing target visible in management, reading task never activates session; fixed-rate new interval anchored at acceptance, name/prompt edit keeps anchor; downtime COALESCES missed intervals rather than replaying; kinds after/at/every/daily/weekly/cron/rrule with zone; malformed storage/unsupported version rejects before activation; storage versioning compatibleVersions. Temp tests, no live timers, report/evidence. SPLIT (audit): part A storage/versioning/reject-before-activation; part B targets session/new_once/new + delivery records; part C recurrence after/at/every/daily/weekly/cron/rrule anchors/coalescing. Do A+B first, C separate pass.",
+ "acceptance": "Tests temp/no live network; report/evidence/commit; honest PASS/PARTIAL.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 3,
+ "cost": "M",
+ "tie": 980,
+ "created_at": "2026-12-19T19:06:33Z",
+ "claimed_at": "2026-12-19T19:14:37Z",
+ "finished_at": "2026-12-19T19:14:50Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/schedule_semantics.py",
+   "sha256": "13ac182ce2965585c7e6bcf085e45ff56e171c77a62f5e3a8166609db4692ee0"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t496_schedule_semantics.py",
+   "sha256": "943862bc04ccd8c1162e921012a036df730f6fc4f1cdeb7b3060fff23339016b"
+  },
+  {
+   "kind": "test",
+   "ref": "python tests/test_t496_schedule_semantics.py -> 5 tests OK",
+   "rc": 0
+  }
+ ],
+ "limitations": "Pure helper NOT wired to herness-ui ScheduleItem / runtime timer (which still has Once/EveryMinutes/Daily only). cron/rrule only expression validation; next-occurrence computation absent. daily/weekly due_occurrence returns True placeholder. No storage file I/O (caller passes dict/JSON string). Reservation is only logical id strings (no actual session creation). No delivery execution/receipts persistence beyond lastDelivery field. Goal says part C separately; this is A+B + every coalescing.",
+ "reason": "Implemented pure schedule semantics slice for T-496 parts A storage/versioning/reject-before-activation and B delivery targets/reservation + every anchor/coalescing from DSH docs/subsystems/schedule.md. Added core/schedule_semantics.py and tests (5/5 OK). T-496 claimed lead -> PARTIAL (not wired to UI/runtime; cron/rrule actual occurrence computation not implemented, daily/weekly due_occurrence stubbed True placeholders; no persistence layer; not full DSH semantics).",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend/research semantics; no UI changes",
+ "agent_impact": "yes",
+ "agent_note": "new pure module core/schedule_semantics.py; no existing contract/UI/runtime changed (separate additive helper); herness-ui schedule.rs untouched; tests temp stdlib only",
+ "agent_evidence": [
+  "contract: core/schedule_semantics.py functions load_store/validate_store/dump_store/create_task/edit_task/reserve_session/due_occurrence/acknowledge/missing_target_visible; dict store unit schedule v2 compatibleVersions [1,2]; kinds after/at/every/daily/weekly/cron/rrule (cron/rrule expression stored+validated non-empty only)",
+  "schema: store {unit:{name:schedule,version:2},compatibleVersions:[1,2],tasks:{id:row}}; row fields id/title/prompt/kind/target/time_zone/enabled/createdAt/lastDelivery + timing; dump_store stable sorted json",
+  "positive: tests/test_t496_schedule_semantics.py 5/5 OK — absent/malformed/unsupported reject; new_once reservation kept on retry/dump/load; new pendingDelivery reuse; every anchor=acceptance, name/prompt edit keeps anchor, every_seconds change resets anchor to edit time; due_occurrence returns ONE latest missed coalesced (1360 not list), acknowledge moves anchor; at/after due and disable; missing target visible; dump/load stable",
+  "negative: malformed JSON, wrong unit version 999, key mismatch, invalid kind → ScheduleError codes malformed-storage/unsupported-version/invalid-row before activation; reading never creates/activates sessions; disabled row not due"
+ ],
+ "revision": 2,
+ "auto": true
+}

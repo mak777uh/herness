@@ -1,0 +1,52 @@
+{
+ "id": "T-511",
+ "title": "Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download",
+ "kind": "research",
+ "goal": "From the-shop/weightscan (MITNC-1.0): zero-download preflight of GGUF/SafeTensors via HTTP Range (headers/offset tables/anomalous ranges); trailing-byte/inter-tensor artifact scanning; sandboxed chat-template fuzzing; pull-time guard. Research-only evaluation for herness: which parts apply to local models/cache/tool fetchers, license must stay MITNC flow-down attribution preserved. Deliver design/doc + pure prototype/tests in temp no live downloads, or rejection with reasons.",
+ "acceptance": "Research doc with pinned commit/license, threat model, applicability to herness (default none / opt-in), pure test prototype if useful; no weights downloaded, no live network; evidence/commit; honest PASS/PARTIAL/REJECT.",
+ "status": "done",
+ "owner": "lead",
+ "impact": 3,
+ "cost": "M",
+ "tie": 980,
+ "created_at": "2026-12-19T20:06:07.746847Z",
+ "claimed_at": "2026-12-19T20:15:16Z",
+ "finished_at": "2026-12-19T20:15:16Z",
+ "prereg": null,
+ "verdict": "PARTIAL",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "core/weight_preflight.py",
+   "sha256": "7d217393eea4a5de2f096c4ac180d25179aa091a3aad6cb4a6e0465cfbc60610"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_t511_weight_preflight.py",
+   "sha256": "d604a4bbe50ef9f70fa4816bb6dab748fcaabc94d690f309b894a777550ee4a2"
+  },
+  {
+   "kind": "test",
+   "ref": "python tests/test_t511_weight_preflight.py -> 5 tests OK",
+   "rc": 0
+  }
+ ],
+ "limitations": "Pure helper only — NOT wired into herness model download/cache/tool fetchers; no real HTTP Range client/network (caller must supply bytes); GGUF metadata parsing (strings/KV/alignment/quant tensor naming) not implemented — only 24-byte header and caller-supplied tensor descriptors; SafeTensors reads JSON-only prefix with no encryption/zip/pickle handling; tail scan is heuristic substring lookup only; not a malware verdict; no chat-template fuzzing, no pickle VM, no CI/drift, no Qwen/other weight model tests; upstream code concepts only, no copied code.",
+ "reason": "Implemented pure zero-download preflight prototype for T-511 from the-shop/weightscan concept (MITNC-1.0): header/offset parsing with range-only inputs (no I/O, no fetch): GGUF magic/version/counts + tensor-layout anomaly checks; SafeTensors header JSON + data_offsets bounds/trailing checks; trailing-byte embedded executable/archive heuristics. Tests 5/5 OK. Claimed lead -> PARTIAL: it is not wired into any downloader/cache; no actual HTTP Range client; no chat-template Jinja sandbox/pickle/Ollama/OCI checks; no real weights tested.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "backend research only",
+ "agent_impact": "yes",
+ "agent_note": "new pure helper core/weight_preflight.py + tests/test_t511_weight_preflight.py; no runtime agents/contracts changed (not wired)",
+ "agent_evidence": [
+  "contract: core/weight_preflight.py plan_gguf_header()->RangePlan; parse_gguf_header(24 bytes)->{magic,version,tensor_count,metadata_count}; check_gguf_tensor_layout(tensors,file_size,data_start)->{ok,issues,tensor_count,file_size,covered_bytes}; parse_safetensors_header_json(prefix,file_size,expected_data_offset)->{ok,issues,header_bytes,data_offset,tensor_count,file_size}; scan_tail_tail(data,max_tail)->{ok,found,text_hits}; zero_download_preflight(kind,ranges)->dict or PreflightError",
+  "schema: pure dict results; PreflightError typed; no I/O/network; derived concept from upstream MITNC-1.0 with attribution in module docstring; no upstream code copied verbatim",
+  "positive: tests/test_t511_weight_preflight.py 5/5 OK — GGUF v3 header parse; bad magic/version/short/implausible counts refused; layout ok/overlap/trailing-bytes/out-of-range detected; SafeTensors header parse and data_offsets range check; tail scan PE/powershell hits; zero_download_preflight gguf-header ok",
+  "negative: PreflightError for bad magic/version/short/implausible/negative offset/bad header json/short prefix/unknown kind; tail scan empty data -> ok False; tail with MZ -> found PE; text powershell -> text_hits"
+ ],
+ "revision": 2,
+ "auto": true
+}

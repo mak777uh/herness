@@ -1,0 +1,67 @@
+{
+ "id": "T-415",
+ "title": "Coordination state fail-closed/CAS/idempotent events/lost-wakeup + task_loop multi-file fault matrix",
+ "kind": "fix",
+ "goal": "F-05/F-33/F-27. Corrupt state -> CONFLICT/quarantine not empty; single-writer/CAS; seen updated only with recoverable events/report; idempotent event ID; Escape Markdown subject; fault injection attempt/question/board/history; operation ID/recovery. Prior T-391/T-394 separate UI scope.  Wide audit v2 §12.9/12.10: recovery matrix, idempotent operation IDs; file ownership/base HEAD/context rev before dispatch; conflict stops auto-merge; no last-write-wins; semantic compatibility not textual no-merge-conflict.",
+ "acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "L",
+ "tie": 960,
+ "created_at": "2026-12-19T04:50:12Z",
+ "claimed_at": "2026-12-19T06:54:43Z",
+ "finished_at": "2026-12-19T07:00:45Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "tests/t415_coordination_cases.py 16/16 ok; tests/coordination_cases.py 6/6 ok; tests/t415_task_loop_faults.py 6/6 ok; py_compile ok",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "docs/COORDINATION-FAILCLOSED-R1.md",
+   "sha256": "7eb6f9d9cd7e8908430eca58d8c42f1b7a65d1724d5f2b1db0d41bce232fb314"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-415-COORDINATION.md",
+   "sha256": "ce7b02a04731d8126cb6faeee1533a0903fd169c7c42c3d0f7fa2e7e0fcf3ce2"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-415-COORDINATION.json",
+   "sha256": "b7724de1c388cffee78fb691a838d8bdc857c7d1203c898b93914aa2c5123b19"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-415-evidence/summary.json",
+   "sha256": "88866dd90cc83e7079e9de7f20a140c11ca4c71e6d4992c2543a0b56bd76032d"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-415-evidence/t415-coordination-tests.log",
+   "sha256": "db521d6e8f9d0c70a457fe95bdd1d07bdae832d3e6d47ad0293c052bf2903186"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-415-evidence/existing-coordination.log",
+   "sha256": "3d5f590eb39d99d5e2c2df1ae090cd84b02a4bc6f2f063d7e34f3db72b6db3ab"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-415-evidence/task-loop-fault-matrix.log",
+   "sha256": "7b70b177531cbc4e0b2d702e17c7d41446872179d544acda88bc7928b45dc9cd"
+  }
+ ],
+ "limitations": "T-415 coordination hardening in core/coordination.py: corrupt/invalid state raises CoordinationConflict CONFLICT + unique quarantine copy, original intact and retries keep conflict (no empty seen/replay); state.json.lock O_CREAT|O_EXCL own-token single-writer -> CoordinationLocked LOCKED no writes/foreign lock preserved; CAS expected original state bytes before replace -> external change CONFLICT no overwrite; commit order events (atomic idempotent dedupe, deterministic event_id ce-sha256, conflicting/corrupt events CONFLICT) -> report (Markdown escaping) -> CAS state, seen/revision only after durable events+report; injected events failure leaves state/report absent and retry reports new; injected report failure state unchanged and retry re-reports; read-only preserved; normal sync keys plus status/revision/event_ids. task_loop fault matrix tests/t415_task_loop_faults.py 6/6: AttemptLog.append failure (propagates, lock released, board disk claimed, no attempts/question, no false final), QuestionQueue.save failure before board (disk claimed, no question), TaskBoard.save failure after question (documented partial window: question on disk, board disk claimed, no false final), TaskBoard.save failure after finish (disk claimed/no durable verdict), TaskHistoryStore.save failure on unread ack (unread remains, disk claimed). Limitations: task_loop cross-file transaction/operation IDs/recovery remain unimplemented; matrix exposes F-27 residual windows, only fail-closed no false final/lock release tested; coordination lock lacks stale-owner heartbeat/recovery; quarantine requires operator; legacy event rows without event_id conflict/no migration; no new powers; ui_impact=no; active prod/root untouched.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Coordination/transaction backend; no UI."
+}

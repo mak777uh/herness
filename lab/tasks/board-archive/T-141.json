@@ -1,0 +1,108 @@
+{
+ "id": "T-141",
+ "title": "D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS",
+ "kind": "build",
+ "goal": "D-92 M7/M32 API provider / law-aware cells (strategic)",
+ "acceptance": "docs/API-PROVIDER-LAW.md + docs/UNION-LAYER.md; herness.provider.v1 read-only: signed manifest/health, cell (один гражданин) passport, law stack read, policy.evaluate dry-run, bridges.check; owner-signed capability (не /auth); reuse parts/nomos (chain/compat/stack) и parts/lexspec; no family/domus/territory/country semantics in v0 (future union layer T-146); no writes/shell/network/self-mod; fail-closed CONFLICT/UNDETERMINED; tests/negative; GAS/GOS coordination; no active root/UI/state; no legal-validity claims",
+ "status": "done",
+ "owner": "herness-dev",
+ "impact": 5,
+ "cost": "L",
+ "tie": -27,
+ "created_at": "2026-12-16T15:33:34Z",
+ "claimed_at": "2026-12-16T16:03:48Z",
+ "finished_at": "2026-12-16T16:17:14Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "command",
+   "ref": "python3 tests/provider_cases.py — 37/37 (WSL, cryptography 46; citizen-only; temp loopback; negative tests; no writes)",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 tests/test_contracts.py — 61/61 (WSL); Windows 61/61 (T-141 helper skip без cryptography; CI selftest ставит cryptography)",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "python3 bin/test_manifest.py --check — 151 Python + 4 Rust; allowlist_audit PASS; activation_guard --allow-dirty 0 проблем",
+   "rc": 0
+  },
+  {
+   "kind": "command",
+   "ref": "T-141: reuse parts/nomos (Registry.load + stack.check_stack/compat) и parts/lexspec (lexcheck.analyze_file) без копирования; law_stack_digest/policy_digest; CONFLICT/UNDETERMINED/gaps/lexspec/open/liveness → deny; /auth,/deed,/run,/bridges/open,/law/adopt отсутствуют; owner-signed Ed25519 capability; manifest/health signed; no store writes",
+   "rc": 0
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\__init__.py",
+   "sha256": "0ce946cbb41015a2fbdd0c5806de950445e84dfcbded4ac3d6ab1572d8d6860d"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\errors.py",
+   "sha256": "6454b67fec20a466e98d56c8db8e83002d352ee90369cedc7966c493b6cf54d4"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\crypto.py",
+   "sha256": "bfa7241d572e7e95a95da02d1fc7f3eb8a64fd73716297df65125910876897a4"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\law.py",
+   "sha256": "fc98f13e9e61acf42b0fa7696e3229957113b51ddaa22f1d26e5a6ffadf18e19"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\provider\\server.py",
+   "sha256": "3b22c5cac8e9af28dbb9a23f530774c0ba1b84a6a82a57eb3ae856cfd115ef46"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\herness_provider.py",
+   "sha256": "1c7aea31ecdf576bfe96c73b5417d5c090c798b81c3192069b212ddcd64fcf40"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\provider_cases.py",
+   "sha256": "8e51b22d4499a6205ac0ada51a93030334a60bddcb9052914c126bc8c5092bfb"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+   "sha256": "ff14e129029257bae8fb70123a1dd6e02e05f294fe8b327cdddb0ff56968cd3f"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\API-PROVIDER-LAW.md",
+   "sha256": "55b7a57055239ce0c067a8329ffb36dd3fc10a414028427c5104b18fddc62deb"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\COMPATIBILITY-GAS.md",
+   "sha256": "a3efe22baae5929bea73b4c63bbf82e340e71abdf3fc716dc871ff940e90e736"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\UNION-LAYER.md",
+   "sha256": "ee3e91ec4fbe8fbfaf4bc6f8f5c9d6527bba2c93b354a844f96d958aeda01dab"
+  },
+  {
+   "kind": "file",
+   "ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\.github\\workflows\\gates.yml",
+   "sha256": "c2e23addf84c69e2f7304829fd9a95e9c74f109a1c5e6d9569cb305a9bd061fc"
+  }
+ ],
+ "limitations": "T-141 v0 — read-only law-aware API sidecar (provider/ + bin/herness_provider.py), не UI/ядро. Работает только loopback HTTP (127.0.0.1; внешняя сеть/host отвергаются), без TLS/mTLS; owner-signed Ed25519 capability проверяется по owner_pub, но нет replay/nonce-кэша, отзыва ключей, HSM/PQ и распределённого аудита; один owner pubkey/один provider key; v0 не пишет audit/deed. Только ячейка citizen (kind=citizen, parent=null); union слой/семейство/территория/страна — future T-146 (docs/UNION-LAYER.md), в v0 отвергаются. nomos: Registry.load + stack.check_stack/compat (pinned parts), lexspec: analyze_file (pinned); территориальная chain/Union не используется (citizen-only); T-142 — law→software pilot, T-143 — GAS/GOS compat kit, T-144 — VecDHT; v0 их не заменяет. GAS/GOS: /auth не доверяется, /deed не используется как proof, /run отсутствует, /v1/bridges/open отсутствует; внешний GAS/GRE/GOS не подключался, сертификация совместимости не заявлена; /deed/audit/tasks/artifacts/surface не реализованы. Канонизация для подписей — sorted compact JSON, не полный RFC 8785/JCS corpus (T-143/крипто). Law-результат — структурная проверка объявленных атомов, не юридическая сила/полнота/суд/cross-jurisdiction (not_claimed в каждом ответе); gaps fail-closed. Тесты WSL 37/37; Windows test_contracts 61/61 с skip T-141 helper (нет cryptography), CI selftest добавлена cryptography==46.0.5; активные root/GUI/state/история/ключи/intake не менялись; deploy/rebuild не выполнялись; новых агентов/ячеек нет; docs/API-PROVIDER-LAW.md + COMPATIBILITY-GAS.md добавлены, docs/UNION-LAYER.md (T-147) учтён; T-141 не заявляет production/G1 и legal validity.",
+ "reason": null,
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [
+  "T-240",
+  "T-235"
+ ]
+}

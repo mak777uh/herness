@@ -1,0 +1,73 @@
+{
+ "id": "T-543",
+ "title": "P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)",
+ "kind": "fix",
+ "goal": "Implement pure core/jsonl_atomic.py: AtomicJsonl(base): append_line(obj) with advisory lock (msvcrt/fcntl), fsync, reject non-newline terminated tail (no rewrite) like web_cache.append; read_valid_lines() skipping torn last line; truncate_torn_tail() optional explicit; deterministic threaded/process tests; docs; no runtime wiring.",
+ "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+ "status": "done",
+ "owner": "executor-code",
+ "impact": 4,
+ "cost": "M",
+ "tie": 830,
+ "created_at": "2026-12-20T00:36:56Z",
+ "claimed_at": "2026-12-20T00:45:41Z",
+ "finished_at": "2026-12-20T00:51:30Z",
+ "prereg": null,
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-543-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "036d136c41dc9da58982bd794b0007d41a8dc2ffe1bd89e05c6ffc90901288fb"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-543-evidence/determinism.log",
+   "rc": 0,
+   "sha256": "d8901d05d39caae51171a98ff92ab13b7a7aa41b0aca61867219be29ed08e0c5"
+  },
+  {
+   "kind": "file",
+   "ref": "core/jsonl_atomic.py",
+   "sha256": "71bdfd0c4d298bf434fd9715da122dffff927a0b7e35628a78a159539cc98046"
+  },
+  {
+   "kind": "file",
+   "ref": "tests/test_jsonl_atomic.py",
+   "sha256": "d2c57655f19347fbd34211104c0dfbbc36b48082c8f77c3f34ab8c4021dc1f90"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/JSONL-ATOMIC-R0.md",
+   "sha256": "4cc8fb12b0a215240cdf4df12008baaf68acc2c020589c5248d278eab3a95570"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-543-evidence/diff.patch",
+   "sha256": "b94b4deed4e69c347acad1debdf3e8d1317df6416f625d29ba9b3372d64cc049"
+  },
+  {
+   "kind": "report",
+   "ref": "lab/reports/T-543-jsonl-atomic.md",
+   "sha256": "25aa18dc9195d71ad2ecb52ee288d1b28a150b654a726619da6005ec1152833d"
+  }
+ ],
+ "limitations": "Pure helper, no runtime wiring, no network/active root; POSIX flock branch unexecuted on this Windows host; fsync on target fd only (no parent dir fsync); torn middle line followed by newline reported invalid and skipped, not repaired; not tamper-evident; lock-respecting writers on local filesystem assumed.",
+ "reason": "Pure core/jsonl_atomic.py AtomicJsonl implemented: append_line with advisory lock (msvcrt/fcntl), O_BINARY+setmode byte-exact writes, fsync, torn-tail refusal without rewrite; read_valid_lines/scan skip torn/invalid lines; explicit truncate_torn_tail recovery; 22 temp-dir tests rc0 (3x deterministic) incl. 8-thread and 4-process concurrency.",
+ "question": null,
+ "controls": null,
+ "trace_id": null,
+ "blocked_by": [],
+ "ui_impact": "no",
+ "ui_note": "Backend helper; no UI",
+ "agent_impact": "yes",
+ "agent_note": "Docs note docs/JSONL-ATOMIC-R0.md for the generic atomic JSONL helper; no runtime or behavior changes.",
+ "agent_evidence": [
+  "contract: AtomicJsonl(base).append_line(obj) lock+fsync, rejects tail without newline (TornTailError), read_valid_lines skips torn tail, optional truncate_torn_tail",
+  "positive: python -B -m unittest tests.test_jsonl_atomic -v -> Ran 22 tests OK rc0; determinism.log 3 whole-module runs OK",
+  "negative: torn tail (fragment, parseable without newline, mid-UTF-8, huge) refused append without rewrite; NaN/Inf/cyclic/opaque values raise JsonlError and never create the file",
+  "schema: temp dirs only; no edits to existing runtime modules; Windows newline translation (os.open text-mode fd producing CRLF) fixed via O_BINARY+setmode"
+ ],
+ "revision": 3
+}
