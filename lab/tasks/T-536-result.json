@@ -1,0 +1,42 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing bridge egress boundary now refuses special IP literals in allowlist prior to fetch; default/allowlist unchanged for other hosts.",
+  "agent_evidence": [
+    "contract: lab/reports/T-536-EXECUTOR.md NetworkBridge blocked-ip before capability/backend",
+    "positive: public literal exact allowlist fake fetch; existing bridge/facade/e2e 20 tests",
+    "negative: private/loopback/link-local/mapped/reserved IPv4+IPv6 deny both modes zero backend calls",
+    "schema: existing BridgeResponse refused/blocked-ip; API unchanged"
+  ],
+  "reason": "Explicit allowlist of private or otherwise special IP literal no longer permits backend dispatch; 2 deterministic controls (22 subtests) and 20 existing tests pass offline.",
+  "limitations": "DNS names, resolution/rebinding, redirects or real network not checked or changed. Existing facade already had literal check; bridge now enforces it independently.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-536-evidence/unittest.log",
+      "sha256": "6e934b0348f44bdc9b159b60fb140b1945216439356d38937cceb4e660552e2b",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-536-evidence/regressions.log",
+      "sha256": "b6b60d19db61acffea1e2b825b28cb4050e63239c0efd10294b843ef0f3cb4e8",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/network_bridge.py",
+      "sha256": "520c4462b61b6cc827259a0172eee4a6cef43a82eb9e3721ac11466a3925c4f0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t536_bridge_ip_literals.py",
+      "sha256": "00562eca4b962390062b736d9f1984dd6bd21fc39b543f71bf01fb20af84a44c"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-536-EXECUTOR.md",
+      "sha256": "901adf92fb243d8240dcfaf4538fee0a4ae87f5e492bc94cffab44b21c78b5f6"
+    }
+  ]
+}

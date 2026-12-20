@@ -135,6 +135,16 @@ class NetworkBridge:
             return self._refuse("bad-url", "only http(s) URL without credentials allowed")
         if host not in self.allowlist:
             return self._refuse("host-not-allowed", f"host not in allowlist: {host}")
+        # A literal private/special IP host must never be network-reachable
+        # merely because an operator added it verbatim to allowlist. Names
+        # still need a DNS-aware fetcher (this helper does no DNS lookup).
+        import ipaddress
+        try:
+            addr = ipaddress.ip_address(host.rstrip("."))
+        except ValueError:
+            addr = None
+        if addr is not None and (addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast or addr.is_unspecified):
+            return self._refuse("blocked-ip", "IP literal is not a public unicast address")
         if self.capability_check is not None:
             try:
                 decision = self.capability_check(request.agent_id, request.task_id, request.capability, request.url)

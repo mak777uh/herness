@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:27:08Z",
+"updated_at": "2026-12-20T00:28:20Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12565,35 +12565,9 @@
 },
 {
 "id": "T-535",
-"title": "P1 code: add reproducibility runner bin/run_bridge_checks.py — one shell entry runs all bridge/facade/capability/egress policy tests offline with summary pass/fail counts + evidence log; no network",
+"title": "P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network",
 "kind": "fix",
-"goal": "Create bin/run_bridge_checks.py (Python) that runs a fixed list of offline unit tests via python -m unittest with PYTHONPATH=repo root: test_t484_network_bridge, test_t520_web_search_facade, test_network_bridge_cli, test_t525_bridge_facade, test_t526_bridge_capability, test_t531_bridge_capability_integration, test_t533_bridge_end_to_end, test_t455_web_egress_policy; prints summary per suite + total; returns nonzero on failure. Run, save lab/tasks/T-535-evidence/bridge-checks.log, docs note; no runtime change.",
-"acceptance": "Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.",
-"status": "open",
-"owner": null,
-"impact": 4,
-"cost": "S",
-"tie": 860,
-"created_at": "2026-12-20T00:27:08Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend tests; no UI"
-},
-{
-"id": "T-536",
-"title": "P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?",
-"kind": "fix",
-"goal": "T-520 found web_egress_policy.check_url_hop does not reject private IP literals in allowlist host; NetworkBridge only host string. Add unit tests in tests/test_t484_network_bridge.py (or new test) asserting NetworkBridge with allowlist {\"169.254.169.254\"} should refuse private IP literal before backend? If implementation currently allows, add check `_host_of` refuses ipaddress.ip_address private/loopback/link-local; do not break existing 9 tests; no defaults change; tests/evidence/report.",
+"goal": "Create bin/run_bridge_checks.py (Python) running offline tests via python -m unittest with PYTHONPATH=repo root: test_t484_network_bridge, test_t520_web_search_facade, test_network_bridge_cli, test_t525_bridge_facade, test_t526_bridge_capability, test_t531_bridge_capability_integration, test_t533_bridge_end_to_end, test_t455_web_egress_policy, test_t536_bridge_ip_literals; prints per-suite summary + total; nonzero on failure. Run, save lab/tasks/T-535-evidence/bridge-checks.log, docs note; no runtime change.",
 "acceptance": "Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.",
 "status": "claimed",
 "owner": "executor-code",
@@ -12601,7 +12575,7 @@
 "cost": "S",
 "tie": 860,
 "created_at": "2026-12-20T00:27:08Z",
-"claimed_at": "2026-12-20T00:27:08Z",
+"claimed_at": "2026-12-20T00:28:20Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -12615,6 +12589,69 @@
 "ui_impact": "no",
 "ui_note": "Backend tests; no UI",
 "revision": 1
+},
+{
+"id": "T-536",
+"title": "P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?",
+"kind": "fix",
+"goal": "T-520 found web_egress_policy.check_url_hop does not reject private IP literals in allowlist host; NetworkBridge only host string. Add unit tests in tests/test_t484_network_bridge.py (or new test) asserting NetworkBridge with allowlist {\"169.254.169.254\"} should refuse private IP literal before backend? If implementation currently allows, add check `_host_of` refuses ipaddress.ip_address private/loopback/link-local; do not break existing 9 tests; no defaults change; tests/evidence/report.",
+"acceptance": "Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.",
+"status": "done",
+"owner": "executor-code",
+"impact": 4,
+"cost": "S",
+"tie": 860,
+"created_at": "2026-12-20T00:27:08Z",
+"claimed_at": "2026-12-20T00:27:08Z",
+"finished_at": "2026-12-20T00:27:48Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-536-evidence/unittest.log",
+"rc": 0,
+"sha256": "6e934b0348f44bdc9b159b60fb140b1945216439356d38937cceb4e660552e2b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-536-evidence/regressions.log",
+"rc": 0,
+"sha256": "b6b60d19db61acffea1e2b825b28cb4050e63239c0efd10294b843ef0f3cb4e8"
+},
+{
+"kind": "file",
+"ref": "core/network_bridge.py",
+"sha256": "520c4462b61b6cc827259a0172eee4a6cef43a82eb9e3721ac11466a3925c4f0"
+},
+{
+"kind": "file",
+"ref": "tests/test_t536_bridge_ip_literals.py",
+"sha256": "00562eca4b962390062b736d9f1984dd6bd21fc39b543f71bf01fb20af84a44c"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-536-EXECUTOR.md",
+"sha256": "901adf92fb243d8240dcfaf4538fee0a4ae87f5e492bc94cffab44b21c78b5f6"
+}
+],
+"limitations": "DNS names, resolution/rebinding, redirects or real network not checked or changed. Existing facade already had literal check; bridge now enforces it independently.",
+"reason": "Explicit allowlist of private or otherwise special IP literal no longer permits backend dispatch; 2 deterministic controls (22 subtests) and 20 existing tests pass offline.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend tests; no UI",
+"agent_impact": "yes",
+"agent_note": "Agent-facing bridge egress boundary now refuses special IP literals in allowlist prior to fetch; default/allowlist unchanged for other hosts.",
+"agent_evidence": [
+"contract: lab/reports/T-536-EXECUTOR.md NetworkBridge blocked-ip before capability/backend",
+"positive: public literal exact allowlist fake fetch; existing bridge/facade/e2e 20 tests",
+"negative: private/loopback/link-local/mapped/reserved IPv4+IPv6 deny both modes zero backend calls",
+"schema: existing BridgeResponse refused/blocked-ip; API unchanged"
+],
+"revision": 2
 }
 ]
 }
