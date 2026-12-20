@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -193,3 +194,81 @@ def verify_against_witness(journal: CheckpointLog | str | Path, store: WitnessSt
         return {"ok": False, "code": code, "expected_seq": last["seq"], "expected_root": last["root"], "actual_seq": head.seq, "actual_root": head.root}
     except (CheckpointError, OSError, ValueError):
         return {"ok": False, "code": "invalid-or-unreadable-input", "expected_seq": None, "actual_seq": None}
+
+
+# T-551: trust anchor must be remembered OUTSIDE journal+store, not just a copy
+# alongside them. The helper files below self-digest for accidental corruption;
+# this is NOT signer authentication against an attacker able to rewrite the anchor too.
+_TRUSTED_SCHEMA = "herness.journal-checkpoint.trusted-anchor.v1"
+
+
+def trusted_anchor_digest(obj: dict) -> str:
+    body = {k: v for k, v in obj.items() if k != "anchor_digest"}
+    return _entry_digest(body)
+
+
+def make_trusted_anchor(root: str, seq: int) -> dict:
+    if not isinstance(root, str) or not _HEX.fullmatch(root): raise WitnessStoreError("trusted root must be SHA-256 lowercase hex")
+    if type(seq) is not int or seq < 1: raise WitnessStoreError("trusted seq must be positive int")
+    obj = {"schema": _TRUSTED_SCHEMA, "root": root, "seq": seq}
+    obj["anchor_digest"] = trusted_anchor_digest(obj)
+    return obj
+
+
+def write_trusted_anchor(path: str | Path, obj: dict, *, exclusive: bool = True) -> Path:
+    """Write a self-digested anchor; exclusive create by default (no silent overwrite).
+
+    Filesystem ACL/owner identity and secure custody are caller responsibility.
+    Passing an untrusted journal head here defeats the trust boundary.
+    """
+    if not isinstance(obj, dict) or obj.get("schema") != _TRUSTED_SCHEMA or set(obj) != {"schema", "root", "seq", "anchor_digest"}:
+        raise WitnessStoreError("invalid trusted-anchor shape")
+    validated = make_trusted_anchor(obj.get("root"), obj.get("seq"))
+    if obj["anchor_digest"] != validated["anchor_digest"]: raise WitnessStoreError("trusted anchor digest mismatch")
+    raw = (json.dumps(validated, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+    target = Path(path); target.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL if exclusive else os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    fd = os.open(target, flags | getattr(os, "O_BINARY", 0), 0o600)
+    try:
+        if os.write(fd, raw) != len(raw): raise OSError("short trusted-anchor write")
+        os.fsync(fd)
+    finally: os.close(fd)
+    return target
+
+
+def read_trusted_anchor(path: str | Path) -> dict:
+    try: raw = Path(path).read_bytes()
+    except OSError as exc: raise WitnessStoreError("trusted anchor unavailable") from exc
+    try: obj = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc: raise WitnessStoreError("trusted anchor malformed") from exc
+    if not isinstance(obj, dict) or obj.get("schema") != _TRUSTED_SCHEMA or set(obj) != {"schema", "root", "seq", "anchor_digest"}:
+        raise WitnessStoreError("trusted anchor fields/schema mismatch")
+    validated = make_trusted_anchor(obj.get("root"), obj.get("seq"))
+    if not isinstance(obj["anchor_digest"], str) or not hmac.compare_digest(obj["anchor_digest"], validated["anchor_digest"]):
+        raise WitnessStoreError("trusted anchor digest mismatch")
+    return validated
+
+
+def verify_against_trusted_anchor(journal: CheckpointLog | str | Path, store: WitnessStore, expected_root: str, expected_seq: int) -> dict:
+    """Require verified journal+witness chain AND match to caller's trusted anchor.
+
+    ``expected_root/expected_seq`` must come from trustworthy storage outside
+    journal and witness writer's control. An attacker rewriting both files
+    consistently to another root/seq is refused. An older valid prefix cannot
+    pass the trusted seq/root check. No automatic repin/blessing here.
+    """
+    if isinstance(expected_seq, bool) or type(expected_seq) is not int or expected_seq < 1 or not isinstance(expected_root, str) or not _HEX.fullmatch(expected_root):
+        raise WitnessStoreError("trusted anchor requires valid expected_root and positive expected_seq")
+    result = verify_against_witness(journal, store)
+    if not result.get("ok"):
+        return result
+    anchors = {"expected_seq": expected_seq, "expected_root": expected_root, "actual_seq": result["actual_seq"], "actual_root": result["actual_root"]}
+    if result["actual_root"] == expected_root and result["actual_seq"] == expected_seq:
+        return {**result, "ok": True, "code": "ok", **anchors}
+    if result["actual_seq"] < expected_seq:
+        code = "trusted-rollback-or-prefix"
+    elif result["actual_seq"] > expected_seq:
+        code = "seq-not-trusted-anchor"
+    else:
+        code = "root-not-trusted-anchor"
+    return {**result, "ok": False, "code": code, **anchors}

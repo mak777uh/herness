@@ -30,3 +30,18 @@ result = verify_against_witness(log, store)  # {"ok": True, "code": "ok", ...} o
 **Limit:** self-sealing, not signer-authenticated. An attacker who can rewrite BOTH files (journal and witness) can produce consistent forgeries. Rolling witness back to a valid prefix can also evade the current-latest comparison and be re-pinned without a retained external anchor. Path discipline is not an ACL/permissions guarantee. No runtime/network/real keys.
 
 T-550 contract evidence: `tests/test_journal_witness_api_contract.py` 5 tests; combined T-541+T-545+T-550 regression **15 tests OK, 1 skipped** (existing symlink test where privilege unavailable), see `lab/tasks/T-550-evidence/`.
+
+
+## T-551: trusted external expected head against coordinated rewrite
+
+```python
+from core.journal_witness_store import make_trusted_anchor, write_trusted_anchor, read_trusted_anchor, verify_against_trusted_anchor
+anchor = make_trusted_anchor(trusted_root, trusted_seq)  # obtain values independently first
+write_trusted_anchor(anchor_path_outside_journal_and_witness, anchor)  # exclusive create, fsync
+verified = verify_against_trusted_anchor(log, witness_store, expected_root, expected_seq)
+# ok only with verified witness chain + journal exact head match AND external trusted anchor match
+```
+
+The trusted anchor is supplied separately from the witness store (not loaded automatically from a path). If an attacker consistently replaces both checkpoint journal and witness chain at a new root, the basic witness comparison can still see a matching local pair, but the anchored verification returns `root-not-trusted-anchor` for unchanged seq or `seq-not-trusted-anchor` for a rewritten higher seq. A valid rollback prefix (journal and even witness rolled back) returns `trusted-rollback-or-prefix` if a truncated pair happens to agree, or existing per-file `truncated-or-rollback`/`journal-ahead-of-witness` code. Legitimate growth needs explicit owner re-pinning/advance of the external trusted anchor; the checker never adopts the new head automatically. Malformed anchors refuse; malformed archive/worm files or unreadable witness return non-ok typed results (malformed expected args may raise `WitnessStoreError`).
+
+`write_trusted_anchor(path, obj, exclusive=True)` writes one canonical self-digested anchor (default refuses overwrite, `exclusive=False` is explicit replacement). `read_trusted_anchor(path)` rejects malformed or digest-tampered JSON. These are **self-digest integrity checks, not cryptographic signatures**. An attacker able to recompute/rewrite this anchor file too can still forge; keep the trusted root/seq in a genuinely independent location or signer/custody boundary outside journal and witness. No runtime/network/real keys. Evidence: `tests/test_journal_trusted_anchor.py` **5 tests OK**; T-541/T-545/T-550/T-551 combo **21 tests OK, 1 skipped** (`lab/tasks/T-551-evidence/`).
