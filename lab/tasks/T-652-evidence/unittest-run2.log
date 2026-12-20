@@ -1,0 +1,16 @@
+test_configs_list (tests.test_av_ocr_topo.SummaryTests.test_configs_list) ... ok
+test_regions_and_expected (tests.test_av_ocr_topo.SummaryTests.test_regions_and_expected) ... ok
+test_summarize_config_filters_by_region (tests.test_av_ocr_topo.SummaryTests.test_summarize_config_filters_by_region) ... ok
+test_cer (tests.test_av_ocr_topo.TextMetricTests.test_cer) ... ok
+test_exact (tests.test_av_ocr_topo.TextMetricTests.test_exact) ... ok
+test_first_exact (tests.test_av_ocr_topo.TextMetricTests.test_first_exact) ... ok
+test_levenshtein (tests.test_av_ocr_topo.TextMetricTests.test_levenshtein) ... ok
+test_norm (tests.test_av_ocr_topo.TextMetricTests.test_norm) ... ok
+test_vote_majority_tie_and_empty (tests.test_av_ocr_topo.TextMetricTests.test_vote_majority_tie_and_empty) ... ok
+test_parse_tsv (tests.test_av_ocr_topo.TsvTests.test_parse_tsv) ... ok
+test_parse_tsv_empty_and_garbled (tests.test_av_ocr_topo.TsvTests.test_parse_tsv_empty_and_garbled) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.004s
+
+OK

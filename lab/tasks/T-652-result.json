@@ -1,0 +1,67 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-652 POLISH-OCR-TOPO experiment done honestly: 5 frames of own 560x220 Tk window (PrintWindow own hwnd), crops of title 'Invoice export', Save (20,56,64x30), Clear (100,56,64x30), Checkbutton 'Auto-export' (20,100) fed to 17 Tesseract configs (baseline rgb psm6/7/11, gray psm6/7/11, threshold psm6/7/11, up2x psm6/7/11, up3x psm6/7/11, up2x rgb psm6/11). Result: title 5/5 exact, Save 5/5 exact, Clear 5/5 exact for ALL 17 configs including baseline eng psm6; Checkbutton caption 0/5 exact for all configs (OCR 'T Auto-export'/'F Auto-export'/'IT Auto-export' — indicator glyph contaminates). Best aggregate 15/20 exact, CER median 0.0, ms median ~350–450 ms/call (fresh process per call). Vote over 17 configs and first-exact picker: title/save/clear 5/5, check 0/5 (winner 'T Auto-export' 11/17). So small plain-text buttons are readable by baseline OCR (agent could click by read text for those), but the checkbutton caption is not exactly readable and upscaling/threshold/voting do not fix it → PARTIAL. 11 pure-stdlib tests OK x2; docs AV-OCR-TOPO-R0.",
+  "limitations": "Own Tk window only (PrintWindow of own hwnd); Segoe UI 11; Windows Tk 8.6.15; Tesseract 5.4.0; per-call process timing (not persistent API); sub-region crops use known geometry; checkbutton crop includes the indicator glyph (a crop after the indicator untested); no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-652-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "8603109780e082bfe3d3872289125f098ba2b94d32c3a4c6fc0429cc36d481e5"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-652-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "dc9017da751d9e0db0fffb783c63f6c7be12a79115b52e100080ff3907c3ed5f"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-652-evidence/run.log",
+      "rc": 0,
+      "sha256": "0585d672083ff54b665900c0ee0a51e29ecd8d8b993e4e87cd21bacbe05e7644"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-652-evidence/run/ocr-topo-report.json",
+      "sha256": "a180f120ff3020f00ce078d29f3c1fbdc8d97d0b74a79977661526f4d2058b64"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-652-evidence/run/ocr-topo-table.md",
+      "sha256": "0585d672083ff54b665900c0ee0a51e29ecd8d8b993e4e87cd21bacbe05e7644"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-652-evidence/run/crops/f0_save_rgb.png",
+      "sha256": "c13068b1980bfe3ae71348d408e7602126eb2afb999d2ddad1fc18e64ae52de8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-652-evidence/run/crops/f0_check_rgb.png",
+      "sha256": "e500e0182b777d9add03ee663185f6d6f229d5722f19746af2aaff859032c89d"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_ocr_topo.py",
+      "sha256": "96cac026fe698cbbda00d12987d75b454056ebd777c0216e762ba016755397ea"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_ocr_topo.py",
+      "sha256": "e7bd0246bbaad39752481f3ca22159e6d36e6fe153d8863d5431cd004c17ab7b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-OCR-TOPO-R0.md",
+      "sha256": "6120d4e0404459520dd08b3b008cb648eac22550c22869cc97d8414506be1354"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-652-av-ocr-topo.md",
+      "sha256": "3b3657ecb23d3a3f84bbe34105b8b14253ee424dfde9ca47631d9d016def1688"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-эксперимент OCR-топологий на собственных мелких подписях; на поведение агента не влияет."
+}
