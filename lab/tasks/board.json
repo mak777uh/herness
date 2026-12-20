@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:49:00Z",
+"updated_at": "2026-12-20T01:49:42Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14914,6 +14914,33 @@
 "agent_impact": "no",
 "agent_note": "не влияет: docs-only учебная заметка; контракты/код не менялись",
 "revision": 2
+},
+{
+"id": "T-571",
+"title": "P2 ui: AGENT-VIEW/AV-R3 Russian plain-language docs discoverability audit — verify each plain-RU explainer (AGENT-VIEW-PLAIN-RU, TASK-CONTRACT-PLAIN-RU, R3-PLAIN-RU) linked from README/docs index; add missing cross-links only; docs-only no UI code",
+"kind": "fix",
+"goal": "Owner wants novice clarity. Review docs/nexus/AGENT-VIEW-PLAIN-RU.md, docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md, docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md and README.md: ensure all three plain-RU explainers are reachable from README (a short «С чего начать» docs list near «Сетевой поиск») and cross-linked; fix broken links/typos respecting README numbers block and contract; run bin/readme_check.py + bin/readme_readability.py rc0; add link-check test script/log in lab/tasks/T-571-evidence; report; docs-only no UI code/deploy.",
+"acceptance": "docs-only; links valid; readme_check rc0 + readability rc0 if README touched; no code/deploy.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "S",
+"tie": 850,
+"created_at": "2026-12-20T01:49:37Z",
+"claimed_at": "2026-12-20T01:49:42Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only discoverability cross-links; no UI",
+"revision": 1
 }
 ]
 }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:49:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:49:42Z`.
 
 ## Сводка
-- всего задач: 264
-- open: 0; active: 4; blocked: 63; done: 197
+- всего задач: 265
+- open: 0; active: 5; blocked: 63; done: 197
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,6 +22,7 @@
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs · owner: executor-code · status: claimed
 - `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) · owner: executor-code · status: claimed
 - `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) · owner: executor-research · status: claimed
+- `T-571` — P2 ui: AGENT-VIEW/AV-R3 Russian plain-language docs discoverability audit — verify each plain-RU explainer (AGENT-VIEW-PLAIN-RU, TASK-CONTRACT-PLAIN-RU, R3-PLAIN-RU) linked from README/docs index; add missing cross-links only; docs-only no UI code · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
