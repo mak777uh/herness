@@ -5874,6 +5874,8 @@ impl HerenessApp {
                                                                         &unread_counts,
                                                                         &mut queue_actions,
                                                                         assignments_file.as_ref(),
+                                                                        self.autopool.file.as_ref(),
+                                                                        self.task_passports.file.as_ref(),
                                                                     );
                                                                 });
                                                         }
@@ -11983,6 +11985,67 @@ fn goal_queue_inspector_task_ui(
     }
 }
 
+/// D-140/T-351 S1: read-only «Авто» + passport badge on a queued card.
+/// Shows effective auto state (with inheritance source on hover) and passport
+/// readiness. Never claims, never launches — eligibility is display-only.
+fn queue_autopool_badge_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    view: &goal_map::GoalView,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
+) {
+    let (Some(ap), Some(pp)) = (autopool_file, passports_file) else {
+        return;
+    };
+    if task.state != TaskState::Queued {
+        return;
+    }
+    let auto = autopool::effective_auto_for_task(ap, view, &task.id, &task.goal_id);
+    let passport = taskpassports::passport_readiness(
+        pp.current(&task.id),
+        &task.goal_id,
+        view,
+    );
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        let (auto_text, auto_color) = match auto.value {
+            autopool::AutoValue::On => ("Авто ✓".to_string(), OK),
+            autopool::AutoValue::Off => ("Авто —".to_string(), DIM),
+            autopool::AutoValue::Inherit => ("Авто ◐".to_string(), DIM),
+        };
+        let auto_tip = auto
+            .source
+            .as_ref()
+            .map(|s| s.describe())
+            .unwrap_or_else(|| "по умолчанию выключено".to_string());
+        ui.label(
+            RichText::new(auto_text)
+                .color(auto_color)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+        )
+        .on_hover_text(auto_tip);
+        match &passport {
+            Ok(_) => {
+                ui.label(
+                    RichText::new("паспорт ✓")
+                        .color(OK)
+                        .size(herness_ui::typography::px(10.0)),
+                );
+            }
+            Err(gap) => {
+                ui.label(
+                    RichText::new(format!("паспорт: {gap}"))
+                        .color(WARN)
+                        .size(herness_ui::typography::px(10.0)),
+                )
+                .on_hover_text("Задача не попадёт в автопул, пока паспорт не полный и не свежий");
+            }
+        }
+    });
+}
+
 fn goal_queue_card_ui(
     ui: &mut egui::Ui,
     task: &QueueTask,
@@ -11992,6 +12055,8 @@ fn goal_queue_card_ui(
     comment_count: usize,
     unread: usize,
     comments_request: &mut Option<String>,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
 ) -> bool {
     let color = goal_queue_state_color(task.state);
     let selected = selected_goal == Some(task.goal_id.as_str());
@@ -12069,6 +12134,7 @@ fn goal_queue_card_ui(
                 )
                 .truncate(),
             );
+            queue_autopool_badge_ui(ui, task, view, autopool_file, passports_file);
             if task.state == TaskState::WaitingOwner && !task.note.trim().is_empty() {
                 ui.add(
                     Label::new(
@@ -12121,6 +12187,8 @@ fn goal_queue_tab_ui(
     unread_counts: &std::collections::BTreeMap<String, usize>,
     actions: &mut Vec<QueueUiAction>,
     assignments_file: Option<&assignments::AssignmentsFile>,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
 ) {
     let Some(file) = file else {
         ui.label(
@@ -12194,6 +12262,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12215,6 +12284,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12443,6 +12513,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12485,6 +12556,7 @@ fn goal_queue_tab_ui(
                 let clicked = goal_queue_card_ui(
                     ui, task, view, selected_goal, reduce_motion,
                     *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                    autopool_file, passports_file,
                 );
                 if let Some(task_id) = comment_request {
                     actions.push(QueueUiAction::OpenComments(task_id));
