@@ -1,23 +1,21 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:27:48Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:28:20Z`.
 
 ## Сводка
 - всего задач: 230
-- open: 2; active: 3; blocked: 63; done: 162
+- open: 1; active: 4; blocked: 63; done: 162
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-535` — P1 code: add reproducibility runner bin/run_bridge_checks.py — one shell entry runs all bridge/facade/capability/egress policy tests offline with summary pass/fail counts + evidence log; no network
-  - goal: Create bin/run_bridge_checks.py (Python) that runs a fixed list of offline unit tests via python -m unittest with PYTHONPATH=repo root: test_t484_network_bridge, test_t520_web_search_facade, test_network_bridge_cli, test_t525_bridge_facade, test_t526_bridge_capability, test_t531_bridge_capability_integration, test_t533_bridge_end_to_end, test_t455_web_egress_policy; prints summary per suite + total; returns nonzero on failure. Run, save lab/tasks/T-535-evidence/bridge-checks.log, docs note; no runtime change.
-  - acceptance: Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.
+- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
+  - goal: From T-528 guide: add appendix in open-questions doc mapping questions 1-25 to helper modules/tasks (answered by pure prototype / partially / still open UNKNOWN) so external auditors see current coverage; relative or GitHub links; no claims beyond tests; docs-only.
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-535` · impact 4 · S · tie 860 — P1 code: add reproducibility runner bin/run_bridge_checks.py — one shell entry runs all bridge/facade/capability/egress policy tests offline with summary pass/fail counts + evidence log; no network
-  - acceptance: Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.
 - `T-530` · impact 3 · M · tie 900 — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
   - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 
@@ -26,6 +24,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-534` — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI) · owner: executor-ui · status: claimed
+- `T-535` — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
