@@ -1,17 +1,19 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T03:49:57Z`; задач: 311; open: 0; active: 4; blocked: 63; done: 244; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:59:58Z`; задач: 314; open: 1; active: 5; blocked: 63; done: 245; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-619` — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
+- acceptance: tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-612` — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits (owner: executor-research)
 - `T-616` — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green (owner: executor-research)
-- `T-617` — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update (owner: executor-ui)
+- `T-618` — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR (owner: executor-code)
+- `T-620` — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

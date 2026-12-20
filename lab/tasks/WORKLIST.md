@@ -1,27 +1,31 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:49:57Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:59:58Z`.
 
 ## Сводка
-- всего задач: 311
-- open: 0; active: 4; blocked: 63; done: 244
+- всего задач: 314
+- open: 1; active: 5; blocked: 63; done: 245
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-619` — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
+  - goal: OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; parallel small experiments. Experiment 2 (AV-MIRROR audit H1): implement tools/av_dxgi_probe.py (ctypes or C# Add-Type/powershell — Windows-only; pure stdlib if ctypes works, else small C# via Add-Type) to test DXGI Desktop Duplication availability on this host: D3D11CreateDevice, IDXGIFactory1 EnumerateAdapters, IDXGIOutput1::DuplicateOutput; capture 20-50 frames (static or while our own temp window changes), record per-frame acquire timing, dirty rects count/area supplied by DXGI (DXGI_OUTDUPL_FRAME_INFO, GetFrameDirtyRects/GetFrameMoveRects, ReleaseFrame), frame size; compute p50/p95 acquire ms; emit JSON {ok, error(HRESULT/text), adapter, output, frame_size, frames, dirty_rects_per_frame, timings, notes}. If DXGI fails (headless/RDP/session0), try Windows.Graphics.Capture via WinRT/pwsh if easy, else honest PARTIAL with exact error. Do NOT capture/store user private screen content; only count dirty rects and optionally capture our own test window; never write full-screen screenshots to repo. Docs docs/nexus/AV-DXGI-PROBE-R0.md with actual results; report/evidence/result. Bounded ~15 min; commit+push after green; record-result/worklist.
+  - acceptance: tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-619` · impact 5 · M · tie 1590 — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
+  - acceptance: tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-612` — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits · owner: executor-research · status: claimed
 - `T-616` — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green · owner: executor-research · status: claimed
-- `T-617` — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update · owner: executor-ui · status: claimed
+- `T-618` — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR · owner: executor-code · status: claimed
+- `T-620` — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +158,7 @@
 
 ## Закрытые (последние)
 
+- `T-617` — PASS · 2026-12-20T03:56:58Z — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update
 - `T-613` — PARTIAL · 2026-12-20T03:49:32Z — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample
 - `T-614` — PARTIAL · 2026-12-20T03:46:51Z — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only
 - `T-615` — PASS · 2026-12-20T03:46:50Z — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first
@@ -173,7 +178,6 @@
 - `T-596` — PASS · 2026-12-20T02:44:06Z — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits
 - `T-598` — PASS · 2026-12-20T02:42:16Z — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries
 - `T-597` — PASS · 2026-12-20T02:42:07Z — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0
-- `T-594` — PASS · 2026-12-20T02:38:51Z — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs
 
 ## Stuck-guard
 

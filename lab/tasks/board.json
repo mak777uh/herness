@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:49:57Z",
+"updated_at": "2026-12-20T03:59:58Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17929,13 +17929,97 @@
 "kind": "research",
 "goal": "From T-613 PARTIAL (113b4b25): tools/av_screen_shell_mock.py works for narrow demo (apply_action click/type → JSONL delta → shared reducer → render_agent_view_text; sample.jsonl/screen.md); tests 12 pass + 2 explicit skips because general run_shell_mock change-mask/OCR fallback/coalescing not implemented. Task: implement the general mock pipeline: frames → changed tiles via change-mask (synthetic), OCR-like text fallback from oracle when OCR stub absent, coalescing of adjacent changed tiles into ROIs, emitted events JSONL incremental (first full snapshot, subsequent delta-only, unchanged omitted, stable eid, snapshot==sum deltas), with tests for these paths (unskip the 2 tests + add assertions); CLI --out-dir still produces sample.jsonl/screen.md (PNG optional via PIL); update docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md (status PASS bounded synthetic or PARTIAL with remaining); report/evidence/result; commit+push after green, record-result/worklist. No real capture/input/UIA/Tesseract — synthetic only, say so clearly.",
 "acceptance": "tests rc0/evidence; report+result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 970,
 "created_at": "2026-12-20T03:49:57Z",
 "claimed_at": "2026-12-20T03:49:57Z",
+"finished_at": "2026-12-20T03:56:58Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_shell_mock_pipeline.py",
+"sha256": "a82df2620de430952cb46a703086031f0bf80e413dcc3bb6f99845a787d6d9ea"
+},
+{
+"kind": "file",
+"ref": "tools/av_screen_shell_mock.py",
+"sha256": "d64c3c55a1891d0e87e5bd5c06c9f61ae4eadcd921f0b948451503f3768f77d0"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_screen_shell_mock.py",
+"sha256": "eaba6a3056964a49aaba1f4c58e905bb21ea144bc6a9b435d680a3ca87145b02"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-617-evidence/tests.log",
+"rc": 0,
+"sha256": "520b86065c39fa25436f6c82b69bb47714e59968ae7e7f61a3e6950febe54afe"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-617-evidence/demo.log",
+"rc": 0,
+"sha256": "a09b31653b79d0ab2639590e71f2e21cf1304031135f4df6c149b43ee78f63fc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-617-evidence/final-integrity.log",
+"sha256": "736ded992261cdb30087ec1b275b6878f9dac40cd4adb83c4bf7230895983e3c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-617-evidence/pipeline.jsonl",
+"sha256": "9530be7022670d645291a2cd5645baa11c0306845f145e61b2c21248e9f23ec5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-617-evidence/sample.jsonl",
+"sha256": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-617-evidence/screen.md",
+"sha256": "f57402d27e325bfabd7f88fa3c028cd49cc67aaccf7aabf09218361ecba2a290"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md",
+"sha256": "cd1a07d517ddc85f6dbe121a82b39cbfb96170f8bc3b33b60741d67b0b95b347"
+}
+],
+"limitations": "SIMULATED ONLY bounded app-agnostic mock: boolean masks are not a real screen-diff API; planted oracle labels are not measured OCR. Oracle fallback optional and source marked oracle_simulated_fallback, confidence .75 fixture; missing OCR with fallback off -> incomplete/unknown. full_region_mask is an explicit fixture claim, not image classification. No real frame capture, input, UIA, Tesseract, performance/reliability/live privacy guarantee; temporal coalescing unimplemented. Existing mirror is same fixture form, not proof of matching real application effects.",
+"reason": "Bounded synthetic T-617: explicit bool changed mask -> tiles -> connected ROIs -> fixture OCR stub or marked oracle fallback -> JSONL deltas/reducer/text. 17 tests rc0 with 0 skip: complete first snapshot then changed-only, stable EID, no-change/no OCR, unknown fallback not gone, partial fallback disabled complete=false, ROI budget, explicit known gone; preserved click/type mirror state with 1 full and 2 incremental outputs. CLI rc0 sample.jsonl/screen.md plus pipeline.jsonl/pipeline-screen.md; docs 14 links exist. No genuine capture, Tesseract/OCR/UIA/input; no universal GUI equivalence or frame batching claim.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell helper; no UI runtime changes",
+"ui_evidence": "No actual GUI evidence: boolean synthetic masks, stub/oracle text, optional decorative Pillow PNG. Demo integrity and 17 executed tests checked.",
+"agent_impact": "no",
+"agent_note": "не влияет: только офлайн-макет/события и тесты; активный GUI, права и системные данные не изменяются.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-618",
+"title": "EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR",
+"kind": "research",
+"goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; run several small experiments in parallel, build optimal approach from what works. Experiment 1 (from AV-MIRROR audit): tools/av_glyph_atlas.py (pure Python + temp Pillow optional) — with a known font (Tk/Segoe UI 10pt rendered via Tk Canvas/Text or PIL with a matching TrueType file; use temp env Pillow from av_ocr_env or python tkinter) build a proof-of-concept glyph atlas: render individual chars (ASCII letters/digits/punctuation + Cyrillic if font supports) to bitmaps, store hashed normalized glyph bitmaps -> char; then given a test line image (render known control lines e.g. \"Export saved. Invoice 2026.\" / \"Save\" in same font/size on solid background, our own window only), segment glyphs (simple horizontal/vertical projections) and match by exact/near bitmap hash; compute hit-rate, char accuracy/CER, ns/line; optional render-and-verify: re-render hypothesized string in same font and compare normalized pixels (similarity). Record: does glyph atlas work on Tk-sourced glyphs / PIL-rendered 10pt? What % chars matched exactly? Compare with T-600 OCR baseline (10pt OCR fragile). Tests pure for atlas build/lookup/projection segmentation on tiny synthetic bitmaps (>=8). Docs docs/nexus/AV-GLYPH-ATLAS-R0.md with real measured table + honest statement whether hypothesis supported (hit-rate threshold >=85% or not — negative is valuable). No real screen capture needed; no external windows; temp env/Pillow allowed. Note: glyph rendering must be from our test text — renderer inverse experiment; Tk Segoe vs PIL truetype from C:\\Windows\\Fonts\\segoeui.ttf may differ — report what matches; try Tk Canvas render as well. Commit+push after green; record-result/worklist. Bounded ~15 min.",
+"acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1600,
+"created_at": "2026-12-20T03:59:58Z",
+"claimed_at": "2026-12-20T03:59:58Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -17947,7 +18031,62 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first shell helper; no UI runtime changes",
+"ui_note": "Outcome-first experiment; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-619",
+"title": "EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers",
+"kind": "research",
+"goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; parallel small experiments. Experiment 2 (AV-MIRROR audit H1): implement tools/av_dxgi_probe.py (ctypes or C# Add-Type/powershell — Windows-only; pure stdlib if ctypes works, else small C# via Add-Type) to test DXGI Desktop Duplication availability on this host: D3D11CreateDevice, IDXGIFactory1 EnumerateAdapters, IDXGIOutput1::DuplicateOutput; capture 20-50 frames (static or while our own temp window changes), record per-frame acquire timing, dirty rects count/area supplied by DXGI (DXGI_OUTDUPL_FRAME_INFO, GetFrameDirtyRects/GetFrameMoveRects, ReleaseFrame), frame size; compute p50/p95 acquire ms; emit JSON {ok, error(HRESULT/text), adapter, output, frame_size, frames, dirty_rects_per_frame, timings, notes}. If DXGI fails (headless/RDP/session0), try Windows.Graphics.Capture via WinRT/pwsh if easy, else honest PARTIAL with exact error. Do NOT capture/store user private screen content; only count dirty rects and optionally capture our own test window; never write full-screen screenshots to repo. Docs docs/nexus/AV-DXGI-PROBE-R0.md with actual results; report/evidence/result. Bounded ~15 min; commit+push after green; record-result/worklist.",
+"acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "open",
+"owner": null,
+"impact": 5,
+"cost": "M",
+"tie": 1590,
+"created_at": "2026-12-20T03:59:58Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first experiment; no UI runtime changes",
+"auto": true
+},
+{
+"id": "T-620",
+"title": "EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump",
+"kind": "research",
+"goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; agent view form to be chosen experimentally. Experiment 3 (audit H8/2B): tools/av_screen_terminal.py: consume screen-shell events/state (from T-613/T-617 JSONL or mock state dict) -> render compact virtual terminal text view: header line with rev/cursor/focus/opaque count; rows representing elements like \"[e1] button Save at (12,40) enabled\" or grid cells; delta view = only changed lines between two revisions (diff redraw, like terminal update); functions render_screen(state)->str, render_delta(prev,new)->str, token_estimate ~= len(text)/4 words. Demo on sample/pipeline fixtures from T-617/T-613 -> output screen.txt + delta.txt + token stats vs full JSON state dump (bytes/rough tokens); tests >=10 pure stdlib comparing state round-trip/delta correctness/only-changed lines/no-loss of eid. Docs docs/nexus/AV-SCREEN-TERMINAL-R0.md with real numbers and honest assessment: is terminal form more natural/compact for text-only agent? (we evaluate compactness & information retention, not claim LLM comprehension without an LLM run). Commit+push after green; record-result/worklist.",
+"acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 1580,
+"created_at": "2026-12-20T03:59:58Z",
+"claimed_at": "2026-12-20T03:59:58Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first experiment; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
