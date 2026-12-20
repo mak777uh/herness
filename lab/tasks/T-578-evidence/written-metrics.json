@@ -1,0 +1,11 @@
+{
+  "source": "tools/av_identity_metrics.py standard-library CLI, paired-metrics.json/log",
+  "truth": "synthetic planted keys, exact unique-key subset. These are old identifier retention ratios, not full H-AV2 MOTA/IDF1 claims.",
+  "before_after": [
+    {"fixture":"move","old_key_same_id":19,"current_comparable":20,"greedy_false_id_loss":1,"hungarian_false_id_loss":1},
+    {"fixture":"all other isolated perturbations","old_key_same_id":20,"current_comparable":20,"greedy_false_id_loss":0,"hungarian_false_id_loss":0}
+  ],
+  "geometry_only_anonymous_twins": {"greedy":"no invented truth; both IDs remain on observed positions","hungarian":"same; semantic assignment unknown","assessment":"no claimed improvement"},
+  "historical_v2_comparison": "direct-before-after.json in T-574 evidence",
+  "control_difference": "on the same fixture no nonzero improvement; synthetic assignment ambiguity requires additional constructed cases and extra evidence"
+}

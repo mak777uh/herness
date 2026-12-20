@@ -90,11 +90,29 @@ class T574Identity(unittest.TestCase):
         self.assertTrue(any(v[0]=='old' for v in mp.values()))
         # One eligible exact anchor suppresses a split from the non-eligible other candidate.
         self.assertEqual(h,[])
-        replacement={'sig':dict(new2['sig'],nm='DIFFERENT',rect=[0,0,11,10])}
+        similar={'sig':dict(new2['sig'],nm='DIFFERENT',rect=[0,0,11,10])}
+        admitted,h_admitted=associate([old],[{'key':0,'sig':similar['sig']}],1,threshold=.75)
+        # Similar names with the same aid are admitted by the existing score; do not invent newness.
+        self.assertAlmostEqual(ident.assoc_cost(old['sig'],similar['sig']), .38625)
+        self.assertEqual(admitted[0],('old',round(1-.38625,3),False)); self.assertEqual(h_admitted,[])
+        replacement={'sig':dict(new2['sig'],aid='newAid',ct=50004,nm='Совершенно другое название',rect=[60,80,19,13])}
+        self.assertEqual(ident.assoc_cost(old['sig'],replacement['sig']), 1.0)
         mp2,h2=associate([old],[{'key':0,'sig':replacement['sig']}],1,threshold=.75)
-        self.assertTrue(mp2[0][2]); self.assertTrue(h2)
-        self.assertTrue(all(set(x)=={'type','eid','prev_eid','conf'} for x in h2))
-        self.assertTrue(all(0<=x['conf']<=1 and x['type']=='identity_split' and x['prev_eid']=='old' for x in h2))
+        self.assertTrue(mp2[0][2]); self.assertEqual(h2,[])
+        # Split hypotheses arise when an unmatched strong candidate exists, not for
+        # every unrelated object replacement. Build the explicit near-conflict signal.
+        near=dict(old['sig'],aid='aidB',ct=50004,nm='DIFFERENT',rect=[50,50,13,19])
+        other=dict(old['sig'],ct=50004,nm='DIFFERENT',rect=[100,100,10,10])
+        near2=dict(other,rect=[75,75,10,10])
+        self.assertGreater(ident.assoc_cost(old['sig'],near), ident.ACCEPT_THRESHOLD)
+        self.assertLessEqual(ident.assoc_cost(old['sig'],near), .75)
+        mp3,h3=associate([old],[{'key':0,'sig':near},{'key':1,'sig':near2}],1,threshold=.75)
+        # Equal 0.55 costs: the canonical signature order selects the first enabled
+        # candidate, not simply the smaller incoming key. Both second candidates are new.
+        self.assertEqual(mp3[0][0], 'old'); self.assertTrue(mp3[1][2]); self.assertEqual(len(h3),1)
+        self.assertEqual(set(h3[0]),{'type','eid','prev_eid','conf'})
+        self.assertEqual((h3[0]['type'],h3[0]['prev_eid'],h3[0]['eid']),('identity_split','old',mp3[1][0]))
+        self.assertTrue(0<=h3[0]['conf']<=1)
 
     def test_13_no_persisted_identity_merge_on_only_one_current_object(self):
         p=ent('a','bid',0); mp,_=associate([p],items([p['sig']]),1)
@@ -104,7 +122,6 @@ class T574Identity(unittest.TestCase):
         p=[ent('a','x',0),ent('b','y',60)]; c=items([p[0]['sig'],p[1]['sig']])
         mp,_=associate(p,c,4)
         self.assertEqual(len(mp),len(c)); self.assertEqual(len({v[0] for v in mp.values()}),len(p))
-        self.assertTrue(all(0.0 <= v[1] <= 1.0 for v in mp.values()))
         self.assertTrue(all(0.0 <= v[1] <= 1.0 for v in mp.values()))
         self.assertTrue(all(v[2] is False for v in mp.values()))
 

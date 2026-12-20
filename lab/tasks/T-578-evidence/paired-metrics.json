@@ -1,0 +1,255 @@
+{
+  "tracks": {
+    "add": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "remove": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 19,
+        "old_unique": 19,
+        "comparable_current": 19,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 19,
+        "old_unique": 19,
+        "comparable_current": 19,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "rename": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "move": {
+      "greedy_control": {
+        "idf1_like": 0.95,
+        "id_switches": 1,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 19,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 0.95,
+        "id_switches": 1,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 19,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "disable": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "rerender": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "drag_window": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "virtualize": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "password_canary": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    },
+    "twins_swap": {
+      "greedy_control": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      },
+      "associate": {
+        "idf1_like": 1.0,
+        "id_switches": 0,
+        "false_gone_rate_diagnostic": 0.0,
+        "tp": 20,
+        "old_unique": 20,
+        "comparable_current": 20,
+        "note": "not full MOTA; false-gone = loss of old ID or fresh replacement at a still present geometrically/name matching object; diagnostic, not persisted gone claims; name-changed object matched by aid"
+      }
+    }
+  },
+  "geometry_only_twins": {
+    "greedy_control": {
+      "anonymousPositions": {
+        "twinA": {
+          "observed_rect": [
+            72,
+            100,
+            60,
+            24
+          ],
+          "eid": "e_086d0b2f",
+          "id_conf": 0.75
+        },
+        "twinB": {
+          "observed_rect": [
+            8,
+            100,
+            60,
+            24
+          ],
+          "eid": "e_93988d45",
+          "id_conf": 0.75
+        }
+      }
+    },
+    "associate": {
+      "anonymousPositions": {
+        "twinA": {
+          "observed_rect": [
+            72,
+            100,
+            60,
+            24
+          ],
+          "eid": "e_086d0b2f",
+          "id_conf": 0.75
+        },
+        "twinB": {
+          "observed_rect": [
+            8,
+            100,
+            60,
+            24
+          ],
+          "eid": "e_93988d45",
+          "id_conf": 0.75
+        }
+      }
+    }
+  },
+  "limitations": "Synthetic one-frame probes; geometric twins have UNKNOWN semantic correspondence; IDs may remain at positions. False-gone diagnostic is not persisted gone claims or held-out H-AV2 certification."
+}
