@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-16T21:25:00+03:00",
+ "updated_at": "2026-12-20",
  "program": {
   "name": "herness",
   "phase": "M0: прибор собран, внешних задач нет; идёт проверка предпосылки ядра",
@@ -2189,6 +2189,26 @@
    "updated": "2026-12-17",
    "note": "T-285 executed bounded E-0212 live dev on existing B1/B5 (4 /ask, temp 8792/8797+lock, no retries): b1-part1 FAIL/error truncated calls4 19.6s no slots; b1-part2 PASS/ok calls4 21.2s 5 undeclared slots only; b5-part1 FAIL/error truncated calls10 43.3s; b5-part2 FAIL/error truncated calls12 45.6s. B1 PARTIAL 8 calls/40.8s; B5 FAIL 22 calls/88.9s; caps 48 calls/300s per parent respected; 0/2 host-valid/base accepted; stop conditions hit; semantic_verdict null/no semantic acceptance; no prompt/default/E-0208/sealed/active changes; dev/post-hoc only, no held-out/rollout/M1 claim.",
    "conclusion": "lab/tasks/T-285-evidence/REPORT.md"
+  },
+  {
+   "id": "E-0213",
+   "title": "T-429 NETWORK-SEARCH-R0: host-side search/open broker wsr0.py — prereg frozen, honest PARTIAL (34 tests 23p/12f/1e)",
+   "hypothesis": "Host-side Python broker returns validated search results or safe inert extracted text with explicit provenance and bounded resources through one explicit per-process/per-run namespace.",
+   "prereg": "lab/prereg/T-429-network-search-r0.json",
+   "status": "closed",
+   "updated": "2026-12-19",
+   "note": "PARTIAL accepted honestly: herness_search/wsr0.py minimal broker, pinned net_security, typed refusals; draft core/web_search_r0.py not entry point; independent fixtures P1/P2/P4 unrestored; not production, no live validation.",
+   "conclusion": "lab/reports/T-429-NETWORK-SEARCH-R0.md"
+  },
+  {
+   "id": "E-0214",
+   "title": "HD-CDP-LATENCY-R1: formal CDP executor latency benchmark on hidden desktop (per-step p50/p95, fill/click/verify/total)",
+   "hypothesis": "Warm CDP round-trip on hidden desktop: fill p50<=120ms, click p50<=120ms, verify p50<=120ms, full cycle p50<=700ms; all n iterations confirmed.",
+   "prereg": "lab/prereg/HD-CDP-LATENCY-R1.json",
+   "status": "closed",
+   "updated": "2026-12-20",
+   "note": "PASS: bench --n 20, confirmed 20/20, fill_p50=83.0, click_p50=69.7, verify_p50=47.9, total_p50=495.2ms, total_p95=551.6ms. TCP socket transport ~0.5ms ping RTT.",
+   "conclusion": "lab/demo/hd_bench_cdp_result.json"
   }
  ]
 }

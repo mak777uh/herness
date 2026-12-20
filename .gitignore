@@ -115,3 +115,6 @@ work/
 shots/
 lab/scratch-*.log
 tests-test_*/
+lab/tasks/T-470-evidence/raw/tree.json
+lab/tasks/T-603-evidence/probe_*.exe
+lab/tasks/T-608-evidence/*.zip
