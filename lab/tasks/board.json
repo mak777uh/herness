@@ -1,7 +1,396 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:49:42Z",
+"updated_at": "2026-12-20T01:52:00Z",
 "tasks": [
+{
+"id": "T-566",
+"title": "AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only)",
+"kind": "research",
+"goal": "Owner mandate 2026-12-20: result-first, Task Contract is central object, AgentView is supporting fact channel. From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md + AGENT-VIEW-R3-SYNTHESIS-LEAD.md: implement pure core/agentview_task.py + tests/test_agentview_task.py + docs/nexus/AGENT-VIEW-R3-TASK-CONTRACT-R0.md. Scope: Task Contract {schema:agentview.task.v1, task_id, goal/invariants/constraints[{id,predicate,target,value,required}], authority, ambiguity_policy, risk_profile}; requirement states unknown|supported|planned|attempted|verified|contradicted|invalidated|blocked|waived_by_owner|not_applicable + provenance/origin (agent inference is not user permission); Task State Ledger facts {fact_id,subject,predicate,value,source{adapter,method,evidence_ref},observed_at,valid_until,revision,sensitivity}, evidence classes direct|observed|visual|inferred|predicted|unknown (no promotion without new observation), conflict detection, revision/CAS, invalidation, JSON restore; Independent Finish Gate: read-only verify each goal/invariant/artifact/forbidden side-effect, never trust executor self-report, unknown when no independent source, receipts; Intent primitives schema inspect/ensure/invoke/extract/wait_until/compare/checkpoint/recover (ensure idempotent vs invoke needs idempotency key/approval). Negative controls: goal true but invariant violated; wrong path/format; right displayed value but wrong formula; conflicting sources; missing independent evidence -> unknown; model claims success without evidence; blind retry of irreversible invoke. 25+ offline unittest in temp. No UI click/capture/input; no network needed. Reuse existing journal references only; no second journal/TaskBoard/policy. Owner mandate allows everything; this slice is pure Python.",
+"acceptance": "python -B -m unittest tests.test_agentview_task -v rc0; docs+report+evidence+result JSON; commit+push when green; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1300,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:52Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-567",
+"title": "AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close",
+"kind": "research",
+"goal": "Already mostly produced: docs/nexus/AUDIT-02-VERIFIED.md (20 rows A01–A20) + primary bodies/manifest lab/tasks/T-567-evidence. Finish the evidence-test repair, save exact sha256 manifest and residual [verify]; record PASS/PARTIAL honestly and close T-567. Findings to encode: github.com/deepseek-ai/deepseek-harness exists publicly with Computer Use/MCP guides (refutes old absence claim; not a host proof); DeepSeek-OCR ~10x is OCR text->vision-token ratio at 97% decoding precision, not desktop cost saving; OmniParser V2 60% = caption-model latency reduction; HCU/DMI/StateAct/Playwright MCP supported with limits.",
+"acceptance": "docs/nexus/AUDIT-02-VERIFIED.md + manifest present with source sha256; report/evidence/result; record-result and worklist; commit+push after green checks; honest PASS or PARTIAL.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 5,
+"cost": "M",
+"tie": 1250,
+"created_at": "2026-12-20T01:28:41Z",
+"claimed_at": "2026-12-20T01:28:53Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-361",
+"title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)",
+"kind": "build",
+"goal": "D-144 (extends D-140/T-351): owner opened any view in Задачи, clicks Назначить on a goal (or subgoal/task) → chooses available slot/agent → assignment covers selected node plus all descendants; all free nonblocked tasks in subtree eligible; single task = leaf only; existing assignment shown; conflict explicit; pause/cancel only stops new claims; no auto new agents/cells; no direct execution bypass: worker still claim→T-347 verify→lead/owner accept. UI buttons in tree/graph/list+context menu/inspector, modal showing agent + scope + count; badges and running list hooks. Two-contour API/CLI. Design + smallest tested slice; T-351 open question scope includes self resolved.",
+"acceptance": "Design + small tested UI+contract slice; assign/cancel/pause/conflict/count subtree tests; all three views share state; no new powers/agents, no QF change, no auto LLM; report/commit; lead review.",
+"status": "claimed",
+"owner": "room-ui",
+"impact": 5,
+"cost": "L",
+"tie": 97,
+"created_at": "2026-12-19T00:52:10Z",
+"claimed_at": "2026-12-19T00:52:53Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Кнопка/меню Назначить + бейджи области в дереве, графе, списке и инспекторе."
+},
+{
+"id": "T-571",
+"title": "AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn",
+"kind": "fix",
+"goal": "Owner wants novice clarity. Review docs/nexus/AGENT-VIEW-PLAIN-RU.md, docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md, docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md and README.md: ensure all three plain-RU explainers are reachable from README (a short «С чего начать» docs list near «Сетевой поиск») and cross-linked; fix broken links/typos respecting README numbers block and contract; run bin/readme_check.py + bin/readme_readability.py rc0; add link-check test script/log in lab/tasks/T-571-evidence; report; docs-only no UI code/deploy.",
+"acceptance": "docs-only; links valid; readme_check rc0 + readability rc0 if README touched; no code/deploy.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "S",
+"tie": 900,
+"created_at": "2026-12-20T01:49:37Z",
+"claimed_at": "2026-12-20T01:49:42Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only discoverability cross-links; no UI",
+"revision": 1
+},
+{
+"id": "T-557",
+"title": "CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged",
+"kind": "fix",
+"goal": "From repeated archive/result issues (missing rc integers, agent_note with suspect words, agent_evidence list, owner mismatch): implement pure core/task_result_verifier.py validating result dicts: verdict in PASS/PARTIAL, reason nonempty, limitations nonempty, evidence list of dicts each ref nonempty and int rc for test/command/ci kinds; if task declares no interface impact and agent_impact=no require agent_note containing Russian no-impact phrase or English plain no-change phrase without suspect words (agent-surface/api changed/schema/cli/exit code/context pack/protocol/contracts); if agent_impact=yes require nonempty agent_evidence list of path strings; if visual impact flag is set require nonempty visual evidence string. Returns typed errors list. Deterministic tests incl good sample and bad cases; docs; NOT wired to task_protocol (no runtime changes).",
+"acceptance": "Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 3,
+"cost": "M",
+"tie": 820,
+"created_at": "2026-12-20T01:17:22Z",
+"claimed_at": "2026-12-20T01:19:11Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"revision": 1
+},
+{
+"id": "T-572",
+"title": "AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready)",
+"kind": "research",
+"goal": "Owner mandate: one reproducible read→act→verify pass in own temp window/files; reliability via API/UIA over speed; up to 30 min/cycle. Scope: tools/av_r3_fixture.py (create temp workdir with CSV input, expected aggregates, generated XLSX written by test harness or minimal stdlib xlsx writer readable by zip+xml parser; NO office install needed) + core/agentview_finish.py (pure read-only Finish Gate: re-read artifact from disk, check sheets/cells/formulas structurally (zipfile+ElementTree on xl/worksheets/sheet1.xml and sharedStrings or inline str), path exact, invariants like source CSV unchanged sha256, forbidden side effects; verify_goal(gcs: list[dict], artifact_path, evidence) -> result PASS/CONTRADICTED/UNKNOWN/PARTIAL + receipt refs). Tests: positive pass; negative: displayed cached value right but formula wrong or formula cell missing; wrong path; source changed; file missing; model self-claim without evidence -> refused. Pure stdlib zipfile/xml only, temp dirs; no network/office/GUI required. Reuses Task Contract/Finish Gate design; owner allows anything.",
+"acceptance": "unittest tests.test_av_r3_fixture rc0; docs/nexus/AV-R3-FIXTURE-R0.md + report/evidence/result; commit+push when green; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1240,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:51:53Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-573",
+"title": "AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers",
+"kind": "research",
+"goal": "From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md Phase0: (1) primary-source facts with sha256/date for microsoft/Hybrid-Computer-Use, DMI, StateAct, deepseek-ai/deepseek-harness and its Computer Use guide/MCP guide (T-567 already has evidence manifest - reuse, do not duplicate); (2) local probe: is any of python/node packages installed? is DSH running? what UIA COM availability (CUIAutomation CLSID REGDB_E_CLASSNOTREG)? no installs or installs into temp venv allowed if time; (3) write docs/nexus/AV-R3-BASELINE-AUDIT.md with table candidate|what it offers|local availability (installed/absent/inaccessible)|cost to try|recommendation; verdict: simplest component or gap; explicitly do not claim Windows UIA works if not verified.",
+"acceptance": "doc with primary links+sha256+local probe outputs; report/evidence/result; commit+push; honest PASS/PARTIAL/UNKNOWN.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1180,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:51:53Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-574",
+"title": "AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline",
+"kind": "research",
+"goal": "From AUDIT-02 v2 H-AV2 and current lead-run baseline: core/agent_view_identity.py uses greedy association; twins_swap perturbation may switch IDs. Task: (1) measure current association on tools/av_fixture_app.perturb gen: compute eid mapping ground truth for each perturbation especially `rerender`, `twins_swap`, `add`, `move`, `remove`; report IDF1-like score and ID-switch count; (2) if greedy loses twins, implement deterministic Hungarian (assignment via small O(n^3) Kuhn-Munkres or scipy-free) tie-broken by signature order; add id_conf/identity_split/identity_merge emission correctly; (3) tests for twins_swap expected semantics choose: same semantics moved -> ID switches allowed only as explicit identity_split/merge not silent; or stable by aid/order; define rule and assert; (4) 10+ unit tests + metrics in lab/tasks/T-<id>-evidence; doc AGENT-VIEW-IDENTITY-R0.md. Pure stdlib, no Win32/network.",
+"acceptance": "unittest tests.test_agent_view_identity rc0; metrics table before/after; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 1160,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:52:00Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-575",
+"title": "AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests",
+"kind": "research",
+"goal": "From AUDIT-02 v2 H-AV4 (static heuristic acceptable for MVP): implement pure core/agent_view_voi.py: given a snapshot (v2) and a question spec (e.g. find(role/name) or has_text(area)), compute candidate probes from unknowns[]{area,what,suggested_probe} + costs table {kind: (cost_ms_est, bytes_est)} and heuristic expected_gain (prior over unknown area: if UIA failed there -> grid/ocr; text question -> ocr higher gain; canvas -> vision), rank argmax(gain/cost) up to budget_ms/bytes, return plan [{probe,kind,area,cost_ms_est,bytes_est,expected_gain,cost_eff}] + receipt {question,covered_by_view,unresolved,plan,total_cost}. No real probe execution. 15+ unit tests incl no unknowns -> empty plan; budget exhausted; unknown cost -> not chosen or fallback; deterministic ordering. Doc docs/nexus/AGENT-VIEW-VOI-R0.md. Pure stdlib.",
+"acceptance": "unittest tests.test_agent_view_voi rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 1140,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:51:54Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-576",
+"title": "AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario",
+"kind": "research",
+"goal": "From AUDIT-02 v2 (bytes != tokens; win only over episode; DTP H-AV1prime) and T-568 results (synthetic L0 18413B, L1 12276B, L2 7992B, L3_delta 2039B, L4_handle 3637B). Produce docs/nexus/AV-TOKEN-ECONOMICS-R0.md + tools/av_token_cost.py: given per-step records {step, bytes, tokens_tiktoken?, vision_tokens_estimate} for episode N=20 compute TPD=(tokens_full_first + sum(deltas))/decisions for A0 (full screenshot each step, vision token estimate formula with labelled assumption) vs A1 (L1 view first + L3 delta steps); sensitivity N=5,20,50 & t_full/frame ranges; state numbers are synthetic estimates unless real tokenizer installed (optional pip install tiktoken into temp venv allowed by owner mandate; if not installed mark UNKNOWN). No claim of beating humans. Tests for formula arithmetic.",
+"acceptance": "doc with table+ranges; tools/av_token_cost.py unittest rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1120,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:51:54Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-577",
+"title": "AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits",
+"kind": "research",
+"goal": "Owner asked for one reproducible pass in temp window early. After T-561(v2 UIA) and T-566/AV-R3-02 exist: create tools/av_e2e_temp.py launching our own Tk temp window (label/button/entry) on Windows; attempt UIA capture via core/agent_view_win.py; if UIA unavailable report typed UIA_UNAVAILABLE and stop (PASS only if real capture); else snapshot before -> invoke a button via allowed adapter? R0 forbids input; for verification-only pass allow typed synthetic action only inside fixture or GetWindowText fallback; confirm Post change via fresh snapshot/diff (button click optional if approved). Provide transcript evidence (raw tree, snapshot, diff, metrics). No external app personal data. Can be PARTIAL honestly.",
+"acceptance": "tools/av_e2e_temp.py + docs/nexus/AV-E2E-TEMP-R0.md; evidence; report/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 1100,
+"created_at": "2026-12-20T01:51:34Z",
+"claimed_at": "2026-12-20T01:52:00Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/code lane; pure offline unless stated",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-139",
+"title": "D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)",
+"kind": "research",
+"goal": "D-92 GUS execution profile / incremental path",
+"acceptance": "1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "L",
+"tie": -28,
+"created_at": "2026-12-16T15:17:35Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [
+"T-137",
+"T-240",
+"T-235",
+"T-141",
+"T-138",
+"T-140",
+"T-142"
+]
+},
+{
+"id": "T-146",
+"title": "D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип",
+"kind": "research",
+"goal": "D-92 future coordination / union layer",
+"acceptance": "docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims",
+"status": "blocked",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": -22,
+"created_at": "2026-12-16T16:09:12Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [
+"T-141",
+"T-142",
+"T-143",
+"T-144"
+]
+},
+{
+"id": "T-149",
+"title": "Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)",
+"kind": "build",
+"goal": "D-92 future demo/landing (owner decision)",
+"acceptance": "вернуться отдельной задачей на релизной версии: качественная интерактивная демо/лендинг, согласована с README/дизайном; не сейчас; текущая демо удалена; owner decides release/format; no active root/UI",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "L",
+"tie": -20,
+"created_at": "2026-12-16T16:18:46Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?",
+"controls": null,
+"trace_id": null,
+"blocked_by": []
+},
 {
 "id": "T-201",
 "title": "Ячейки-сабагенты: механика (создание, изоляция, связь)",
@@ -819,104 +1208,6 @@
 "blocked_by": []
 },
 {
-"id": "T-235",
-"title": "D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod",
-"kind": "build",
-"goal": "D-92 M28 recovery / ex legacy task-59",
-"acceptance": "docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations",
-"status": "done",
-"owner": "herness-dev",
-"impact": 5,
-"cost": "L",
-"tie": -29,
-"created_at": "2026-12-15T22:40:16Z",
-"claimed_at": "2026-12-16T15:33:35Z",
-"finished_at": "2026-12-16T15:41:51Z",
-"prereg": null,
-"verdict": "PASS",
-"evidence": [
-{
-"kind": "command",
-"ref": "python tests/recovery_cases.py — 32/32 (Windows и WSL), R1–R10 host-level temp E2E + негативные контроли",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python tests/test_contracts.py — 60/60 (Windows и WSL)",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "git diff/status: изменены только новые recovery-модули/CLI/helper, test_contracts, docs/RECOVERY.md, docs/RESCUE.md (+ lab/tasks result/board/worklist); активные root/GUI/state/history/keys/intake не менялись нашими действиями",
-"rc": 0
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\break_glass.py",
-"sha256": "35f00380b021018ed7d0307eb86e8bc873f89b21e69fbf41f03d96132f2637b3"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\break_glass.py",
-"sha256": "117c0f791ad6be9803a1a3c4296e76559fc5c49aa7c7abcf64279b6b7a9fef56"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\watchdog.py",
-"sha256": "961a8f0513aa2f18423bef0dd57bfc00590b603ae79df7c2dba68b26377042d2"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\watchdog.py",
-"sha256": "a613862c2b09db2cf186cd99551a5ea72022cab4d3c048eab1ddafc6b67453f5"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\rescue_agent.py",
-"sha256": "8b423d3ad1a295c7b959cbea77cdb4c3369b40362bb1f860d08794ffd3d499af"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\rescue_agent.py",
-"sha256": "f797f36c1bdc5f8421b992b9cb6f7a14a7c37e0ec389e1ae6af490da1863eeaa"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\recovery_cases.py",
-"sha256": "2cf7c0320a77c93c95c253dc0381557619ae976e4d88b3ef24c46d0a054dbc17"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
-"sha256": "8dc67c8d42fd34f1c35dd7c4ba0e15c49d6739ff8e151bb280995ff913896324"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
-"sha256": "8f92e11474114515b8b6a4d6a0c4cc5f2d0821d6aad17bfc32ec6e4b07d31c2b"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RESCUE.md",
-"sha256": "a0139498a34820b5aa224f7bd54325148aad112945ac6fc1f57a5cdbab2a0443"
-}
-],
-"limitations": "T-235 — host-level recovery core remainder; R1–R10 проверены на temp (32/32), не production/G1. Реализованы: bin/break_glass.py (owner break-glass: safe-mode-on/off, restore-ui-state, restore-image с явным --root+active-guard, disable-extension, disable-all-extensions, reset-watchdog; все кроме read-only status требуют owner-auth; отказ/неверный auth ничего не меняют, пишутся в rescue-audit.jsonl), bin/watchdog.py (status/record/check/reset; N fail→safe-mode; счётчик/причина в watchdog.json или --state-file; успех сбрасывает счётчик, но не trigger/safe-mode; reset owner-auth; авто-перезапуска нет), bin/rescue_agent.py (детерминированный read-only diagnose/plan/report; model_used=false, network_used=false, без shell/write/subprocess; ремонт только owner-gated break-glass/rescue). НЕ заявлено/ограничения: реальный launcher/safe-mode-старт UI/L1-L2, установка watchdog как Windows Task Scheduler/service, активный деплой/перезапуск UI/root/QEMU не выполнялись (active root пересобирает лид отдельно); R1 (UI safe-mode старт), R2 (launcher), R4 (живой QEMU), R5 (реальный сетевой/LLM-отказ — rescue-agent вообще не использует модель/сеть), R8 (staging/активация launcher), R10 (реальный пользовательский шум/UI) — host-level симуляции/частичные проверки, не end-to-end GUI; generic rescue rollback/restore-lkg остаются явными отказами (канонические restore-ui-state/restore-image/disable-extension/disable-all-extensions/reset-watchdog). Owner-auth — локальный PBKDF2, не HSM/биометрия; break-glass safe-mode-on требует auth (обычный rescue safe-mode --on — нет); при потере owner-auth остаётся ручной файловый доступ хоста. Watchdog state по умолчанию ui-home/data/watchdog.json (для продакшена --state-file в защищённый каталог); коррумпированный state начинает счётчик заново с audit (риск обхода при доступе к файлу). T-241/T-242 остаются legacy blocked/не подтверждёнными verified walls; T-240 R1 остаётся temp/staging до owner/active acceptance; self-mod не включался; G1/production не заявляются. Активный root/GUI/state/история/ключи/intake не менялись нашими действиями; deploy/rebuild нами не выполнялись; новые агенты/ячейки не создавались; WIP docs/RECOVERY.md/RESCUE.md требуют rebuild active root лидом (о чём он уведомлён).",
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": "legacy:task-59",
-"blocked_by": [
-"T-137",
-"T-240"
-]
-},
-{
 "id": "T-236",
 "title": "D-87: встроить verify_release.ps1 в make_bundle/release gate; hard-fail install/deep; notes по RELEASE-FORMAT",
 "kind": "build",
@@ -1011,83 +1302,6 @@
 "controls": null,
 "trace_id": "legacy:task-74",
 "blocked_by": []
-},
-{
-"id": "T-240",
-"title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
-"kind": "research",
-"goal": "D-92 M31 self-extension / ex legacy task-76",
-"acceptance": "docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M",
-"status": "done",
-"owner": "herness-dev",
-"impact": 5,
-"cost": "M",
-"tie": -30,
-"created_at": "2026-12-15T22:40:16Z",
-"claimed_at": "2026-12-16T15:25:34Z",
-"finished_at": "2026-12-16T15:32:27Z",
-"prereg": null,
-"verdict": "PASS",
-"evidence": [
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-EXTENSION-MVP.md",
-"sha256": "b3663205e23d410b7a4db4538f8e25527fa66f8a1cc81e2b269e2a07eda3845f"
-},
-{
-"kind": "file",
-"ref": "C:\\111\\herness-lab\\PLAN-ALIGNED.md",
-"sha256": "f9b58308de62ff687bebb68f2ac8dcd3539bdc6be2c427642215ce7aa7f96b61"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\TECH-SELECTION.md",
-"sha256": "18543bd88426717094feb0d317e17cc2f4e3c85cfe4ff3e94b910bb8e7fe0e6d"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
-"sha256": "c63813ea2ba8bc928afebfde16f073036b79be3033621f87bc82c423f02e6e82"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\CELL-FORGE.md",
-"sha256": "27e4fdb92ca0f96df1cf610d6240be1ef5937b9fb43cc2ba9b79fb72eee1cb2d"
-},
-{
-"kind": "file",
-"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-SPAWN.md",
-"sha256": "c4c19977bbbbb95f6b71d3b705daec6b947579d07ee8597290325939f508d282"
-},
-{
-"kind": "file",
-"ref": "C:\\111\\herness-ui-rs\\docs\\UI-MODULES.md",
-"sha256": "2706ba9f144f93d27170b5dc55bb7ee12675681897f9811580f7751d19962c40"
-},
-{
-"kind": "command",
-"ref": "python3 tests/test_contracts.py — 59/59; allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем (регрессии не сломаны; код/UI не менялись)",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "git status/diff: изменён только docs/SELF-EXTENSION-MVP.md (+ lab/tasks result/board/worklist); core/bin/tests/ui/root не менялись",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python3 bin/allowlist_audit.py PASS; no new secrets/code; прежние gates/contracts 59/59",
-"rc": 0
-}
-],
-"limitations": "T-240 — только спека (docs/SELF-EXTENSION-MVP.md), без кода/CLI/тестов phase 1 и без переписывания/деплоя; MVP не реализован, не активен, не production/G1. Предусловия: T-235 open (owner break-glass/watchdog/rescue/R1-R10 не готовы; R1 допускается только temp/staging до T-235); T-241/T-242 в текущем board — legacy blocked (T-241 части/DESIGN-0002; T-242 верификация стен V2), их критерий/владелец не подтверждены — нельзя считать verified walls без evidence (Q4); T-226/T-227 blocked (WASM/слоты/ui.edit/cell builder не входят в R1); T-137 ADR proposed, WASM/WASI не проверялся, Python audit-hook не граница безопасности; T-138/T-140/T-139 (GAS/GUS/llm.asm) вне scope. Owner decisions Q1-Q11 открыты (phase 1 target declarative UI-module; отдельный owner-auth на apply; temp-only до T-235; no auto-enable; capability one-shot; локальный PBKDF2; rollback/T-235; CLI/host request без active end-to-end; отдельный audit). Digest T-116 — не подпись; owner-auth локальный PBKDF2; canonicalization parity Python/Rust требует отдельного corpus; TOCTOU/race/audit fail/rollback fail/secret scan — риски для реализации phase 1. Активный root/GUI/state/история/ключи/intake/research не менялись; deploy/rebuild не выполнялись (QEMU держит acc.img); новые агенты/ячейки не создавались; docs/SELF-EXTENSION-MVP.md в активный root не задеплоен — отдельный blocker/решение владельца. Никаких обещаний «production/всё работает» без active/G1 и owner acceptance.",
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": "legacy:task-76",
-"blocked_by": [
-"T-137"
-]
 },
 {
 "id": "T-241",
@@ -1354,48 +1568,6 @@
 "blocked_by": []
 },
 {
-"id": "T-252",
-"title": "P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)",
-"kind": "build",
-"goal": "Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.",
-"acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
-"status": "done",
-"owner": "qwen-dev",
-"impact": 5,
-"cost": "M",
-"tie": 997,
-"created_at": "2026-12-15T22:40:16Z",
-"claimed_at": "2026-12-19T08:05:38Z",
-"finished_at": "2026-12-19T08:11:15Z",
-"prereg": null,
-"verdict": "PASS",
-"evidence": [
-{
-"kind": "file",
-"ref": "devmode/registry.py",
-"sha256": "ca6b4ba59c8b198f72b694911504b471682c166e435f6f6a3b010bb8e4ec2d57"
-},
-{
-"kind": "file",
-"ref": "tests/test_devmode_r0.py",
-"sha256": "4907a2b746d53696880ac5e71220d2aadcdc567c6f28d74aec0a4d0196f32321"
-},
-{
-"kind": "report",
-"ref": "lab/tasks/T-252-evidence/unittest.log",
-"sha256": "59aea8870ab727464af4c0a93a9d9b9e22a2d377ff8b8b52d228775a6e6ef5cb"
-}
-],
-"limitations": "In-process audit hook sandbox, not OS sandbox; web_search R0 PARTIAL (T-429 23/34 green); HERNESS_DEV_MODE=1 must be explicitly set; additive devmode.live not default wiring; no arbitrary host shell.",
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": "legacy:owner-q1",
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend dev-tools registry/capability flag; no UI change"
-},
-{
 "id": "T-253",
 "title": "Root-параметризация accept-run/build (убрать жёсткий $root=C:\\111\\herness): старый --root не изолирован",
 "kind": "build",
@@ -1418,6 +1590,265 @@
 "controls": null,
 "trace_id": "legacy:root-fix",
 "blocked_by": []
+},
+{
+"id": "T-316",
+"title": "P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)",
+"kind": "review",
+"goal": "D-118 P1: add concrete offline Code Workbench R0 slice after S2 and pinned corpus S3, before live network S4. Design/prereg-only now: pinned sources/vendored deps → workspace snapshot → disposable QEMU Code Job (cargo check/test, python test, Lean build) → logs/artifact/hashes → independent verification → patch proposal. Separate QEMU room; enforced CPU/RAM/process/FD/disk/wall limits; no network route, isolated worktree, no host commands as agent. No arbitrary shell in current room. Define admission, acceptance and negative controls; no implementation/capability enable/active changes.",
+"acceptance": "Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.",
+"status": "blocked",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 46,
+"created_at": "2026-12-17T20:51:52Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.",
+"controls": null,
+"trace_id": null,
+"blocked_by": []
+},
+{
+"id": "T-318",
+"title": "QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof",
+"kind": "review",
+"goal": "Owner D-119 chooses living organism; D-117: ontology before capability. QO gate: specify and stage the minimal ontology spine before S1/S2 capabilities: split loopmod into sealed kernel-verifier + unsealed template interpreter with W03 successor/reference equivalence tests; object model Cell/Run/Workspace/Operation/Artifact/Capability as proven minimal contracts; host anchor implementation (not merely design); repair-capacity state/meta-repair organ; demonstrate Dynamic restoration after intervention (not only Structural). Start docs/design if needed; do not big-bang; no new powers/cells/agents/active/keys; every change needs W03/prereg. If owner approval lacking for code, return design/prereg and blockers, not silent work. Consume T-314/T-309 findings. Before capabilities.",
+"acceptance": "Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.",
+"status": "blocked",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 72,
+"created_at": "2026-12-17T21:07:49Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [
+"T-317"
+]
+},
+{
+"id": "T-358",
+"title": "[MERGED -> T-383] Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)",
+"kind": "build",
+"goal": "D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence. D-143: below the buttons show live list of currently running tasks (title + spinner + worker/status), calm empty state; buttons order Входящие, Задачи, Заметки. AUDIT §10: human view shows plain provenance (message date, split count, source text, why) and hides technical IDs in expandable details; both projections share state; D-143 running list under buttons. UI audit 19.12: sidebar overload on 1280×720/900×700; replace with 3 buttons + visible summary/running list; summary counts visible; collapsible groups not fill screen; do not bring back the full sidebar.",
+"acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
+"status": "blocked",
+"owner": null,
+"impact": 3,
+"cost": "S",
+"tie": 70,
+"created_at": "2026-12-19T00:20:28Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-383; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-383.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Visible top-level navigation buttons replacing sidebar list."
+},
+{
+"id": "T-369",
+"title": "[MERGED -> T-390] Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)",
+"kind": "build",
+"goal": "INBOX audit §1/repro: public commits lack UI source because herness-ui-rs remote is 403/archived. Produce immutable source patch or snapshot for claimed UI commits 67ffc3e with sha256, attach to evidence/report; verify links/metadata; no product behavior change, no secrets/keys. Reference T-354/T-355/T-357/T-360/T-361 UI evidence.",
+"acceptance": "AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.",
+"status": "blocked",
+"owner": null,
+"impact": 2,
+"cost": "S",
+"tie": 87,
+"created_at": "2026-12-19T01:15:54Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-390; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-390.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Evidence-only source snapshots; no UI behavior change."
+},
+{
+"id": "T-373",
+"title": "[MERGED -> T-359] Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)",
+"kind": "build",
+"goal": "INBOX-R2 audit §7: prereg before runs; fresh executor WITHOUT AGENT-GUIDE prose receives turn-payload only {state, unread, legal_moves}; parser accuracy on planted messages; measure protocol weight in tokens (ideal 0); prereg thresholds/kill criteria (fallback_share/needs_context_share); replay agreement is observation not proof; no new powers. Coordinate T-359 agent_impact and T-366 API. System audit §16/G-1: naturalness proof-state; measure useful outcomes per attention/compute, no arbitrary scores.",
+"acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 78,
+"created_at": "2026-12-19T01:18:31Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-359; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-359.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Agent-facing evaluation/prereg; no human UI change."
+},
+{
+"id": "T-375",
+"title": "[MERGED -> T-381] UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)",
+"kind": "build",
+"goal": "UI audit 19.12: all scroll containers visible affordance (scrollbar/continuation cue), last row not clipped, wheel+keyboard; sidebar/inbox/tree/composer/extras; active tab consistently clear; narrow Goal Map hint not overlapping zoom; check 1280×720,1536×864,900×700; no redesign; live CUA interaction evidence. Recheck VF-343-1 against T-344 fixed state.",
+"acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 96,
+"created_at": "2026-12-19T01:20:57Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-381; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-381.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Scroll affordances, active tabs, narrow Goal Map."
+},
+{
+"id": "T-388",
+"title": "[MERGED -> T-378] UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests",
+"kind": "build",
+"goal": "UI static audit 4.6: focus frame composer #48484A/BG 1.9985 (1px), focus vs nonfocus 1.5062, FOCUS #9BB1CC/BG 8.2973; TEXT_CAPTION on S3 4.4289 invalid; verify actual rendered states; use FOCUS 2px/other clear indicator, stable boundaries where only recognition; do not globally lighten borders; add blended token tests; WCAG non-text 3:1 orientation, Focus Appearance AAA not claimed AA; report measured.",
+"acceptance": "UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.",
+"status": "blocked",
+"owner": null,
+"impact": 3,
+"cost": "S",
+"tie": 89,
+"created_at": "2026-12-19T01:49:29Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Composer focus/border contrast and token tests."
+},
+{
+"id": "T-389",
+"title": "[MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes",
+"kind": "build",
+"goal": "Integrate owner UI-Review artifact (herness-ui-rs docs/UI-REVIEW-2026-12-19.md, tools/ui_style_check.py, baseline docs/ui-review-2026-12-19.json). Apply candidate P1 theme.blend_over blended contrast test, P2 composer central_width/feed_needs_relief+ur06_tests, P3 primary_btn galley measured width; add --inject mandatory; parity vectors; nightly non-blocking then CI after UR-06/UR-14 fixes; baseline overall FAIL census 476/234 contrast PASS layout FAIL2 WARN7 font FAIL 8.66 cpl88 clip-31.9; no silent gate. UI changes require live CUA. System audit closes with H-001 P0; all gates green before further layers; do not enable non-blocking style gate before fixes. Full audit F-18: style tool not impact; owner-accepted; UI==projection equality gate.",
+"acceptance": "Patches with tests; --inject all 4; update baseline; document nightly/CI step; no redesign; lead review; no false PASS while failing.",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "L",
+"tie": 96,
+"created_at": "2026-12-19T01:54:24Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "Theme contrast tests + primary_btn/composer UI patches."
+},
+{
+"id": "T-418",
+"title": "Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch",
+"kind": "fix",
+"goal": "F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).",
+"acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
+"status": "blocked",
+"owner": null,
+"impact": 5,
+"cost": "L",
+"tie": 960,
+"created_at": "2026-12-19T04:50:12Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": "QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "UI/Python ask-user module: consent projection strictness."
+},
+{
+"id": "T-447",
+"title": "N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics",
+"kind": "fix",
+"goal": "Owner 19.12 tool priority web_search; audit N-008: fix T-429 R0 red tests on deterministic StubTransport corpus (currently PARTIAL 23/34 pass, DDG HTML bot challenge typed refusal, Bing RSS 10 items live probe) then add minimal egress gateway module (allowlist, per-request classification, data lineage) with tests; no live network/credentials, lane separate from agent safe room per architecture.",
+"acceptance": "Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.",
+"status": "blocked",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 990,
+"created_at": "2026-12-19T17:00:54Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": "superseded by T-491 (audit 25Q: unified fail-closed egress gateway + split robots/terms/allowlist); T-447 old N-008 duplicate — do not dispatch",
+"question": "superseded by T-491",
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend/tooling; no UI",
+"auto": false
 },
 {
 "id": "T-137",
@@ -1592,38 +2023,6 @@
 "T-240",
 "T-235",
 "T-141",
-"T-142"
-]
-},
-{
-"id": "T-139",
-"title": "D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)",
-"kind": "research",
-"goal": "D-92 GUS execution profile / incremental path",
-"acceptance": "1) выбрать стенд: физический x86-64 UEFI + поддерживаемая RTX (3090/22GB) или Linux KVM+VFIO; QEMU/OVMF без GPU для boot/Tiny C; учесть RTX 3070 8GB как ограничение; 2) переиспользовать llm.asm (MIT) как внешний GUS-движок: boot, Tiny C/RAM-FS, e1000/сеть; не копировать в ядро herness, не выдавать за production; 3) проверить boot UEFI/QEMU/OVMF + минимальный read-only Tiny C worker; 4) host bridge (Windows/Linux) для tools/network/provider через JSON-RPC/HTTP или virtio-serial; auth, allowlist, signed capability, аудит; GUS не получает ключи провайдера; 5) подписанный manifest/health, один read-only GAS task→artifact/deed (или минимальный контракт); 6) без self-mod, без записи в диск/сеть по умолчанию, без UI/LLM provider keys, без активных данных/root/GUI/деплоя; 7) результат: feasibility-док, что работает, что требует порта/железа, оценка трудозатрат; 8) не дублировать T-137 (там отбор технологий, здесь узкий спайк).",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "L",
-"tie": -28,
-"created_at": "2026-12-16T15:17:35Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [
-"T-137",
-"T-240",
-"T-235",
-"T-141",
-"T-138",
-"T-140",
 "T-142"
 ]
 },
@@ -2234,81 +2633,400 @@
 ]
 },
 {
-"id": "T-146",
-"title": "D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип",
-"kind": "research",
-"goal": "D-92 future coordination / union layer",
-"acceptance": "docs/UNION-LAYER.md: Union (Союз) как слой объединения ячеек в общий закон (Charter/Устав), а не фиксированный household; рекурсивные союзы и граф/DAG, multi-membership, scope; accession/consent/authority/quorum; decision/exit/amendment/dissolution; formation: 4 citizens→family, 50 families→settlement, settlement→city→country, digital communities; compatibility with nomos/lexspec, limits (single chain, NC-13/NC-14, cross-jurisdiction), conflict/forum, fail-closed; auto-validation vs human adoption; no code/active root; naming; blocked_by T-141/T-142; no legal claims",
-"status": "blocked",
-"owner": null,
-"impact": 5,
+"id": "T-152",
+"title": "Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38",
+"kind": "build",
+"goal": "D-92 plan/todo UX implementation (owner decision)",
+"acceptance": "P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner",
+"status": "done",
+"owner": "room-ui",
+"impact": 4,
 "cost": "L",
-"tie": -22,
-"created_at": "2026-12-16T16:09:12Z",
-"claimed_at": null,
-"finished_at": null,
+"tie": -30,
+"created_at": "2026-12-16T16:30:28Z",
+"claimed_at": "2026-12-16T18:04:09Z",
+"finished_at": "2026-12-16T18:31:10Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "herness-ui-rs cargo test --release — 127/127 passed (including plan.rs 4, stream todo/activity 1, board plan 1)",
+"rc": 0
+},
+{
+"kind": "test",
+"ref": "python tests/plan_cases.py — 35/35 checks (DSH whole-list, todo/write, history/stream, board plan, negatives)",
+"rc": 0
+},
+{
+"kind": "test",
+"ref": "WSL python3 tests/test_contracts.py — 67/67 ok, includes T-152 plan suite",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python bin/test_manifest.py --check -> 151 Python + 4 Rust entries",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python bin/allowlist_audit.py -> PASS; activation_guard --allow-dirty -> 0 проблем",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python bin/pointers.py --check -> 0 проблем (после fix docs pointer)",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python bin/task_protocol.py plan lab/tasks/board.json T-152 --todos-file ... -> revision 1 (5 items); final revision 2 all completed; validate OK",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "core/plan_state.py",
+"sha256": "5c65ddf3efd45b045baa4c7739dde5da825673a40ecd296fb639ba56de382032"
+},
+{
+"kind": "file",
+"ref": "core/tools.py",
+"sha256": "1682dc601e067c6c7a1c5b25e7fef5bf5967f90a12b863c7ffb4821db633ea07"
+},
+{
+"kind": "file",
+"ref": "core/live.py",
+"sha256": "8c96784625c66bc0724cc15441400c54eee92af39fb682025cc5944b6406e86a"
+},
+{
+"kind": "file",
+"ref": "bin/room_ui.py",
+"sha256": "e39ae28a83738bf613a62b611cf6c6c49ed58284a9b330b466b15fc699b4abd5"
+},
+{
+"kind": "file",
+"ref": "bin/stream_base.py",
+"sha256": "1619de4cdcc4284df66607c4afa79d31910766417117def6a185e6456a7fc586"
+},
+{
+"kind": "file",
+"ref": "core/task_protocol.py",
+"sha256": "0c29946ad56e098b8186dd5c76567c69d9d6500a5f4648b9e870a43eb8d70ae2"
+},
+{
+"kind": "file",
+"ref": "docs/PLAN-TODO-UX-IMPL.md",
+"sha256": "722a255a50bc9c1e54bae312dcf2b73c752c0b74f8e38ac807503bd98b62daaa"
+},
+{
+"kind": "file",
+"ref": "tests/plan_cases.py",
+"sha256": "2a2026c26dffe676d158a888b1cedd55e6770f3fd63ae6775fbd3b9c395cacd1"
+},
+{
+"kind": "file",
+"ref": "herness-ui-rs/src/plan.rs",
+"sha256": "eeb1ae75bf5aae00d541ef49c945b5b32c8ae6f2c6fe7146ad17c32bb7f9fe6a"
+},
+{
+"kind": "file",
+"ref": "herness-ui-rs/src/stream.rs",
+"sha256": "46c05f6585abeba6357a9aed0c5558eca7530960592b09b6137e5208b4fb940a"
+},
+{
+"kind": "file",
+"ref": "herness-ui-rs/src/app.rs",
+"sha256": "7f6c4b5ddc93ccc932c8e83b03de486bbac6e3cc5991019a5aa88d6262432a22"
+},
+{
+"kind": "file",
+"ref": "herness-ui-rs/src/board.rs",
+"sha256": "d5520dab106fdb07ed6fa6b608979978207f4715cd5f88cf6c5d9283fb3a7bb3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-152-evidence/ui-cargo-test.txt",
+"sha256": "53c3f209906927c19b949e8b253d6c4c7d1e62fa7eb59c9aa272296bf73523c5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-152-evidence/plan-cases.txt",
+"sha256": "e4ec0bc7fe0601327857c80f3ce10b2c0c85fa366885898b31cd4d4a2a608733"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-152-evidence/test-contracts-wsl.txt",
+"sha256": "83661067205fe34c56fb5aed844f814b88e254d06073676e63570985b2b3e62d"
+},
+{
+"kind": "file",
+"ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/plan-activity-1400.png",
+"sha256": "3ff0210f56dff60e5c8b0de524c4a8da7095476ec9a17c95f7ec256d899ad12f"
+},
+{
+"kind": "file",
+"ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/board-plan-1400.png",
+"sha256": "1c5821e5479dc842e5776af613c84de192c3860ebf19409f89c4d1d77ca310b1"
+},
+{
+"kind": "command",
+"ref": "root commits 00f9faa + 8733ef5 (backend/docs/UI boundary); herness-ui commit bbe3a56 pushed to origin/master; board plan/result/worklist committed separately; no loopmod.rs/main.rs changes",
+"rc": 0
+}
+],
+"limitations": "ЯВНАЯ ГРАНИЦА P0: UI P0/P1 и host/backend готовы — DSH-совместимый whole-list todo_write (3–7 пунктов, ≤1 in_progress, 3 статуса, empty clear), journal todo/write, stream todo_write, history todos, TodoWriteTool/LiveProvider spec, room_ui/stream проекции, optional board plan {items,revision,updated_at} в UI BoardTask и root Task, CLI task_protocol.py plan, UI «План» и activity strip; 127/127 UI, 35/35 plan, test_contracts WSL 67/67. НО комнатный LLM-вызов todo_write НЕ реализован: core-rs/src/loopmod.rs и main.rs не менялись (T-157 WIP; нужен новый sealed successor). До него план в чат/доску пишется host-путями (Python live loop/Journal.todo_write, task_protocol plan, UI Board::set_plan); не заявлять, что комнатный/QEMU-агент уже умеет todo_write. Минимальный дизайн для successor: KNOWN_TOOLS + todo/todo_write; разбор JSON whole-list и валидация; journal todo/write после tool/call; criteria.tools += todo; host stream_base/room_ui уже читают todo/write. P0/P1 only: нет Plan mode (D-38 сохранён), нет кнопки/режима/exit_plan_mode, нет автоматического плана из title/description, нет shared/aggregated планов сабагентов, stale-напоминаний, P2/P3, A/B или научного доказательства пользы. План не evidence/acceptance и не закрывает задачу. Live-план из журнала появляется после прогона (stream_base events), не в середине комнатного run; HTML-фолбэк room_ui не основной UI и не обновлён. Скриншоты — temp demo (HERNESS_UI_DEMO_LIVE, temp HERNESS_UI_HOME/root; на них «комната временно не готова» из-за temp root; это не проверка active GUI); визуальный аудит — через lead/владельца, /ask не использовался; deploy не выполнялся. Active root/GUI/state/history/keys не изменялись; тесты/скриншоты temp. При первом temp-скриншоте без корректного HERNESS_UI_HOME случайно созданы C:/Users/Admin/data/models.json и providers.json (удалены) и дописан C:/Users/Admin/logs/client.log (вне active UI state). T-157 WIP в board/worklist не включён в коммит T-152 (staged clean-версия от HEAD+plan/finish; working tree T-157 не трогался).",
 "reason": null,
-"question": "Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.",
+"question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [
-"T-141",
 "T-142",
-"T-143",
 "T-144"
+],
+"plan": {
+"items": [
+{
+"content": "Изучить T-152, stream/history/board и точки UI/backend",
+"status": "completed"
+},
+{
+"content": "Backend P0: todo_write whole-list, todo/write, history и stream",
+"status": "completed"
+},
+{
+"content": "UI P0: «План» в чате и activity strip из stream",
+"status": "completed"
+},
+{
+"content": "P1: план задачи доски (optional plan, revision, UI) и тесты/replay",
+"status": "completed"
+},
+{
+"content": "Docs, result, board/worklist, коммиты и отчёт",
+"status": "completed"
+}
+],
+"revision": 2,
+"updated_at": "2026-12-16T18:30:59+00:00"
+}
+},
+{
+"id": "T-235",
+"title": "D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod",
+"kind": "build",
+"goal": "D-92 M28 recovery / ex legacy task-59",
+"acceptance": "docs/RECOVERY-MVP.md + код/CLI, если нужно: owner break-glass; watchdog; минимальный rescue-агент/CLI; safe-mode/LKG/restore-image/UI/disable-extension уже есть; R1–R10 сценарии и негативные тесты; активный root/GUI не ломать; owner-auth; без self-mod; evidence/limitations",
+"status": "done",
+"owner": "herness-dev",
+"impact": 5,
+"cost": "L",
+"tie": -29,
+"created_at": "2026-12-15T22:40:16Z",
+"claimed_at": "2026-12-16T15:33:35Z",
+"finished_at": "2026-12-16T15:41:51Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "python tests/recovery_cases.py — 32/32 (Windows и WSL), R1–R10 host-level temp E2E + негативные контроли",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python tests/test_contracts.py — 60/60 (Windows и WSL)",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "git diff/status: изменены только новые recovery-модули/CLI/helper, test_contracts, docs/RECOVERY.md, docs/RESCUE.md (+ lab/tasks result/board/worklist); активные root/GUI/state/history/keys/intake не менялись нашими действиями",
+"rc": 0
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\break_glass.py",
+"sha256": "35f00380b021018ed7d0307eb86e8bc873f89b21e69fbf41f03d96132f2637b3"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\break_glass.py",
+"sha256": "117c0f791ad6be9803a1a3c4296e76559fc5c49aa7c7abcf64279b6b7a9fef56"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\watchdog.py",
+"sha256": "961a8f0513aa2f18423bef0dd57bfc00590b603ae79df7c2dba68b26377042d2"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\watchdog.py",
+"sha256": "a613862c2b09db2cf186cd99551a5ea72022cab4d3c048eab1ddafc6b67453f5"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\core\\rescue_agent.py",
+"sha256": "8b423d3ad1a295c7b959cbea77cdb4c3369b40362bb1f860d08794ffd3d499af"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\rescue_agent.py",
+"sha256": "f797f36c1bdc5f8421b992b9cb6f7a14a7c37e0ec389e1ae6af490da1863eeaa"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\recovery_cases.py",
+"sha256": "2cf7c0320a77c93c95c253dc0381557619ae976e4d88b3ef24c46d0a054dbc17"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tests\\test_contracts.py",
+"sha256": "8dc67c8d42fd34f1c35dd7c4ba0e15c49d6739ff8e151bb280995ff913896324"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
+"sha256": "8f92e11474114515b8b6a4d6a0c4cc5f2d0821d6aad17bfc32ec6e4b07d31c2b"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RESCUE.md",
+"sha256": "a0139498a34820b5aa224f7bd54325148aad112945ac6fc1f57a5cdbab2a0443"
+}
+],
+"limitations": "T-235 — host-level recovery core remainder; R1–R10 проверены на temp (32/32), не production/G1. Реализованы: bin/break_glass.py (owner break-glass: safe-mode-on/off, restore-ui-state, restore-image с явным --root+active-guard, disable-extension, disable-all-extensions, reset-watchdog; все кроме read-only status требуют owner-auth; отказ/неверный auth ничего не меняют, пишутся в rescue-audit.jsonl), bin/watchdog.py (status/record/check/reset; N fail→safe-mode; счётчик/причина в watchdog.json или --state-file; успех сбрасывает счётчик, но не trigger/safe-mode; reset owner-auth; авто-перезапуска нет), bin/rescue_agent.py (детерминированный read-only diagnose/plan/report; model_used=false, network_used=false, без shell/write/subprocess; ремонт только owner-gated break-glass/rescue). НЕ заявлено/ограничения: реальный launcher/safe-mode-старт UI/L1-L2, установка watchdog как Windows Task Scheduler/service, активный деплой/перезапуск UI/root/QEMU не выполнялись (active root пересобирает лид отдельно); R1 (UI safe-mode старт), R2 (launcher), R4 (живой QEMU), R5 (реальный сетевой/LLM-отказ — rescue-agent вообще не использует модель/сеть), R8 (staging/активация launcher), R10 (реальный пользовательский шум/UI) — host-level симуляции/частичные проверки, не end-to-end GUI; generic rescue rollback/restore-lkg остаются явными отказами (канонические restore-ui-state/restore-image/disable-extension/disable-all-extensions/reset-watchdog). Owner-auth — локальный PBKDF2, не HSM/биометрия; break-glass safe-mode-on требует auth (обычный rescue safe-mode --on — нет); при потере owner-auth остаётся ручной файловый доступ хоста. Watchdog state по умолчанию ui-home/data/watchdog.json (для продакшена --state-file в защищённый каталог); коррумпированный state начинает счётчик заново с audit (риск обхода при доступе к файлу). T-241/T-242 остаются legacy blocked/не подтверждёнными verified walls; T-240 R1 остаётся temp/staging до owner/active acceptance; self-mod не включался; G1/production не заявляются. Активный root/GUI/state/история/ключи/intake не менялись нашими действиями; deploy/rebuild нами не выполнялись; новые агенты/ячейки не создавались; WIP docs/RECOVERY.md/RESCUE.md требуют rebuild active root лидом (о чём он уведомлён).",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": "legacy:task-59",
+"blocked_by": [
+"T-137",
+"T-240"
 ]
 },
 {
-"id": "T-149",
-"title": "Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)",
-"kind": "build",
-"goal": "D-92 future demo/landing (owner decision)",
-"acceptance": "вернуться отдельной задачей на релизной версии: качественная интерактивная демо/лендинг, согласована с README/дизайном; не сейчас; текущая демо удалена; owner decides release/format; no active root/UI",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "L",
-"tie": -20,
-"created_at": "2026-12-16T16:18:46Z",
-"claimed_at": null,
-"finished_at": null,
+"id": "T-240",
+"title": "D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)",
+"kind": "research",
+"goal": "D-92 M31 self-extension / ex legacy task-76",
+"acceptance": "docs/SELF-EXTENSION-MVP.md: (1) owner-gated flow UI-модули/WASM-слоты/cell forge; (2) границы read-only→safe transform; (3) capability/approval/audit/rollback; (4) prerequisites: recovery T-235, verification T-241/242, tech T-137; (5) MVP phase-1 с acceptance/negative tests; (6) no code/active root/UI/deploy; ссылки T-109..116, T-124/126, T-133..135; (7) owner/tie decisions; blocked_by T-137; impact 5/M",
+"status": "done",
+"owner": "herness-dev",
+"impact": 5,
+"cost": "M",
+"tie": -30,
+"created_at": "2026-12-15T22:40:16Z",
+"claimed_at": "2026-12-16T15:25:34Z",
+"finished_at": "2026-12-16T15:32:27Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?",
-"controls": null,
-"trace_id": null,
-"blocked_by": []
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-EXTENSION-MVP.md",
+"sha256": "b3663205e23d410b7a4db4538f8e25527fa66f8a1cc81e2b269e2a07eda3845f"
 },
 {
-"id": "T-316",
-"title": "P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)",
-"kind": "review",
-"goal": "D-118 P1: add concrete offline Code Workbench R0 slice after S2 and pinned corpus S3, before live network S4. Design/prereg-only now: pinned sources/vendored deps → workspace snapshot → disposable QEMU Code Job (cargo check/test, python test, Lean build) → logs/artifact/hashes → independent verification → patch proposal. Separate QEMU room; enforced CPU/RAM/process/FD/disk/wall limits; no network route, isolated worktree, no host commands as agent. No arbitrary shell in current room. Define admission, acceptance and negative controls; no implementation/capability enable/active changes.",
-"acceptance": "Offline disposable QEMU job contract, limits/negative controls, verification chain; no implementation/enablement.",
-"status": "blocked",
-"owner": null,
-"impact": 5,
-"cost": "L",
-"tie": 46,
-"created_at": "2026-12-17T20:51:52Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
+"kind": "file",
+"ref": "C:\\111\\herness-lab\\PLAN-ALIGNED.md",
+"sha256": "f9b58308de62ff687bebb68f2ac8dcd3539bdc6be2c427642215ce7aa7f96b61"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\TECH-SELECTION.md",
+"sha256": "18543bd88426717094feb0d317e17cc2f4e3c85cfe4ff3e94b910bb8e7fe0e6d"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\RECOVERY.md",
+"sha256": "c63813ea2ba8bc928afebfde16f073036b79be3033621f87bc82c423f02e6e82"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\CELL-FORGE.md",
+"sha256": "27e4fdb92ca0f96df1cf610d6240be1ef5937b9fb43cc2ba9b79fb72eee1cb2d"
+},
+{
+"kind": "file",
+"ref": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\docs\\SELF-SPAWN.md",
+"sha256": "c4c19977bbbbb95f6b71d3b705daec6b947579d07ee8597290325939f508d282"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\docs\\UI-MODULES.md",
+"sha256": "2706ba9f144f93d27170b5dc55bb7ee12675681897f9811580f7751d19962c40"
+},
+{
+"kind": "command",
+"ref": "python3 tests/test_contracts.py — 59/59; allowlist_audit PASS; test_manifest 151 Python + 4 Rust; activation_guard --allow-dirty 0 проблем (регрессии не сломаны; код/UI не менялись)",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "git status/diff: изменён только docs/SELF-EXTENSION-MVP.md (+ lab/tasks result/board/worklist); core/bin/tests/ui/root не менялись",
+"rc": 0
+},
+{
+"kind": "command",
+"ref": "python3 bin/allowlist_audit.py PASS; no new secrets/code; прежние gates/contracts 59/59",
+"rc": 0
+}
+],
+"limitations": "T-240 — только спека (docs/SELF-EXTENSION-MVP.md), без кода/CLI/тестов phase 1 и без переписывания/деплоя; MVP не реализован, не активен, не production/G1. Предусловия: T-235 open (owner break-glass/watchdog/rescue/R1-R10 не готовы; R1 допускается только temp/staging до T-235); T-241/T-242 в текущем board — legacy blocked (T-241 части/DESIGN-0002; T-242 верификация стен V2), их критерий/владелец не подтверждены — нельзя считать verified walls без evidence (Q4); T-226/T-227 blocked (WASM/слоты/ui.edit/cell builder не входят в R1); T-137 ADR proposed, WASM/WASI не проверялся, Python audit-hook не граница безопасности; T-138/T-140/T-139 (GAS/GUS/llm.asm) вне scope. Owner decisions Q1-Q11 открыты (phase 1 target declarative UI-module; отдельный owner-auth на apply; temp-only до T-235; no auto-enable; capability one-shot; локальный PBKDF2; rollback/T-235; CLI/host request без active end-to-end; отдельный audit). Digest T-116 — не подпись; owner-auth локальный PBKDF2; canonicalization parity Python/Rust требует отдельного corpus; TOCTOU/race/audit fail/rollback fail/secret scan — риски для реализации phase 1. Активный root/GUI/state/история/ключи/intake/research не менялись; deploy/rebuild не выполнялись (QEMU держит acc.img); новые агенты/ячейки не создавались; docs/SELF-EXTENSION-MVP.md в активный root не задеплоен — отдельный blocker/решение владельца. Никаких обещаний «production/всё работает» без active/G1 и owner acceptance.",
 "reason": null,
-"question": "Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.",
+"question": null,
 "controls": null,
-"trace_id": null,
-"blocked_by": []
+"trace_id": "legacy:task-76",
+"blocked_by": [
+"T-137"
+]
+},
+{
+"id": "T-252",
+"title": "P1 Dev-режим write/shell (owner 19.12 validated: enable coding/write/search in stages)",
+"kind": "build",
+"goal": "Owner 19.12.2026: validates lead to let agent write files/code/search and reorders queue; old D-27 owner-q1 block removed for dev-mode coding contour. Start with bounded coding loop + independent verification; preserve owner-gated production/secrets.",
+"acceptance": "Legacy-перенос: критерий приёмки не формализован; подтвердить критерий и владельца до взятия (старые completed не переписываются).",
+"status": "done",
+"owner": "qwen-dev",
+"impact": 5,
+"cost": "M",
+"tie": 997,
+"created_at": "2026-12-15T22:40:16Z",
+"claimed_at": "2026-12-19T08:05:38Z",
+"finished_at": "2026-12-19T08:11:15Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "devmode/registry.py",
+"sha256": "ca6b4ba59c8b198f72b694911504b471682c166e435f6f6a3b010bb8e4ec2d57"
+},
+{
+"kind": "file",
+"ref": "tests/test_devmode_r0.py",
+"sha256": "4907a2b746d53696880ac5e71220d2aadcdc567c6f28d74aec0a4d0196f32321"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-252-evidence/unittest.log",
+"sha256": "59aea8870ab727464af4c0a93a9d9b9e22a2d377ff8b8b52d228775a6e6ef5cb"
+}
+],
+"limitations": "In-process audit hook sandbox, not OS sandbox; web_search R0 PARTIAL (T-429 23/34 green); HERNESS_DEV_MODE=1 must be explicitly set; additive devmode.live not default wiring; no arbitrary host shell.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": "legacy:owner-q1",
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend dev-tools registry/capability flag; no UI change"
 },
 {
 "id": "T-317",
@@ -2374,32 +3092,6 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": []
-},
-{
-"id": "T-318",
-"title": "QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof",
-"kind": "review",
-"goal": "Owner D-119 chooses living organism; D-117: ontology before capability. QO gate: specify and stage the minimal ontology spine before S1/S2 capabilities: split loopmod into sealed kernel-verifier + unsealed template interpreter with W03 successor/reference equivalence tests; object model Cell/Run/Workspace/Operation/Artifact/Capability as proven minimal contracts; host anchor implementation (not merely design); repair-capacity state/meta-repair organ; demonstrate Dynamic restoration after intervention (not only Structural). Start docs/design if needed; do not big-bang; no new powers/cells/agents/active/keys; every change needs W03/prereg. If owner approval lacking for code, return design/prereg and blockers, not silent work. Consume T-314/T-309 findings. Before capabilities.",
-"acceptance": "Ontology design/prereg + staged implementation plan; Dynamic proof requirements; no big-bang; no new powers.",
-"status": "blocked",
-"owner": null,
-"impact": 5,
-"cost": "L",
-"tie": 72,
-"created_at": "2026-12-17T21:07:49Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [
-"T-317"
-]
 },
 {
 "id": "T-356",
@@ -2469,32 +3161,6 @@
 "ui_evidence": "Headless egui gate cargo test --bin herness-ui t356 rc 0 (lab/tasks/T-356-evidence/bin-t356-ui.log): notes modal paints «Заметки», «Новая заметка», «Сохранить заметку», search hint, note title from store; lib-t356.log 1/1. Report lab/reports/T-356-EXECUTOR.md; sources C:/111/herness-ui-rs/src/knowledge_refs.rs, C:/111/herness-ui-rs/src/app.rs."
 },
 {
-"id": "T-358",
-"title": "[MERGED -> T-383] Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)",
-"kind": "build",
-"goal": "D-142: replace the initial-chat left expandable menu list with three clear action buttons opening functions: Задачи→Goal Map (Дерево/Карта связей/Очередь), Знания→Knowledge Base (Список/Граф), Входящие→unified Inbox. No hidden capabilities lost; accessible from chat; clean, not over-crowded. Depends on T-356 knowledge window API; can stub/disable until ready. Live UI evidence. D-143: below the buttons show live list of currently running tasks (title + spinner + worker/status), calm empty state; buttons order Входящие, Задачи, Заметки. AUDIT §10: human view shows plain provenance (message date, split count, source text, why) and hides technical IDs in expandable details; both projections share state; D-143 running list under buttons. UI audit 19.12: sidebar overload on 1280×720/900×700; replace with 3 buttons + visible summary/running list; summary counts visible; collapsible groups not fill screen; do not bring back the full sidebar.",
-"acceptance": "Smallest tested slice; report/commit; lead review; no new powers/agents/network; preserve existing gates and backwards compatibility. See docs/KNOWLEDGE-HISTORY-R0.md.",
-"status": "blocked",
-"owner": null,
-"impact": 3,
-"cost": "S",
-"tie": 70,
-"created_at": "2026-12-19T00:20:28Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-383; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-383.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Visible top-level navigation buttons replacing sidebar list."
-},
-{
 "id": "T-359",
 "title": "Two-contour principle D-141: agent_impact gate/checklist — machine contract for every feature, symmetric with ui_impact",
 "kind": "build",
@@ -2543,32 +3209,6 @@
 "ui_impact": "no",
 "ui_note": "Policy/tooling; no UI surface change.",
 "ui_evidence": "Non-UI protocol slice: unittests lab/tasks/T-359-evidence/unittest-t359-agent-impact.log (4/4) and board-load-compat.log; report lab/reports/T-359-EXECUTOR.md; source C:/111/herness/core/task_protocol.py."
-},
-{
-"id": "T-361",
-"title": "Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144)",
-"kind": "build",
-"goal": "D-144 (extends D-140/T-351): owner opened any view in Задачи, clicks Назначить on a goal (or subgoal/task) → chooses available slot/agent → assignment covers selected node plus all descendants; all free nonblocked tasks in subtree eligible; single task = leaf only; existing assignment shown; conflict explicit; pause/cancel only stops new claims; no auto new agents/cells; no direct execution bypass: worker still claim→T-347 verify→lead/owner accept. UI buttons in tree/graph/list+context menu/inspector, modal showing agent + scope + count; badges and running list hooks. Two-contour API/CLI. Design + smallest tested slice; T-351 open question scope includes self resolved.",
-"acceptance": "Design + small tested UI+contract slice; assign/cancel/pause/conflict/count subtree tests; all three views share state; no new powers/agents, no QF change, no auto LLM; report/commit; lead review.",
-"status": "claimed",
-"owner": "room-ui",
-"impact": 5,
-"cost": "L",
-"tie": 97,
-"created_at": "2026-12-19T00:52:10Z",
-"claimed_at": "2026-12-19T00:52:53Z",
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Кнопка/меню Назначить + бейджи области в дереве, графе, списке и инспекторе."
 },
 {
 "id": "T-363",
@@ -2972,32 +3612,6 @@
 "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t368, rc 0; log lab/tasks/T-368-evidence/bin-t368-ui.log): real gtd_row_ui/gtd_detail_ui paint «Не разобрано», «Ждёт разбора», owner actions «В задачу/В заметку/Отложить/Это неверно», collapsed «Происхождение и технические данные», no internal enum text; lib-gtd.log 17/17 incl owner correction append-only decision. Details lab/reports/T-368-EXECUTOR.md; sources C:/111/herness-ui-rs/src/gtd.rs, C:/111/herness-ui-rs/src/app.rs."
 },
 {
-"id": "T-369",
-"title": "[MERGED -> T-390] Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)",
-"kind": "build",
-"goal": "INBOX audit §1/repro: public commits lack UI source because herness-ui-rs remote is 403/archived. Produce immutable source patch or snapshot for claimed UI commits 67ffc3e with sha256, attach to evidence/report; verify links/metadata; no product behavior change, no secrets/keys. Reference T-354/T-355/T-357/T-360/T-361 UI evidence.",
-"acceptance": "AUDIT INBOX 19.12; lead review; smallest tested slice; no new powers; report/commit; preserve existing gates.",
-"status": "blocked",
-"owner": null,
-"impact": 2,
-"cost": "S",
-"tie": 87,
-"created_at": "2026-12-19T01:15:54Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-390; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-390.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Evidence-only source snapshots; no UI behavior change."
-},
-{
 "id": "T-370",
 "title": "Inbox R2 conservation gate + planted-defect probe + metrics (inbox_check/gate_probe inbox profile)",
 "kind": "build",
@@ -3321,32 +3935,6 @@
 "ui_note": "Backend/semantics R0 shadow contract; no UI change required."
 },
 {
-"id": "T-373",
-"title": "[MERGED -> T-359] Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)",
-"kind": "build",
-"goal": "INBOX-R2 audit §7: prereg before runs; fresh executor WITHOUT AGENT-GUIDE prose receives turn-payload only {state, unread, legal_moves}; parser accuracy on planted messages; measure protocol weight in tokens (ideal 0); prereg thresholds/kill criteria (fallback_share/needs_context_share); replay agreement is observation not proof; no new powers. Coordinate T-359 agent_impact and T-366 API. System audit §16/G-1: naturalness proof-state; measure useful outcomes per attention/compute, no arbitrary scores.",
-"acceptance": "INBOX-R2 audit; lead review; smallest tested slice; no new powers/auto activation; report/commit; no scope creep. See docs/AGENT-ENV-INBOX-R2-AUDIT-TRIAGE-20261219.md.",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 78,
-"created_at": "2026-12-19T01:18:31Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-359; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-359.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Agent-facing evaluation/prereg; no human UI change."
-},
-{
 "id": "T-374",
 "title": "Full UI audit R2 per owner concept: fresh screens/source/live CUA, VF-343 recheck, prioritized fix queue with acceptance criteria (no redesign)",
 "kind": "build",
@@ -3389,32 +3977,6 @@
 "ui_impact": "no",
 "ui_note": "Only UI audit document/evidence; no runtime UI change.",
 "ui_evidence": "Audit source scan lab/tasks/T-374-evidence/code-scan.txt + headless gates from T-387 evidence (bin-t387-ui.log rc 0; T-386/T-391/T-392/T-393 logs green); report lab/reports/T-374-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
-},
-{
-"id": "T-375",
-"title": "[MERGED -> T-381] UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)",
-"kind": "build",
-"goal": "UI audit 19.12: all scroll containers visible affordance (scrollbar/continuation cue), last row not clipped, wheel+keyboard; sidebar/inbox/tree/composer/extras; active tab consistently clear; narrow Goal Map hint not overlapping zoom; check 1280×720,1536×864,900×700; no redesign; live CUA interaction evidence. Recheck VF-343-1 against T-344 fixed state.",
-"acceptance": "UI audit 19.12; lead review; smallest tested slice; no new powers; report/commit; follow UI-IMPACT-POLICY. See docs/AGENT-ENV-UI-AUDIT-TRIAGE-20261219.md.",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 96,
-"created_at": "2026-12-19T01:20:57Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-381; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-381.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Scroll affordances, active tabs, narrow Goal Map."
 },
 {
 "id": "T-376",
@@ -4178,58 +4740,6 @@
 "ui_impact": "yes",
 "ui_note": "Message roles, model chip, accessible names and controls.",
 "ui_evidence": "Headless egui gate (cargo test --bin herness-ui t387, rc 0; log lab/tasks/T-387-evidence/bin-t387-ui.log): painted shapes for real user_bubble/assistant_bubble contain role labels «Вы» before user text and «herness» before answer; AccessKit tree for primary_btn has labeled Button nodes «Отправить» (enabled) and «Недоступно» (disabled). Details lab/reports/T-387-EXECUTOR.md; source C:/111/herness-ui-rs/src/app.rs."
-},
-{
-"id": "T-388",
-"title": "[MERGED -> T-378] UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests",
-"kind": "build",
-"goal": "UI static audit 4.6: focus frame composer #48484A/BG 1.9985 (1px), focus vs nonfocus 1.5062, FOCUS #9BB1CC/BG 8.2973; TEXT_CAPTION on S3 4.4289 invalid; verify actual rendered states; use FOCUS 2px/other clear indicator, stable boundaries where only recognition; do not globally lighten borders; add blended token tests; WCAG non-text 3:1 orientation, Focus Appearance AAA not claimed AA; report measured.",
-"acceptance": "UI static audit 19.12; lead review; smallest tested slice; live CUA; no redesign; no new powers; see docs/AGENT-ENV-UI-STATIC-AUDIT-TRIAGE-20261219.md.",
-"status": "blocked",
-"owner": null,
-"impact": 3,
-"cost": "S",
-"tie": 89,
-"created_at": "2026-12-19T01:49:29Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Composer focus/border contrast and token tests."
-},
-{
-"id": "T-389",
-"title": "[MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes",
-"kind": "build",
-"goal": "Integrate owner UI-Review artifact (herness-ui-rs docs/UI-REVIEW-2026-12-19.md, tools/ui_style_check.py, baseline docs/ui-review-2026-12-19.json). Apply candidate P1 theme.blend_over blended contrast test, P2 composer central_width/feed_needs_relief+ur06_tests, P3 primary_btn galley measured width; add --inject mandatory; parity vectors; nightly non-blocking then CI after UR-06/UR-14 fixes; baseline overall FAIL census 476/234 contrast PASS layout FAIL2 WARN7 font FAIL 8.66 cpl88 clip-31.9; no silent gate. UI changes require live CUA. System audit closes with H-001 P0; all gates green before further layers; do not enable non-blocking style gate before fixes. Full audit F-18: style tool not impact; owner-accepted; UI==projection equality gate.",
-"acceptance": "Patches with tests; --inject all 4; update baseline; document nightly/CI step; no redesign; lead review; no false PASS while failing.",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "L",
-"tie": 96,
-"created_at": "2026-12-19T01:54:24Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "Theme contrast tests + primary_btn/composer UI patches."
 },
 {
 "id": "T-390",
@@ -5575,185 +6085,6 @@
 "agent_note": "не влияет: helper-модули relevance/ratchet вне runtime/UI, существующие контракты не изменены; lead fixed tests after executor-ui STUCK_GUARD."
 },
 {
-"id": "T-152",
-"title": "Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38",
-"kind": "build",
-"goal": "D-92 plan/todo UX implementation (owner decision)",
-"acceptance": "P0 plan state/event + UI чеклист в чате; activity strip из stream; P1 board task plan; тесты/replay/приватность; D-38 решение владельца; не Plan mode; DSH-совместимый контракт; no active root/UI до owner",
-"status": "done",
-"owner": "room-ui",
-"impact": 4,
-"cost": "L",
-"tie": -30,
-"created_at": "2026-12-16T16:30:28Z",
-"claimed_at": "2026-12-16T18:04:09Z",
-"finished_at": "2026-12-16T18:31:10Z",
-"prereg": null,
-"verdict": "PASS",
-"evidence": [
-{
-"kind": "test",
-"ref": "herness-ui-rs cargo test --release — 127/127 passed (including plan.rs 4, stream todo/activity 1, board plan 1)",
-"rc": 0
-},
-{
-"kind": "test",
-"ref": "python tests/plan_cases.py — 35/35 checks (DSH whole-list, todo/write, history/stream, board plan, negatives)",
-"rc": 0
-},
-{
-"kind": "test",
-"ref": "WSL python3 tests/test_contracts.py — 67/67 ok, includes T-152 plan suite",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python bin/test_manifest.py --check -> 151 Python + 4 Rust entries",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python bin/allowlist_audit.py -> PASS; activation_guard --allow-dirty -> 0 проблем",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python bin/pointers.py --check -> 0 проблем (после fix docs pointer)",
-"rc": 0
-},
-{
-"kind": "command",
-"ref": "python bin/task_protocol.py plan lab/tasks/board.json T-152 --todos-file ... -> revision 1 (5 items); final revision 2 all completed; validate OK",
-"rc": 0
-},
-{
-"kind": "file",
-"ref": "core/plan_state.py",
-"sha256": "5c65ddf3efd45b045baa4c7739dde5da825673a40ecd296fb639ba56de382032"
-},
-{
-"kind": "file",
-"ref": "core/tools.py",
-"sha256": "1682dc601e067c6c7a1c5b25e7fef5bf5967f90a12b863c7ffb4821db633ea07"
-},
-{
-"kind": "file",
-"ref": "core/live.py",
-"sha256": "8c96784625c66bc0724cc15441400c54eee92af39fb682025cc5944b6406e86a"
-},
-{
-"kind": "file",
-"ref": "bin/room_ui.py",
-"sha256": "e39ae28a83738bf613a62b611cf6c6c49ed58284a9b330b466b15fc699b4abd5"
-},
-{
-"kind": "file",
-"ref": "bin/stream_base.py",
-"sha256": "1619de4cdcc4284df66607c4afa79d31910766417117def6a185e6456a7fc586"
-},
-{
-"kind": "file",
-"ref": "core/task_protocol.py",
-"sha256": "0c29946ad56e098b8186dd5c76567c69d9d6500a5f4648b9e870a43eb8d70ae2"
-},
-{
-"kind": "file",
-"ref": "docs/PLAN-TODO-UX-IMPL.md",
-"sha256": "722a255a50bc9c1e54bae312dcf2b73c752c0b74f8e38ac807503bd98b62daaa"
-},
-{
-"kind": "file",
-"ref": "tests/plan_cases.py",
-"sha256": "2a2026c26dffe676d158a888b1cedd55e6770f3fd63ae6775fbd3b9c395cacd1"
-},
-{
-"kind": "file",
-"ref": "herness-ui-rs/src/plan.rs",
-"sha256": "eeb1ae75bf5aae00d541ef49c945b5b32c8ae6f2c6fe7146ad17c32bb7f9fe6a"
-},
-{
-"kind": "file",
-"ref": "herness-ui-rs/src/stream.rs",
-"sha256": "46c05f6585abeba6357a9aed0c5558eca7530960592b09b6137e5208b4fb940a"
-},
-{
-"kind": "file",
-"ref": "herness-ui-rs/src/app.rs",
-"sha256": "7f6c4b5ddc93ccc932c8e83b03de486bbac6e3cc5991019a5aa88d6262432a22"
-},
-{
-"kind": "file",
-"ref": "herness-ui-rs/src/board.rs",
-"sha256": "d5520dab106fdb07ed6fa6b608979978207f4715cd5f88cf6c5d9283fb3a7bb3"
-},
-{
-"kind": "file",
-"ref": "lab/tasks/T-152-evidence/ui-cargo-test.txt",
-"sha256": "53c3f209906927c19b949e8b253d6c4c7d1e62fa7eb59c9aa272296bf73523c5"
-},
-{
-"kind": "file",
-"ref": "lab/tasks/T-152-evidence/plan-cases.txt",
-"sha256": "e4ec0bc7fe0601327857c80f3ce10b2c0c85fa366885898b31cd4d4a2a608733"
-},
-{
-"kind": "file",
-"ref": "lab/tasks/T-152-evidence/test-contracts-wsl.txt",
-"sha256": "83661067205fe34c56fb5aed844f814b88e254d06073676e63570985b2b3e62d"
-},
-{
-"kind": "file",
-"ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/plan-activity-1400.png",
-"sha256": "3ff0210f56dff60e5c8b0de524c4a8da7095476ec9a17c95f7ec256d899ad12f"
-},
-{
-"kind": "file",
-"ref": "C:/111/herness-lab/results/E2E-PERIODIC/T-152-20261216/board-plan-1400.png",
-"sha256": "1c5821e5479dc842e5776af613c84de192c3860ebf19409f89c4d1d77ca310b1"
-},
-{
-"kind": "command",
-"ref": "root commits 00f9faa + 8733ef5 (backend/docs/UI boundary); herness-ui commit bbe3a56 pushed to origin/master; board plan/result/worklist committed separately; no loopmod.rs/main.rs changes",
-"rc": 0
-}
-],
-"limitations": "ЯВНАЯ ГРАНИЦА P0: UI P0/P1 и host/backend готовы — DSH-совместимый whole-list todo_write (3–7 пунктов, ≤1 in_progress, 3 статуса, empty clear), journal todo/write, stream todo_write, history todos, TodoWriteTool/LiveProvider spec, room_ui/stream проекции, optional board plan {items,revision,updated_at} в UI BoardTask и root Task, CLI task_protocol.py plan, UI «План» и activity strip; 127/127 UI, 35/35 plan, test_contracts WSL 67/67. НО комнатный LLM-вызов todo_write НЕ реализован: core-rs/src/loopmod.rs и main.rs не менялись (T-157 WIP; нужен новый sealed successor). До него план в чат/доску пишется host-путями (Python live loop/Journal.todo_write, task_protocol plan, UI Board::set_plan); не заявлять, что комнатный/QEMU-агент уже умеет todo_write. Минимальный дизайн для successor: KNOWN_TOOLS + todo/todo_write; разбор JSON whole-list и валидация; journal todo/write после tool/call; criteria.tools += todo; host stream_base/room_ui уже читают todo/write. P0/P1 only: нет Plan mode (D-38 сохранён), нет кнопки/режима/exit_plan_mode, нет автоматического плана из title/description, нет shared/aggregated планов сабагентов, stale-напоминаний, P2/P3, A/B или научного доказательства пользы. План не evidence/acceptance и не закрывает задачу. Live-план из журнала появляется после прогона (stream_base events), не в середине комнатного run; HTML-фолбэк room_ui не основной UI и не обновлён. Скриншоты — temp demo (HERNESS_UI_DEMO_LIVE, temp HERNESS_UI_HOME/root; на них «комната временно не готова» из-за temp root; это не проверка active GUI); визуальный аудит — через lead/владельца, /ask не использовался; deploy не выполнялся. Active root/GUI/state/history/keys не изменялись; тесты/скриншоты temp. При первом temp-скриншоте без корректного HERNESS_UI_HOME случайно созданы C:/Users/Admin/data/models.json и providers.json (удалены) и дописан C:/Users/Admin/logs/client.log (вне active UI state). T-157 WIP в board/worklist не включён в коммит T-152 (staged clean-версия от HEAD+plan/finish; working tree T-157 не трогался).",
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [
-"T-142",
-"T-144"
-],
-"plan": {
-"items": [
-{
-"content": "Изучить T-152, stream/history/board и точки UI/backend",
-"status": "completed"
-},
-{
-"content": "Backend P0: todo_write whole-list, todo/write, history и stream",
-"status": "completed"
-},
-{
-"content": "UI P0: «План» в чате и activity strip из stream",
-"status": "completed"
-},
-{
-"content": "P1: план задачи доски (optional plan, revision, UI) и тесты/replay",
-"status": "completed"
-},
-{
-"content": "Docs, result, board/worklist, коммиты и отчёт",
-"status": "completed"
-}
-],
-"revision": 2,
-"updated_at": "2026-12-16T18:30:59+00:00"
-}
-},
-{
 "id": "T-411",
 "title": "Owner request: Continuous (не спать) — consecutive failure limit configurable up to 15 (now max 50/default 3)",
 "kind": "fix",
@@ -6275,32 +6606,6 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Task protocol backend; no UI."
-},
-{
-"id": "T-418",
-"title": "Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch",
-"kind": "fix",
-"goal": "F-10/F-28/F-40. bool(\"false\") fixed; valid actor=agent empty answers must not become answered; malformed JSON error not skip; injected second batch failure no partial answered; Rust write path validates selected labels/IDs/multi_select/allow_custom/MAX_CUSTOM; pending_deliveries rejects forged nested delivery actor/callId. Tests and ui evidence after. OWNER POLICY: herness-dev provider quota 429 twice 10:00-10:01; switch agents from Alibaba token-plan to lead Qwen Cloud subscription before retry/subsequent tasks (provider config not in board).",
-"acceptance": "Wide audit 19.12; lead review; smallest tested slice; no new powers/no production keys; report/commit/evidence; see docs/AGENT-ENV-WIDE-AUDIT-TRIAGE-20261219.md.",
-"status": "blocked",
-"owner": null,
-"impact": 5,
-"cost": "L",
-"tie": 960,
-"created_at": "2026-12-19T04:50:12Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": "QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "UI/Python ask-user module: consent projection strictness."
 },
 {
 "id": "T-419",
@@ -7994,33 +8299,6 @@
 "tests/test_t446_tool_cells.py 13/13: positive discovery+verified bridge, negative replay/unknown_capability/oversize rejected",
 "lab/tasks/T-446-evidence/benchmark-synthetic.json: raw 16 inject payloads unverified; bridge policy/budget isolation; scaffold only, no runtime agent wiring"
 ]
-},
-{
-"id": "T-447",
-"title": "N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics",
-"kind": "fix",
-"goal": "Owner 19.12 tool priority web_search; audit N-008: fix T-429 R0 red tests on deterministic StubTransport corpus (currently PARTIAL 23/34 pass, DDG HTML bot challenge typed refusal, Bing RSS 10 items live probe) then add minimal egress gateway module (allowlist, per-request classification, data lineage) with tests; no live network/credentials, lane separate from agent safe room per architecture.",
-"acceptance": "Real tests temp fixtures + evidence/report; honest PASS/PARTIAL; no secrets/active root; owner 19.12: tools architecture from first principles (tool cells + verified bridges + tool map, safety/speed/parallelism), take useful audit items, optimize technically.",
-"status": "blocked",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 990,
-"created_at": "2026-12-19T17:00:54Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": "superseded by T-491 (audit 25Q: unified fail-closed egress gateway + split robots/terms/allowlist); T-447 old N-008 duplicate — do not dispatch",
-"question": "superseded by T-491",
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend/tooling; no UI",
-"auto": false
 },
 {
 "id": "T-448",
@@ -14039,33 +14317,6 @@
 "revision": 2
 },
 {
-"id": "T-557",
-"title": "P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs",
-"kind": "fix",
-"goal": "From repeated archive/result issues (missing rc integers, agent_note with suspect words, agent_evidence list, owner mismatch): implement pure core/task_result_verifier.py validating result dicts: verdict in PASS/PARTIAL, reason nonempty, limitations nonempty, evidence list of dicts each ref nonempty and int rc for test/command/ci kinds; if task declares no interface impact and agent_impact=no require agent_note containing Russian no-impact phrase or English plain no-change phrase without suspect words (agent-surface/api changed/schema/cli/exit code/context pack/protocol/contracts); if agent_impact=yes require nonempty agent_evidence list of path strings; if visual impact flag is set require nonempty visual evidence string. Returns typed errors list. Deterministic tests incl good sample and bad cases; docs; NOT wired to task_protocol (no runtime changes).",
-"acceptance": "Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.",
-"status": "claimed",
-"owner": "executor-code",
-"impact": 3,
-"cost": "M",
-"tie": 820,
-"created_at": "2026-12-20T01:17:22Z",
-"claimed_at": "2026-12-20T01:19:11Z",
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend helper; no UI",
-"revision": 1
-},
-{
 "id": "T-558",
 "title": "P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution",
 "kind": "research",
@@ -14289,15 +14540,15 @@
 },
 {
 "id": "T-561",
-"title": "AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits)",
+"title": "AV-1 (P1 Windows adapter): real UIA capture on temp fixture window — CacheRequest+FindAll via vtable, verify control_type IDs against SDK; complete from PARTIAL",
 "kind": "research",
-"goal": "From docs/nexus/AGENT-VIEW-TASK-SPEC.md AV-1 and owner answers (own temp test window only; read + real verification in temp; active window on request; no network). Deliver core/agent_view_win.py + bin/agent_view.py + tests/test_agent_view_win.py + docs/nexus/AGENT-VIEW-R0-WIN.md. Scope: enumerate top-level windows with Win32 (ctypes User32 EnumWindows/GetWindowRect/GetWindowText), capture UIA tree for a chosen hwnd via UIAutomationCore COM (comtypes/pywin32 if present; otherwise raw ctypes COM vtable with graceful typed error UIA_UNAVAILABLE), fields role/control_type, name, automation_id, class, enabled, offscreen, focused, bounds (DIP), patterns/actions (Invoke/Toggle/SelectionItem/Value/ExpandCollapse/Scroll), masked: never expose value of password/edit fields (is_password / password control type), limit nodes <=500 and bytes <=64KB, skip hidden/offscreen by default; CLI: list-windows, snapshot --window active|--hwnd --detail auto --out path, diff --prev --cur, metrics (bytes json, build_ms p95 over 3 runs, node counts) -> JSON; optional smoke on self-created temp test window (e.g. Tkinter/WinForms label+button+entry or a disposable Notepad with temp file) and save evidence; if GUI/UIA unavailable in environment report honest PARTIAL with exact typed code and never fake results. No clicks/writes/keyboard/network; no secrets, no active owner desktop. Tests pure helpers offline + optional smoke skipped gracefully.",
-"acceptance": "python -B -m unittest tests.test_agent_view_win -v rc0 and CLI smoke evidence or honest PARTIAL; report/evidence/result JSON; no foreign files.",
+"goal": "Existing deliverable core/agent_view_win.py pure layer + tests (20 OK, 1 optional Windows smoke skipped). Real capture blocked by missing CUIAutomation CLSID registration (CoCreateInstance 0x80040154 REGDB_E_CLASSNOTREG). Owner mandate now allows installing/registering components, running local processes, reading SDK headers. Task: (1) verify UIAutomationClient.h control_type numeric IDs vs core/agent_view_caps.py CONTROL_TYPES; fix mismatches (document evidence); (2) on host, make real UIA tree available (register/install UI Automation COM client e.g. via existing Windows component/regsvr32/API set or pure C++/PowerShell UIAutomationClient bridge child process) and capture OUR temp Tk/WinForms window with known title; if UIA still unavailable, produce a typed, reproducible blocker report with exact command/hresult and alternative via GetWindowText/EnumChildWindows fallback labels clearly as degraded (not UIA evidence); (3) measure p50/p95 build_ms, bytes, node count on that window; (4) no clicks/writes; evidence/report/result. Integrate with v2 core if feasible (adapter make_snapshot raw input from real nodes) else document gap.",
+"acceptance": "Either real UIA capture evidence (raw tree JSON + metrics + typed errors for stale hwnd/empty tree/provider unavailable) as PASS, or honest PARTIAL with exact reproducible BLOCKED environment evidence; tests rc0; commit+push when green.",
 "status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
-"tie": 1004,
+"tie": 1280,
 "created_at": "2026-12-20T01:20:46Z",
 "claimed_at": "2026-12-20T01:20:51Z",
 "finished_at": "2026-12-20T01:34:01Z",
@@ -14647,62 +14898,6 @@
 "revision": 2
 },
 {
-"id": "T-566",
-"title": "AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input)",
-"kind": "research",
-"goal": "From docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md (R3 Outcome-First Runtime) and AGENT-VIEW-R3-SYNTHESIS-LEAD.md: implement pure core/agentview_task.py + tests/test_agentview_task.py + docs/nexus/AGENT-VIEW-R3-TASK-CONTRACT-R0.md. Scope: Task Contract dataclasses/validators {schema:agentview.task.v1, task_id, goal[{id,predicate,target,value,required}], invariants, constraints, authority{observe,modify_local_files,send_external...}, ambiguity_policy, risk_profile}; requirement states unknown|supported|planned|attempted|verified|contradicted|invalidated|blocked|waived_by_owner|not_applicable (not boolean); provenance/origin per requirement (user/confirmed clarification/data source/agent inference — agent inference is not user permission). Task State Ledger: fact {fact_id,subject,predicate,value,source{adapter,method,evidence_ref},observed_at,valid_until,revision,sensitivity}, evidence classes direct|observed|visual|inferred|predicted|unknown, no class promotion without new observation; consistency/conflict detection between sources; revision/compare-and-set; invalidation of facts and dependent plan nodes; compact restore after compaction/restart (JSON only in temp, no network). Independent Finish Gate: given original contract + read-only facts/artifacts snapshot, verify each goal, invariant, persisted artifact condition and forbidden side-effects; never trust executor self-report; if no independent source -> unknown; return typed result verified|contradicted|unknown|partial with evidence refs and receipt. Minimal Intent primitives schema inspect/ensure/invoke/extract/wait_until/compare/checkpoint/recover with ensure-idempotent vs invoke-non-idempotent semantics (declarative, no execution). Negative controls: goal true but invariant violated -> not verified; file saved wrong path/format -> not verified; displayed result right but formula wrong -> structural check catches; conflicting sources -> conflict typed; verifier lacks independent evidence -> unknown; model claims success without evidence -> refused; retry irreversible invoke with unknown first outcome -> refused without idempotency key/approval. 25+ offline unittest in temp; no UI click/capture/input/network; docs state S0/design-only; QF-hold untouched; reuse existing HSJ2/HSJ3 references only, no second journal/TaskBoard/policy layer. Depends on T-560/563 optional (pure implementation can stand alone).",
-"acceptance": "python -B -m unittest tests.test_agentview_task -v rc0; docs+report+evidence+result JSON; honest PASS/PARTIAL; no live network/active root.",
-"status": "claimed",
-"owner": "executor-code",
-"impact": 5,
-"cost": "M",
-"tie": 1005,
-"created_at": "2026-12-20T01:28:41Z",
-"claimed_at": "2026-12-20T01:28:52Z",
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
-"revision": 1,
-"auto": true
-},
-{
-"id": "T-567",
-"title": "AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven)",
-"kind": "research",
-"goal": "From owner AUDIT-02 v0.2 (digest docs/nexus/AGENT-VIEW-SPEC-0.2-DIGEST.md) and existing docs/nexus/AGENTVIEW-FABRIC-SPEC-R0.md §15/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md §16 sources: produce docs/nexus/AUDIT-02-VERIFIED.md verifying by primary sources only (github repo pages/arxiv abstracts/official docs; record URL, fetch date, sha256 of saved excerpt or response where possible) the claims in §A that matter for decisions: DeepSeek-OCR ~10× optical compression; OmniParser v1/v2 (YOLO+caption, timing); Playwright MCP a11y snapshot + refs; UFO² hybrid UIA+vision; Windows-MCP/windows-use; AppAgent/SkillWeaver/OS-Genesis/AgentOccam existence+what they do; HCU microsoft/Hybrid-Computer-Use, DMI, StateAct; OSWorld/WindowsAgentArena/AndroidWorld/WebArena/ScreenSpot(-Pro) status; LLMLingua. Also check whether github.com/deepseek-ai/deepseek-harness exists (AUDIT-02 says it was not identified; do not assert without primary evidence). AGENTS.md rules: no claims from SEO aggregators; unverified → [verify]/UNCONFIRMED; numbers in audit are hypotheses not measurements. Offline writing OK; web fetch allowed read-only only for this lit task by research executor; no installs/no active profile changes. Report/evidence/result JSON; record/close.",
-"acceptance": "docs/nexus/AUDIT-02-VERIFIED.md with table claim|source|date|sha256|verdict(CONFIRMED/REFUTED/UNCONFIRMED) + report/evidence; honest PASS/PARTIAL; no live runtime actions.",
-"status": "claimed",
-"owner": "executor-research",
-"impact": 5,
-"cost": "M",
-"tie": 1005,
-"created_at": "2026-12-20T01:28:41Z",
-"claimed_at": "2026-12-20T01:28:53Z",
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
-"revision": 1,
-"auto": true
-},
-{
 "id": "T-568",
 "title": "AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit",
 "kind": "research",
@@ -14914,33 +15109,6 @@
 "agent_impact": "no",
 "agent_note": "не влияет: docs-only учебная заметка; контракты/код не менялись",
 "revision": 2
-},
-{
-"id": "T-571",
-"title": "P2 ui: AGENT-VIEW/AV-R3 Russian plain-language docs discoverability audit — verify each plain-RU explainer (AGENT-VIEW-PLAIN-RU, TASK-CONTRACT-PLAIN-RU, R3-PLAIN-RU) linked from README/docs index; add missing cross-links only; docs-only no UI code",
-"kind": "fix",
-"goal": "Owner wants novice clarity. Review docs/nexus/AGENT-VIEW-PLAIN-RU.md, docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md, docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md and README.md: ensure all three plain-RU explainers are reachable from README (a short «С чего начать» docs list near «Сетевой поиск») and cross-linked; fix broken links/typos respecting README numbers block and contract; run bin/readme_check.py + bin/readme_readability.py rc0; add link-check test script/log in lab/tasks/T-571-evidence; report; docs-only no UI code/deploy.",
-"acceptance": "docs-only; links valid; readme_check rc0 + readability rc0 if README touched; no code/deploy.",
-"status": "claimed",
-"owner": "executor-ui",
-"impact": 3,
-"cost": "S",
-"tie": 850,
-"created_at": "2026-12-20T01:49:37Z",
-"claimed_at": "2026-12-20T01:49:42Z",
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Docs-only discoverability cross-links; no UI",
-"revision": 1
 }
 ]
 }

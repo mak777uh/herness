@@ -1,18 +1,24 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:49:42Z`; задач: 265; open: 0; active: 5; blocked: 63; done: 197; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:52:00Z`; задач: 271; open: 0; active: 11; blocked: 63; done: 197; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
+- `T-566` — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only) (owner: executor-code)
+- `T-567` — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close (owner: executor-research)
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs (owner: executor-code)
-- `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) (owner: executor-code)
-- `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) (owner: executor-research)
-- `T-571` — P2 ui: AGENT-VIEW/AV-R3 Russian plain-language docs discoverability audit — verify each plain-RU explainer (AGENT-VIEW-PLAIN-RU, TASK-CONTRACT-PLAIN-RU, R3-PLAIN-RU) linked from README/docs index; add missing cross-links only; docs-only no UI code (owner: executor-ui)
+- `T-571` — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn (owner: executor-ui)
+- `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged (owner: executor-code)
+- `T-572` — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready) (owner: executor-code)
+- `T-573` — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers (owner: executor-research)
+- `T-574` — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline (owner: executor-ui)
+- `T-575` — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests (owner: executor-code)
+- `T-576` — AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario (owner: executor-research)
+- `T-577` — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
