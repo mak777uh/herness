@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "reason": "Optional helper for T-622: tools/av_display_hw_probe.py pure-stdlib parser + WMI/PnP probe (no capture, no DXGI/COM, no private content). Host: 2 adapters (Intel UHD Graphics 630 driving 1920x1080; NVIDIA RTX 3070 Laptop GPU idle, no mode), 2 WMI monitor objects (generic PnP monitor DISPLAY\\CMN1602 and default 1920x1080 monitor — likely one physical laptop panel), 1 capture device (BisonCam webcam, Camera class, USB VID_5986; no Image-class, no HDMI/DP capture dongle). Verdict for T-622: no host device exposes the monitor pixel stream; only OS compositor paths (DXGI duplication/WGC) capture composited output, subject to protection/HDCP; physical cable read would need an absent inline capture device; internal panel memory not exposed. 5 parser tests OK x2.",
+  "limitations": "WMI/PnP inventory only: cannot tell internal eDP vs external cable, HDCP/DRM state, or DXGI interface enumeration (T-619 covers C# DXGI probe); Win32_DesktopMonitor is unreliable on modern Windows (likely duplicates one panel); no board task created (optional helper).",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-623-evidence/disp-run.log",
+      "rc": 0,
+      "sha256": "3514c2dfb7a8621f960e4e019fc410862f5c5606bd9ca6c483771fb78a07b175"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-623-evidence/display-hw.json",
+      "sha256": "3514c2dfb7a8621f960e4e019fc410862f5c5606bd9ca6c483771fb78a07b175"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-623-evidence/note-for-T-622.md",
+      "sha256": "0e37f4279631b5741fb6f796999de3cf1fcc0253f90c5a58f46e0ec25dab34d3"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-623-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "c16be7630665a1016ac61494311b974c0c98d6fb6bbec67a24cf2ed8cabf0dea"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-623-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "44ca6f36b2de2014bdd8ca9a35d4847226d5da8a79cfa90b776392be8f396a24"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_display_hw_probe.py",
+      "sha256": "fd59863564db01b69c52c475e59364b31e51b971031e850a1470eae495ab39ce"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_display_hw_probe.py",
+      "sha256": "29b8409555e5ba925854eb45d76b64b33521b47572743e25dfa77551979fcd89"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Опциональный WMI-зонд железа для исследования T-622; на поведение агента не влияет."
+}

@@ -1,0 +1,10 @@
+test_capture_like_names (tests.test_av_display_hw_probe.ParseTests.test_capture_like_names) ... ok
+test_json_string_input_and_empty_pnp (tests.test_av_display_hw_probe.ParseTests.test_json_string_input_and_empty_pnp) ... ok
+test_merge_report_counts_and_limitations (tests.test_av_display_hw_probe.ParseTests.test_merge_report_counts_and_limitations) ... ok
+test_parse_normalises_adapters_monitors_capture (tests.test_av_display_hw_probe.ParseTests.test_parse_normalises_adapters_monitors_capture) ... ok
+test_single_object_or_missing_sections (tests.test_av_display_hw_probe.ParseTests.test_single_object_or_missing_sections) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.060s
+
+OK

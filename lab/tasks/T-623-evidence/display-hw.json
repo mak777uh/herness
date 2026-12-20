@@ -1,0 +1,70 @@
+{
+ "schema": "agentview.display-hw-probe.v1",
+ "host": "DESKTOP-PE9BOJ5",
+ "os": "Windows 11",
+ "adapters": [
+  {
+   "name": "Intel(R) UHD Graphics 630",
+   "manufacturer": "Intel Corporation",
+   "driver_version": "31.0.101.2140",
+   "video_processor": "Intel(R) UHD Graphics Family",
+   "status": "OK",
+   "pnp_device_id": "PCI\\VEN_8086&DEV_9BC5&SUBSYS_21121558&REV_05\\3&11583659&0&10",
+   "current_mode": "1920x1080",
+   "availability": 3
+  },
+  {
+   "name": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "manufacturer": "NVIDIA",
+   "driver_version": "32.0.16.2114",
+   "video_processor": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "status": "OK",
+   "pnp_device_id": "PCI\\VEN_10DE&DEV_249D&SUBSYS_96001558&REV_A1\\4&300E11B3&0&0008",
+   "current_mode": null,
+   "availability": 8
+  }
+ ],
+ "monitors": [
+  {
+   "name": "Generic PnP Monitor",
+   "manufacturer": "(Standard monitor types)",
+   "monitor_type": "Generic PnP Monitor",
+   "screen_width": null,
+   "screen_height": null,
+   "pnp_device_id": "DISPLAY\\CMN1602\\4&3148701&0&UID265988",
+   "status": "OK",
+   "availability": 8
+  },
+  {
+   "name": "Default Monitor",
+   "manufacturer": "",
+   "monitor_type": "Default Monitor",
+   "screen_width": 1920,
+   "screen_height": 1080,
+   "pnp_device_id": "",
+   "status": "OK",
+   "availability": 3
+  }
+ ],
+ "capture_devices": [
+  {
+   "class": "Camera",
+   "name": "BisonCam,NB Pro",
+   "status": "OK",
+   "instance_id": "USB\\VID_5986&PID_9102&MI_00\\6&6A241D5&0&0000"
+  }
+ ],
+ "counts": {
+  "adapters": 2,
+  "monitors": 2,
+  "capture_devices": 1
+ },
+ "source": "wmi+pnp (Get-CimInstance Win32_VideoController/Win32_DesktopMonitor, Get-PnpDevice Class Image/Camera)",
+ "limitations": [
+  "WMI/PnP inventory only: reports what Windows exposes; does not say whether a monitor is internal/eDP or an external cable, nor HDCP/DRM state",
+  "Win32_DesktopMonitor often lists a generic PnP monitor with empty ScreenWidth/Height plus the default 1920x1080 monitor",
+  "Camera/Image class devices are ordinary capture devices (webcam) — not a monitor internal framebuffer or cable tap",
+  "no DXGI/COM interface enumeration here (T-619 C# vtable probe covers that); no capture, no private content"
+ ],
+ "input_for": "T-622 (display signal research)"
+}
