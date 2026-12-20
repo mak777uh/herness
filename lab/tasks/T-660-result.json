@@ -1,0 +1,19 @@
+{
+ "verdict": "PASS",
+ "reason": "docs-only consolidation: docs/nexus/AV-SHELL-INVENTORY-R0.md indexes all AV-SHELL R0 tools with schema ids, evidence-cited numbers, lineage map, open gaps, repro commands; report file written",
+ "limitations": "navigation doc, not new measurements; T-659/T-661 marked in-flight; numbers sourced from committed evidence and lead-verified logs only",
+ "evidence": [
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AV-SHELL-INVENTORY-R0.md",
+   "sha256": "9bd449e58a3263041f8a409ff769252f65f6401ee94c4c18b468bce8245ebc10"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/reports/T-660-av-shell-inventory.md",
+   "sha256": "d144fe240df404b36ffc43385e9d90d19a0d3a4ca24b433844169d8d88b89722"
+  }
+ ],
+ "agent_impact": "no",
+ "agent_note": "docs-only consolidation; не влияет на agent surface"
+}

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T08:03:42Z",
+"updated_at": "2026-12-20T08:08:48Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20760,6 +20760,104 @@
 "tests: tests/test_av_checkbox_r0.py 10 OK x2 (T-658-evidence/unittest*.log)"
 ],
 "revision": 2
+},
+{
+"id": "T-659",
+"title": "CLICK-STATE (P2): extend the occlusion-aware click loop to state-verified checkbox control — own Tk 560x220, request Auto-export → OCR caption via post-indicator crop (>=22px per T-658) + ink-count state read (av_checkbox_policy) → guarded anchor-safe click → fresh frame → verdict CONFIRMED only when ink state flipped ON<->OFF AND caption still matches; honest UNKNOWN on unreadable state/caption; own decoy option reusing v2 scan; pure tests; doc AV-SHELL-CLICK-STATE-R0.md",
+"kind": "build",
+"goal": "T-657 gave occlusion-aware click-by-text for plain buttons; T-658 gave checkbox caption OCR geometry (crop >=22px after check_x exact) + calibrated ink-count ON/OFF state rule. Missing: a loop that clicks a STATEFUL control and verifies the state actually flipped, not just text changed. Task: tools/av_click_state.py reusing av_click_text_v2 (scan/plan/anchor/capture) + av_checkbox_policy: own Tk 560x220 same av_shell_task layout; checkbutton Auto-export at (20,100); (a) initial frame per capture plan → caption crop [check_x+22..check_w, check band] OCR literal/suffix match Auto-export (T-658 geometry) AND indicator ink-count state (recalibrated box for THIS window, measured not assumed — record derivation); (b) anchor-safe click at checkbox centre (WFP+GA_ROOT guard, re-check after activation); (c) fresh frames → ink-count re-read → verdict CONFIRMED iff state flipped vs initial AND caption still matches; UNKNOWN on any unreadable stage, click_sent flag honest; --decoy auto|none reuses v2 decoy+scan; timings per stage; live: default OFF→click→ON CONFIRMED, second invocation ON→OFF CONFIRMED (or --expect-state), decoy run refused/clean per anchor; >=10 pure tests (crop coords, state verdict matrix, caption match reuse, schema); doc docs/nexus/AV-SHELL-CLICK-STATE-R0.md; evidence lab/tasks/T-659-evidence; result.json; commit+push after gates.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "devin",
+"impact": 4,
+"cost": "M",
+"tie": 2000,
+"created_at": "2026-12-20T08:04:22Z",
+"claimed_at": "2026-12-20T08:04:23Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Shell tooling follow-up; no UI runtime changes",
+"agent_impact": "yes",
+"agent_note": "New agent-facing state-verified click tool (schema agentview.click-state.v1): first control whose verdict requires observed STATE FLIP (ink-count) not just text; positive+negative live runs + pure tests are agent_evidence.",
+"revision": 1
+},
+{
+"id": "T-660",
+"title": "AV-SHELL-INVENTORY-R0 (P2, docs): consolidate the whole AV-SHELL R0 toolchain into docs/nexus/AV-SHELL-INVENTORY-R0.md — per-tool schema id, purpose, measured timings from committed evidence, honest limits, dependency map (av_shell_task→v1→click_text→click_text_v2/occlusion→click_state; ocr_topo; checkbox_*; smoke)",
+"kind": "research",
+"goal": "Read-only consolidation task (delegate: subagent-executor-research): inventory every tools/av_*.py R0 module + docs/nexus/AV-SHELL-*.md + lab evidence summaries into ONE navigation doc docs/nexus/AV-SHELL-INVENTORY-R0.md: table tool|schema|what it proves|key measured numbers (cite evidence path)|limits; dependency/lineage section (which builds on which); open gaps list (smoke runner defects T-653, foreign-window coverage, runtime wiring). Sources: tools/, docs/nexus/, lab/tasks/*-result.json verdicts, LEAD-LOG entries. RU or EN matching repo doc style (existing docs are EN headers + RU mix — match AV-SHELL-* style). Also lab/reports/T-660-av-shell-inventory.md 5-10 lines + lab/tasks/T-660-result.json draft (verdict PASS if doc complete+accurate, evidence sha256 of doc). DO NOT touch board.json, do NOT run task_protocol claim/finish/submit — lead does board ops centrally. DO NOT modify any existing file except creating the two new files.",
+"acceptance": "doc exists, accurate vs sources, evidence sha256, report; honest limits",
+"status": "done",
+"owner": "devin",
+"impact": 2,
+"cost": "S",
+"tie": 800,
+"created_at": "2026-12-20T08:06:19Z",
+"claimed_at": "2026-12-20T08:06:19Z",
+"finished_at": "2026-12-20T08:08:48Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-INVENTORY-R0.md",
+"sha256": "9bd449e58a3263041f8a409ff769252f65f6401ee94c4c18b468bce8245ebc10"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-660-av-shell-inventory.md",
+"sha256": "d144fe240df404b36ffc43385e9d90d19a0d3a4ca24b433844169d8d88b89722"
+}
+],
+"limitations": "navigation doc, not new measurements; T-659/T-661 marked in-flight; numbers sourced from committed evidence and lead-verified logs only",
+"reason": "docs-only consolidation: docs/nexus/AV-SHELL-INVENTORY-R0.md indexes all AV-SHELL R0 tools with schema ids, evidence-cited numbers, lineage map, open gaps, repro commands; report file written",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "docs-only",
+"agent_impact": "no",
+"agent_note": "docs-only consolidation; не влияет на agent surface",
+"revision": 2
+},
+{
+"id": "T-661",
+"title": "SMOKE-FIX (P2): fix tools/av_shell_smoke.py defects recorded in T-653 PARTIAL — own parser treated OK(skipped=0) as FAILED, wrong T-635 frame template (expected 0..4, real 1..5), T-636/mutation negatives misaligned; rerun the 7 offline unittest modules (98 tests) through the fixed runner; honest verdict",
+"kind": "fix",
+"goal": "Delegate: subagent-executor-code. T-653 (ebdbbc0b) shipped tools/av_shell_smoke.py offline smoke runner: 7 real unittest modules pass (13+10+17+16+11+15+16=98 tests OK rc0) but the runner table showed 5/15 rc1 and helper tests 6OK/2FAIL/2ERROR — defects in the verification packaging: (a) own parser treated unittest OK(skipped=0) as FAILED; (b) expected T-635 frame sequence 0..4 while real is 1..5; (c) T-636/mutation negative expectations not aligned. Task: read tools/av_shell_smoke.py + tests/test_av_shell_smoke*.py + T-653 evidence (lab/tasks/T-653-evidence/, docs/nexus/AV-SHELL-SMOKE-R0.md, lab/reports/T-653-shell-smoke.md); fix parser to accept OK(skipped=0) as pass (still fail on FAILED/ERROR); fix frame-template expectation to real 1..5 (or derive from evidence); align negatives; rerun full smoke → honest table; update/extend tests; doc section update AV-SHELL-SMOKE-R0.md; lab/reports/T-661-smoke-fix.md; lab/tasks/T-661-result.json draft. DO NOT touch board.json or run task_protocol mutations — lead does board ops. DO NOT modify the 7 module test files or their evidence (they are accepted artifacts); only the runner + its own tests/docs.",
+"acceptance": "smoke runner green or honest typed failure with named residual defects; tests rc0; report/result draft; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "devin",
+"impact": 4,
+"cost": "M",
+"tie": 1500,
+"created_at": "2026-12-20T08:06:19Z",
+"claimed_at": "2026-12-20T08:06:19Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline tooling",
+"agent_impact": "yes",
+"agent_note": "Fixes agent-facing verification runner; positive+negative reruns are agent_evidence",
+"revision": 1
 }
 ]
 }
