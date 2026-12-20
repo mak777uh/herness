@@ -1,0 +1,72 @@
+# AV Screen Shell R0 — continuous desktop view for an agent (owner idea, 2026-12-20)
+
+Status: **design/synthesis R0, no live capture yet**. Owner idea (2026-12-20 06:35): an overlay/shell that reads everything happening on the display and gives the agent a convenient real-time stream, so the agent orients itself and clicks the real interfaces with the mouse/keyboard — as fast as the interface allows. This is a product direction grounded in our measured results (T-561..T-611).
+
+## 1. Target loop
+
+```
+display (DXGI Desktop Duplication / Windows Graphics Capture)
+   -> frame N (RGB + timestamp + DPI/scale + monitor geometry)
+   -> tile diff vs cached frame (32x32 tiles, changed mask, coalesce)
+   -> ROI text: UIA tree for native controls (cheap, exact names where provider gives them)
+                + OCR only changed regions (Windows.Media.Ocr or portable Tesseract temp)
+   -> normalized events JSONL:
+      {"ts":123,"seq":7,"event":"changed","elements":[{"eid":"e_ab12","role":"button",
+       "text":"Save","rect_px":[x,y,w,h],"conf":0.93,"source":"ocr"}],
+       "frame_sha":"...","changed_ratio":0.02,"stale_ms":15}
+   -> agent view: compact state (stable elements + recent events), never a full re-read per tick
+   -> agent action: click(rect center) / type / key through OS input, bound to pid/hwnd/topology
+   -> verification: TaskContract expected goal facts re-observed by the shell (Outcome-First Finish Gate)
+```
+
+The shell is a **sensor + actuator adapter**, not a new brain: Contract (what outcome), Ledger/history (facts and staleness), Finish Gate (independent re-check) remain the core; Agent-View events are the channel they consume (see docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md, AGENT-VIEW-SPEC-0.2-DIGEST.md).
+
+## 2. What we already measured (why the design is shaped this way)
+
+- **OCR is usable on our own windows, but latency is per-call**: T-596 PrintWindow Tk PNG 640x204 -> Tesseract median ~164 ms (T-599 e2e total ~850 ms dominated by capture on first run; OCR portion ~164 ms). One full-screen OCR per frame is not real-time at 1080p/4K; cost scales with pixels and text.
+- **Small text is fragile**: T-600 36/36 renders read the Label but 10pt buttons misread (`con |`, `so`, `=`, blanks); T-605 360 ROI jobs gave 0 exact button matches; T-608 large ~20pt button gave exact "Save" 5/5, small 10pt did not; T-610 underway showing even 16pt can fail on dark background (20/20 with trailing `|`).
+- **Win32 fallback gives structure only for Tk** (T-593, T-597: Tk children return empty text; toplevel caption only); **managed .NET UIA works** (T-601) but Tk exposes only unnamed Pane nodes; native WinForms should give names (T-604 in progress).
+- **BitBlt of our own Tk returned all-black** while PrintWindow worked (T-596); DXGI/WGC capture is the next real step and must be validated on this host, not assumed.
+
+Therefore: **do not OCR the whole screen per frame**. OCR only changed ROIs; use UIA names when available; track identity across frames; fall back to pixel events for canvas/Tk/Qt/custom UIs.
+
+## 3. Events, identity, noise
+
+- Element IDs must be stable across frames: reuse identity machinery (T-574/T-578): signature (text normalized + role + rect + automation id), one-to-one assignment, threshold for new vs moved; OCR-noise tolerance (spaces/punctuation) should not spawn new IDs; split/merge hypotheses emitted as `maybe_gone`/`split` rather than hard deletes.
+- Frame completeness: `complete: bool`, `stale_ms`, `unobserved_areas`, `side_effects`, matching Agent-View v2 coverage semantics (docs/nexus/av.schema.v2.json).
+- Deltas: appeared/changed/gone/moved/resized/renamed/value_changed/focus; unchanged regions keep previous facts with TTL, not re-OCR.
+
+## 4. Real-time budget (honest unknowns)
+
+| Stage | Expected single-call | Note |
+|---|---|---|
+| DXGI duplication capture frame | ~1-10 ms (GPU copy, no teleport) | unmeasured here; TODO probe |
+| Tile diff 32x32 Python | few ms for ~8k tiles | pure stdlib/numpy-free path feasible |
+| OCR one ROI 200x40 | T-608/T-600 class ~100-250 ms | can read large text; small text unreliable |
+| OCR full 1920x1080 | likely seconds | must be avoided per tick; only on demand |
+| UIA tree query for focused native window | milliseconds | T-601 managed client; Tk gives no names |
+| Synthetic action dispatch (click/type) | ms | planned via SendInput/host tools, own test windows first |
+
+Throughput target is **event-driven**: an unchanged screen costs one capture + diff (ms); OCR is paid only for changed ROIs, with debounce/coalescing (e.g., wait 30-80 ms for burst settle). Latency is bounded by UI reaction, as owner said: "настолько быстро, насколько сам интерфейс позволяет".
+
+## 5. Safety and privacy
+
+- Start **read-only** (observe stream only); actions only on explicitly allowed own test windows/processes (pid/hwnd allowlist), with a visible stop switch; never inject into arbitrary user windows without opt-in.
+- Password fields/canaries: never emit values; mark `password_field`, mask; OCR skip for secure regions; clip policy like T-568 canary.
+- Coordinates: physical pixels + DPI + monitor topology; send click to the window-relative point after verifying the target window still exists and is not occluded (re-read before act).
+- The event log may contain screen text: store as evidence with retention policy, not in shared public logs.
+
+## 6. Phases (measurable)
+
+1. **R0 (now)**: mock event pipeline offline (T-613); capture probe on our own window with change -> event JSONL JSON/tests (T-614); native UIA names (T-604).
+2. **R1**: real DXGI/WGC capture on this host for the primary monitor; tile diff; OCR changed ROIs; measured frame latency baseline; then read-only events for our own test windows.
+3. **R2**: actions (click/type) on own test windows via OS input with precondition/postcheck driven by TaskContract + Finish Gate; event log + receipts.
+4. **R3**: generalization: multiple monitors/DPI, identity across scroll/animation, UIA+OCR fusion, cost control; explicit allowlist; benchmarks (live UI tasks with honest metrics).
+
+## 7. Links
+
+- Agent-View v2 schema: docs/nexus/av.schema.v2.json
+- R3 Outcome-First: docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md
+- OCR evidence: docs/nexus/AV-OCR-UI-PROBE-R0.md, AV-OCR-E2E-R0.md, AV-OCR-SCALE-R0.md, AV-OCR-ROI-R0.md, AV-OCR-ROOT-R0.md
+- UIA evidence: docs/nexus/AV-UIA-DIAGNOSTICS-R0.md, AV-WIN-FALLBACK-R0.md
+- Owner one-pager: docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md
