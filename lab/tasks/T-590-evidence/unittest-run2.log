@@ -1,0 +1,22 @@
+test_demo_json_and_cli (tests.test_agent_view_ledger.DemoTests.test_demo_json_and_cli) ... ok
+test_ledger_serialisation_is_deterministic (tests.test_agent_view_ledger.DemoTests.test_ledger_serialisation_is_deterministic) ... ok
+test_support_threshold_validation_and_parameter (tests.test_agent_view_ledger.DemoTests.test_support_threshold_validation_and_parameter) ... ok
+test_automation_id_backoff_refines_role_posterior (tests.test_agent_view_ledger.DisputeBackoffTests.test_automation_id_backoff_refines_role_posterior) ... ok
+test_contradiction_opens_dispute_and_backoff_counter (tests.test_agent_view_ledger.DisputeBackoffTests.test_contradiction_opens_dispute_and_backoff_counter) ... ok
+test_predict_before_any_observation (tests.test_agent_view_ledger.DisputeBackoffTests.test_predict_before_any_observation) ... ok
+test_resolve_dispute_is_audit_only (tests.test_agent_view_ledger.DisputeBackoffTests.test_resolve_dispute_is_audit_only) ... ok
+test_unknown_observation_never_contradicts (tests.test_agent_view_ledger.DisputeBackoffTests.test_unknown_observation_never_contradicts) ... ok
+test_ece_bad_calibration_is_large (tests.test_agent_view_ledger.EceTests.test_ece_bad_calibration_is_large) ... ok
+test_ece_bins_and_boundaries (tests.test_agent_view_ledger.EceTests.test_ece_bins_and_boundaries) ... ok
+test_ece_edge_cases_and_errors (tests.test_agent_view_ledger.EceTests.test_ece_edge_cases_and_errors) ... ok
+test_ece_on_fixture_ghost_transitions (tests.test_agent_view_ledger.EceTests.test_ece_on_fixture_ghost_transitions) ... ok
+test_ece_perfect_calibration_is_zero (tests.test_agent_view_ledger.EceTests.test_ece_perfect_calibration_is_zero) ... ok
+test_beta_prior (tests.test_agent_view_ledger.PosteriorTests.test_beta_prior) ... ok
+test_beta_updates_per_expected_delta (tests.test_agent_view_ledger.PosteriorTests.test_beta_updates_per_expected_delta) ... ok
+test_confirmed_transition_is_observed_only_when_explicit_and_consistent (tests.test_agent_view_ledger.PosteriorTests.test_confirmed_transition_is_observed_only_when_explicit_and_consistent) ... ok
+test_status_never_auto_promoted_to_observed (tests.test_agent_view_ledger.PosteriorTests.test_status_never_auto_promoted_to_observed) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.154s
+
+OK

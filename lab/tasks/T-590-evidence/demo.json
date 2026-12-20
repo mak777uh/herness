@@ -1,0 +1,85 @@
+{
+ "contract": {
+  "posterior": {
+   "alpha": 11.0,
+   "beta": 11.0,
+   "mean": 0.5,
+   "samples": 20
+  },
+  "predicted_delta": "chkagree=false",
+  "role": "checkbox",
+  "status": "disputed",
+  "verb": "toggle"
+ },
+ "counters": [
+  {
+   "automation_id": "agree",
+   "failures": 10,
+   "role": "checkbox",
+   "successes": 10,
+   "total": 20,
+   "verb": "toggle"
+  }
+ ],
+ "disputes": 1,
+ "ece_2bin": {
+  "bins": 2,
+  "ece": 0.0,
+  "n": 20,
+  "reliability": [
+   {
+    "accuracy": null,
+    "bin": 0,
+    "confidence": null,
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 0
+   },
+   {
+    "accuracy": 0.5,
+    "bin": 1,
+    "confidence": 0.5,
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 20
+   }
+  ]
+ },
+ "ece_3bin": {
+  "bins": 3,
+  "ece": 0.0,
+  "n": 20,
+  "reliability": [
+   {
+    "accuracy": null,
+    "bin": 0,
+    "confidence": null,
+    "hi": 0.333333,
+    "lo": 0.0,
+    "n": 0
+   },
+   {
+    "accuracy": 0.5,
+    "bin": 1,
+    "confidence": 0.5,
+    "hi": 0.666667,
+    "lo": 0.333333,
+    "n": 20
+   },
+   {
+    "accuracy": null,
+    "bin": 2,
+    "confidence": null,
+    "hi": 1.0,
+    "lo": 0.666667,
+    "n": 0
+   }
+  ]
+ },
+ "note": "synthetic ghost transitions only; posteriors and ECE are fixture illustrations; H-AV5 not claimed",
+ "schema": "agentview.ledger-demo.v1",
+ "source": "tools.av_fixture_app.ghost_transitions",
+ "synthetic": true,
+ "tool": "av_ledger_demo",
+ "transitions": 20
+}

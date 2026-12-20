@@ -1,0 +1,18 @@
+test_determinism_and_order_independence_of_palette (tests.test_agent_view_grid.EncodeDecodeTests.test_determinism_and_order_independence_of_palette) ... ok
+test_document_shape_and_schema (tests.test_agent_view_grid.EncodeDecodeTests.test_document_shape_and_schema) ... ok
+test_exact_roundtrip_when_palette_fits (tests.test_agent_view_grid.EncodeDecodeTests.test_exact_roundtrip_when_palette_fits) ... ok
+test_roundtrip_accepts_cells_dicts_flat_and_rows (tests.test_agent_view_grid.EncodeDecodeTests.test_roundtrip_accepts_cells_dicts_flat_and_rows) ... ok
+test_decode_validates_document (tests.test_agent_view_grid.LimitAndErrorTests.test_decode_validates_document) ... ok
+test_max_color_error_shape_mismatch (tests.test_agent_view_grid.LimitAndErrorTests.test_max_color_error_shape_mismatch) ... ok
+test_typed_errors_for_invalid_input (tests.test_agent_view_grid.LimitAndErrorTests.test_typed_errors_for_invalid_input) ... ok
+test_error_threshold_controls_edge_mask (tests.test_agent_view_grid.PaletteQuantisationTests.test_error_threshold_controls_edge_mask) ... ok
+test_hex_and_rgb_palette_both_decodable (tests.test_agent_view_grid.PaletteQuantisationTests.test_hex_and_rgb_palette_both_decodable) ... ok
+test_max_colors_limit_respected_and_validated (tests.test_agent_view_grid.PaletteQuantisationTests.test_max_colors_limit_respected_and_validated) ... ok
+test_more_than_256_colours_quantised_deterministically_within_threshold (tests.test_agent_view_grid.PaletteQuantisationTests.test_more_than_256_colours_quantised_deterministically_within_threshold) ... ok
+test_synthetic_frame_is_deterministic (tests.test_agent_view_grid.SyntheticFrameBudgetTests.test_synthetic_frame_is_deterministic) ... ok
+test_synthetic_ui_frame_64x36_under_4kb_and_roundtrip (tests.test_agent_view_grid.SyntheticFrameBudgetTests.test_synthetic_ui_frame_64x36_under_4kb_and_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.354s
+
+OK

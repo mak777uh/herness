@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "reason": "core/agent_view_ledger.py effect-contract ledger: per-(role,verb) counters + backoff (automation_id,verb), Beta(1+hits,1+misses) posterior per predicted delta, dispute on contradiction (never auto-resolved; resolve is audit only), statuses predicted|supported|disputed|observed (observed only with explicit confirmed=True, never auto-promoted from ghosts/posteriors), ECE with equal-width bins; tools/av_ledger_demo.py on synthetic ghost_transitions: learned delta chkAgree=false, alpha 11 / beta 11, status disputed, 1 dispute (count 10), ECE 0.0 at 2 and 3 bins; 17 tests OK x2; synthetic only, H-AV5 not claimed; docs AGENT-VIEW-LEDGER-R0.",
+  "limitations": "Synthetic ghost transitions only (no real UI/agent outcomes; real calibration H-AV5 open); Beta i.i.d./stationarity assumed; one global contract delta per (role, verb); no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-590-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "3da43ccb4621e3264e35eb9780dd64e4fdd2f326904a7f30d872ecd4c9565e96"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-590-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "079dd4ddee03762f7369b0682c9ddb4ec839ffce424cd4ebb5c2fa9788a6ab43"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-590-evidence/demo.json",
+      "rc": 0,
+      "sha256": "e4064fe3f4c50476ff441644b4de39b6cb8a8ccdc96e38c7fa12fd5da72fccd7"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_ledger.py",
+      "sha256": "e8f71d41c26e8d483cc5f0678ce511e988c0334e4c80d5542555ba92e7e01953"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_ledger_demo.py",
+      "sha256": "67b206f5014dfdc9bbe37d31e691136da57bf062d3cd185d1d12365a0ab8ae30"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_ledger.py",
+      "sha256": "2a316a78bc3e242d55f525ef61759a02885f27f5fcbecfeada4d21712272933d"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-LEDGER-R0.md",
+      "sha256": "e2d07005983875afe91f61d311c87777adc2e8008c3c8d81768272c395671e9b"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-590-agent-view-ledger.md",
+      "sha256": "10310a7f4785a1e7d4a8ccca3e387d2fa0eaf64043966de13ffb4f59e5a06752"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Исследовательский журнал эффектов и синтетический калибратор; на поведение агента не влияет."
+}

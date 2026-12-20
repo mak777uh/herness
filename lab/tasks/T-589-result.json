@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "reason": "core/agent_view_grid.py R0 packed codec: deterministic median-cut palette (<=256 hex RGB), uint8 idx_b64, 4-neighbour edge_b64 bitmask, decode roundtrip, max_color_error; synthetic 64x36 UI frame 30 colours -> palette 30, max_err 0, 3857 bytes <= 4096 (whole JSON <=4096), 2034 edges; 1024-colour gradient quantised within 48/255 threshold; typed errors for empty/invalid/limits; 13 tests OK x2; docs AGENT-VIEW-GRID-R0.",
+  "limitations": "R0 codec only, no capture/OCR/runtime wiring; <=4 KB budget demonstrated on the synthetic common-UI frame (<=64 colours), noisy gradients exceed it; optional input edge flag ignored (mask recomputed); PNG of same frame is smaller (412 B, documented).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-589-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "2306400071142e2583fd9de68753bc0df9191e78ee47f2c3c2de1255151de92c"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-589-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "5f4cabb14fbecdcc1556978eb006fcd0040cd56a608db8720785ea23d56bd6d8"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-589-evidence/measure_grid.log",
+      "rc": 0,
+      "sha256": "22017b2a08d77e808e35870a6d2ec71e32d0a8baa30ce5ac31ea48850679bee5"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_grid.py",
+      "sha256": "e39b43251db14d627977404d6794bc25d021b6c3f5f790e81e90d691c127bbe7"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_grid.py",
+      "sha256": "9fa574df04f0794ff8fc29931939d516bffabefd21566d0c4add6175562f2ef1"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-GRID-R0.md",
+      "sha256": "d773b11b6dddd3f324283291fba8793dc96db94f1447c15c328eec6053f7ff26"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-589-agent-view-grid.md",
+      "sha256": "940823c9e37940794485884222f42f41a79b8297c08533f231f48662ce100d2a"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Новый офлайн-кодек сетки для будущих проекций; на поведение агента не влияет."
+}
