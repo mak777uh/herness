@@ -114,3 +114,4 @@ lab/demo/sim_work/
 work/
 shots/
 lab/scratch-*.log
+tests-test_*/

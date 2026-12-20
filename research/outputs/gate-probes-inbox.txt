@@ -1,0 +1,10 @@
+# Inbox R2 planted-defect probe (T-370)
+
+profile: inbox; probes: 2; planted: 2
+probe                        caught checks
+lost_raw                     НЕТ    RuntimeError: soft-deleted raw not caught: []
+orphan_decision              НЕТ    RuntimeError: planted defect orphan_decision not caught: missing ['orphan_decision'], found []
+
+recall: 0/2 = 0.000
+control stop: PASS (shadow selector, read-only)
+verdict: FAIL
