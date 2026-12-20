@@ -1,0 +1,21 @@
+test_fixture_admits_both_when_evidence_observed_fresh_and_capabilities_granted (tests.test_nexus_lane.FixtureTests.test_fixture_admits_both_when_evidence_observed_fresh_and_capabilities_granted) ... ok
+test_fixture_contracts_and_default_reversibility (tests.test_nexus_lane.FixtureTests.test_fixture_contracts_and_default_reversibility) ... ok
+test_predicted_or_proved_wrong_place (tests.test_nexus_lane.FixtureTests.test_predicted_or_proved_wrong_place) ... ok
+test_reversible_rename_tolerates_inferred_but_irreversible_delete_refuses (tests.test_nexus_lane.FixtureTests.test_reversible_rename_tolerates_inferred_but_irreversible_delete_refuses) ... ok
+test_card_contract_violations_fail_closed (tests.test_nexus_lane.HypothesisCardBridgeTests.test_card_contract_violations_fail_closed) ... ok
+test_valid_card_roundtrip_and_offline_lane_report_stays_serialisable (tests.test_nexus_lane.HypothesisCardBridgeTests.test_valid_card_roundtrip_and_offline_lane_report_stays_serialisable) ... ok
+test_only_temp_dir_is_used_and_lane_is_stateless (tests.test_nexus_lane.OfflineScratchTests.test_only_temp_dir_is_used_and_lane_is_stateless) ... ok
+test_contract_defaults_and_validation (tests.test_nexus_lane.PrimitiveTests.test_contract_defaults_and_validation) ... ok
+test_event_roundtrip_and_classes (tests.test_nexus_lane.PrimitiveTests.test_event_roundtrip_and_classes) ... ok
+test_timestamp_and_stale_boundary (tests.test_nexus_lane.PrimitiveTests.test_timestamp_and_stale_boundary) ... ok
+test_duplicate_ids_and_invalid_now_refused (tests.test_nexus_lane.RefusalTests.test_duplicate_ids_and_invalid_now_refused) ... ok
+test_expired_and_future_events (tests.test_nexus_lane.RefusalTests.test_expired_and_future_events) ... ok
+test_missing_capability_refuses (tests.test_nexus_lane.RefusalTests.test_missing_capability_refuses) ... ok
+test_precondition_and_postcondition_checks (tests.test_nexus_lane.RefusalTests.test_precondition_and_postcondition_checks) ... ok
+test_stale_verification_is_tier_unknown_fail_closed (tests.test_nexus_lane.RefusalTests.test_stale_verification_is_tier_unknown_fail_closed) ... ok
+test_unknown_evidence_class_refused_not_coerced (tests.test_nexus_lane.RefusalTests.test_unknown_evidence_class_refused_not_coerced) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.014s
+
+OK
