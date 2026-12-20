@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T08:09:28Z",
+"updated_at": "2026-12-20T08:10:57Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20767,19 +20767,72 @@
 "kind": "build",
 "goal": "T-657 gave occlusion-aware click-by-text for plain buttons; T-658 gave checkbox caption OCR geometry (crop >=22px after check_x exact) + calibrated ink-count ON/OFF state rule. Missing: a loop that clicks a STATEFUL control and verifies the state actually flipped, not just text changed. Task: tools/av_click_state.py reusing av_click_text_v2 (scan/plan/anchor/capture) + av_checkbox_policy: own Tk 560x220 same av_shell_task layout; checkbutton Auto-export at (20,100); (a) initial frame per capture plan → caption crop [check_x+22..check_w, check band] OCR literal/suffix match Auto-export (T-658 geometry) AND indicator ink-count state (recalibrated box for THIS window, measured not assumed — record derivation); (b) anchor-safe click at checkbox centre (WFP+GA_ROOT guard, re-check after activation); (c) fresh frames → ink-count re-read → verdict CONFIRMED iff state flipped vs initial AND caption still matches; UNKNOWN on any unreadable stage, click_sent flag honest; --decoy auto|none reuses v2 decoy+scan; timings per stage; live: default OFF→click→ON CONFIRMED, second invocation ON→OFF CONFIRMED (or --expect-state), decoy run refused/clean per anchor; >=10 pure tests (crop coords, state verdict matrix, caption match reuse, schema); doc docs/nexus/AV-SHELL-CLICK-STATE-R0.md; evidence lab/tasks/T-659-evidence; result.json; commit+push after gates.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "devin",
 "impact": 4,
 "cost": "M",
 "tie": 2000,
 "created_at": "2026-12-20T08:04:22Z",
 "claimed_at": "2026-12-20T08:04:23Z",
-"finished_at": null,
+"finished_at": "2026-12-20T08:10:57Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-659-evidence/unittest.log",
+"rc": 0,
+"sha256": "45a38426fb375139a6fb0131d9ce0dc5da9969f960f0bc9ed3aef3547ac326c7"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-659-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "cd04b0e87ba9ca2ecf9ef5d985a17758af66171b8a3691c7a7423e836cc85ccf"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-659-evidence/probe_geometry.py",
+"sha256": "89c8eb55a6d81bafcde8828b3cf41fe62e9e51f05d8546435e52df10703ff67b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-659-evidence/debug_dxgi_frame.py",
+"sha256": "8e793f6e95a62095c636e67ff4375f216c3dc78b4826b3bd869cd6be7b440684"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-659-evidence/run-flip-off-on/report.json",
+"sha256": "f31fc7db09bc265937e9fc21585f04a6e83182ce328741158d994a895084c7c3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-659-evidence/run-flip-on-off/report.json",
+"sha256": "3eab87be3fe3ae80408385a8d7778c2adeaeea266a245ce6ce4b0370108226ee"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-659-evidence/run-flip-decoy/report.json",
+"sha256": "df46db07a71466ec9682e5bcdcdca7c65272c38b428aeb47a9eed9d3813e5eb2"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-CLICK-STATE-R0.md",
+"sha256": "dad8473b177ac0dbe965ee96a725c8f65cf2e75247f28ccc83b0cbaff8e3fbe9"
+},
+{
+"kind": "file",
+"ref": "tools/av_click_state.py",
+"sha256": "c3e78bc0338c7a77ff786ec71816ed58f9348d32fc54177a6530e789fa02a29d"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_click_state.py",
+"sha256": "c0a7482c136d2ff35fa147c39905fabd7ff107d8edd2d28a71078c3537621e73"
+}
+],
+"limitations": "Own Tk fixture only; ink-count calibrated on this rendered checkbox (other themes need recalibration); caption match rules fixture-calibrated (prefix>=9 exists because this Tesseract truncates Auto-export — not a general fuzzy matcher); border-row exclusion fixture-specific; UNKNOWN states fail-closed; no runtime wiring; DWM quirk T-627.",
+"reason": "T-659 CLICK-STATE: tools/av_click_state.py (agentview.click-state.v1) — state-verified click on own-Tk Checkbutton. Reuses v2 occlusion scan/plan/anchor guards + T-658 policy. Geometry measured live (probe_geometry.py, debug_dxgi_frame.py): widget 110x31 at (20,100), ON/OFF diff bbox x28-34 y112-119, constant border row y113 excluded → INDICATOR_BOX (28,114,35,121) OFF=0/ON≈20 dark luma<128; caption widget-crop [18,98,116,36] upscaled 2x (tight crops OCR-garbage). Match rules literal/suffix/tolerant-glyph/prefix>=9 fixture-calibrated. LIVE 3/3 CONFIRMED: OFF→ON dxgi (ink 0→20, cap 'T™ Auto-expo!', first change 196ms), ON→OFF dxgi (20→0, '¥ Auto-expo!', 191ms), OFF→ON decoy printwindow_clip (vis0.8367). Anchor guard + re-check; UNKNOWN never confirms. 20 pure tests OK x2.",
 "question": null,
 "controls": null,
 "trace_id": null,
@@ -20787,8 +20840,14 @@
 "ui_impact": "no",
 "ui_note": "Shell tooling follow-up; no UI runtime changes",
 "agent_impact": "yes",
-"agent_note": "New agent-facing state-verified click tool (schema agentview.click-state.v1): first control whose verdict requires observed STATE FLIP (ink-count) not just text; positive+negative live runs + pure tests are agent_evidence.",
-"revision": 1
+"agent_note": "New agent-facing state-verified click tool: verdict requires observed ink-count state FLIP + caption match + anchor ownership; schema agentview.click-state.v1 with per-stage capture fields; positive+negative live runs (3 CONFIRMED incl. clip path) + 20 pure tests are agent_evidence.",
+"agent_evidence": [
+"contract: tools/av_click_state.py schema agentview.click-state.v1 — state_verdict() flip/on/off matrix, caption_match rules, INDICATOR_BOX/CAPTION_RECT measured constants",
+"positive live: run-flip-off-on + run-flip-on-off + run-flip-decoy all CONFIRMED with ink_dark transitions 0->20 / 20->0 recorded in report.json",
+"negative: pure tests cover unreadable-state UNKNOWN, no-click refused, caption-mismatch MISMATCH, unchanged UNKNOWN, truncation floor <9, middle-corruption rejection",
+"tests: tests/test_av_click_state.py 20 OK x2 (unittest.log, unittest-run2.log)"
+],
+"revision": 2
 },
 {
 "id": "T-660",

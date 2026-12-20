@@ -1,0 +1,25 @@
+test_exact_and_suffix (tests.test_av_click_state.CaptionMatchTests.test_exact_and_suffix) ... ok
+test_rejects_corrupt (tests.test_av_click_state.CaptionMatchTests.test_rejects_corrupt) ... ok
+test_truncation_rule_has_floor_and_is_prefix_only (tests.test_av_click_state.CaptionMatchTests.test_truncation_rule_has_floor_and_is_prefix_only) ... ok
+test_caption_rect_widget_crop (tests.test_av_click_state.GeometryTests.test_caption_rect_widget_crop) ... ok
+test_click_local_is_widget_centre (tests.test_av_click_state.GeometryTests.test_click_local_is_widget_centre) ... ok
+test_indicator_box_inside_checkbutton (tests.test_av_click_state.GeometryTests.test_indicator_box_inside_checkbutton) ... ok
+test_border_row_alone_is_not_on (tests.test_av_click_state.InkStateTests.test_border_row_alone_is_not_on) ... ok
+test_ink_samples_shape_and_values (tests.test_av_click_state.InkStateTests.test_ink_samples_shape_and_values) ... ok
+test_off_frame_zero_ink (tests.test_av_click_state.InkStateTests.test_off_frame_zero_ink) ... ok
+test_on_frame_check_ink (tests.test_av_click_state.InkStateTests.test_on_frame_check_ink) ... ok
+test_partial_uniform_black_stays_unknown (tests.test_av_click_state.InkStateTests.test_partial_uniform_black_stays_unknown) ... ok
+test_schema_and_reuse (tests.test_av_click_state.SchemaTests.test_schema_and_reuse) ... ok
+test_caption_mismatch_blocks_confirm (tests.test_av_click_state.StateVerdictTests.test_caption_mismatch_blocks_confirm) ... ok
+test_expect_on_and_off (tests.test_av_click_state.StateVerdictTests.test_expect_on_and_off) ... ok
+test_flip_confirmed (tests.test_av_click_state.StateVerdictTests.test_flip_confirmed) ... ok
+test_no_click_refused (tests.test_av_click_state.StateVerdictTests.test_no_click_refused) ... ok
+test_no_flip_is_unknown (tests.test_av_click_state.StateVerdictTests.test_no_flip_is_unknown) ... ok
+test_on_to_off_confirmed (tests.test_av_click_state.StateVerdictTests.test_on_to_off_confirmed) ... ok
+test_unchanged_no_change (tests.test_av_click_state.StateVerdictTests.test_unchanged_no_change) ... ok
+test_unreadable_state_never_confirms (tests.test_av_click_state.StateVerdictTests.test_unreadable_state_never_confirms) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.013s
+
+OK

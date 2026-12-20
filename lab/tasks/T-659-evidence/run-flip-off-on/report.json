@@ -1,0 +1,167 @@
+{
+ "schema": "agentview.click-state.v1",
+ "control": "checkbutton",
+ "caption": "Auto-export",
+ "title": "AV shell task occl",
+ "hwnd": 243805094,
+ "top_hwnd": 662637476,
+ "pid": 1576,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "decoy": "none",
+ "caption_rect": [
+  18,
+  98,
+  116,
+  36
+ ],
+ "indicator_box": [
+  28,
+  114,
+  35,
+  121
+ ],
+ "click_local": [
+  75,
+  115
+ ],
+ "full_frames_saved": false,
+ "frames": [
+  {
+   "frame": 1,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 7,
+     "w": 66,
+     "h": 38
+    }
+   ]
+  },
+  {
+   "frame": 2,
+   "changed": false,
+   "changed_tiles": []
+  },
+  {
+   "frame": 3,
+   "changed": false,
+   "changed_tiles": []
+  },
+  {
+   "frame": 4,
+   "changed": false,
+   "changed_tiles": []
+  }
+ ],
+ "occlusion": {
+  "visible_fraction": 1.0,
+  "intersects": false,
+  "occluders": [],
+  "point_classes": {
+   "title": {
+    "hwnd": 83625740,
+    "owner": "target"
+   },
+   "check": {
+    "hwnd": 129314914,
+    "owner": "target"
+   }
+  },
+  "enum_count": 19,
+  "z_index": 4,
+  "windows_above_target": 4,
+  "shell_denied": 1,
+  "hit_test_transparent_above": 1,
+  "plan": {
+   "state_reads": "dxgi",
+   "verdict_reads": "dxgi",
+   "diff": "dxgi",
+   "clip_for_state": false,
+   "reason": "no occlusion detected"
+  }
+ },
+ "initial_capture": {
+  "kind": "dxgi",
+  "printwindow_ms": null
+ },
+ "initial": {
+  "caption_text": "T™ Auto-expo!",
+  "caption_ms": 288.5,
+  "state_before": "OFF",
+  "ink_dark_before": 0,
+  "scan_ms": 296.79,
+  "capture": "dxgi"
+ },
+ "caption_initial": {
+  "text": "T™ Auto-expo!",
+  "match": true
+ },
+ "click_target": {
+  "window_xy": [
+   75,
+   115
+  ],
+  "screen_xy": [
+   164,
+   233
+  ]
+ },
+ "anchor_check": {
+  "hwnd": 129314914,
+  "owner": "target"
+ },
+ "action": {
+  "type": "system_click_at_checkbox_centre",
+  "activation_ms": 40.547,
+  "dispatch_ms": 42.178,
+  "cursor": [
+   164,
+   233
+  ],
+  "sent_down": 1,
+  "sent_up": 1,
+  "swapped": true
+ },
+ "t_first_changed_frame_ms": 196.38,
+ "after": {
+  "state_after": "ON",
+  "ink_dark_after": 20,
+  "caption_text": "¥ Auto-expo!",
+  "caption_ms": 224.52,
+  "caption_match": true,
+  "capture": "dxgi"
+ },
+ "state_before": "OFF",
+ "state_after": "ON",
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "confirmed": true,
+  "state_before": "OFF",
+  "state_after": "ON",
+  "caption_ok": true,
+  "click_sent": true,
+  "reason": "state OFF->ON as expected, caption matches"
+ },
+ "timings_ms": {
+  "initial_scan": 296.79,
+  "caption_ocr_ms": 288.5,
+  "action_dispatch": 42.178,
+  "t_first_changed_frame": 196.38,
+  "state_recheck_ms": 224.52
+ },
+ "tk_state": {
+  "save": 0,
+  "clear": 0,
+  "check_var": true
+ },
+ "widget_after": {
+  "label": "Invoice export",
+  "status": ""
+ }
+}
