@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19T21:45:29Z",
+  "at": "2026-12-20T00:05:39Z",
   "closed": [
     "executor-code:T-424:2026-12-19T09:09:38Z",
     "executor-research:T-370:2026-12-19T09:22:34Z",
@@ -73,26 +73,32 @@
     "executor-research:T-480:2026-12-19T18:02:09Z",
     "executor-research:T-481:2026-12-19T18:02:49Z",
     "executor-research:T-482:2026-12-19T18:03:46Z",
-    "executor-research:T-483:2026-12-19T18:05:21Z"
+    "executor-research:T-483:2026-12-19T18:05:21Z",
+    "executor-code:T-502:2026-12-20T00:04:51Z"
   ],
   "extra": {
     "last_pass": {
-      "at": "2026-12-19T21:45:29Z",
+      "at": "2026-12-20T00:05:38Z",
       "event": "loop_pass",
-      "closed_since_last": [],
+      "closed_since_last": [
+        {
+          "executor": "executor-code",
+          "task_id": "T-502",
+          "verdict": "PASS",
+          "status": "done",
+          "closed_at": "2026-12-20T00:04:51Z"
+        }
+      ],
       "assigned": 0,
       "assignments": [],
       "liveness": {
         "counts": {
-          "active": 0,
-          "dead": 4,
-          "claimed_total": 4
+          "active": 1,
+          "dead": 1,
+          "claimed_total": 2
         },
         "dead_ids": [
-          "T-361",
-          "T-485",
-          "T-498",
-          "T-502"
+          "T-361"
         ]
       }
     }

@@ -1,28 +1,32 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:22:07Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:23:44Z`.
 
 ## Сводка
-- всего задач: 222
-- open: 1; active: 2; blocked: 63; done: 156
+- всего задач: 226
+- open: 2; active: 4; blocked: 63; done: 157
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-526` — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
-  - goal: From T-484/T-461/T-483: pure core/bridge_capability.py make_capability_check(lease_table, consent_store, now=None) returning callable(agent_id, task_id, capability, url): checks consent (explicit owner grant unexpired) AND LeaseTable.check/consume for scope cell:web/browser capability; returns None allowed or refusal string/typed; tests missing consent, expired, revoked, single_use replay, allowed; no runtime wiring.
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
+- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
+  - goal: From T-528 guide: add appendix in open-questions doc mapping questions 1-25 to helper modules/tasks (answered by pure prototype / partially / still open UNKNOWN) so external auditors see current coverage; relative or GitHub links; no claims beyond tests; docs-only.
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-526` · impact 4 · M · tie 910 — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
+- `T-530` · impact 3 · M · tie 900 — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-531` · impact 3 · M · tie 900 — P2 bridge: write minimal adapter test that passes core/bridge_capability.make_capability_check (once T-526 done) into NetworkBridge.capability_check with FakeFetchBackend — offline allowed/denied scenarios; if T-526 not done, write adapter locally against interface stub and mark PARTIAL
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-525` — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False) · owner: executor-code · status: claimed
+- `T-526` — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests · owner: executor-code · status: claimed
+- `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
+- `T-532` — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +159,7 @@
 
 ## Закрытые (последние)
 
+- `T-525` — PASS · 2026-12-20T00:22:29Z — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
 - `T-528` — PASS · 2026-12-20T00:22:07Z — P2 web_search docs: update docs/NETWORK-SEARCH-R0.md / OPEN-QUESTIONS with status of helper modules (T-449..T-523) and next integration steps — practitioner guide
 - `T-527` — PARTIAL · 2026-12-20T00:22:01Z — P2 boundary docs: matrix of trust boundaries (agent room keys vs untrusted tool cells web/browser/code) with verification status, evidence links, unknown items — docs/TRUST-BOUNDARY-MATRIX-20261220.md
 - `T-523` — PASS · 2026-12-20T00:20:00Z — P2 CACHE-CORE follow-up: deterministic purge_by_age/purge_by_predicate + stats over core/web_cache_core.py; tests
@@ -174,7 +179,6 @@
 - `T-500` — PARTIAL · 2026-12-19T20:42:19Z — P3 TYPED-TOOL-ERRORS-CONDITIONAL-TOOLS: typed tool-error codes in ToolRouter + policy-driven conditional tool visibility (DSH v0.2.2-rc.2 docs) + tests
 - `T-510` — PARTIAL · 2026-12-19T20:16:44Z — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
 - `T-511` — PARTIAL · 2026-12-19T20:15:16Z — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
-- `T-513` — PARTIAL · 2026-12-19T20:12:23Z — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
 
 ## Stuck-guard
 
