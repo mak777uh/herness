@@ -1,0 +1,63 @@
+{
+ "verdict": "PASS",
+ "reason": "T-657 OCCLUSION-WIRE: tools/av_click_text_v2.py wires the T-656 policy into the T-654 click-by-OCR-text loop. Live on own Tk target+decoy: (a) --text Clear --decoy auto → OCR found Clear via PrintWindow clip (title 'Invoice export', words Save/Clear, no DECOY BLOCK) but WindowFromPoint+GA_ROOT at the anchor classified 'other' → REFUSED anchor-occluded, 0 clicks, hits=0; (b) --text Save --decoy auto → CONFIRMED, 1 click, after-ROI OCR via printwindow_clip; (c) --decoy none → visible_fraction 1.0 (WS_EX_TRANSPARENT CEF-OSC-WIDGET overlay excluded, hit_test_transparent_above=1) → DXGI fast path, Save CONFIRMED ~188ms first-change; (d) Clear nodecoy → honest UNKNOWN no-observed-change. Occluder scan is Z-order+rects only (5 above, 1 shell-denied, 1 transparent). Probe finding: PW must target winfo_id TkChild client, not GetParent frame (title-bar shift ~31px broke bands). 17 pure tests OK x2. Doc AV-SHELL-OCCLUSION-WIRE-R0.",
+ "limitations": "Own two Tk windows only; no foreign window captured. WS_EX_TRANSPARENT exclusion assumes such overlays paint nothing (a transparent+layered window could still contaminate OCR — anchor WFP still guards the click). WFP/GA_ROOT point-level; visible_fraction grid-sampled; PrintWindow may be black on foreign toolkits → dxgi_fallback flag; DWM quirk T-627.",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-657-evidence/unittest.log",
+   "rc": 0,
+   "sha256": "cac7c7171cc7c3d43a8dceeb4a63d983ccb2679dc5d681ebff6a55912bd50abc"
+  },
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-657-evidence/unittest-run2.log",
+   "rc": 0,
+   "sha256": "cac7c7171cc7c3d43a8dceeb4a63d983ccb2679dc5d681ebff6a55912bd50abc"
+  },
+  {
+   "kind": "command",
+   "ref": "lab/tasks/T-657-evidence/run.log",
+   "rc": 0,
+   "sha256": "75ba79180e2d1cdfe38b88624f9b1aec98ac8375b3eafc65c0f70abaf2004a63"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-657-evidence/run-clear-decoy/report.json",
+   "sha256": "11ec2478f312cacc9dc6073418e66268620d1ab9a4d94871c82930965d4e322b"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-657-evidence/run-save-decoy/report.json",
+   "sha256": "dcd062664852c387a2c9edc238c1917572e5ed5b87539653d123be992f340eb4"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-657-evidence/run-save-nodecoy/report.json",
+   "sha256": "e83f81114d378b364797ce0d5af1c5d1c8409797c99d94eea84a15c7f1904d8c"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-657-evidence/run-clear-nodecoy/report.json",
+   "sha256": "02c9258847d107bdfaf16070465a9cc7061ded688e37be8327a7314e0a7ffaa1"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-657-evidence/probe_child.py",
+   "sha256": "2a674acaf5b43a5454f07a0b4340ecce3fc859dc3ca011dba61f719eb02e4b44"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AV-SHELL-OCCLUSION-WIRE-R0.md",
+   "sha256": "f783524b47e2d735a92e2fa2734e442f7a3553de740476d38cab7b10abe32a46"
+  }
+ ],
+ "agent_impact": "yes",
+ "agent_note": "New agent-facing tool tools/av_click_text_v2.py (schema agentview.click-text-occl.v1): adds refusal class anchor-occluded + per-stage capture fields (initial_capture.kind, per-ROI capture, occlusion.plan). Positive+negative live runs and 17 pure tests are the agent_evidence.",
+ "agent_evidence": [
+  "contract: tools/av_click_text_v2.py schema agentview.click-text-occl.v1 — refusal class anchor-occluded added, per-stage capture fields (initial_capture.kind, per-ROI capture, occlusion.plan)",
+  "positive live: run-save-decoy CONFIRMED via printwindow_clip (report.json), run-save-nodecoy CONFIRMED via dxgi",
+  "negative live: run-clear-decoy refused anchor-occluded click_sent=false hits=0; run-clear-nodecoy UNKNOWN no-observed-change",
+  "tests: tests/test_av_click_text_v2.py 17 tests OK x2 (unittest.log, unittest-run2.log)"
+ ]
+}

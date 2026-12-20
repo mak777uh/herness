@@ -1,0 +1,22 @@
+test_descendant_roots_to_target (tests.test_av_click_text_v2.AnchorOwnerTests.test_descendant_roots_to_target) ... ok
+test_foreign_window_is_other (tests.test_av_click_text_v2.AnchorOwnerTests.test_foreign_window_is_other) ... ok
+test_none_when_no_window (tests.test_av_click_text_v2.AnchorOwnerTests.test_none_when_no_window) ... ok
+test_root_of_exception_is_other_not_target (tests.test_av_click_text_v2.AnchorOwnerTests.test_root_of_exception_is_other_not_target) ... ok
+test_same_hwnd_is_target (tests.test_av_click_text_v2.AnchorOwnerTests.test_same_hwnd_is_target) ... ok
+test_self_rooted_foreign_child (tests.test_av_click_text_v2.AnchorOwnerTests.test_self_rooted_foreign_child) ... ok
+test_boundary_fraction (tests.test_av_click_text_v2.ChooseCaptureTests.test_boundary_fraction) ... ok
+test_no_occlusion_uses_dxgi (tests.test_av_click_text_v2.ChooseCaptureTests.test_no_occlusion_uses_dxgi) ... ok
+test_occluded_uses_printwindow_clip (tests.test_av_click_text_v2.ChooseCaptureTests.test_occluded_uses_printwindow_clip) ... ok
+test_occluded_without_clip_is_honest_fallback (tests.test_av_click_text_v2.ChooseCaptureTests.test_occluded_without_clip_is_honest_fallback) ... ok
+test_feeds_visible_fraction (tests.test_av_click_text_v2.OccluderFilterTests.test_feeds_visible_fraction) ... ok
+test_only_intersecting_visible_kept (tests.test_av_click_text_v2.OccluderFilterTests.test_only_intersecting_visible_kept) ... ok
+test_own_flag_marks_same_pid (tests.test_av_click_text_v2.OccluderFilterTests.test_own_flag_marks_same_pid) ... ok
+test_target_itself_excluded (tests.test_av_click_text_v2.OccluderFilterTests.test_target_itself_excluded) ... ok
+test_schema_names (tests.test_av_click_text_v2.V1ReuseTests.test_schema_names) ... ok
+test_token_bbox_anchor_inside (tests.test_av_click_text_v2.V1ReuseTests.test_token_bbox_anchor_inside) ... ok
+test_verdict_refused_and_confirmed (tests.test_av_click_text_v2.V1ReuseTests.test_verdict_refused_and_confirmed) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.002s
+
+OK

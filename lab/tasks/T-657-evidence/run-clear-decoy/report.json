@@ -1,0 +1,145 @@
+{
+ "schema": "agentview.click-text-occl.v1",
+ "requested_text": "Clear",
+ "expected": "Invoice export",
+ "title": "AV shell task occl",
+ "hwnd": 680011620,
+ "top_hwnd": 228405000,
+ "pid": 4620,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "decoy": "auto",
+ "full_frames_saved": false,
+ "frames": [],
+ "occlusion": {
+  "visible_fraction": 0.8367,
+  "intersects": true,
+  "occluders": [
+   {
+    "hwnd": 134549940,
+    "rect": [
+     179,
+     166,
+     166,
+     117
+    ],
+    "pid": 4620,
+    "own": true,
+    "cls": "TkTopLevel"
+   }
+  ],
+  "point_classes": {
+   "title": {
+    "hwnd": 396231262,
+    "owner": "target"
+   },
+   "save": {
+    "hwnd": 361239308,
+    "owner": "target"
+   },
+   "clear": {
+    "hwnd": 134549940,
+    "owner": "other"
+   }
+  },
+  "enum_count": 21,
+  "z_index": 5,
+  "windows_above_target": 5,
+  "shell_denied": 1,
+  "hit_test_transparent_above": 1,
+  "plan": {
+   "state_reads": "printwindow_clip",
+   "verdict_reads": "printwindow_clip",
+   "diff": "dxgi",
+   "clip_for_state": true,
+   "reason": "occluded: per-hwnd clipped capture excludes the occluder for reads/verdicts"
+  }
+ },
+ "initial_capture": {
+  "kind": "printwindow_clip",
+  "printwindow_ms": 35.92
+ },
+ "initial": {
+  "title_text": "Invoice export",
+  "title_ms": 143.43,
+  "buttons_ms": 154.31,
+  "words": [
+   {
+    "text": "Save",
+    "left": 34,
+    "top": 20,
+    "width": 36,
+    "height": 13,
+    "conf": 96.921455
+   },
+   {
+    "text": "Clear",
+    "left": 112,
+    "top": 19,
+    "width": 39,
+    "height": 14,
+    "conf": 95.625275
+   }
+  ],
+  "scan_ms": 300.11,
+  "capture": "printwindow_clip"
+ },
+ "ocr_hit": {
+  "rect": [
+   112,
+   65,
+   39,
+   14
+  ],
+  "anchor": [
+   131,
+   72
+  ],
+  "conf": 95.625275,
+  "found": 1
+ },
+ "guard": {
+  "ok": true,
+  "reasons": [],
+  "anchor_in_window": true
+ },
+ "click_target": {
+  "window_xy": [
+   131,
+   72
+  ],
+  "screen_xy": [
+   220,
+   190
+  ],
+  "rect_window": [
+   112,
+   65,
+   39,
+   14
+  ]
+ },
+ "anchor_check": {
+  "hwnd": 134549940,
+  "owner": "other"
+ },
+ "verdict": {
+  "verdict": "UNKNOWN",
+  "reason": "refused: anchor-occluded (window at click point is other, hwnd=134549940)",
+  "confirmed": false,
+  "click_sent": false
+ },
+ "tk_state": {
+  "save": 0,
+  "clear": 0,
+  "hits": 0
+ },
+ "widget_after": {
+  "label": "Invoice export",
+  "status": ""
+ }
+}

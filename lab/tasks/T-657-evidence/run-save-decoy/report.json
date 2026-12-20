@@ -1,0 +1,230 @@
+{
+ "schema": "agentview.click-text-occl.v1",
+ "requested_text": "Save",
+ "expected": "Export saved. Invoice 2026.",
+ "title": "AV shell task occl",
+ "hwnd": 69545806,
+ "top_hwnd": 57350032,
+ "pid": 24160,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "decoy": "auto",
+ "full_frames_saved": false,
+ "frames": [
+  {
+   "frame": 1,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 1,
+     "w": 66,
+     "h": 44
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 150.61,
+     "capture": "printwindow_clip"
+    }
+   ]
+  },
+  {
+   "frame": 2,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  },
+  {
+   "frame": 3,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  },
+  {
+   "frame": 4,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  }
+ ],
+ "occlusion": {
+  "visible_fraction": 0.8367,
+  "intersects": true,
+  "occluders": [
+   {
+    "hwnd": 211097030,
+    "rect": [
+     179,
+     166,
+     166,
+     117
+    ],
+    "pid": 24160,
+    "own": true,
+    "cls": "TkTopLevel"
+   }
+  ],
+  "point_classes": {
+   "title": {
+    "hwnd": 273689096,
+    "owner": "target"
+   },
+   "save": {
+    "hwnd": 90515020,
+    "owner": "target"
+   },
+   "clear": {
+    "hwnd": 211097030,
+    "owner": "other"
+   }
+  },
+  "enum_count": 21,
+  "z_index": 5,
+  "windows_above_target": 5,
+  "shell_denied": 1,
+  "hit_test_transparent_above": 1,
+  "plan": {
+   "state_reads": "printwindow_clip",
+   "verdict_reads": "printwindow_clip",
+   "diff": "dxgi",
+   "clip_for_state": true,
+   "reason": "occluded: per-hwnd clipped capture excludes the occluder for reads/verdicts"
+  }
+ },
+ "initial_capture": {
+  "kind": "printwindow_clip",
+  "printwindow_ms": 44.39
+ },
+ "initial": {
+  "title_text": "Invoice export",
+  "title_ms": 153.77,
+  "buttons_ms": 145.37,
+  "words": [
+   {
+    "text": "Save",
+    "left": 34,
+    "top": 20,
+    "width": 36,
+    "height": 13,
+    "conf": 96.921455
+   },
+   {
+    "text": "Clear",
+    "left": 112,
+    "top": 19,
+    "width": 39,
+    "height": 14,
+    "conf": 95.625275
+   }
+  ],
+  "scan_ms": 301.55,
+  "capture": "printwindow_clip"
+ },
+ "ocr_hit": {
+  "rect": [
+   34,
+   66,
+   36,
+   13
+  ],
+  "anchor": [
+   52,
+   72
+  ],
+  "conf": 96.921455,
+  "found": 1
+ },
+ "guard": {
+  "ok": true,
+  "reasons": [],
+  "anchor_in_window": true
+ },
+ "click_target": {
+  "window_xy": [
+   52,
+   72
+  ],
+  "screen_xy": [
+   141,
+   190
+  ],
+  "rect_window": [
+   34,
+   66,
+   36,
+   13
+  ]
+ },
+ "anchor_check": {
+  "hwnd": 90515020,
+  "owner": "target"
+ },
+ "action": {
+  "type": "system_click_at_ocr_bbox_centroid",
+  "activation_ms": 35.783,
+  "dispatch_ms": 37.917,
+  "cursor": [
+   141,
+   190
+  ],
+  "sent_down": 1,
+  "sent_up": 1,
+  "swapped": true
+ },
+ "after_rois": [
+  {
+   "frame": 1,
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 150.61,
+     "capture": "printwindow_clip"
+    }
+   ]
+  }
+ ],
+ "after_text": "Export saved. Invoice 2026.",
+ "t_first_changed_frame_ms": 198.42,
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "reason": "after observation contains expected text",
+  "confirmed": true
+ },
+ "timings_ms": {
+  "initial_scan": 301.55,
+  "initial_title_ocr": 153.77,
+  "initial_buttons_tsv_ocr": 145.37,
+  "action_dispatch": 37.917,
+  "t_first_changed_frame": 198.42,
+  "after_ocr_ms": [
+   150.61
+  ]
+ },
+ "tk_state": {
+  "save": 1,
+  "clear": 0,
+  "hits": 1
+ },
+ "widget_after": {
+  "label": "Export saved. Invoice 2026.",
+  "status": "Saved"
+ }
+}

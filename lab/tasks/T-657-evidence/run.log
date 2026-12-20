@@ -1,0 +1,4 @@
+{"verdict": {"verdict": "UNKNOWN", "reason": "refused: anchor-occluded (window at click point is other, hwnd=134549940)", "confirmed": false, "click_sent": false}, "run": "run-clear-decoy (--text Clear --decoy auto)"}
+{"verdict": {"verdict": "CONFIRMED", "reason": "after observation contains expected text", "confirmed": true}, "run": "run-save-decoy (--text Save --decoy auto)"}
+{"verdict": {"verdict": "CONFIRMED", "reason": "after observation contains expected text", "confirmed": true}, "run": "run-save-nodecoy (--text Save --decoy none)"}
+{"verdict": {"verdict": "UNKNOWN", "reason": "refuted: no observed change (after == before)", "confirmed": false}, "run": "run-clear-nodecoy (--text Clear --decoy none)"}

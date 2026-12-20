@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:30:15Z",
+"updated_at": "2026-12-20T08:00:53Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20073,26 +20073,50 @@
 "kind": "research",
 "goal": "From T-624/T-627/T-631 PASS (PrintWindow/DXGI + OCR on own windows) and owner \"любые интерфейсы, видимые на экране\": test a toolkit that exposes NO UIA names: own HTML page rendered by installed Edge/Chrome (msedge.exe/chrome.exe; find path via Get-Command or standard Program Files) in --headless=new with --screenshot (own page, large text 36-40px e.g. <canvas> drawn via JS or big CSS text in safe http/data URL) — obtain PNG of own page; run Tesseract temp (dsh-t592-ocr) psm 6 to read the text; compare with same text rendered in PIL/Tk; optionally use dxcam to capture own browser window if headed (only own). Also check Chromium UIA (optional: named controls vs canvas only) — NOT required. Report: can pixel-only OCR read own browser canvas text at large font reliably? measure ms/CER; limits (small text fragile; browser headless may lack GPU; only own page; no external sites). Save only own page PNG/text; docs docs/nexus/AV-CANVAS-BROWSER-R0.md; optional tools/av_canvas_probe.py/ps1 + tests pure; commit+push, record-result/worklist. Timebox ~15 min; honest PARTIAL if browser unavailable.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1880,
 "created_at": "2026-12-20T05:23:34Z",
 "claimed_at": "2026-12-20T05:23:34Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:34:24Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-650-evidence/tests.log",
+"rc": 0,
+"sha256": "7df88df4bb91e76849a9bbc841bbb8674cf3d256398365818deaae688efb4ae0"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-CANVAS-BROWSER-R0.md",
+"sha256": "f366488c39b646c687ab95bd43017e4fdd9eb9523356498ad3ccb46e265cf975"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-650-evidence/own-image-check.json",
+"sha256": "45fbb8b829264d476652a62a333e14e783108fe9c153a92f6946d7c6e74ac638"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-650-evidence/measured/canvas-38-1.png",
+"sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f"
+}
+],
+"limitations": "Bounded own static local rendering; no external sites, user data, no real-screen/live incremental behavior/UIA proof. Primary executable Edge only, installed Chrome not successfully measured. Initial plain-text misrender and no-file screenshot probe correctly excluded. Tiny fixture is reused deterministic bitmap per mode, not5 independent design samples; no general reliability or performance guarantees. Browser times vary and setup included; not per-frame cost. Raw numeric schema/literal validation was imperfect; independently re-OCR disk PNGs and hashes checked. No full pipeline speed/action guarantee.",
+"reason": "Bounded headless Canvas text positive: actual JS Canvas2D fillText Export Saved Invoice 2026 bold38px on own static local page; Edge159 headless PNG measured exactly1040x420. OCR Tesseract temp PSM6 independently re-read own saved pixels unquoted exact output and CER0/edit0 on five nonwarmup Canvas images, five nonwarmup CSS same text CER0/edit0, one PIL bold reference CER0. Recheck real own hashes and original timing matrices. Original Edge fresh launch+profile+screenshot median Canvas1009.2063ms CSS1575.06ms; original OCR median Canvas183.7003ms CSS320.7264ms; single PIL365.2126ms. Native recheck PNG OCR median Canvas205.5813ms CSS465.0307ms incl process startup; timing variation, no definitive cross-engine speed rank. six stdlib tests green. PARTIAL: only one static text/font/own headless case, no actual headed live/DXGI, no control-name/UIA, no small/cursive/multilingual stress. Chrome159 binary exists but both Chrome records aborted before launch on colliding own Edge warmup paths, no measured Chrome evidence, not Chrome unsupported. Raw logged hash fields have extra apostrophes; actual file hashes independently match stripped values; OCR originally exact plain fields and audit rechecked raw pixels. Commit9f4869a4 pushed origin/main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
-"revision": 1,
+"ui_note": "Own local static HTML data-URL page rendered in headless child Edge --screenshot; own generated images only, no user browser profile, foreign desktop capture or UIA.",
+"agent_impact": "no",
+"agent_note": "Research-only: no change to DSH runtime, APIs, or production capture backend.",
+"revision": 2,
 "auto": true
 },
 {
@@ -20199,13 +20223,288 @@
 "kind": "research",
 "goal": "From T-651 PASS (V1 warm timings; OCR tiny buttons fragmentary \"Save Clear\"/\"T Auto-export\") and T-600/T-610 earlier OCR studies (larger fonts readable; small fragile). Task: experiment on OWN Tk window 560x220 (same structure as av_shell_v1) with PNG crops (own only): compare Tesseract configs on the same crops: baseline eng psm6; psm11 sparse; psm7 single line; upscaled 2x/3x (PIL bicubic) + psm6/11; maybe grayscale/threshold; for the button row and checkbox row and title: measure exact text matches over e.g. 5 frames (own render; no user content), CER, median ms per call, and whether \"Save\" and \"Clear\" / \"Auto-export\" can be read separately (crop known subregions or full band); produce comparison table and simple selection/voting heuristic (if feasible) + pure stdlib tests for voting/selection helpers; docs docs/nexus/AV-OCR-TOPO-R0.md; tools/av_ocr_topo.py; timebox 15 min; commit+push; record-result/worklist; honest PASS/PARTIAL.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1940,
 "created_at": "2026-12-20T05:30:15Z",
 "claimed_at": "2026-12-20T05:30:15Z",
+"finished_at": "2026-12-20T05:35:14Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-652-evidence/unittest.log",
+"rc": 0,
+"sha256": "8603109780e082bfe3d3872289125f098ba2b94d32c3a4c6fc0429cc36d481e5"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-652-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "dc9017da751d9e0db0fffb783c63f6c7be12a79115b52e100080ff3907c3ed5f"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-652-evidence/run.log",
+"rc": 0,
+"sha256": "0585d672083ff54b665900c0ee0a51e29ecd8d8b993e4e87cd21bacbe05e7644"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-652-evidence/run/ocr-topo-report.json",
+"sha256": "a180f120ff3020f00ce078d29f3c1fbdc8d97d0b74a79977661526f4d2058b64"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-652-evidence/run/ocr-topo-table.md",
+"sha256": "0585d672083ff54b665900c0ee0a51e29ecd8d8b993e4e87cd21bacbe05e7644"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-652-evidence/run/crops/f0_save_rgb.png",
+"sha256": "c13068b1980bfe3ae71348d408e7602126eb2afb999d2ddad1fc18e64ae52de8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-652-evidence/run/crops/f0_check_rgb.png",
+"sha256": "e500e0182b777d9add03ee663185f6d6f229d5722f19746af2aaff859032c89d"
+},
+{
+"kind": "file",
+"ref": "tools/av_ocr_topo.py",
+"sha256": "96cac026fe698cbbda00d12987d75b454056ebd777c0216e762ba016755397ea"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_ocr_topo.py",
+"sha256": "e7bd0246bbaad39752481f3ca22159e6d36e6fe153d8863d5431cd004c17ab7b"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-TOPO-R0.md",
+"sha256": "6120d4e0404459520dd08b3b008cb648eac22550c22869cc97d8414506be1354"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-652-av-ocr-topo.md",
+"sha256": "3b3657ecb23d3a3f84bbe34105b8b14253ee424dfde9ca47631d9d016def1688"
+}
+],
+"limitations": "Own Tk window only (PrintWindow of own hwnd); Segoe UI 11; Windows Tk 8.6.15; Tesseract 5.4.0; per-call process timing (not persistent API); sub-region crops use known geometry; checkbutton crop includes the indicator glyph (a crop after the indicator untested); no runtime wiring.",
+"reason": "T-652 POLISH-OCR-TOPO experiment done honestly: 5 frames of own 560x220 Tk window (PrintWindow own hwnd), crops of title 'Invoice export', Save (20,56,64x30), Clear (100,56,64x30), Checkbutton 'Auto-export' (20,100) fed to 17 Tesseract configs (baseline rgb psm6/7/11, gray psm6/7/11, threshold psm6/7/11, up2x psm6/7/11, up3x psm6/7/11, up2x rgb psm6/11). Result: title 5/5 exact, Save 5/5 exact, Clear 5/5 exact for ALL 17 configs including baseline eng psm6; Checkbutton caption 0/5 exact for all configs (OCR 'T Auto-export'/'F Auto-export'/'IT Auto-export' — indicator glyph contaminates). Best aggregate 15/20 exact, CER median 0.0, ms median ~350–450 ms/call (fresh process per call). Vote over 17 configs and first-exact picker: title/save/clear 5/5, check 0/5 (winner 'T Auto-export' 11/17). So small plain-text buttons are readable by baseline OCR (agent could click by read text for those), but the checkbutton caption is not exactly readable and upscaling/threshold/voting do not fix it → PARTIAL. 11 pure-stdlib tests OK x2; docs AV-OCR-TOPO-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"agent_impact": "no",
+"agent_note": "Офлайн-эксперимент OCR-топологий на собственных мелких подписях; на поведение агента не влияет.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-653",
+"title": "VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist.",
+"kind": "research",
+"goal": "Owner wants verified tool after many experiments: create tools/av_shell_smoke.py — one command runs offline unit tests (subprocess unittest tests.test_av_shell_v1, test_av_shell_v1_hardening, tests.test_av_shell_task, tests.test_av_shell_action, tests.test_t636_attention_policy, tests.test_av_screen_terminal, tests.test_av_oracle_exam) and validates evidence schemas of T-635/T-646/T-651/T-636 (files exist, key fields like verdict CONFIRMED, counts) — prints table and exits nonzero if any red; run it and include output in evidence; ≤15 min, tests for helper; docs/report; commit+push; record-result/worklist. Do NOT modify those tools/tests except none; read-only runner.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "done",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 1920,
+"created_at": "2026-12-20T05:30:15Z",
+"claimed_at": "2026-12-20T05:30:15Z",
+"finished_at": "2026-12-20T05:40:54Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_shell_smoke.py",
+"sha256": "e283805cbb0db480353fd3fc7075ec206ca784412dcf811ac18d079878a5cf81"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-653-evidence/smoke.log",
+"rc": 1,
+"sha256": "c5f8bc065c66c50329ac088579968a736ef43599781a97337f3fa80871823d7a"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-653-evidence/helper-tests.log",
+"rc": 1,
+"sha256": "256067a2c40c8cc48daa18e63be31abb9a129766f3ff83c5fef2c1d53313f729"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-653-evidence/final-audit.json",
+"sha256": "829b8f65ebfbad793181352ffdfa140ade4a5314fb60ce9fb598535bce276652"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-SHELL-SMOKE-R0.md",
+"sha256": "6ba5038af376f6220b929bbe3609ec0fd8307b67234e75df3d8fb66134795d31"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-653-shell-smoke.md",
+"sha256": "fac21c563841ffcb2077ff72cca67daf920f23ad0c8a121043c3281fd65847f2"
+}
+],
+"limitations": "PARTIAL. Real green tests 98 in seven modules, but smoke table5/15 and helper tests red; no PASS for aggregate runner. Own validator/parsing must be fixed and tested without loosening. Existing artifacts read-only, some original evidence is PARTIAL. Static artifact checks prove no real capture or universal shell correctness; T-649 viewer delta not covered.",
+"reason": "T-653 bounded read-only smoke prototype delivered, not accepted green console. Actual selected offline unittests in seven modules:13+10+17+16+11+15+16=98 executed OK with rc0,subprocess no skips. Runner aggregates final rc1 5/15; helper tests6 OK2 FAIL2ERROR. Own parse_unittest wrongly rejects OK(skipped=0), evidence T-635 frame range assumed0-based instead original1..5, T-636 checks/count-validation inadequately resolved. Source modules 7 green does not equal smoke acceptance. No live capture/steps, original tests/evidence unchanged.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"ui_evidence": "No live GUI evidence. Seven selected offline test modules and saved evidence schema checks; whole runner not accepted as green.",
+"agent_impact": "no",
+"agent_note": "не влияет: только офлайн smoke и чтение существующего evidence; GUI, права и системные настройки не изменялись.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-654",
+"title": "CLICK-BY-OCR-TEXT (P1): extend V1 loop so the click target is chosen from READ OCR text (not only geometry) - own Tk window: Button Save located by OCR on button sub-region, guarded SendInput to its centroid, fresh capture, OCR CONFIRMED; negative request Delete refused no click; tests >=10",
+"kind": "research",
+"goal": "From T-646/T-651 PASS (V1 loop works, click by geometry) and T-652 PARTIAL (baseline psm6 reads Save/Clear exactly 5/5 on known sub-region crops; small buttons in full band gave \"Save Clear\" string, checkbox caption poisoned by indicator). Task: implement text-addressed click prototype on own Tk 560x220 own window: after initial OCR/state, request like click text Save - locate the button by OCR: Tesseract on known button sub-region (or psm6 on full button-row band tokenizing Save and Clear separately - test what works); match requested label (case-insens, substring/token); guarded click centroid of its own bbox; fresh DXGI capture; OCR changed ROI; CONFIRMED only when expected new label observed; negative: request nonexistent Delete -> no click + UNKNOWN. Pure stdlib tests: token-to-bbox mapping, requested-text matching, refusal on no match, verdict logic; live own-window run with evidence/report timings; doc AV-SHELL-CLICKTEXT-R0.md with honest limits (own Tk plain text font; other toolkits not tested). 15-20min; commit+push; record-result/worklist.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "done",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1960,
+"created_at": "2026-12-20T05:41:27Z",
+"claimed_at": "2026-12-20T05:41:27Z",
+"finished_at": "2026-12-20T05:43:58Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-654-evidence/unittest.log",
+"rc": 0,
+"sha256": "08edab3e6ad0e39651b0710d2c4795974834dbb4dae6188bc9d787c9daea7288"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-654-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "de7cf41533322159a110c0eabe321a729cfb5a20bc59bb777829f1bcfcb3cea5"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-654-evidence/run_save.log",
+"rc": 0,
+"sha256": "ef74c8558d3d7e29431c48a42da2bb80a28311736770abb077a7ed9f72468759"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-654-evidence/run_save2.log",
+"rc": 0,
+"sha256": "a01104feebdc549d353ed95d42f5e0deda1b96151cf1a6800a22415e66889f7e"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-654-evidence/run_save3.log",
+"rc": 0,
+"sha256": "5e6157c4acf4c3c41c262a86fef64525d107eb2fe31388fc99c8fbc3c42397e9"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-654-evidence/run_clear.log",
+"rc": 0,
+"sha256": "bf2692dbf751244958b1b9eed25973bb892049fa20967d05628a09f231d86794"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-654-evidence/run_delete.log",
+"rc": 0,
+"sha256": "2c45a3af5b170a1471cdf7dc5093b15f03c97b8d0a65301104ec6d81a8899f48"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-654-evidence/run_save/report.json",
+"sha256": "94d0339149deca30f477c048239ef39abcbfbf92f57a4ee12bbc438e348b6b62"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-654-evidence/run_save2/report.json",
+"sha256": "8c33be5c8f055bcdf0c2c807da923d023c199298d11598645f058ea61de32c8d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-654-evidence/run_save3/report.json",
+"sha256": "578874f51b719d475de4dd4c17e160c4d744f80bb6abedd55265d7c3f9392a1a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-654-evidence/run_clear/report.json",
+"sha256": "52cf2245fcdab6ee80c1fae5e97ed199180ca14471776f73245bd2bce52eefdd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-654-evidence/run_delete/report.json",
+"sha256": "0e834b29125aeb0c8a58c0bafa2c316c7228527afbb270ebabed655ed7074445"
+},
+{
+"kind": "file",
+"ref": "tools/av_click_text.py",
+"sha256": "7254868c7f1b8e87a9a60cfe25bde2c414da2750353ed36de02fa88d601a3f36"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_click_text.py",
+"sha256": "94075c9595b03032ace3fe8fe815b94ca1ed4ca5b0b9cb886743351e9aecae9c"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-CLICKTEXT-R0.md",
+"sha256": "ba2d526c930006e02bc1395b02373be8136372c8d838e360f7cd1249133c8ed6"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-654-av-click-text.md",
+"sha256": "f56e1ea735adb44c800ecbdc9f45af8b7188fc1af1e8d2c717041f3af57c7b0b"
+}
+],
+"limitations": "Own Tk plain-text buttons only (canvas/other toolkits untested; Checkbutton captions polluted by indicator glyph per T-652); buttons-band/title-band sub-regions are known layout (WHERE from layout, WHICH button/click point from read text); fragile outside controlled own render; full-width changed band OCR can include an overlapping other window (observed in later frames of run_save3; verdict from frame 1); DWM topmost + SM_SWAPBUTTON/activation-click quirks; per-call Tesseract process timing; no runtime wiring.",
+"reason": "T-654 CLICK-BY-OCR-TEXT: tools/av_click_text.py chooses the click target from OCR of the own window's buttons-band crop (psm6 TSV word boxes): 'Save' → bbox [34,66,36,13] anchor [52,72]; 'Clear' → [112,65,39,14] anchor [131,72]; guarded real SendInput click at the OCR anchor (activation click on own title text + SM_SWAPBUTTON RIGHTDOWN/RIGHTUP) → fresh DXGI frames → tile diff → changed-ROI OCR → verdict CONFIRMED only if expected new text appears. LIVE: 3/3 Save runs CONFIRMED (tk save=1, after OCR 'Export saved. Invoice 2026.', status 'Saved'; action→first changed 195.8/206.7/203.7 ms; dispatch 36.5/47.3/38.9 ms; after OCR 192–243 ms); Clear CONFIRMED (anchor [131,72], tk clear=1, after OCR 'Invoice export'); negative 'Delete' refused with no click (UNKNOWN, ocr_hit null, no action; band words ['Save','Clear']). Accuracy 4/4 addressed + 1/1 refusal. 11 pure-stdlib tests OK x2; docs AV-SHELL-CLICKTEXT-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"agent_impact": "yes",
+"agent_note": "Click-by-OCR-text pilot: guarded click on the own Tk button whose OCR'd text matches the request (Save ×3, Clear ×1 CONFIRMED, Delete refused), T-654 CLICK-BY-OCR-TEXT.",
+"agent_evidence": [
+"tools/av_click_text.py",
+"lab/tasks/T-654-evidence/run_save/report.json"
+],
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-655",
+"title": "CHECKBOX-LABEL (P2): follow-up of T-652 - can OCR read Checkbutton caption Auto-export if crop starts after indicator glyph / text-similarity matching; test ON/OFF state classification; own T-652 PNG crops or recapture own hwnd; doc T-655 section",
+"kind": "research",
+"goal": "From T-652 PARTIAL: Checkbutton caption 0/5 exact all 17 configs because indicator T/F/IT contaminates OCR; suffix Auto-export itself read correctly. Task: use T-652 own PNG crops or own hwnd recapture to test (a) OCR crop stripping indicator glyph (start x = check_x + ~16-24px; 4-6 offsets), psm7/6/11, grayscale/up2x; exact matches on 5 frames; (b) suffix/token matching: strip leading indicator glyph tokens and compare; (c) indicator state classification on own toggled ON/OFF frames (5 each): Fill pixel/OCR leading char; accuracy. Docs section AV-OCR-TOPO-R0/T-655 + report/evidence; pure tests >=8; commit+push; record-result/worklist. Honest limits if nothing recovers exactness.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 3,
+"cost": "M",
+"tie": 1940,
+"created_at": "2026-12-20T05:41:27Z",
+"claimed_at": "2026-12-20T05:41:27Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -20222,32 +20521,172 @@
 "auto": true
 },
 {
-"id": "T-653",
-"title": "VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist.",
+"id": "T-656",
+"title": "OWNERSHIP-CLIP (P1): fix occlusion contamination observed in T-654 run_save3 — target window pixels vs overlapping foreign window; own PrintWindow(PW_RENDERFULLCONTENT) clipped capture ignores occluders (verified own-window only, never save foreign pixels), compare against DXGI region capture when another own decoy Tk window overlaps our target: does PrintWindow return target-only content? does DXGI include decoy? choose capture policy (per-hwnd clipped capture for reading/verdict; DXGI for fast diff only when unobscured?) measure both with deliberate own decoy overlap; honest about PrintWindow own-window-only/DPI; tests pure; doc AV-SHELL-OCCLUSION-R0.md; 15 min.",
 "kind": "research",
-"goal": "Owner wants verified tool after many experiments: create tools/av_shell_smoke.py — one command runs offline unit tests (subprocess unittest tests.test_av_shell_v1, test_av_shell_v1_hardening, tests.test_av_shell_task, tests.test_av_shell_action, tests.test_t636_attention_policy, tests.test_av_screen_terminal, tests.test_av_oracle_exam) and validates evidence schemas of T-635/T-646/T-651/T-636 (files exist, key fields like verdict CONFIRMED, counts) — prints table and exits nonzero if any red; run it and include output in evidence; ≤15 min, tests for helper; docs/report; commit+push; record-result/worklist. Do NOT modify those tools/tests except none; read-only runner.",
+"goal": "From T-654 PASS: in run_save3 frames 3-4 a foreign desktop window overlapped our Tk window; full-width DXGI-band OCR picked up foreign text (\"Data Secrets [CHAT]... ITDog Chat\") after verdict already CONFIRMED on frame 1. Task: investigate capture-with-occlusion policy on OWN two Tk windows (target 560x220 V1 + decoy own window moved over part of target with distinctive big text \"DECOY BLOCK\"): compare (a) DXGI dxcam region=target rect — includes occluding pixels (expected); (b) PrintWindow(target_hwnd, PW_RENDERFULLCONTENT) → target-only client pixels ignoring occluder? measure pixel content/OCR: target title readable? decoy text absent? (c) WindowFromPoint/monitor ownership = target at center vs actual overlap test; propose policy: for state reading/verdict prefer per-hwnd clipped capture (own app window only; for third-party windows PrintWindow may return black — honest limit); DXGI for fast unobscured diff with occlusion check; measure ms for both and OCR on crops. Pure stdlib tests for occlusion check/region intersection; live own-window two Tk evidence; doc AV-SHELL-OCCLUSION-R0.md with real numbers and limits (own windows only, no reading real foreign windows saved). 15min; commit+push; record-result/worklist.",
 "acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
-"owner": "executor-ui",
-"impact": 3,
+"status": "done",
+"owner": "executor-code",
+"impact": 4,
 "cost": "M",
-"tie": 1920,
-"created_at": "2026-12-20T05:30:15Z",
-"claimed_at": "2026-12-20T05:30:15Z",
-"finished_at": null,
+"tie": 1980,
+"created_at": "2026-12-20T05:44:50Z",
+"claimed_at": "2026-12-20T05:44:50Z",
+"finished_at": "2026-12-20T05:46:29Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-656-evidence/unittest.log",
+"rc": 0,
+"sha256": "383b824de326a9b5c9768628444c0ae52a422ad4ae48794cca32d65e7c5d0669"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-656-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "383b824de326a9b5c9768628444c0ae52a422ad4ae48794cca32d65e7c5d0669"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-656-evidence/run.log",
+"rc": 0,
+"sha256": "3532d89a829eca11150838e542ac7b10ceb9960f4683516256a105ad46a58ff4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-656-evidence/run/occlusion-report.json",
+"sha256": "13196203ecc39f68deb160fff24ef6a536cca31dd726a70123a0cfab663fe01d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-656-evidence/run/dxgi_target_rect_title_band.png",
+"sha256": "74125dcc0299cb54e3d79901cd5c2e9fc89116d9c79d54599432ee45c407921b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-656-evidence/run/printwindow_target_title_band.png",
+"sha256": "76d1c7ff2087f6e664d8ab214fd612910f1f0f060d364b1ba4c181d86f68f4c7"
+},
+{
+"kind": "file",
+"ref": "tools/av_occlusion.py",
+"sha256": "fa698db366eed93941a53c85590007a92db2fb3817faca552cfee0157b27df00"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_occlusion.py",
+"sha256": "a57879d0f9b53eb18383532e648552c362213f16d7da1f78cdbc7600ade2cc15"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-OCCLUSION-R0.md",
+"sha256": "b249a2b4088915118ab70ea314db0e3802f7cd2b3d0758b4add1cd5322beb990"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-656-av-occlusion.md",
+"sha256": "e3e40036f03110aba86974aee5178bec1beaf6a4126636cb27208a64524cfb77"
+}
+],
+"limitations": "Only our own two Tk windows captured/saved (no foreign window); PrintWindow(PW_RENDERFULLCONTENT) real content for our own Tk target but may be black for foreign apps; DXGI region includes any overlaying window in the rect; visible_fraction is grid-sampled approximate; WindowFromPoint is point-level ownership only; DWM/topmost quirk T-627; no runtime wiring.",
+"reason": "T-656 OWNERSHIP-CLIP live experiment with two own Tk windows only (target 560x220 av_shell_v1 layout + own decoy Toplevel 300x140 'DECOY BLOCK' overlapping the right part): (a) DXGI dxcam grab(region=target rect) includes overlaying decoy pixels — mid band OCR 'DECOY BLOCK' every frame, title band 'Invoice export pO' bleed; (b) PrintWindow(target_hwnd, PW_RENDERFULLCONTENT) gives target-only client pixels: title OCR 'Invoice export' every frame, mid band empty (decoy absent); (c) WindowFromPoint classifications (title/save/clear → target, decoy body/corner → decoy) + rectangle intersection (intersects True, area 42000 px², visible_fraction 0.651) → policy occlusion_policy = printwindow_clip (per-hwnd clipped capture for state reads/verdicts; DXGI for fast diff when no overlap / with occlusion check). Timing: DXGI mean 2.56 ms/grab vs PrintWindow mean 66.97 ms; OCR title band ≈143–183 ms warm; mid band ≈60–230 ms; no-overlap control DXGI title OCR 'Invoice export' (211.75 ms). 7 pure-stdlib tests OK x2; docs AV-SHELL-OCCLUSION-R0. Honest limits: PrintWindow may return black for foreign/other-toolkit windows; DXGI faster but includes overlaying pixels; grid-sampled visible_fraction approximate; WindowFromPoint point-level; DWM quirk T-627.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first shell follow-up; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Офлайн-эксперимент захвата при перекрытии на двух собственных Tk-окнах; на поведение агента не влияет (результат — политика для будущего внедрения).",
+"revision": 2,
 "auto": true
+},
+{
+"id": "T-657",
+"title": "OCCLUSION-WIRE (P1): wire T-656 capture policy into the T-654 click-by-OCR-text loop — refuse click when the OCR anchor point is covered by another window (WindowFromPoint != target), and use PrintWindow per-hwnd clip for state reads/verdict OCR when the target is partially occluded; own Tk target + own decoy Toplevel live evidence; pure tests; doc AV-SHELL-OCCLUSION-WIRE-R0.md",
+"kind": "build",
+"goal": "T-656 proved: DXGI region capture includes occluding pixels (decoy text contaminates OCR), PrintWindow(PW_RENDERFULLCONTENT) gives target-only pixels (~67ms vs ~2.6ms), WindowFromPoint classifies point ownership. T-654 click-by-text still reads bands and picks the click anchor from DXGI pixels only — under occlusion it can (a) read foreign text as button labels, (b) SendInput-click THROUGH an occluder onto the wrong window. Task: new tools/av_click_text_v2.py reusing av_click_text pure helpers + av_occlusion capture/policy: (1) occluder scan — EnumWindows visible top-level rects intersecting target rect (foreign rects only, no pixels) + WindowFromPoint classify at title/buttons-band sample points; (2) anchor safety — before dispatch, WindowFromPoint at the OCR anchor screen point must classify as target else REFUSE (verdict UNKNOWN reason anchor-occluded, zero clicks); (3) capture policy — visible_fraction==1.0 → DXGI fast path identical to v1; occluded → PrintWindow clip for initial title/buttons OCR and for after-change ROI OCR (verdict text), DXGI still for tile-diff frames only, report capture_used per stage; PrintWindow failure/black → honest fallback flag dxgi_fallback, never silent; (4) live: own Tk 560x220 + own decoy Toplevel overlapping the Clear button (not Save): request Clear → refused anchor-occluded 0 clicks; request Save → CONFIRMED via PW reads; decoy moved away → normal DXGI path CONFIRMED; timings ms per stage; honest limits (own windows only, PW may be black on foreign toolkits, point-level WFP, client-vs-screen offset measured not assumed). Pure stdlib tests: occluder filtering, visible_fraction wiring, anchor classification mock, policy choice, TSV/PW path reuse, verdict unchanged; ≥10 tests OK x2. Doc docs/nexus/AV-SHELL-OCCLUSION-WIRE-R0.md; evidence lab/tasks/T-657-evidence; result.json; commit+push after green gates.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "done",
+"owner": "devin",
+"impact": 5,
+"cost": "M",
+"tie": 2000,
+"created_at": "2026-12-20T07:55:23Z",
+"claimed_at": "2026-12-20T07:55:26Z",
+"finished_at": "2026-12-20T08:00:53Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-657-evidence/unittest.log",
+"rc": 0,
+"sha256": "cac7c7171cc7c3d43a8dceeb4a63d983ccb2679dc5d681ebff6a55912bd50abc"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-657-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "cac7c7171cc7c3d43a8dceeb4a63d983ccb2679dc5d681ebff6a55912bd50abc"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-657-evidence/run.log",
+"rc": 0,
+"sha256": "75ba79180e2d1cdfe38b88624f9b1aec98ac8375b3eafc65c0f70abaf2004a63"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-657-evidence/run-clear-decoy/report.json",
+"sha256": "11ec2478f312cacc9dc6073418e66268620d1ab9a4d94871c82930965d4e322b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-657-evidence/run-save-decoy/report.json",
+"sha256": "dcd062664852c387a2c9edc238c1917572e5ed5b87539653d123be992f340eb4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-657-evidence/run-save-nodecoy/report.json",
+"sha256": "e83f81114d378b364797ce0d5af1c5d1c8409797c99d94eea84a15c7f1904d8c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-657-evidence/run-clear-nodecoy/report.json",
+"sha256": "02c9258847d107bdfaf16070465a9cc7061ded688e37be8327a7314e0a7ffaa1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-657-evidence/probe_child.py",
+"sha256": "2a674acaf5b43a5454f07a0b4340ecce3fc859dc3ca011dba61f719eb02e4b44"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-OCCLUSION-WIRE-R0.md",
+"sha256": "f783524b47e2d735a92e2fa2734e442f7a3553de740476d38cab7b10abe32a46"
+}
+],
+"limitations": "Own two Tk windows only; no foreign window captured. WS_EX_TRANSPARENT exclusion assumes such overlays paint nothing (a transparent+layered window could still contaminate OCR — anchor WFP still guards the click). WFP/GA_ROOT point-level; visible_fraction grid-sampled; PrintWindow may be black on foreign toolkits → dxgi_fallback flag; DWM quirk T-627.",
+"reason": "T-657 OCCLUSION-WIRE: tools/av_click_text_v2.py wires the T-656 policy into the T-654 click-by-OCR-text loop. Live on own Tk target+decoy: (a) --text Clear --decoy auto → OCR found Clear via PrintWindow clip (title 'Invoice export', words Save/Clear, no DECOY BLOCK) but WindowFromPoint+GA_ROOT at the anchor classified 'other' → REFUSED anchor-occluded, 0 clicks, hits=0; (b) --text Save --decoy auto → CONFIRMED, 1 click, after-ROI OCR via printwindow_clip; (c) --decoy none → visible_fraction 1.0 (WS_EX_TRANSPARENT CEF-OSC-WIDGET overlay excluded, hit_test_transparent_above=1) → DXGI fast path, Save CONFIRMED ~188ms first-change; (d) Clear nodecoy → honest UNKNOWN no-observed-change. Occluder scan is Z-order+rects only (5 above, 1 shell-denied, 1 transparent). Probe finding: PW must target winfo_id TkChild client, not GetParent frame (title-bar shift ~31px broke bands). 17 pure tests OK x2. Doc AV-SHELL-OCCLUSION-WIRE-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Shell tooling follow-up; no UI runtime changes",
+"agent_impact": "yes",
+"agent_note": "New agent-facing tool tools/av_click_text_v2.py (schema agentview.click-text-occl.v1): adds refusal class anchor-occluded + per-stage capture fields (initial_capture.kind, per-ROI capture, occlusion.plan). Positive+negative live runs and 17 pure tests are the agent_evidence.",
+"agent_evidence": [
+"contract: tools/av_click_text_v2.py schema agentview.click-text-occl.v1 — refusal class anchor-occluded added, per-stage capture fields (initial_capture.kind, per-ROI capture, occlusion.plan)",
+"positive live: run-save-decoy CONFIRMED via printwindow_clip (report.json), run-save-nodecoy CONFIRMED via dxgi",
+"negative live: run-clear-decoy refused anchor-occluded click_sent=false hits=0; run-clear-nodecoy UNKNOWN no-observed-change",
+"tests: tests/test_av_click_text_v2.py 17 tests OK x2 (unittest.log, unittest-run2.log)"
+],
+"revision": 2
 }
 ]
 }
