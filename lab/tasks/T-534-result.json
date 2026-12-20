@@ -1,0 +1,36 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Interactive headless egui harness: real pointer press/release on «Подробности» expands problem text; «Проверить снова» with stub not-ready does not crash and keeps red notice; offscreen frames 1280x720 CSS and 1024x768 (sidebar hidden, chip still visible); numeric: token TEXT3/BG 8.54:1, but pixel-measured rendered hint ~2.65:1 (below AA — darkness confirmed). Not live CUA/OS clicks; narrow window loses sidebar warning.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-534-evidence/shot-1280x720.png",
+      "sha256": "04027ade609c072ac473413d7438fa71a9fd7795f3277510e9a067cdb2101e60"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-534-evidence/shot-1024x768.png",
+      "sha256": "6669f1bdbbde3906ee3b96ca97db5091bda0576f67c59d5e1761b3d010c5e706"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-534-evidence/bin-t534-harness.log",
+      "rc": 0,
+      "sha256": "0848e6f91ac0e9acb53fb8cff2e56345d454a594d92538f654c8a5fc9fdab611"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-524-VISUAL-R2.md",
+      "sha256": "c51ec860fb3a74d7e84735c4dc72c23f6b03c8254ef065d285cd37c14d5bbcc7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-534-evidence/measure534b.py",
+      "sha256": "f9c78f2ae5ebe6ef49f9d7b05b03e288cda81d0fb2277ae3c6c73af5cdab2b1a"
+    }
+  ],
+  "limitations": "Headless egui pointer events, not live CUA; one offscreen frame per size; rendered hint pixel contrast 2.65:1 below AA (palette/hint style not changed); narrow 1024x768 hides sidebar notice (chip remains); no background deep check interaction.",
+  "ui_evidence": "Visual: PASSED one static frame per size — shot-1280x720.png (1600x900) sidebar compact red «Комната не готова» + Подробности + Проверить снова, top chip full, composer cue, placeholder visible; shot-1024x768.png sidebar hidden (gap) chip+cue visible; pixel placeholder contrast 2.65:1 < AA (honest gap), token TEXT3 8.54:1. Interaction: PASSED headless egui harness bin-t534-harness.log rc0 — pointer press/release on Подробности expands problem text, Проверить снова no crash/red kept; not live CUA. Usability: not run; live CUA not run — limitation. Report lab/reports/T-524-VISUAL-R2.md; source herness-ui-rs/src/app.rs.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только тест-харнесс и отчёт визуальной проверки; поведение не менялось"
+}
