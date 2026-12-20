@@ -1,23 +1,23 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:24:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:24:10Z`.
 
 ## Сводка
-- всего задач: 258
-- open: 1; active: 5; blocked: 63; done: 189
+- всего задач: 259
+- open: 1; active: 6; blocked: 63; done: 189
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
-  - goal: Connect T-558 NEXUS-02 sketch to owner AGENT-VIEW spec: write docs/nexus/AGENT-VIEW-V2-DRAFT.md (design-only NOT RUN): propose minimal additive mock-first schema fields herness.agent-view.v2 (draft, not runtime): role_raw_uia, name_source enum + name_confidence low/medium/high, state_unknown per property, bounds_space + occlusion/visible_rect, ancestry + sibling_index, scan timings/provider_latency_ms/source_snapshot_id, ttl_ms, provenance source_layers/provider_version/truncated, UnknownItem {area,node_id,what,evidence_class,suggested_probe,freshness}; synthetic JSON example for a file-dialog window (invented names, no personal data); validation rules fail-closed for missing/unknown/stale; backward compatibility with herness.agent-view.v1; tests/docs links to AGENT-VIEW-TASK-SPEC §5-10, NEXUS-02-SKETCH.md, T-556 evidence classes; no code/runtime/database changes (docs only).
-  - acceptance: docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.
+- `T-565` — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
+  - goal: Make AGENT-VIEW plain explainer discoverable: add a short "С чего начать" section at top of docs/nexus/AGENT-VIEW-PLAIN-RU.md linking docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-02-SKETCH.md, docs/nexus/AUDIT-01.md; optionally add ONE plain-Russian sentence with link to AGENT-VIEW-PLAIN-RU.md in README.md near the «Сетевой поиск» section (do NOT alter numbers block or other text); run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report; no code/deploy.
+  - acceptance: docs only; readme guards rc0 if README touched; links valid; no code/deploy.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-563` · impact 4 · M · tie 880 — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
-  - acceptance: docs/research only; synthetic example labelled; honest limits/no live claims; no runtime changes.
+- `T-565` · impact 3 · S · tie 850 — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
+  - acceptance: docs only; readme guards rc0 if README touched; links valid; no code/deploy.
 
 ## Активные
 
@@ -26,6 +26,7 @@
 - `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) · owner: executor-code · status: claimed
 - `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) · owner: executor-code · status: claimed
 - `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist · owner: executor-research · status: claimed
+- `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
