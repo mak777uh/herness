@@ -18,13 +18,8 @@
     }
   ],
   "agent_evidence": [
-    {
-      "kind": "file",
-      "ref": "core/subagent_tree.py"
-    },
-    {
-      "kind": "report",
-      "ref": "tests/test_t498_subagent_tree.py"
-    }
+    "core/subagent_tree.py",
+    "tests/test_t498_subagent_tree.py",
+    "docs/SUBAGENT-TREE-T498.md"
   ]
 }
