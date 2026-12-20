@@ -1,27 +1,27 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:19:02Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:20:00Z`.
 
 ## Сводка
-- всего задач: 251
-- open: 1; active: 1; blocked: 63; done: 186
+- всего задач: 253
+- open: 0; active: 4; blocked: 63; done: 186
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs
-  - goal: From repeated archive/result issues (missing rc integers, agent_note with suspect words, agent_evidence list, owner mismatch): implement pure core/task_result_verifier.py validating result dicts: verdict in PASS/PARTIAL, reason nonempty, limitations nonempty, evidence list of dicts each ref nonempty and int rc for test/command/ci kinds; if task declares no interface impact and agent_impact=no require agent_note containing Russian no-impact phrase or English plain no-change phrase without suspect words (agent-surface/api changed/schema/cli/exit code/context pack/protocol/contracts); if agent_impact=yes require nonempty agent_evidence list of path strings; if visual impact flag is set require nonempty visual evidence string. Returns typed errors list. Deterministic tests incl good sample and bad cases; docs; NOT wired to task_protocol (no runtime changes).
-  - acceptance: Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-557` · impact 3 · M · tie 820 — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs
-  - acceptance: Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs · owner: executor-code · status: claimed
+- `T-558` — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution · owner: executor-research · status: claimed
+- `T-559` — P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
