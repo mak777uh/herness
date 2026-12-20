@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>screen-as-code</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:13px/1.15 "Cascadia Mono",Consolas,monospace;margin:16px}
+h2{color:#7ee787;font-size:16px}
+h3{color:#79c0ff;font-size:14px;margin-top:24px}
+figure{margin:0 0 8px}
+img{image-rendering:pixelated;border:1px solid #30363d;max-width:96vw}
+pre{background:#010409;border:1px solid #30363d;padding:10px;overflow:auto;
+    font-size:12px;line-height:1.2;white-space:pre}
+a{color:#79c0ff}
+</style>
+<h2>screen → code: кадр Chrome-окна (Acme Portal)</h2>
+<p>Оригинал → мозаик → braille-вид (текст, который читает агент):</p>
+<figure><b>1. оригинал</b> (DXGI PNG, 1126×876)<br>
+<img src="chrome_pixels.png" width="900"></figure>
+<figure><b>2. мозаик-рендер</b> — 160×62 ячейки × 2 субпикселя truecolor<br>
+<img src="chrome_max.png" width="900"></figure>
+<h3>3. braille-view — 320×432 субпикселя, читаемый текст</h3>
+<pre id="b"></pre>
+<p><a href="braille_view.txt">braille_view.txt</a> ·
+<a href="chrome_max.ink.txt">inkmap</a> ·
+<a href="chrome_max.ans">ANSI half-block</a></p>
+<script>
+fetch('braille_view.txt').then(r=>r.text()).then(t=>{
+  document.getElementById('b').textContent=t});
+</script>

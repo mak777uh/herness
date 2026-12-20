@@ -1,0 +1,434 @@
+#!/usr/bin/env python
+"""Тёплый агент-воркер на hidden desktop — персистентный UIA-исполнитель.
+
+Запускается НА hidden desktop через hd_launch.py (блокирующе —
+hd_launch ждёт завершения; для демона запускать через hd_parent-
+подобный спавн без ожидания или start /min).
+
+Протокол: читает команды из CMD_FILE (JSONL), на каждую пишет ответ
+в RESP_FILE (JSONL) с тем же id. Команды:
+  ping
+  windows                       — EnumWindows этого desktop
+  uia_tree {match}              — кэшированное поддерево окна
+  uia_find {aid|name}           — найти элемент, вернуть rect/ct
+  invoke {aid|name}             — InvokePattern
+  setvalue {aid|name, text}     — ValuePattern.SetValue
+  shot {match, out}             — PrintWindow -> PNG
+  cdp_eval {expr, match?}       — Runtime.evaluate на page target
+  cdp_fill {sel, value, match?} — DOM fill + input/change events
+  cdp_click {sel, match?}       — trusted click: Input.dispatchMouseEvent
+                                  по центру getBoundingClientRect элемента
+  cdp_verify {expr, match?}     — то же что cdp_eval (alias для читаемости)
+
+match (необяз.) — подстрока URL/title page target; без него первый page.
+
+Каждый ответ: {id, ok, ms, verdict: PASS|FAIL|UNKNOWN, data|error}
+"""
+import ctypes
+import ctypes.wintypes as wt
+import json
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CMD_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "hd_cmd.jsonl"
+RESP_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "hd_resp.jsonl"
+DONE_FILE = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / "hd_agent_done"
+
+u32 = ctypes.windll.user32
+g32 = ctypes.windll.gdi32
+T0 = time.perf_counter()
+_state = {"pos": 0, "uia": None, "G": None, "root_cache": {},
+          "cdp": {"ws": None, "mid": 0, "port": 9333, "target": None}}
+
+def _uia():
+    if _state["uia"] is None:
+        import comtypes
+        import comtypes.client
+        comtypes.CoInitialize()
+        from comtypes import GUID
+        comtypes.client.GetModule(r"C:\Windows\System32\UIAutomationCore.dll")
+        import comtypes.gen.UIAutomationClient as G
+        _state["G"] = G
+        _state["uia"] = comtypes.CoCreateInstance(
+            GUID("{ff48dba4-60ef-4201-aa87-54103eef594e}"),
+            interface=G.IUIAutomation)
+    return _state["uia"], _state["G"]
+
+P_RECT, P_CT, P_NAME, P_AID, P_OFF = 30001, 30003, 30005, 30011, 30022
+
+def _windows():
+    out = []
+    WNDENUM = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+    def cb(hwnd, _):
+        if not u32.IsWindowVisible(hwnd):
+            return True
+        n = u32.GetWindowTextLengthW(hwnd)
+        if n == 0:
+            return True
+        buf = ctypes.create_unicode_buffer(n + 1)
+        u32.GetWindowTextW(hwnd, buf, n + 1)
+        r = wt.RECT(); u32.GetWindowRect(hwnd, ctypes.byref(r))
+        out.append({"hwnd": int(hwnd), "name": buf.value,
+                    "rect": [r.left, r.top, r.right, r.bottom]})
+        return True
+    u32.EnumWindows(WNDENUM(cb), 0)
+    return out
+
+def _find_window(match):
+    if not match:
+        return None
+    m = match.lower()
+    for w in _windows():
+        if m in w["name"].lower():
+            return w
+    return None
+
+def _cr(uia, G):
+    cr = uia.CreateCacheRequest()
+    for p in (P_RECT, P_CT, P_NAME, P_AID, P_OFF):
+        cr.AddProperty(p)
+    cr.TreeScope = G.TreeScope.TreeScope_Element | G.TreeScope.TreeScope_Children
+    cr.AutomationElementMode = G.AutomationElementMode.AutomationElementMode_Full
+    return cr
+
+def _tree(uia, G, hwnd):
+    el = uia.ElementFromHandle(int(hwnd))
+    arr = el.FindAllBuildCache(G.TreeScope.TreeScope_Descendants,
+                               uia.CreateTrueCondition(), _cr(uia, G))
+    out = []
+    for i in range(arr.Length):
+        e = arr.GetElement(i)
+        try:
+            r = e.CachedBoundingRectangle
+            out.append({"ct": e.CachedControlType, "name": e.CachedName or "",
+                        "aid": e.CachedAutomationId or "",
+                        "rect": [round(r.left), round(r.top),
+                                 round(r.right), round(r.bottom)],
+                        "off": bool(e.CachedIsOffscreen)})
+        except Exception:
+            continue
+    return out, el
+
+def _find_el(items_root, uia, G, hwnd, aid=None, name=None):
+    """Ищем элемент: сначала по cached-дереву не выйдет (нужен живой
+    элемент для pattern) — идём FindFirst по PropertyCondition."""
+    el = uia.ElementFromHandle(int(hwnd))
+    scope = G.TreeScope.TreeScope_Descendants
+    if aid:
+        cond = uia.CreatePropertyCondition(P_AID, aid)
+        e = el.FindFirst(scope, cond)
+        if e is not None:
+            return e
+    if name:
+        # Name не уникален — берём первое вхождение через FindAll+filter
+        cond = uia.CreateTrueCondition()
+        arr = el.FindAllBuildCache(scope, cond, _cr(uia, G))
+        nl = name.lower()
+        for i in range(arr.Length):
+            e = arr.GetElement(i)
+            try:
+                if nl in (e.CachedName or "").lower():
+                    return e
+            except Exception:
+                pass
+    return None
+
+def _pattern(el, pid, iface):
+    try:
+        unk = el.GetCurrentPattern(pid)
+        return unk.QueryInterface(getattr(_state["G"], iface))
+    except Exception:
+        return None
+
+CT_NAMES = {50000:"Button",50004:"Edit",50019:"TabItem",50030:"Document",
+            50032:"Window",50002:"CheckBox",50013:"RadioButton",50005:"Hyperlink"}
+
+# ---------- CDP executor (тёплый websocket к Chrome --remote-debugging-port) ----------
+
+def _cdp_targets(port):
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as r:
+        return json.loads(r.read())
+
+def _cdp_pick(match):
+    port = _state["cdp"]["port"]
+    targets = [t for t in _cdp_targets(port) if t.get("type") == "page"]
+    if match:
+        m = match.lower()
+        for t in targets:
+            if m in (t.get("url") or "").lower() or m in (t.get("title") or "").lower():
+                return t
+    return targets[0] if targets else None
+
+def _cdp_connect(match):
+    import websocket  # websocket-client
+    t = _cdp_pick(match)
+    if not t:
+        raise RuntimeError("no CDP page target")
+    ws = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=10)
+    _state["cdp"].update({"ws": ws, "target": t.get("url", "")})
+    return ws
+
+def _cdp_ensure(match):
+    c = _state["cdp"]
+    ws = c["ws"]
+    if ws is None or (match and match.lower() not in (c.get("target") or "").lower()):
+        if ws is not None:
+            try: ws.close()
+            except Exception: pass
+        ws = _cdp_connect(match)
+    return ws
+
+def _cdp_send(ws, method, params=None, timeout=10):
+    c = _state["cdp"]
+    c["mid"] += 1
+    mid = c["mid"]
+    ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
+    t0 = time.perf_counter()
+    while time.perf_counter() - t0 < timeout:
+        msg = json.loads(ws.recv())
+        if msg.get("id") == mid:
+            return msg
+    raise TimeoutError(method)
+
+def _cdp_eval_raw(match, expr):
+    """Один retry при разрыве ws."""
+    for attempt in range(2):
+        try:
+            ws = _cdp_ensure(match)
+            r = _cdp_send(ws, "Runtime.evaluate", {
+                "expression": expr, "returnByValue": True,
+                "awaitPromise": True})
+            res = r.get("result", {}).get("result", {})
+            if "exceptionDetails" in r.get("result", {}):
+                raise RuntimeError(json.dumps(r["result"]["exceptionDetails"])[:300])
+            return res.get("value", res)
+        except Exception:
+            c = _state["cdp"]
+            if c["ws"] is not None:
+                try: c["ws"].close()
+                except Exception: pass
+                c["ws"] = None
+            if attempt == 1:
+                raise
+
+def _cdp_eval(match, expr):
+    return _cdp_eval_raw(match, expr)
+
+_FILL_JS = """((sel, value) => {
+  const el = document.querySelector(sel);
+  if (!el) return {ok:false, error:'no element '+sel};
+  el.focus();
+  el.value = value;
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+  el.dispatchEvent(new Event('change', {bubbles:true}));
+  return {ok:true, value: el.value};
+})"""
+
+_CLICK_JS = """((sel) => {
+  const el = document.querySelector(sel);
+  if (!el) return {ok:false, error:'no element '+sel};
+  el.scrollIntoView({block:'center'});
+  const r = el.getBoundingClientRect();
+  return {ok:true, x: r.left + r.width/2, y: r.top + r.height/2,
+          w: r.width, h: r.height};
+})"""
+
+def _cdp_ops(cmd):
+    op = cmd.get("op")
+    t0 = time.perf_counter()
+    match = cmd.get("match")
+    port = cmd.get("port")
+    if port:
+        _state["cdp"]["port"] = int(port)
+    try:
+        if op == "cdp_eval" or op == "cdp_verify":
+            v = _cdp_eval(match, cmd.get("expr", "null"))
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"value": v}}
+        if op == "cdp_fill":
+            v = _cdp_eval(match, f"({_FILL_JS})({json.dumps(cmd.get('sel',''))}, {json.dumps(cmd.get('value',''))})")
+            return {"ok": bool(v and v.get("ok")),
+                    "verdict": "EXECUTED" if v and v.get("ok") else "FAIL",
+                    "ms": round((time.perf_counter()-t0)*1000,1), "data": v}
+        if op == "cdp_click":
+            geo = _cdp_eval(match, f"({_CLICK_JS})({json.dumps(cmd.get('sel',''))})")
+            if not (geo and geo.get("ok")):
+                return {"ok": False, "verdict": "FAIL",
+                        "error": (geo or {}).get("error", "no geometry"),
+                        "ms": round((time.perf_counter()-t0)*1000,1), "data": geo}
+            ws = _cdp_ensure(match)
+            x, y = geo["x"], geo["y"]
+            for evt, btn in (("mousePressed", "left"), ("mouseReleased", "left")):
+                _cdp_send(ws, "Input.dispatchMouseEvent", {
+                    "type": evt, "x": x, "y": y, "button": btn,
+                    "clickCount": 1})
+                if evt == "mousePressed":
+                    time.sleep(0.03)
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"x": round(x,1), "y": round(y,1), "rect": geo}}
+        if op == "cdp_targets":
+            ts = _cdp_targets(_state["cdp"]["port"])
+            pages = [{"title": t.get("title"), "url": t.get("url")}
+                     for t in ts if t.get("type") == "page"]
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"pages": pages}}
+        return {"ok": False, "verdict": "UNKNOWN", "error": f"unknown op {op}"}
+    except Exception as e:
+        return {"ok": False, "verdict": "UNKNOWN",
+                "error": f"{type(e).__name__}: {e}",
+                "ms": round((time.perf_counter()-t0)*1000,1)}
+
+def handle(cmd):
+    op = cmd.get("op")
+    if op and op.startswith("cdp"):
+        return _cdp_ops(cmd)
+    uia, G = _uia()
+    cid = cmd.get("id")
+    t0 = time.perf_counter()
+    try:
+        if op == "ping":
+            return {"ok": True, "ms": 0, "data": {"uptime": round(time.perf_counter()-T0,1)}}
+        if op == "windows":
+            ws = _windows()
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"count": len(ws), "windows": ws[:40]}}
+        if cmd.get("hwnd"):
+            w = {"hwnd": int(cmd["hwnd"]), "name": ""}
+        else:
+            w = _find_window(cmd.get("match", ""))
+        if not w:
+            return {"ok": False, "verdict": "UNKNOWN",
+                    "error": "window not found", "ms": round((time.perf_counter()-t0)*1000,1)}
+        if op == "shot":
+            out = Path(cmd.get("out") or (HERE / "hd_shot.png"))
+            r = wt.RECT(); u32.GetWindowRect(int(w["hwnd"]), ctypes.byref(r))
+            ww, hh = r.right - r.left, r.bottom - r.top
+            hdc = u32.GetDC(0)
+            mem = g32.CreateCompatibleDC(hdc)
+            bmp = g32.CreateCompatibleBitmap(hdc, ww, hh)
+            g32.SelectObject(mem, bmp)
+            ok = u32.PrintWindow(int(w["hwnd"]), mem, 0x00000002)  # PW_RENDERFULLCONTENT
+            class BIH(ctypes.Structure):
+                _fields_ = [("biSize", wt.DWORD), ("biWidth", ctypes.c_long),
+                            ("biHeight", ctypes.c_long), ("biPlanes", wt.WORD),
+                            ("biBitCount", wt.WORD), ("biCompression", wt.DWORD),
+                            ("biSizeImage", wt.DWORD),
+                            ("biXPelsPerMeter", ctypes.c_long),
+                            ("biYPelsPerMeter", ctypes.c_long),
+                            ("biClrUsed", wt.DWORD), ("biClrImportant", wt.DWORD)]
+            bih = BIH(); bih.biSize = ctypes.sizeof(BIH)
+            bih.biWidth = ww; bih.biHeight = -hh
+            bih.biPlanes = 1; bih.biBitCount = 32; bih.biCompression = 0
+            buf = (ctypes.c_ubyte * (ww * hh * 4))()
+            got = g32.GetDIBits(mem, bmp, 0, hh, buf, ctypes.byref(bih), 0)
+            g32.DeleteObject(bmp); g32.DeleteDC(mem); u32.ReleaseDC(0, hdc)
+            if not ok or got <= 0:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": f"PrintWindow ok={ok} dibits={got}",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            try:
+                import numpy as np
+                from PIL import Image
+                arr = np.frombuffer(buf, dtype=np.uint8).reshape(hh, ww, 4)[:, :, [2, 1, 0]]
+                Image.fromarray(arr).save(str(out))
+            except Exception as e:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": f"png encode: {e}",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"path": str(out), "w": ww, "h": hh,
+                             "mean": round(float(arr.mean()), 1)}}
+        if op == "uia_tree":
+            items, _ = _tree(uia, G, w["hwnd"])
+            vis = [i for i in items if not i["off"]]
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"window": w["name"], "hwnd": w["hwnd"],
+                             "elements": len(vis), "items": vis[:500]}}
+        if op in ("invoke", "setvalue", "toggle", "uia_find"):
+            el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                          name=cmd.get("name"))
+            if el is None:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "element not found",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            r = el.CurrentBoundingRectangle
+            info = {"name": el.CurrentName, "ct": el.CurrentControlType,
+                    "rect": [round(r.left), round(r.top), round(r.right), round(r.bottom)]}
+            if op == "uia_find":
+                return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1), "data": info}
+            if op == "invoke":
+                p = _pattern(el, 10000, "IUIAutomationInvokePattern")
+                if p is None:
+                    return {"ok": False, "verdict": "FAIL", "error": "no InvokePattern", "data": info}
+                p.Invoke()
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1), "data": info}
+            if op == "setvalue":
+                p = _pattern(el, 10002, "IUIAutomationValuePattern")
+                if p is None:
+                    return {"ok": False, "verdict": "FAIL", "error": "no ValuePattern", "data": info}
+                want = cmd.get("text", "")
+                p.SetValue(want)
+                # read-back через CurrentValue — может быть stale (см. HD-UIA-ACTIONS-R0)
+                try:
+                    got = p.CurrentValue
+                except Exception:
+                    got = None
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {**info, "set": want, "readback": got}}
+            if op == "toggle":
+                p = _pattern(el, 10015, "IUIAutomationTogglePattern")
+                if p is None:
+                    return {"ok": False, "verdict": "FAIL", "error": "no TogglePattern", "data": info}
+                before = p.CurrentToggleState
+                p.Toggle()
+                after = p.CurrentToggleState
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {**info, "before": before, "after": after}}
+        return {"ok": False, "verdict": "UNKNOWN", "error": f"unknown op {op}"}
+    except Exception as e:
+        return {"ok": False, "verdict": "UNKNOWN",
+                "error": f"{type(e).__name__}: {e}",
+                "ms": round((time.perf_counter()-t0)*1000,1)}
+
+def main():
+    RESP_FILE.touch(exist_ok=True)
+    _uia()  # прогрев COM/UIA до цикла
+    mark_t = time.perf_counter()
+    while not DONE_FILE.exists():
+        try:
+            if CMD_FILE.exists():
+                data = CMD_FILE.read_text(encoding="utf-8", errors="replace")
+                if len(data) > _state["pos"]:
+                    new = data[_state["pos"]:]
+                    _state["pos"] = len(data)
+                    for line in new.splitlines():
+                        line = line.strip()
+                        if not line:
+                            continue
+                        try:
+                            cmd = json.loads(line)
+                        except Exception:
+                            continue
+                        resp = {"id": cmd.get("id"), **handle(cmd)}
+                        with RESP_FILE.open("a", encoding="utf-8") as f:
+                            f.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            else:
+                CMD_FILE.touch(exist_ok=True)
+        except Exception as e:
+            with RESP_FILE.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"ok": False, "verdict": "UNKNOWN",
+                                    "error": f"loop: {e}"}, ensure_ascii=False) + "\n")
+        time.sleep(0.02)
+    # shutdown marker
+    with RESP_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"op": "bye", "ok": True}) + "\n")
+
+if __name__ == "__main__":
+    main()

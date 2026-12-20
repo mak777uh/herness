@@ -1,0 +1,132 @@
+{
+ "log": [
+  {
+   "step": "launch_notepad",
+   "ms": 209.6,
+   "pid": 33468
+  },
+  {
+   "step": "enum_windows",
+   "ms": 2240.4,
+   "windows": [
+    [
+     16921166,
+     "Без имени — Блокнот"
+    ],
+    [
+     211955584,
+     "Без имени — Блокнот"
+    ],
+    [
+     437263984,
+     "AUDIT-OPEN-QUESTIONS-marfagenez.md — Блокнот"
+    ]
+   ]
+  },
+  {
+   "step": "target",
+   "ms": 2240.5,
+   "hwnd": 16921166,
+   "title": "Без имени — Блокнот"
+  },
+  {
+   "step": "children",
+   "ms": 2240.8,
+   "kids": [
+    [
+     221127870,
+     "Microsoft.UI.Content.DesktopChildSiteBridge"
+    ],
+    [
+     21967414,
+     "InputSiteWindowClass"
+    ],
+    [
+     3748376,
+     "Microsoft.UI.Content.DesktopChildSiteBridge"
+    ],
+    [
+     7680482,
+     "InputSiteWindowClass"
+    ],
+    [
+     794365624,
+     "InputNonClientPointerSource"
+    ],
+    [
+     339811908,
+     "NotepadTextBox"
+    ],
+    [
+     239609326,
+     "RichEditD2DPT"
+    ],
+    [
+     3551750,
+     "Microsoft.UI.Content.DesktopChildSiteBridge"
+    ],
+    [
+     399644128,
+     "InputSiteWindowClass"
+    ],
+    [
+     733726,
+     "Microsoft.UI.Content.DesktopChildSiteBridge"
+    ]
+   ]
+  },
+  {
+   "step": "edit_hwnd",
+   "ms": 2240.8,
+   "edit": 339811908
+  },
+  {
+   "step": "wm_roundtrip",
+   "ms": 2241.5,
+   "sent": "Hello from the hidden desktop ",
+   "got": "Hello from the hidden desktop — agent writes here",
+   "match": true
+  },
+  {
+   "step": "winrect",
+   "ms": 2241.6,
+   "rect": [
+    128,
+    128,
+    332,
+    202
+   ]
+  },
+  {
+   "step": "printwindow",
+   "ms": 2277.2,
+   "ok": true
+  },
+  {
+   "step": "screenshot",
+   "ms": 3747.3,
+   "path": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\hd_notepad.png",
+   "nonblank": 3
+  },
+  {
+   "step": "uia_dump",
+   "ms": 6317.7,
+   "rc": 0,
+   "out_head": "{\"hwnd\":16921166,\"items\":[{\"ct\":\"Document\",\"name\":\"Редактор текста\",\"aid\":\"\",\"rect\":[168,253,399,112],\"cx\":368,\"cy\":309},{\"ct\":\"Button\",\"name\":\"Форматирование\",\"aid\":\"OverflowButton\",\"rect\":[476,212,4"
+  }
+ ],
+ "windows": [
+  [
+   16921166,
+   "Без имени — Блокнот"
+  ],
+  [
+   211955584,
+   "Без имени — Блокнот"
+  ],
+  [
+   437263984,
+   "AUDIT-OPEN-QUESTIONS-marfagenez.md — Блокнот"
+  ]
+ ]
+}

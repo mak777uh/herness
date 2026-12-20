@@ -1,0 +1,8 @@
+hd_cmd.jsonl
+hd_resp.jsonl
+hd_agent_done
+stage_cmd.jsonl
+stage_state.json
+stage_state.tmp
+task_app_state.json
+task_app_state.tmp

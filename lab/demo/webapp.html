@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acme Portal — User Admin</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; background:#f4f6fa; margin:0; padding:24px; color:#1c2733; }
+  .card { background:#fff; border:1px solid #d4dbe8; border-radius:8px; padding:20px; max-width:520px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#6a7b90; font-size:12px; margin-bottom:16px; }
+  label { display:block; font-size:12px; color:#6a7b90; margin:10px 0 4px; }
+  input[type=text] { width:100%; padding:8px; border:1px solid #c6cfdd; border-radius:4px; font-size:14px; box-sizing:border-box; }
+  .row { display:flex; gap:10px; margin-top:16px; }
+  button { padding:9px 18px; border:0; border-radius:4px; font-size:13px; font-weight:600; cursor:pointer; }
+  #create { background:#2f6df6; color:#fff; }
+  #delete { background:#d64545; color:#fff; }
+  #refresh { background:#e4e9f2; color:#1c2733; }
+  table { width:100%; border-collapse:collapse; margin-top:18px; font-size:13px; }
+  th,td { text-align:left; padding:7px 8px; border-bottom:1px solid #eef1f6; }
+  th { color:#6a7b90; font-size:11px; text-transform:uppercase; }
+  #status { margin-top:14px; font-size:12px; color:#1f9d55; min-height:16px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; background:#e6f4ec; color:#1f9d55; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>User Administration</h1>
+  <div class="sub">Acme Portal · admin console</div>
+  <label for="uname">Username</label>
+  <input type="text" id="uname" value="jdoe">
+  <label for="email">Email</label>
+  <input type="text" id="email" value="jdoe@acme.io">
+  <div class="row">
+    <button id="create">Create user</button>
+    <button id="delete">Delete user</button>
+    <button id="refresh">Refresh list</button>
+  </div>
+  <table id="users">
+    <tr><th>User</th><th>Email</th><th>Status</th></tr>
+    <tr><td>asmith</td><td>asmith@acme.io</td><td><span class="badge">active</span></td></tr>
+    <tr><td>bjackson</td><td>bjackson@acme.io</td><td><span class="badge">active</span></td></tr>
+  </table>
+  <div id="status">Ready.</div>
+</div>
+<script>
+const status = document.getElementById('status');
+const uname = document.getElementById('uname');
+const email = document.getElementById('email');
+const tbl = document.getElementById('users');
+document.getElementById('create').onclick = () => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>'+uname.value+'</td><td>'+email.value+'</td><td><span class="badge">active</span></td>';
+  tbl.appendChild(tr);
+  status.textContent = 'User "'+uname.value+'" created at '+new Date().toLocaleTimeString();
+};
+document.getElementById('delete').onclick = () => {
+  const rows = tbl.rows;
+  if (rows.length > 1) { rows[rows.length-1].remove(); status.textContent = 'Last user deleted.'; }
+  else status.textContent = 'No users left to delete.';
+};
+document.getElementById('refresh').onclick = () => {
+  status.textContent = 'List refreshed at '+new Date().toLocaleTimeString();
+};
+</script>
+</body>
+</html>

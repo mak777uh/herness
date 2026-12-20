@@ -1,0 +1,28 @@
+{
+ "pid": 32916,
+ "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\hd-cdp-t4yaths_",
+ "port": 9333,
+ "version": {
+  "Browser": "Chrome/159.0.8154.108",
+  "File-Path-Style": "windows",
+  "Protocol-Version": "1.3",
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "V8-Version": "15.9.128.73",
+  "WebKit-Version": "537.36 (@f26d35916422bec2c3e3f8447eb6ecd068c43095)",
+  "webSocketDebuggerUrl": "ws://127.0.0.1:9333/devtools/browser/c94b5020-f77e-431f-826c-8a235eac2ecb"
+ },
+ "targets": [
+  {
+   "type": "page",
+   "title": "",
+   "url": "file:///C:/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/lab/demo/webapp.html",
+   "ws": "ws://127.0.0.1:9333/devtools/page/5A395C5971A6DDFE47FD956ECC14F581"
+  },
+  {
+   "type": "browser_ui",
+   "title": "",
+   "url": "chrome://omnibox-popup.top-chrome/",
+   "ws": "ws://127.0.0.1:9333/devtools/page/38CB4ABA2420EC46CAE1054F2B12A58E"
+  }
+ ]
+}

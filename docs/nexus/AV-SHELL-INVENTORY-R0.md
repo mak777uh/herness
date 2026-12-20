@@ -120,9 +120,17 @@ python -B -m unittest tests.test_av_shell_task tests.test_av_shell_v1 tests.test
     tests.test_av_shell_action_contract tests.test_av_shell_pilot_contract tests.test_t636_attention_policy \
     tests.test_av_shell_attention_r0 tests.test_av_screen_terminal tests.test_av_oracle_exam \
     tests.test_av_occlusion tests.test_av_click_text tests.test_av_click_text_v2 tests.test_av_click_state \
-    tests.test_av_checkbox_r0 tests.test_av_ocr_topo tests.test_av_shell_sequence_r0 \
+    tests.test_av_checkbox_r0 tests.test_av_ocr_topo tests.test_av_shell_sequence_r0 tests.test_av_shell_sequence_state \
     tests.test_av_shell_view tests.test_av_shell_smoke tests.test_av_canvas_r0
 ```
+
+The regression runner `python -B tools/av_shell_smoke.py` executes a fixed offline subset --
+its `MODULES` tuple in `tools/av_shell_smoke.py` (13 modules as of T-666:
+test_av_shell_v1, test_av_shell_v1_hardening, test_av_shell_task, test_av_shell_action,
+test_t636_attention_policy, test_av_screen_terminal, test_av_oracle_exam,
+test_av_click_state, test_av_click_text_v2, test_av_checkbox_r0, test_av_ocr_topo,
+test_av_shell_sequence_state, test_av_shell_view) -- plus saved-evidence contract checks for
+T-631/T-635/T-636/T-646/T-651/T-662/T-663/T-664. `tests.test_av_foreign_probe` does not exist.
 
 Live runs need the T-624 dxcam venv (`%TEMP%\av-dxcam-t624\venv\Scripts\python.exe`) and create only
 own Tk windows; e.g. `python -B tools/av_shell_v1.py --dry-run --brief --json` is the pure-offline

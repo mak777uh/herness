@@ -1,0 +1,114 @@
+{
+ "log": [
+  {
+   "step": "launch_chrome",
+   "ms": 87.9,
+   "pid": 15896,
+   "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\hd-chrome-gndqc6mk",
+   "url": "file:///C:/Users/Admin/Documents/Qoder/2026-11-23/59e41fc7/herness/lab/demo/webapp.html"
+  },
+  {
+   "step": "enum_windows",
+   "ms": 5092.9,
+   "windows": [
+    "Перевести эту страницу?",
+    "Acme Portal — User Admin - Google Chrome",
+    "Перевести эту страницу?",
+    "Acme Portal — User Admin - Google Chrome",
+    "Перевести эту страницу?",
+    "Acme Portal — User Admin - Google Chrome",
+    "Без имени — Блокнот",
+    "Без имени — Блокнот",
+    "AUDIT-OPEN-QUESTIONS-marfagenez.md — Блокнот"
+   ]
+  },
+  {
+   "step": "target",
+   "ms": 5093.0,
+   "hwnd": 1777343880,
+   "title": "Acme Portal — User Admin - Google Chrome"
+  },
+  {
+   "step": "uia_root",
+   "ms": 6448.6,
+   "wname": "Acme Portal — User Admin - Google Chrome"
+  },
+  {
+   "step": "uia_tree",
+   "ms": 6921.5,
+   "elements": 81
+  },
+  {
+   "step": "find_fields",
+   "ms": 6922.5,
+   "uname": true,
+   "email": true
+  },
+  {
+   "step": "setvalue_uname",
+   "ms": 2053.1,
+   "verdict": "FAIL",
+   "got": "jdoe"
+  },
+  {
+   "step": "setvalue_email",
+   "ms": 2056.4,
+   "verdict": "FAIL",
+   "got": "jdoe@acme.io"
+  },
+  {
+   "step": "find_create",
+   "ms": 11032.9,
+   "found": true
+  },
+  {
+   "step": "invoke_create",
+   "ms": 2059.7
+  },
+  {
+   "step": "verify_create",
+   "ms": 4381.0,
+   "hit": true
+  }
+ ],
+ "results": {
+  "uname": {
+   "verdict": "FAIL",
+   "got": "jdoe",
+   "ms": 2053.1
+  },
+  "email": {
+   "verdict": "FAIL",
+   "got": "jdoe@acme.io",
+   "ms": 2056.4
+  },
+  "invoke": {
+   "verdict": "PASS",
+   "ms": 2059.7,
+   "evidence": "user row in UIA table",
+   "names_sample": [
+    "Acme Portal — User Admin - Google Chrome",
+    "Свернуть",
+    "Развернуть",
+    "Закрыть",
+    "Назад",
+    "Вперед",
+    "Перезагрузить",
+    "Файл",
+    "Адресная строка и строка поиска",
+    "Перевести",
+    "Добавить страницу в закладки",
+    "Войти в Chrome?",
+    "Chrome",
+    "Acme Portal — User Admin",
+    "User Administration",
+    "Acme Portal · admin console",
+    "Username",
+    "Username",
+    "Email",
+    "Email"
+   ]
+  }
+ },
+ "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\hd-chrome-gndqc6mk"
+}
