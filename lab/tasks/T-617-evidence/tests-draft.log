@@ -1,0 +1,22 @@
+.............E...
+======================================================================
+ERROR: test_14_oracle_fallback_absent_stub_incremental_cache_delta_and_reducer (tests.test_av_screen_shell_mock.MockDeltaAndMirror.test_14_oracle_fallback_absent_stub_incremental_cache_delta_and_reducer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 92, in test_14_oracle_fallback_absent_stub_incremental_cache_delta_and_reducer
+    view=m.apply_event_stream(ticks);self.assertEqual(sorted(e['eid'] for e in view['screen'].values()),sorted(e['eid'] for e in old_by_text.values()));self.assertEqual(view['screen'][old['eid']]['text'],'Synthetic headline');self.assertEqual(view['screen'][old_by_text['Synthetic persistent']['eid']]['text'],'Synthetic persistent');self.assertIn('Synthetic changed title',m.render_agent_view_text(ticks[1:]));self.assertFalse(any(x['source']=='ocr' for x in view['screen'].values()))
+                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_shell_mock.py", line 80, in render_agent_view_text
+    st=view if isinstance(view,Mapping) and 'coverage_last' in view else apply_event_stream(view)
+                                                                         ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_shell_mock.py", line 72, in apply_event_stream
+    state=_apply(state,tick['events'],tick['complete']);prev_seq,prev_ts,last=logical,ts,logical;n+=1
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_shell_mock.py", line 46, in _apply
+    if kind=='changed' and eid not in out:raise InvalidInput('changed_unknown_eid')
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_mock_pipeline.InvalidInput: changed_unknown_eid
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.029s
+
+FAILED (errors=1)

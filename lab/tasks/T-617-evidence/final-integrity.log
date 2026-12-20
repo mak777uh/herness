@@ -1,0 +1,7 @@
+{
+  "links": 14,
+  "links_exist": true,
+  "tests_17_rc0_no_skips": true,
+  "pipeline_incremental_rows": "[('sample.jsonl', 3, [{'type': 'changed', 'eid': 'agree', 'text': 'Agree: checked', 'rect_px': [16, 16, 208, 32], 'source': 'ocr_simulated', 'conf': 1.0}, {'type': 'changed', 'eid': 'confirmation', 'text': 'Waiting for agreement and a name', 'rect_px': [16, 96, 320, 32], 'source': 'ocr_simulated', 'conf': 0.96}]), ('pipeline.jsonl', 3, [{'type': 'changed', 'eid': 'simroi_0002', 'text': 'Synthetic first line stub', 'rect_px': [0, 0, 64, 32], 'source': 'ocr_simulated', 'conf': 0.93}])]",
+  "real_capture": false
+}

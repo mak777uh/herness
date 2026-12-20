@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS bounded synthetic",
+  "tests": "17 passed, 0 skipped",
+  "demo_rc": 0,
+  "pipeline_events": [
+    [
+      [
+        "appeared",
+        "Synthetic first line",
+        "ocr_simulated"
+      ],
+      [
+        "appeared",
+        "Synthetic old status",
+        "oracle_simulated_fallback"
+      ]
+    ],
+    [
+      [
+        "changed",
+        "Synthetic first line stub",
+        "ocr_simulated"
+      ]
+    ],
+    []
+  ],
+  "files": {
+    "tools/av_screen_shell_mock.py": "d64c3c55a1891d0e87e5bd5c06c9f61ae4eadcd921f0b948451503f3768f77d0",
+    "tools/av_shell_mock_pipeline.py": "a82df2620de430952cb46a703086031f0bf80e413dcc3bb6f99845a787d6d9ea",
+    "tests/test_av_screen_shell_mock.py": "eaba6a3056964a49aaba1f4c58e905bb21ea144bc6a9b435d680a3ca87145b02",
+    "lab/tasks/T-617-evidence/pipeline.jsonl": "9530be7022670d645291a2cd5645baa11c0306845f145e61b2c21248e9f23ec5",
+    "lab/tasks/T-617-evidence/pipeline-screen.md": "b72e1c36862024db202e3ab2bd26e3025ecc1b65eac82c399d44fba7f5b8eb48",
+    "lab/tasks/T-617-evidence/sample.jsonl": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b",
+    "lab/tasks/T-617-evidence/screen.md": "f57402d27e325bfabd7f88fa3c028cd49cc67aaccf7aabf09218361ecba2a290"
+  }
+}

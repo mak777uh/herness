@@ -1,0 +1,13 @@
+# T-617 — общий синтетический конвейер оболочки и зеркало формы
+
+**PASS только для ограниченного офлайн-среза.** Добавлен [чистый stdlib-модуль](../../tools/av_shell_mock_pipeline.py), подключённый к `run_shell_mock` в [моке](../../tools/av_screen_shell_mock.py). Он берёт **явные истинные булевы маски изменений** фикстуры и заранее заданные области/тексты, группирует плитки, объединяет 4-соседние группы в ROI, получает синтетическое чтение или запланированный oracle-текст. Никаких настоящих пиксельных кадров, OCR-движка, UIA, ввода устройств или системного захвата не было.
+
+## Фактический результат
+
+`python -B -m unittest tests.test_av_screen_shell_mock -v` → **17 passed, 0 skipped, rc0** [лог](../tasks/T-617-evidence/tests.log). Прежние два test methods были заменены пятью проверками маски/ROI/fallback/бюджета/удаления; 12 прошлых и 5 новых выполнены реально. `python -B tools/av_screen_shell_mock.py --out-dir lab/tasks/T-617-evidence --render` → **rc0**, [лог](../tasks/T-617-evidence/demo.log). [pipeline.jsonl](../tasks/T-617-evidence/pipeline.jsonl): первый synthetic snapshot с `ocr_simulated` и `oracle_simulated_fallback`; во втором шаге изменённый первый элемент с прежним EID, второй отсутствует в дельте; третий пустой. [pipeline-screen.md](../tasks/T-617-evidence/pipeline-screen.md) показывает сохранённый кэш и фактически различные источники. Oracle fallback **не** подменяет проверку OCR. [final-evidence.log](../tasks/T-617-evidence/final-evidence.log) — сверка истинных исходов и хешей.
+
+Сохранённые [sample.jsonl](../tasks/T-617-evidence/sample.jsonl) и [screen.md](../tasks/T-617-evidence/screen.md) — зеркало одной формы: `click("agree")` затем `type("name","Ada")` в одном состоянии → инкрементальные события → общий reducer/text; неизменённое поле не включается в лишний payload. Квитанция `verified_in_model` относится к модели, не к реальному нажатию. [Документация с ASCII-потоком](../../docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md) обновлена, app-agnostic ядро, SIMULATED ONLY, ссылки на спеку/указание владельца.
+
+## Границы
+
+Нет настоящего API захвата/OCR/diff реальных пикселей и аппаратного эффекта действий. Oracle текст и confidence synthetic, а не измеренное качество распознавания. Один `full_region_mask` — явная метка достаточного охвата фикстуры, не автоматическое распознавание целого окна по одной плитке. Нет временного coalescing последовательных кадров; есть склейка соседних масковых плиток в ROI. Нет доказательства одинаковой семантики реального GUI/UIA, универсальности, производительности или безопасности. Код запускался с обычными stdlib тестами; Pillow необязателен для PNG, не участвует в pipeline/consumer. README, active GUI, установленная оболочка и системные файлы не изменялись.
