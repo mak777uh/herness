@@ -1,17 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:44:41Z`; задач: 240; open: 2; active: 3; blocked: 63; done: 172; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:45:42Z`; задач: 241; open: 0; active: 5; blocked: 63; done: 173; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
-- acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change (owner: executor-research)
+- `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern) (owner: executor-code)
 - `T-545` — P1 code: witness external pinning design + helper core/journal_witness_store.py — append-only external witness log outside journal dir (path validation refuses inside journal directory; includes prev witness digest chain) so rewriting journal alone fails verify against latest witness; tests; no runtime wiring/network (owner: executor-code)
+- `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples (owner: executor-research)
+- `T-547` — P2 ui: narrow window readiness warning — add inline «Подробности» / details affordance near top chip or message when sidebar hidden (<1100px), keep top chip + composer cue; headless ui tests + offscreen evidence, no deploy/active GUI (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
