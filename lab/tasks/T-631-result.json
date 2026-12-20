@@ -1,0 +1,71 @@
+{
+  "verdict": "PASS",
+  "reason": "T-631 PILOT-ACTION closed loop CONFIRMED on own 520x160 Tk window: precondition guard (alive/visible/pid/hwnd/rect/title/fresh) ok at start and before click; real system click via ctypes SetCursorPos+SendInput at button centre from known window geometry (not OCR); host SM_SWAPBUTTON=1 so RIGHTDOWN/RIGHTUP flags are sent for logical button 1; activation click then action click; tk button command fired 2 times -> Label 'Export saved. Invoice 2027.' and status 'Saved'; fresh DXGI dxcam capture (memory only, no full frames saved) -> tile_diff/coalesce_tiles -> changed-ROI Tesseract OCR 'Export saved. Invoice 2027.' (180.5 ms warm; initial OCR 168 ms) -> events.jsonl + av_screen_terminal render; verdict CONFIRMED, new_label_seen True, status_seen True (Tk state); action_dispatch_ms 37.2, first changed frame 377.4 ms after dispatch. 16 pure helper/precondition/verdict tests OK x2; docs AV-SHELL-ACTION-R0.",
+  "limitations": "Click coordinates from known geometry (not OCR); DWM compositing quirk T-627 (topmost toggle on own window); SM_SWAPBUTTON=1 quirk and activation click for background window; only own window clicked/observed (allowlist); status 'Saved' verified in Tk widget state not in OCR band; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-631-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "5fbd0c9d919be18fff404b139af3f90ec02d361aec7c5d2196b13d49eb8e4323"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-631-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "e9a1e0ef83e4ad7731a21833a2412109065097d8dfda9495261ba6e832ab38b5"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-631-evidence/action-run.log",
+      "rc": 0,
+      "sha256": "f2ea79cf1afe0c54ab4554acf48cb4482fabd7e68af80b0620a69ba37a0e25a1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-631-evidence/run/action-report.json",
+      "sha256": "ba611b8457e45f25c2159379fcb753d3a0dd113cb3422941f6c1dc732561a3fd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-631-evidence/run/events.jsonl",
+      "sha256": "d0916d24d0d50b8230617b8487a0ae2134bc4085d7782013a70116eecc9bb8ae"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-631-evidence/run/roi_initial.png",
+      "sha256": "f61c39a1d25dee655da2168321820d4e3b4c760b3a73a44572e1c2650b874cf4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-631-evidence/run/roi_after_1_0.png",
+      "sha256": "aa334738d4fe47cc9b8940b05b0ba258aab66714b22019a0677dfa9daad2f7fa"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_action.py",
+      "sha256": "ed63735db03201617772dfe639f70925c25c0ad1860cef22f0781601ce89ac7f"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_action.py",
+      "sha256": "3c9303a6425678ee44904d25ddb35179bd777064c1d9ced4a9f07a280d7a5600"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-ACTION-R0.md",
+      "sha256": "084f1774888bd8d2e3ac18d4a300537d49363af4f1a23155edbef7019c8c4e94"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-631-av-shell-action.md",
+      "sha256": "ac6accb3f75ad4e1c1891551c444f355fdebe00cbc20cb06ae425d4260d5fbd3"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Closed-loop action pilot: guarded SendInput click on own Tk button -> programmatic window change -> DXGI/tile-diff/OCR observation -> CONFIRMED event (T-631 PILOT-ACTION).",
+  "agent_evidence": [
+    "tools/av_shell_action.py",
+    "lab/tasks/T-631-evidence/run/action-report.json"
+  ]
+}

@@ -1,0 +1,232 @@
+{
+ "schema": "agentview.shell-action.v1",
+ "title": "AV shell action",
+ "hwnd": 133115472,
+ "top_hwnd": 209398874,
+ "pid": 30788,
+ "region": [
+  109,
+  138,
+  629,
+  298
+ ],
+ "win_w": 520,
+ "win_h": 160,
+ "button_box": [
+  20,
+  56,
+  64,
+  30
+ ],
+ "button_screen_center": [
+  161,
+  209
+ ],
+ "allowlist": {
+  "pid": 30788,
+  "hwnd": 133115472
+ },
+ "frames": [
+  {
+   "ts": 140605371.6534,
+   "frame": 0,
+   "changed_tiles": [],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      520,
+      56
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 168.02
+    }
+   ],
+   "phase": "initial",
+   "action": null
+  },
+  {
+   "ts": 140605751.59969997,
+   "frame": 1,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 1,
+     "w": 64,
+     "h": 40
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      520,
+      51
+     ],
+     "ocr_text": "Export saved. Invoice 2027.",
+     "ms": 180.52
+    }
+   ],
+   "phase": "after",
+   "action": "click",
+   "changed": true
+  },
+  {
+   "ts": 140606091.98619998,
+   "frame": 2,
+   "changed_tiles": [],
+   "rois": [],
+   "phase": "after",
+   "action": "click",
+   "changed": false
+  },
+  {
+   "ts": 140606250.36360002,
+   "frame": 3,
+   "changed_tiles": [],
+   "rois": [],
+   "phase": "after",
+   "action": "click",
+   "changed": false
+  },
+  {
+   "ts": 140606409.775,
+   "frame": 4,
+   "changed_tiles": [],
+   "rois": [],
+   "phase": "after",
+   "action": "click",
+   "changed": false
+  },
+  {
+   "ts": 140606567.9287,
+   "frame": 5,
+   "changed_tiles": [],
+   "rois": [],
+   "phase": "after",
+   "action": "click",
+   "changed": false
+  },
+  {
+   "ts": 140606726.5666,
+   "frame": 6,
+   "changed_tiles": [],
+   "rois": [],
+   "phase": "after",
+   "action": "click",
+   "changed": false
+  }
+ ],
+ "ocr_pngs": [
+  "lab\\tasks\\T-631-evidence\\run\\roi_initial.png",
+  "lab\\tasks\\T-631-evidence\\run\\roi_after_1_0.png"
+ ],
+ "full_frames_saved": false,
+ "precondition_initial": {
+  "ok": true,
+  "reasons": [],
+  "window": {
+   "hwnd": 209398874,
+   "pid": 30788,
+   "x": 100,
+   "y": 100,
+   "w": 538,
+   "h": 207,
+   "visible": true,
+   "alive": true,
+   "sampled_ms": 140605189.6536,
+   "max_age_ms": 5000,
+   "title": "AV shell action"
+  },
+  "expected": {
+   "pid": 30788,
+   "hwnd": 209398874,
+   "x": 100,
+   "y": 100,
+   "w": 538,
+   "h": 207,
+   "title": "AV shell action"
+  }
+ },
+ "initial_ocr": {
+  "rect": [
+   0,
+   0,
+   520,
+   56
+  ],
+  "ocr_text": "Export saved. Invoice 2026.",
+  "ms": 168.02
+ },
+ "initial_label_seen": true,
+ "precondition_before_action": {
+  "ok": true,
+  "reasons": [],
+  "window": {
+   "hwnd": 209398874,
+   "pid": 30788,
+   "x": 100,
+   "y": 100,
+   "w": 538,
+   "h": 207,
+   "visible": true,
+   "alive": true,
+   "sampled_ms": 140605374.1784,
+   "max_age_ms": 5000,
+   "title": "AV shell action"
+  }
+ },
+ "activation_click": {
+  "ms": 38.859,
+  "cursor": [
+   161,
+   209
+  ],
+  "sent_down": 1,
+  "sent_up": 1,
+  "swapped_buttons": true,
+  "flags": {
+   "down": 8,
+   "up": 16
+  },
+  "cursor_moved": 1
+ },
+ "action": {
+  "type": "system_left_click",
+  "screen_xy": [
+   161,
+   209
+  ],
+  "dispatch_ms": 37.157,
+  "cursor": [
+   161,
+   209
+  ],
+  "sent_down": 1,
+  "sent_up": 1
+ },
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "reason": "after observation contains expected new text",
+  "confirmed": true
+ },
+ "after_texts": [
+  "Export saved. Invoice 2027."
+ ],
+ "new_label_seen": true,
+ "status_seen": true,
+ "t_first_changed_frame_ms": 377.37,
+ "action_to_done_ms": 222.66,
+ "tk_button_command_calls": 2,
+ "label_text_after": "Export saved. Invoice 2027.",
+ "status_text_after": "Saved",
+ "terminal_screen": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n[roi-0] @(0,0) text enabled — Export saved. Invoice 2027. | 520x51 ocr_simulated c=1.000\n",
+ "terminal_delta": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n[roi-0] @(0,0) text enabled — Export saved. Invoice 2027. | 520x51 ocr_simulated c=1.000\n",
+ "ocr_ms_list": [
+  168.02,
+  180.52
+ ],
+ "ocr_png_count": 2
+}

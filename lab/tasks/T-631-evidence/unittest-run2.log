@@ -1,0 +1,21 @@
+test_diff_frames_detects_change (tests.test_av_shell_action.HelperTests.test_diff_frames_detects_change) ... ok
+test_event_line_shape (tests.test_av_shell_action.HelperTests.test_event_line_shape) ... ok
+test_live_run_artifact_if_present (tests.test_av_shell_action.HelperTests.test_live_run_artifact_if_present) ... ok
+test_merge_state_keeps_id_and_sanitises (tests.test_av_shell_action.HelperTests.test_merge_state_keeps_id_and_sanitises) ... ok
+test_render_state_and_delta (tests.test_av_shell_action.HelperTests.test_render_state_and_delta) ... ok
+test_time_to_first_change (tests.test_av_shell_action.HelperTests.test_time_to_first_change) ... ok
+test_ok_when_window_alive_visible_same_pid_and_rect (tests.test_av_shell_action.PreconditionTests.test_ok_when_window_alive_visible_same_pid_and_rect) ... ok
+test_refuse_when_missing_or_stale (tests.test_av_shell_action.PreconditionTests.test_refuse_when_missing_or_stale) ... ok
+test_refuse_when_moved_or_pid_changed_or_no_hwnd (tests.test_av_shell_action.PreconditionTests.test_refuse_when_moved_or_pid_changed_or_no_hwnd) ... ok
+test_refuse_when_not_alive_or_not_visible (tests.test_av_shell_action.PreconditionTests.test_refuse_when_not_alive_or_not_visible) ... ok
+test_refuse_when_title_changed (tests.test_av_shell_action.PreconditionTests.test_refuse_when_title_changed) ... ok
+test_confirmed_when_after_contains_expected_new_text (tests.test_av_shell_action.VerdictTests.test_confirmed_when_after_contains_expected_new_text) ... ok
+test_mismatch_when_changed_but_not_expected (tests.test_av_shell_action.VerdictTests.test_mismatch_when_changed_but_not_expected) ... ok
+test_ocr_matches_whitespace_and_case (tests.test_av_shell_action.VerdictTests.test_ocr_matches_whitespace_and_case) ... ok
+test_refused_when_precondition_failed (tests.test_av_shell_action.VerdictTests.test_refused_when_precondition_failed) ... ok
+test_unknown_refuted_when_unchanged (tests.test_av_shell_action.VerdictTests.test_unknown_refuted_when_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.046s
+
+OK

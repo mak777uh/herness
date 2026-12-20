@@ -1,0 +1,1 @@
+{"verdict": {"verdict": "CONFIRMED", "reason": "after observation contains expected new text", "confirmed": true}, "dispatch_ms": 37.157, "t_first_changed_frame_ms": 377.37, "after_texts": ["Export saved. Invoice 2027."], "status_seen": true, "tk_button_command_calls": 2}

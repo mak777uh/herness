@@ -1,0 +1,7 @@
+{"ts": 140605371.6534, "frame": 0, "changed_tiles": [], "rois": [{"rect": [0, 0, 520, 56], "ocr_text": "Export saved. Invoice 2026.", "ms": 168.02}], "phase": "initial", "action": null}
+{"ts": 140605751.59969997, "frame": 1, "changed_tiles": [{"x": 0, "y": 1, "w": 64, "h": 40}], "rois": [{"rect": [0, 0, 520, 51], "ocr_text": "Export saved. Invoice 2027.", "ms": 180.52}], "phase": "after", "action": "click", "changed": true}
+{"ts": 140606091.98619998, "frame": 2, "changed_tiles": [], "rois": [], "phase": "after", "action": "click", "changed": false}
+{"ts": 140606250.36360002, "frame": 3, "changed_tiles": [], "rois": [], "phase": "after", "action": "click", "changed": false}
+{"ts": 140606409.775, "frame": 4, "changed_tiles": [], "rois": [], "phase": "after", "action": "click", "changed": false}
+{"ts": 140606567.9287, "frame": 5, "changed_tiles": [], "rois": [], "phase": "after", "action": "click", "changed": false}
+{"ts": 140606726.5666, "frame": 6, "changed_tiles": [], "rois": [], "phase": "after", "action": "click", "changed": false}
