@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:00:43Z",
+"updated_at": "2026-12-20T04:02:40Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18056,26 +18056,72 @@
 "kind": "research",
 "goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; run several small experiments in parallel, build optimal approach from what works. Experiment 1 (from AV-MIRROR audit): tools/av_glyph_atlas.py (pure Python + temp Pillow optional) — with a known font (Tk/Segoe UI 10pt rendered via Tk Canvas/Text or PIL with a matching TrueType file; use temp env Pillow from av_ocr_env or python tkinter) build a proof-of-concept glyph atlas: render individual chars (ASCII letters/digits/punctuation + Cyrillic if font supports) to bitmaps, store hashed normalized glyph bitmaps -> char; then given a test line image (render known control lines e.g. \"Export saved. Invoice 2026.\" / \"Save\" in same font/size on solid background, our own window only), segment glyphs (simple horizontal/vertical projections) and match by exact/near bitmap hash; compute hit-rate, char accuracy/CER, ns/line; optional render-and-verify: re-render hypothesized string in same font and compare normalized pixels (similarity). Record: does glyph atlas work on Tk-sourced glyphs / PIL-rendered 10pt? What % chars matched exactly? Compare with T-600 OCR baseline (10pt OCR fragile). Tests pure for atlas build/lookup/projection segmentation on tiny synthetic bitmaps (>=8). Docs docs/nexus/AV-GLYPH-ATLAS-R0.md with real measured table + honest statement whether hypothesis supported (hit-rate threshold >=85% or not — negative is valuable). No real screen capture needed; no external windows; temp env/Pillow allowed. Note: glyph rendering must be from our test text — renderer inverse experiment; Tk Segoe vs PIL truetype from C:\\Windows\\Fonts\\segoeui.ttf may differ — report what matches; try Tk Canvas render as well. Commit+push after green; record-result/worklist. Bounded ~15 min.",
 "acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1600,
 "created_at": "2026-12-20T03:59:58Z",
 "claimed_at": "2026-12-20T03:59:58Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:02:05Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-618-evidence/unittest.log",
+"rc": 0,
+"sha256": "f09dc4c71b34d79c63e76e51b1a28a42dfc4fd73ac1632f6b79345f6da399b2d"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-618-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "c66e3122ded252f4ea630b5b0601350838119bc45256b031e65afb925b243798"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-618-evidence/glyph-run.log",
+"rc": 0,
+"sha256": "6fb546368ecf2bc2ccd2bee86be9be57cc4f70ca3aeff517ac69199174e2cec1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-618-evidence/glyph-report.json",
+"sha256": "6fb546368ecf2bc2ccd2bee86be9be57cc4f70ca3aeff517ac69199174e2cec1"
+},
+{
+"kind": "file",
+"ref": "tools/av_glyph_atlas.py",
+"sha256": "26db4a54d9d443034d67ce931ee826c61e3d6c62e68807f16c1949fcbb843c5b"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_glyph_atlas.py",
+"sha256": "cb56871902da264703d9099769937e827c247444505ae1e27f2a3f6358dcbc92"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-GLYPH-ATLAS-R0.md",
+"sha256": "73e40db5d728f2cd7a7b97fdd8f074ee04eabeae6bdbdf30691e4b13de599137"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-618-av-glyph-atlas.md",
+"sha256": "aa0d29c0f8c3d81594c35431e593eda7904081a60f0e2f46d225648a52f2e91d"
+}
+],
+"limitations": "Positive only for identical rasterisation (same font/size/anti-aliasing/solid background); real-screen ClearType/DPI/other fonts untested and likely to drop exact-hit-rate; near-match path not exercised on real captures; Tk vs PIL antialiasing not directly compared; not a general screen-OCR replacement (T-600 OCR remains fallback); no runtime wiring.",
+"reason": "tools/av_glyph_atlas.py P0 experiment: pure-stdlib Atlas (exact shape-prefixed sha1 bitmap hash + near Hamming lookup), column-projection glyph segmentation, gap-based word spaces, Levenshtein CER/accuracy, render-and-verify; Pillow renders control lines with Segoe UI 10pt (13px at 96 dpi) on solid background (no screen capture/Tk input). Atlas 149 glyphs ASCII+Cyrillic missing 0. Measured 4 control lines: 54 expected glyphs, 54 hits (100%), 54 exact, 0 near, 0 misses, mean CER 0.0, mean ~1.70 ms/line; decoded exactly 'Export saved. Invoice 2026.', 'Save', 'Status: OK (100%)', 'Invoice 2026'; render-and-verify pixel-exact for all four. Space threshold tuned from measured gap distribution (letter gaps 1-2px vs spaces 5-6px). 15 tests OK x2 (pure stdlib tiny synthetic bitmaps + optional Pillow live incl. Cyrillic and wrong-hypothesis detection).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first experiment; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Эксперимент glyph-atlas для собственных рендеров текста; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18158,13 +18204,13 @@
 "kind": "research",
 "goal": "OWNER delegated: run multiple small experiments, adopt what works. From audit H9/1A: design and implement bounded oracle exam harness: tools/av_oracle_exam.py (pure stdlib + optional Tk synthetic capture): (1) deterministic scenario generator producing frame sequences with known ground truth: own synthetic form(s) with elements (label, button, textbox, checkbox) and planted mutations at known frames: text changed, element appeared/gone, moved, disabled/enabled, 1px shift, color-only change, plus decoys: clock text change, blinking caret/spinner animation; (2) emits frames PNG/minimal RGB? To keep stdlib offline, represent frames as simple deterministic bitmap fixtures (e.g. solid-background boxes with known text labels or pixel patterns) OR use mock state events as \"perceived stream\"; (3) evaluator computes metrics from perceived events vs ground truth: element recall/precision, mutation recall (appeared/gone/moved/renamed), false-change rate on decoys, ID churn (same eid preserved when object unchanged in snapshot), latency (if timestamps), CER if text given; (4) CLI prints metrics JSON for a baseline \"perfect perceiver\" and a couple of deliberately broken perceivers (e.g. ignores moves, emits spurious changes on decoys) to prove the evaluator catches failures (positive & negative controls); (5) prereg file docs/prereg/AV-MIRROR-R1.md with thresholds M-AV-01..12 adapted honestly (note some require real capture — mark PLAN vs MEASURED). Tests ≥12 pure stdlib. Doc docs/nexus/AV-ORACLE-EXAM-R0.md. No user windows; no real capture required. Bounded; commit+push after green; record-result/worklist.",
 "acceptance": "unittest tests.test_av_oracle_exam rc0; metrics demo positive+negative controls; prereg doc; report/evidence/result; commit+push; honest PASS/PARTIAL",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1620,
 "created_at": "2026-12-20T04:01:00Z",
-"claimed_at": null,
+"claimed_at": "2026-12-20T04:02:40Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18177,6 +18223,7 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first oracle exam harness/research; no UI runtime changes",
+"revision": 1,
 "auto": true
 }
 ]
