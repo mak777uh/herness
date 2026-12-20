@@ -92,3 +92,25 @@ core-rs/build-relay/
 
 # D-83/T-108: предыдущий образ комнаты для отката (160 МБ), не в git
 core-rs/acc.img.lkg
+
+# runtime locks/state artifacts (agent swarm, board, journals)
+*.lock
+keyed*.json
+keyed*.jsonl
+empty.jsonl
+source.jsonl*
+checkpoint.jsonl.lock
+must-not-be-created.jsonl.lock
+NONE.lock
+PATH.lock
+.workbench-registry.json
+core/*.tmp-*
+tests/*.tmp-*
+lab/demo/model_lineart.onnx
+lab/demo/shots/
+lab/demo/hd_paint_*.png
+lab/demo/paint_portrait_state.json
+lab/demo/sim_work/
+work/
+shots/
+lab/scratch-*.log
