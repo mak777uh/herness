@@ -1,0 +1,4 @@
+COUNTS {'ACT': 4, 'UNKNOWN': 3, 'SUCCESS': 2} attempts [(1, 'Next', 'injected_busy_no_state_change'), (2, 'Next', 'injected_busy_no_state_change'), (3, 'Next', 'Step3_reached'), (4, 'Finish', 'injected_busy_no_state_change')]
+MEDIANS {'capture_ms': 3.955, 'ocr_ms': 168.151, 'observe_end_ms': 176.928, 'deliberate_wait_plus_observe_plus_actual_action_end_ms': 341.926}
+poll_quantiles 197.82
+REPORT aca89cd4004e7b92f468c8d9edbfa159816ffdab03813538ee7639ad4641bd94

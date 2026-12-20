@@ -1,0 +1,21 @@
+test_busy_unknown_does_not_certify_success (tests.test_av_shell_sequence_r0.SequencePolicy.test_busy_unknown_does_not_certify_success) ... ok
+test_capture_or_ocr_failure_cannot_use_previous_success (tests.test_av_shell_sequence_r0.SequencePolicy.test_capture_or_ocr_failure_cannot_use_previous_success) ... ok
+test_different_new_read_of_same_step3_requires_decision (tests.test_av_shell_sequence_r0.SequencePolicy.test_different_new_read_of_same_step3_requires_decision) ... ok
+test_done_does_not_cause_finish (tests.test_av_shell_sequence_r0.SequencePolicy.test_done_does_not_cause_finish) ... ok
+test_duplicate_or_NaN_token_and_stale_source_rejected (tests.test_av_shell_sequence_r0.SequencePolicy.test_duplicate_or_NaN_token_and_stale_source_rejected) ... ok
+test_goal_done_no_more_actions (tests.test_av_shell_sequence_r0.SequencePolicy.test_goal_done_no_more_actions) ... ok
+test_missing_ticket_or_mismatched_obs_never_clicks (tests.test_av_shell_sequence_r0.SequencePolicy.test_missing_ticket_or_mismatched_obs_never_clicks) ... ok
+test_none_relocates_to_unknown_verdict (tests.test_av_shell_sequence_r0.SequencePolicy.test_none_relocates_to_unknown_verdict) ... ok
+test_nonmonotonic_token_rejected (tests.test_av_shell_sequence_r0.SequencePolicy.test_nonmonotonic_token_rejected) ... ok
+test_numeric_records_support_bounded_claim (tests.test_av_shell_sequence_r0.SequencePolicy.test_numeric_records_support_bounded_claim) ... ok
+test_parse_exact_all_five_states_and_whitespace (tests.test_av_shell_sequence_r0.SequencePolicy.test_parse_exact_all_five_states_and_whitespace) ... ok
+test_parse_unknown_or_empty_never_guessed (tests.test_av_shell_sequence_r0.SequencePolicy.test_parse_unknown_or_empty_never_guessed) ... ok
+test_route_walk_progression (tests.test_av_shell_sequence_r0.SequencePolicy.test_route_walk_progression) ... ok
+test_same_state_reobserve_guard_no_blind_retry (tests.test_av_shell_sequence_r0.SequencePolicy.test_same_state_reobserve_guard_no_blind_retry) ... ok
+test_token_consumed_once_and_stale_not_replay (tests.test_av_shell_sequence_r0.SequencePolicy.test_token_consumed_once_and_stale_not_replay) ... ok
+test_unknown_does_not_burn_future_state_read_and_recovery_newtoken (tests.test_av_shell_sequence_r0.SequencePolicy.test_unknown_does_not_burn_future_state_read_and_recovery_newtoken) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK

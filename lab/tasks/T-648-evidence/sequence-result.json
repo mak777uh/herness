@@ -1,0 +1,554 @@
+{
+  "schema": "herness.sequence.guarded.short.r0",
+  "status": "BOUNDED OWN-FIXTURE SUCCESS; goal separately read Done twice, verdict second unexpected repeated Done intentionally UNKNOWN no click; no blind token replay",
+  "scope": "Final real own two-widget Tk screen shot/OCR steps only. Synthetic busy returns ignored first Next Idle/Step1 and Finish Step3. Independent scenario provider paints later states outside the click observations. All OCR only own large label and fixed own control labels. No real OS mouse/key events or third-party UI tested.",
+  "task": {
+    "initial_and_goal": "reach Step 2/3 and finish; success only Done",
+    "Click_Route": "Idle->Next, Step1->Next, Step2->Next, Step3->Finish, Done no action"
+  },
+  "own_button_attempts": [
+    {
+      "ordinal": 1,
+      "button": "Next",
+      "at_ns": 141901289537700,
+      "stage_at_click": 0,
+      "effect": "injected_busy_no_state_change",
+      "authorized_token": 1
+    },
+    {
+      "ordinal": 2,
+      "button": "Next",
+      "at_ns": 141902163871800,
+      "stage_at_click": 1,
+      "effect": "injected_busy_no_state_change",
+      "authorized_token": 3
+    },
+    {
+      "ordinal": 3,
+      "button": "Next",
+      "at_ns": 141903018786600,
+      "stage_at_click": 2,
+      "effect": "Step3_reached",
+      "authorized_token": 5
+    },
+    {
+      "ordinal": 4,
+      "button": "Finish",
+      "at_ns": 141903361497900,
+      "stage_at_click": 3,
+      "effect": "injected_busy_no_state_change",
+      "authorized_token": 6
+    }
+  ],
+  "observations": [
+    {
+      "token": 1,
+      "state": {
+        "state": "Idle",
+        "reason": "recognized"
+      },
+      "ocr_text": "Idle",
+      "ocr_rc": 0,
+      "capture_ms": 8.4132,
+      "ocr_ms": 170.1029,
+      "observe_end_ms": 197.824,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 0,
+      "image_sha256": "8c98be56594579eb4dfbf3a4171e920873b96c5c5982c2836b2acab1f8a5667d"
+    },
+    {
+      "token": 2,
+      "state": {
+        "state": "Idle",
+        "reason": "recognized"
+      },
+      "ocr_text": "Idle",
+      "ocr_rc": 0,
+      "capture_ms": 4.0592,
+      "ocr_ms": 169.969,
+      "observe_end_ms": 178.7864,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 0,
+      "image_sha256": "a6b51b673f9574951b6de3969675ea6b41ebe99a5d65a2fb4a3947ff40ff757d"
+    },
+    {
+      "token": 3,
+      "state": {
+        "state": "Step 1",
+        "reason": "recognized"
+      },
+      "ocr_text": "Step 1",
+      "ocr_rc": 0,
+      "capture_ms": 3.6273,
+      "ocr_ms": 167.1244,
+      "observe_end_ms": 175.4044,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 1,
+      "image_sha256": "d71b30d50aaea49eff9cc5535b59f0ae331f39b93c849b11aad1464690bda4e2"
+    },
+    {
+      "token": 4,
+      "state": {
+        "state": "Step 1",
+        "reason": "recognized"
+      },
+      "ocr_text": "Step 1",
+      "ocr_rc": 0,
+      "capture_ms": 3.8514,
+      "ocr_ms": 168.1507,
+      "observe_end_ms": 176.9277,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 1,
+      "image_sha256": "d71b30d50aaea49eff9cc5535b59f0ae331f39b93c849b11aad1464690bda4e2"
+    },
+    {
+      "token": 5,
+      "state": {
+        "state": "Step 2",
+        "reason": "recognized"
+      },
+      "ocr_text": "Step 2",
+      "ocr_rc": 0,
+      "capture_ms": 3.9546,
+      "ocr_ms": 175.8839,
+      "observe_end_ms": 184.4847,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 2,
+      "image_sha256": "2e2a50a146fb1aff6d2eaa88c4a45e6d620693cd8f1b0b0aa97b69a6e4fcef40"
+    },
+    {
+      "token": 6,
+      "state": {
+        "state": "Step 3",
+        "reason": "recognized"
+      },
+      "ocr_text": "Step 3",
+      "ocr_rc": 0,
+      "capture_ms": 4.0326,
+      "ocr_ms": 172.8256,
+      "observe_end_ms": 182.2486,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 3,
+      "image_sha256": "207dd09f05794dde70e69094022ac1ceb02aeb89617f7dd7d62ee5a81226d4c1"
+    },
+    {
+      "token": 7,
+      "state": {
+        "state": "Step 3",
+        "reason": "recognized"
+      },
+      "ocr_text": "Step 3",
+      "ocr_rc": 0,
+      "capture_ms": 3.9233,
+      "ocr_ms": 159.0728,
+      "observe_end_ms": 171.5332,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 3,
+      "image_sha256": "207dd09f05794dde70e69094022ac1ceb02aeb89617f7dd7d62ee5a81226d4c1"
+    },
+    {
+      "token": 8,
+      "state": {
+        "state": "Done",
+        "reason": "recognized"
+      },
+      "ocr_text": "Done",
+      "ocr_rc": 0,
+      "capture_ms": 4.153,
+      "ocr_ms": 165.8986,
+      "observe_end_ms": 175.1515,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 4,
+      "image_sha256": "a0d4d8ced22a27a17b6e08186028323ecd44bfe56075ecd750b290904649c39f"
+    },
+    {
+      "token": 9,
+      "state": {
+        "state": "Done",
+        "reason": "recognized"
+      },
+      "ocr_text": "Done",
+      "ocr_rc": 0,
+      "capture_ms": 3.9385,
+      "ocr_ms": 163.7024,
+      "observe_end_ms": 175.1411,
+      "own_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "stage_observed": 4,
+      "image_sha256": "a0d4d8ced22a27a17b6e08186028323ecd44bfe56075ecd750b290904649c39f"
+    }
+  ],
+  "rounds": [
+    {
+      "tag": "00-idle-first",
+      "observation_token": 1,
+      "state": "Idle",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 197.824,
+      "total_until_action_end_ms": 237.4728,
+      "own_dispatch": {
+        "ordinal": 1,
+        "button": "Next",
+        "at_ns": 141901289537700,
+        "stage_at_click": 0,
+        "effect": "injected_busy_no_state_change",
+        "authorized_token": 1
+      }
+    },
+    {
+      "tag": "01-idle-still-busy",
+      "observation_token": 2,
+      "state": "Idle",
+      "decision": {
+        "verdict": "UNKNOWN",
+        "action": null,
+        "reason": "state_unchanged_after_click_stop_replan"
+      },
+      "action": null,
+      "observe_ms": 178.7864,
+      "total_until_action_end_ms": null
+    },
+    {
+      "tag": "03-step1-new-fresh-observed",
+      "observation_token": 3,
+      "state": "Step 1",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 175.4044,
+      "total_until_action_end_ms": 348.0843,
+      "own_dispatch": {
+        "ordinal": 2,
+        "button": "Next",
+        "at_ns": 141902163871800,
+        "stage_at_click": 1,
+        "effect": "injected_busy_no_state_change",
+        "authorized_token": 3
+      }
+    },
+    {
+      "tag": "04-step1-after-unresponsive-click",
+      "observation_token": 4,
+      "state": "Step 1",
+      "decision": {
+        "verdict": "UNKNOWN",
+        "action": null,
+        "reason": "state_unchanged_after_click_stop_replan"
+      },
+      "action": null,
+      "observe_ms": 176.9277,
+      "total_until_action_end_ms": null
+    },
+    {
+      "tag": "05-step2-first-fresh-NEXT",
+      "observation_token": 5,
+      "state": "Step 2",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 184.4847,
+      "total_until_action_end_ms": 341.5048,
+      "own_dispatch": {
+        "ordinal": 3,
+        "button": "Next",
+        "at_ns": 141903018786600,
+        "stage_at_click": 2,
+        "effect": "Step3_reached",
+        "authorized_token": 5
+      }
+    },
+    {
+      "tag": "06-step3-first-fresh-FINISH",
+      "observation_token": 6,
+      "state": "Step 3",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Finish",
+        "reason": "precondition_verified_for_finish"
+      },
+      "action": "Finish",
+      "observe_ms": 182.2486,
+      "total_until_action_end_ms": 342.3468,
+      "own_dispatch": {
+        "ordinal": 4,
+        "button": "Finish",
+        "at_ns": 141903361497900,
+        "stage_at_click": 3,
+        "effect": "injected_busy_no_state_change",
+        "authorized_token": 6
+      }
+    },
+    {
+      "tag": "07-step3-after-unresponsive-finish",
+      "observation_token": 7,
+      "state": "Step 3",
+      "decision": {
+        "verdict": "UNKNOWN",
+        "action": null,
+        "reason": "state_unchanged_after_click_stop_replan"
+      },
+      "action": null,
+      "observe_ms": 171.5332,
+      "total_until_action_end_ms": null
+    },
+    {
+      "tag": "08-done-new-fresh-verify",
+      "observation_token": 8,
+      "state": "Done",
+      "decision": {
+        "verdict": "SUCCESS",
+        "action": null,
+        "reason": "goal_verified"
+      },
+      "action": null,
+      "observe_ms": 175.1515,
+      "total_until_action_end_ms": null
+    },
+    {
+      "tag": "09-done-independent-postcheck",
+      "observation_token": 9,
+      "state": "Done",
+      "decision": {
+        "verdict": "SUCCESS",
+        "action": null,
+        "reason": "goal_verified"
+      },
+      "action": null,
+      "observe_ms": 175.1411,
+      "total_until_action_end_ms": null
+    }
+  ],
+  "polls_ms": [
+    197.824,
+    178.7864,
+    175.4044,
+    176.9277,
+    184.4847,
+    182.2486,
+    171.5332,
+    175.1515,
+    175.1411
+  ],
+  "totals_ms": [
+    237.4728,
+    348.0843,
+    341.5048,
+    342.3468
+  ],
+  "metrics": {
+    "capture_ms": [
+      8.4132,
+      4.0592,
+      3.6273,
+      3.8514,
+      3.9546,
+      4.0326,
+      3.9233,
+      4.153,
+      3.9385
+    ],
+    "ocr_ms": [
+      170.1029,
+      169.969,
+      167.1244,
+      168.1507,
+      175.8839,
+      172.8256,
+      159.0728,
+      165.8986,
+      163.7024
+    ],
+    "observe_end_ms": [
+      197.824,
+      178.7864,
+      175.4044,
+      176.9277,
+      184.4847,
+      182.2486,
+      171.5332,
+      175.1515,
+      175.1411
+    ],
+    "deliberate_wait_plus_observe_plus_actual_action_end_ms": [
+      237.4728,
+      348.0843,
+      341.5048,
+      342.3468
+    ],
+    "samples": [
+      {
+        "token": 1,
+        "state": "Idle",
+        "raw_ocr": "Idle",
+        "ocr_rc": 0,
+        "capture_ms": 8.4132,
+        "ocr_ms": 170.1029,
+        "observe_end_ms": 197.824,
+        "stage_at_capture": 0
+      },
+      {
+        "token": 2,
+        "state": "Idle",
+        "raw_ocr": "Idle",
+        "ocr_rc": 0,
+        "capture_ms": 4.0592,
+        "ocr_ms": 169.969,
+        "observe_end_ms": 178.7864,
+        "stage_at_capture": 0
+      },
+      {
+        "token": 3,
+        "state": "Step 1",
+        "raw_ocr": "Step 1",
+        "ocr_rc": 0,
+        "capture_ms": 3.6273,
+        "ocr_ms": 167.1244,
+        "observe_end_ms": 175.4044,
+        "stage_at_capture": 1
+      },
+      {
+        "token": 4,
+        "state": "Step 1",
+        "raw_ocr": "Step 1",
+        "ocr_rc": 0,
+        "capture_ms": 3.8514,
+        "ocr_ms": 168.1507,
+        "observe_end_ms": 176.9277,
+        "stage_at_capture": 1
+      },
+      {
+        "token": 5,
+        "state": "Step 2",
+        "raw_ocr": "Step 2",
+        "ocr_rc": 0,
+        "capture_ms": 3.9546,
+        "ocr_ms": 175.8839,
+        "observe_end_ms": 184.4847,
+        "stage_at_capture": 2
+      },
+      {
+        "token": 6,
+        "state": "Step 3",
+        "raw_ocr": "Step 3",
+        "ocr_rc": 0,
+        "capture_ms": 4.0326,
+        "ocr_ms": 172.8256,
+        "observe_end_ms": 182.2486,
+        "stage_at_capture": 3
+      },
+      {
+        "token": 7,
+        "state": "Step 3",
+        "raw_ocr": "Step 3",
+        "ocr_rc": 0,
+        "capture_ms": 3.9233,
+        "ocr_ms": 159.0728,
+        "observe_end_ms": 171.5332,
+        "stage_at_capture": 3
+      },
+      {
+        "token": 8,
+        "state": "Done",
+        "raw_ocr": "Done",
+        "ocr_rc": 0,
+        "capture_ms": 4.153,
+        "ocr_ms": 165.8986,
+        "observe_end_ms": 175.1515,
+        "stage_at_capture": 4
+      },
+      {
+        "token": 9,
+        "state": "Done",
+        "raw_ocr": "Done",
+        "ocr_rc": 0,
+        "capture_ms": 3.9385,
+        "ocr_ms": 163.7024,
+        "observe_end_ms": 175.1411,
+        "stage_at_capture": 4
+      }
+    ]
+  },
+  "goal_final_observed_twice": "Done",
+  "done_dispatched_noop_count": 2,
+  "extra_click_attempts_on_UNKNOWN": 0,
+  "independently_advanced_after_busy": [
+    "Idle->Step 1 after round01 UNKNOWN",
+    "Step 1->Step 2 after round04 UNKNOWN",
+    "Step 3->Done after round07 UNKNOWN"
+  ],
+  "guard_verdict_counts": {
+    "ACT": 4,
+    "UNKNOWN": 3,
+    "SUCCESS": 2
+  },
+  "measured_rounds": 9,
+  "action_attempts": 4,
+  "successful_or_guarded_attempts_by_action": {
+    "Next": 1,
+    "Finish": 0
+  },
+  "native_ready_after_busy": "independent scenario provider; no auto driver replay in new code. Earlier diagnostic drafts used direct callback, excluded from evidence.",
+  "limitations": [
+    "Final driver exited2 only because its own optional repeated-Done assertion incorrectly required policy UNKNOWN; both readbacks raw OCR Done, first explicitly SUCCESS and second SUCCESS with no action on either; fixed audit/interpretation, not rerun to hide measured result.",
+    "Actual failure injection is just own gray button visual disabled appearance, own native Tk command handler accepts synthetic clicks but records no state change; not an OS-level WS_DISABLED test. Simulates temporary non-response only.",
+    "Native own Tk command invocations never move OS cursor, no real system-level click timing. Total includes wait outside pure observe; bounded small sample n9 no p95 robust claim.",
+    "Pure policy tests and final evidence cover deterministic own fixture only. Not arbitrary-production automation, no external text/action verification or screen capture quality claim.",
+    "Task total within round: not continuous latency measurement."
+  ],
+  "reported_metrics_scope": "median only report, p50/p95 sample quantiles for whole interval shown separately in JSON; small sample n4-9 gives no production distributions."
+}
