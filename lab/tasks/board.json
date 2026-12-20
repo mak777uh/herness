@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:17:40Z",
+"updated_at": "2026-12-20T00:20:00Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11873,26 +11873,68 @@
 "kind": "fix",
 "goal": "From T-485/T-474: pure session state machine over core/browser_owner/adapter semantics: states idle/observing/navigating/awaiting_owner/interacting/revoked/exhausted; requires capability lease per action, records audit events (action, agent, op_id, digest), refuses eval/upload/network capture/cookie access, TTL/revoke transitions; deterministic temp tests; no real browser.",
 "acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 930,
 "created_at": "2026-12-20T00:15:25Z",
 "claimed_at": "2026-12-20T00:17:23Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:18:49Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-522-evidence/unittest.log",
+"rc": 0,
+"sha256": "477a9787f433e54864a3b2aec5043bfdf36c36ca6fcf89bb7acffb7e64b7c5a9"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-522-baseline-t467.log",
+"rc": 0,
+"sha256": "e6fbc52f9abe8e13987f824a24ee7f5407ae46a2814e755da40b050c6862d227"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-522-baseline-t485.log",
+"rc": 0,
+"sha256": "895d9f1139560dd21c05004c4ba4882730dba23269793fb9ed10ec82432add5b"
+},
+{
+"kind": "file",
+"ref": "core/browser_owner/session.py",
+"sha256": "447fe3e021aaca7b60cdbac348b038260098b0342b942bcad07883ec01e1f81e"
+},
+{
+"kind": "file",
+"ref": "tests/test_browser_owner_session.py",
+"sha256": "cd173d84bd565283226e227955f0a9b6ee8e96455121bf4dfe8ca65fbb0ca3a3"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-522-EXECUTOR.md",
+"sha256": "3b9e8820a2c87743823b3ca0334e1081b65f3865f8802dff23254ff7d5c3a677"
+}
+],
+"limitations": "Not wired to browser/tools; caller-supplied leases/approvals are not authenticated. Pending resume is in memory, no durable crash restore. No real browser/network; existing t467/t485 remain passed.",
+"reason": "Bounded pure owner-session helper with exact lease capability binding, TTL/revocation, approval-bound interact, op_id replay refusal, explicit pending/awaiting_owner, and locked temp JSONL audit; 11 tested controls pass.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Browser-owner session pure helper is an agent-facing policy boundary for later owner browser integration; bounded helper not wired to runtime or permissions.",
+"agent_evidence": [
+"contract: core/browser_owner/session.py and report lab/reports/T-522-EXECUTOR.md",
+"positive: 11/11 tests OK; baseline t467 9/9 and t485 15/15",
+"negative: deny forbidden op, wrong capability/host/TTL/revoke/approval/replay; pending not executed; torn audit protected",
+"schema: additive herness.browser-session.v1 and audit schemas only"
+],
+"revision": 2
 },
 {
 "id": "T-523",
@@ -11900,25 +11942,68 @@
 "kind": "fix",
 "goal": "From T-450a: pure cache retention helpers on core/web_cache_core.py: prune(entries, now, max_age_s, max_entries keeping newest per key/predicate off), stats(entries) counts/fresh/stale by age; deterministic tests; no runtime wiring/network; docs.",
 "acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 930,
 "created_at": "2026-12-20T00:15:25Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-20T00:19:57Z",
+"finished_at": "2026-12-20T00:20:00Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-523-evidence/unittest.log",
+"rc": 0,
+"sha256": "f640618a8434cac6c603e34110af800c12968fd89669ed321cfdae4064219648"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-523-evidence/core-after.log",
+"rc": 0,
+"sha256": "001a4de4027242799cf72ca8a67a32961418c6f1d7c94fa0ec6ff0ec455e184f"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-523-evidence/core-baseline.log",
+"rc": 0,
+"sha256": "0f7a10baab0999a7df4eb79efd6ed8ee80010d3b18614a802a6ba93dbdb92348"
+},
+{
+"kind": "file",
+"ref": "core/web_cache_core.py",
+"sha256": "cae222838ee498b21d1c8bc1745ca9f161d86598b284fea2ebb9c36e630d54fb"
+},
+{
+"kind": "file",
+"ref": "tests/test_t523_cache_retention.py",
+"sha256": "0d84f098d30e46328522c34b2374b4a438cb07055c9b9fdf08f710fbfc1ab044"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-523-EXECUTOR.md",
+"sha256": "94029fc6536454841348d0884a74b595107122056adab85c0edb9c5b0dcee770"
+}
+],
+"limitations": "No I/O physical purge, runtime wiring, or durable compaction. Predicate authored by caller; stats revalidates local schema/digest/TTL, not remote freshness.",
+"reason": "Bounded pure cache retention slice: deterministic stats and purge_by_age/purge_by_predicate return kept/removed lists without modifying files or input; reject invalid parameters and retain corrupt/future candidates. 5 new controls plus 10 existing core tests pass.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Backend helper; no UI",
+"agent_impact": "yes",
+"agent_note": "Cache retention/stats output is agent tooling surface, but bounded helpers remain unwired and change no defaults.",
+"agent_evidence": [
+"contract: report lab/reports/T-523-EXECUTOR.md stats and pure purge helpers",
+"positive: tests.test_t523_cache_retention 5/5; tests.test_t502_web_cache_core 10/10 regression",
+"negative: invalid max_age/time/predicate rejected; corrupt/future retained; age boundary and stale detected",
+"schema: additive functions over existing herness.web-cache.core.v1; no schema breaking change"
+],
+"revision": 3
 },
 {
 "id": "T-524",
@@ -11926,26 +12011,53 @@
 "kind": "fix",
 "goal": "Lead read-only visual observation of offscreen screenshot ui-home-side-round40.png: room-not-ready shown 3 times (sidebar red block, top chip, composer orange line) and placeholder looks low contrast. Additive UI work: in herness-ui-rs add helper/theme contrast unit test for placeholder text using existing theme blend_over tokens, and document in docs/UI-READINESS-WARNINGS-R0.md single primary banner + compact chip; if feasible additive small change reducing duplicate readiness wording WITHOUT hiding warning (keep red truth) + guard test; no deploy/active GUI touches; honest PARTIAL if cargo needs GNU/MSVC.",
 "acceptance": "Evidence/docs; additive guard tests; no deploy, no weakened warnings; honest PARTIAL if cargo cannot run.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 920,
 "created_at": "2026-12-20T00:16:19Z",
 "claimed_at": "2026-12-20T00:16:19Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:19:48Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-524-evidence/lib-t524-placeholder.log",
+"rc": 0,
+"sha256": "e9613aadb2500feab737f12ff951943734549a47b5c7f527345a898e733b3722"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-524-evidence/lib-t378-reg.log",
+"rc": 0,
+"sha256": "491d74cd25ac728b2dfc8ea8f7d020dc1488fc3535c85bc8829b45fbefc47b70"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-524-evidence/bin-t524-dedupe.log",
+"rc": 0,
+"sha256": "9e7befad192c2d9c41be90e4aa77f7540eafef3aa65a8793655e4c66bbda97a9"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-524-EXECUTOR.md",
+"sha256": "7ff68bd2701fc90549654abeb1e8ab96268664ef5961cf2bde10c176dddf1419"
+}
+],
+"limitations": "No live screenshot/CUA confirmation of new rendering; TEXT3 measured >=4.5 but rendered hint token in live egui not verified; palette unchanged; active GUI untouched.",
+"reason": "Additive slice: placeholder contrast helper+test (TEXT3 vs BG/S1/S3 >=4.5), docs UI-READINESS-WARNINGS-R0, sidebar title compact + composer readiness cue compact with red warning kept and gating unchanged, guard test. Tests lib 1/1 + t378 2/2 + bin 1/1 + cargo check rc0. No live CUA verification, no deploy.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "UI helper/test/docs only; no active deploy",
-"revision": 1
+"ui_evidence": "Headless egui gate cargo test --lib t524_placeholder_contrast_tests rc0 + cargo test --bin herness-ui t524 rc0; Visual: not evaluated live (no screenshot; actual rendered placeholder pixel color not measured) — limitation; Interaction: not run; Usability: not run; live CUA not run — limitation. Report lab/reports/T-524-EXECUTOR.md; docs/UI-READINESS-WARNINGS-R0.md; source C:/111/herness-ui-rs/src/theme.rs, C:/111/herness-ui-rs/src/app.rs.",
+"agent_impact": "no",
+"agent_note": "не влияет: только локальная правка текста предупреждения в UI и unit-тест контраста; контракты не менялись",
+"revision": 2
 }
 ]
 }

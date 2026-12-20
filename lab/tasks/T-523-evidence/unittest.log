@@ -1,0 +1,10 @@
+test_age_boundary_and_non_destructive (tests.test_t523_cache_retention.RetentionTests.test_age_boundary_and_non_destructive) ... ok
+test_candidates_only_change_after_explicit_writeback (tests.test_t523_cache_retention.RetentionTests.test_candidates_only_change_after_explicit_writeback) ... ok
+test_predicate_and_invalid_future_are_not_silently_removed (tests.test_t523_cache_retention.RetentionTests.test_predicate_and_invalid_future_are_not_silently_removed) ... ok
+test_stats_fresh_stale_future_invalid_and_duplicates (tests.test_t523_cache_retention.RetentionTests.test_stats_fresh_stale_future_invalid_and_duplicates) ... ok
+test_stats_latest_and_duplicate_versions (tests.test_t523_cache_retention.RetentionTests.test_stats_latest_and_duplicate_versions) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.026s
+
+OK

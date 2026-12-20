@@ -1,0 +1,16 @@
+test_digest_binds_identity_payload_not_json_order (tests.test_browser_owner_session.SessionTests.test_digest_binds_identity_payload_not_json_order) ... ok
+test_exact_capability_and_ttl_revocation (tests.test_browser_owner_session.SessionTests.test_exact_capability_and_ttl_revocation) ... ok
+test_execute_once_replayed_refused_and_audit (tests.test_browser_owner_session.SessionTests.test_execute_once_replayed_refused_and_audit) ... ok
+test_forbidden_actions_never_allowed (tests.test_browser_owner_session.SessionTests.test_forbidden_actions_never_allowed) ... ok
+test_interactive_approval_bound_and_one_use (tests.test_browser_owner_session.SessionTests.test_interactive_approval_bound_and_one_use) ... ok
+test_origins_domain_substring_and_url_credentials (tests.test_browser_owner_session.SessionTests.test_origins_domain_substring_and_url_credentials) ... ok
+test_pending_is_not_reexecuted_or_swapped (tests.test_browser_owner_session.SessionTests.test_pending_is_not_reexecuted_or_swapped) ... ok
+test_revoke_terminal_and_interact_consumes_approval (tests.test_browser_owner_session.SessionTests.test_revoke_terminal_and_interact_consumes_approval) ... ok
+test_session_holds_without_executor_and_records_pending (tests.test_browser_owner_session.SessionTests.test_session_holds_without_executor_and_records_pending) ... ok
+test_torn_audit_does_not_execute (tests.test_browser_owner_session.SessionTests.test_torn_audit_does_not_execute) ... ok
+test_ttl_and_exhausted_terminal (tests.test_browser_owner_session.SessionTests.test_ttl_and_exhausted_terminal) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.069s
+
+OK

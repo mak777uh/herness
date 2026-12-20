@@ -378,3 +378,105 @@ def lookup(path: str | Path, key: str, *, now: datetime) -> dict:
 def get(path: str | Path, key: str, *, now: datetime) -> dict:
     """Keyword-friendly alias of :func:`lookup`."""
     return lookup(path, key, now=now)
+
+
+def _retention_now(now: object) -> datetime:
+    """Retention is a pure function: epoch-aware UTC now; never reads a wall clock."""
+    return utc(now)
+
+
+def stats(entries, *, now: datetime) -> dict:
+    """Count accepted, already-verified entries by TTL; never changes records.
+
+    Every input is revalidated (tampered payload/TTL not counted as fresh).
+    ``fresh`` means usable before expiry and at/after fetched_at; stale means
+    verified and expired. Future-clock is separate from stale. Invalid input
+    is counted but not passed; optional later duplicate versions for a key are
+    reported separately (this helper never deletes history).
+    """
+    n = _retention_now(now)
+    if not isinstance(entries, (list, tuple, dict)):
+        raise CacheError("entries must be list/tuple/dict")
+    if isinstance(entries, dict):
+        entries = list(entries.values())
+    counts = {"total": 0, "fresh": 0, "stale": 0, "future": 0, "invalid": 0}
+    keys: dict[str, list[dict]] = {}
+    for rec in entries:
+        counts["total"] += 1
+        try:
+            status, _fetched, _expires = _validate(rec, key=None, now=n)
+        except CacheError:
+            counts["invalid"] += 1
+            continue
+        if status == "fresh": counts["fresh"] += 1
+        elif status == "stale": counts["stale"] += 1
+        else: counts["future"] += 1
+        keys.setdefault(rec["key"], []).append(rec)
+    duplicate_versions = 0
+    newest = []
+    for same in keys.values():
+        best = max(same, key=lambda r: r["fetched_at"])
+        best_fetch = best["fetched_at"]
+        tied = [r for r in same if r["fetched_at"] == best_fetch]
+        best = min(tied, key=canonical_json)
+        st, _, _ = _validate(best, key=best["key"], now=n)
+        duplicate_versions += max(0, len(same) - 1)
+        newest.append({"key": best["key"], "status": st, "fetched_at": best["fetched_at"], "expires_at": best["expires_at"]})
+    counts.update(unique_keys=len(keys), duplicate_versions=duplicate_versions,
+                  newest_fresh=sum(r["status"] == "fresh" for r in newest),
+                  newest_stale=sum(r["status"] == "stale" for r in newest),
+                  newest_future=sum(r["status"] == "future" for r in newest))
+    return counts
+
+
+def purge_by_age(entries, now: datetime, max_age_s: float) -> tuple[list[dict], list[dict]]:
+    """Return (kept, removed); expired or too old relative to fetched_at removed.
+
+    ``max_age_s`` must be finite and nonnegative; zero keeps none. An entry
+    with future fetched_at relative to caller's now is retained (not expired
+    proof); tampered entries are retained for explicit operator inspection.
+    Ordered kept list is a new list, original input/mapping untouched.
+    """
+    from math import isfinite
+    n = _retention_now(now)
+    if type(max_age_s) is bool or not isinstance(max_age_s, (int, float)) or not isfinite(max_age_s) or max_age_s < 0:
+        raise CacheError("max_age_s must be a finite nonnegative number")
+    if not isinstance(entries, (list, tuple)):
+        raise CacheError("entries must be a list/tuple")
+    kept, removed = [], []
+    for rec in entries:
+        try:
+            status, fetched, _exp = _validate(rec, key=None, now=n)
+        except CacheError:
+            kept.append(rec)
+            continue
+        if status == "stale" or (status == "fresh" and (n - fetched).total_seconds() > max_age_s):
+            removed.append(rec)
+        else:
+            kept.append(rec)
+    return kept, removed
+
+
+def purge_by_predicate(entries, predicate) -> tuple[list[dict], list[dict]]:
+    """Return (kept, removed) using an explicit caller-supplied retention predicate.
+
+    Predicate gets one validated record and returns True to REMOVE it (predicate
+    of bad records refused; no implicit destructive default). Records are
+    copied shallowly; exact input entries remain untouched. Errors fail closed.
+    """
+    if not isinstance(entries, (list, tuple)):
+        raise CacheError("entries must be a list/tuple")
+    if not callable(predicate):
+        raise CacheError("predicate must be callable")
+    kept, removed = [], []
+    for rec in entries:
+        try:
+            _validate(rec, key=None, now=None)
+        except CacheError:
+            kept.append(rec)  # corrupt history not auto-discarded by predicate
+            continue
+        hit = predicate(dict(rec))
+        if type(hit) is not bool:
+            raise CacheError("predicate must return a bool")
+        (removed if hit else kept).append(rec)
+    return kept, removed

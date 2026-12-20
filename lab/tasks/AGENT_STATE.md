@@ -1,17 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:17:40Z`; задач: 218; open: 1; active: 3; blocked: 63; done: 151; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:20:00Z`; задач: 218; open: 0; active: 1; blocked: 63; done: 154; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-523` — P2 CACHE-CORE follow-up: deterministic purge_by_age/purge_by_predicate + stats over core/web_cache_core.py; tests
-- acceptance: Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-522` — P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests (owner: executor-code)
-- `T-524` — P2 UI follow-up (executor-ui): readiness warning consolidation + placeholder contrast check in herness-ui-rs theme tokens (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

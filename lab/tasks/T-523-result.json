@@ -1,0 +1,48 @@
+{
+  "verdict": "PASS",
+  "reason": "Bounded pure cache retention slice: deterministic stats and purge_by_age/purge_by_predicate return kept/removed lists without modifying files or input; reject invalid parameters and retain corrupt/future candidates. 5 new controls plus 10 existing core tests pass.",
+  "limitations": "No I/O physical purge, runtime wiring, or durable compaction. Predicate authored by caller; stats revalidates local schema/digest/TTL, not remote freshness.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-523-evidence/unittest.log",
+      "sha256": "f640618a8434cac6c603e34110af800c12968fd89669ed321cfdae4064219648",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-523-evidence/core-after.log",
+      "sha256": "001a4de4027242799cf72ca8a67a32961418c6f1d7c94fa0ec6ff0ec455e184f",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-523-evidence/core-baseline.log",
+      "sha256": "0f7a10baab0999a7df4eb79efd6ed8ee80010d3b18614a802a6ba93dbdb92348",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_cache_core.py",
+      "sha256": "cae222838ee498b21d1c8bc1745ca9f161d86598b284fea2ebb9c36e630d54fb"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t523_cache_retention.py",
+      "sha256": "0d84f098d30e46328522c34b2374b4a438cb07055c9b9fdf08f710fbfc1ab044"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-523-EXECUTOR.md",
+      "sha256": "94029fc6536454841348d0884a74b595107122056adab85c0edb9c5b0dcee770"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Cache retention/stats output is agent tooling surface, but bounded helpers remain unwired and change no defaults.",
+  "agent_evidence": [
+    "contract: report lab/reports/T-523-EXECUTOR.md stats and pure purge helpers",
+    "positive: tests.test_t523_cache_retention 5/5; tests.test_t502_web_cache_core 10/10 regression",
+    "negative: invalid max_age/time/predicate rejected; corrupt/future retained; age boundary and stale detected",
+    "schema: additive functions over existing herness.web-cache.core.v1; no schema breaking change"
+  ]
+}

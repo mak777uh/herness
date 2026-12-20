@@ -1,0 +1,48 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Browser-owner session pure helper is an agent-facing policy boundary for later owner browser integration; bounded helper not wired to runtime or permissions.",
+  "agent_evidence": [
+    "contract: core/browser_owner/session.py and report lab/reports/T-522-EXECUTOR.md",
+    "positive: 11/11 tests OK; baseline t467 9/9 and t485 15/15",
+    "negative: deny forbidden op, wrong capability/host/TTL/revoke/approval/replay; pending not executed; torn audit protected",
+    "schema: additive herness.browser-session.v1 and audit schemas only"
+  ],
+  "reason": "Bounded pure owner-session helper with exact lease capability binding, TTL/revocation, approval-bound interact, op_id replay refusal, explicit pending/awaiting_owner, and locked temp JSONL audit; 11 tested controls pass.",
+  "limitations": "Not wired to browser/tools; caller-supplied leases/approvals are not authenticated. Pending resume is in memory, no durable crash restore. No real browser/network; existing t467/t485 remain passed.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-522-evidence/unittest.log",
+      "sha256": "477a9787f433e54864a3b2aec5043bfdf36c36ca6fcf89bb7acffb7e64b7c5a9",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-522-baseline-t467.log",
+      "sha256": "e6fbc52f9abe8e13987f824a24ee7f5407ae46a2814e755da40b050c6862d227",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-522-baseline-t485.log",
+      "sha256": "895d9f1139560dd21c05004c4ba4882730dba23269793fb9ed10ec82432add5b",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/browser_owner/session.py",
+      "sha256": "447fe3e021aaca7b60cdbac348b038260098b0342b942bcad07883ec01e1f81e"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_browser_owner_session.py",
+      "sha256": "cd173d84bd565283226e227955f0a9b6ee8e96455121bf4dfe8ca65fbb0ca3a3"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-522-EXECUTOR.md",
+      "sha256": "3b9e8820a2c87743823b3ca0334e1081b65f3865f8802dff23254ff7d5c3a677"
+    }
+  ]
+}
