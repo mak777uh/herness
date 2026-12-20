@@ -1,0 +1,16 @@
+test_artifact_has_no_patterns_when_probe_reported_pane_only (tests.test_av_uia_tree.ArtifactTests.test_artifact_has_no_patterns_when_probe_reported_pane_only) ... ok
+test_retained_probe_artifact_parses_with_named_controls (tests.test_av_uia_tree.ArtifactTests.test_retained_probe_artifact_parses_with_named_controls) ... ok
+test_find_named_and_has_named (tests.test_av_uia_tree.ParseTests.test_find_named_and_has_named) ... ok
+test_malformed_nodes_are_skipped_or_warned (tests.test_av_uia_tree.ParseTests.test_malformed_nodes_are_skipped_or_warned) ... ok
+test_patterns_normalisation_and_value_optional (tests.test_av_uia_tree.ParseTests.test_patterns_normalisation_and_value_optional) ... ok
+test_role_counts_survive_missing_roles (tests.test_av_uia_tree.ParseTests.test_role_counts_survive_missing_roles) ... ok
+test_role_mapping (tests.test_av_uia_tree.ParseTests.test_role_mapping) ... ok
+test_schema_validation_raises (tests.test_av_uia_tree.ParseTests.test_schema_validation_raises) ... ok
+test_summary_and_determinism (tests.test_av_uia_tree.ParseTests.test_summary_and_determinism) ... ok
+test_synthetic_document_normalises_nodes (tests.test_av_uia_tree.ParseTests.test_synthetic_document_normalises_nodes) ... ok
+test_uia_unavailable_document_is_typed_with_empty_tree (tests.test_av_uia_tree.ParseTests.test_uia_unavailable_document_is_typed_with_empty_tree) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK

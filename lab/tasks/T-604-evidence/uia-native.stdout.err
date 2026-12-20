@@ -1,0 +1,124 @@
+{
+    "schema":  "agentview.uia-native-probe.v1",
+    "source_layer":  "uia",
+    "method":  "managed .NET UIAutomationClient.FromHandle + ControlViewWalker, own WinForms child, in-process read-only",
+    "nodes":  [
+                  {
+                      "index":  0,
+                      "parent_index":  null,
+                      "depth":  0,
+                      "role":  "Window",
+                      "control_type":  "ControlType.Window",
+                      "name":  "AV UIA native probe",
+                      "automation_id":  "",
+                      "class_name":  "WindowsForms10.Window.8.app.0.26d0a72_r8_ad1",
+                      "enabled":  true,
+                      "offscreen":  false,
+                      "keyboard_focusable":  false,
+                      "bounds":  [
+                                     60,
+                                     60,
+                                     520,
+                                     260
+                                 ],
+                      "patterns":  [
+
+                                   ],
+                      "source_layer":  "uia"
+                  },
+                  {
+                      "index":  1,
+                      "parent_index":  0,
+                      "depth":  1,
+                      "role":  "Pane",
+                      "control_type":  "ControlType.Pane",
+                      "name":  "Export saved. Invoice 2026.",
+                      "automation_id":  "542379366",
+                      "class_name":  "WindowsForms10.STATIC.app.0.26d0a72_r8_ad1",
+                      "enabled":  true,
+                      "offscreen":  false,
+                      "keyboard_focusable":  false,
+                      "bounds":  [
+                                     88,
+                                     115,
+                                     235,
+                                     31
+                                 ],
+                      "patterns":  [
+
+                                   ],
+                      "source_layer":  "uia"
+                  },
+                  {
+                      "index":  2,
+                      "parent_index":  0,
+                      "depth":  1,
+                      "role":  "Pane",
+                      "control_type":  "ControlType.Pane",
+                      "name":  "Save",
+                      "automation_id":  "413139116",
+                      "class_name":  "WindowsForms10.BUTTON.app.0.26d0a72_r8_ad1",
+                      "enabled":  true,
+                      "offscreen":  false,
+                      "keyboard_focusable":  false,
+                      "bounds":  [
+                                     88,
+                                     161,
+                                     120,
+                                     34
+                                 ],
+                      "patterns":  [
+
+                                   ],
+                      "source_layer":  "uia"
+                  },
+                  {
+                      "index":  3,
+                      "parent_index":  0,
+                      "depth":  1,
+                      "role":  "Pane",
+                      "control_type":  "ControlType.Pane",
+                      "name":  "typed-value",
+                      "automation_id":  "72362858",
+                      "class_name":  "WindowsForms10.EDIT.app.0.26d0a72_r8_ad1",
+                      "enabled":  true,
+                      "offscreen":  false,
+                      "keyboard_focusable":  false,
+                      "bounds":  [
+                                     88,
+                                     211,
+                                     240,
+                                     20
+                                 ],
+                      "patterns":  [
+
+                                   ],
+                      "source_layer":  "uia"
+                  }
+              ],
+    "window":  {
+                   "expected":  {
+                                    "label":  "Export saved. Invoice 2026.",
+                                    "textbox":  "typed-value",
+                                    "button":  "Save"
+                                },
+                   "title":  "AV UIA native probe",
+                   "hwnd":  7351742,
+                   "read_in_process":  true,
+                   "pid":  25556
+               },
+    "counts":  {
+                   "by_role":  {
+                                   "Pane":  3,
+                                   "Window":  1
+                               },
+                   "named":  4,
+                   "total":  4
+               },
+    "ok":  true,
+    "state":  "READY",
+    "timings":  {
+                    "read_ms":  200.58
+                },
+    "read_only":  true
+}

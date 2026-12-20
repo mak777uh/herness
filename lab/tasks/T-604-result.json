@@ -1,0 +1,61 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_uia_native_probe.ps1 (Windows PowerShell -STA, .NET UIAutomationClient/UIAutomationTypes + WinForms) launches its own WinForms child window (Label 'Export saved. Invoice 2026.', Button 'Save', TextBox 'typed-value') and reads it in-process via AutomationElement.FromHandle + ControlViewWalker, read-only (no pattern actions invoked): JSON ok=true state=READY, 4 nodes (Window 'AV UIA native probe' + 3 Pane with names, numeric AutomationIds, WinForms10 STATIC/BUTTON/EDIT class names, bounds, enabled True, offscreen False), read_ms ~200. tools/av_uia_tree.py pure stdlib parser → agentview.uia-tree.v1 nodes {role, name, automation_id, bounds, enabled, patterns, source_layer:'uia', ...}, find/has helpers, warnings for malformed; tests/test_av_uia_tree.py 11 tests OK x2 (synthetic + retained artifact). Docs AV-UIA-NATIVE-R0. Real UIA channel for native controls; Tk remains OCR (T-601 Pane-only).",
+  "limitations": "Managed .NET Framework UIA (PowerShell 5.1), not COM CUIAutomation (unregistered on host); WinForms children surface as Pane with names but no Invoke/Value patterns on this host, so read-only evidence, no automation; Tk windows not covered (unnamed Panes, OCR is the route); cross-process ControlViewWalker hung on this host, final probe reads in-process in the child; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-604-evidence/uia-native.stdout.err",
+      "rc": 0,
+      "sha256": "7ceb76602acc669e08c0232dddd6953c42fd969aab0eea38b43ec4a267b04e4f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-604-evidence/uia-native-findings.json",
+      "sha256": "494aef962fb3221a4a90b419bb90c59159a6245b051cf7ff312e373f3d0fd1bc"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-604-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "ed93c00816ee9c4dc925bdba011fc5010f671743aeb67847e13c896ed56f4db0"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-604-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "199c1924d8d969c22be5100b96571dc10f4e7ffd8e91cbe88de358dd434ca708"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_uia_native_probe.ps1",
+      "sha256": "13255c8d57cf77474ce0ce85f64b10a1437e789e457980ca717a2c20aad375eb"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_uia_tree.py",
+      "sha256": "daac5e22076b10ef7a909bfd05ab090b6d0fe50f32a25586313ace60be457523"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_uia_tree.py",
+      "sha256": "db85e1818e7fa8805d6bee59af72b870f40b4206d6bcae4f0228a2c8cebb3f68"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-UIA-NATIVE-R0.md",
+      "sha256": "d85a2ae294bc704a54730124d53f8b5d7bcb0d9a9f22076032c3e18876933318"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-604-av-uia-native.md",
+      "sha256": "3c5a412868a6d8d369b2b45519233c7681638a09e46135ec5ecf724dac5d29d5"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "UI Automation read-only channel for native Win32/WinForms controls via managed .NET; Tk widget text still OCR only.",
+  "agent_evidence": [
+    "tools/av_uia_native_probe.ps1",
+    "tools/av_uia_tree.py"
+  ]
+}
