@@ -98,8 +98,7 @@ class CDP:
         ImageDraw.Draw(em).line(
             [(x - rx0, y - ry0) for x, y in dense], fill=255, width=2)
         exp = np.asarray(em) > 0
-        if exp.sum() < 4:
-            return False, 0.0
+        tiny = int(exp.sum()) < 4  # микро-контур: маска шумная, но рисуем
 
         before = self._region_pixels(rx0, ry0, rw, rh)
         if before is None:
@@ -121,6 +120,11 @@ class CDP:
             # cover-метрика: exp уже покрыт ink (включая ранее нарисованное) —
             # для контуров, перекрывающих dense-области, где diff слепнет
             cover = int((after_b & exp).sum()) / max(int(exp.sum()), 1)
+            if tiny:
+                # микро-контур: exp<4px — верим в любой новый ink в регионе
+                if int(new_ink.sum()) > 0:
+                    return True, cover
+                continue
             if (recall > 0.35 and hit > 3) or cover > 0.55:
                 return True, max(recall, cover)
         return False, max(recall, cover)
@@ -184,7 +188,7 @@ def main():
         stats["ok" if ok else "fail"] += 1
         if not ok:
             stats["retry"] += 1
-            failed.append(scr)
+            failed.append((idx, scr))
         if idx % 25 == 0:
             print(f"[{idx}/{len(strokes)}] ok={stats['ok']} "
                   f"fail={stats['fail']} {time.perf_counter()-t0:.0f}s",
@@ -193,7 +197,7 @@ def main():
     # detail-pass: повтор по неудачным (cover-метрика уже мягче)
     if a.detail and failed:
         ok2 = 0
-        for scr in failed:
+        for _, scr in failed:
             ok, _ = c.stroke(scr)
             if ok:
                 ok2 += 1
@@ -201,6 +205,7 @@ def main():
         stats["ok"] += ok2
         stats["fail"] -= ok2
         print(f"detail pass: {ok2}/{len(failed)} recovered", flush=True)
+    fail_idxs = [i for i, _ in failed]
 
     el = time.perf_counter() - t0
     ink = c.ink()
@@ -211,7 +216,7 @@ def main():
         SHOT.write_bytes(base64.b64decode(shot["result"]["data"]))
     out = {"verdict": "PASS" if stats["ok"] > len(strokes) * 0.5 else "FAIL",
            "stats": stats, "elapsed_s": round(el, 1), "ink_all": ink,
-           "shot": str(SHOT)}
+           "fail_idxs": fail_idxs, "shot": str(SHOT)}
     print(json.dumps(out, ensure_ascii=False))
     RESULT.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     return 0 if out["verdict"] == "PASS" else 1

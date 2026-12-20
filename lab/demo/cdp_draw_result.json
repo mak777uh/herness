@@ -2,11 +2,15 @@
  "verdict": "PASS",
  "stats": {
   "strokes": 322,
-  "ok": 317,
-  "fail": 5,
-  "retry": 5
+  "ok": 321,
+  "fail": 1,
+  "retry": 1,
+  "detail_ok": 0
  },
- "elapsed_s": 36.1,
- "ink_all": 9571,
+ "elapsed_s": 31.8,
+ "ink_all": 9591,
+ "fail_idxs": [
+  261
+ ],
  "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\cdp_draw_final.png"
 }
