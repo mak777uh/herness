@@ -1,0 +1,23 @@
+{
+  "task":"T-573",
+  "verdict":"PARTIAL",
+  "date":"2026-12-20",
+  "scope":"Read-only primary-fact reuse and bounded local availability metadata probe. No installation or UI benchmark.",
+  "local_observations":{
+    "windows_release":"11",
+    "process_names_seen":["DeepSeek Harness.exe","dsh-cua-windows.exe","dsh-cua-animator.exe"],
+    "installed_dsh_asar_exists":true,
+    "generic_entrypoints_absent":["dl","dsh","dsh.cmd","dsh.ps1","computer-use","hcu","go"],
+    "python_modules_absent":["uiautomation","comtypes","pywinauto","win32com","mcp","windows_use","windows_mcp","hcu_sdk","stateact"],
+    "cuiautomation2_clsid":"{ff48dba4-60ef-4201-aa87-54103eef594e}",
+    "coinitializeex":"0x0","clsidfromstring":"0x0","cocreateinstance":"0x80040154","windows_error":-2147221164,"com_error":"REGDB_E_CLASSNOTREG",
+    "localhost_tcp_metadata":[10035,10035,10035,10035],"tcp_identity":"none; not evidence of live service",
+    "installed_hcu_or_dmi_or_stateact_executably_verified":false,"task_success_measured":false,"uia_available_verified":false,
+    "raw_com_interpretation":"The particular standard CUIAutomation2 instantiation failed with class-not-registered in this Python process. Does not refute existence of another UIA support path in app helper; exact matching isolation not attempted."
+  },
+  "evidence_manifest_reused":"lab/tasks/T-567-evidence/sources.json",
+  "additional_primary_requests":0,
+  "not_done":["No UIA/tree/Win32 live query, no clicks/typing, no real app fixture","No installs or new venvs","No empirical latency or task-cost measurement between candidates"],
+  "reference":"docs/nexus/AV-R3-BASELINE-AUDIT.md",
+  "report":"lab/reports/T-573-av-r3-baseline-audit.md"
+}

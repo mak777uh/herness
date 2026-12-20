@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:52:45Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:59:20Z`.
 
 ## Сводка
 - всего задач: 271
-- open: 0; active: 9; blocked: 63; done: 199
+- open: 0; active: 4; blocked: 63; done: 204
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,12 +20,7 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged · owner: executor-code · status: claimed
-- `T-566` — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only) · owner: executor-code · status: claimed
-- `T-572` — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready) · owner: executor-code · status: claimed
-- `T-573` — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers · owner: executor-research · status: claimed
 - `T-574` — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline · owner: executor-ui · status: claimed
-- `T-575` — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests · owner: executor-code · status: claimed
-- `T-576` — AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario · owner: executor-research · status: claimed
 - `T-577` — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
@@ -159,6 +154,11 @@
 
 ## Закрытые (последние)
 
+- `T-575` — PASS · 2026-12-20T01:59:20Z — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests
+- `T-572` — PASS · 2026-12-20T01:59:19Z — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready)
+- `T-566` — PASS · 2026-12-20T01:59:18Z — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only)
+- `T-576` — PARTIAL · 2026-12-20T01:58:32Z — AV-METRICS (P1 research): episode token-cost model TPD(A0) vs TPD(A1+deltas) with real tokenizer if available/estimates labelled; byte-vs-token economics doc + synthetic scenario
+- `T-573` — PARTIAL · 2026-12-20T01:54:16Z — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers
 - `T-567` — PASS · 2026-12-20T01:52:45Z — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close
 - `T-571` — PARTIAL · 2026-12-20T01:52:29Z — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn
 - `T-570` — PARTIAL · 2026-12-20T01:49:00Z — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy
@@ -174,11 +174,6 @@
 - `T-558` — PASS · 2026-12-20T01:20:21Z — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution
 - `T-556` — PASS · 2026-12-20T01:19:02Z — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns
 - `T-555` — PASS · 2026-12-20T01:18:54Z — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop
-- `T-554` — PASS · 2026-12-20T01:18:13Z — NEXUS-01 lane scaffold (P2 code): machine-readable lane registry + synthetic fixture validator for contracts/events/evidence classes
-- `T-552` — PARTIAL · 2026-12-20T01:14:13Z — P1 ui: diagnose real encoding of WSL check_room stderr — T-549 CP866 fallback did not change frame (byte-identical); capture raw bytes via temporary debug file, detect UTF-8-with-invalid/UTF-16/CP1251/CP437/BAT OEM 866 by content; fix correct decoder or sanitize non-decodable output; verify readable frame
-- `T-553` — PASS · 2026-12-20T01:11:32Z — NEXUS-01 discrepancy benchmark design (P1 research): preregistered planted-perturbation protocol for A0 screenshot-CUA vs A1 UIA-tree
-- `T-549` — PARTIAL · 2026-12-20T00:57:59Z — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame
-- `T-546` — PARTIAL · 2026-12-20T00:57:34Z — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
 
 ## Stuck-guard
 

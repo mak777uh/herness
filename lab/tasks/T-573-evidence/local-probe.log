@@ -1,0 +1,69 @@
+platform win32 11
+PATH dl None
+PATH dsh None
+PATH dsh.cmd None
+PATH dsh.ps1 None
+PATH node C:\Program Files\nodejs\node.EXE
+PATH npm C:\Program Files\nodejs\npm.CMD
+PATH pnpm None
+PATH python C:\Users\Admin\AppData\Local\Microsoft\WindowsApps\python.EXE
+PATH uv C:\Users\Admin\.local\bin\uv.EXE
+PATH uvx C:\Users\Admin\.local\bin\uvx.EXE
+PATH go None
+PATH computer-use None
+PATH hcu None
+PATH stateact None
+PYMODULE uiautomation False 
+PYMODULE comtypes False 
+PYMODULE pywinauto False 
+PYMODULE win32com False 
+PYMODULE comtypes.client False 
+PYMODULE mcp False 
+PYMODULE windows_use False 
+PYMODULE windows_mcp False 
+PYMODULE windows_mcp False 
+PYMODULE hcu_sdk False 
+PYMODULE stateact False 
+PYMODULE tiktoken False 
+PYMODULE pypdf False 
+python C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe
+install dir C:\Users\Admin\AppData\Local\Programs\DeepSeek Harness C:\Users\Admin\AppData\Local\Programs\DeepSeek Harness\resources\app.asar exists True resources ['app-update.yml', 'app.asar', 'app.asar.unpacked', 'default_app.asar', 'elevate.exe', 'icon.png', 'runtime', 'tray.ico']
+ENV DL unset
+ENV DSH unset
+ENV DSH_HOME set
+ENV APPDATA C:\Users\Admin\AppData\Roaming
+ENV LOCALAPPDATA C:\Users\Admin\AppData\Local
+ENV TEMP C:\Users\Admin\AppData\Local\Temp
+PROCESSES
+"msedgewebview2.exe","10764","Console","1","49В 708 K"
+"msedgewebview2.exe","10888","Console","1","2В 620 K"
+"msedgewebview2.exe","11948","Console","1","23В 176 K"
+"msedgewebview2.exe","11956","Console","1","8В 960 K"
+"msedgewebview2.exe","12140","Console","1","6В 016 K"
+"msedgewebview2.exe","6820","Console","1","26В 100 K"
+"msedgewebview2.exe","19036","Console","1","56В 484 K"
+"msedgewebview2.exe","19196","Console","1","2В 616 K"
+"msedgewebview2.exe","18664","Console","1","37В 104 K"
+"msedgewebview2.exe","18844","Console","1","20В 000 K"
+"msedgewebview2.exe","18680","Console","1","5В 132 K"
+"msedgewebview2.exe","18532","Console","1","64В 212 K"
+"DeepSeek Harness.exe","4900","Console","1","155В 320 K"
+"DeepSeek Harness.exe","16840","Console","1","253В 088 K"
+"DeepSeek Harness.exe","27964","Console","1","57В 692 K"
+"DeepSeek Harness.exe","29300","Console","1","707В 612 K"
+"DeepSeek Harness.exe","28388","Console","1","1В 365В 536 K"
+"DeepSeek Harness.exe","14592","Console","1","50В 016 K"
+"dsh-cua-windows.exe","23416","Console","1","34В 384 K"
+"dsh-cua-windows.exe","25060","Console","1","120В 592 K"
+"DeepSeek Harness.exe","26660","Console","1","34В 044 K"
+"DeepSeek Harness.exe","8768","Console","1","33В 228 K"
+"DeepSeek Harness.exe","27700","Console","1","51В 224 K"
+"dsh-cua-animator.exe","25068","Console","1","103В 796 K"
+"DeepSeek Harness.exe","15404","Console","1","81В 064 K"
+"DeepSeek Harness.exe","31284","Console","1","145В 376 K"
+"DeepSeek Harness.exe","22456","Console","1","171В 012 K"
+LOCAL_SOCKET_METADATA [(62029, 10035), (8000, 10035), (9222, 10035), (8554, 10035)] not an app identity
+CoInitializeEx HRESULT 0x0
+CLSIDFromString 0x0
+COM probe exception OSError [WinError -2147221164] Класс не зарегистрирован
+END INSTALL/COM PROBE — no UIA tree, no app titles, no input

@@ -1,0 +1,10 @@
+{
+  "scope": "Synthetic, not measured provider calls or bytes of L0/L1/L2/L3 assets; numbers are arbitrary model inputs, no tokenizer run.",
+  "steps": [
+    {"step": 1, "bytes": 12276, "tokens_tiktoken": null, "vision_tokens_estimate": 1178},
+    {"step": 2, "bytes": 2039, "tokens_tiktoken": null, "vision_tokens_estimate": null},
+    {"step": 3, "bytes": 2039, "tokens_tiktoken": null, "vision_tokens_estimate": null},
+    {"step": 4, "bytes": 2039, "tokens_tiktoken": null, "vision_tokens_estimate": null},
+    {"step": 5, "bytes": 2039, "tokens_tiktoken": null, "vision_tokens_estimate": null}
+  ]
+}

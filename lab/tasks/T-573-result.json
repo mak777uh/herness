@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Read-only process and COM metadata availability audit; no UI actions, writes or runtime changes.",
+  "agent_note":"No change: primary-source facts and local availability are research only, do not modify live tools or defaults.",
+  "reason":"Bounded primary-source baseline audit written using T-567 evidence manifest: running harness/cua process names seen; generic HCU/DMI/StateAct entrypoints not present. Primary Windows CUIAutomation2 CLSID CoCreateInstance failed REGDB_E_CLASSNOTREG 0x80040154. Recommends suitable already-installed DSH temp fixture and state-first baseline only after explicit scoped test. UIA availability not verified and no actual benchmark run.",
+  "limitations":"Read-only Phase 0 metadata only. No live UIA tree or benchmark, installations or venv trials. Probe result does not exclude another UIA path or prove the running desktop helper cannot operate. Exact cost estimates unmeasured. No repeated public requests; reused T-567 manifest.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-R3-BASELINE-AUDIT.md","sha256":"9914a1afbcba75cd247519dc09ec60aca966afcc7388d0e6931168ab5b165697"},
+    {"kind":"file","ref":"lab/tasks/T-573-evidence/local-probe.log","sha256":"12ca81072908f7e5b5a2a3961b14f65a2310a7b436910a5258f0c27ad8f3423e"},
+    {"kind":"file","ref":"lab/tasks/T-573-evidence/probe_availability.py","sha256":"f572330e0f880ecb1376958f605473daadc79b229e7246951e6c0591e2541821"},
+    {"kind":"file","ref":"lab/tasks/T-573-evidence/summary.json","sha256":"5ba9071894ae3b15f886192fd115868c806a7216a7c4a06f6b4509959d54b7f8"}
+  ]
+}

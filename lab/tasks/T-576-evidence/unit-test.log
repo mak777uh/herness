@@ -1,0 +1,22 @@
+test_a0_full_repeated_each_decision (tests.test_av_token_cost.EpisodeArithmetic.test_a0_full_repeated_each_decision) ... ok
+test_cost_ranges_scenarios_diverge (tests.test_av_token_cost.EpisodeArithmetic.test_cost_ranges_scenarios_diverge) ... ok
+test_decisions_denominator_never_hidden (tests.test_av_token_cost.EpisodeArithmetic.test_decisions_denominator_never_hidden) ... ok
+test_deltas_count_n_minus_one (tests.test_av_token_cost.EpisodeArithmetic.test_deltas_count_n_minus_one) ... ok
+test_duplicate_input_step_not_silent (tests.test_av_token_cost.EpisodeArithmetic.test_duplicate_input_step_not_silent) ... ok
+test_missing_resync_cost_is_unknown_not_zero (tests.test_av_token_cost.EpisodeArithmetic.test_missing_resync_cost_is_unknown_not_zero) ... ok
+test_missing_tokens_not_bytes_substitution (tests.test_av_token_cost.EpisodeArithmetic.test_missing_tokens_not_bytes_substitution) ... ok
+test_mock_example_marks_missing_tiktoken_unknown (tests.test_av_token_cost.EpisodeArithmetic.test_mock_example_marks_missing_tiktoken_unknown) ... ok
+test_n_1_does_not_repeat_initial_view (tests.test_av_token_cost.EpisodeArithmetic.test_n_1_does_not_repeat_initial_view) ... ok
+test_n_first_each (tests.test_av_token_cost.EpisodeArithmetic.test_n_first_each) ... ok
+test_negative_bytes_and_booleans_invalid (tests.test_av_token_cost.EpisodeArithmetic.test_negative_bytes_and_booleans_invalid) ... ok
+test_nonuniform_requires_explicit_model (tests.test_av_token_cost.EpisodeArithmetic.test_nonuniform_requires_explicit_model) ... ok
+test_overhead_once_tool_and_retry_all_included (tests.test_av_token_cost.EpisodeArithmetic.test_overhead_once_tool_and_retry_all_included) ... ok
+test_real_counter_numbers_only_from_input (tests.test_av_token_cost.EpisodeArithmetic.test_real_counter_numbers_only_from_input) ... ok
+test_resync_counts_full_view_not_only_delta (tests.test_av_token_cost.EpisodeArithmetic.test_resync_counts_full_view_not_only_delta) ... ok
+test_tiling_model_is_assumption_not_provider_count (tests.test_av_token_cost.EpisodeArithmetic.test_tiling_model_is_assumption_not_provider_count) ... ok
+test_unknown_vision_tokens_remains_unknown (tests.test_av_token_cost.EpisodeArithmetic.test_unknown_vision_tokens_remains_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.002s
+
+OK

@@ -1,0 +1,22 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "ui_note":"Pure synthetic accounting and research document; no UI/runtime changed or observed.",
+  "agent_impact":"yes",
+  "agent_note":"New non-wired pure helper defines explicit episode arithmetic and missing-token handling; tool is not integrated into any live route.",
+  "agent_evidence":[
+    "contract: tools/av_token_cost.py takes explicit step bytes and nullable token counts; TPD=(initial+subsequent costs)/decisions, with tool/retry/resync explicit; missing token values return UNKNOWN not zero or byte substitution",
+    "positive: unittest tests.test_av_token_cost rc0 17 tests includes first-view once, N-first formula, explicit decisions denominator, observed caller counts, vision/sensitivity arithmetic",
+    "negative: rejects duplicate steps, boolean/negative counts, missing resync cost raises UNKNOWN; missing vision is null/UNKNOWN; synthetic scenario explicitly inputs_unmeasured",
+    "scope: design/research helper only; no runtime binding, tokenizer installation or real provider call; N=5/20/50 grid is illustrative arithmetic with no win claim"
+  ],
+  "reason":"Bounded research slice: docs/nexus/AV-TOKEN-ECONOMICS-R0.md, tools/av_token_cost.py, tests/test_av_token_cost.py and labeled JSON model grid. 17/17 arithmetic/validation tests rc0. Episode TPD includes repeated views, overhead, retries and resync; compares full-vision and retained-text illustrative policy costs, with unknowns explicit. No empirical or victory claims.",
+  "limitations":"Not measured with tiktoken, real models, screenshots, context packing, cache rules or codec-byte output. Sample byte counts are synthetic sentinel inputs not evidence. Native cost comparison depends on actual provider accounting and real episode data; research partial for empirical target only, not scope acceptance.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-TOKEN-ECONOMICS-R0.md","sha256":"43277d8070e04c18fb5867798ec0b3b0c94f91c6ce5e1c5ccfeb3e5072ff1db8"},
+    {"kind":"file","ref":"tools/av_token_cost.py","sha256":"473f25e1742420378b16c123e8791e38c66b760483713eb251de3b93ee1f84b9"},
+    {"kind":"file","ref":"tests/test_av_token_cost.py","sha256":"bec9692ef4a00ed50c1b954ea9bc8f37872639ab90137bc06a595fb5942dfe75"},
+    {"kind":"test","ref":"lab/tasks/T-576-evidence/unit-test.log","rc":0,"sha256":"03bec11f7ebcb0b9ab3e70f41b583e3397270efe6e8d4e1d87d7e682140f9b0c"},
+    {"kind":"file","ref":"lab/tasks/T-576-evidence/model-grid.json","sha256":"de684b2aa343ad4548e4e3cef46fdc7ec05d8c4e62d3d7790532682c8008a458"}
+  ]
+}
