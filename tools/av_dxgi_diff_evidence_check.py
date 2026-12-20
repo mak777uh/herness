@@ -1,0 +1,7 @@
+"""T-629 offline numeric evidence/PNG-role audit. Reads only own small UI crops and metadata; no desktop capture."""
+from pathlib import Path
+import json,hashlib,struct,sys
+ROOT=Path(__file__).resolve().parents[1];E=ROOT/'lab/tasks/T-629-evidence';d=json.loads((E/'dxgi-diff-summary.json').read_text(encoding='utf8'));r=d['changed_region_full'];p=d['changed_region_printwindow'];assert len(r)==18 and len(p)==18;assert d['match']['dxgi_vs_printwindow_same_known_roi']==[3,4,9];assert d['match']['changed_own_roi_pixel_inequality']==[3,4,9];assert d['match']['full_bbox_equals_printwindow_bbox']==[];assert d['frames']==18 and d['nonnull']==18;assert d['cached_semantics']['source_verified'] is True;assert d['cached_semantics']['latest_ticks_for_real_new_frames']==[None];assert d['geometry']['own_bounds']==[33,62,683,212];assert not any(x.suffix.lower() in ('.bmp','.tif','.tiff','.jpg','.jpeg','.webp','.npy','.npz','.raw','.mp4','.avi') for x in E.rglob('*') if x.is_file());
+for f in sorted((E/'measured').glob('*.png')):
+ data=f.read_bytes();assert data.startswith(b'\x89PNG\r\n\x1a\n');w,h=struct.unpack('>II',data[16:24]);assert (w,h)==(650,150);print('own crop',f.name,w,h,hashlib.sha256(data).hexdigest())
+print('PASS strict numeric outer/own-roi evidence, current timings',[(k,v['n'],v['p50_ms']) for k,v in d['timings_ms'].items()]);print('summary sha256',hashlib.sha256((E/'dxgi-diff-summary.json').read_bytes()).hexdigest())

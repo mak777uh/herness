@@ -1,0 +1,7 @@
+own crop own-dxgi-crop-00.png 650 150 e39c6e41bba56bf5b8f2a06ae5259bb7cb1f82c5adf748a2b8ad848085f1cc8a
+own crop own-dxgi-crop-01.png 650 150 e39c6e41bba56bf5b8f2a06ae5259bb7cb1f82c5adf748a2b8ad848085f1cc8a
+own crop own-dxgi-crop-02.png 650 150 e39c6e41bba56bf5b8f2a06ae5259bb7cb1f82c5adf748a2b8ad848085f1cc8a
+own crop own-pw-frame-00.png 650 150 698116bd63b5752c5b2edc8fe385861bd0939446ba44fb239cdd166944990212
+own crop own-pw-frame-01.png 650 150 698116bd63b5752c5b2edc8fe385861bd0939446ba44fb239cdd166944990212
+PASS strict numeric outer/own-roi evidence, current timings [('dxgi_grab', 18, 7.7211), ('printwindow_full_frame', 18, 21.4316), ('dxgi_full_rgb_diff', 17, 82.3909), ('printwindow_local_rgb_diff', 17, 3.307)]
+summary sha256 1b86bffbe940c96e46b98e5eefe80452924b7a8dcba5829af25fa63e17f10aea
