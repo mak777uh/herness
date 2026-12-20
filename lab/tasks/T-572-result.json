@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_r3_fixture.py temp CSV->XLSX fixture (stdlib zip/xml writer, exact sha256 inventory, independent aggregates) + core/agentview_finish.py Independent Finish Gate (read-only zipfile/ElementTree reader of formulas and cached values; verify_goal PASS/CONTRADICTED/UNKNOWN/PARTIAL with receipt sha256); 15 tests OK x2 incl. cached-right/formula-wrong, missing formula, wrong path, source changed, missing file/evidence, self-claim refusal.",
+  "limitations": "Minimal single-sheet workbook; formula check is textual (normalised) not recalculation, cached value verified separately; forbidden-effect evidence supplied by caller dict; no office software/GUI/network.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-572-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "5a7e3469ec59c040754752db571801be89a1d871988a0f45c498566af0a535f9"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-572-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "2767468266c31fffc790321d24a9895506b8cd07fa983679139c2313e9d534d7"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_r3_fixture.py",
+      "sha256": "54ea458af196321c39aa93751ceb65e50025f8f9fe459920de5286eed6a7ec7e"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agentview_finish.py",
+      "sha256": "73b824b41b24c457e17bdffe8881f899bd6c850b844c1007a706e01bda896e79"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_r3_fixture.py",
+      "sha256": "03eebc45ff6316194d691de5fca29d002c2fad2392f3b944244e315c206866d4"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-R3-FIXTURE-R0.md",
+      "sha256": "afbffd5bcd24dc74177f0d0bf982479bf9ff3fda7e2c49f8701defc728cfbd3f"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-572-av-r3-fixture.md",
+      "sha256": "a9f84d76979a5c0b68e14b9e2df0e739be417cd44295aa9b4dcd5cd639edc5d3"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "CSV->XLSX temp fixture and independent Finish Gate; docs/nexus/AV-R3-FIXTURE-R0.md.",
+  "agent_evidence": [
+    "contract: temp fixture + pure read-only Finish Gate zipfile/xml",
+    "positive: python -B -m unittest tests.test_av_r3_fixture -v -> Ran 15 tests OK rc0 twice",
+    "negative: displayed value right but formula wrong -> CONTRADICTED; missing formula -> CONTRADICTED; source sha changed -> invariant CONTRADICTED; missing file/unreadable zip -> typed refusal; self-claim -> UNKNOWN"
+  ]
+}

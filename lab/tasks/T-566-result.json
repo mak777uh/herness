@@ -1,0 +1,46 @@
+{
+  "verdict": "PASS",
+  "reason": "Pure stdlib Outcome-First core core/agentview_task.py: TaskContract agentview.task.v1 (goal/invariants/constraints with ten typed states + origin provenance, authority not grantable by agent_inferred), TaskLedger (CAS revisions, evidence-promotion guard, cross-source conflicts, invalidation/expiry, JSON restore, receipts), Independent Finish Gate (ignores executor self-report/model facts; PASS only with independent direct/observed facts; missing evidence UNKNOWN; contradiction dominates; receipt with sha256), Intent schema (ensure idempotent vs invoke needing idempotency key+approval, blind-retry guard); docs; 23 tests OK x2.",
+  "limitations": "Pure evaluation layer: facts are supplied by caller adapters (filesystem gate is core/agentview_finish.py T-572); no intent execution or persistence beyond JSON; only conservative risk profile differentiated; no second journal/TaskBoard/policy; no network/GUI.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-566-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "7c52a3f6cceef860195b703f0146456a32063a45c22d62af55069e639b6c9501"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-566-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "7c52a3f6cceef860195b703f0146456a32063a45c22d62af55069e639b6c9501"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agentview_task.py",
+      "sha256": "4dff00868be3b0a148c2c624c6aa31489ae2be0c085880ec7b9501a5ff076543"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agentview_task.py",
+      "sha256": "a08f1064769234b756142a1379b4c8b999a7e8703a53566fa61efaaf741dd8e8"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-R3-TASK-CONTRACT-R0.md",
+      "sha256": "2af73354e403ca0dbfd647891a4bdead803d4954d4f42786ceda180b10671638"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-566-agentview-task.md",
+      "sha256": "3e090a3a06e567edd1ddd4217ef275327a0659b71b7a008ec42e61b52df77ca6"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Task Contract/Finish Gate core for agents; docs/nexus/AGENT-VIEW-R3-TASK-CONTRACT-R0.md; no runtime wiring.",
+  "agent_evidence": [
+    "contract: agentview.task.v1 + TaskLedger + finish_gate + receipts + intent schema",
+    "positive: python -B -m unittest tests.test_agentview_task -v -> Ran 23 tests OK rc0 twice",
+    "negative: invariant violated -> CONTRADICTED; self-report without evidence -> UNKNOWN; expired/unknown facts not evidence; evidence promotion without new observation refused; blind retry of irreversible invoke refused; agent_inferred authority refused"
+  ]
+}

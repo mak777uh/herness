@@ -1,0 +1,23 @@
+test_area_question_ignores_unknowns_outside_area (tests.test_agent_view_voi.VoiTests.test_area_question_ignores_unknowns_outside_area) ... ok
+test_budget_bytes_exhaustion (tests.test_agent_view_voi.VoiTests.test_budget_bytes_exhaustion) ... ok
+test_budget_ms_exhaustion_skips_expensive_probes (tests.test_agent_view_voi.VoiTests.test_budget_ms_exhaustion_skips_expensive_probes) ... ok
+test_covered_by_view_suppresses_plan_for_answered_find (tests.test_agent_view_voi.VoiTests.test_covered_by_view_suppresses_plan_for_answered_find) ... ok
+test_deterministic_ordering_and_receipt_hash (tests.test_agent_view_voi.VoiTests.test_deterministic_ordering_and_receipt_hash) ... ok
+test_fixture_session_unknown_and_costs_weights (tests.test_agent_view_voi.VoiTests.test_fixture_session_unknown_and_costs_weights) ... ok
+test_inferred_only_hits_do_not_cover (tests.test_agent_view_voi.VoiTests.test_inferred_only_hits_do_not_cover) ... ok
+test_malformed_unknown_entries_skipped_not_crash (tests.test_agent_view_voi.VoiTests.test_malformed_unknown_entries_skipped_not_crash) ... ok
+test_no_unknowns_gives_empty_plan_and_receipt (tests.test_agent_view_voi.VoiTests.test_no_unknowns_gives_empty_plan_and_receipt) ... ok
+test_question_validation_errors (tests.test_agent_view_voi.VoiTests.test_question_validation_errors) ... ok
+test_receipt_shape_and_no_execution_fields (tests.test_agent_view_voi.VoiTests.test_receipt_shape_and_no_execution_fields) ... ok
+test_stale_snapshot_does_not_count_as_covered (tests.test_agent_view_voi.VoiTests.test_stale_snapshot_does_not_count_as_covered) ... ok
+test_string_question_becomes_has_text_over_window (tests.test_agent_view_voi.VoiTests.test_string_question_becomes_has_text_over_window) ... ok
+test_text_question_boosts_ocr_and_canvas_boosts_vision (tests.test_agent_view_voi.VoiTests.test_text_question_boosts_ocr_and_canvas_boosts_vision) ... ok
+test_unknown_area_parsed_from_node_or_area_string (tests.test_agent_view_voi.VoiTests.test_unknown_area_parsed_from_node_or_area_string) ... ok
+test_unknown_cost_not_chosen_but_other_probes_still_planned (tests.test_agent_view_voi.VoiTests.test_unknown_cost_not_chosen_but_other_probes_still_planned) ... ok
+test_unknown_with_area_produces_priced_ranked_plan (tests.test_agent_view_voi.VoiTests.test_unknown_with_area_produces_priced_ranked_plan) ... ok
+test_zero_cost_probe_refused (tests.test_agent_view_voi.VoiTests.test_zero_cost_probe_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.010s
+
+OK

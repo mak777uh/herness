@@ -1,0 +1,20 @@
+test_direct_error_paths_and_helper_guards (tests.test_av_r3_fixture.FixtureTests.test_direct_error_paths_and_helper_guards) ... ok
+test_fixture_files_and_inventory_exact (tests.test_av_r3_fixture.FixtureTests.test_fixture_files_and_inventory_exact) ... ok
+test_negative_cached_value_right_but_formula_wrong_is_contradicted (tests.test_av_r3_fixture.FixtureTests.test_negative_cached_value_right_but_formula_wrong_is_contradicted) ... ok
+test_negative_forbidden_side_effect_observed (tests.test_av_r3_fixture.FixtureTests.test_negative_forbidden_side_effect_observed) ... ok
+test_negative_formula_cell_missing_value_right_is_contradicted (tests.test_av_r3_fixture.FixtureTests.test_negative_formula_cell_missing_value_right_is_contradicted) ... ok
+test_negative_missing_file_and_missing_evidence (tests.test_av_r3_fixture.FixtureTests.test_negative_missing_file_and_missing_evidence) ... ok
+test_negative_self_claim_without_evidence_refused (tests.test_av_r3_fixture.FixtureTests.test_negative_self_claim_without_evidence_refused) ... ok
+test_negative_source_changed_invariant_violated_goal_still_true (tests.test_av_r3_fixture.FixtureTests.test_negative_source_changed_invariant_violated_goal_still_true) ... ok
+test_negative_tampered_zip_file_is_typed_not_crash (tests.test_av_r3_fixture.FixtureTests.test_negative_tampered_zip_file_is_typed_not_crash) ... ok
+test_negative_wrong_path_is_contradicted (tests.test_av_r3_fixture.FixtureTests.test_negative_wrong_path_is_contradicted) ... ok
+test_negative_wrong_value_with_right_formula_is_contradicted (tests.test_av_r3_fixture.FixtureTests.test_negative_wrong_value_with_right_formula_is_contradicted) ... ok
+test_partial_when_only_some_required_checks_unknown (tests.test_av_r3_fixture.FixtureTests.test_partial_when_only_some_required_checks_unknown) ... ok
+test_positive_pass_with_full_independent_evidence (tests.test_av_r3_fixture.FixtureTests.test_positive_pass_with_full_independent_evidence) ... ok
+test_structural_reader_roundtrip_against_raw_xml (tests.test_av_r3_fixture.FixtureTests.test_structural_reader_roundtrip_against_raw_xml) ... ok
+test_xlsx_structure_reader_sees_formulas_and_cached_values (tests.test_av_r3_fixture.FixtureTests.test_xlsx_structure_reader_sees_formulas_and_cached_values) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.200s
+
+OK

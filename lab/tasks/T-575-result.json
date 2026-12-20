@@ -1,0 +1,46 @@
+{
+  "verdict": "PASS",
+  "reason": "Pure stdlib core/agent_view_voi.py static VOI planner + epistemic receipt: speculative (non-executing) candidates uia_refresh/ocr/grid/vision from unknowns (v1 snapshots and v2 draft entities/coverage.suggested_probe), priced costs table, heuristic expected_gain priors, cost_eff deterministic ranking, greedy budget_ms/bytes with skips, unknown/zero cost excluded, covered_by_view strong non-stale only, receipt_sha256; 18 tests OK x2; docs.",
+  "limitations": "Static heuristic only: gains/costs are priors, no probe is executed and no tool calls emitted; calibration of weights/thresholds pending (H-AV4). Tests build v1 snapshots via core/agent_view_v1.py frozen copy because lead's T-568 swapped core/agent_view.py to v2 draft; VOI code itself handles v2 shape (entities/coverage/unknowns dict).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-575-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "8211afe282fd9dad7058df717f4d181dadc1961735f675ac696214b7d07cc3d8"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-575-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "65137c59e817c9c3ade84d9b020c278cb074f5b6984a891771c568e0ecfee0b4"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_voi.py",
+      "sha256": "cded7e9fa28682ff5cbcd00e6844fe620e8fe8c1d90e499f22c06aa7f7bcdb2d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_voi.py",
+      "sha256": "a25b875f4022610c9e8535295a7c05d7ed655f3f0e407989456f78b39d3d7152"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-VOI-R0.md",
+      "sha256": "053c6dbebaf43f4b7b7852d0b959e35d0ce3b8f8a958308fb19986c5dbc3bc6b"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-575-agent-view-voi.md",
+      "sha256": "e155a9b463750ea80781ff2a614d9e01a88a00583b2704a3e1f25df0b40a211c"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Static VOI planner + epistemic receipt for Agent-View unknowns; docs/nexus/AGENT-VIEW-VOI-R0.md; no probe execution.",
+  "agent_evidence": [
+    "contract: plan_probes/epistemic_receipt over unknowns with costs table and budget",
+    "positive: python -B -m unittest tests.test_agent_view_voi -v -> Ran 18 tests OK rc0 twice",
+    "negative: no unknowns -> empty plan; zero budget -> no plan all skipped; unknown/zero cost not chosen; stale/inferred hits do not cover; invalid question -> ValueError"
+  ]
+}

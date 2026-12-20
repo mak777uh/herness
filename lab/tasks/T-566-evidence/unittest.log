@@ -1,0 +1,28 @@
+test_agent_inference_is_not_permission (tests.test_agentview_task.ContractTests.test_agent_inference_is_not_permission) ... ok
+test_contract_roundtrip_and_sha (tests.test_agentview_task.ContractTests.test_contract_roundtrip_and_sha) ... ok
+test_contract_validation_fail_closed (tests.test_agentview_task.ContractTests.test_contract_validation_fail_closed) ... ok
+test_requirement_states_are_ten_typed_values (tests.test_agentview_task.ContractTests.test_requirement_states_are_ten_typed_values) ... ok
+test_expired_fact_and_unknown_class_are_not_evidence (tests.test_agentview_task.GateTests.test_expired_fact_and_unknown_class_are_not_evidence) ... ok
+test_forbidden_side_effect_constraint (tests.test_agentview_task.GateTests.test_forbidden_side_effect_constraint) ... ok
+test_gate_is_deterministic_and_receipt_hash_stable (tests.test_agentview_task.GateTests.test_gate_is_deterministic_and_receipt_hash_stable) ... ok
+test_negative_goal_true_but_invariant_violated (tests.test_agentview_task.GateTests.test_negative_goal_true_but_invariant_violated) ... ok
+test_negative_missing_independent_evidence_is_unknown (tests.test_agentview_task.GateTests.test_negative_missing_independent_evidence_is_unknown) ... ok
+test_negative_wrong_format_and_wrong_target (tests.test_agentview_task.GateTests.test_negative_wrong_format_and_wrong_target) ... ok
+test_partial_when_some_required_verified_some_unknown (tests.test_agentview_task.GateTests.test_partial_when_some_required_verified_some_unknown) ... ok
+test_pass_when_all_required_checks_verified_by_independent_facts (tests.test_agentview_task.GateTests.test_pass_when_all_required_checks_verified_by_independent_facts) ... ok
+test_untracked_constraint_and_waiver_by_owner (tests.test_agentview_task.GateTests.test_untracked_constraint_and_waiver_by_owner) ... ok
+test_weak_evidence_does_not_verify_under_conservative_profile (tests.test_agentview_task.GateTests.test_weak_evidence_does_not_verify_under_conservative_profile) ... ok
+test_blind_retry_of_irreversible_invoke_refused (tests.test_agentview_task.IntentTests.test_blind_retry_of_irreversible_invoke_refused) ... ok
+test_ensure_idempotent_without_key_invoke_irreversible_needs_key_and_approval (tests.test_agentview_task.IntentTests.test_ensure_idempotent_without_key_invoke_irreversible_needs_key_and_approval) ... ok
+test_intent_primitives_schema (tests.test_agentview_task.IntentTests.test_intent_primitives_schema) ... ok
+test_append_latest_and_revision_cas (tests.test_agentview_task.LedgerTests.test_append_latest_and_revision_cas) ... ok
+test_conflicting_sources_recorded_not_silently_resolved (tests.test_agentview_task.LedgerTests.test_conflicting_sources_recorded_not_silently_resolved) ... ok
+test_evidence_class_never_promoted_without_new_observation (tests.test_agentview_task.LedgerTests.test_evidence_class_never_promoted_without_new_observation) ... ok
+test_invalidation_and_expiry (tests.test_agentview_task.LedgerTests.test_invalidation_and_expiry) ... ok
+test_json_restore_and_receipts (tests.test_agentview_task.LedgerTests.test_json_restore_and_receipts) ... ok
+test_receipt_rejects_unknown_verdict (tests.test_agentview_task.LedgerTests.test_receipt_rejects_unknown_verdict) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.008s
+
+OK
