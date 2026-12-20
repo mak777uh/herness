@@ -1,0 +1,30 @@
+{
+  "env_dir": "C:\\111\\env",
+  "providers": [
+    {
+      "api_key_ref": "secrets/bailian_key.txt",
+      "base_url": "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1/chat/completions",
+      "default_model": "deepseek-v4.1-flash-1214",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "id": "alibaba-token-plan",
+      "models": [
+        "deepseek-v4.1-flash-1214",
+        "deepseek-v4.1-flash-1017",
+        "deepseek-v4.1-flash",
+        "qwen3.8-max",
+        "qwen3.8-flash",
+        "qwen3.7-plus",
+        "qwen3.6-flash",
+        "qwen4-max"
+      ],
+      "note": "пути ключа/токена — относительно env_dir (HERNESS_ENV_DIR → env_dir из providers.json → C:\\111\\env по умолчанию); ключ не показывается в UI/логах; модель комнаты пока из accept-run.ps1 (E-010/task-7)",
+      "title": "Alibaba token-plan (DeepSeek/Qwen)",
+      "token_ref": "bridge-token.txt"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,28 @@
+2026-12-20 03:41:28 gui: старт root=C:\111\herness\lab\tasks\T-539-evidence\temp-home\root
+2026-12-20 03:41:28 gui: старт root=C:\111\herness\lab\tasks\T-539-evidence\temp-home\root cells=1 selected=0 bridge_ok=true
+2026-12-20 03:41:28 gui: readiness fast 0 ms cached=false (ok=false)
+2026-12-20 03:41:28 gui: мост ok (работает) за 1 ms
+2026-12-20 03:41:28 gui: readiness deep 1 ms ok=false problems=9 fp_match=true
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\accept-run.ps1
+2026-12-20 03:41:28 gui: комната: не найдено ядро комнаты: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\boot\vmlinuz-own-hardened2
+2026-12-20 03:41:28 gui: комната: нет манифеста комнаты: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\lab\room.json
+2026-12-20 03:41:28 gui: комната: нет musl-бинарника hs-core: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\target\x86_64-unknown-linux-musl\release\hs-core
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\build_room.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\make_initramfs.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\extract_journal.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\accept.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\host_journal.py
+2026-12-20 03:41:28 gui: readiness не ok — одна авто-перепроверка (D-67)
+2026-12-20 03:41:28 gui: повторная проверка комнаты/моста (в фоне)
+2026-12-20 03:41:28 gui: мост ok (работает) за 1 ms
+2026-12-20 03:41:28 gui: readiness deep 1 ms ok=false problems=9 fp_match=true
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\accept-run.ps1
+2026-12-20 03:41:28 gui: комната: не найдено ядро комнаты: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\boot\vmlinuz-own-hardened2
+2026-12-20 03:41:28 gui: комната: нет манифеста комнаты: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\lab\room.json
+2026-12-20 03:41:28 gui: комната: нет musl-бинарника hs-core: C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\core-rs\target\x86_64-unknown-linux-musl\release\hs-core
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\build_room.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\make_initramfs.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\extract_journal.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\accept.py
+2026-12-20 03:41:28 gui: комната: нет C:\111\herness\lab\tasks\T-539-evidence\temp-home\root\bin\host_journal.py
+2026-12-20 03:41:37 gui: снимок окна C:\111\herness\lab\tasks\T-539-evidence\shot-1024x768.png
