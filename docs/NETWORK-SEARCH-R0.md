@@ -7,6 +7,15 @@
 упоминание в `CLAIMS.md`. `ui_impact=no`; в этом срезе нет новых постоянных агентов, секретов,
 изменений установленного DSH или GUI.
 
+> **Helper status (T-528, 2026-12-20):** practitioner guide — `docs/WEB-SEARCH-HELPERS-STATUS-20261220.md`: which pure helpers exist, verified test counts, what is actually wired (only T-520 read-only facade + T-521 CLI), gaps. Runtime defaults unchanged; canonical wsr0 baseline remains red (8F/1E).
+
+## Где описаны и как проверить helper-ы
+
+Для ручной проверки без сети: `python bin/run_bridge_checks.py --out lab/tasks/T-535-evidence/bridge-checks.log` —
+один вход для **9 наборов, 69 проверок** (локально зелёный прогон; см. [заметку о раннере](BRIDGE-CHECKS-RUNNER.md)). Это не live-тест сети и не подключение helper-ов к runtime.
+
+Что из helper-ов существует, что проверено и что всё ещё не подключено — в [WEB-SEARCH-HELPERS-STATUS-20261220.md](WEB-SEARCH-HELPERS-STATUS-20261220.md). Снимок статуса следует читать с датой и ссылками на `lab/tasks/*-result.json`; после него прошли последующие проверки (например, T-525/T-526/T-531/T-533/T-536/T-535), поэтому таблицу T-528 не трактуйте как актуальный список открытых задач.
+
 ## Что даёт
 
 | Команда | Поведение |

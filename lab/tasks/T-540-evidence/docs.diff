@@ -1,0 +1,34 @@
+diff --git a/docs/BRIDGE-CHECKS-RUNNER.md b/docs/BRIDGE-CHECKS-RUNNER.md
+index 4ca85645..0ff087a6 100644
+--- a/docs/BRIDGE-CHECKS-RUNNER.md
++++ b/docs/BRIDGE-CHECKS-RUNNER.md
+@@ -16,3 +16,9 @@ module name (without `tests.` or `.py`) to `SUITES` in `bin/run_bridge_checks.py
+ Re-run the runner and update its expected count/schema contract tests if the suite
+ count changes. A missing/empty/error module fails the run, not a silent skip.
+ `T-537` contract checks: `tests/test_t535_runner_contract.py` (3 tests).
++
++## Where helper status lives / что готово
++
++See [web-search helper status, 2026-12-20](WEB-SEARCH-HELPERS-STATUS-20261220.md) and the
++short index in [NETWORK-SEARCH-R0](NETWORK-SEARCH-R0.md). The runner's green offline pass
++covers its named unit-test suites, not live network behavior or ToolRouter wiring.
+diff --git a/docs/NETWORK-SEARCH-R0.md b/docs/NETWORK-SEARCH-R0.md
+index 4f99b031..1994b5a6 100644
+--- a/docs/NETWORK-SEARCH-R0.md
++++ b/docs/NETWORK-SEARCH-R0.md
+@@ -7,6 +7,15 @@
+ упоминание в `CLAIMS.md`. `ui_impact=no`; в этом срезе нет новых постоянных агентов, секретов,
+ изменений установленного DSH или GUI.
+ 
++> **Helper status (T-528, 2026-12-20):** practitioner guide — `docs/WEB-SEARCH-HELPERS-STATUS-20261220.md`: which pure helpers exist, verified test counts, what is actually wired (only T-520 read-only facade + T-521 CLI), gaps. Runtime defaults unchanged; canonical wsr0 baseline remains red (8F/1E).
++
++## Где описаны и как проверить helper-ы
++
++Для ручной проверки без сети: `python bin/run_bridge_checks.py --out lab/tasks/T-535-evidence/bridge-checks.log` —
++один вход для **9 наборов, 69 проверок** (локально зелёный прогон; см. [заметку о раннере](BRIDGE-CHECKS-RUNNER.md)). Это не live-тест сети и не подключение helper-ов к runtime.
++
++Что из helper-ов существует, что проверено и что всё ещё не подключено — в [WEB-SEARCH-HELPERS-STATUS-20261220.md](WEB-SEARCH-HELPERS-STATUS-20261220.md). Снимок статуса следует читать с датой и ссылками на `lab/tasks/*-result.json`; после него прошли последующие проверки (например, T-525/T-526/T-531/T-533/T-536/T-535), поэтому таблицу T-528 не трактуйте как актуальный список открытых задач.
++
+ ## Что даёт
+ 
+ | Команда | Поведение |

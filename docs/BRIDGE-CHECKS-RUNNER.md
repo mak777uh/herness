@@ -16,3 +16,9 @@ module name (without `tests.` or `.py`) to `SUITES` in `bin/run_bridge_checks.py
 Re-run the runner and update its expected count/schema contract tests if the suite
 count changes. A missing/empty/error module fails the run, not a silent skip.
 `T-537` contract checks: `tests/test_t535_runner_contract.py` (3 tests).
+
+## Where helper status lives / что готово
+
+See [web-search helper status, 2026-12-20](WEB-SEARCH-HELPERS-STATUS-20261220.md) and the
+short index in [NETWORK-SEARCH-R0](NETWORK-SEARCH-R0.md). The runner's green offline pass
+covers its named unit-test suites, not live network behavior or ToolRouter wiring.

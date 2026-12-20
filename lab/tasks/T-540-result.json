@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "reason": "Docs-only section links a nine-suite/69-test offline verification entry and dated helper guide; both readme check and readability returned rc0, README skeleton untouched.",
+  "limitations": "Docs index only; dated helper status is historical snapshot, no live network/runtime/default change.",
+  "evidence": [
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-540-evidence/readme-check.log",
+      "sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-540-evidence/readme-readability.log",
+      "sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "docs/NETWORK-SEARCH-R0.md",
+      "sha256": "04f6fdd64848b90f871fda4400670383c87511b6eb16b1862be25dd8e1c089b9"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BRIDGE-CHECKS-RUNNER.md",
+      "sha256": "d612444d6253f6844a012c96158451adb74eb48c81ab438237112a991f8609fe"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-540-evidence/docs.diff",
+      "sha256": "ce1c7faad9afddf0d0079a1e1f0ba6a10ebb564d0107a03ea9ca1eb5d3f4288e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-540-EXECUTOR.md",
+      "sha256": "876acefef5b879877db7d5f7e62dd9e17ac4e19166933d8cf05f34631477759e"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Docs index for agent-facing offline bridge verification; no runtime or behavior changes.",
+  "agent_evidence": [
+    "contract: docs/NETWORK-SEARCH-R0.md short verification and status entry",
+    "positive: bin/readme_check.py rc0 and bin/readme_readability.py rc0",
+    "negative: dated historical T-528 snapshot warning and no live network claim",
+    "schema: README skeleton/numbers block unchanged; docs-only diff"
+  ]
+}
