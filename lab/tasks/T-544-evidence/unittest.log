@@ -1,0 +1,12 @@
+test_append_explicit_seq_verify_head_and_json (tests.test_journal_checkpoint_cli.CheckpointCLI.test_append_explicit_seq_verify_head_and_json) ... ok
+test_bad_cli_args_and_unkeyed_only_no_raw (tests.test_journal_checkpoint_cli.CheckpointCLI.test_bad_cli_args_and_unkeyed_only_no_raw) ... ok
+test_nonmonotonic_missing_and_bad_digest_do_not_modify (tests.test_journal_checkpoint_cli.CheckpointCLI.test_nonmonotonic_missing_and_bad_digest_do_not_modify) ... ok
+test_tamper_torn_missing_and_expected_mismatch_nonzero (tests.test_journal_checkpoint_cli.CheckpointCLI.test_tamper_torn_missing_and_expected_mismatch_nonzero) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.138s
+
+OK
+{"at": "cli", "event_digest": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed", "ok": true, "root": "d7424fdbe5119eb883f54f1b88680fbb6e145914b47970c7c2f49fc256c931ca", "seq": 1}
+{"at": "cli", "event_digest": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed", "ok": true, "root": "d7424fdbe5119eb883f54f1b88680fbb6e145914b47970c7c2f49fc256c931ca", "seq": 1}
+{"at": "cli", "event_digest": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3", "ok": true, "root": "3a01b4aca4dae45d79e9ba1483671d281e92e1401e30604ea71835201a2bba14", "seq": 2}

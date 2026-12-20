@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:36:59Z",
+"updated_at": "2026-12-20T00:41:35Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12348,26 +12348,39 @@
 "kind": "research",
 "goal": "From T-528 guide: add appendix in open-questions doc mapping questions 1-25 to helper modules/tasks (answered by pure prototype / partially / still open UNKNOWN) so external auditors see current coverage; relative or GitHub links; no claims beyond tests; docs-only.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
-"status": "claimed",
+"status": "done",
 "owner": "lead",
 "impact": 3,
 "cost": "M",
 "tie": 900,
 "created_at": "2026-12-20T00:22:43Z",
 "claimed_at": "2026-12-20T00:35:51Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:39:54Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md",
+"sha256": "1e1dee1f6a2f36a5240e08da5488942426ab207a1418dee8747a2cec70871388"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-530-evidence/commit-shortstat.txt",
+"sha256": "accd9e2857c4476f5ee4e682bba60c7601ff1b9fc7d8150d00d409cdbe7913ef"
+}
+],
+"limitations": "Статусы консервативные: ни один helper не заявлен как подключённый к runtime; вопросы 21-25 не сформулированы в исходном файле; численные тесты взяты из result-логов, не перепроверялись в этом слайсе.",
+"reason": "Добавлен раздел E к docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md — таблица статусов вопросов 1-20 (прототип/частично/UNKNOWN с задачами и модулями), вопросы 21-25 явно UNKNOWN, поскольку в исходном файле они не пронумерованы. Ссылки на docs/WEB-SEARCH-HELPERS-STATUS-20261220.md и результаты T-449..T-528.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Tests/docs/backend helper; no UI",
-"revision": 1
+"agent_impact": "no",
+"agent_note": "docs-only appendix; не влияет на runtime, поведение агентов и API — только навигационная статус-карта",
+"revision": 2
 },
 {
 "id": "T-531",
@@ -13004,13 +13017,75 @@
 "kind": "fix",
 "goal": "T-541 limitation: a valid shorter prefix or fully rehashed log passes verify() unless a trusted external expected_root/expected_seq is remembered. Add pure core/journal_anchor.py: Witness(expected_root, expected_seq, path optional) JSON file, pin(log) -> witness, verify_against_pinned(log, witness) -> ok/truncated (log last seq < expected_seq or root differs => fail), rejects rollback to prefix; tamper witness digest; deterministic temp tests; no runtime wiring/network/real keys. Docs note integration with T-541 CheckpointLog tail.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 830,
 "created_at": "2026-12-20T00:36:56Z",
 "claimed_at": "2026-12-20T00:36:59Z",
+"finished_at": "2026-12-20T00:40:01Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-542-evidence/unittest.log",
+"rc": 0,
+"sha256": "873048d3b08ba7544a9fd4c039c6fd146bef4d1c429eeda0b8798e547de0ca30"
+},
+{
+"kind": "file",
+"ref": "core/journal_anchor.py",
+"sha256": "b779a82d61eac626dec14a094c17a462e6e6f2c6c6188eff1fb0cb383ffbb6c7"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_anchor.py",
+"sha256": "01b7dbe461862d90d6dee2ee1011e2b07c364a245cd7b87fc9faa114cf2e50b3"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-CHECKPOINT-WITNESS-R0.md",
+"sha256": "4f616afc56efcaaa502ff38ccf49e145ff2c1d5203b3ec5d6312397b066282ad"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-542-EXECUTOR.md",
+"sha256": "44736da648523e41e5688f58f17555254f2ee1d463f080375053ba6aceab82c7"
+}
+],
+"limitations": "Not independent authenticated anchor; caller must preserve trusted witness outside untrusted writer control. Rewriting both log and sole witness undetected; local temp tests only.",
+"reason": "Local self-sealing Witness pins expected root and seq, verify_against_pinned rejects valid shorter prefix, rehashed different root and torn logs; keyed check supported; 10 tests green with T-541 regression. No runtime change.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"agent_impact": "yes",
+"agent_note": "Pure local rollback-detector helper for agent journal verification; no runtime wiring or permissions.",
+"agent_evidence": [
+"contract: docs/JOURNAL-CHECKPOINT-WITNESS-R0.md format/API/trust boundary",
+"positive: 5 witness controls and 5 checkpoint regressions pass; unchanged and extended chain typed",
+"negative: prefix rollback/full rehash, corrupt/torn log, tamper witness digest, wrong key/path mismatch",
+"schema: additive herness.journal-checkpoint.witness.v1; T-541 unchanged"
+],
+"revision": 2
+},
+{
+"id": "T-543",
+"title": "P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)",
+"kind": "fix",
+"goal": "Implement pure core/jsonl_atomic.py: AtomicJsonl(base): append_line(obj) with advisory lock (msvcrt/fcntl), fsync, reject non-newline terminated tail (no rewrite) like web_cache.append; read_valid_lines() skipping torn last line; truncate_torn_tail() optional explicit; deterministic threaded/process tests; docs; no runtime wiring.",
+"acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 830,
+"created_at": "2026-12-20T00:36:56Z",
+"claimed_at": "2026-12-20T00:41:35Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -13026,56 +13101,72 @@
 "revision": 1
 },
 {
-"id": "T-543",
-"title": "P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)",
-"kind": "fix",
-"goal": "Implement pure core/jsonl_atomic.py: AtomicJsonl(base): append_line(obj) with advisory lock (msvcrt/fcntl), fsync, reject non-newline terminated tail (no rewrite) like web_cache.append; read_valid_lines() skipping torn last line; truncate_torn_tail() optional explicit; deterministic threaded/process tests; docs; no runtime wiring.",
-"acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "open",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 830,
-"created_at": "2026-12-20T00:36:56Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend helper; no UI"
-},
-{
 "id": "T-544",
 "title": "P2 code: add checkpoint log command CLI bin/journal_checkpoint_cli.py — verify/append/head for local journal_checkpoint files with explicit --file; prints JSON, refuses non-monotonic; stub tests no secrets",
 "kind": "fix",
 "goal": "From T-541: expose core/journal_checkpoint.py through bin/journal_checkpoint_cli.py: verify <file> -> JSON {ok,count,last_seq,last_root}; head <file>; append <file> --digest ... --seq explicit; typed error; exit nonzero on tamper; tests temp files; no runtime integration/network.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "open",
-"owner": null,
+"status": "done",
+"owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 830,
 "created_at": "2026-12-20T00:36:56Z",
-"claimed_at": null,
-"finished_at": null,
+"claimed_at": "2026-12-20T00:40:03Z",
+"finished_at": "2026-12-20T00:41:32Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-544-evidence/unittest.log",
+"rc": 0,
+"sha256": "77ad7ae70596e31200fbb2816aa9d48defa8a2e5751c1e93cc746c67f46f6d6c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-544-evidence/regressions.log",
+"rc": 0,
+"sha256": "576fbe0af70223a14e08d6b7ba95da6bfa488b67fa4c4d9c1b30317aeee8863c"
+},
+{
+"kind": "file",
+"ref": "bin/journal_checkpoint_cli.py",
+"sha256": "2b5ea5b86905add5232602f3b400b93b0036344bd68a2680767a76860352c0e4"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_checkpoint_cli.py",
+"sha256": "2c9a1fb99b2d0ad49c14af2584b035443025b95036cdcb88c983d3c1ff2e8065"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-CHECKPOINT-CLI.md",
+"sha256": "9461c06181216b2faccad337e7788533c63a57f4e0a09dc09c83b03a10b0b5ef"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-544-EXECUTOR.md",
+"sha256": "f85a464d208bc9373c7f692e3aed4d30228d5d6e44df3dc0f5307824d852efb9"
+}
+],
+"limitations": "Unkeyed CLI only; standalone verify and head cannot detect structurally valid complete rehash or prefix rollback without external expected head. No runtime/network.",
+"reason": "Explicit path checkpoint CLI confirms append verified contiguous sequence, JSON verify summary and head, stays nonzero with typed failures on tamper/non-monotonic input; 4 CLI tests and 14 combined tests pass offline.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI"
+"ui_note": "Backend helper; no UI",
+"agent_impact": "yes",
+"agent_note": "Offline CLI verifying checkpoint logs for developers/agents; no runtime hooks or defaults changed.",
+"agent_evidence": [
+"contract: docs/JOURNAL-CHECKPOINT-CLI.md explicit --file and JSON schema",
+"positive: 4 CLI tests across append verify head JSON; combined 14 tests regression OK",
+"negative: nonmonotonic seq/bad digest/tamper/torn/reorder return nonzero and do not append; unknown key flag value not echoed",
+"schema: CLI wrapper only, checkpoint core and witness unchanged"
+],
+"revision": 2
 }
 ]
 }

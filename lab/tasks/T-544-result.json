@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Offline CLI verifying checkpoint logs for developers/agents; no runtime hooks or defaults changed.",
+  "agent_evidence": [
+    "contract: docs/JOURNAL-CHECKPOINT-CLI.md explicit --file and JSON schema",
+    "positive: 4 CLI tests across append verify head JSON; combined 14 tests regression OK",
+    "negative: nonmonotonic seq/bad digest/tamper/torn/reorder return nonzero and do not append; unknown key flag value not echoed",
+    "schema: CLI wrapper only, checkpoint core and witness unchanged"
+  ],
+  "reason": "Explicit path checkpoint CLI confirms append verified contiguous sequence, JSON verify summary and head, stays nonzero with typed failures on tamper/non-monotonic input; 4 CLI tests and 14 combined tests pass offline.",
+  "limitations": "Unkeyed CLI only; standalone verify and head cannot detect structurally valid complete rehash or prefix rollback without external expected head. No runtime/network.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-544-evidence/unittest.log",
+      "sha256": "77ad7ae70596e31200fbb2816aa9d48defa8a2e5751c1e93cc746c67f46f6d6c",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-544-evidence/regressions.log",
+      "sha256": "576fbe0af70223a14e08d6b7ba95da6bfa488b67fa4c4d9c1b30317aeee8863c",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "bin/journal_checkpoint_cli.py",
+      "sha256": "2b5ea5b86905add5232602f3b400b93b0036344bd68a2680767a76860352c0e4"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_journal_checkpoint_cli.py",
+      "sha256": "2c9a1fb99b2d0ad49c14af2584b035443025b95036cdcb88c983d3c1ff2e8065"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/JOURNAL-CHECKPOINT-CLI.md",
+      "sha256": "9461c06181216b2faccad337e7788533c63a57f4e0a09dc09c83b03a10b0b5ef"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-544-EXECUTOR.md",
+      "sha256": "f85a464d208bc9373c7f692e3aed4d30228d5d6e44df3dc0f5307824d852efb9"
+    }
+  ]
+}

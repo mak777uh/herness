@@ -1,0 +1,15 @@
+test_path_and_keyed_witness_without_plaintext (tests.test_journal_anchor.WitnessTests.test_path_and_keyed_witness_without_plaintext) ... ok
+test_pin_fields_roundtrip_and_missing_blank_log_refused (tests.test_journal_anchor.WitnessTests.test_pin_fields_roundtrip_and_missing_blank_log_refused) ... ok
+test_rollback_prefix_and_rehashed_full_chain_fail_against_witness (tests.test_journal_anchor.WitnessTests.test_rollback_prefix_and_rehashed_full_chain_fail_against_witness) ... ok
+test_torn_corrupt_and_bad_chain_result_invalid (tests.test_journal_anchor.WitnessTests.test_torn_corrupt_and_bad_chain_result_invalid) ... ok
+test_witness_digest_tamper_and_forged_object (tests.test_journal_anchor.WitnessTests.test_witness_digest_tamper_and_forged_object) ... ok
+test_append_chain_verify_and_external_head (tests.test_journal_checkpoint.CheckpointTests.test_append_chain_verify_and_external_head) ... ok
+test_hash_formula_deterministic_and_input_validation (tests.test_journal_checkpoint.CheckpointTests.test_hash_formula_deterministic_and_input_validation) ... ok
+test_keyed_verification_wrong_key_and_no_key_logged (tests.test_journal_checkpoint.CheckpointTests.test_keyed_verification_wrong_key_and_no_key_logged) ... ok
+test_mutation_truncation_deletion_reorder_rewrap (tests.test_journal_checkpoint.CheckpointTests.test_mutation_truncation_deletion_reorder_rewrap) ... ok
+test_rehashed_chain_without_independent_head_is_not_authenticated (tests.test_journal_checkpoint.CheckpointTests.test_rehashed_chain_without_independent_head_is_not_authenticated) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.388s
+
+OK

@@ -1,0 +1,7 @@
+# T-542: external checkpoint witness (local rollback detector)
+
+`core/journal_anchor.py::pin(CheckpointLog, path=None, save_to=None, key=None)` pins the last valid checkpoint root and seq into a JSON Witness. `Witness.save(path)` creates a new file exclusively (no overwrite), fsyncs; `Witness.load` rejects malformed/tampered canonical `witness_sha256`, missing fields, bad values. `verify_against_pinned(log, witness, key=..., pinned_log=...)` returns a typed `{ok,code,expected_seq,actual_seq,...}` result: valid unchanged or grown chain relative to the pinned prefix → `ok`; shorter → `truncated-or-rollback`; same seq but different root → `root-mismatch`; longer → `seq-ahead-of-witness`; invalid chain/torn JSON → `invalid-checkpoint-log`; optional informational witness path binding mismatch → `witness-path-mismatch`. Keyed checkpoint logs require the caller-held key to pin and verify; key is not written.
+
+**Trust boundary:** this is self-sealing, symmetric-file evidence, not a signed host anchor. A writer who can rewrite both log and the only witness can forge a new consistent witness and root. To catch rollback, preserve/copy the witness externally and verify against it; pin after successful verification and don't blindly replace the saved witness with the current untrusted log head.
+
+Tests: `python -m unittest tests.test_journal_anchor tests.test_journal_checkpoint -v` → documented run OK. Evidence in `lab/tasks/T-542-evidence/unittest.log`. No runtime wiring, real keys or network.
