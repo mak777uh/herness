@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:52:00Z",
+"updated_at": "2026-12-20T01:52:45Z",
 "tasks": [
 {
 "id": "T-566",
@@ -36,26 +36,55 @@
 "kind": "research",
 "goal": "Already mostly produced: docs/nexus/AUDIT-02-VERIFIED.md (20 rows A01–A20) + primary bodies/manifest lab/tasks/T-567-evidence. Finish the evidence-test repair, save exact sha256 manifest and residual [verify]; record PASS/PARTIAL honestly and close T-567. Findings to encode: github.com/deepseek-ai/deepseek-harness exists publicly with Computer Use/MCP guides (refutes old absence claim; not a host proof); DeepSeek-OCR ~10x is OCR text->vision-token ratio at 97% decoding precision, not desktop cost saving; OmniParser V2 60% = caption-model latency reduction; HCU/DMI/StateAct/Playwright MCP supported with limits.",
 "acceptance": "docs/nexus/AUDIT-02-VERIFIED.md + manifest present with source sha256; report/evidence/result; record-result and worklist; commit+push after green checks; honest PASS or PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1250,
 "created_at": "2026-12-20T01:28:41Z",
 "claimed_at": "2026-12-20T01:28:53Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:52:45Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-567-evidence/contract-check.log",
+"rc": 0,
+"sha256": "135bc2b995984b1c7d08a424dbd4ac30a4893dace9e7cc979399c8f582c65a6f"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AUDIT-02-VERIFIED.md",
+"sha256": "8aa2062ca381c0d2d0cf276ee43ba175e5e842178900191391a5e9c7b3d20efe"
+},
+{
+"kind": "file",
+"ref": "tests/test_audit_02_verification_contract.py",
+"sha256": "78d9081d53775a5893f52cb5961f8e0e6354639da448ba0435e5905ab27421c4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-567-evidence/sources.json",
+"sha256": "ad6cb5df32f87ef3dc801d0b09220a8f8e3d1f865a23ee1b4ab689d4662a98ab"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-567-audit-02-lit-verify.md",
+"sha256": "c0695f67b2cccf55548cfedcb7ca652fa7434ee8722c9b0f3e97ae4a3908aaf1"
+}
+],
+"limitations": "Abstract-level and documentation evidence only; no training, installation, runtime benchmark, vendor tokenizer/cost rules, security review or full original AUDIT-02 §A certification. Branch content can change; hashes pin captured bodies. The first fixture unit file tests/test_audit_02_verified.py and raw collection scripts are auxiliary, not shipped proof; final commit includes only report and new independent contract test. Lab evidence retained separately.",
+"reason": "T-567 PASS for the bounded AV-4B research scope only: docs/nexus/AUDIT-02-VERIFIED.md has 20 claim rows with primary URLs, dates, full retained-body SHA-256 digests and CONFIRMED/SCOPE-LIMITED/REFUTED/UNCONFIRMED [verify] distinctions. Public deepseek-ai/deepseek-harness docs identified at fetch; prior absence view refuted only for reviewed fetch. DeepSeek-OCR ~10x is author-reported text-to-vision-token OCR compression at 97% precision, not desktop cost saving; OmniParser V2 60% is caption-model latency. Tool and benchmark scope, variant totals and caveats stated. Five independent offline evidence-contract checks OK rc0. Original §A not available in full: residual propositions remain UNCONFIRMED.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "AGENT-VIEW/Outcome-first research & docs; no runtime changes.",
-"revision": 1,
+"ui_note": "Research documentation and read-only public source checks only; no runtime or desktop changes.",
+"agent_impact": "no",
+"agent_note": "Research-only documentation and source matrix; no change to live tools, settings or product defaults; does not influence implementation.",
+"revision": 2,
 "auto": true
 },
 {
@@ -90,26 +119,58 @@
 "kind": "fix",
 "goal": "Owner wants novice clarity. Review docs/nexus/AGENT-VIEW-PLAIN-RU.md, docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md, docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md and README.md: ensure all three plain-RU explainers are reachable from README (a short «С чего начать» docs list near «Сетевой поиск») and cross-linked; fix broken links/typos respecting README numbers block and contract; run bin/readme_check.py + bin/readme_readability.py rc0; add link-check test script/log in lab/tasks/T-571-evidence; report; docs-only no UI code/deploy.",
 "acceptance": "docs-only; links valid; readme_check rc0 + readability rc0 if README touched; no code/deploy.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "S",
 "tie": 900,
 "created_at": "2026-12-20T01:49:37Z",
 "claimed_at": "2026-12-20T01:49:42Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:52:29Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-571-evidence/unittest-t571.log",
+"rc": 0,
+"sha256": "0d8fb6aa2ae496a13b6d06d73615d4a216c854f2c86546e53643a919553dff21"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-571-evidence/readme_check.log",
+"rc": 0,
+"sha256": "bf47a2eb4e10488a798814c647d7b4c81aac66cc0715486067d0ebf54afd6816"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-571-evidence/readme_readability.log",
+"rc": 0,
+"sha256": "49b22f736cdc7870099978d93f714aa883aeaacda77d40759d45cf3eae3757ae"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\README.md",
+"sha256": "f18762dec5f5377012b5a5e3ad492e741a5d3fe27e779df89ec4af4b1dad5a2c"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-571-EXECUTOR.md",
+"sha256": "6fc9519b681891805ed0d2a0ccfff4e09362143d5725a13c3f35491c6850edcb"
+}
+],
+"limitations": "Docs-only; T-377 gate -> verdict PARTIAL because ui_impact=yes PASS needs live CUA; no code/deploy/room.rs changes; README guard logs captured.",
+"reason": "Discoverability audit done: README Agent-View section now links to AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md and AGENT-VIEW-R3-PLAIN-RU.md (already linked AGENT-VIEW-PLAIN-RU.md); AGENT-VIEW-PLAIN-RU.md cross-links to contract/R3/T-569; no broken links remain. readme_check rc0, readme_readability rc0, link test 1/1 rc0; numbers block untouched, docs-only.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Docs-only discoverability cross-links; no UI",
-"revision": 1
+"ui_evidence": "Docs-only discoverability (no UI rendering change): Visual not evaluated live (no new screenshot); Interaction not run; Usability not run; live CUA not run — limitation. readme_check.log rc0, readme_readability.log rc0, unittest-t571.log 1/1 rc0; README.md + AGENT-VIEW-PLAIN-RU.md; report lab/reports/T-571-EXECUTOR.md.",
+"agent_impact": "no",
+"agent_note": "не влияет: только ссылки в README/доках; контракты/код не менялись",
+"revision": 2
 },
 {
 "id": "T-557",

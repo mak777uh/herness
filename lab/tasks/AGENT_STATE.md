@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:52:00Z`; задач: 271; open: 0; active: 11; blocked: 63; done: 197; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:52:45Z`; задач: 271; open: 0; active: 9; blocked: 63; done: 199; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,7 @@
 ## Активные
 
 - `T-566` — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only) (owner: executor-code)
-- `T-567` — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close (owner: executor-research)
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-571` — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn (owner: executor-ui)
 - `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged (owner: executor-code)
 - `T-572` — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready) (owner: executor-code)
 - `T-573` — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers (owner: executor-research)

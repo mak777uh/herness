@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:52:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:52:45Z`.
 
 ## Сводка
 - всего задач: 271
-- open: 0; active: 11; blocked: 63; done: 197
+- open: 0; active: 9; blocked: 63; done: 199
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,8 +21,6 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged · owner: executor-code · status: claimed
 - `T-566` — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only) · owner: executor-code · status: claimed
-- `T-567` — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close · owner: executor-research · status: claimed
-- `T-571` — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn · owner: executor-ui · status: claimed
 - `T-572` — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready) · owner: executor-code · status: claimed
 - `T-573` — AV-R3-00 (P1 research): Phase0 baseline audit — verify availability of HCU/DMI/StateAct/DSH Computer Use on host (read-only fetch + local probe); don`t rebuild existing drivers · owner: executor-research · status: claimed
 - `T-574` — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline · owner: executor-ui · status: claimed
@@ -161,6 +159,8 @@
 
 ## Закрытые (последние)
 
+- `T-567` — PASS · 2026-12-20T01:52:45Z — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close
+- `T-571` — PARTIAL · 2026-12-20T01:52:29Z — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn
 - `T-570` — PARTIAL · 2026-12-20T01:49:00Z — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy
 - `T-568` — PARTIAL · 2026-12-20T01:42:01Z — AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit
 - `T-561` — PARTIAL · 2026-12-20T01:34:01Z — AV-1 (P1 Windows adapter): real UIA capture on temp fixture window — CacheRequest+FindAll via vtable, verify control_type IDs against SDK; complete from PARTIAL
@@ -179,8 +179,6 @@
 - `T-553` — PASS · 2026-12-20T01:11:32Z — NEXUS-01 discrepancy benchmark design (P1 research): preregistered planted-perturbation protocol for A0 screenshot-CUA vs A1 UIA-tree
 - `T-549` — PARTIAL · 2026-12-20T00:57:59Z — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame
 - `T-546` — PARTIAL · 2026-12-20T00:57:34Z — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
-- `T-551` — PASS · 2026-12-20T00:57:27Z — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime
-- `T-550` — PASS · 2026-12-20T00:56:09Z — P1 code: journal witness store API contract tests + docs — pin/verify codes, containment outside journal dir, allow_repin explicit only, invalid witness chain typed dict; offline only
 
 ## Stuck-guard
 
