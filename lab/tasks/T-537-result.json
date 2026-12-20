@@ -1,0 +1,42 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Regression guard for manual agent-facing offline check runner and its suite-add docs; no runtime/default changes.",
+  "agent_evidence": [
+    "contract: tests/test_t535_runner_contract.py checks runner CLI/summary and PYTHONPATH launch args",
+    "positive: 3 contract tests OK; 9 suite 69 tests green after docs",
+    "negative: nonexistent suite main returns nonzero ok=false",
+    "schema: asserted herness.bridge-checks.v1 no production schema changed"
+  ],
+  "reason": "Contract regression guard covers supplied schema/counts/threshold, per-suite child invocation cwd/PYTHONPATH isolation, missing-module nonzero ok=false, and valid child discovery; docs add-suite note included.",
+  "limitations": "Offline static/fake contract checks only; no live network guarantee or runtime daemon; additions require updating manual suite list.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-537-evidence/unittest.log",
+      "sha256": "5ff05beb403bc2e381888003b66e2c2834fad6d10fbf0a24ae6b6cf43971a13d",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-537-evidence/runner-after-doc.log",
+      "sha256": "678ea878d21e6266db19f575d28ccbaa28e484b6bcd66b00f4728c4cf2ef3c89",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t535_runner_contract.py",
+      "sha256": "c41b283c394b1decdd7ed580a4530c3d390a665988a86ca7d8e244deae1f8354"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/BRIDGE-CHECKS-RUNNER.md",
+      "sha256": "ea5b9c05374203ef8fad0244c344aaba6948bb3f700c4c1e609ae0213eb7e972"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-537-EXECUTOR.md",
+      "sha256": "305a6f26dd00d6fdecffa0e4633d7d1b92ece08cc3d6ced96a5c4f6a3b92b84d"
+    }
+  ]
+}

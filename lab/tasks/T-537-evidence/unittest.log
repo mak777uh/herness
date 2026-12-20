@@ -1,0 +1,8 @@
+test_green_named_suites_summary_and_separate_subprocesses (tests.test_t535_runner_contract.RunnerContract.test_green_named_suites_summary_and_separate_subprocesses) ... ok
+test_missing_module_nonzero_false_summary (tests.test_t535_runner_contract.RunnerContract.test_missing_module_nonzero_false_summary) ... ok
+test_real_child_in_process_and_bad_module_refused (tests.test_t535_runner_contract.RunnerContract.test_real_child_in_process_and_bad_module_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.909s
+
+OK

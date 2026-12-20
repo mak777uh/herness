@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:29:50Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:30:41Z`.
 
 ## Сводка
 - всего задач: 231
-- open: 1; active: 4; blocked: 63; done: 163
+- open: 1; active: 2; blocked: 63; done: 165
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -23,8 +23,6 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
-- `T-534` — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI) · owner: executor-ui · status: claimed
-- `T-537` — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -157,6 +155,8 @@
 
 ## Закрытые (последние)
 
+- `T-534` — PARTIAL · 2026-12-20T00:30:41Z — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI)
+- `T-537` — PASS · 2026-12-20T00:30:30Z — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes
 - `T-535` — PASS · 2026-12-20T00:29:22Z — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network
 - `T-536` — PASS · 2026-12-20T00:27:48Z — P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?
 - `T-533` — PASS · 2026-12-20T00:26:12Z — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)
@@ -175,8 +175,6 @@
 - `T-502` — PASS · 2026-12-20T00:04:51Z — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
 - `T-498` — PARTIAL · 2026-12-20T00:04:10Z — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
 - `T-515` — PARTIAL · 2026-12-19T21:37:23Z — executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report
-- `T-514` — PASS · 2026-12-19T21:25:27Z — executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)
-- `T-494` — PARTIAL · 2026-12-19T21:22:30Z — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
 
 ## Stuck-guard
 
