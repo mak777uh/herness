@@ -1,26 +1,31 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:04:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:05:41Z`.
 
 ## Сводка
-- всего задач: 330
-- open: 0; active: 3; blocked: 63; done: 264
+- всего задач: 333
+- open: 2; active: 3; blocked: 63; done: 265
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-639` — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
+  - goal: T-633 found quirk: tile_rects with negative x/y clamps origin but keeps original w/h, producing out-of-frame rectangle for negative tile index. Fix: clip to frame so x>=0,y>=0,x+w<=W,y+h<=H, w/h recomputed; preserve behavior for valid tiles/positive diffs; update/add unit test asserting clipped rect for negative coordinates (and w/h>0 or empty if fully outside); docs note; no runtime/live change.
+  - acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-639` · impact 3 · M · tie 840 — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
+  - acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
+- `T-640` · impact 3 · M · tie 840 — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation
+  - acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. · owner: executor-research · status: claimed
-- `T-637` — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager. · owner: executor-ui · status: claimed
+- `T-638` — P2 code: refactor tools/av_shell_action.py with injectable adapters (capture_fn, click_fn, clock_fn, ocr_fn) so PILOT-ACTION closed loop can be tested offline end-to-end with fake adapters; keep live default path behavior unchanged; tests + docs · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -153,6 +158,7 @@
 
 ## Закрытые (последние)
 
+- `T-637` — PASS · 2026-12-20T05:05:35Z — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager.
 - `T-635` — PASS · 2026-12-20T05:04:53Z — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency).
 - `T-634` — PARTIAL · 2026-12-20T05:04:47Z — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code
 - `T-633` — PASS · 2026-12-20T05:04:08Z — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs
@@ -172,7 +178,6 @@
 - `T-618` — PASS · 2026-12-20T04:02:05Z — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR
 - `T-612` — PARTIAL · 2026-12-20T04:00:27Z — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits
 - `T-616` — PASS · 2026-12-20T04:00:22Z — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green
-- `T-617` — PASS · 2026-12-20T03:56:58Z — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update
 
 ## Stuck-guard
 

@@ -1,0 +1,37 @@
+{
+  "verdict": "PASS",
+  "commit": "bea1707c",
+  "reason": "T-637 docs-only owner synthesis complete: plain Russian AV-SHELL-R0-SYNTHESIS with actual T-627 own-window OCR/pipeline (9.86ms capture,8.85ms diff,cold1719.19ms,new text frame9), T-631 real own click CONFIRMED (37.157ms dispatch,377.37ms first changed frame,180.52ms warm OCR), T-624 measured DXGI 4.79565ms p50/9.3287ms p95 over250 attempts. Honest limits T-625 negative real Tk glyph atlas, T-628 partial6/84, multi-element/T-635 and attention/T-633 unproven, native UIA optional/offline. Commands for temp OCR env, isolated dxcam and pilots and read-only capture probe supplied, marker that no new live pilots executed. Dated additive note/link in R3 onepager. Initial T-634 renumbered T-637; unrelated privacy T-634 untouched.",
+  "evidence": [
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-SHELL-R0-SYNTHESIS.md",
+      "sha256": "aefe6b90255d061cd5f7ea57af5d01d79bacccc2d1fb59df2f7abed331b7bcc0"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+      "sha256": "9ddcae7a4498c1c1b61c7b423e33fec48dea93d2aa964c1a8e5b83a67643b910"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-637-shell-synthesis-docs.md",
+      "sha256": "51d86d07de0797c2e26aeb2b89a50b47d1b8c80691b26bc8b5e8dc296071773f"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-637-evidence/docs-check.log",
+      "sha256": "eb00072c71b49c4236d5853592e6deed5b2b89e1b4b44763bdd1938fc03c5922",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-637-evidence/onepager-diff.txt",
+      "sha256": "c5972b2c80898e6834c1b000c97b26b719e1c9b64bdc739101ca5298ba5d921d"
+    }
+  ],
+  "limitations": "Documentation only with local static link/source checks, no new live capture/input/OCR/code/GUI/install tests on the documented commands. Reported figures are accepted own-window pilots, small synthetic workload and one host, not universal/performance SLA or permission to control arbitrary apps. Available pilot docs cite warm OCR from earlier runs. LLM matrix incomplete. No changes to privacy draft, runtime code, board beyond own recorded result.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только документация для владельца; GUI, права и системные данные не меняются.",
+  "ui_evidence": "Docs-only; verified referenced pilot reports from their saved data, no real capture performed in T-637."
+}

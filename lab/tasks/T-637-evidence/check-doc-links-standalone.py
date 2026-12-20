@@ -1,0 +1,5 @@
+"""T-637 final link run independent of output files generated at end. No imports, GUI or writes here."""
+from pathlib import Path
+import re
+r=Path(r'C:\111\herness');p=r/'lab/reports/T-637-shell-synthesis-docs.md';s=p.read_text(encoding='utf8');links=re.findall(r'\]\(([^)]+)\)',s);print('link targets',links);print('missing',[(x,str(p.parent/x)) for x in links if not (p.parent/x).exists()]);assert all((p.parent/x).exists() for x in links)
+a=r/'docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md';b=(r/'lab/tasks/T-637-evidence/onepager-diff.txt').read_text(encoding='utf-8-sig');first=next(line for line in b.splitlines() if line.startswith('@@'));hunks=[l for l in b.splitlines() if l.startswith('@@') or l.startswith('+') or l.startswith('-')];assert len([l for l in b.splitlines() if l.startswith('@@ ')])==1 and first=='@@ -60,3 +60,7 @@' and sum(l.startswith('+') and not l.startswith('+++') for l in hunks)==4 and sum(l.startswith('-') and not l.startswith('---') for l in hunks)==0;print('onepager_delta additive_lines=4 deleted=0 original range=60..62')

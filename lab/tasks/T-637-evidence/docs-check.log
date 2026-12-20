@@ -1,0 +1,24 @@
+{
+  "scope": "docs/evidence check only; no pilot/CLI/runtime invoked",
+  "links": {
+    "AV-SHELL-R0-SYNTHESIS.md": {
+      "relative_links": 19,
+      "broken": []
+    },
+    "AV-R3-STATUS-ONEPAGER-RU.md": {
+      "relative_links": 34,
+      "broken": []
+    },
+    "T-637-shell-synthesis-docs.md": {
+      "relative_links": 15,
+      "broken": []
+    }
+  },
+  "source_measurements_verified": true,
+  "model_eval_partial_6_of_84": true,
+  "sha256": {
+    "docs/nexus/AV-SHELL-R0-SYNTHESIS.md": "aefe6b90255d061cd5f7ea57af5d01d79bacccc2d1fb59df2f7abed331b7bcc0",
+    "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md": "9ddcae7a4498c1c1b61c7b423e33fec48dea93d2aa964c1a8e5b83a67643b910",
+    "lab/reports/T-637-shell-synthesis-docs.md": "51d86d07de0797c2e26aeb2b89a50b47d1b8c80691b26bc8b5e8dc296071773f"
+  }
+}

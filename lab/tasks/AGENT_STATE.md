@@ -1,16 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:04:53Z`; задач: 330; open: 0; active: 3; blocked: 63; done: 264; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:05:41Z`; задач: 333; open: 2; active: 3; blocked: 63; done: 265; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-639` — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
+- acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. (owner: executor-research)
-- `T-637` — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager. (owner: executor-ui)
+- `T-638` — P2 code: refactor tools/av_shell_action.py with injectable adapters (capture_fn, click_fn, clock_fn, ocr_fn) so PILOT-ACTION closed loop can be tested offline end-to-end with fake adapters; keep live default path behavior unchanged; tests + docs (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
