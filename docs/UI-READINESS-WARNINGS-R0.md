@@ -42,7 +42,7 @@ Observation (read-only offscreen screenshot `ui-home-side-round40.png`): status 
 ### Откуда это известно (отчёты)
 
 - [T-524-VISUAL-R2.md](../lab/reports/T-524-VISUAL-R2.md) — первые кадры 1024×768 и 1280×720, пиксельный замер контраста 2.65:1.
-- [T-539-FIX.md](../lab/reports/T-539-FIX.md) — кликабельный чип и окно подробностей для узкого окна.
-- [T-539-VISUAL-FINAL.md](../lab/reports/T-539-VISUAL-FINAL.md) — кадры с открытым окном (prompt «Подробности готовности комнаты», красная плашка, кнопки).
-- [T-548-MOJIBAKE-FIX.md](../lab/reports/T-548-MOJIBAKE-FIX.md) — попытка CP866-декодирования; кадр не подтвердил фикс.
+- [T-539-FIX.md](../lab/reports/T-539-FIX.md) — на деле отчёт T-547 «narrow readiness affordance» (headless pointer harness, кликабельный чип и окно подробностей); не визуальный финал T-548.
+- [T-539-VISUAL-FINAL.md](../lab/reports/T-539-VISUAL-FINAL.md) — на деле отчёт T-548 (offscreen-кадры с открытым окном «Подробности готовности комнаты»); это не T-539-кадр.
+- [T-548-MOJIBAKE-FIX.md](../lab/reports/T-548-MOJIBAKE-FIX.md) — на деле отчёт T-549: попытка CP866-декодирования; кадр не подтвердил фикс.
 - [T-549-ENCODING-DIAGNOSIS.md](../lab/reports/T-549-ENCODING-DIAGNOSIS.md) — диагностика реальной кодировки (смешанный UTF-8 + UTF-16LE stdout WSL, stderr пуст); исправление не сертифицировано.
