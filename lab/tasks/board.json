@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:29:57Z",
+"updated_at": "2026-12-20T04:40:50Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18675,13 +18675,65 @@
 "kind": "research",
 "goal": "Goal round 49: turn T-624 DXGI measurement into a reusable module + oracle integration: tools/av_dxgi_capture.py (thin wrapper over dxcam temp venv or document install; API: open(output_idx=0, backend=\"dxgi\"), grab() returns None or np array RGB, timings; no persistence of full frames); run on own test window (two frames with a change: e.g. our own Tk/WinForms window toggling a label colour at known screen location) — compare full-screen DXGI frame diff vs T-614 PrintWindow diff on same window: changed-pixel correctness, timing (capture/diff), and whether full-screen DXGI frame at 1920x1080 includes our window at expected coords; produce JSON metrics + tests pure (stub). Privacy: never save full frame to repo; compute diff in memory, save only bounding-box crops of own window / masks. Docs docs/nexus/AV-DXGI-DIFF-R0.md. If DXGI cannot grab our own window due exclusive etc, honest PARTIAL with reasons. Also check dxcam grab interval/latest frame semantics (cached) and note. Commit+push; record-result/worklist; ~15 min.",
 "acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1670,
 "created_at": "2026-12-20T04:29:57Z",
 "claimed_at": "2026-12-20T04:29:57Z",
+"finished_at": "2026-12-20T04:39:49Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-629-evidence/tests.log",
+"rc": 0,
+"sha256": "8baccbe64fb66374b59f64e2a6f64b4ec6ca69dc59516801572b344f914328ea"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-DXGI-DIFF-R0.md",
+"sha256": "1ab1b06d1cc9d7d8bd74a7c0dd3654fa5d7765dfedc45d193ff83a4ab691be94"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-629-evidence/dxgi-diff-summary.json",
+"sha256": "1b86bffbe940c96e46b98e5eefe80452924b7a8dcba5829af25fa63e17f10aea"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-629-evidence/cache-proof.md",
+"sha256": "81e8c014b5d512ec7d6e4784f23aa9d9bf475235d66c074b5ef5c288d90f9014"
+}
+],
+"limitations": "Full desktop diffs include unrelated UI changes, outer bounding rectangle is conservative not complete mask. Only one bounded own Tk experiment/session; wrong probe and unstable control runs excluded. Confirm cache origin unavailable as public flag; no external app behavior/action or general latency guarantee. No full screen image writes.",
+"reason": "PASS bounded own-window visibility: actual dxcam0.3/DXGIDuplicator with explicit NumPy processor, create not open.18 real non-null 1080x1920x3 captures;17 full RGB diffs; own650x150 Tk at [33,62,683,212] produced observed DXGI ROI change and PrintWindow changed bounds at frames3,4,9. Full-screen DXGI outer bbox oversized from other redraw activity; full bbox equals PrintWindow window bbox0frames. This prevents exact tight-region match claim. Timings medians: dxcam grab7.7211ms, own PrintWindow inclRGB21.4316ms, full RGB+bbox82.3909ms, own-window RGB+bbox3.3070ms. Different scopes, not production speed ranking. Actual inspect wheel grab default fresh-only and explicit False can be cached if no acquisition; one-shot ticks-1 even fresh so do not infer repaint counts; False controls8/8 different RGB from prior frozen sample, not evidence as confirmed cache. Dirty/move count from package unexposed.10 pure tile/ROI truth tests green rc0, measured evidence audit good, no private content outside own crops persisted. Commit a9404e84 pushed origin main.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Only own disposable Tk window capture/color update; no input/actions on external apps. Full desktop arrays kept in volatile RAM only, cropped own UI PNGs and numbers committed, no full-screen PNG.",
+"agent_impact": "no",
+"agent_note": "Research-only calibrated RGB delta; no change to production capture backend or DSH runtime.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-630",
+"title": "EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim \"ideal\"",
+"kind": "research",
+"goal": "OWNER idea 2026-12-20 07:37: \"есть ещё не трансформеры, а всякие другие нейросетки, которые имитируют работу человеческого мозга. Возможно, с помощью неё можно обучить перевод в нужный нам формат и добиться идеального маленького размера и скорости.\" Task: research + small probe: (1) web_search primary sources on efficient non-transformer architectures for structured visual/temporal input: spiking neural networks (SNN: SpikingJelly, Norse, Intel Lava, Tonic), reservoir computing (echo state / liquid state machines), Hebbian/STDP/local plasticity/Forward-Forward, hybrid CNN-SNN (spikenet), event-based/change detection approaches (event-driven SNN naturally consumes sparse temporal deltas — our screen-shell deltas are change events!), state-space models (Mamba/RWKV) as lightweight temporal sequence learners, sparse descriptor/dictionary/kernel approaches; also neuromorphic hardware availability (Loihi/Intel, TrueNorth) not on this RTX 3070 laptop — software simulation only. (2) Assess honestly for our problem: output is compact Screen IR (element boxes/roles/text/changes) from screen frames/pixel deltas; training data: synthetic renderer (Tk/WinForms/PIL) with exact ground truth; inference must run fast (ms) on CPU or 8GB RTX 3070; if SNN/Lava/etc. needs huge training or specialized frames -> likely not quick win. (3) If feasible quickly without huge downloads: tiny probe e.g. reservoir (echo-state) on pixel/event streams for simple global state classification (which region changed / event type) vs MLP/CNN baseline; or SpikingJelly pip temp install and smoke benchmark latency on trivial CNN→SNN conversion — timebox ~10 min total downloads; if packages unavailable/large -> pure analysis with citations and measured package availability attempts. (4) Output docs/nexus/AV-NONTRANSFORMER-SURVEY-R0.md with a comparison table: paradigm, candidates/libraries, expected params/memory/speed, training data needs, fit to GUI pixels/deltas, license/maintenance status, our quick verdict (try now / later / not fit) + citations URLs; report whether any approach could plausibly beat transformer/CNN for our Screen IR task and why; honest that \"ideal\" speed/size not demonstrated. Optional small numeric probe (tools/av_nontransformer_probe.py) + tests if run; no real screen capture needed (synthetic own frames only if any). Commit+push after green; report/evidence/result; record-result/worklist. Bounded ~15 min.",
+"acceptance": "survey doc with primary-source citations + availability/probe evidence; optional tiny numeric probe; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 960,
+"created_at": "2026-12-20T04:40:49Z",
+"claimed_at": "2026-12-20T04:40:50Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18693,7 +18745,7 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first integration pilot; no UI runtime changes",
+"ui_note": "Outcome-first research; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
