@@ -482,3 +482,24 @@ Invoke/Toggle — для Tk-контролов нужен реальный mouse
 - UIA point-ops на native-приложении (calc) — позитивный контроль x/y.
 - Перенос paint-сценариев (смiley/heart/landscape/mandala/nature) на
   hidden desktop через CDP-canvas для сравнения «видно/невидно».
+
+## R2-18: позитивный контроль UIA point-ops на native app (20.12.2026)
+
+Charmap (`charmap.exe`, hwnd 4261714) — классическое Win32-диалоговое
+приложение с полноценной UIA-экспозицией (25 элементов, именованные
+кнопки). Контроль x/y-адресации:
+
+- `atpoint 342 409` → элемент «Выбрать» (aid 103, rect [307,398,377,420]).
+- `invoke --x 342 --y 409` → EXECUTED (~2.05 с, UIA Invoke на hidden
+  desktop — известная латентность pattern-канала).
+- Независимый read-back: `atpoint 225 411` по полю «Для копирования»
+  → `value: "!\r"` — символ U+0021 реально попал в поле. PASS.
+
+Вывод: point-адресация x/y + UIA-паттерны работают end-to-end там,
+где приложение экспонирует паттерны (Win32/common controls). Tk и
+modern Notepad (ct 50033/50000 без Value/Toggle) — паттерны
+отсутствуют, FAIL честный, не молчаливый.
+
+Попутно: `calc.exe` на hidden desktop окна не создаёт (UWP/
+packaged — подтверждение границы R2-6); `write.exe` отсутствует
+в системе (Win11 без WordPad).
