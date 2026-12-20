@@ -1,0 +1,398 @@
+{
+ "schema": "agentview.glyph-tk-probe.v1",
+ "title": "AV glyph Tk probe",
+ "label": "Export saved. Invoice 2026.",
+ "button": "Save",
+ "tk_version": "8.6.15",
+ "pil_atlas": {
+  "font": "Segoe UI Regular",
+  "size_px": 13
+ },
+ "tesseract": "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+ "combos": [
+  {
+   "family": "Segoe UI",
+   "size": 10,
+   "actual_font": [
+    "family",
+    "size",
+    "weight",
+    "slant",
+    "underline",
+    "overstrike"
+   ],
+   "png": "lab\\tasks\\T-625-evidence\\run\\tk_Segoe_UI_10.png",
+   "rows": {
+    "label": {
+     "reference": "Export saved. Invoice 2026.",
+     "pil_atlas": {
+      "text": "E?p?? ?a???? I?????? ?????",
+      "hits": 4,
+      "exact": 1,
+      "near": 3,
+      "misses": 19,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "E?p?? ?a???? I?????? ?????",
+       "expected_glyphs": 24,
+       "hits": 4,
+       "hit_rate": 0.1667,
+       "cer": 0.7407,
+       "char_accuracy": 0.1667
+      }
+     },
+     "tk_atlas": {
+      "text": "E?p?? s????? In????? ?????",
+      "hits": 5,
+      "exact": 1,
+      "near": 4,
+      "misses": 18,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "E?p?? s????? In????? ?????",
+       "expected_glyphs": 24,
+       "hits": 5,
+       "hit_rate": 0.2083,
+       "cer": 0.7037,
+       "char_accuracy": 0.2083
+      }
+     }
+    },
+    "button": {
+     "reference": "Save",
+     "pil_atlas": {
+      "text": "????",
+      "hits": 0,
+      "exact": 0,
+      "near": 0,
+      "misses": 4,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "????",
+       "expected_glyphs": 4,
+       "hits": 0,
+       "hit_rate": 0.0,
+       "cer": 1.0,
+       "char_accuracy": 0.0
+      }
+     },
+     "tk_atlas": {
+      "text": "S???",
+      "hits": 1,
+      "exact": 0,
+      "near": 1,
+      "misses": 3,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "S???",
+       "expected_glyphs": 4,
+       "hits": 1,
+       "hit_rate": 0.25,
+       "cer": 0.75,
+       "char_accuracy": 0.25
+      }
+     }
+    }
+   },
+   "tesseract": {
+    "available": true,
+    "text": "Export saved. Invoice 2026.\r\nSave",
+    "label_cer": 0.2963,
+    "button_hit": true,
+    "label_hit": true,
+    "error": null
+   },
+   "tk_atlas": {
+    "glyphs": 83,
+    "missing": "",
+    "png": "lab\\tasks\\T-625-evidence\\run\\tk_alpha_Segoe_UI_10.png"
+   },
+   "render_and_verify_tk": {
+    "label": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      23,
+      164
+     ],
+     "shape_hyp": [
+      23,
+      157
+     ]
+    },
+    "button": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      23,
+      33
+     ],
+     "shape_hyp": [
+      23,
+      31
+     ]
+    }
+   }
+  },
+  {
+   "family": "Segoe UI",
+   "size": 11,
+   "actual_font": [
+    "family",
+    "size",
+    "weight",
+    "slant",
+    "underline",
+    "overstrike"
+   ],
+   "png": "lab\\tasks\\T-625-evidence\\run\\tk_Segoe_UI_11.png",
+   "rows": {
+    "label": {
+     "reference": "Export saved. Invoice 2026.",
+     "pil_atlas": {
+      "text": "????? ?????? ??????? ?????",
+      "hits": 0,
+      "exact": 0,
+      "near": 0,
+      "misses": 23,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "????? ?????? ??????? ?????",
+       "expected_glyphs": 24,
+       "hits": 0,
+       "hit_rate": 0.0,
+       "cer": 0.8889,
+       "char_accuracy": 0.0
+      }
+     },
+     "tk_atlas": {
+      "text": "????? s????' In????? ????'",
+      "hits": 5,
+      "exact": 0,
+      "near": 5,
+      "misses": 18,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "????? s????' In????? ????'",
+       "expected_glyphs": 24,
+       "hits": 3,
+       "hit_rate": 0.125,
+       "cer": 0.7778,
+       "char_accuracy": 0.125
+      }
+     }
+    },
+    "button": {
+     "reference": "Save",
+     "pil_atlas": {
+      "text": "????",
+      "hits": 0,
+      "exact": 0,
+      "near": 0,
+      "misses": 4,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "????",
+       "expected_glyphs": 4,
+       "hits": 0,
+       "hit_rate": 0.0,
+       "cer": 1.0,
+       "char_accuracy": 0.0
+      }
+     },
+     "tk_atlas": {
+      "text": "S??e",
+      "hits": 2,
+      "exact": 0,
+      "near": 2,
+      "misses": 2,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "S??e",
+       "expected_glyphs": 4,
+       "hits": 2,
+       "hit_rate": 0.5,
+       "cer": 0.5,
+       "char_accuracy": 0.5
+      }
+     }
+    }
+   },
+   "tesseract": {
+    "available": true,
+    "text": "Export saved. Invoice 2026.\r\nSave",
+    "label_cer": 0.2963,
+    "button_hit": true,
+    "label_hit": true,
+    "error": null
+   },
+   "tk_atlas": {
+    "glyphs": 83,
+    "missing": "",
+    "png": "lab\\tasks\\T-625-evidence\\run\\tk_alpha_Segoe_UI_11.png"
+   },
+   "render_and_verify_tk": {
+    "label": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      26,
+      184
+     ],
+     "shape_hyp": [
+      26,
+      168
+     ]
+    },
+    "button": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      26,
+      37
+     ],
+     "shape_hyp": [
+      26,
+      36
+     ]
+    }
+   }
+  },
+  {
+   "family": "Segoe UI",
+   "size": 12,
+   "actual_font": [
+    "family",
+    "size",
+    "weight",
+    "slant",
+    "underline",
+    "overstrike"
+   ],
+   "png": "lab\\tasks\\T-625-evidence\\run\\tk_Segoe_UI_12.png",
+   "rows": {
+    "label": {
+     "reference": "Export saved. Invoice 2026.",
+     "pil_atlas": {
+      "text": "????? ?????? ??????? ?????",
+      "hits": 0,
+      "exact": 0,
+      "near": 0,
+      "misses": 23,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "????? ?????? ??????? ?????",
+       "expected_glyphs": 24,
+       "hits": 0,
+       "hit_rate": 0.0,
+       "cer": 0.8889,
+       "char_accuracy": 0.0
+      }
+     },
+     "tk_atlas": {
+      "text": "F???? ?????' I???!?? ????'",
+      "hits": 5,
+      "exact": 1,
+      "near": 4,
+      "misses": 18,
+      "segments": 23,
+      "score": {
+       "reference": "Export saved. Invoice 2026.",
+       "decoded": "F???? ?????' I???!?? ????'",
+       "expected_glyphs": 24,
+       "hits": 1,
+       "hit_rate": 0.0417,
+       "cer": 0.8519,
+       "char_accuracy": 0.0417
+      }
+     }
+    },
+    "button": {
+     "reference": "Save",
+     "pil_atlas": {
+      "text": "????",
+      "hits": 0,
+      "exact": 0,
+      "near": 0,
+      "misses": 4,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "????",
+       "expected_glyphs": 4,
+       "hits": 0,
+       "hit_rate": 0.0,
+       "cer": 1.0,
+       "char_accuracy": 0.0
+      }
+     },
+     "tk_atlas": {
+      "text": "S??e",
+      "hits": 2,
+      "exact": 0,
+      "near": 2,
+      "misses": 2,
+      "segments": 4,
+      "score": {
+       "reference": "Save",
+       "decoded": "S??e",
+       "expected_glyphs": 4,
+       "hits": 2,
+       "hit_rate": 0.5,
+       "cer": 0.5,
+       "char_accuracy": 0.5
+      }
+     }
+    }
+   },
+   "tesseract": {
+    "available": true,
+    "text": "Export saved. Invoice 2026.\r\nSave",
+    "label_cer": 0.2963,
+    "button_hit": true,
+    "label_hit": true,
+    "error": null
+   },
+   "tk_atlas": {
+    "glyphs": 83,
+    "missing": "",
+    "png": "lab\\tasks\\T-625-evidence\\run\\tk_alpha_Segoe_UI_12.png"
+   },
+   "render_and_verify_tk": {
+    "label": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      27,
+      193
+     ],
+     "shape_hyp": [
+      27,
+      169
+     ]
+    },
+    "button": {
+     "exact": false,
+     "bit_accuracy": 0.0,
+     "shape_ref": [
+      27,
+      39
+     ],
+     "shape_hyp": [
+      27,
+      37
+     ]
+    }
+   }
+  }
+ ]
+}

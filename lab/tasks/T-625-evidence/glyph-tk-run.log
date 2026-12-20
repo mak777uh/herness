@@ -1,0 +1,53 @@
+{
+ "schema": "agentview.glyph-tk-probe.v1",
+ "combos": [
+  {
+   "family": "Segoe UI",
+   "size": 10,
+   "label_pil_hit": 0.1667,
+   "button_pil_hit": 0.0,
+   "label_tk_hit": 0.2083,
+   "button_tk_hit": 0.25,
+   "tk_label_text": "E?p?? s????? In????? ?????",
+   "tk_button_text": "S???",
+   "tess_label_hit": true,
+   "tess_button_hit": true,
+   "rv": {
+    "label": false,
+    "button": false
+   }
+  },
+  {
+   "family": "Segoe UI",
+   "size": 11,
+   "label_pil_hit": 0.0,
+   "button_pil_hit": 0.0,
+   "label_tk_hit": 0.125,
+   "button_tk_hit": 0.5,
+   "tk_label_text": "????? s????' In????? ????'",
+   "tk_button_text": "S??e",
+   "tess_label_hit": true,
+   "tess_button_hit": true,
+   "rv": {
+    "label": false,
+    "button": false
+   }
+  },
+  {
+   "family": "Segoe UI",
+   "size": 12,
+   "label_pil_hit": 0.0,
+   "button_pil_hit": 0.0,
+   "label_tk_hit": 0.0417,
+   "button_tk_hit": 0.5,
+   "tk_label_text": "F???? ?????' I???!?? ????'",
+   "tk_button_text": "S??e",
+   "tess_label_hit": true,
+   "tess_button_hit": true,
+   "rv": {
+    "label": false,
+    "button": false
+   }
+  }
+ ]
+}

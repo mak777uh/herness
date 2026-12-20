@@ -1,0 +1,67 @@
+{
+  "verdict": "PASS",
+  "reason": "T-625 EXP-GLYPH-TK experiment done: own temp Tk window (Label 'Export saved. Invoice 2026.' + flat button 'Save', Segoe UI 10/11/12, light theme) captured via PrintWindow(PW_RENDERFULLCONTENT) -> PNG; T-618 PIL atlas gives 0-0.17 hit-rate (different rasteriser: PIL FreeType grayscale vs Tk GDI ClearType); Tk-rendered atlas (83-glyph alphabet from same Tk font) gives <=0.25 label / <=0.5 tiny button hit due to context-dependent hinting/AA (isolated glyphs vs in-label glyphs differ by 1-2 AA rows/merges); Tesseract v5.4.0 found Label and Button at all three sizes on the same PNG (OCR is the working Tk route); Tk render-and-verify of wrong hypotheses exact=False. Negative result is the honest answer to the audit's glyph-atlas bet on Tk pixels. 10 pure tests OK x2; docs AV-GLYPH-TK-R0.",
+  "limitations": "Own window only, Segoe UI 10/11/12, Windows Tk 8.6.15, Tesseract whole-window --psm 6 baseline, context-free single-char atlas (a context-aware multi-glyph atlas untested); Tk default font/TkFixedFont families not run.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-625-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "324207099b5b9890c6d3c053caba9e45f9ba91031612cda8ae58caf3750ca3a9"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-625-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "324207099b5b9890c6d3c053caba9e45f9ba91031612cda8ae58caf3750ca3a9"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-625-evidence/glyph-tk-run.log",
+      "rc": 0,
+      "sha256": "c1c3919dfcb994533bde6501b10161003b3b355843e7618d301d51fd65beeb0c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-625-evidence/run/glyph-tk-report.json",
+      "sha256": "d64a73e7824ca418c6ae9ff08a7a8e97027dc94940a1091546c07255d05666a4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_10.png",
+      "sha256": "656e7275769124f24f7a97fcbf2fe3e2012da8f9fd92b7529b20667fe6dfe706"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_11.png",
+      "sha256": "fe8e7f5df26e6cbcf7a75f54726ea915a0c628abc065ebf5ae695a93a45a44ca"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-625-evidence/run/tk_Segoe_UI_12.png",
+      "sha256": "a903c9ba0ad517c3a5e041385587489b2ed53f67ce4086adc942adf434f2c7c9"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_glyph_tk_probe.py",
+      "sha256": "95309efbdf5acf8a17dd1be5593d9832e6940eec615cf3bf064c16c5135b328d"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_glyph_tk_probe.py",
+      "sha256": "bba24c2aa089649bbb021aa83ba4cdc72dc25e774859a5ed3e64950b7e9b21da"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-GLYPH-TK-R0.md",
+      "sha256": "60be68659f20733abf8992ecf00312098005ad8202c9e43731d51953f1475932"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-625-av-glyph-tk.md",
+      "sha256": "709c92bb9c3fc8c0fa802c1763a91500ac5ce5b50f93eb04785a86eacdf91e19"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Эксперимент glyph-atlas на реальных Tk-пикселях (отрицательный результат); на поведение агента не влияет."
+}

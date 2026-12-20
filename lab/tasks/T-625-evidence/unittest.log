@@ -1,0 +1,15 @@
+test_container_shrink (tests.test_av_glyph_tk_probe.HelperTests.test_container_shrink) ... ok
+test_decode_bitmap_line_with_spaces (tests.test_av_glyph_tk_probe.HelperTests.test_decode_bitmap_line_with_spaces) ... ok
+test_decode_miss_marked_question (tests.test_av_glyph_tk_probe.HelperTests.test_decode_miss_marked_question) ... ok
+test_glyph_key_and_hamming (tests.test_av_glyph_tk_probe.HelperTests.test_glyph_key_and_hamming) ... ok
+test_levenshtein_cer_hit_rate (tests.test_av_glyph_tk_probe.HelperTests.test_levenshtein_cer_hit_rate) ... ok
+test_normalize_trim_cols_keeps_rows (tests.test_av_glyph_tk_probe.HelperTests.test_normalize_trim_cols_keeps_rows) ... ok
+test_score_line_and_bit_compare_shapes (tests.test_av_glyph_tk_probe.HelperTests.test_score_line_and_bit_compare_shapes) ... ok
+test_tk_atlas_exact_near_miss (tests.test_av_glyph_tk_probe.HelperTests.test_tk_atlas_exact_near_miss) ... ok
+test_to_bitmap_and_segments (tests.test_av_glyph_tk_probe.HelperTests.test_to_bitmap_and_segments) ... ok
+test_trim_bottom_and_line_decode_on_gap (tests.test_av_glyph_tk_probe.HelperTests.test_trim_bottom_and_line_decode_on_gap) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
