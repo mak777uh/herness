@@ -1,0 +1,23 @@
+{
+  "ps": "5.1.26100.10248",
+  "os": "10.0.26300.0",
+  "session": "Console",
+  "displays": [
+    {
+      "FriendlyName": "Intel(R) UHD Graphics 630",
+      "Status": "OK"
+    },
+    {
+      "FriendlyName": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "Status": "OK"
+    }
+  ],
+  "cameras": [
+    {
+      "FriendlyName": "BisonCam,NB Pro",
+      "Status": "OK"
+    }
+  ],
+  "imageDevices": [],
+  "inventory_exit": 0
+}
