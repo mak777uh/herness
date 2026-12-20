@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:30:15Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:46:29Z`.
 
 ## Сводка
-- всего задач: 344
-- open: 0; active: 4; blocked: 63; done: 277
+- всего задач: 347
+- open: 0; active: 2; blocked: 63; done: 282
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-650` — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable) · owner: executor-research · status: claimed
-- `T-652` — POLISH-OCR-TOPO (P2): OCR accuracy on own small UI labels — multi-config OCR voting experiment: same Tk window as V1 (560x220) OCRed with psm6/psm11/psm7 + upscale 2x/3x + threshold, compare exact text/button reads vs baseline psm6 ("Save Clear" etc.), measure time; pick best strategy for small controls; pure tests for voting/selection; docs AV-OCR-TOPO-R0.md; honest. · owner: executor-code · status: claimed
-- `T-653` — VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist. · owner: executor-ui · status: claimed
+- `T-655` — CHECKBOX-LABEL (P2): follow-up of T-652 - can OCR read Checkbutton caption Auto-export if crop starts after indicator glyph / text-similarity matching; test ON/OFF state classification; own T-652 PNG crops or recapture own hwnd; doc T-655 section · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +152,11 @@
 
 ## Закрытые (последние)
 
+- `T-656` — PASS · 2026-12-20T05:46:29Z — OWNERSHIP-CLIP (P1): fix occlusion contamination observed in T-654 run_save3 — target window pixels vs overlapping foreign window; own PrintWindow(PW_RENDERFULLCONTENT) clipped capture ignores occluders (verified own-window only, never save foreign pixels), compare against DXGI region capture when another own decoy Tk window overlaps our target: does PrintWindow return target-only content? does DXGI include decoy? choose capture policy (per-hwnd clipped capture for reading/verdict; DXGI for fast diff only when unobscured?) measure both with deliberate own decoy overlap; honest about PrintWindow own-window-only/DPI; tests pure; doc AV-SHELL-OCCLUSION-R0.md; 15 min.
+- `T-654` — PASS · 2026-12-20T05:43:58Z — CLICK-BY-OCR-TEXT (P1): extend V1 loop so the click target is chosen from READ OCR text (not only geometry) - own Tk window: Button Save located by OCR on button sub-region, guarded SendInput to its centroid, fresh capture, OCR CONFIRMED; negative request Delete refused no click; tests >=10
+- `T-653` — PARTIAL · 2026-12-20T05:40:54Z — VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist.
+- `T-652` — PARTIAL · 2026-12-20T05:35:14Z — POLISH-OCR-TOPO (P2): OCR accuracy on own small UI labels — multi-config OCR voting experiment: same Tk window as V1 (560x220) OCRed with psm6/psm11/psm7 + upscale 2x/3x + threshold, compare exact text/button reads vs baseline psm6 ("Save Clear" etc.), measure time; pick best strategy for small controls; pure tests for voting/selection; docs AV-OCR-TOPO-R0.md; honest.
+- `T-650` — PARTIAL · 2026-12-20T05:34:24Z — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable)
 - `T-651` — PASS · 2026-12-20T05:27:01Z — SHELL-ENGINE-HARDENING (P1): small core improvements after V1 pilot — (a) make av_shell_v1/av_shell_task timings exclude cold-start by warm-up OCR call (measure warm scan and warm changed-frame latency); (b) add compact JSONL "agent events" (line per delta: {rev, op, eid, text, rect}) in addition to terminal text; (c) unit test edge cases: no change frames emit nothing; rapid double change; OCR empty/garble must not confirm; include in AV-SHELL-V1-R0 doc; tests ≥8; report real numbers rerun.
 - `T-649` — PARTIAL · 2026-12-20T05:26:26Z — VIEW-PATCH-FIX (P2): fix av_shell_view delta replay contract — replay_delta must accept full render_screen output with view banner (or viewer strips/adapts banner explicitly); turn T-647 4 OK/2 FAIL/8 ERROR → green; drop WIP; small clean write; doc update
 - `T-648` — PARTIAL · 2026-12-20T05:23:03Z — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests.
@@ -169,11 +172,6 @@
 - `T-637` — PASS · 2026-12-20T05:05:35Z — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager.
 - `T-635` — PASS · 2026-12-20T05:04:53Z — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency).
 - `T-634` — PARTIAL · 2026-12-20T05:04:47Z — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code
-- `T-633` — PASS · 2026-12-20T05:04:08Z — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs
-- `T-632` — PARTIAL · 2026-12-20T05:03:30Z — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note
-- `T-631` — PASS · 2026-12-20T04:59:33Z — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only.
-- `T-630` — PASS · 2026-12-20T04:50:52Z — EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim "ideal"
-- `T-628` — PARTIAL · 2026-12-20T04:47:01Z — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again.
 
 ## Stuck-guard
 

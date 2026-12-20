@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:30:15Z`; задач: 344; open: 0; active: 4; blocked: 63; done: 277; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:46:29Z`; задач: 347; open: 0; active: 2; blocked: 63; done: 282; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-650` — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable) (owner: executor-research)
-- `T-652` — POLISH-OCR-TOPO (P2): OCR accuracy on own small UI labels — multi-config OCR voting experiment: same Tk window as V1 (560x220) OCRed with psm6/psm11/psm7 + upscale 2x/3x + threshold, compare exact text/button reads vs baseline psm6 ("Save Clear" etc.), measure time; pick best strategy for small controls; pure tests for voting/selection; docs AV-OCR-TOPO-R0.md; honest. (owner: executor-code)
-- `T-653` — VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist. (owner: executor-ui)
+- `T-655` — CHECKBOX-LABEL (P2): follow-up of T-652 - can OCR read Checkbutton caption Auto-export if crop starts after indicator glyph / text-similarity matching; test ON/OFF state classification; own T-652 PNG crops or recapture own hwnd; doc T-655 section (owner: executor-research)
 
 ## Вопросы, требующие ответа
 
