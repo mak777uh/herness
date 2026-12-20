@@ -16,11 +16,20 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from .net_security import clamp_max_bytes
+from .net_security import MAX_FETCH_BYTES, clamp_max_bytes
+from .net_security import DEFAULT_FETCH_BYTES
 
 # T-395 / N-04: this is a host-side surface only; room core-rs KNOWN_TOOLS
-# does not expose fetch/webfetch.  Caller-provided max_bytes is bounded by F-22.
+# does not expose fetch/webfetch.
+# T-414 / F-22: server-side ceiling independent of the caller/model value.
+# `MAX_FETCH_BYTES` is the single server cap (net_security.MAX_FETCH_BYTES);
+# `max_bytes` passed to fetch() is only a REQUEST and is clamped here again.
 HOST_ONLY = True
+READ_CHUNK_BYTES = 64 * 1024        # bounded read chunks, never one huge response.read(n)
+MAX_TIMEOUT_S = 60.0                 # server-side ceiling on wall-clock for one fetch
+DEFAULT_TIMEOUT_S = 20.0
+CLIENT_ERROR_BODY_MAX = 16_384      # max bytes read from an HTTPError body
+CLIENT_ERROR_TEXT_MAX = 2_000        # max chars returned from an error body
 
 CAPTCHA_MARKERS = (
     "captcha", "just a moment", "cf-challenge", "challenge-platform",
@@ -77,10 +86,43 @@ def _classify(status: int, body: str) -> str:
     return "error"
 
 
+def clamp_timeout(value) -> float:
+    """T-414: server-side ceiling on one fetch's wall-clock budget."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        number = DEFAULT_TIMEOUT_S
+    if number <= 0 or number != number:
+        number = DEFAULT_TIMEOUT_S
+    return max(0.05, min(number, MAX_TIMEOUT_S))
+
+
+def _read_bounded(stream, limit: int) -> tuple[bytes, bool]:
+    """Read at most `limit+1` bytes in bounded chunks; second value = more data exists."""
+    chunks: list[bytes] = []
+    total = 0
+    cap = limit + 1
+    while total < cap:
+        want = min(READ_CHUNK_BYTES, cap - total)
+        chunk = stream.read(want)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    data = b"".join(chunks)
+    return data[:limit], len(data) > limit
+
+
 def fetch(url: str, max_bytes: int = 200_000, timeout: int = 20,
           proxy: str | None = None, user_agent: str = "herness/1.0") -> WebResult:
-    """Забирает URL с лимитом и классификацией результата."""
+    """Забирает URL с лимитом и классификацией результата.
+
+    T-414/F-22: `max_bytes` and `timeout` are caller requests; the server clamps
+    them independently (clamp_max_bytes <= MAX_FETCH_BYTES, clamp_timeout) and
+    reads the body in bounded chunks — never a single response.read(huge).
+    """
     max_bytes = clamp_max_bytes(max_bytes)
+    timeout = clamp_timeout(timeout)
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in ("http", "https"):
         return WebResult(url=url, status=0, kind="error", error="только http/https")
@@ -94,24 +136,22 @@ def fetch(url: str, max_bytes: int = 200_000, timeout: int = 20,
         with opener.open(request, timeout=timeout) as response:
             status = response.status
             content_type = response.headers.get("Content-Type", "")
-            raw = response.read(max_bytes + 1)
+            raw, truncated = _read_bounded(response, max_bytes)
     except urllib.error.HTTPError as exc:
         body = ""
         try:
-            body = exc.read(max_bytes).decode("utf-8", "replace")
+            err_bytes, _ = _read_bounded(exc, min(CLIENT_ERROR_BODY_MAX, max_bytes))
+            body = err_bytes.decode("utf-8", "replace")
         except Exception:  # noqa: BLE001
             pass
         kind = _classify(exc.code, body)
         return WebResult(url=url, status=exc.code, kind=kind, bytes_read=len(body),
                          content_type=exc.headers.get("Content-Type", "") if exc.headers else "",
-                         text=body[:2000], error=f"HTTP {exc.code}")
+                         text=body[:CLIENT_ERROR_TEXT_MAX], error=f"HTTP {exc.code}")
     except urllib.error.URLError as exc:
         return WebResult(url=url, status=0, kind="error", error=f"сеть: {exc.reason}")
     except Exception as exc:  # noqa: BLE001
         return WebResult(url=url, status=0, kind="error", error=type(exc).__name__ + ": " + str(exc)[:120])
-
-    truncated = len(raw) > max_bytes
-    raw = raw[:max_bytes]
     charset = "utf-8"
     match = re.search(r"charset=([\w-]+)", content_type)
     if match:
