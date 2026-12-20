@@ -124,3 +124,4 @@ core/file_write.py
 # demo artifacts >1MiB (gate: большие файлы)
 lab/demo/cdp_*_final.png
 lab/demo/ref_horse.jpg
+*.safetensors
