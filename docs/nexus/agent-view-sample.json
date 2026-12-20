@@ -1,0 +1,73 @@
+{
+  "schema": "herness.agent-view.v1",
+  "snapshot_id": "av-fixture0001",
+  "seq": 12,
+  "at_monotonic_ms": 1000,
+  "ttl_ms": 500,
+  "status": "synthetic-example-not-live",
+  "source": {
+    "uia": true,
+    "grid": false,
+    "ocr": false,
+    "detail": "auto",
+    "synthetic_fixture": true
+  },
+  "window": {
+    "hwnd": 40701,
+    "pid": 5012,
+    "title": "Synthetic invoice editor",
+    "rect": [100, 100, 728, 308]
+  },
+  "scene": {
+    "nodes": [
+      {"id": "av-fixture0001-01", "parent": null, "kind": "window", "name": "Synthetic invoice editor", "bounds": [100, 100, 728, 308], "state": {"enabled": true, "offscreen": false, "has_keyboard_focus": true}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-02", "parent": "av-fixture0001-01", "kind": "pane", "name": "Invoice form", "bounds": [108, 144, 692, 252], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-03", "parent": "av-fixture0001-01", "kind": "button", "name": "Save", "bounds": [604, 108, 88, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-04", "parent": "av-fixture0001-01", "kind": "button", "name": "Cancel", "bounds": [708, 108, 88, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-05", "parent": "av-fixture0001-02", "kind": "menu", "name": "File", "bounds": [120, 148, 60, 24], "state": {"enabled": true, "offscreen": false}, "actions": ["expand_collapse"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-06", "parent": "av-fixture0001-02", "kind": "menu", "name": "Edit", "bounds": [188, 148, 60, 24], "state": {"enabled": true, "offscreen": false}, "actions": ["expand_collapse"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-07", "parent": "av-fixture0001-02", "kind": "text", "name": "Client", "bounds": [136, 188, 72, 22], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-08", "parent": "av-fixture0001-02", "kind": "text_field", "name": "Client name", "value_present": true, "bounds": [216, 184, 208, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["value_set"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-09", "parent": "av-fixture0001-02", "kind": "text", "name": "Total", "bounds": [448, 188, 72, 22], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-10", "parent": "av-fixture0001-02", "kind": "text_field", "name": "Total amount", "value_present": true, "bounds": [528, 184, 220, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["value_set"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-11", "parent": "av-fixture0001-02", "kind": "text_field", "name": "Local folio", "value_present": true, "bounds": [216, 224, 208, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["value_set"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-12", "parent": "av-fixture0001-02", "kind": "text_field", "name": "Receipt code", "value_present": true, "bounds": [528, 224, 220, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["value_set"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-13", "parent": "av-fixture0001-02", "kind": "button", "name": "Preview", "bounds": [456, 304, 112, 32], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-14", "parent": "av-fixture0001-02", "kind": "button", "name": "Export", "bounds": [580, 304, 112, 32], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-15", "parent": "av-fixture0001-02", "kind": "combo_box", "name": "Currency", "value_present": true, "bounds": [216, 300, 208, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["expand_collapse"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-16", "parent": "av-fixture0001-01", "kind": "pane", "name": "Action area", "bounds": [108, 400, 692, 114], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-17", "parent": "av-fixture0001-16", "kind": "text", "name": "Export ready", "bounds": [120, 420, 136, 24], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-18", "parent": "av-fixture0001-16", "kind": "button", "name": "Review items", "bounds": [456, 416, 112, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-19", "parent": "av-fixture0001-16", "kind": "button", "name": "Discard draft", "bounds": [580, 416, 112, 28], "state": {"enabled": true, "offscreen": false}, "actions": ["invoke"], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}},
+      {"id": "av-fixture0001-20", "parent": "av-fixture0001-16", "kind": "text", "name": "13 rows in review", "bounds": [120, 464, 184, 24], "state": {"enabled": true, "offscreen": false}, "actions": [], "evidence_class": "observed", "confidence": 1.0, "source_layer": "uia", "provenance": {"provider": "synthetic-uia", "scan_id": "fixture-a"}}
+    ],
+    "roots": ["av-fixture0001-01"]
+  },
+  "deltas": [
+    {"seq": 12, "at": 990, "type": "moved", "node_id": "av-fixture0001-14", "before": [580, 288, 112, 32], "after": [580, 304, 112, 32], "evidence_class": "observed"},
+    {"seq": 12, "at": 995, "type": "focus", "node_id": "av-fixture0001-08", "before": false, "after": true, "evidence_class": "observed"},
+    {"seq": 12, "at": 998, "type": "enabled_changed", "node_id": "av-fixture0001-13", "before": false, "after": true, "evidence_class": "observed"}
+  ],
+  "unknowns": [
+    {"node_or_area": "av-fixture0001-14", "what": "Pending Post confirmation of the export ready state; UI intent is not verified outcome.", "evidence_class": "unknown", "suggested_probe": "explicitly authorized local Post check"}
+  ],
+  "limits": {"max_nodes": 500, "max_bytes": 65536, "hit": false},
+  "windows": [
+    {"window": {"hwnd": 40702, "pid": 5013, "title": "Synthetic archive picker", "rect": [864, 140, 448, 284]}, "active": true, "roots": [], "scene_ref": "av-fixture0001/auxiliary-window", "note": "Additional window keyed outside scene.roots; primary scene is the editor. No private paths or real account data."}
+  ],
+  "sample_meta": {
+    "sample_role": "synthetic_reference_only",
+    "evidence_level": "S0",
+    "window_count": 2,
+    "node_count": 20,
+    "delta_count": 3,
+    "unknown_count": 1,
+    "primary_window_hwnd": 40701,
+    "auxiliary_window_hwnd": 40702,
+    "auxiliary_window_node_count": 0,
+    "mock_verification": true,
+    "origin": "Hand-authored offline sample; no OS capture or UI Automation query.",
+    "hash_scope": "Scene canonical content excludes times, capture transport metadata and auxiliary extension; AV-0 hash domain not assumed.",
+    "verification_notes": "TTL opens at at_monotonic_ms + ttl_ms (1500); status completed, not necessarily successful. All identifiers, names and numeric handles are synthetic."
+  }
+}
