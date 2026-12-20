@@ -1,0 +1,119 @@
+{
+ "schema": "agentview.occlusion-probe.v1",
+ "title_target": "AV target window",
+ "title_decoy": "AV decoy window",
+ "target_hwnd": 3616662,
+ "target_top": 208796,
+ "decoy_hwnd": 470974,
+ "decoy_top": 319362210,
+ "target_rect": [
+  109,
+  138,
+  560,
+  220
+ ],
+ "decoy_rect": [
+  339,
+  143,
+  300,
+  140
+ ],
+ "point_classes": {
+  "title": "target",
+  "save": "target",
+  "clear": "target",
+  "decoy_body": "decoy",
+  "decoy_corner": "decoy"
+ },
+ "frames": [
+  {
+   "frame": 0,
+   "dxgi_ms": 5.67,
+   "printwindow_ms": 64.87,
+   "dxgi_title_ocr": "Invoice export pO",
+   "dxgi_title_ms": 164.2,
+   "printwindow_title_ocr": "Invoice export",
+   "printwindow_title_ms": 182.85,
+   "dxgi_mid_ocr": "DECOY BLOCK",
+   "dxgi_mid_ms": 165.7,
+   "printwindow_mid_ocr": "",
+   "printwindow_mid_ms": 158.28,
+   "dxgi_title_has_target": true,
+   "dxgi_mid_has_decoy": true,
+   "pw_title_has_target": true,
+   "pw_mid_has_decoy": false,
+   "dxgi_title_has_decoy": false
+  },
+  {
+   "frame": 1,
+   "dxgi_ms": 1.08,
+   "printwindow_ms": 63.84,
+   "dxgi_title_ocr": "Invoice export pO",
+   "dxgi_title_ms": 155.59,
+   "printwindow_title_ocr": "Invoice export",
+   "printwindow_title_ms": 143.18,
+   "dxgi_mid_ocr": "DECOY BLOCK",
+   "dxgi_mid_ms": 159.35,
+   "printwindow_mid_ocr": "",
+   "printwindow_mid_ms": 199.03,
+   "dxgi_title_has_target": true,
+   "dxgi_mid_has_decoy": true,
+   "pw_title_has_target": true,
+   "pw_mid_has_decoy": false,
+   "dxgi_title_has_decoy": false
+  },
+  {
+   "frame": 2,
+   "dxgi_ms": 0.92,
+   "printwindow_ms": 72.2,
+   "dxgi_title_ocr": "Invoice export pO",
+   "dxgi_title_ms": 183.67,
+   "printwindow_title_ocr": "Invoice export",
+   "printwindow_title_ms": 154.82,
+   "dxgi_mid_ocr": "DECOY BLOCK",
+   "dxgi_mid_ms": 185.98,
+   "printwindow_mid_ocr": "",
+   "printwindow_mid_ms": 144.02,
+   "dxgi_title_has_target": true,
+   "dxgi_mid_has_decoy": true,
+   "pw_title_has_target": true,
+   "pw_mid_has_decoy": false,
+   "dxgi_title_has_decoy": false
+  }
+ ],
+ "full_frames_saved": false,
+ "policy_inputs": {
+  "intersects": true,
+  "visible_fraction": 0.651,
+  "policy": {
+   "use": "printwindow_clip",
+   "reason": "occluded: per-hwnd clipped capture excludes the occluder for state reads/verdicts",
+   "clip_for_state": true
+  },
+  "intersection_area": 42000
+ },
+ "moved_decoy_rect": [
+  809,
+  488,
+  300,
+  140
+ ],
+ "policy_after_move": {
+  "visible_fraction": 1.0,
+  "intersects": false
+ },
+ "no_overlap": {
+  "dxgi_ms": 0.94,
+  "dxgi_title_ocr": "Invoice export",
+  "title_ms": 211.75,
+  "title_has_target": true
+ },
+ "summary": {
+  "target_title_read_by_dxgi_with_overlap": true,
+  "decoy_present_in_dxgi_mid": true,
+  "printwindow_title_has_target": true,
+  "printwindow_decoy_absent": true,
+  "dxgi_ms_mean": 2.56,
+  "printwindow_ms_mean": 66.97
+ }
+}

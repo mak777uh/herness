@@ -1,0 +1,62 @@
+{
+  "verdict": "PASS",
+  "reason": "T-656 OWNERSHIP-CLIP live experiment with two own Tk windows only (target 560x220 av_shell_v1 layout + own decoy Toplevel 300x140 'DECOY BLOCK' overlapping the right part): (a) DXGI dxcam grab(region=target rect) includes overlaying decoy pixels — mid band OCR 'DECOY BLOCK' every frame, title band 'Invoice export pO' bleed; (b) PrintWindow(target_hwnd, PW_RENDERFULLCONTENT) gives target-only client pixels: title OCR 'Invoice export' every frame, mid band empty (decoy absent); (c) WindowFromPoint classifications (title/save/clear → target, decoy body/corner → decoy) + rectangle intersection (intersects True, area 42000 px², visible_fraction 0.651) → policy occlusion_policy = printwindow_clip (per-hwnd clipped capture for state reads/verdicts; DXGI for fast diff when no overlap / with occlusion check). Timing: DXGI mean 2.56 ms/grab vs PrintWindow mean 66.97 ms; OCR title band ≈143–183 ms warm; mid band ≈60–230 ms; no-overlap control DXGI title OCR 'Invoice export' (211.75 ms). 7 pure-stdlib tests OK x2; docs AV-SHELL-OCCLUSION-R0. Honest limits: PrintWindow may return black for foreign/other-toolkit windows; DXGI faster but includes overlaying pixels; grid-sampled visible_fraction approximate; WindowFromPoint point-level; DWM quirk T-627.",
+  "limitations": "Only our own two Tk windows captured/saved (no foreign window); PrintWindow(PW_RENDERFULLCONTENT) real content for our own Tk target but may be black for foreign apps; DXGI region includes any overlaying window in the rect; visible_fraction is grid-sampled approximate; WindowFromPoint is point-level ownership only; DWM/topmost quirk T-627; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-656-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "383b824de326a9b5c9768628444c0ae52a422ad4ae48794cca32d65e7c5d0669"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-656-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "383b824de326a9b5c9768628444c0ae52a422ad4ae48794cca32d65e7c5d0669"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-656-evidence/run.log",
+      "rc": 0,
+      "sha256": "3532d89a829eca11150838e542ac7b10ceb9960f4683516256a105ad46a58ff4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-656-evidence/run/occlusion-report.json",
+      "sha256": "13196203ecc39f68deb160fff24ef6a536cca31dd726a70123a0cfab663fe01d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-656-evidence/run/dxgi_target_rect_title_band.png",
+      "sha256": "74125dcc0299cb54e3d79901cd5c2e9fc89116d9c79d54599432ee45c407921b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-656-evidence/run/printwindow_target_title_band.png",
+      "sha256": "76d1c7ff2087f6e664d8ab214fd612910f1f0f060d364b1ba4c181d86f68f4c7"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_occlusion.py",
+      "sha256": "fa698db366eed93941a53c85590007a92db2fb3817faca552cfee0157b27df00"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_occlusion.py",
+      "sha256": "a57879d0f9b53eb18383532e648552c362213f16d7da1f78cdbc7600ade2cc15"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-OCCLUSION-R0.md",
+      "sha256": "b249a2b4088915118ab70ea314db0e3802f7cd2b3d0758b4add1cd5322beb990"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-656-av-occlusion.md",
+      "sha256": "e3e40036f03110aba86974aee5178bec1beaf6a4126636cb27208a64524cfb77"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-эксперимент захвата при перекрытии на двух собственных Tk-окнах; на поведение агента не влияет (результат — политика для будущего внедрения)."
+}

@@ -1,0 +1,12 @@
+test_live_artifact_if_present (tests.test_av_occlusion.OwnershipTests.test_live_artifact_if_present) ... ok
+test_occlusion_policy (tests.test_av_occlusion.OwnershipTests.test_occlusion_policy) ... ok
+test_window_from_point_classify (tests.test_av_occlusion.OwnershipTests.test_window_from_point_classify) ... ok
+test_intersection_area (tests.test_av_occlusion.RectTests.test_intersection_area) ... ok
+test_rect_intersects (tests.test_av_occlusion.RectTests.test_rect_intersects) ... ok
+test_target_rect_intersections (tests.test_av_occlusion.RectTests.test_target_rect_intersections) ... ok
+test_visible_fraction (tests.test_av_occlusion.RectTests.test_visible_fraction) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
