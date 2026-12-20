@@ -75,3 +75,56 @@ Limitations: own Tk window only (PrintWindow of own hwnd; no other window/screen
 Windows Tk 8.6.15; portable Tesseract 5.4.0.20240606; timing is per-call process spawn (not a persistent
 API); sub-region crops use the known geometry of av_shell_task; the checkbutton crop includes the indicator
 glyph (a crop starting after the indicator might read the caption exactly — not tested here); no runtime wiring.
+
+## T-655/T-658 CHECKBOX-LABEL — follow-up: can OCR read the Checkbutton caption? (PASS)
+
+Continues T-652's open question (checkbutton caption 0/5 exact — indicator glyph `T`/`F`/`IT` contaminates
+OCR).  executor-research collected the full measurement grid then the session died mid-calibration;
+T-658 (devin) finished the policy + tests + this section on the same evidence
+(`lab/tasks/T-655-evidence/`).
+
+### Caption crop grid (own 560x220 Tk fixture, PrintWindow; 5 frames × offsets 0/16/18/20/22/24px ×
+rgb/gray/up2x × psm 6/7/11 = 225 modified + 5 baseline samples; `measured-checkbox.json` caption_table)
+
+- **offset 0 (indicator included)**: raw OCR `T Auto-export` all 5 frames — literal exact 0/5;
+  suffix `Auto-export` readable after stripping the leading glyph token.
+- **offsets 16/18/20**: rgb/gray still read `‘Auto-export` (leading quote, indicator edge bleeds) —
+  literal 0/15; **up2x upscale reads `Auto-export` exact 15/15** at every offset.
+- **offsets 22/24**: all three preprocessings (rgb/gray/up2x) read `Auto-export` exact 15/15 —
+  the indicator is fully excluded by then.
+- **Answer**: yes — caption IS OCR-readable when the crop starts ≥22px after check_x (any preprocessing)
+  or ≥16px with 2x upscale; psm 6/7/11 all work on these crops.  Exactness is crop-geometry-bound, not
+  config-bound: no Tesseract config fixes the indicator-inclusive crop (T-652's 17-config sweep).
+
+### Normalization rules (`tools/av_checkbox_policy.py`, pure stdlib)
+
+- `literal_match` — exact caption only; `‘Auto-export`, `T Auto-export` rejected.
+- `strip_leading_glyph`/`suffix_match` — strips ONE leading token in {t,f,it,true,false}
+  (case/whitespace-insensitive) then compares; `True`/`False`/`IT` English-word ambiguity is a known
+  false-match surface → callers matching untrusted text must whitelist expected labels.
+- `state_tokens` — advisory only: leading `t|f|it` → OFF token else UNKNOWN; never safety authority.
+
+### Indicator state ON/OFF (own toggled frames, `state_frames` 10 = 5 ON + 5 OFF)
+
+- **Ink-count rule** (`state_from_ink_count`, calibrated on this fixture only): pixels <128 in the
+  known indicator box; 0 dark → OFF, ≥8 → ON, 1–7 → ON only with the measured anti-aliased signature
+  (varied tones incl. mid values), else UNKNOWN — a uniform pure-black partial may be artifact/occlusion.
+- Measured: ON frames dark_pixel_count = 15 (range [15,15]), mean luma 151.3; OFF = 0, luma 253.7.
+  **mean-luma threshold misclassifies ON as OFF** (151 < typical OFF threshold) — rejected, kept as
+  documented negative; ink-count classifier 10/10 correct on the fixture.
+- Prefix-region OCR corroborates: ON frames read `Auto-export` (no leading glyph) 15/15;
+  OFF frames read `T Auto-export` 15/15 — OCR token and ink state agree on this fixture.
+
+### Tests (`tests/test_av_checkbox_r0.py`, 10 methods OK twice)
+
+literal/suffix/glyph rules incl. True/False ambiguity + whitelist caveat; token advisory;
+invalid/empty pixel rejection; actual measured caption grid replayed from evidence JSON
+(225 modified + 5 baseline samples verified, not re-claimed); actual ON/OFF state frames replayed.
+Run: `python -B -m unittest tests.test_av_checkbox_r0 -v`.
+
+### Limits
+
+Own Tk fixture + own PrintWindow captures only; threshold 128/counts calibrated on THIS
+rendered checkbox (Segoe UI 11, light theme) — other themes/toolkits need recalibration;
+`state_from_indicator_image` raises on unexpected region shape rather than guessing;
+no general "checkbox detector" claim; no runtime wiring into av_shell_v1 yet.

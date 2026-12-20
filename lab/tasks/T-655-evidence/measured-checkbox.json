@@ -1,0 +1,833 @@
+{
+  "schema": "herness.checkbox.measured.r0",
+  "caption_table": {
+    "16": {
+      "rgb": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 139.0734
+      },
+      "gray": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 141.0103
+      },
+      "up2": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 147.9689
+      }
+    },
+    "18": {
+      "rgb": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 144.2157
+      },
+      "gray": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 145.7198
+      },
+      "up2": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 151.3139
+      }
+    },
+    "20": {
+      "rgb": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 149.338
+      },
+      "gray": {
+        "n": 15,
+        "literal_exact": 0,
+        "suffix_exact_after_UTF8_whitespace_rule": 0,
+        "raw_forms": [
+          "‘Auto-export"
+        ],
+        "median_ms": 152.1382
+      },
+      "up2": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 161.0099
+      }
+    },
+    "22": {
+      "rgb": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 156.54
+      },
+      "gray": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 147.3468
+      },
+      "up2": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 153.3018
+      }
+    },
+    "24": {
+      "rgb": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 154.2646
+      },
+      "gray": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 143.8875
+      },
+      "up2": {
+        "n": 15,
+        "literal_exact": 15,
+        "suffix_exact_after_UTF8_whitespace_rule": 15,
+        "raw_forms": [
+          "Auto-export"
+        ],
+        "median_ms": 150.6145
+      }
+    }
+  },
+  "baseline_original_rgb_psm6": {
+    "n": 5,
+    "raw": "T Auto-export",
+    "literal_exact": 0,
+    "leading_glyph_suffix_exact": 5
+  },
+  "state_results": [
+    {
+      "state": "ON",
+      "n": 5,
+      "actual_ink_count_classifier": 5,
+      "old_mean_luma_threshold": 0,
+      "OCR_reads": 15,
+      "leading_OCR_literal_exact": 15,
+      "OCR_leading_tokens": [
+        "UNKNOWN"
+      ],
+      "dark_pixel_count_range": [
+        15,
+        15
+      ],
+      "mean_luma_range": [
+        151.286,
+        151.286
+      ],
+      "difference_bbox_cycle": [
+        [
+          28,
+          36,
+          35,
+          44
+        ],
+        [
+          28,
+          36,
+          35,
+          44
+        ],
+        [
+          28,
+          36,
+          35,
+          44
+        ],
+        [
+          28,
+          36,
+          35,
+          44
+        ],
+        [
+          28,
+          36,
+          35,
+          44
+        ]
+      ]
+    },
+    {
+      "state": "OFF",
+      "n": 5,
+      "actual_ink_count_classifier": 5,
+      "old_mean_luma_threshold": 5,
+      "OCR_reads": 15,
+      "leading_OCR_literal_exact": 0,
+      "OCR_leading_tokens": [
+        "OFF"
+      ],
+      "dark_pixel_count_range": [
+        0,
+        0
+      ],
+      "mean_luma_range": [
+        253.714,
+        253.714
+      ],
+      "difference_bbox_cycle": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "state_frames": [
+    {
+      "frame": "cycle1-OFF-own-window-printwindow.png",
+      "expected_native_ON": false,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "OFF",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 253.714,
+      "min_luma": 246,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 0,
+      "glyph_diff_box": null,
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 152.5987,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 7,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 145.8443,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 11,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 184.3076,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        }
+      ]
+    },
+    {
+      "frame": "cycle1-ON-own-window-printwindow.png",
+      "expected_native_ON": true,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "ON",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 151.286,
+      "min_luma": 16,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 15,
+      "glyph_diff_box": [
+        28,
+        36,
+        35,
+        44
+      ],
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 266.3785,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 7,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 231.7624,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 11,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 176.4874,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        }
+      ]
+    },
+    {
+      "frame": "cycle2-OFF-own-window-printwindow.png",
+      "expected_native_ON": false,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "OFF",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 253.714,
+      "min_luma": 246,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 0,
+      "glyph_diff_box": null,
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 200.0507,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 7,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 204.8115,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 11,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 163.5027,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        }
+      ]
+    },
+    {
+      "frame": "cycle2-ON-own-window-printwindow.png",
+      "expected_native_ON": true,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "ON",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 151.286,
+      "min_luma": 16,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 15,
+      "glyph_diff_box": [
+        28,
+        36,
+        35,
+        44
+      ],
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 163.7686,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 7,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 153.1256,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 11,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 150.7695,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        }
+      ]
+    },
+    {
+      "frame": "cycle3-OFF-own-window-printwindow.png",
+      "expected_native_ON": false,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "OFF",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 253.714,
+      "min_luma": 246,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 0,
+      "glyph_diff_box": null,
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 155.8372,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 7,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 146.805,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 11,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 150.66,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        }
+      ]
+    },
+    {
+      "frame": "cycle3-ON-own-window-printwindow.png",
+      "expected_native_ON": true,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "ON",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 151.286,
+      "min_luma": 16,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 15,
+      "glyph_diff_box": [
+        28,
+        36,
+        35,
+        44
+      ],
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 158.6381,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 7,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 177.7565,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 11,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 171.9381,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        }
+      ]
+    },
+    {
+      "frame": "cycle4-OFF-own-window-printwindow.png",
+      "expected_native_ON": false,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "OFF",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 253.714,
+      "min_luma": 246,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 0,
+      "glyph_diff_box": null,
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 147.5763,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 7,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 142.3178,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 11,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 142.3722,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        }
+      ]
+    },
+    {
+      "frame": "cycle4-ON-own-window-printwindow.png",
+      "expected_native_ON": true,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "ON",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 151.286,
+      "min_luma": 16,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 15,
+      "glyph_diff_box": [
+        28,
+        36,
+        35,
+        44
+      ],
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 146.0053,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 7,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 147.5104,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 11,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 150.7509,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        }
+      ]
+    },
+    {
+      "frame": "cycle5-OFF-own-window-printwindow.png",
+      "expected_native_ON": false,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "OFF",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 253.714,
+      "min_luma": 246,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 0,
+      "glyph_diff_box": null,
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 153.5733,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 7,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 158.2453,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        },
+        {
+          "psm": 11,
+          "raw": "T Auto-export",
+          "normalized": "t auto-export",
+          "lead_tokens": [
+            "T"
+          ],
+          "seconds_cpu_invocation_ms": 173.8733,
+          "rc": 0,
+          "leading_token": "OFF",
+          "literal_label_exact": false
+        }
+      ]
+    },
+    {
+      "frame": "cycle5-ON-own-window-printwindow.png",
+      "expected_native_ON": true,
+      "state_from_mean_luma": "OFF",
+      "state_from_count_ink": "ON",
+      "color_state_correct": true,
+      "roi": [
+        28,
+        38,
+        33,
+        45
+      ],
+      "n_pixels": 35,
+      "mean_luma": 151.286,
+      "min_luma": 16,
+      "max_luma": 255,
+      "dark_pixel_count_lt128": 15,
+      "glyph_diff_box": [
+        28,
+        36,
+        35,
+        44
+      ],
+      "prefix_OCR": [
+        {
+          "psm": 6,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 153.6086,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 7,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 146.6026,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        },
+        {
+          "psm": 11,
+          "raw": "Auto-export",
+          "normalized": "auto-export",
+          "lead_tokens": [
+            "Auto-export"
+          ],
+          "seconds_cpu_invocation_ms": 149.1069,
+          "rc": 0,
+          "leading_token": "UNKNOWN",
+          "literal_label_exact": true
+        }
+      ]
+    }
+  ],
+  "timings_note": "Original caption native ms recorded; state runs use CLI ms only does not include image preprocessing. n small same fixture repeated, not broad reliability. No new browser/canvas data."
+}

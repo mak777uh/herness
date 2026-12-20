@@ -1,0 +1,38 @@
+test_actual_on_off_separate_evidence_old_mean_rejected_and_tokens_not_equal_meaning (tests.test_av_checkbox_r0.CheckboxPolicy.test_actual_on_off_separate_evidence_old_mean_rejected_and_tokens_not_equal_meaning) ... ok
+test_actual_raw_caption_grid_verifies_44_100_tokens_not_normalization_falseclaim (tests.test_av_checkbox_r0.CheckboxPolicy.test_actual_raw_caption_grid_verifies_44_100_tokens_not_normalization_falseclaim) ... ok
+test_ambiguous_legit_label_suffix_can_false_match_so_whitelist_required (tests.test_av_checkbox_r0.CheckboxPolicy.test_ambiguous_legit_label_suffix_can_false_match_so_whitelist_required) ... FAIL
+test_center_ink_rule_uses_count_not_mean_dim_spot (tests.test_av_checkbox_r0.CheckboxPolicy.test_center_ink_rule_uses_count_not_mean_dim_spot) ... FAIL
+test_invalid_or_empty_pixels_not_recognized (tests.test_av_checkbox_r0.CheckboxPolicy.test_invalid_or_empty_pixels_not_recognized) ... ok
+test_known_prefixes_removed_only_as_explicit_normalization (tests.test_av_checkbox_r0.CheckboxPolicy.test_known_prefixes_removed_only_as_explicit_normalization) ... ok
+test_literal_exact_caption_rejects_leading_ocr_marks (tests.test_av_checkbox_r0.CheckboxPolicy.test_literal_exact_caption_rejects_leading_ocr_marks) ... ok
+test_state_unknown_when_ocr_only_clean_caption_without_indicator_evidence (tests.test_av_checkbox_r0.CheckboxPolicy.test_state_unknown_when_ocr_only_clean_caption_without_indicator_evidence) ... ok
+test_suffix_non_identifier_whitespace_case_but_not_text_corruption_normalization (tests.test_av_checkbox_r0.CheckboxPolicy.test_suffix_non_identifier_whitespace_case_but_not_text_corruption_normalization) ... ok
+test_token_signal_is_advisory_case_and_unknown (tests.test_av_checkbox_r0.CheckboxPolicy.test_token_signal_is_advisory_case_and_unknown) ... ok
+
+======================================================================
+FAIL: test_ambiguous_legit_label_suffix_can_false_match_so_whitelist_required (tests.test_av_checkbox_r0.CheckboxPolicy.test_ambiguous_legit_label_suffix_can_false_match_so_whitelist_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_checkbox_r0.py", line 20, in test_ambiguous_legit_label_suffix_can_false_match_so_whitelist_required
+    for s in ('True','true','False'):self.assertEqual(p.strip_leading_glyph(s),'');self.assertFalse(p.suffix_match(s))
+                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'True' != ''
+- True
+
+
+======================================================================
+FAIL: test_center_ink_rule_uses_count_not_mean_dim_spot (tests.test_av_checkbox_r0.CheckboxPolicy.test_center_ink_rule_uses_count_not_mean_dim_spot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_checkbox_r0.py", line 28, in test_center_ink_rule_uses_count_not_mean_dim_spot
+    self.assertEqual(p.state_from_ink_count([255]*35),'OFF');self.assertEqual(p.state_from_ink_count([180]*35),'OFF');self.assertEqual(p.state_from_ink_count([0,26,29,4,0,26,29]+[255]*28),'ON');self.assertEqual(p.state_from_ink_count([0]*7),'UNKNOWN');self.assertEqual(p.state_from_ink_count([0]*8+[255]*27),'ON');self.assertEqual(p.state_from_ink_count([0]*7+[255]*28),'UNKNOWN');self.assertEqual(p.state_from_ink_count([0]*8+[200]*27),'ON') # calibrated threshold only; mean-luma policy rejected on actual sample
+                                                                                                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNKNOWN' != 'ON'
+- UNKNOWN
++ ON
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+FAILED (failures=2)

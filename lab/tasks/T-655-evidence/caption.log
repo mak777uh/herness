@@ -1,0 +1,275 @@
+BASE 0 'T Auto-export'
+R 0 0 rgb 6 'T Auto-export' False True 139.9
+R 0 0 rgb 7 'T Auto-export' False True 140.9
+R 0 0 rgb 11 'T Auto-export' False True 144.0
+R 0 0 gray 6 'T Auto-export' False True 147.2
+R 0 0 gray 7 'T Auto-export' False True 140.3
+R 0 0 gray 11 'T Auto-export' False True 147.4
+R 0 0 up2 6 'T Auto-export' False True 163.1
+R 0 0 up2 7 'T Auto-export' False True 151.4
+R 0 0 up2 11 'T Auto-export' False True 152.5
+R 0 16 rgb 6 '‘Auto-export' False False 144.3
+R 0 16 rgb 7 '‘Auto-export' False False 138.2
+R 0 16 rgb 11 '‘Auto-export' False False 138.6
+R 0 16 gray 6 '‘Auto-export' False False 153.0
+R 0 16 gray 7 '‘Auto-export' False False 136.8
+R 0 16 gray 11 '‘Auto-export' False False 139.3
+R 0 16 up2 6 'Auto-export' True True 148.2
+R 0 16 up2 7 'Auto-export' True True 149.1
+R 0 16 up2 11 'Auto-export' True True 165.4
+R 0 18 rgb 6 '‘Auto-export' False False 148.2
+R 0 18 rgb 7 '‘Auto-export' False False 144.2
+R 0 18 rgb 11 '‘Auto-export' False False 144.5
+R 0 18 gray 6 '‘Auto-export' False False 144.1
+R 0 18 gray 7 '‘Auto-export' False False 146.9
+R 0 18 gray 11 '‘Auto-export' False False 143.3
+R 0 18 up2 6 'Auto-export' True True 140.2
+R 0 18 up2 7 'Auto-export' True True 131.7
+R 0 18 up2 11 'Auto-export' True True 140.0
+R 0 20 rgb 6 '‘Auto-export' False False 135.4
+R 0 20 rgb 7 '‘Auto-export' False False 134.9
+R 0 20 rgb 11 '‘Auto-export' False False 141.3
+R 0 20 gray 6 '‘Auto-export' False False 152.1
+R 0 20 gray 7 '‘Auto-export' False False 143.2
+R 0 20 gray 11 '‘Auto-export' False False 137.2
+R 0 20 up2 6 'Auto-export' True True 154.0
+R 0 20 up2 7 'Auto-export' True True 140.9
+R 0 20 up2 11 'Auto-export' True True 146.2
+R 0 22 rgb 6 'Auto-export' True True 143.2
+R 0 22 rgb 7 'Auto-export' True True 139.1
+R 0 22 rgb 11 'Auto-export' True True 140.9
+R 0 22 gray 6 'Auto-export' True True 142.5
+R 0 22 gray 7 'Auto-export' True True 134.9
+R 0 22 gray 11 'Auto-export' True True 135.1
+R 0 22 up2 6 'Auto-export' True True 146.7
+R 0 22 up2 7 'Auto-export' True True 147.9
+R 0 22 up2 11 'Auto-export' True True 153.8
+R 0 24 rgb 6 'Auto-export' True True 145.1
+R 0 24 rgb 7 'Auto-export' True True 143.3
+R 0 24 rgb 11 'Auto-export' True True 138.7
+R 0 24 gray 6 'Auto-export' True True 147.1
+R 0 24 gray 7 'Auto-export' True True 142.1
+R 0 24 gray 11 'Auto-export' True True 135.2
+R 0 24 up2 6 'Auto-export' True True 143.2
+R 0 24 up2 7 'Auto-export' True True 153.7
+R 0 24 up2 11 'Auto-export' True True 148.4
+BASE 1 'T Auto-export'
+R 1 0 rgb 6 'T Auto-export' False True 146.9
+R 1 0 rgb 7 'T Auto-export' False True 145.7
+R 1 0 rgb 11 'T Auto-export' False True 147.3
+R 1 0 gray 6 'T Auto-export' False True 156.5
+R 1 0 gray 7 'T Auto-export' False True 141.4
+R 1 0 gray 11 'T Auto-export' False True 150.1
+R 1 0 up2 6 'T Auto-export' False True 141.4
+R 1 0 up2 7 'T Auto-export' False True 133.9
+R 1 0 up2 11 'T Auto-export' False True 135.7
+R 1 16 rgb 6 '‘Auto-export' False False 132.4
+R 1 16 rgb 7 '‘Auto-export' False False 137.8
+R 1 16 rgb 11 '‘Auto-export' False False 144.5
+R 1 16 gray 6 '‘Auto-export' False False 152.4
+R 1 16 gray 7 '‘Auto-export' False False 140.2
+R 1 16 gray 11 '‘Auto-export' False False 141.0
+R 1 16 up2 6 'Auto-export' True True 140.5
+R 1 16 up2 7 'Auto-export' True True 146.1
+R 1 16 up2 11 'Auto-export' True True 159.5
+R 1 18 rgb 6 '‘Auto-export' False False 151.9
+R 1 18 rgb 7 '‘Auto-export' False False 139.3
+R 1 18 rgb 11 '‘Auto-export' False False 144.4
+R 1 18 gray 6 '‘Auto-export' False False 155.3
+R 1 18 gray 7 '‘Auto-export' False False 152.8
+R 1 18 gray 11 '‘Auto-export' False False 143.8
+R 1 18 up2 6 'Auto-export' True True 151.2
+R 1 18 up2 7 'Auto-export' True True 159.5
+R 1 18 up2 11 'Auto-export' True True 151.3
+R 1 20 rgb 6 '‘Auto-export' False False 153.1
+R 1 20 rgb 7 '‘Auto-export' False False 147.1
+R 1 20 rgb 11 '‘Auto-export' False False 149.3
+R 1 20 gray 6 '‘Auto-export' False False 146.8
+R 1 20 gray 7 '‘Auto-export' False False 161.3
+R 1 20 gray 11 '‘Auto-export' False False 162.7
+R 1 20 up2 6 'Auto-export' True True 165.9
+R 1 20 up2 7 'Auto-export' True True 138.0
+R 1 20 up2 11 'Auto-export' True True 151.3
+R 1 22 rgb 6 'Auto-export' True True 153.8
+R 1 22 rgb 7 'Auto-export' True True 143.7
+R 1 22 rgb 11 'Auto-export' True True 180.0
+R 1 22 gray 6 'Auto-export' True True 142.6
+R 1 22 gray 7 'Auto-export' True True 166.7
+R 1 22 gray 11 'Auto-export' True True 148.2
+R 1 22 up2 6 'Auto-export' True True 138.2
+R 1 22 up2 7 'Auto-export' True True 199.2
+R 1 22 up2 11 'Auto-export' True True 137.3
+R 1 24 rgb 6 'Auto-export' True True 179.4
+R 1 24 rgb 7 'Auto-export' True True 168.4
+R 1 24 rgb 11 'Auto-export' True True 223.3
+R 1 24 gray 6 'Auto-export' True True 143.9
+R 1 24 gray 7 'Auto-export' True True 141.2
+R 1 24 gray 11 'Auto-export' True True 141.7
+R 1 24 up2 6 'Auto-export' True True 145.5
+R 1 24 up2 7 'Auto-export' True True 139.3
+R 1 24 up2 11 'Auto-export' True True 153.7
+BASE 2 'T Auto-export'
+R 2 0 rgb 6 'T Auto-export' False True 138.2
+R 2 0 rgb 7 'T Auto-export' False True 143.8
+R 2 0 rgb 11 'T Auto-export' False True 145.4
+R 2 0 gray 6 'T Auto-export' False True 146.3
+R 2 0 gray 7 'T Auto-export' False True 136.9
+R 2 0 gray 11 'T Auto-export' False True 142.1
+R 2 0 up2 6 'T Auto-export' False True 144.6
+R 2 0 up2 7 'T Auto-export' False True 147.0
+R 2 0 up2 11 'T Auto-export' False True 142.0
+R 2 16 rgb 6 '‘Auto-export' False False 141.7
+R 2 16 rgb 7 '‘Auto-export' False False 138.1
+R 2 16 rgb 11 '‘Auto-export' False False 138.1
+R 2 16 gray 6 '‘Auto-export' False False 140.0
+R 2 16 gray 7 '‘Auto-export' False False 139.1
+R 2 16 gray 11 '‘Auto-export' False False 138.8
+R 2 16 up2 6 'Auto-export' True True 140.5
+R 2 16 up2 7 'Auto-export' True True 141.6
+R 2 16 up2 11 'Auto-export' True True 139.2
+R 2 18 rgb 6 '‘Auto-export' False False 142.6
+R 2 18 rgb 7 '‘Auto-export' False False 137.9
+R 2 18 rgb 11 '‘Auto-export' False False 140.9
+R 2 18 gray 6 '‘Auto-export' False False 142.0
+R 2 18 gray 7 '‘Auto-export' False False 141.8
+R 2 18 gray 11 '‘Auto-export' False False 141.3
+R 2 18 up2 6 'Auto-export' True True 153.2
+R 2 18 up2 7 'Auto-export' True True 146.9
+R 2 18 up2 11 'Auto-export' True True 149.3
+R 2 20 rgb 6 '‘Auto-export' False False 151.2
+R 2 20 rgb 7 '‘Auto-export' False False 149.1
+R 2 20 rgb 11 '‘Auto-export' False False 150.5
+R 2 20 gray 6 '‘Auto-export' False False 151.8
+R 2 20 gray 7 '‘Auto-export' False False 146.0
+R 2 20 gray 11 '‘Auto-export' False False 157.8
+R 2 20 up2 6 'Auto-export' True True 166.7
+R 2 20 up2 7 'Auto-export' True True 163.4
+R 2 20 up2 11 'Auto-export' True True 161.0
+R 2 22 rgb 6 'Auto-export' True True 164.1
+R 2 22 rgb 7 'Auto-export' True True 156.5
+R 2 22 rgb 11 'Auto-export' True True 152.5
+R 2 22 gray 6 'Auto-export' True True 147.3
+R 2 22 gray 7 'Auto-export' True True 154.5
+R 2 22 gray 11 'Auto-export' True True 142.6
+R 2 22 up2 6 'Auto-export' True True 154.2
+R 2 22 up2 7 'Auto-export' True True 182.5
+R 2 22 up2 11 'Auto-export' True True 159.3
+R 2 24 rgb 6 'Auto-export' True True 168.0
+R 2 24 rgb 7 'Auto-export' True True 143.5
+R 2 24 rgb 11 'Auto-export' True True 135.4
+R 2 24 gray 6 'Auto-export' True True 137.8
+R 2 24 gray 7 'Auto-export' True True 157.3
+R 2 24 gray 11 'Auto-export' True True 139.0
+R 2 24 up2 6 'Auto-export' True True 137.9
+R 2 24 up2 7 'Auto-export' True True 144.3
+R 2 24 up2 11 'Auto-export' True True 151.2
+BASE 3 'T Auto-export'
+R 3 0 rgb 6 'T Auto-export' False True 157.5
+R 3 0 rgb 7 'T Auto-export' False True 172.6
+R 3 0 rgb 11 'T Auto-export' False True 164.3
+R 3 0 gray 6 'T Auto-export' False True 156.5
+R 3 0 gray 7 'T Auto-export' False True 185.8
+R 3 0 gray 11 'T Auto-export' False True 199.1
+R 3 0 up2 6 'T Auto-export' False True 150.8
+R 3 0 up2 7 'T Auto-export' False True 255.4
+R 3 0 up2 11 'T Auto-export' False True 265.3
+R 3 16 rgb 6 '‘Auto-export' False False 170.2
+R 3 16 rgb 7 '‘Auto-export' False False 139.3
+R 3 16 rgb 11 '‘Auto-export' False False 139.1
+R 3 16 gray 6 '‘Auto-export' False False 142.0
+R 3 16 gray 7 '‘Auto-export' False False 148.9
+R 3 16 gray 11 '‘Auto-export' False False 151.7
+R 3 16 up2 6 'Auto-export' True True 148.0
+R 3 16 up2 7 'Auto-export' True True 142.1
+R 3 16 up2 11 'Auto-export' True True 140.9
+R 3 18 rgb 6 '‘Auto-export' False False 137.3
+R 3 18 rgb 7 '‘Auto-export' False False 142.5
+R 3 18 rgb 11 '‘Auto-export' False False 143.9
+R 3 18 gray 6 '‘Auto-export' False False 147.0
+R 3 18 gray 7 '‘Auto-export' False False 145.7
+R 3 18 gray 11 '‘Auto-export' False False 145.9
+R 3 18 up2 6 'Auto-export' True True 159.9
+R 3 18 up2 7 'Auto-export' True True 139.2
+R 3 18 up2 11 'Auto-export' True True 156.0
+R 3 20 rgb 6 '‘Auto-export' False False 141.7
+R 3 20 rgb 7 '‘Auto-export' False False 143.6
+R 3 20 rgb 11 '‘Auto-export' False False 156.0
+R 3 20 gray 6 '‘Auto-export' False False 142.5
+R 3 20 gray 7 '‘Auto-export' False False 152.9
+R 3 20 gray 11 '‘Auto-export' False False 156.1
+R 3 20 up2 6 'Auto-export' True True 172.0
+R 3 20 up2 7 'Auto-export' True True 174.3
+R 3 20 up2 11 'Auto-export' True True 178.8
+R 3 22 rgb 6 'Auto-export' True True 176.0
+R 3 22 rgb 7 'Auto-export' True True 194.4
+R 3 22 rgb 11 'Auto-export' True True 184.4
+R 3 22 gray 6 'Auto-export' True True 171.7
+R 3 22 gray 7 'Auto-export' True True 154.4
+R 3 22 gray 11 'Auto-export' True True 147.9
+R 3 22 up2 6 'Auto-export' True True 147.5
+R 3 22 up2 7 'Auto-export' True True 153.3
+R 3 22 up2 11 'Auto-export' True True 140.9
+R 3 24 rgb 6 'Auto-export' True True 147.3
+R 3 24 rgb 7 'Auto-export' True True 160.8
+R 3 24 rgb 11 'Auto-export' True True 163.2
+R 3 24 gray 6 'Auto-export' True True 153.6
+R 3 24 gray 7 'Auto-export' True True 140.4
+R 3 24 gray 11 'Auto-export' True True 149.7
+R 3 24 up2 6 'Auto-export' True True 154.9
+R 3 24 up2 7 'Auto-export' True True 150.5
+R 3 24 up2 11 'Auto-export' True True 151.8
+BASE 4 'T Auto-export'
+R 4 0 rgb 6 'T Auto-export' False True 141.7
+R 4 0 rgb 7 'T Auto-export' False True 172.9
+R 4 0 rgb 11 'T Auto-export' False True 145.0
+R 4 0 gray 6 'T Auto-export' False True 206.1
+R 4 0 gray 7 'T Auto-export' False True 150.2
+R 4 0 gray 11 'T Auto-export' False True 188.5
+R 4 0 up2 6 'T Auto-export' False True 197.4
+R 4 0 up2 7 'T Auto-export' False True 219.2
+R 4 0 up2 11 'T Auto-export' False True 144.6
+R 4 16 rgb 6 '‘Auto-export' False False 140.4
+R 4 16 rgb 7 '‘Auto-export' False False 148.9
+R 4 16 rgb 11 '‘Auto-export' False False 136.1
+R 4 16 gray 6 '‘Auto-export' False False 135.9
+R 4 16 gray 7 '‘Auto-export' False False 145.8
+R 4 16 gray 11 '‘Auto-export' False False 165.2
+R 4 16 up2 6 'Auto-export' True True 166.0
+R 4 16 up2 7 'Auto-export' True True 154.1
+R 4 16 up2 11 'Auto-export' True True 159.2
+R 4 18 rgb 6 '‘Auto-export' False False 150.0
+R 4 18 rgb 7 '‘Auto-export' False False 169.3
+R 4 18 rgb 11 '‘Auto-export' False False 174.7
+R 4 18 gray 6 '‘Auto-export' False False 170.9
+R 4 18 gray 7 '‘Auto-export' False False 165.3
+R 4 18 gray 11 '‘Auto-export' False False 144.4
+R 4 18 up2 6 'Auto-export' True True 202.8
+R 4 18 up2 7 'Auto-export' True True 255.6
+R 4 18 up2 11 'Auto-export' True True 173.0
+R 4 20 rgb 6 '‘Auto-export' False False 224.2
+R 4 20 rgb 7 '‘Auto-export' False False 174.8
+R 4 20 rgb 11 '‘Auto-export' False False 190.6
+R 4 20 gray 6 '‘Auto-export' False False 142.9
+R 4 20 gray 7 '‘Auto-export' False False 177.6
+R 4 20 gray 11 '‘Auto-export' False False 283.7
+R 4 20 up2 6 'Auto-export' True True 215.1
+R 4 20 up2 7 'Auto-export' True True 157.9
+R 4 20 up2 11 'Auto-export' True True 148.7
+R 4 22 rgb 6 'Auto-export' True True 150.3
+R 4 22 rgb 7 'Auto-export' True True 175.0
+R 4 22 rgb 11 'Auto-export' True True 219.4
+R 4 22 gray 6 'Auto-export' True True 163.1
+R 4 22 gray 7 'Auto-export' True True 146.6
+R 4 22 gray 11 'Auto-export' True True 146.8
+R 4 22 up2 6 'Auto-export' True True 147.7
+R 4 22 up2 7 'Auto-export' True True 173.8
+R 4 22 up2 11 'Auto-export' True True 220.1
+R 4 24 rgb 6 'Auto-export' True True 172.4
+R 4 24 rgb 7 'Auto-export' True True 150.8
+R 4 24 rgb 11 'Auto-export' True True 154.3
+R 4 24 gray 6 'Auto-export' True True 173.6
+R 4 24 gray 7 'Auto-export' True True 163.5
+R 4 24 gray 11 'Auto-export' True True 155.5
+R 4 24 up2 6 'Auto-export' True True 158.0
+R 4 24 up2 7 'Auto-export' True True 150.6
+R 4 24 up2 11 'Auto-export' True True 154.4
