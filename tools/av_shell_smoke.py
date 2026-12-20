@@ -47,7 +47,7 @@ def validate_contract(x,rule):
         if x['schema']!='agentview.shell-task.v1' or not _mapping(ver) or not _mapping(counts) or not _mapping(final) or not isinstance(final.get('elements'),dict):raise CheckFailed('task evidence fields/schema invalid')
         if ver.get('verdict')!='CONFIRMED' or not _require_bool(ver,'confirmed'):raise CheckFailed('task verdict not backed by recorded CONFIRMED')
         frames=x.get('frames')
-        if not isinstance(frames,list) or len(frames)!=5 or any(not _mapping(f) or not _require_bool(f,'changed') for f in frames):raise CheckFailed('task frame shape')
+        if not isinstance(frames,list) or len(frames)!=5 or any(not _mapping(f) or type(f.get('changed')) is not bool for f in frames):raise CheckFailed('task frame shape')
         if [f['frame'] for f in frames]!=list(range(1,6)) or [f['changed'] for f in frames]!=[True,False,False,False,False]:raise CheckFailed('task changed-frame pattern mismatch')
         if not isinstance(frames[0].get('changed_tiles'),list) or not frames[0]['changed_tiles'] or any(not isinstance(f.get('changed_tiles'),list) or f['changed_tiles'] for f in frames[1:]):raise CheckFailed('task tile-change flags mismatch')
         if counts!={'appeared':3,'changed':1,'gone':0,'moved':1}:raise CheckFailed('task EID event count mismatch')
@@ -94,7 +94,8 @@ def validate_attention(x):
         if z['full_outer_nonempty']!=sum(bool(r.get('full_outer')) for r in bp):raise CheckFailed('full output coverage mismatch')
         if z['B_C_ocr_invocations']!=z['B_outer_nonempty'] or z['full_outer_nonempty']!=z['pairs']:raise CheckFailed('OCR/global invariant mismatch')
         if z['C_unknown_tiles']!=sum(r.get('C_unknown_tiles',0) for r in bp) or z['C_background_routed']!=sum(r.get('C_background_tiles',0) for r in bp):raise CheckFailed('unknown/background tile sums mismatch')
-        if z['A_proxy_ocr_invocations']!=sum(bool(r.get('target_OCR')) for r in rows) and z['A_proxy_ocr_invocations']!=sum(z['B_C_ocr_invocations'] for _ in [0]):raise CheckFailed('A proxy count mismatch or unsupported schema')
+        proxy=sum(('target_OCR' in r or 'A_background_triggered_target_ocr_as_baseline_proxy' in r) for r in bp)
+        if z['A_proxy_ocr_invocations']!=proxy:raise CheckFailed('A proxy count mismatch or unsupported schema')
     except Exception as exc:return [{'check':'T-636-attention-schema','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:150]}]
     return [{'check':'T-636-attention-schema','status':'PASS','detail':f"PARTIAL rows={len(rows)} pairs={z['pairs']} B_changed={z['B_outer_nonempty']} B_miss={z['B_diff_miss']} C_unknown_tiles={z['C_unknown_tiles']} errors=0"}]
 
@@ -122,8 +123,8 @@ def parse_unittest(stderr):
         m=UNITTEST_END.fullmatch(line.strip())
         if m:
             if m[1]:count=int(m[1])
-            elif m[2] is not None:status.append(('OK',int(m[2]),None))
-            else:status.append(('FAILED',None,m[3]))
+            elif m[3] is not None:status.append(('FAILED',None,m[3]))
+            else:status.append(('OK',int(m[2] or 0),None))
     if not status or count is None or len(status)!=1:raise CheckFailed('missing unambiguous unittest completion line')
     kind,skips,detail=status[0]
     if skips is not None and skips>0:raise CheckFailed(f'{skips} skipped tests; skipped is not executed offline PASS')
@@ -157,6 +158,11 @@ def _matching_public_events(data,report,expected):
         if data==expected:return True
         raise CheckFailed('journal does not match report trace')
     fields={'type','eid','rect','to','from','text'}
+    if data and all(isinstance(d,dict) and 'events' in d and 'frame' in d and 'phase' in d for d in data):
+        # T-635 public log is the trace envelopes minus volatile 'delta'; each line is one tick.
+        stripped=[{k:v for k,v in t.items() if k!='delta'} for t in expected]
+        if data==stripped:return True
+        raise CheckFailed('public event envelopes differ from original trace')
     if report is not None:
         flat=report.get('events')
         if isinstance(flat,list) and len(flat)==sum(len(t['events']) for t in expected):

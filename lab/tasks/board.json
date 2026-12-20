@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T08:08:48Z",
+"updated_at": "2026-12-20T08:09:28Z",
 "tasks": [
 {
 "id": "T-566",
@@ -20836,19 +20836,58 @@
 "kind": "fix",
 "goal": "Delegate: subagent-executor-code. T-653 (ebdbbc0b) shipped tools/av_shell_smoke.py offline smoke runner: 7 real unittest modules pass (13+10+17+16+11+15+16=98 tests OK rc0) but the runner table showed 5/15 rc1 and helper tests 6OK/2FAIL/2ERROR — defects in the verification packaging: (a) own parser treated unittest OK(skipped=0) as FAILED; (b) expected T-635 frame sequence 0..4 while real is 1..5; (c) T-636/mutation negative expectations not aligned. Task: read tools/av_shell_smoke.py + tests/test_av_shell_smoke*.py + T-653 evidence (lab/tasks/T-653-evidence/, docs/nexus/AV-SHELL-SMOKE-R0.md, lab/reports/T-653-shell-smoke.md); fix parser to accept OK(skipped=0) as pass (still fail on FAILED/ERROR); fix frame-template expectation to real 1..5 (or derive from evidence); align negatives; rerun full smoke → honest table; update/extend tests; doc section update AV-SHELL-SMOKE-R0.md; lab/reports/T-661-smoke-fix.md; lab/tasks/T-661-result.json draft. DO NOT touch board.json or run task_protocol mutations — lead does board ops. DO NOT modify the 7 module test files or their evidence (they are accepted artifacts); only the runner + its own tests/docs.",
 "acceptance": "smoke runner green or honest typed failure with named residual defects; tests rc0; report/result draft; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "devin",
 "impact": 4,
 "cost": "M",
 "tie": 1500,
 "created_at": "2026-12-20T08:06:19Z",
 "claimed_at": "2026-12-20T08:06:19Z",
-"finished_at": null,
+"finished_at": "2026-12-20T08:09:28Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-661-evidence/smoke-results.json",
+"rc": 0,
+"sha256": "fb7bb0a98b483d85e1edf10272f26bc177fcaf8faabea96bb8d8f76bbaf2268b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-661-evidence/smoke.log",
+"rc": 0,
+"sha256": "65025730bef73c7bdfc07cceeead7b0baa1d95df6d7d2b4e37550b94288a210c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-661-evidence/helper-tests.log",
+"rc": 0,
+"sha256": "dc69a8689d4f3efcad2938244863cd26d57bea97fb80c9ea4bebdb447e761a75"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_smoke.py",
+"sha256": "089b167cfd9b772ee7a961a04b5ec8835ebae11fd65665a1e08f8fda4329f12d"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_smoke.py",
+"sha256": "b01344ff2283eb35592453aa98c0f3c3a9e0cd51664a3c2389117940be096b5d"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-661-smoke-fix.md",
+"sha256": "afcfa0f7597531d0a697c6bf4c34c32ec9ea43b368898d20da28adaf6fe285fa"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-SMOKE-R0.md",
+"sha256": "695dc5353ab304d060aea20d2504b78221619c3ee10ab962a063552f73ffb4c8"
+}
+],
+"limitations": "Offline read-only checks of saved evidence only; no live GUI/OCR/click run. T-636 attention remains honest PARTIAL (C_unknown_tiles=1016 is uncertainty, not accuracy PASS). Does not cover the T-649 viewer delta known PARTIAL defect. Board ops (claim/finish/submit/verify) left to lead per task constraints.",
+"reason": "T-653 smoke runner defects fixed without touching the 7 accepted modules or their evidence. (a) parse_unittest: plain 'OK' (all regex groups empty) fell into the FAILED branch — now FAILED is detected by its populated detail group, OK/OK (skipped=0) count as pass, skipped>0/FAILED/ambiguous output stay fail. (b) T-635 'task' rule required truthy 'changed' via _require_bool although changed=false is legitimate — now a bool type check; real frame numbering 1..5 already matched. (c) T-635 events.jsonl is trace envelopes {phase,frame,events,rois} minus volatile 'delta', not a flat list — _matching_public_events gained an envelope-comparison branch. (d) T-636 A_proxy_ocr_invocations now verified against the generator's real semantics (rows with target_OCR OR A_background_triggered_target_ocr_as_baseline_proxy over pairs, 16+3=19) instead of a nonexistent field on every row. Helper test_01 wrongly demanded CheckFailed for the consistent CONFIRMED+confirmed=true pair — moved to a positive assertion; parser regression cases added (OK, OK(skipped=0), FAILED variants, skipped>0, double status). Final: smoke 15/15 PASS rc0, helper 10/10 OK rc0, 7 modules 98 tests OK (108 combined).",
 "question": null,
 "controls": null,
 "trace_id": null,
@@ -20856,8 +20895,13 @@
 "ui_impact": "no",
 "ui_note": "offline tooling",
 "agent_impact": "yes",
-"agent_note": "Fixes agent-facing verification runner; positive+negative reruns are agent_evidence",
-"revision": 1
+"agent_note": "Regression smoke station is now a trustworthy green signal: tools/av_shell_smoke.py exits rc0 only when all 7 fixed offline unittest modules pass with zero skips AND all saved T-631/T-635/T-646/T-651/T-636 evidence contracts hold. Fail-closed preserved: missing evidence, malformed schema, skipped tests, rc!=0, timeout, or external-loader constructs still produce rc1. T-636 row intentionally reports PARTIAL detail, not universal PASS.",
+"agent_evidence": [
+"contract/schema note: validate_contract rules action/task/shell_live/shell_warm and validate_attention unchanged in strictness; only corrected to match committed artifact semantics (frame 'changed' bool type check, events.jsonl envelopes equal trace minus 'delta', A proxy count = pairs carrying target_OCR or A_background_triggered_target_ocr_as_baseline_proxy)",
+"positive+negative reruns: real run 15/15 PASS rc0 (smoke-results.json); negative controls in tests/test_av_shell_smoke.py — test_05 (FAILED/skip/ambiguous unittest output rejected), test_08 (failed module -> rc1), test_09 (synthetic root -> rc1, originals unmodified), test_10 (corrupt evidence -> rc1)",
+"tests rc0: python -B -m unittest tests.test_av_shell_smoke -> Ran 10 tests OK; 7 module suite 98 tests OK; combined run 108 tests OK"
+],
+"revision": 2
 }
 ]
 }

@@ -1,0 +1,17 @@
+CHECK                      STATUS DETAIL
+test_av_shell_v1           PASS   
+test_av_shell_v1_hardening PASS   
+test_av_shell_task         PASS   
+test_av_shell_action       PASS   
+test_t636_attention_policy PASS   
+test_av_screen_terminal    PASS   
+test_av_oracle_exam        PASS   
+T-631-action               PASS   verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2
+T-635-task                 PASS   verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5
+T-646-shell                PASS   verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2
+T-651-shell-warm           PASS   verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2
+T-635-events               PASS   2 event records; agrees with original report
+T-651-agent-events         PASS   2 event records; agrees with original report
+T-651-events               PASS   5 event records; agrees with original report
+T-636-attention-schema     PASS   PARTIAL rows=20 pairs=19 B_changed=16 B_miss=0 C_unknown_tiles=1016 errors=0
+TOTAL 15/15 checks PASS (7 test modules, evidence+keys); NO LIVE RUN

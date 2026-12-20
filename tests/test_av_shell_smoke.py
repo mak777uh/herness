@@ -24,13 +24,15 @@ class SmokeContract(unittest.TestCase):
         import json
         raw=json.loads((ROOT/'lab/tasks/T-631-evidence/run/action-report.json').read_text(encoding='utf8'))
         self.assertIn('CONFIRMED',s.validate_contract(raw,'action'))
-        for patch_ in [{'verdict':'UNKNOWN','confirmed':True},{'verdict':'CONFIRMED','confirmed':False},{'verdict':'CONFIRMED','confirmed':True},{}]:
+        for patch_ in [{'verdict':'UNKNOWN','confirmed':True},{'verdict':'CONFIRMED','confirmed':False},{}]:
             q=copy.deepcopy(raw)
             if patch_:
                 q['verdict']['verdict']=patch_['verdict'];q['verdict']['confirmed']=patch_['confirmed']
             else:
                 del q['verdict']['verdict']
             with self.assertRaises(s.CheckFailed):s.validate_contract(q,'action')
+        q=copy.deepcopy(raw);q['verdict']={'verdict':'CONFIRMED','confirmed':True} # consistent CONFIRMED is the real PASS state, must not raise
+        self.assertIn('CONFIRMED',s.validate_contract(q,'action'))
         q=copy.deepcopy(raw);q['verdict']='fail'
         self.assertRaises(s.CheckFailed,s.validate_contract,q,'action')
     def test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected(self):
@@ -53,7 +55,9 @@ class SmokeContract(unittest.TestCase):
         q=copy.deepcopy(raw);q['rows'][0]['i']=99;self.assertEqual(s.validate_attention(q)[0]['status'],'FAIL')
     def test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red(self):
         self.assertEqual(s.parse_unittest('Ran 7 tests in 1.2s\n\nOK\n'),7);self.assertEqual(s.parse_unittest('INFO loading...\nRan 1 test in 0.00s\n\nOK (skipped=0)\n'),1)
-        for err in ('Ran 1 test in 0s\n\nOK (skipped=1)\n','Ran 0 tests in 0s\n\nOK\n','Ran 3 tests in 0s\n\nFAILED (errors=1)\n','not a report','Ran 2 tests in 0s\n\nOK\nmore\nFAILED (failures=1)'):
+        # T-661 regression: plain OK (all regex groups empty) and OK (skipped=0) are PASS; FAILED variants and skips are not.
+        self.assertEqual(s.parse_unittest('Ran 3 tests in 0.10s\n\nOK (skipped=0)\n'),3)
+        for err in ('Ran 1 test in 0s\n\nOK (skipped=1)\n','Ran 1 test in 0s\n\nOK (skipped=2)\n','Ran 0 tests in 0s\n\nOK\n','Ran 3 tests in 0s\n\nFAILED (errors=1)\n','Ran 3 tests in 0s\n\nFAILED (failures=2, errors=1)\n','not a report','Ran 2 tests in 0s\n\nOK\nmore\nFAILED (failures=1)'):
             with self.assertRaises(s.CheckFailed):s.parse_unittest(err)
         for patched in (unit(1),unit(ran=0,stderr='Ran 0 tests in 0s\nOK\n'),unit(0,'Ran 2 tests in 0s\nOK (skipped=1)\n')):
             with patch.object(s.subprocess,'run',return_value=patched):
