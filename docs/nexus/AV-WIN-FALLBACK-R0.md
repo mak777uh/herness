@@ -53,3 +53,32 @@ widget text, no cross-process blocking protection beyond plain reads, no DPI awa
 adjustment (rects are physical per API). It is a read-only degraded fallback with explicit labels
 and should be presented to agents as `source_layer="win32"`, `degraded=True`, never as observed
 UIA evidence.
+
+## T-597 investigation — why Tk children have empty Win32 text (measured 2026-12-20)
+Experiment `lab/tasks/T-597-evidence/tk_probe.py` / `tk_probe.json` (Tk 8.6.15 / Tcl 8.6,
+`TkTopLevel` + `tk.Button("Save")` + `tk.Entry("typed-value")` + `tk.Label("Status label")`):
+* Tk's own state has the texts (`cget("text")` = "Save"/"Status label", `Entry.get()` =
+  "typed-value"); `winfo_class` Button/Entry/Label and their HWNDs exist.
+* Win32 side: the toplevel `TkTopLevel` has the caption "av-tk-probe" in `GetWindowTextW` and
+  `WM_GETTEXT` (11 chars, length 11).
+* **Every child** — `TkChild`, `TkChild`, a **`Static` class**, `Button` — returns
+  `GetWindowTextW` 0 chars, `WM_GETTEXT` 0 chars (`SendMessageTimeoutW` ok=True, 0) and
+  `WM_GETTEXTLENGTH` 0 — including the child whose class is named `Static` (so the class name is
+  misleading; it is a Tk-managed child with no Win32 window text) and the child of class `Button`
+  (no caption, `GetDlgCtrlID` 0). Cross-process probe (`xproc_probe.log`, a second Python Tk
+  process, 4 children in that run): same picture — only the toplevel caption "av-tk-xproc",
+  all children empty; no Win32 clipboard text was available from that process.
+* Conclusion: Tk keeps widget labels/values in Tcl objects (and paints them inside its own
+  child HWNDs); the Win32 child text APIs have nothing to read. There is **no** UIA-less Win32
+  message that returns Tk widget text: the toplevel `WM_GETTEXT` only yields the title, and the
+  clipboard only holds text if the Tk application itself copies it there (our probe: Tk-side
+  `clipboard_append("clip-probe")` appears on the Tk clipboard; another process's Win32
+  `CF_UNICODETEXT` read saw nothing). In-process Tcl introspection (`widget.cget("text")`) works
+  only inside the target application — not a fallback for an external reader.
+* Therefore for an external reader the Win32 fallback gives degraded structure/rects for Tk
+  (class names, rectangles) and never widget text; reading Tk labels requires rendering + OCR
+  (PrintWindow capture → T-596 research) or the app cooperating (accessibility, clipboard, files).
+* Tests: `tests/test_agent_view_win_fallback_tk.py` (2 methods) asserts Tk toplevel caption
+  readable, all Tk children empty via the three APIs, Tk state in-process only, and that a native
+  `STATIC` child with caption "Alpha" is still read by the same fallback while an empty child
+  stays empty; `tests/test_agent_view_win_fallback.py` (9 methods) still passes.

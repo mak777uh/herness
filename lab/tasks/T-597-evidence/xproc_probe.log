@@ -1,0 +1,4 @@
+found top hwnd: [55388680]
+children: [('TkChild', ''), ('Static', ''), ('Button', '')]
+top text: av-tk-xproc
+child rc: 0

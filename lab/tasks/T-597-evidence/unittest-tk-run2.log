@@ -1,0 +1,8 @@
+test_native_static_still_reads_text_while_tk_like_child_does_not (tests.test_agent_view_win_fallback_tk.TkTextRouteTests.test_native_static_still_reads_text_while_tk_like_child_does_not)
+Same process, same fallback reader: native STATIC child texts are read; a Tk-like child ... ok
+test_tk_widget_text_is_absent_in_win32_but_present_in_tcl_state (tests.test_agent_view_win_fallback_tk.TkTextRouteTests.test_tk_widget_text_is_absent_in_win32_but_present_in_tcl_state) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.315s
+
+OK

@@ -1,0 +1,54 @@
+{
+  "verdict": "PASS",
+  "reason": "Investigated Tk 8.6.15 Win32 fallback: toplevel TkTopLevel caption readable via GetWindowTextW and bounded WM_GETTEXT (11 chars); all children (TkChild, TkChild, Static, Button) return 0 chars from GetWindowTextW, WM_GETTEXT (SendMessageTimeoutW ok) and WM_GETTEXTLENGTH 0 while Tk state holds Save/typed-value/Status label — Tk widget text is Tcl state painted in its HWNDs, not Win32 window text; no UIA-less Win32 message / clipboard route exposes it (cross-process probe same; Tk clipboard only if app copies). Native STATIC 'Alpha' still read by the same fallback, empty child stays empty; tests/test_agent_view_win_fallback_tk.py 2 methods + previous 9 OK x2; doc AV-WIN-FALLBACK-R0 updated with T-597 section; external text route is OCR on rendered pixels (T-596).",
+  "limitations": "No change needed to core/agent_view_win_fallback.py (reader behaviour correct); measured only on this host's Tk 8.6.15; clipboard route only works if the target app cooperates (not a fallback); OCR path not exercised here (T-596 research).",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-597-evidence/unittest-tk.log",
+      "rc": 0,
+      "sha256": "1cac318120e695bfe234847d72e349ebb8c509bc354ee875ad2b61b087a67be2"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-597-evidence/unittest-tk-run2.log",
+      "rc": 0,
+      "sha256": "5a2424bb5574d15804c6c64822f758c1b5053ca7bb74987a462a8abd18531f1f"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-597-evidence/unittest-prev.log",
+      "rc": 0,
+      "sha256": "6cd7f45ee6e14562cf9214322261088290833e1d0c1d8c08eb1a90c6dbb044d8"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-597-evidence/tk_probe.json",
+      "rc": 0,
+      "sha256": "a457fcef762f1d2ecc6e4519c33731eb19456c0e2098b8a832b5b1f6ba361d56"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-597-evidence/xproc_probe.log",
+      "rc": 0,
+      "sha256": "120db763ecfddec68d4e90e0f0994c9531312d78a8ec469d4f78b8bae0a8fcd6"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_win_fallback_tk.py",
+      "sha256": "732290052c2aea0ecd37601fe42a40a40a7672a529be6a0842060e0a77300127"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-WIN-FALLBACK-R0.md",
+      "sha256": "5c6b6610406ec103042e5afe81adc3d2e2bcf81af42f89d355e211b6039f3905"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-597-win32-fallback-tk-text.md",
+      "sha256": "48fa2fed343e6b4847e4d2048c739d46a2ccf06ce45958db8b53502c3cf72b06"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Исследование деградированного Win32-фолбэка для Tk; на поведение агента не влияет."
+}

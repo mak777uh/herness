@@ -1,0 +1,239 @@
+{
+ "geometry": {
+  "winfo_id": 49682508,
+  "parent_chain": [
+   49682508,
+   824312762
+  ],
+  "tk_version": "8.6.15",
+  "tcl_version": "8.6"
+ },
+ "tk_state": {
+  "button_text": "Save",
+  "entry_initial": "typed-value",
+  "label_text": "Status label",
+  "button_winfo_id": 24651308,
+  "entry_winfo_id": 127675366,
+  "label_winfo_id": 236069118,
+  "button_children": [],
+  "root_children": [
+   ".!button",
+   ".!entry",
+   ".!label"
+  ]
+ },
+ "tk_children_map": [
+  {
+   "widget": ".!button",
+   "class": "Button",
+   "winfo_id": 24651308,
+   "mapped": true,
+   "text_opt": "Save"
+  },
+  {
+   "widget": ".!entry",
+   "class": "Entry",
+   "winfo_id": 127675366,
+   "mapped": true,
+   "text_opt": null
+  },
+  {
+   "widget": ".!label",
+   "class": "Label",
+   "winfo_id": 236069118,
+   "mapped": true,
+   "text_opt": "Status label"
+  }
+ ],
+ "win32_children": [
+  {
+   "hwnd": 49682508,
+   "class_name": "TkChild",
+   "text": "",
+   "rect": [
+    158,
+    181,
+    260,
+    160
+   ]
+  },
+  {
+   "hwnd": 236069118,
+   "class_name": "Static",
+   "text": "",
+   "rect": [
+    255,
+    226,
+    66,
+    21
+   ]
+  },
+  {
+   "hwnd": 127675366,
+   "class_name": "TkChild",
+   "text": "",
+   "rect": [
+    226,
+    207,
+    124,
+    19
+   ]
+  },
+  {
+   "hwnd": 24651308,
+   "class_name": "Button",
+   "text": "",
+   "rect": [
+    270,
+    181,
+    35,
+    26
+   ]
+  }
+ ],
+ "toplevel": {
+  "label": "toplevel",
+  "hwnd": 824312762,
+  "class": "TkTopLevel",
+  "GetWindowTextW": {
+   "returned": 11,
+   "text": "av-tk-probe"
+  },
+  "SendMessageTimeout_WM_GETTEXT": {
+   "ok": true,
+   "timeout": false,
+   "chars": 11,
+   "text": "av-tk-probe"
+  },
+  "WM_GETTEXTLENGTH": 11,
+  "GetDlgCtrlID": 0
+ },
+ "child_details": [
+  {
+   "label": "TkChild",
+   "hwnd": 49682508,
+   "class": "TkChild",
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "SendMessageTimeout_WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   },
+   "WM_GETTEXTLENGTH": 0,
+   "GetDlgCtrlID": 0
+  },
+  {
+   "label": "Static",
+   "hwnd": 236069118,
+   "class": "Static",
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "SendMessageTimeout_WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   },
+   "WM_GETTEXTLENGTH": 0,
+   "GetDlgCtrlID": 0
+  },
+  {
+   "label": "TkChild",
+   "hwnd": 127675366,
+   "class": "TkChild",
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "SendMessageTimeout_WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   },
+   "WM_GETTEXTLENGTH": 0,
+   "GetDlgCtrlID": 0
+  },
+  {
+   "label": "Button",
+   "hwnd": 24651308,
+   "class": "Button",
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "SendMessageTimeout_WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   },
+   "WM_GETTEXTLENGTH": 0,
+   "GetDlgCtrlID": 0
+  }
+ ],
+ "child_details_after_update": [
+  {
+   "hwnd": 49682508,
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   }
+  },
+  {
+   "hwnd": 236069118,
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   }
+  },
+  {
+   "hwnd": 127675366,
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   }
+  },
+  {
+   "hwnd": 24651308,
+   "GetWindowTextW": {
+    "returned": 0,
+    "text": ""
+   },
+   "WM_GETTEXT": {
+    "ok": true,
+    "timeout": false,
+    "chars": 0,
+    "text": ""
+   }
+  }
+ ],
+ "clipboard_after_tk_copy": {
+  "get": "clip-probe"
+ },
+ "conclusion_hint": "Tk widget text lives in Tcl objects, not in Win32 window text"
+}
