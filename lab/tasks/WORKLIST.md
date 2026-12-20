@@ -1,33 +1,28 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:20:00Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:22:07Z`.
 
 ## Сводка
 - всего задач: 222
-- open: 4; active: 1; blocked: 63; done: 154
+- open: 1; active: 2; blocked: 63; done: 156
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-525` — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
-  - goal: From T-520/T-484: add opt-in parameter to core/network_bridge.py NetworkBridge.handle: if request.op=="fetch" and getattr(self,"facade",False) or env? No — explicit construction NetworkBridge(..., use_facade=True) then route allowed fetch through core.web_search_facade.search_or_fetch with same bridge/capability check? Must avoid recursion (facade calls bridge). Better: facade already accepts bridge. Integration: create constructors or helper default_secure_bridge(allowlist, backend, capability_check) returning facade? Simpler: add docs/tests showing ToolRouter-like caller uses facade; but code: add NetworkBridge.handle_request(...) using web_search_facade when self.use_facade and passing internal bridge=_RawBridge (no recursion) — design carefully, tests with FakeFetchBackend, default no change. Honest PARTIAL if recursion.
+- `T-526` — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
+  - goal: From T-484/T-461/T-483: pure core/bridge_capability.py make_capability_check(lease_table, consent_store, now=None) returning callable(agent_id, task_id, capability, url): checks consent (explicit owner grant unexpired) AND LeaseTable.check/consume for scope cell:web/browser capability; returns None allowed or refusal string/typed; tests missing consent, expired, revoked, single_use replay, allowed; no runtime wiring.
   - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-525` · impact 4 · M · tie 910 — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 - `T-526` · impact 4 · M · tie 910 — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
-- `T-527` · impact 4 · M · tie 910 — P2 boundary docs: matrix of trust boundaries (agent room keys vs untrusted tool cells web/browser/code) with verification status, evidence links, unknown items — docs/TRUST-BOUNDARY-MATRIX-20261220.md
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
-- `T-528` · impact 4 · M · tie 910 — P2 web_search docs: update docs/NETWORK-SEARCH-R0.md / OPEN-QUESTIONS with status of helper modules (T-449..T-523) and next integration steps — practitioner guide
   - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-525` — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False) · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -160,6 +155,8 @@
 
 ## Закрытые (последние)
 
+- `T-528` — PASS · 2026-12-20T00:22:07Z — P2 web_search docs: update docs/NETWORK-SEARCH-R0.md / OPEN-QUESTIONS with status of helper modules (T-449..T-523) and next integration steps — practitioner guide
+- `T-527` — PARTIAL · 2026-12-20T00:22:01Z — P2 boundary docs: matrix of trust boundaries (agent room keys vs untrusted tool cells web/browser/code) with verification status, evidence links, unknown items — docs/TRUST-BOUNDARY-MATRIX-20261220.md
 - `T-523` — PASS · 2026-12-20T00:20:00Z — P2 CACHE-CORE follow-up: deterministic purge_by_age/purge_by_predicate + stats over core/web_cache_core.py; tests
 - `T-524` — PARTIAL · 2026-12-20T00:19:48Z — P2 UI follow-up (executor-ui): readiness warning consolidation + placeholder contrast check in herness-ui-rs theme tokens
 - `T-522` — PASS · 2026-12-20T00:18:49Z — P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests
@@ -178,8 +175,6 @@
 - `T-510` — PARTIAL · 2026-12-19T20:16:44Z — Idea from the-shop/pi-the-shop + osx-window-manager: transcript-only latency/run-time counters and window chrome UX review
 - `T-511` — PARTIAL · 2026-12-19T20:15:16Z — Idea from the-shop/weightscan: zero-download artifact preflight (HTTP Range) before model weights download
 - `T-513` — PARTIAL · 2026-12-19T20:12:23Z — Idea from the-shop/ts-skills: import/adapt engineering discipline skills (rootcause, verify, review, plan, handoff, context, think, elon) as portable Agent Skills
-- `T-512` — PARTIAL · 2026-12-19T20:08:02Z — Idea from the-shop/pi-browser-search: smooth weighted round-robin query fan-out + cross-engine corroboration ranking + degraded engine reporting
-- `T-501` — PARTIAL · 2026-12-19T19:46:01Z — P3 SESSION-PROJECTION-STATUS: Herness agent/subagent/task status projection (DSH session-projection/status ideas; subagent visibility in UI) — design + pure helper
 
 ## Stuck-guard
 

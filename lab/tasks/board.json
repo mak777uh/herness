@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:20:54Z",
+"updated_at": "2026-12-20T00:22:07Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12118,26 +12118,51 @@
 "kind": "fix",
 "goal": "From audits N-005/N-008/T-446/T-485: synthesize existing docs (TRIAD-TOOL-CELLS-R0, NETWORK-BRIDGE-R0, WEB-EGRESS, T-524 UI observations, T-485 owner adapter, T-461/T-465/T-483/T-518) into a readable trust boundary matrix: component/trust/capability/enforcement type (in-process vs policy vs OS sandbox)/verified tests/UNKNOWN; no new claims; links GitHub paths; honest gaps: bridge policy-envelope not authentication, no sandbox, web live unverified.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 910,
 "created_at": "2026-12-20T00:20:50Z",
 "claimed_at": "2026-12-20T00:20:54Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:22:01Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-527-evidence/unittest-t527.log",
+"rc": 0,
+"sha256": "69c97b11e656dd987f3aba4a5e212942fe830193b926e26ac60325180e05f38e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-527-evidence/test_t527_matrix.py",
+"sha256": "308f3987ca6b6276573c9c5bc82a2e5fa3c1495c56e10fb19e4f1e9aef55bd90"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\docs\\TRUST-BOUNDARY-MATRIX-20261220.md",
+"sha256": "23ba8c54d2a4a1da860d527a65ff982c2c48b7fefa68af702d3916823ced5902"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-527-EXECUTOR.md",
+"sha256": "bd069cef3ebe05cf80d1f437298af51036d55f3f2fd10cdb5115c3fffa864fe3"
+}
+],
+"limitations": "Docs-only; no new evidence runs for cited other tasks; no live web/CUA; relative repo paths only (no absolute GitHub URLs).",
+"reason": "Docs-only trust boundary matrix written and link-tested (1/1): component/trust/capability/enforcement/tests/UNKNOWN rows with honest gaps (policy-envelope not crypto, no OS sandbox, live web unverified). Cited T-485/T-518 etc. from existing docs without re-running; relative paths only.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/docs; no UI",
-"revision": 1
+"ui_evidence": "docs-only (ui_impact=no): unittest-t527.log 1/1 rc0; docs/TRUST-BOUNDARY-MATRIX-20261220.md; report lab/reports/T-527-EXECUTOR.md.",
+"agent_impact": "no",
+"agent_note": "не влияет: docs-only матрица границ доверия; контракты не менялись",
+"revision": 2
 },
 {
 "id": "T-528",
@@ -12145,26 +12170,55 @@
 "kind": "fix",
 "goal": "From T-500..523: write docs/WEB-SEARCH-HELPERS-STATUS-20261220.md summarizing which pure helpers exist (query plan, budget conservative, privacy, provenance, cache compact, normalize, extract, eval, egress policy, lease consent, canary, facade, CLI) with test counts verified from commits, what is wired (none except T-520 facade read-only) and gaps.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 910,
 "created_at": "2026-12-20T00:20:50Z",
 "claimed_at": "2026-12-20T00:20:54Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:22:07Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "command",
+"ref": "re-ran T-489 via unittest 2/2 OK; T-490 5/5; T-491 5/5; T-484 9/9; T-485 15/15; T-486 5/5; T-488 3/3; T-500 5/5; tests.test_web_search_r0 34 tests 8 failures 1 error (25 pass)",
+"rc": 0,
+"sha256": "4a1e6335dc109b3004a4b68cccb7e9523df74f378de74125ea00f562a76dea37"
+},
+{
+"kind": "file",
+"ref": "docs/WEB-SEARCH-HELPERS-STATUS-20261220.md",
+"sha256": "470b8c0e5f4595ec8431f7431c436cfc28f14a19c7fdb4aec8043858cf6e1625"
+},
+{
+"kind": "file",
+"ref": "docs/NETWORK-SEARCH-R0.md",
+"sha256": "1122daf89d1c6adb3dba0fd06c0eda4ed9f5416f4635bc4f2e2d13778fcbd482"
+},
+{
+"kind": "file",
+"ref": "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md",
+"sha256": "63d446098c0b588ebbd5f1aceb8597144494c36dd1bcd316147a88d9cbc91b21"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-528-EXECUTOR.md",
+"sha256": "0ea9dc0bdc800536181eeee076c6790c6022043e6b8930c2d2ea25d4cc46b024"
+}
+],
+"limitations": "Docs/evidence task only; counts taken from recorded result/log evidence and spot re-runs; no runtime defaults changed; wsr0 canonical baseline still 8F/1E; helper wiring state reflects snapshot HEAD.",
+"reason": "Wrote docs/WEB-SEARCH-HELPERS-STATUS-20261220.md practitioner guide: table of ~25 pure web_search helpers with verified test counts (from result logs and re-runs), what is actually wired (only T-520 read-only facade + T-521 CLI; ToolRouter fetch bypass T-486 PARTIAL; wsr0 8F/1E), gaps and next steps (T-486/487/491/525/526); added links in NETWORK-SEARCH-R0.md and OPEN-QUESTIONS doc; evidence/summary.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/docs; no UI",
-"revision": 1
+"ui_note": "Documentation/status guide only; no UI change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: practitioner status doc + links only; no runtime/code change.",
+"revision": 2
 }
 ]
 }

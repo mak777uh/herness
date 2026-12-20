@@ -1,0 +1,22 @@
+{
+  "task": "T-528",
+  "date": "2026-12-20",
+  "head": "e35424e1",
+  "verified": {
+    "T-489": "2/2 via unittest",
+    "T-490": "5/5",
+    "T-491": "5/5",
+    "T-484": "9/9",
+    "T-485": "15/15",
+    "T-486": "5/5",
+    "T-488": "3/3",
+    "T-500": "5/5",
+    "web_search_r0": "8F/1E (25/34 pass)"
+  },
+  "sha256": {
+    "docs/WEB-SEARCH-HELPERS-STATUS-20261220.md": "470b8c0e5f4595ec8431f7431c436cfc28f14a19c7fdb4aec8043858cf6e1625",
+    "docs/NETWORK-SEARCH-R0.md": "1122daf89d1c6adb3dba0fd06c0eda4ed9f5416f4635bc4f2e2d13778fcbd482",
+    "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md": "63d446098c0b588ebbd5f1aceb8597144494c36dd1bcd316147a88d9cbc91b21",
+    "lab/reports/T-528-EXECUTOR.md": "0ea9dc0bdc800536181eeee076c6790c6022043e6b8930c2d2ea25d4cc46b024"
+  }
+}

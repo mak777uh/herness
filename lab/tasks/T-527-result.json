@@ -1,0 +1,32 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Docs-only trust boundary matrix written and link-tested (1/1): component/trust/capability/enforcement/tests/UNKNOWN rows with honest gaps (policy-envelope not crypto, no OS sandbox, live web unverified). Cited T-485/T-518 etc. from existing docs without re-running; relative paths only.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-527-evidence/unittest-t527.log",
+      "rc": 0,
+      "sha256": "69c97b11e656dd987f3aba4a5e212942fe830193b926e26ac60325180e05f38e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-527-evidence/test_t527_matrix.py",
+      "sha256": "308f3987ca6b6276573c9c5bc82a2e5fa3c1495c56e10fb19e4f1e9aef55bd90"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\docs\\TRUST-BOUNDARY-MATRIX-20261220.md",
+      "sha256": "23ba8c54d2a4a1da860d527a65ff982c2c48b7fefa68af702d3916823ced5902"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-527-EXECUTOR.md",
+      "sha256": "bd069cef3ebe05cf80d1f437298af51036d55f3f2fd10cdb5115c3fffa864fe3"
+    }
+  ],
+  "limitations": "Docs-only; no new evidence runs for cited other tasks; no live web/CUA; relative repo paths only (no absolute GitHub URLs).",
+  "ui_evidence": "docs-only (ui_impact=no): unittest-t527.log 1/1 rc0; docs/TRUST-BOUNDARY-MATRIX-20261220.md; report lab/reports/T-527-EXECUTOR.md.",
+  "commit": "e35424e1",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only матрица границ доверия; контракты не менялись"
+}
