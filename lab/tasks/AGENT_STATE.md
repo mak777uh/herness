@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T02:51:07Z`; задач: 297; open: 0; active: 4; blocked: 63; done: 230; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:00:45Z`; задач: 298; open: 0; active: 3; blocked: 63; done: 232; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-600` — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env (owner: executor-research)
-- `T-601` — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?) (owner: executor-research)
 - `T-603` — T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate (owner: executor-code)
+- `T-604` — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc (owner: executor-code)
 
 ## Вопросы, требующие ответа
 

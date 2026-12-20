@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:51:07Z",
+"updated_at": "2026-12-20T03:00:45Z",
 "tasks": [
 {
 "id": "T-566",
@@ -16903,26 +16903,55 @@
 "kind": "research",
 "goal": "From T-596 PASS (own Tk window PrintWindow PNG 640x204 → Tesseract reads English Label/Button, median 164ms, CER .37 from CRLF, word recall 1.0) and T-594 (temp Tesseract env): measure OCR robustness on OUR OWN Tk window (never external desktop): vary font families (TkDefaultFont/Segoe UI, Consolas, Times), sizes (10, 14, 20), backgrounds (light/dark), labels incl. Russian strings («Экспорт сохранён. Счёт 2026.» and «Сохранить») and a few punctuation/numbers; run PrintWindow(PW_RENDERFULLCONTENT) capture → tesseract (lang eng, eng+rus if available data present; tessdata in temp env may only have eng/osd — record actual langs) → compute CER/word recall (tools/av_ocr_metrics.py) for each config; save PNGs (small) + results table JSON/markdown; document limits (synthetic window only, no arbitrary apps); update docs/nexus/AV-OCR-UI-PROBE-R0.md or new AV-OCR-SCALE-R0.md + tools/av_ocr_scale.py + tests optional. If temp env gone, recreate via tools/av_ocr_env.py (network/temp allowed). Honest PASS/PARTIAL.",
 "acceptance": "doc table with real ms/CER/recall per config; report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1030,
 "created_at": "2026-12-20T02:45:27Z",
 "claimed_at": "2026-12-20T02:45:28Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:53:08Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-600-evidence/tests.log",
+"rc": 0,
+"sha256": "d1a8d6c5610963a2a12e2eb202bcccfecbdf7bcf6cdd75e43dfea6cc194ad698"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-SCALE-R0.md",
+"sha256": "2b39036c500a80013c5553166370fb78ee5c47a1612c2c94c3441c877144c4d0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-600-evidence/T-600-matrix.zip",
+"sha256": "99746b9a519bb33183fd8d35b59839ac255429e8f3d14a8c4f129b0428902e5c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-600-evidence/matrix/ocr-scale-results.json",
+"sha256": "a22545a6768cc18a9fc87613de762386a0872f218610a3da7cf99cb5c9161d15"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-600-evidence/repeat/repeat-timings.json",
+"sha256": "503d59ada858917394addbafa1c5b9af04058ed78a34c0ea039a61a090e26d60"
+}
+],
+"limitations": "Only one own Tk 880x190 client at 96dpi, fonts requested not universal face guarantees. Has raw newline/button scoring, English-only not Russian test. 3 repeat timings per case after initial run; 3 runs identical output. Raw CER can exceed1 due punctuation splits. No production or generalized reliability claimed.",
+"reason": "PASS bounded actual-capture matrix. 36 own-window PNGs generated via PrintWindow: 3 fonts x 3 sizes x 2 themes x English-only/bilingual; native Tesseract 5.4 with eng/eng+rus. Real raw stdout, PNG hashes, 36-case table and timings retained in tracked archive. Every text label has exact sentence visible raw for English but small button misses persist (con |, so, equals, blanks). Whole raw scores not normalized; real Russian output included. 10 regression checks OK rc0 and commit885e8759 pushed main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first probes / UI cert; no unrelated UI runtime changes",
-"revision": 1,
+"ui_note": "Disposable own Tk process for screen stress capture; no input, foreign window capture, profile settings or runtime edits.",
+"agent_impact": "no",
+"agent_note": "Research-only probes and evidence tests; no change to current tool execution, permissions, runtime behavior or defaults.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16931,26 +16960,54 @@
 "kind": "research",
 "goal": "From T-573/T-577/T-561: CoCreateInstance CUIAutomation / CUIAutomation8 / CUIAutomation2 CLSID returns 0x80040154 REGDB_E_CLASSNOTREG on this Windows 11 host, though UIAutomationCore API presumably present in System32. Owner mandate allows installs/changes for impact. Task (research first, read-only diagnostics): (1) check HKCR\\CLSID\\{ff48dba4-...} etc existence (CUIAutomation2=FF48DBA4-60EF-4201-AA87-54103EEF594E, CUIAutomation8=E22AD333-B25F-460C-83D0-0581107395C9, CUIAutomation=FF48DBA4? confirm via web docs), check System32\\UIAutomationCore.dll / UIAutomationClient.dll presence & versions (sigcheck via PowerShell Get-Item VersionInfo), check whether Windows SDK / .NET / PowerShell UIAutomationClient assembly is available (Add-Type -AssemblyName UIAutomationClient, System.Windows.Automation); (2) attempt activation via .NET UIAutomationClient (CoInitialize in PowerShell STA) or via C# Add-Type with UIAutomationClient.h-like COM interop in temp; if that works, capture own Tk window tree (just read) and record evidence; (3) if not, document exact missing registry/DLL and whether Windows feature/update needed, propose safe fix (e.g., register UIAutomationCore.dll via COM registration or use API-set activation) — do NOT modify HKLM without noting/backout; prefer no admin if unavailable. Output docs/nexus/AV-UIA-DIAGNOSTICS-R0.md + tools/av_uia_probe.ps1/py + evidence JSON. Honest PARTIAL if cannot enable. This is high-impact: UIA would replace OCR for native controls. Time-bounded; commit+push.",
 "acceptance": "diagnostics doc + evidence + any working probe; report/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1030,
 "created_at": "2026-12-20T02:45:27Z",
 "claimed_at": "2026-12-20T02:45:28Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:54:45Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-UIA-DIAGNOSTICS-R0.md",
+"sha256": "5e4b0a7776507c07499e6a7e8e7b85b33c685e875fd6280c5c142ea643585ba8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-601-evidence/compare-uia.log",
+"sha256": "9d5ee59406dd5e5d42e817c73cf7a7691c93535822c54ffed7abd46565a1b6a1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-601-evidence/managed-uia-read.log",
+"sha256": "46eeaa5c45090019063f587123f1bc214c62e58dcb43c487997468f16ef722c8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-601-evidence/runtime-diag.log",
+"sha256": "53e379cee90be2c1fa99da0418ed9637222bf4165ba68166d5048954a9adf353"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-601-evidence/com-readonly.log",
+"sha256": "58da88ea6d176f1083d20cdfe74df61042257ecf613420c4a0839dcb450ebfba"
+}
+],
+"limitations": "Only fresh synthetic classic Tk and direct managed children; no named controls, no external app or useful UIA replacement. Error classification not proved via trace; PowerShell5.1 not PS7, GAC UIAutomationTypes must preload. No new automated tests or functional model upgrade, no registry edits. Raw logs retained in lab.",
+"reason": "PARTIAL for useful named-tree UIA; read-only activation PASS. HKCR 64 and WOW6432 contain registered UIA class GUIDs mapped to real System32/SysWOW64 DLLs. Installed .NET GAC UIAutomationClient+Types loaded in PowerShell5.1 STA; FromHandle on own disposable Tk returned unnamed root Pane with two unnamed child Panes. COM read-only Activator instances by explicit GUID also succeeded, but old Python REGDB_E_CLASSNOTREG remains unresolved. No native C# dispatch attempted; no registry repair needed or made. Commit d936fdeb pushed main rc0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first probes / UI cert; no unrelated UI runtime changes",
-"revision": 1,
+"ui_note": "Read-only registry/COM/DLL checks and read of own temporary Tk window handle; no other windows, input, registry, settings or runtime modifications.",
+"agent_impact": "no",
+"agent_note": "Read-only diagnostics; no change to runtime execution behavior, permissions, default screen reading or integrations.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17043,6 +17100,34 @@
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "Fixes UI room.rs WSL/hybrid decoder; deploy canonical exe only after readme/UI tests green per mandate",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-604",
+"title": "AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc",
+"kind": "research",
+"goal": "From T-601 PARTIAL (D936fdeb: managed .NET STA UIAutomationClient works; Tk raw/control/content shows only unnamed Pane root+2 children without text) and T-561/T-593/T-597 (Tk labels accessible only via OCR): build tools/av_uia_native_probe.ps1 (PowerShell 5.1 STA, Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes) that launches OWN native Win32/WinForms window (e.g. System.Windows.Forms.Form with Button \"Save\", Label \"Export saved. Invoice 2026.\", TextBox \"typed-value\"; or a small C# Add-Type WinForms; alternatively native Win32 CreateWindow STATIC/EDIT/BUTTON via ctypes python child) in a child process, gets its hwnd from stdout, reads AutomationElement.FromHandle(hwnd) ControlView tree: Name/ControlType/AutomationId/IsEnabled/IsOffscreen/BoundingRectangle/patterns (Invoke/Value), prints JSON with children; verify labels/button text present; do NOT invoke actions; clean kill/exit. Also produce a pure stdlib parser/validator module tools/av_uia_tree.py (parse emission/transform to agent-view-like scene nodes {role,name,automation_id,bounds,enabled,patterns,source_layer:\"uia\"}) with unit tests tests/test_av_uia_tree.py (>=8 tests on synthetic sample). Docs docs/nexus/AV-UIA-NATIVE-R0.md with actual measured output (names found) and limits (evidence from managed .NET UIA, read-only; no runtime wiring; Tk still needs OCR). This gives the real UIA channel for native controls that T-561 failed to show via Python COM. Use pwsh5.1? explicitly powershell.exe -NoProfile -STA for UIA (as T-601 did). Network/temp allowed; commit+push after green, record-result/worklist. Bounded to ~06:10. If WinForms unavailable, fallback to ctypes native child window.",
+"acceptance": "script runs rc0 with JSON showing named Label/Button/Edit (or typed UNAVAILABLE with exact error); tests rc0; docs+report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1000,
+"created_at": "2026-12-20T03:00:40Z",
+"claimed_at": "2026-12-20T03:00:45Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first UIA native probe; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
