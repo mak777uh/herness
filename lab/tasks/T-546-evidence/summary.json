@@ -1,0 +1,32 @@
+{
+  "schema": "herness.t546.journal-api-contract-evidence.v1",
+  "task": "T-546",
+  "verdict": "PARTIAL",
+  "runtime_changed": false,
+  "pinned_prior_commit": "9f9e836b2a",
+  "api_blobs_at_4c0c2b4b_match_t541_t542_t544_result_sha256": {
+    "core/journal_checkpoint.py": "ebad996925f0afdaff0606ce61a9a45f46b9c2c37911029cea0db78797f68031",
+    "core/journal_anchor.py": "b779a82d61eac626dec14a094c17a462e6e6f2c6c6188eff1fb0cb383ffbb6c8",
+    "bin/journal_checkpoint_cli.py": "2b5ea5b86905add5232602f3b400b93b0036344bd68a2680767a76860352c0e4"
+  },
+  "initial_prior_regression": {"suites": ["tests.test_journal_checkpoint", "tests.test_journal_anchor", "tests.test_journal_checkpoint_cli"], "ran": 14, "passed": 14, "failed": 0, "errors": 0, "rc": 0, "python_flags": ["-B"], "note": "Observed directly before creating the new test; no saved baseline log. Final repeated run is logged."},
+  "focused_final_suite": {"module": "tests.test_journal_api_contract", "ran": 11, "passed": 10, "failed": 1, "errors": 0, "rc": 1, "log": "lab/tasks/T-546-evidence/contract.log", "log_sha256": "4a782e369aa57604f16251060d20017d691db7e2599d15880da6f6822c4fba7e", "normal_runner": "python -B -m unittest tests.test_journal_api_contract -v", "note": "Test entrypoint run from the interpreter's executable directory with PYTHONPATH pointing to repo; absolute log output path."},
+  "combined_final_suite": {"modules": ["tests.test_journal_api_contract", "tests.test_journal_checkpoint", "tests.test_journal_anchor", "tests.test_journal_checkpoint_cli"], "ran": 25, "passed": 24, "failed": 1, "errors": 0, "rc": 1, "log": "lab/tasks/T-546-evidence/unittest.log", "log_sha256": "8e3f6ed55186cfb5a2674adc75276367f7f06c85f7f9ac2c96b4545d3cbb4647"},
+  "remaining_failing_test": {
+    "name": "test_documented_example_and_cli_commands",
+    "scope": "Offline docs -> CLI argument roundtrip adapter only; not a report of a journal-chain, witness, signature, or CLI argument-parser failure.",
+    "observation": "CLI child returned rc=2 with one JSON bad-input diagnostic while the parent substituted the fixture path into the args. A direct CLI smoke with the same digest/attrs returned rc0, and standalone API and CLI tests pass on independent temp fixtures."
+  },
+  "passed_checks": [
+    "CheckpointLog append accepts only contiguous explicit seq; gaps/replay and bad digest bytes rejected without altering pre-existing bytes",
+    "Partial final JSON and valid rows lacking final newline remain byte-for-byte refused by subsequent append",
+    "Corrupt JSON, repeated sequence row, wrong prev_root and non-object checkpoint rejected without appends",
+    "verify valid, tamper, mismatch and known unkeyed valid-prefix negative control",
+    "pin, exclusive Witness.save, Witness.load/re-read, path binding, truncation/root mismatch, longer-chain code, bad witness shape/digest",
+    "Synthetic bytes HMAC acceptance/wrong key/wrong mode; keys not printed or stored",
+    "Subprocess CLI append JSON, verify, head, expected mismatch, tamper/torn, rc1 domain refusal, rc2 bad arguments, unknown flag value not echoed, no mutation on rejection",
+    "Docs CLI synopsis/negative controls and API fenced example executed in a real retained temp scope; CLI commands separately exercised through fixture adapter"
+  ],
+  "changed_docs_and_tests": {"tests/test_journal_api_contract.py": "354260c8e637242ae21843a496136b44d6d03a9e786849b8dcf6c93acb1e14bd", "docs/JOURNAL-CHECKPOINT-R0.md": "a03a82229d3233c26650cc5fcb2ad831f49b14166bbb8f73b07943beda5fd319", "docs/JOURNAL-CHECKPOINT-CLI.md": "eb0a8fd11c793a5954da7b6533be8eb45f713ac5d93149237abe1cded71b2b0e"},
+  "limitations": ["Only local temp-file contract smoke; not host-journal runtime integration.", "No independent host signature; a writer able to rewrite both checkpoint and sole witness can forge consistency; caller retains trusted snapshot.", "verify_against_pinned treats valid extension as ok=false/code=seq-ahead-of-witness; unkeyed verify cannot detect valid prefix rollback without external head.", "No live network, production key, configured owner profile or active journal used. Real local Python processes; no claim about process containment.", "Logs include only final runs; preliminary red runs drove fixture and docs corrections and are not acceptance evidence."]
+}

@@ -1,0 +1,645 @@
+test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) ... 
+  test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) (seq=4) ... FAIL
+test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) ... FAIL
+test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) ... 
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_seq': 3}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_root': 'c07a5be60f9efca477080a00b3fc0cc0898eae3477c3e58a9ef00cc2bfa138ed'}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (label='non-contiguous') ... FAIL
+test_binding_append_requires_next_seq_and_expected_append_path (contract.test_journal_api_contract.JournalApiContract.test_binding_append_requires_next_seq_and_expected_append_path) ... ok
+test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors (contract.test_journal_api_contract.JournalApiContract.test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors) ... ERROR
+test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) ... 
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='invalid-json') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='gap') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='replayed-seq') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='wrong-prev-root') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='object-not-checkpoint') ... ERROR
+test_documented_cli_negative_exit_codes (contract.test_journal_api_contract.JournalApiContract.test_documented_cli_negative_exit_codes) ... ERROR
+test_documented_examples_run_on_private_temp_fixtures (contract.test_journal_api_contract.JournalApiContract.test_documented_examples_run_on_private_temp_fixtures) ... ERROR
+test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) ... 
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-json') ... ERROR
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-next-line') ... ERROR
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='complete-json-without-newline') ... ERROR
+test_verify_valid_tamper_and_prefix_limits (contract.test_journal_api_contract.JournalApiContract.test_verify_valid_tamper_and_prefix_limits) ... ok
+test_witness_key_mode_without_key_printing (contract.test_journal_api_contract.JournalApiContract.test_witness_key_mode_without_key_printing) ... ok
+test_witness_save_load_binding_and_pinned_rollback_or_rehash (contract.test_journal_api_contract.JournalApiContract.test_witness_save_load_binding_and_pinned_rollback_or_rehash) ... ok
+test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) ... 
+  test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) (seq=4) ... FAIL
+test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) ... FAIL
+test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) ... 
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_seq': 3}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_root': 'c07a5be60f9efca477080a00b3fc0cc0898eae3477c3e58a9ef00cc2bfa138ed'}) ... ERROR
+  test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (label='non-contiguous') ... FAIL
+test_binding_append_requires_next_seq_and_expected_append_path (contract.test_journal_api_contract.JournalApiContract.test_binding_append_requires_next_seq_and_expected_append_path) ... ok
+test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors (contract.test_journal_api_contract.JournalApiContract.test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors) ... ERROR
+test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) ... 
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='invalid-json') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='gap') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='replayed-seq') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='wrong-prev-root') ... ERROR
+  test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='object-not-checkpoint') ... ERROR
+test_documented_cli_negative_exit_codes (contract.test_journal_api_contract.JournalApiContract.test_documented_cli_negative_exit_codes) ... ERROR
+test_documented_examples_run_on_private_temp_fixtures (contract.test_journal_api_contract.JournalApiContract.test_documented_examples_run_on_private_temp_fixtures) ... ERROR
+test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) ... 
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-json') ... ERROR
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-next-line') ... ERROR
+  test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='complete-json-without-newline') ... ERROR
+test_verify_valid_tamper_and_prefix_limits (contract.test_journal_api_contract.JournalApiContract.test_verify_valid_tamper_and_prefix_limits) ... ok
+test_witness_key_mode_without_key_printing (contract.test_journal_api_contract.JournalApiContract.test_witness_key_mode_without_key_printing) ... ok
+test_witness_save_load_binding_and_pinned_rollback_or_rehash (contract.test_journal_api_contract.JournalApiContract.test_witness_save_load_binding_and_pinned_rollback_or_rehash) ... ok
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_seq': 3})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_root': 'c07a5be60f9efca477080a00b3fc0cc0898eae3477c3e58a9ef00cc2bfa138ed'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors (contract.test_journal_api_contract.JournalApiContract.test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 303, in test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors
+    status, out, err = run_cli("append", str(self.path), "--digest", d1, "--seq", "1", "--at", "sample", "--json")
+                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run_cli() missing 1 required keyword-only argument: 'cwd'
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='invalid-json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\core\journal_checkpoint.py", line 142, in _read_log
+    data = json.loads(line.decode("utf-8"))
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 144, in _read_log
+    raise CheckpointError(f"line {i}: corrupt JSON") from exc
+core.journal_checkpoint.CheckpointError: line 4: corrupt JSON
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='gap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='replayed-seq')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='wrong-prev-root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='object-not-checkpoint')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 91, in from_dict
+    raise CheckpointError("checkpoint must be object")
+core.journal_checkpoint.CheckpointError: checkpoint must be object
+
+======================================================================
+ERROR: test_documented_cli_negative_exit_codes (contract.test_journal_api_contract.JournalApiContract.test_documented_cli_negative_exit_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 389, in test_documented_cli_negative_exit_codes
+    doc = DOCS[2].read_text(encoding="utf-8")
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpme_czxqn\\docs\\JOURNAL-CHECKPOINT-CLI.md'
+
+======================================================================
+ERROR: test_documented_examples_run_on_private_temp_fixtures (contract.test_journal_api_contract.JournalApiContract.test_documented_examples_run_on_private_temp_fixtures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 361, in test_documented_examples_run_on_private_temp_fixtures
+    doc = DOCS[0].read_text(encoding="utf-8")
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpme_czxqn\\docs\\JOURNAL-CHECKPOINT-R0.md'
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-next-line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='complete-json-without-newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_seq': 3})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (bad={'expected_root': 'c07a5be60f9efca477080a00b3fc0cc0898eae3477c3e58a9ef00cc2bfa138ed'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 267, in test_bad_witness_extension_and_torn_log_typed_results
+    result = verify_against_pinned(self.log, bad)
+  File "C:\111\herness\core\journal_anchor.py", line 120, in verify_against_pinned
+    if not isinstance(witness, Witness): raise CheckpointError("actual Witness required (not dict/unverified)")
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: actual Witness required (not dict/unverified)
+
+======================================================================
+ERROR: test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors (contract.test_journal_api_contract.JournalApiContract.test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 303, in test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors
+    status, out, err = run_cli("append", str(self.path), "--digest", d1, "--seq", "1", "--at", "sample", "--json")
+                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run_cli() missing 1 required keyword-only argument: 'cwd'
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='invalid-json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\core\journal_checkpoint.py", line 142, in _read_log
+    data = json.loads(line.decode("utf-8"))
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 144, in _read_log
+    raise CheckpointError(f"line {i}: corrupt JSON") from exc
+core.journal_checkpoint.CheckpointError: line 4: corrupt JSON
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='gap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='replayed-seq')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='wrong-prev-root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 96, in from_dict
+    return cls(seq=value["seq"], event_digest=value["event_digest"], prev_root=value["prev_root"],
+               at=value["at"], root=value["root"], mac=value.get("mac"))
+  File "<string>", line 9, in __init__
+  File "C:\111\herness\core\journal_checkpoint.py", line 79, in __post_init__
+    raise CheckpointError("root mismatch with canonical sha256(prev+event_digest+seq)")
+core.journal_checkpoint.CheckpointError: root mismatch with canonical sha256(prev+event_digest+seq)
+
+======================================================================
+ERROR: test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (contract.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) (label='object-not-checkpoint')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 160, in test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 145, in _read_log
+    cp = Checkpoint.from_dict(data)
+  File "C:\111\herness\core\journal_checkpoint.py", line 91, in from_dict
+    raise CheckpointError("checkpoint must be object")
+core.journal_checkpoint.CheckpointError: checkpoint must be object
+
+======================================================================
+ERROR: test_documented_cli_negative_exit_codes (contract.test_journal_api_contract.JournalApiContract.test_documented_cli_negative_exit_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 389, in test_documented_cli_negative_exit_codes
+    doc = DOCS[2].read_text(encoding="utf-8")
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpme_czxqn\\docs\\JOURNAL-CHECKPOINT-CLI.md'
+
+======================================================================
+ERROR: test_documented_examples_run_on_private_temp_fixtures (contract.test_journal_api_contract.JournalApiContract.test_documented_examples_run_on_private_temp_fixtures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 361, in test_documented_examples_run_on_private_temp_fixtures
+    doc = DOCS[0].read_text(encoding="utf-8")
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpme_czxqn\\docs\\JOURNAL-CHECKPOINT-R0.md'
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='partial-next-line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+ERROR: test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (contract.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) (label='complete-json-without-newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 135, in test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim
+    self.assert_rejected_append(damaged, seq=4)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 87, in assert_rejected_append
+    self.assertEqual(self.log.head().seq, 3)  # valid control and no extra row
+                     ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\journal_checkpoint.py", line 173, in head
+    rows = self.rows(); err = _chain_problem(rows)
+  File "C:\111\herness\core\journal_checkpoint.py", line 170, in rows
+    return _read_log(self.path)
+  File "C:\111\herness\core\journal_checkpoint.py", line 138, in _read_log
+    if not raw.endswith(b"\n"): raise CheckpointError("torn tail/missing final newline")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core.journal_checkpoint.CheckpointError: torn tail/missing final newline
+
+======================================================================
+FAIL: test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) (seq=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 106, in test_append_rejections_leave_all_accepted_bytes_and_head_intact
+    with self.subTest(seq=seq), self.assertRaises(CheckpointError):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: CheckpointError not raised
+
+======================================================================
+FAIL: test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 108, in test_append_rejections_leave_all_accepted_bytes_and_head_intact
+    self.assert_byte_unchanged(self.path, before)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 76, in assert_byte_unchanged
+    self.assertEqual(path.read_bytes() if path.exists() else None, before, path.name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{"a[922 chars]}\r\n{"at":"rejected-sample","event_digest":"1[267 chars]\r\n' != b'{"a[922 chars]}\r\n' : checkpoint.jsonl
+
+======================================================================
+FAIL: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (label='non-contiguous')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 274, in test_bad_witness_extension_and_torn_log_typed_results
+    self.assertEqual((result["ok"], result["code"]), (False, "invalid-checkpoint-log"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 'truncated-or-rollback') != (False, 'invalid-checkpoint-log')
+
+First differing element 1:
+'truncated-or-rollback'
+'invalid-checkpoint-log'
+
+- (False, 'truncated-or-rollback')
++ (False, 'invalid-checkpoint-log')
+
+======================================================================
+FAIL: test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) (seq=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 106, in test_append_rejections_leave_all_accepted_bytes_and_head_intact
+    with self.subTest(seq=seq), self.assertRaises(CheckpointError):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: CheckpointError not raised
+
+======================================================================
+FAIL: test_append_rejections_leave_all_accepted_bytes_and_head_intact (contract.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 108, in test_append_rejections_leave_all_accepted_bytes_and_head_intact
+    self.assert_byte_unchanged(self.path, before)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<private-temp>\contract\test_journal_api_contract.py", line 76, in assert_byte_unchanged
+    self.assertEqual(path.read_bytes() if path.exists() else None, before, path.name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{"a[922 chars]}\r\n{"at":"rejected-sample","event_digest":"1[267 chars]\r\n' != b'{"a[922 chars]}\r\n' : checkpoint.jsonl
+
+======================================================================
+FAIL: test_bad_witness_extension_and_torn_log_typed_results (contract.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) (label='non-contiguous')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<private-temp>\contract\test_journal_api_contract.py", line 274, in test_bad_witness_extension_and_torn_log_typed_results
+    self.assertEqual((result["ok"], result["code"]), (False, "invalid-checkpoint-log"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 'truncated-or-rollback') != (False, 'invalid-checkpoint-log')
+
+First differing element 1:
+'truncated-or-rollback'
+'invalid-checkpoint-log'
+
+- (False, 'truncated-or-rollback')
++ (False, 'invalid-checkpoint-log')
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.694s
+
+FAILED (failures=6, errors=28)

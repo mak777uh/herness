@@ -391,7 +391,7 @@ class JournalApiContract(unittest.TestCase):
                     args[di] = digest(b"documented-cli-example")
                 if args[si] == "N":
                     args[si] = str(len(self.log.rows()) + 1)
-            rc, out, err = run_cli(*args, cwd=self.root)
+            rc, out, err = run_cli(action, *args, cwd=self.root)
             self.assertEqual((rc, err), (0, ""), (call, out, err))
             self.assertTrue(json.loads(out)["ok"])
 

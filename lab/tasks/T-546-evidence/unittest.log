@@ -1,0 +1,53 @@
+test_append_rejections_leave_all_accepted_bytes_and_head_intact (tests.test_journal_api_contract.JournalApiContract.test_append_rejections_leave_all_accepted_bytes_and_head_intact) ... ok
+test_bad_witness_extension_and_torn_log_typed_results (tests.test_journal_api_contract.JournalApiContract.test_bad_witness_extension_and_torn_log_typed_results) ... ok
+test_binding_append_requires_next_seq_and_expected_append_path (tests.test_journal_api_contract.JournalApiContract.test_binding_append_requires_next_seq_and_expected_append_path) ... ok
+test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors (tests.test_journal_api_contract.JournalApiContract.test_cli_roundtrip_head_expected_mismatch_tamper_and_arg_errors) ... ok
+test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite (tests.test_journal_api_contract.JournalApiContract.test_corruption_wrong_prev_root_gap_and_replay_are_refused_without_rewrite) ... ok
+test_documented_cli_negative_exit_codes (tests.test_journal_api_contract.JournalApiContract.test_documented_cli_negative_exit_codes) ... ok
+test_documented_example_and_cli_commands (tests.test_journal_api_contract.JournalApiContract.test_documented_example_and_cli_commands) ... FAIL
+test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim (tests.test_journal_api_contract.JournalApiContract.test_torn_partial_final_line_and_valid_row_without_newline_are_refused_verbatim) ... ok
+test_verify_valid_tamper_and_prefix_limits (tests.test_journal_api_contract.JournalApiContract.test_verify_valid_tamper_and_prefix_limits) ... ok
+test_witness_key_mode_without_key_printing (tests.test_journal_api_contract.JournalApiContract.test_witness_key_mode_without_key_printing) ... ok
+test_witness_save_load_binding_and_pinned_rollback_or_rehash (tests.test_journal_api_contract.JournalApiContract.test_witness_save_load_binding_and_pinned_rollback_or_rehash) ... ok
+test_append_chain_verify_and_external_head (tests.test_journal_checkpoint.CheckpointTests.test_append_chain_verify_and_external_head) ... ok
+test_hash_formula_deterministic_and_input_validation (tests.test_journal_checkpoint.CheckpointTests.test_hash_formula_deterministic_and_input_validation) ... ok
+test_keyed_verification_wrong_key_and_no_key_logged (tests.test_journal_checkpoint.CheckpointTests.test_keyed_verification_wrong_key_and_no_key_logged) ... ok
+test_mutation_truncation_deletion_reorder_rewrap (tests.test_journal_checkpoint.CheckpointTests.test_mutation_truncation_deletion_reorder_rewrap) ... ok
+test_rehashed_chain_without_independent_head_is_not_authenticated (tests.test_journal_checkpoint.CheckpointTests.test_rehashed_chain_without_independent_head_is_not_authenticated) ... ok
+test_path_and_keyed_witness_without_plaintext (tests.test_journal_anchor.WitnessTests.test_path_and_keyed_witness_without_plaintext) ... ok
+test_pin_fields_roundtrip_and_missing_blank_log_refused (tests.test_journal_anchor.WitnessTests.test_pin_fields_roundtrip_and_missing_blank_log_refused) ... ok
+test_rollback_prefix_and_rehashed_full_chain_fail_against_witness (tests.test_journal_anchor.WitnessTests.test_rollback_prefix_and_rehashed_full_chain_fail_against_witness) ... ok
+test_torn_corrupt_and_bad_chain_result_invalid (tests.test_journal_anchor.WitnessTests.test_torn_corrupt_and_bad_chain_result_invalid) ... ok
+test_witness_digest_tamper_and_forged_object (tests.test_journal_anchor.WitnessTests.test_witness_digest_tamper_and_forged_object) ... ok
+test_append_explicit_seq_verify_head_and_json (tests.test_journal_checkpoint_cli.CheckpointCLI.test_append_explicit_seq_verify_head_and_json) ... ok
+test_bad_cli_args_and_unkeyed_only_no_raw (tests.test_journal_checkpoint_cli.CheckpointCLI.test_bad_cli_args_and_unkeyed_only_no_raw) ... ok
+test_nonmonotonic_missing_and_bad_digest_do_not_modify (tests.test_journal_checkpoint_cli.CheckpointCLI.test_nonmonotonic_missing_and_bad_digest_do_not_modify) ... ok
+test_tamper_torn_missing_and_expected_mismatch_nonzero (tests.test_journal_checkpoint_cli.CheckpointCLI.test_tamper_torn_missing_and_expected_mismatch_nonzero) ... ok
+
+======================================================================
+FAIL: test_documented_example_and_cli_commands (tests.test_journal_api_contract.JournalApiContract.test_documented_example_and_cli_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_journal_api_contract.py", line 395, in test_documented_example_and_cli_commands
+    self.assertEqual((rc, err), (0, ""), (call, out, err))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (2, '') != (0, '')
+
+First differing element 0:
+2
+0
+
+- (2, '')
+?  ^
+
++ (0, '')
+?  ^
+ : (['append', 'PATH', '--digest', 'SHA256_HEX', '--seq', 'N', '--at', 'sample-only', '--json'], '{"error": {"code": "bad-input", "message": "invalid arguments; see usage"}, "ok": false}\n', '')
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.673s
+
+FAILED (failures=1)
+{"at": "cli", "event_digest": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed", "ok": true, "root": "d7424fdbe5119eb883f54f1b88680fbb6e145914b47970c7c2f49fc256c931ca", "seq": 1}
+{"at": "cli", "event_digest": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed", "ok": true, "root": "d7424fdbe5119eb883f54f1b88680fbb6e145914b47970c7c2f49fc256c931ca", "seq": 1}
+{"at": "cli", "event_digest": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3", "ok": true, "root": "3a01b4aca4dae45d79e9ba1483671d281e92e1401e30604ea71835201a2bba14", "seq": 2}
