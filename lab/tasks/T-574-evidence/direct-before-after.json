@@ -1,0 +1,2682 @@
+{
+  "add": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 0.97561
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "22": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "11": [
+          "e_6001b4dc",
+          1.0,
+          true
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 0.97561
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "16": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "18": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "22": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6001b4dc",
+          1.0,
+          true
+        ]
+      }
+    }
+  },
+  "remove": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 19,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 0.974359
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 19,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 0.974359
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "rename": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "16": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_6f17a779",
+          0.964,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "14": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_6f17a779",
+          0.964,
+          false
+        ]
+      }
+    }
+  },
+  "move": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_e821d030",
+          0.953,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_e821d030",
+          0.953,
+          false
+        ],
+        "6": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "16": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "18": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "disable": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "rerender": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "drag_window": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "virtualize": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "password_canary": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  },
+  "twins_swap": {
+    "before": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      }
+    },
+    "after": {
+      "metrics": {
+        "old_kept_same_key": 20,
+        "old_total": 20,
+        "idf1_definition": "2*old_kept/(old_total+non_twin_current)",
+        "score": 1.0
+      },
+      "hypotheses": 0,
+      "swap": [
+        [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        [
+          "e_93988d45",
+          0.75,
+          false
+        ]
+      ],
+      "mapping": {
+        "0": [
+          "e_02b53a01",
+          1.0,
+          false
+        ],
+        "1": [
+          "e_086d0b2f",
+          0.75,
+          false
+        ],
+        "2": [
+          "e_0931ee44",
+          1.0,
+          false
+        ],
+        "3": [
+          "e_0e6d3b07",
+          1.0,
+          false
+        ],
+        "4": [
+          "e_2b1f643c",
+          1.0,
+          false
+        ],
+        "5": [
+          "e_3be9e9ae",
+          1.0,
+          false
+        ],
+        "6": [
+          "e_415fa555",
+          1.0,
+          false
+        ],
+        "7": [
+          "e_465f388d",
+          1.0,
+          false
+        ],
+        "8": [
+          "e_49357f29",
+          1.0,
+          false
+        ],
+        "9": [
+          "e_54f23a4c",
+          1.0,
+          false
+        ],
+        "10": [
+          "e_5b89688a",
+          1.0,
+          false
+        ],
+        "11": [
+          "e_6b27a3c0",
+          1.0,
+          false
+        ],
+        "12": [
+          "e_6f17a779",
+          1.0,
+          false
+        ],
+        "13": [
+          "e_7d9db66a",
+          1.0,
+          false
+        ],
+        "14": [
+          "e_8233bec0",
+          1.0,
+          false
+        ],
+        "15": [
+          "e_917b3f66",
+          0.75,
+          false
+        ],
+        "16": [
+          "e_93988d45",
+          0.75,
+          false
+        ],
+        "17": [
+          "e_976df0d3",
+          1.0,
+          false
+        ],
+        "18": [
+          "e_c46c0e4c",
+          1.0,
+          false
+        ],
+        "19": [
+          "e_d85657e8",
+          1.0,
+          false
+        ],
+        "20": [
+          "e_e821d030",
+          1.0,
+          false
+        ],
+        "21": [
+          "e_f4ea62b0",
+          1.0,
+          false
+        ]
+      }
+    }
+  }
+}

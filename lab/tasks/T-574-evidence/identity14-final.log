@@ -1,0 +1,14 @@
+...........F..
+======================================================================
+FAIL: test_12_split_emitted_for_new_replacement_only_with_eligible_prior (tests.test_agent_view_identity.T574Identity.test_12_split_emitted_for_new_replacement_only_with_eligible_prior)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_identity.py", line 95, in test_12_split_emitted_for_new_replacement_only_with_eligible_prior
+    self.assertTrue(mp2[0][2]); self.assertTrue(h2)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.003s
+
+FAILED (failures=1)

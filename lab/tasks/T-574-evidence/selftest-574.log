@@ -1,0 +1,4 @@
+Observed identity-related validation: unittest tests.test_agent_view_core tests.test_agent_view_v2_draft -> 58/58 OK after sparse Hungarian (regression-first.log).
+Observed new identity tests until the last guard fixture: 13/14 OK, 1 local fixture error at test_12 (expected new only for nm='DIFFERENT'; test had constructed aid='aidB' with equal nm after an earlier edit).
+This test-only fixture correction is pending because STUCK_GUARD stopped repeated edits of tests/test_agent_view_identity.py.
+No claim the full suite test_agent_view_identity passes; the Python process returned rc1 on the last run.
