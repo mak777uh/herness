@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:40:05Z",
+"updated_at": "2026-12-20T02:44:35Z",
 "tasks": [
 {
 "id": "T-566",
@@ -16610,26 +16610,55 @@
 "kind": "research",
 "goal": "From T-592 PASS (synthetic PNG OCR works: portable Tesseract temp-only, CER ~0.074, 232/193 ms) and T-593/T-577 (real UIA unavailable REGDB_E_CLASSNOTREG; Win32 fallback shows Tk children but empty text). Next: prove OCR can read an actual window screenshot. Use tools/av_ocr_env.py real run to obtain temp venv tesseract (or reuse T-592 env if still present); launch our own Tk window (e.g. Tkinter: title \"AV OCR probe\", Label \"Export saved. Invoice 2026.\", Button \"Save\") optionally offscreen/visible; capture its pixels via PrintWindow(PW_RENDERFULLCONTENT) or BitBlt into PIL Image (Pillow in temp venv); run tesseract CLI on that image; record ms, OCR text, CER/word recall vs ground truth; save PNG + raw OCR output; if PrintWindow yields black/empty (GPU/compositing) try BitBlt or tkinter canvas postscript fallback and document what worked. Output docs/nexus/AV-OCR-UI-PROBE-R0.md + tools/av_ocr_ui_probe.py + evidence JSON/PNG; honest PARTIAL if capture fails. No real desktop capture: only own window. Owner mandate allows everything; temp only.",
 "acceptance": "reachable: doc + evidence with real capture PNG+OCR metrics; script deterministic-ish; report/result; commit+push after green; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1050,
 "created_at": "2026-12-20T02:40:03Z",
 "claimed_at": "2026-12-20T02:40:04Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:44:06Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/tasks/T-596-evidence/ui-ocr-measurement.json",
+"sha256": "3792fe9375f88e0b5fcf3740ca4ba2cfbd741a3ac23ab303842b3df2fb0f4953"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-596-evidence/ui-printwindow.png",
+"sha256": "694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-596-evidence/ui-printwindow-1.txt",
+"sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-596-evidence/test-ui.log",
+"rc": 0,
+"sha256": "e7b4e84620d5ae6a19f207131d298f0ce4556dac3be4e349dd6830a00584358a"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-UI-PROBE-R0.md",
+"sha256": "8127926d17f9c9ffabfac88d7cf739a2fd10f646d53189e26b41dd2a4b1685b2"
+}
+],
+"limitations": "One process-created Tk client at 96dpi, English text; no title in captured client pixels and no guarantee for real UI apps. Raw CER includes actual line controls/blank line, no normalization to zero. Timings exclude capture and startup, one machine and small fixture. Test suite checks retained evidence, driver run proves capture pipeline. No UIA/COM repair, foreign desktop capture or full OCR agent loop demonstrated.",
+"reason": "PASS bounded synthetic own-window capture. PrintWindow(PW_RENDERFULLCONTENT) returned actual nonuniform 640x204 pixels of own Tk window; 522 RGB values in clean final capture, 503 in earlier verified. Tesseract reads the full label sentence and Save correctly; latest raw label CER 10/27=.37037, both recalls 1.0, timings 153.8135/164.3055/170.3945 min/median/max ms (5 repeats). Same output over five repeats; earlier own-window median177.6619. BitBlt returned success yet actual all-black; excluded with no OCR claimed. Ten offline artifact checks green; commit 81a1766e pushed main rc0. No clicks/state effect verification/runtime integration.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
-"revision": 1,
+"ui_note": "Disposable own-process Tk window only, destroyed on exit; no other window pixels, input, activation, profile or persistent UI settings touched.",
+"agent_impact": "no",
+"agent_note": "Bounded research measurement; no change to runtime behavior, current screen read tools, permissions or execution defaults.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16638,26 +16667,74 @@
 "kind": "research",
 "goal": "From T-593 PASS result: Win32 fallback enumerated TkChild,TkChild,Button HWND but GetWindowTextW empty for all (WM_GETTEXT also 0 chars); native Win32 STATIC test read Alpha/Beta OK. Task: investigate why Tk 8.6 child text absent (Tk child HWNDs are internal structs without window text), confirm with a quick experiment whether Tk exposes accessible text via another API available without UIA COM (e.g., WM_GETTEXT to real Tk toplevel, Tk clipboard, or drawing text is only in pixels); then either (a) implement text extraction from sibling/parent Tk window via WM_GETTEXT/GetWindowTextW test showing what works or (b) document honestly that Win32 fallback cannot read Tk labels, and specify that OCR on PrintWindow is the only text route (hand off to T-596 research). Add tests for empty-text honesty + native STATIC still works; update doc AV-WIN-FALLBACK-R0.md. Pure ctypes/temp only. Could also check Qt/Electron style not feasible here. Small bounded task.",
 "acceptance": "doc/evidence updated with experiment; tests rc0; report/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 1050,
 "created_at": "2026-12-20T02:40:03Z",
 "claimed_at": "2026-12-20T02:40:04Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:42:07Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-597-evidence/unittest-tk.log",
+"rc": 0,
+"sha256": "1cac318120e695bfe234847d72e349ebb8c509bc354ee875ad2b61b087a67be2"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-597-evidence/unittest-tk-run2.log",
+"rc": 0,
+"sha256": "5a2424bb5574d15804c6c64822f758c1b5053ca7bb74987a462a8abd18531f1f"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-597-evidence/unittest-prev.log",
+"rc": 0,
+"sha256": "6cd7f45ee6e14562cf9214322261088290833e1d0c1d8c08eb1a90c6dbb044d8"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-597-evidence/tk_probe.json",
+"rc": 0,
+"sha256": "a457fcef762f1d2ecc6e4519c33731eb19456c0e2098b8a832b5b1f6ba361d56"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-597-evidence/xproc_probe.log",
+"rc": 0,
+"sha256": "120db763ecfddec68d4e90e0f0994c9531312d78a8ec469d4f78b8bae0a8fcd6"
+},
+{
+"kind": "file",
+"ref": "tests/test_agent_view_win_fallback_tk.py",
+"sha256": "732290052c2aea0ecd37601fe42a40a40a7672a529be6a0842060e0a77300127"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-WIN-FALLBACK-R0.md",
+"sha256": "5c6b6610406ec103042e5afe81adc3d2e2bcf81af42f89d355e211b6039f3905"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-597-win32-fallback-tk-text.md",
+"sha256": "48fa2fed343e6b4847e4d2048c739d46a2ccf06ce45958db8b53502c3cf72b06"
+}
+],
+"limitations": "No change needed to core/agent_view_win_fallback.py (reader behaviour correct); measured only on this host's Tk 8.6.15; clipboard route only works if the target app cooperates (not a fallback); OCR path not exercised here (T-596 research).",
+"reason": "Investigated Tk 8.6.15 Win32 fallback: toplevel TkTopLevel caption readable via GetWindowTextW and bounded WM_GETTEXT (11 chars); all children (TkChild, TkChild, Static, Button) return 0 chars from GetWindowTextW, WM_GETTEXT (SendMessageTimeoutW ok) and WM_GETTEXTLENGTH 0 while Tk state holds Save/typed-value/Status label — Tk widget text is Tcl state painted in its HWNDs, not Win32 window text; no UIA-less Win32 message / clipboard route exposes it (cross-process probe same; Tk clipboard only if app copies). Native STATIC 'Alpha' still read by the same fallback, empty child stays empty; tests/test_agent_view_win_fallback_tk.py 2 methods + previous 9 OK x2; doc AV-WIN-FALLBACK-R0 updated with T-597 section; external text route is OCR on rendered pixels (T-596).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Исследование деградированного Win32-фолбэка для Tk; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16666,13 +16743,87 @@
 "kind": "research",
 "goal": "From AV-R3-STATUS-ONEPAGER-RU.md (T-595 PASS) and latest results T-591..T-594: update docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md (append a dated \"Обновление 05:40\" section, don't erase history) to reflect: event invalidation prototype 16/16 synthetic; OCR synthetic via portable Tesseract CER 2/27 ~200ms; Win32 fallback degraded (Tk children rects, empty text; native Static works); OCR env script --dry-run/temp venv OCR_READY; Win32 fallback is not UIA. Fix the earlier \"OCR unavailable\" wording to current state (synthetic works; real UI capture not yet). Keep 6 commands valid (maybe replace one demo with OCR env --dry-run). Check links rc0; docs-only; commit+push.",
 "acceptance": "onepager updated with links check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1050,
 "created_at": "2026-12-20T02:40:03Z",
 "claimed_at": "2026-12-20T02:40:05Z",
+"finished_at": "2026-12-20T02:42:16Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+"sha256": "ebb2b80f081741669239b51a41a537a8d17b9baaefe1d8469d1ca45895c53e24"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-598-ONEPAGER-UPDATE.md",
+"sha256": "1d463a22f21dd34942a3e06b5f90b4547ab075a6e1fd54406268555f33c228c7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-598-evidence/check-update.py",
+"sha256": "4a711d6aa95d2918761cefb76db49f43df43a6ed8dfe5b5c4f082f0a2d212811"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-598-evidence/link-check.log",
+"rc": 0,
+"sha256": "c0fc60fef6e8f18ea838f5d2ee884aeee68c9dc70963ddff37706f7df1cad2b3"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-598-evidence/ocr-dry.out",
+"rc": 0,
+"sha256": "d03a88b280edbeb4d7f015ee999947b459c3ec61db7ccb99bb1c1a00439270ab"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-592-evidence/tesseract-measurement.json",
+"sha256": "55a7600eb90aac764ff82c0e5bbec5ef9ae3617e0ee3258ab7b8699224e9d7ea"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-592-evidence/tesseract-recheck.json",
+"sha256": "c894476992b89e5d7f9cc5f352720d68adced4dcbf2e623108056e360dadfc0e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-594-evidence/run4.json",
+"sha256": "0fbfe3f460ff8ad599a33e6fb580961943e0a54bdeef4331e916904317506694"
+}
+],
+"limitations": "Docs-only update plus local dry-run and reading existing OCR/Win32 artifacts. No new live OCR UI capture, UIA COM, benchmark, global install, code or UI deploy; T-596 still in progress. Timing excludes Python startup and is on one artificial PNG.",
+"reason": "Docs-only T-598: appended dated 05:40 section to owner status one-pager, preserving old text and six commands. Current portable Tesseract on synthetic PNG returned real output twice, 7 runs each, CER 2/27 including CRLF, medians 232.3/193.4ms. T-594 temp venv OCR_READY pytesseract 0.3.13 Pillow 13.0.0 Tesseract 5.4.0.20240606; dry-run plan rc0, no install. Clarifies real UI capture still pending, degraded Win32 is not UIA, synthetic event prototype 16/16. All 25 relative targets exist.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
+"ui_evidence": "No live UI or screenshot verification. Synthetic OCR PNG evidence only; real UI capture remains pending. Dry-run plan and local links checked.",
+"agent_impact": "no",
+"agent_note": "не влияет: обновление пояснительного документа, runtime и продуктовые данные не изменялись.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-599",
+"title": "AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests",
+"kind": "research",
+"goal": "From T-596 PASS (PrintWindow own Tk PNG 640x204 -> Tesseract reads Label/Button; median ~164ms; BitBlt black excluded) and T-593/T-594/T-597: build tools/av_ocr_e2e.py that launches its own temp Tk window with known labels, captures via PrintWindow in a child process, runs portable Tesseract (reuse tools/av_ocr_env.py temp env / T-592 env), emits structured agent-view-like JSON {window_title, ocr_text_blocks, word_recall, raw_cer, ms, source_layer:\"ocr\", degraded flag, evidence}. Supports --out transcript.json + saves PNG. Verification step checks expected substrings present (Post) and returns rc0 only when both Label & Button text matched. Tests pure (artifact-based) plus optional live if env present. Doc docs/nexus/AV-OCR-E2E-R0.md. No external window/input; mark real UIA unavailable.",
+"acceptance": "tools + tests rc0 with retained artifacts or honest PARTIAL if env unavailable; report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1040,
+"created_at": "2026-12-20T02:44:34Z",
+"claimed_at": "2026-12-20T02:44:35Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -16684,7 +16835,7 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first helper/probe/docs; no UI runtime changes",
+"ui_note": "Outcome-first OCR channel helper; no UI runtime changes",
 "revision": 1,
 "auto": true
 }

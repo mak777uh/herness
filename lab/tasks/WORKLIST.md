@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:40:05Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:44:35Z`.
 
 ## Сводка
-- всего задач: 292
-- open: 0; active: 4; blocked: 63; done: 225
+- всего задач: 293
+- open: 0; active: 2; blocked: 63; done: 228
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-596` — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits · owner: executor-research · status: claimed
-- `T-597` — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0 · owner: executor-code · status: claimed
-- `T-598` — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries · owner: executor-ui · status: claimed
+- `T-599` — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +152,9 @@
 
 ## Закрытые (последние)
 
+- `T-596` — PASS · 2026-12-20T02:44:06Z — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits
+- `T-598` — PASS · 2026-12-20T02:42:16Z — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries
+- `T-597` — PASS · 2026-12-20T02:42:07Z — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0
 - `T-594` — PASS · 2026-12-20T02:38:51Z — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs
 - `T-592` — PASS · 2026-12-20T02:38:15Z — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper
 - `T-595` — PASS · 2026-12-20T02:36:38Z — AV-R3-UI-PLAIN2 (P1 docs, executor-ui): update plain-RU quickstart with outcome-first next-step guide after T-578..590 PASSes — index to all current R3/AV docs and commands (verification one-pager for owner audit)
@@ -171,9 +172,6 @@
 - `T-584` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md — read, triage, tasks
 - `T-583` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md — read, triage, tasks
 - `T-582` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md — read, triage, tasks
-- `T-557` — PASS · 2026-12-20T02:16:19Z — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged
-- `T-579` — PASS · 2026-12-20T02:14:29Z — AV-FINISH-GATE (P1 code): integrated R3 pass CLI — CSV->XLSX temp fixture through Independent Finish Gate receipts + negative tamper controls
-- `T-577` — PARTIAL · 2026-12-20T02:11:53Z — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits
 
 ## Stuck-guard
 

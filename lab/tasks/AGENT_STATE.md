@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T02:40:05Z`; задач: 292; open: 0; active: 4; blocked: 63; done: 225; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T02:44:35Z`; задач: 293; open: 0; active: 2; blocked: 63; done: 228; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-596` — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits (owner: executor-research)
-- `T-597` — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0 (owner: executor-code)
-- `T-598` — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries (owner: executor-ui)
+- `T-599` — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
