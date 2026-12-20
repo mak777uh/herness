@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T03:00:45Z`; задач: 298; open: 0; active: 3; blocked: 63; done: 232; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:02:22Z`; задач: 300; open: 0; active: 5; blocked: 63; done: 232; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -11,6 +11,8 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-603` — T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate (owner: executor-code)
 - `T-604` — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc (owner: executor-code)
+- `T-605` — AV-OCR-ROI (P1 code): ROI/upscale pre-processing for small buttons — honest attempt to fix T-600 size-10 button fragility (crop region, 2x/3x upscale, threshold, PSM 6/7); measure on saved T-600 PNGs/raw, keep raw CER honest, doc what helps/does not (owner: executor-research)
+- `T-606` — AV-UI-CAPTURE-ROI (P2 research): survey OCR of other REAL app windows on this host (e.g. own native WinForms window from T-604, DSH UI, Explorer) — bounded read-only PrintWindow probe of 2-3 visible windows with known titles, measure text recall/CER, document privacy boundary (owner: executor-research)
 
 ## Вопросы, требующие ответа
 
