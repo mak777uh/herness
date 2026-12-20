@@ -2,8 +2,8 @@
   "verdict": "PARTIAL",
   "reason": "T-498 lead slice: pure core/subagent_tree.py — creation ancestry/root, continuable vs external flags, duplicate/missing/external-spawn rejection, set_status, listDescendants, send_message admission (same root exact nodes, sender must be live, external reject, one-shot reject; running→steer, idle→result, absent continuable→cold-resume) via FakeTransport; tests/test_t498_subagent_tree.py 5/5 OK (after fixing rule: external parent cannot spawn). docs/SUBAGENT-TREE-T498.md. Not wired to DSH/executor loop/send_message; no drainDescendants.",
   "limitations": "Pure in-memory model; no runtime integration with real DSH native subagent tree or send_message; no persistence/catalog durability; drainDescendants and direct-creator-only online result routing not implemented; statuses caller-set.",
-  "agent_impact": "no",
-  "agent_note": "не влияет: standalone pure design helper; existing runtime/agent protocol unchanged",
+  "agent_impact": "yes",
+  "agent_note": "Pure design helper modeling subagent ancestry/admission semantics; documented in docs/SUBAGENT-TREE-T498.md; tests 5/5; not wired.",
   "evidence": [
     {
       "kind": "file",
@@ -15,6 +15,16 @@
       "ref": "lab/tasks/T-498-evidence/unittest-t498.log",
       "rc": 0,
       "sha256": "f7dc1c65d9bf1c31f1cb9a0be1fc0c0840290cbe7f978a8864c6557dbd2fbb5e"
+    }
+  ],
+  "agent_evidence": [
+    {
+      "kind": "file",
+      "ref": "core/subagent_tree.py"
+    },
+    {
+      "kind": "report",
+      "ref": "tests/test_t498_subagent_tree.py"
     }
   ]
 }
