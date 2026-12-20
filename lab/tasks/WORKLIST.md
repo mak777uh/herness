@@ -1,29 +1,33 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:35:48Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:36:59Z`.
 
 ## Сводка
-- всего задач: 235
-- open: 1; active: 3; blocked: 63; done: 168
+- всего задач: 238
+- open: 2; active: 5; blocked: 63; done: 168
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
-  - goal: From T-528 guide: add appendix in open-questions doc mapping questions 1-25 to helper modules/tasks (answered by pure prototype / partially / still open UNKNOWN) so external auditors see current coverage; relative or GitHub links; no claims beyond tests; docs-only.
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
+  - goal: Implement pure core/jsonl_atomic.py: AtomicJsonl(base): append_line(obj) with advisory lock (msvcrt/fcntl), fsync, reject non-newline terminated tail (no rewrite) like web_cache.append; read_valid_lines() skipping torn last line; truncate_torn_tail() optional explicit; deterministic threaded/process tests; docs; no runtime wiring.
+  - acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-530` · impact 3 · M · tie 900 — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
-  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-543` · impact 4 · M · tie 830 — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
+  - acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
+- `T-544` · impact 4 · M · tie 830 — P2 code: add checkpoint log command CLI bin/journal_checkpoint_cli.py — verify/append/head for local journal_checkpoint files with explicit --file; prints JSON, refuses non-monotonic; stub tests no secrets
+  - acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
+- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix · owner: lead · status: claimed
 - `T-539` — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test · owner: executor-ui · status: claimed
+- `T-542` — P1 code: checkpoint witness/tail-recall helper core/journal_anchor.py — external expected_root/seq pin (published witness file, re-read) verification against CheckpointLog; verify detects truncation/reorder vs pinned head; tests · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 

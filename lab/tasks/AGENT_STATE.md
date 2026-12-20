@@ -1,17 +1,19 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:35:48Z`; задач: 235; open: 1; active: 3; blocked: 63; done: 168; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:36:59Z`; задач: 238; open: 2; active: 5; blocked: 63; done: 168; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
-- acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
+- acceptance: Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change (owner: executor-research)
+- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix (owner: lead)
 - `T-539` — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test (owner: executor-ui)
+- `T-542` — P1 code: checkpoint witness/tail-recall helper core/journal_anchor.py — external expected_root/seq pin (published witness file, re-read) verification against CheckpointLog; verify detects truncation/reorder vs pinned head; tests (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
