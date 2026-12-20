@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:51:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:53:57Z`.
 
 ## Сводка
 - всего задач: 242
-- open: 0; active: 4; blocked: 63; done: 175
+- open: 0; active: 2; blocked: 63; done: 177
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,7 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern) · owner: executor-code · status: claimed
 - `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples · owner: executor-research · status: claimed
-- `T-548` — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +152,8 @@
 
 ## Закрытые (последние)
 
+- `T-548` — PARTIAL · 2026-12-20T00:53:57Z — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report
+- `T-543` — PASS · 2026-12-20T00:51:30Z — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
 - `T-547` — PARTIAL · 2026-12-20T00:50:10Z — P2 ui: narrow window readiness warning — add inline «Подробности» / details affordance near top chip or message when sidebar hidden (<1100px), keep top chip + composer cue; headless ui tests + offscreen evidence, no deploy/active GUI
 - `T-545` — PARTIAL · 2026-12-20T00:50:09Z — P1 code: witness external pinning design + helper core/journal_witness_store.py — append-only external witness log outside journal dir (path validation refuses inside journal directory; includes prev witness digest chain) so rewriting journal alone fails verify against latest witness; tests; no runtime wiring/network
 - `T-529` — PARTIAL · 2026-12-20T00:45:39Z — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change
@@ -172,8 +172,6 @@
 - `T-532` — PARTIAL · 2026-12-20T00:25:52Z — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy
 - `T-531` — PASS · 2026-12-20T00:24:30Z — P2 bridge: write minimal adapter test that passes core/bridge_capability.make_capability_check (once T-526 done) into NetworkBridge.capability_check with FakeFetchBackend — offline allowed/denied scenarios; if T-526 not done, write adapter locally against interface stub and mark PARTIAL
 - `T-526` — PASS · 2026-12-20T00:24:02Z — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
-- `T-525` — PASS · 2026-12-20T00:22:29Z — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
-- `T-528` — PASS · 2026-12-20T00:22:07Z — P2 web_search docs: update docs/NETWORK-SEARCH-R0.md / OPEN-QUESTIONS with status of helper modules (T-449..T-523) and next integration steps — practitioner guide
 
 ## Stuck-guard
 

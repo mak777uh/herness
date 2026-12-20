@@ -1,0 +1,36 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Capture hook HERNESS_UI_READINESS_DETAILS=1 opens readiness details window on start; two offscreen frames (CSS 1024x768 and 1280x720) show title, red DANGER_TINT panel «Комната не готова», problems/hints, Проверить снова + Закрыть, not clipped; guard t548 1/1 + t547 1/1 rc0. Found issue text from WSL check_room renders as mojibake in problem block (encoding bug of captured stderr — documented, not fixed). Static frames only, not live CUA.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-548-evidence/shot-1024x768-details.png",
+      "sha256": "8886eea88a64c4a4a2e1a9c740ceb5eddc7dd9ad3ebd24371409313ce364a4ae"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-548-evidence/shot-1280x720-details.png",
+      "sha256": "2d2db67d78d6a50731d25cbfc21e3de75cb0767d2bf5745d9faa0cf4dacb997b"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-548-evidence/bin-t548-guard.log",
+      "rc": 0,
+      "sha256": "7e1827831da320514581d90851d765fa0fd0ccc9459326956ba9dfab5495f458"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-539-VISUAL-FINAL.md",
+      "sha256": "cf9a50c7905fc5ce262f6275a9206b96e5e0ef491645e8dd1f26a555ef4ba903"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "d445fd8bf238bc03d20e18ff372d0a979a2427d9292df60ce5e7d132c245bae4"
+    }
+  ],
+  "limitations": "Static offscreen frames only (no live CUA clicks); problem text from WSL stderr mojibake is a separate encoding defect (not fixed in this task); capture hook is env-gated dev-only.",
+  "ui_evidence": "Visual: PASSED two offscreen frames shot-1024x768-details.png (1280x960 png, CSS 1024x768) and shot-1280x720-details.png (1600x900 png, CSS 1280x720): window title «Подробности готовности комнаты», red DANGER_TINT panel «Комната не готова», problems/hints, buttons «Проверить снова»/«Закрыть», not clipped; narrow window sidebar hidden but chip «комната: временно не готова» visible; placeholder bright (T-538). Defect seen: WSL stderr text renders as mojibake in problem line. Interaction: not run live (synthetic pointer path verified earlier in t547 harness); Usability: not run; live CUA not run — limitation. Report lab/reports/T-539-VISUAL-FINAL.md; tests bin-t548-guard.log 1/1 + bin-t547-reg.log 1/1 rc0; source herness-ui-rs/src/app.rs.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: env-only capture-хук + отчёт визуальной проверки; production-поведение не менялось"
+}
