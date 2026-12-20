@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:01:42Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:04:08Z`.
 
 ## Сводка
 - всего задач: 330
-- open: 0; active: 7; blocked: 63; done: 260
+- open: 0; active: 5; blocked: 63; done: 262
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,8 +19,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-632` — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note · owner: executor-code · status: claimed
-- `T-633` — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs · owner: executor-research · status: claimed
 - `T-634` — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code · owner: executor-ui · status: claimed
 - `T-635` — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency). · owner: executor-code · status: claimed
 - `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. · owner: executor-research · status: claimed
@@ -157,6 +155,8 @@
 
 ## Закрытые (последние)
 
+- `T-633` — PASS · 2026-12-20T05:04:08Z — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs
+- `T-632` — PARTIAL · 2026-12-20T05:03:30Z — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note
 - `T-631` — PASS · 2026-12-20T04:59:33Z — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only.
 - `T-630` — PASS · 2026-12-20T04:50:52Z — EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim "ideal"
 - `T-628` — PARTIAL · 2026-12-20T04:47:01Z — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again.
@@ -175,8 +175,6 @@
 - `T-617` — PASS · 2026-12-20T03:56:58Z — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update
 - `T-613` — PARTIAL · 2026-12-20T03:49:32Z — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample
 - `T-614` — PARTIAL · 2026-12-20T03:46:51Z — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only
-- `T-615` — PASS · 2026-12-20T03:46:50Z — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first
-- `T-610` — PASS · 2026-12-20T03:37:43Z — AV-OCR-ROBUST (P1 research): verify measurable reliability of OCR on own windows — N=20 repetitions across 3 large fonts/sizes, whitelist vs none, compute exact-rate/mean raw CER/ms; quantify not solved small; doc
 
 ## Stuck-guard
 

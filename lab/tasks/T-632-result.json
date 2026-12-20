@@ -1,0 +1,42 @@
+{
+  "verdict": "PARTIAL",
+  "agent_impact": "yes",
+  "agent_note": "Test-only fake contract around av_shell_action pure guards; production Tk live driver has no injectable adapters and runtime not changed.",
+  "agent_evidence": [
+    "contract: docs/AV-SHELL-ACTION-CONTRACT-T632.md pure guards tested, test-only FakePilot seam",
+    "positive: 6 fake-control tests and original T-631 16/16 regressions OK offline",
+    "negative: invalid preconditions block before capture/click, replay wrong frame mismatch not confirmed; no real OS/Tk invoked",
+    "schema: no production API or schema change; exact production adapter injection remains absent"
+  ],
+  "reason": "Read tools/av_shell_action.py: pure guarded behavior needs fake wrapper around check_preconditions/choose_verdict because production _child captures/Tk/OS input is hardwired, no injectable adapter contract. Six offline test controls and T-631 regressions pass but only test fake seam, not production closed loop. No runtime modifications or live tests.",
+  "limitations": "Production click/capture/Tk/DXGI loop not test-injected and not exercised; T-632 contract shows only pure guard policy and fake no-op/replay. No OS input, live window, network, subprocess. Refactor for production adapters not done.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-632-evidence/unittest.log",
+      "sha256": "f211471f6740c3bbbc2ebea18b21910c0c00488356120d355c8f2741387c079c",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-632-evidence/t631-regression.log",
+      "sha256": "3b7469bad5f3beb7900aa193f09387023709dc4f7253629f0229f0d873f48966",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_action_contract.py",
+      "sha256": "0b02a42fed2d4dade268286eb77d3f77df4e6ecdd6e5c5b90ef1b730befe607b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AV-SHELL-ACTION-CONTRACT-T632.md",
+      "sha256": "f7aebb1d67dcc27a82ee3e0a7cd03d2b7ff220bafb75ca714829608187da8d1f"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-632-EXECUTOR.md",
+      "sha256": "9590573c571323acf645fcd2fd2054475b1342094b48daea82d9b64b1b32ee9b"
+    }
+  ]
+}

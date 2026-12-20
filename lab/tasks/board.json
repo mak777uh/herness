@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:01:42Z",
+"updated_at": "2026-12-20T05:04:08Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18978,26 +18978,62 @@
 "kind": "fix",
 "goal": "From T-631 PASS: add tests/test_av_shell_action_contract.py checking av_shell_action module API offline with injectable capture/click adapters: preconditions checked before click, after click label change captured fresh, idempotence/replay refusal, dry-run/no-op when not ready; use fake adapters only (no real windows/OS input); evidence/report; no runtime changes.",
 "acceptance": "offline tests/docs only; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T05:00:42Z",
 "claimed_at": "2026-12-20T05:00:46Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:03:30Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-632-evidence/unittest.log",
+"rc": 0,
+"sha256": "f211471f6740c3bbbc2ebea18b21910c0c00488356120d355c8f2741387c079c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-632-evidence/t631-regression.log",
+"rc": 0,
+"sha256": "3b7469bad5f3beb7900aa193f09387023709dc4f7253629f0229f0d873f48966"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_action_contract.py",
+"sha256": "0b02a42fed2d4dade268286eb77d3f77df4e6ecdd6e5c5b90ef1b730befe607b"
+},
+{
+"kind": "file",
+"ref": "docs/AV-SHELL-ACTION-CONTRACT-T632.md",
+"sha256": "f7aebb1d67dcc27a82ee3e0a7cd03d2b7ff220bafb75ca714829608187da8d1f"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-632-EXECUTOR.md",
+"sha256": "9590573c571323acf645fcd2fd2054475b1342094b48daea82d9b64b1b32ee9b"
+}
+],
+"limitations": "Production click/capture/Tk/DXGI loop not test-injected and not exercised; T-632 contract shows only pure guard policy and fake no-op/replay. No OS input, live window, network, subprocess. Refactor for production adapters not done.",
+"reason": "Read tools/av_shell_action.py: pure guarded behavior needs fake wrapper around check_preconditions/choose_verdict because production _child captures/Tk/OS input is hardwired, no injectable adapter contract. Six offline test controls and T-631 regressions pass but only test fake seam, not production closed loop. No runtime modifications or live tests.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/tests/docs; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Test-only fake contract around av_shell_action pure guards; production Tk live driver has no injectable adapters and runtime not changed.",
+"agent_evidence": [
+"contract: docs/AV-SHELL-ACTION-CONTRACT-T632.md pure guards tested, test-only FakePilot seam",
+"positive: 6 fake-control tests and original T-631 16/16 regressions OK offline",
+"negative: invalid preconditions block before capture/click, replay wrong frame mismatch not confirmed; no real OS/Tk invoked",
+"schema: no production API or schema change; exact production adapter injection remains absent"
+],
+"revision": 2
 },
 {
 "id": "T-633",
@@ -19005,26 +19041,66 @@
 "kind": "fix",
 "goal": "From T-627 PASS tools/av_shell_pilot.py: add offline deterministic tests/test_av_shell_pilot_contract.py for tile diff/frame handling/region invariants using synthetic frames only (no real capture); report evidence.",
 "acceptance": "offline tests/docs only; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T05:00:42Z",
 "claimed_at": "2026-12-20T05:00:46Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:04:08Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_av_shell_pilot_contract.py: 15/15 OK (synthetic pixel frames; tile_diff single-pixel tile + incomplete edge tile; crop invalid/truncated; deterministic hashes; ROI/merge invariants; event_line/summary_metrics; merge_observation_state; render_state deterministic; measure_text)",
+"rc": 0,
+"sha256": "d98666751c9645a59ccd721d8bc39a0560093b640bfdb93fcbf4aa435d07bf27"
+},
+{
+"kind": "test",
+"ref": "regression tests/test_av_shell_pilot.py (T-627) — OK",
+"rc": 0,
+"sha256": "0a817606520f17871679ad6a4835ad64bb7388a0a66617d9e40156fb3178661f"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_pilot_contract.py",
+"sha256": "8373b381859a4eaf7d35ad5921db6142b47aa8c07346dcfc1c42e86867a3a656"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-633-evidence/unittest-t633.log",
+"sha256": "d98666751c9645a59ccd721d8bc39a0560093b640bfdb93fcbf4aa435d07bf27"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-633-evidence/reg-t627.log",
+"sha256": "0a817606520f17871679ad6a4835ad64bb7388a0a66617d9e40156fb3178661f"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-633-EXECUTOR.md",
+"sha256": "09bfeea68f59bc9a57497652c305250a1a6557233f78463d95394af30c7674d9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-633-evidence/summary.json",
+"sha256": "3429aeb5bbeb936ff4ee66769836389488ac6df3bd2cab0d768712d89f2a1374"
+}
+],
+"limitations": "Pure-helper tests only (no live DXGI/PrintWindow/Tesseract/Tk); synthetic in-memory pixel frames; two implementation quirks observed and documented rather than fixed (tile_rects negative coords clamp without shrinking size; merge_observation_state eid index collision for single new non-overlapping ROI); tools/av_shell_pilot.py itself was not modified; no network/capture/desktop.",
+"reason": "Added tests/test_av_shell_pilot_contract.py: 15 offline deterministic contract tests for PILOT-SENSOR pure helpers on synthetic packed RGB24 frames — pack_rgb24, tile diff single-tile/incomplete-edge, roi/clip invariants, empty/invalid crops, truncated frame refusal, hash determinism, merge semantics, event/summary metrics, observation state overlap stability, render determinism, OCR text measure; 15/15 OK, T-627 regression OK; no capture/live.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/tests/docs; no UI",
-"revision": 1
+"ui_note": "Offline tests only; no UI change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: offline deterministic tests for tools/av_shell_pilot.py pure helpers only; no runtime/behavior change.",
+"revision": 2
 },
 {
 "id": "T-634",
