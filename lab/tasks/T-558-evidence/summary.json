@@ -1,0 +1,20 @@
+{
+  "task": "T-558",
+  "date": "2026-12-20",
+  "status": "design-only NOT RUN",
+  "doc": "docs/nexus/NEXUS-02-SKETCH.md",
+  "themes": [
+    "UIA-first scene schema gaps: role/name/state/bounds/ancestry/timestamp",
+    "uncertainty/belief-state fields",
+    "NOT CLAIMED without live run",
+    "overgeneralization screenshot-only vs UIA-first",
+    "owner gate for live"
+  ],
+  "sha256": {
+    "docs/nexus/NEXUS-02-SKETCH.md": "aec6167d40488d88e143bfa3a493984d85965e306a8336bc4182fcee570cb627",
+    "docs/nexus/AGENT-VIEW-TASK-SPEC.md": "17a6f28f0d997e6326fb7091ed8d4bdf50aa136567deb916d2fa824034aa76af",
+    "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md": "e839c7e603c33cf08210f4118bb81bd4c0bff217589568e59289ee03f9dfad79",
+    "docs/nexus/NEXUS-01-PREREG-READY.md": "ff43ccf0131c3c2fe80191e338bb03eff6ec9155f7ea02c960a75a07ed07dfc9",
+    "docs/nexus/AUDIT-01.md": "c3af61d10db3f7ca1d68572984f99978e17c773491e5287c7523fe2335b3c278"
+  }
+}
