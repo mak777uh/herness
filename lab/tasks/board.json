@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:45:34Z",
+"updated_at": "2026-12-20T05:00:47Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18707,26 +18707,72 @@
 "kind": "research",
 "goal": "Goal round 49: T-626 PARTIAL left LLM comprehension unmeasured because SmolLM2-360M-Instruct (723674912B) download stalled at ~504MB in 5-min timebox; torch2.16+cpu+transformers5.27 already installed in a temp venv under %TEMP% (find it: directories with site-packages/transformers and huggingface cache). Task T-628 LLM-EVAL (P1): resume/complete the download of the pinned SmolLM2-360M-Instruct (or a smaller verified alternative like SmolLM2-135M if 360M too slow; check HF hub revision SHA; network allowed by owner mandate; use longer but bounded time e.g. 15 min total, resumable; keep in %TEMP%\\av-llm-eval/ or reuse cache) then run the existing T-626 protocol: tools/av_terminal_llm_eval.py (find its CLI --help) against the three views (compact JSON, terminal, verbose JSONL) × 28 questions (84 prompts) with temperature 0, CPU torch; measure exact-match accuracy per view, output token counts, latency; write results JSON + update docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md (append result section) / new report lab/reports/T-628-LLM-EVAL.md; honest limitations (SmolLM2-360M tiny model, synthetic questions, deterministic). If model still cannot download in bounded time, honest PARTIAL with exact error (no remote/cloud substitution). Cleanup: do not leave big model/venv in repo; tests existing protocol already green. Commit+push after green, record-result/worklist. Timebox ~20 min.",
 "acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1680,
 "created_at": "2026-12-20T04:29:57Z",
 "claimed_at": "2026-12-20T04:29:57Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:47:01Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/tasks/T-628-evidence/resume-fetch-observation.json",
+"sha256": "51237e86d9fd1d9a1c33b3c94a515c96d3dd9f3e22f62588977fe86456e4adc8"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-628-evidence/smoke.json",
+"sha256": "7b0f4336dfa6fd4d4c8485185f9fbb2e28274b78fcc305f97f8e645aca14664f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-628-evidence/raw-partial.jsonl",
+"sha256": "72db5ac428c792bfefe15e4256eb3ffa4620b1815ceaf3a523e21ae6617cbcc7"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-628-evidence/single-answer-probes.json",
+"sha256": "204b5f0ec021140a7ee4bb0cfc58b48b3015a178c64b2c60ff9af57a5feaf055"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-628-evidence/partial-validated.json",
+"sha256": "8e731238132f7056970a6929972bd2b4cba6d5b77d9478338c2b504a6a3b2c25"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-628-evidence/model-run-batch.log",
+"rc": -1,
+"sha256": "307e42af25cf66a204386dc0b51f2151e08db0ab1b0389b6eff987b95afe8cfe"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md",
+"sha256": "4eb2a28b82813cce1e2a582337614acda5fcc00ed3cdc9d234d1f2d179f28ecd"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-628-evidence/tests.log",
+"rc": 0,
+"sha256": "712ee499d0f621149ee21270a57cd082f79acd5e099510659e5c2ae5fe192619"
+}
+],
+"limitations": "Only 2 of 28 questions in 6 formal batched responses + 3 separate Q01 probes single deterministic CPU run. Partial observed scores not full accuracy or ceteris paribus format ranking; latency is one batch and serial probes in contended CPU, no per-request batch wall-time claim. Model 360M small, synthetic fixtures, strict deterministic grader on first content line; no broad LLM/real GUI/input evidence. Previous 84× runner started but yielded no completed row in ~3min; batched same protocol stopped due budget after one complete batch. Model/venv retained outside commit only.",
+"reason": "T-628 PARTIAL: resumed pinned SmolLM2-360M-Instruct weights to 723674912B via HTTP Range 206 (99.332s); local torch2.16.0+cpu/transformers5.27.1 loaded real Safetensors and produced real answers. One formal batch six (Q01,Q02 × 3 views, seed626, temp0, CPU 4 threads, max32) took 252.934158s: compact_json 0/2, terminal 0/2, verbose_jsonl 1/2 yes/no/match exact; terminal responses can be verbose. 78 of expected 84 formal cells uncompleted within budget: no full 28×3 accuracy, completion counts or latency extrapolation. Three serial probes of Q01 corroborate same answers, not added to formal matrix. No remote/cloud actual model, no capture/input.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first integration pilot; no UI runtime changes",
-"revision": 1,
+"ui_evidence": "No real capture/input/screenshots; static synthetic protocol and actual CPU text completions on mock T-613/T-617. Exact observed sample only; full matrix not completed.",
+"agent_impact": "no",
+"agent_note": "не влияет: локальные офлайн-ответы модели на синтетику; реальный GUI, права и системные настройки не изменялись.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18787,26 +18833,50 @@
 "kind": "research",
 "goal": "OWNER idea 2026-12-20 07:37: \"есть ещё не трансформеры, а всякие другие нейросетки, которые имитируют работу человеческого мозга. Возможно, с помощью неё можно обучить перевод в нужный нам формат и добиться идеального маленького размера и скорости.\" Task: research + small probe: (1) web_search primary sources on efficient non-transformer architectures for structured visual/temporal input: spiking neural networks (SNN: SpikingJelly, Norse, Intel Lava, Tonic), reservoir computing (echo state / liquid state machines), Hebbian/STDP/local plasticity/Forward-Forward, hybrid CNN-SNN (spikenet), event-based/change detection approaches (event-driven SNN naturally consumes sparse temporal deltas — our screen-shell deltas are change events!), state-space models (Mamba/RWKV) as lightweight temporal sequence learners, sparse descriptor/dictionary/kernel approaches; also neuromorphic hardware availability (Loihi/Intel, TrueNorth) not on this RTX 3070 laptop — software simulation only. (2) Assess honestly for our problem: output is compact Screen IR (element boxes/roles/text/changes) from screen frames/pixel deltas; training data: synthetic renderer (Tk/WinForms/PIL) with exact ground truth; inference must run fast (ms) on CPU or 8GB RTX 3070; if SNN/Lava/etc. needs huge training or specialized frames -> likely not quick win. (3) If feasible quickly without huge downloads: tiny probe e.g. reservoir (echo-state) on pixel/event streams for simple global state classification (which region changed / event type) vs MLP/CNN baseline; or SpikingJelly pip temp install and smoke benchmark latency on trivial CNN→SNN conversion — timebox ~10 min total downloads; if packages unavailable/large -> pure analysis with citations and measured package availability attempts. (4) Output docs/nexus/AV-NONTRANSFORMER-SURVEY-R0.md with a comparison table: paradigm, candidates/libraries, expected params/memory/speed, training data needs, fit to GUI pixels/deltas, license/maintenance status, our quick verdict (try now / later / not fit) + citations URLs; report whether any approach could plausibly beat transformer/CNN for our Screen IR task and why; honest that \"ideal\" speed/size not demonstrated. Optional small numeric probe (tools/av_nontransformer_probe.py) + tests if run; no real screen capture needed (synthetic own frames only if any). Commit+push after green; report/evidence/result; record-result/worklist. Bounded ~15 min.",
 "acceptance": "survey doc with primary-source citations + availability/probe evidence; optional tiny numeric probe; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 960,
 "created_at": "2026-12-20T04:40:49Z",
 "claimed_at": "2026-12-20T04:40:50Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:50:52Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-630-evidence/tests.log",
+"rc": 0,
+"sha256": "dc455db134118eb96e05480e23c90db1ef75e734ec7da5bb04c9fd7e21c3fa7d"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-NONTRANSFORMER-SURVEY-R0.md",
+"sha256": "f793907e49ccbf2a4ccd6f6554fe67d374851fef48263e6e7876c37d16a8f95a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-630-evidence/probe-results.json",
+"sha256": "b1d5ca73d7f0577135acca3b6a71845afb525deed2d9d3193004d7253c6e18c0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-630-evidence/source-index.md",
+"sha256": "e925370c0082892cbf7274f17131a9ed5b617159c6b1675796c324956540377c"
+}
+],
+"limitations": "Nonlinear engineered binary pulse streams and synthetic labels, not Screen Encoder GUI images/actual role/text verification. Reservoir untuned/small and CPU NumPy implementation unoptimized versus1000-epoch MLP; no universal comparisons, GPU/Loihi energy or real ms on full screen. Tonic wrong guessed source URL then corrected to neuromorphs; license observed repo metadata. Lava main repo public archive banner; separate lava-dl BSD license. License information not legal advice. Minor source citations and all surveyed verdicts explicitly speculative.",
+"reason": "PASS scoped survey of SNN libraries/conversion, reservoirs/local learning, Mamba/RWKV temporal models and unavailable neuromorphic chip target with primary docs/license/license caveats. Actual pure-NumPy toy for nonlinear temporal parity with engineered 4x5 features (not real pixels/OCR): seed630/631/632 predictions correct48/51/51 of192 for frozen32-unit reservoir(516 readout params;1184 fixed), MLP jointly trained324params102/95/86, linear24params37/49/43. Actual CPU single-record reservoir median1.522/1.159/1.147ms; MLP0.186/0.179/0.190ms. Not universal speed/size win and no end-to-end IR accuracy demonstrated. No heavyweight PyTorch/SNN/Mamba install/download attempted. Five offline schema/integrity tests rc0. Commit0828e466 pushed main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first research; no UI runtime changes",
-"revision": 1,
+"ui_note": "Research and synthetic numeric probe only; no desktop capture, GUI interaction or model deployment.",
+"agent_impact": "no",
+"agent_note": "Research-only: no change to DSH runtime or tools.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18815,13 +18885,106 @@
 "kind": "research",
 "goal": "From T-627 PASS (tools/av_shell_pilot.py: own Tk window → DXGI dxcam capture → tile diff → changed ROI → Tesseract only ROI → JSONL → terminal text; frame9 mutation detected, OCR read \"Export saved. Invoice 2027.\"; capture mean 9.86ms, diff 8.85ms, OCR cold-start mean 1719ms (warm 0.25–0.5s), total/frame 143.7ms). Task T-631 PILOT-ACTION (P0): extend the pilot from observation to a real verified action loop, on OUR OWN temp Tk window ONLY, allowlist = our own pid/hwnd: (1) after detecting initial state (Label \"Export saved. Invoice 2026.\", Button \"Save\"), perform a REAL OS click on the Save button (use ctypes SendInput/SetCursorPos left-click at button screen coordinates derived from our window geometry; or Windows input via user32) — guard: only click if target window still exists/alive and rect matches expected; our own process only; (2) the Button command (lambda) toggles the window state programmatically: changes Label to \"Export saved. Invoice 2027.\" and/or status label \"Saved\" appears (make state observable); (3) after click, capture fresh frames (DXGI dxcam), tile-diff, OCR changed ROI, emit event JSONL + terminal render — so the loop is action→real change→observation→event; (4) record latencies: action_dispatch_ms, time_to_first_changed_frame_ms (capture after click), OCR ms warm, total verdict; (5) implement an explicit outcome verdict using TaskContract-like check: expected new label/list; before==after -> UNKNOWN/refuted; after observed contains expected new text -> CONFIRMED; DO NOT claim confirmation if OCR text does not match — report mismatch honestly; (6) also verify preconditions: click NOT performed if window hwnd gone or target not visible. Tests pure stdlib for precondition/verdict logic (>=10) using synthetic traces; live demo own window only. (7) docs docs/nexus/AV-SHELL-ACTION-R0.md with real measured numbers + limits (OCR small button fragile → click coordinate relies on known own-window geometry rather than OCR in this experiment; DWM topmost quirk from T-627; no external desktop interaction; no private content saved). Timebox ~20 min; commit+push after green, record-result/worklist.",
 "acceptance": "runnable demo with real evidence numbers (or honest typed failure); tests rc0; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1750,
 "created_at": "2026-12-20T04:45:34Z",
 "claimed_at": "2026-12-20T04:45:34Z",
+"finished_at": "2026-12-20T04:59:33Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-631-evidence/unittest.log",
+"rc": 0,
+"sha256": "5fbd0c9d919be18fff404b139af3f90ec02d361aec7c5d2196b13d49eb8e4323"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-631-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "e9a1e0ef83e4ad7731a21833a2412109065097d8dfda9495261ba6e832ab38b5"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-631-evidence/action-run.log",
+"rc": 0,
+"sha256": "f2ea79cf1afe0c54ab4554acf48cb4482fabd7e68af80b0620a69ba37a0e25a1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-631-evidence/run/action-report.json",
+"sha256": "ba611b8457e45f25c2159379fcb753d3a0dd113cb3422941f6c1dc732561a3fd"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-631-evidence/run/events.jsonl",
+"sha256": "d0916d24d0d50b8230617b8487a0ae2134bc4085d7782013a70116eecc9bb8ae"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-631-evidence/run/roi_initial.png",
+"sha256": "f61c39a1d25dee655da2168321820d4e3b4c760b3a73a44572e1c2650b874cf4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-631-evidence/run/roi_after_1_0.png",
+"sha256": "aa334738d4fe47cc9b8940b05b0ba258aab66714b22019a0677dfa9daad2f7fa"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_action.py",
+"sha256": "ed63735db03201617772dfe639f70925c25c0ad1860cef22f0781601ce89ac7f"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_action.py",
+"sha256": "3c9303a6425678ee44904d25ddb35179bd777064c1d9ced4a9f07a280d7a5600"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-ACTION-R0.md",
+"sha256": "084f1774888bd8d2e3ac18d4a300537d49363af4f1a23155edbef7019c8c4e94"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-631-av-shell-action.md",
+"sha256": "ac6accb3f75ad4e1c1891551c444f355fdebe00cbc20cb06ae425d4260d5fbd3"
+}
+],
+"limitations": "Click coordinates from known geometry (not OCR); DWM compositing quirk T-627 (topmost toggle on own window); SM_SWAPBUTTON=1 quirk and activation click for background window; only own window clicked/observed (allowlist); status 'Saved' verified in Tk widget state not in OCR band; no runtime wiring.",
+"reason": "T-631 PILOT-ACTION closed loop CONFIRMED on own 520x160 Tk window: precondition guard (alive/visible/pid/hwnd/rect/title/fresh) ok at start and before click; real system click via ctypes SetCursorPos+SendInput at button centre from known window geometry (not OCR); host SM_SWAPBUTTON=1 so RIGHTDOWN/RIGHTUP flags are sent for logical button 1; activation click then action click; tk button command fired 2 times -> Label 'Export saved. Invoice 2027.' and status 'Saved'; fresh DXGI dxcam capture (memory only, no full frames saved) -> tile_diff/coalesce_tiles -> changed-ROI Tesseract OCR 'Export saved. Invoice 2027.' (180.5 ms warm; initial OCR 168 ms) -> events.jsonl + av_screen_terminal render; verdict CONFIRMED, new_label_seen True, status_seen True (Tk state); action_dispatch_ms 37.2, first changed frame 377.4 ms after dispatch. 16 pure helper/precondition/verdict tests OK x2; docs AV-SHELL-ACTION-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first pilot integration; no UI runtime changes",
+"agent_impact": "yes",
+"agent_note": "Closed-loop action pilot: guarded SendInput click on own Tk button -> programmatic window change -> DXGI/tile-diff/OCR observation -> CONFIRMED event (T-631 PILOT-ACTION).",
+"agent_evidence": [
+"tools/av_shell_action.py",
+"lab/tasks/T-631-evidence/run/action-report.json"
+],
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-632",
+"title": "P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note",
+"kind": "fix",
+"goal": "From T-631 PASS: add tests/test_av_shell_action_contract.py checking av_shell_action module API offline with injectable capture/click adapters: preconditions checked before click, after click label change captured fresh, idempotence/replay refusal, dry-run/no-op when not ready; use fake adapters only (no real windows/OS input); evidence/report; no runtime changes.",
+"acceptance": "offline tests/docs only; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 3,
+"cost": "M",
+"tie": 840,
+"created_at": "2026-12-20T05:00:42Z",
+"claimed_at": "2026-12-20T05:00:46Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18833,9 +18996,62 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first pilot integration; no UI runtime changes",
-"revision": 1,
-"auto": true
+"ui_note": "Backend/tests/docs; no UI",
+"revision": 1
+},
+{
+"id": "T-633",
+"title": "P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs",
+"kind": "fix",
+"goal": "From T-627 PASS tools/av_shell_pilot.py: add offline deterministic tests/test_av_shell_pilot_contract.py for tile diff/frame handling/region invariants using synthetic frames only (no real capture); report evidence.",
+"acceptance": "offline tests/docs only; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 3,
+"cost": "M",
+"tie": 840,
+"created_at": "2026-12-20T05:00:42Z",
+"claimed_at": "2026-12-20T05:00:46Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend/tests/docs; no UI",
+"revision": 1
+},
+{
+"id": "T-634",
+"title": "P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code",
+"kind": "research",
+"goal": "Owner idea continuous screen shell: write docs/nexus/AV-SHELL-SAFETY-R0.md design-only: threat model for live screen mirror (passwords, private messages, banking/notifications), default-not-capturing sensitive apps, explicit opt-in per app, redaction/excluded regions, data minimization and local retention, kill switch, audit; what existing T-612/T-614/T-627 own-window tests do/do not authorize; owner-gated live; no code/runtime.",
+"acceptance": "offline tests/docs only; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 840,
+"created_at": "2026-12-20T05:00:42Z",
+"claimed_at": "2026-12-20T05:00:47Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend/tests/docs; no UI",
+"revision": 1
 }
 ]
 }

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T04:45:34Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:00:47Z`.
 
 ## Сводка
-- всего задач: 324
-- open: 0; active: 4; blocked: 63; done: 257
+- всего задач: 327
+- open: 0; active: 4; blocked: 63; done: 260
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-628` — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again. · owner: executor-ui · status: claimed
-- `T-630` — EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim "ideal" · owner: executor-research · status: claimed
-- `T-631` — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only. · owner: executor-code · status: claimed
+- `T-632` — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note · owner: executor-code · status: claimed
+- `T-633` — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs · owner: executor-research · status: claimed
+- `T-634` — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +154,9 @@
 
 ## Закрытые (последние)
 
+- `T-631` — PASS · 2026-12-20T04:59:33Z — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only.
+- `T-630` — PASS · 2026-12-20T04:50:52Z — EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim "ideal"
+- `T-628` — PARTIAL · 2026-12-20T04:47:01Z — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again.
 - `T-627` — PASS · 2026-12-20T04:42:20Z — PILOT-SENSOR (P0): first integrated own-window pipeline — DXGI/PrintWindow frames -> tile diff -> changed ROI -> portable Tesseract OCR -> incremental events -> terminal text view; measure latency; privacy-safe (no full-frame persistence).
 - `T-629` — PARTIAL · 2026-12-20T04:39:49Z — DXGI-DIFF (P1): DXGI full-monitor frame diff of our own test window changes — compare with PrintWindow diff: correctness of changed region/timing, reused for sensor loop; no full-frame persistence.
 - `T-626` — PARTIAL · 2026-12-20T04:28:57Z — EXP-TERMINAL-LLM (P1): text-only agent comprehension/token comparison — JSON vs terminal vs dump on synthetic Q&A; tiny local LLM if available, else objective coverage/token check; honest limits
@@ -171,9 +174,6 @@
 - `T-614` — PARTIAL · 2026-12-20T03:46:51Z — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only
 - `T-615` — PASS · 2026-12-20T03:46:50Z — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first
 - `T-610` — PASS · 2026-12-20T03:37:43Z — AV-OCR-ROBUST (P1 research): verify measurable reliability of OCR on own windows — N=20 repetitions across 3 large fonts/sizes, whitelist vs none, compute exact-rate/mean raw CER/ms; quantify not solved small; doc
-- `T-604` — PASS · 2026-12-20T03:35:56Z — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc
-- `T-611` — PASS · 2026-12-20T03:30:11Z — AV-R3-ONEPAGER-0620 (P2 docs, executor-ui): owner one-pager update 06:25 — T-603 UI deploy green (ui-deploy STALE cleared, only root rebuild fail), T-604 native UIA pending, T-608 OCR partial (large button exact, small fragile), T-609/T-600/T-601 results; keep honest boundaries
-- `T-608` — PARTIAL · 2026-12-20T03:27:09Z — AV-OCR-ROOT (P1 research): why small-button OCR fails — systematic root-cause study on T-600 PNGs/T-605 negative: font metrics, threshold, Tesseract whitelist/psm 10 + char whitelist, scale 4x-6x, DPI-aware re-render of own Tk 2x; test on own window only; report what actually works
 
 ## Stuck-guard
 

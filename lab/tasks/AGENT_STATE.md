@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T04:45:34Z`; задач: 324; open: 0; active: 4; blocked: 63; done: 257; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:00:47Z`; задач: 327; open: 0; active: 4; blocked: 63; done: 260; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-628` — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again. (owner: executor-ui)
-- `T-630` — EXP-NONTRANSFORMER (P1 research): brain-inspired non-transformer alternatives for Screen Encoder — survey + quick feasibility probe (spiking nets SNN/SpikingJelly/norse/Lava, liquid/echo state/reservoir, Hebbian/forward-forward/local-plasticity, SDC/sparse dictionary, RWKV/Mamba state-space) for pixel->IR conversion: size/speed/training cost on 8GB GPU/CPU; what is realistic for GUI screen data; no overclaim "ideal" (owner: executor-research)
-- `T-631` — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only. (owner: executor-code)
+- `T-632` — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note (owner: executor-code)
+- `T-633` — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs (owner: executor-research)
+- `T-634` — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
