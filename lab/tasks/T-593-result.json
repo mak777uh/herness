@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "reason": "core/agent_view_win_fallback.py honest read-only ctypes Win32 fallback: EnumChildWindows + GetWindowTextW (bounded, no SendMessage) + class name + GetWindowRect physical px + visible/enabled; output labelled source_layer=win32, degraded=True, evidence_class=degraded, is_uia=False; typed WINDOW_NOT_FOUND/UNAVAILABLE; pure offline helpers. On own temp Tk window: 3 child HWNDs (TkChild, TkChild, Button) with empty GetWindowTextW texts; 20-run p50 0.107 ms / p95 0.158 ms. On own native Win32 popup with two Static children: children_count 2 with texts Alpha/Beta, class Static, rects, visible True; p50 0.109 / p95 16.3 ms. Destroyed window -> WINDOW_NOT_FOUND. 9 tests OK x2.",
+  "limitations": "Degraded fallback only, NOT a UIA replacement: no AutomationIds/patterns, no Tk/Qt/GTK widget text (Tk children enumerated with empty text on this build; older single-HWND Tk yields zero children); rects raw physical px; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-593-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "1e5db1d0a5fa6e36e5ec608a066c10c1aa7e52eb15df3243765bc2a266b25366"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-593-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "752ccb327c59b89628623bd393d720a6aa369005c4a62db76598d86d725f49e4"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-593-evidence/win32_fallback_measure.json",
+      "rc": 0,
+      "sha256": "c6ab6cc77270e9fde7e3ada12aeab9ed8308a8fc431437231e1d24bf16e414be"
+    },
+    {
+      "kind": "file",
+      "ref": "core/agent_view_win_fallback.py",
+      "sha256": "e6d86497119a6d97daf7f73d90651eb67601d26d0719bc7da73bdfaf0fa40a40"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_win_fallback.py",
+      "sha256": "68e485ae8cdc4cd2f630617014b8aac3f4b58040c0bac9e3b417eb0ba6fe14db"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-WIN-FALLBACK-R0.md",
+      "sha256": "b9affc3fc4c619535692577b2e75adb5ab3f112ac12594e4f0e72029305e6cdb"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-593-win32-fallback.md",
+      "sha256": "e6209732c011562502244a175b05a5eb3cfa7295281c1e33b670f9356977d8ee"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-модуль деградированного чтения Win32-окон; на поведение агента не влияет."
+}

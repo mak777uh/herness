@@ -1,0 +1,16 @@
+test_bad_hwnd_is_typed_window_not_found (tests.test_agent_view_win_fallback.HostWin32Tests.test_bad_hwnd_is_typed_window_not_found) ... ok
+test_non_integer_hwnd_is_typed (tests.test_agent_view_win_fallback.HostWin32Tests.test_non_integer_hwnd_is_typed) ... ok
+test_own_native_win32_parent_with_two_static_children_is_read (tests.test_agent_view_win_fallback.HostWin32Tests.test_own_native_win32_parent_with_two_static_children_is_read)
+A tiny native Win32 window (same process) with two Static children: read-only fallback ... ok
+test_own_temp_tk_window_has_no_win32_child_hwnds_and_is_read_only (tests.test_agent_view_win_fallback.HostWin32Tests.test_own_temp_tk_window_has_no_win32_child_hwnds_and_is_read_only)
+Tk draws widgets inside one native window: Win32 fallback sees zero children.  Honest: ... ok
+test_measure_runs_returns_ms_stats (tests.test_agent_view_win_fallback.PureHelperTests.test_measure_runs_returns_ms_stats) ... ok
+test_percentiles_nearest_rank (tests.test_agent_view_win_fallback.PureHelperTests.test_percentiles_nearest_rank) ... ok
+test_snapshot_from_empty_children_is_labelled_degraded (tests.test_agent_view_win_fallback.PureHelperTests.test_snapshot_from_empty_children_is_labelled_degraded) ... ok
+test_snapshot_with_children_keeps_facts (tests.test_agent_view_win_fallback.PureHelperTests.test_snapshot_with_children_keeps_facts) ... ok
+test_typed_error_shape (tests.test_agent_view_win_fallback.PureHelperTests.test_typed_error_shape) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.143s
+
+OK

@@ -1,0 +1,72 @@
+platform: win32 python: 3.13.15
+{
+ "platform": "win32",
+ "source_layer": "win32",
+ "schema": "agentview.win32-fallback.v1",
+ "tk_temp_window": {
+  "top_hwnd_class": "TkTopLevel",
+  "window_text": "av-fallback-test",
+  "children_count": 3,
+  "child_classes": [
+   "TkChild",
+   "TkChild",
+   "Button"
+  ],
+  "child_texts": [
+   "",
+   "",
+   ""
+  ],
+  "tkm_winfo_id": 145105792,
+  "timing": {
+   "runs": 20,
+   "p50_ms": 0.107,
+   "p95_ms": 0.158,
+   "min_ms": 0.101,
+   "max_ms": 0.443
+  },
+  "note": "Tk 8.6 on this host exposes TkChild/Button HWNDs; GetWindowTextW returns empty text for them; degraded read-only, not UIA"
+ },
+ "native_win32_window": {
+  "window_text": "av-fallback-native",
+  "children_count": 2,
+  "children": [
+   {
+    "class_name": "Static",
+    "text": "Alpha",
+    "rect": [
+     130,
+     130,
+     90,
+     22
+    ],
+    "visible": true,
+    "enabled": true
+   },
+   {
+    "class_name": "Static",
+    "text": "Beta",
+    "rect": [
+     130,
+     160,
+     90,
+     22
+    ],
+    "visible": true,
+    "enabled": true
+   }
+  ],
+  "timing": {
+   "runs": 20,
+   "p50_ms": 0.109,
+   "p95_ms": 16.282,
+   "min_ms": 0.087,
+   "max_ms": 26.536
+  }
+ },
+ "destroyed_parent_error": {
+  "code": "WINDOW_NOT_FOUND",
+  "message": "hwnd 145236864 is not a window",
+  "hwnd": 145236864
+ }
+}
