@@ -1,16 +1,18 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:26:12Z`; задач: 227; open: 1; active: 2; blocked: 63; done: 161; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:27:08Z`; задач: 230; open: 2; active: 4; blocked: 63; done: 161; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-530` — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
-- acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-535` — P1 code: add reproducibility runner bin/run_bridge_checks.py — one shell entry runs all bridge/facade/capability/egress policy tests offline with summary pass/fail counts + evidence log; no network
+- acceptance: Offline tests/evidence/report; honest PASS/PARTIAL; no live network/active root.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change (owner: executor-research)
+- `T-534` — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI) (owner: executor-ui)
+- `T-536` — P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself? (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
