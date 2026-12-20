@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:15:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:19:02Z`.
 
 ## Сводка
 - всего задач: 251
-- open: 1; active: 4; blocked: 63; done: 183
+- open: 1; active: 1; blocked: 63; done: 186
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,9 +22,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-554` — NEXUS-01 lane scaffold (P2 code): machine-readable lane registry + synthetic fixture validator for contracts/events/evidence classes · owner: executor-code · status: claimed
-- `T-555` — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop · owner: executor-research · status: claimed
-- `T-556` — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -157,6 +154,9 @@
 
 ## Закрытые (последние)
 
+- `T-556` — PASS · 2026-12-20T01:19:02Z — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns
+- `T-555` — PASS · 2026-12-20T01:18:54Z — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop
+- `T-554` — PASS · 2026-12-20T01:18:13Z — NEXUS-01 lane scaffold (P2 code): machine-readable lane registry + synthetic fixture validator for contracts/events/evidence classes
 - `T-552` — PARTIAL · 2026-12-20T01:14:13Z — P1 ui: diagnose real encoding of WSL check_room stderr — T-549 CP866 fallback did not change frame (byte-identical); capture raw bytes via temporary debug file, detect UTF-8-with-invalid/UTF-16/CP1251/CP437/BAT OEM 866 by content; fix correct decoder or sanitize non-decodable output; verify readable frame
 - `T-553` — PASS · 2026-12-20T01:11:32Z — NEXUS-01 discrepancy benchmark design (P1 research): preregistered planted-perturbation protocol for A0 screenshot-CUA vs A1 UIA-tree
 - `T-549` — PARTIAL · 2026-12-20T00:57:59Z — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame
@@ -174,9 +174,6 @@
 - `T-530` — PARTIAL · 2026-12-20T00:39:54Z — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
 - `T-541` — PASS · 2026-12-20T00:35:48Z — P1 code: pure journal checkpoint digest chain helper core/journal_checkpoint.py — tamper-evident hash chain (leaf digest + prev root + optional HMAC owner-key) with verification and tests; no runtime change
 - `T-538` — PARTIAL · 2026-12-20T00:35:25Z — P1 ui: fix placeholder hint readability — real pixel contrast 2.65:1 below AA (TEXT3 #ADB2B8 on BG but rendered pixels 90,90,93 on 21,21,23); brighten placeholder hint text token/color in herness-ui-rs so rendered contrast >= 4.5:1, pixel-check via screenshot, keep theme palette semantics; add test + frame evidence; no deploy/active GUI
-- `T-540` — PASS · 2026-12-20T00:32:53Z — P1 code: docs index — link offline bridge checks runner and web helper status guide in README or NETWORK-SEARCH-R0
-- `T-534` — PARTIAL · 2026-12-20T00:30:41Z — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI)
-- `T-537` — PASS · 2026-12-20T00:30:30Z — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes
 
 ## Stuck-guard
 

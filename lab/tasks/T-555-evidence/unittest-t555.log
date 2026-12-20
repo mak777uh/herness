@@ -1,0 +1,11 @@
+test_active_inert_cells_and_kinds (__main__.ManifestTests.test_active_inert_cells_and_kinds) ... ok
+test_plant_types_and_owner_gates_present (__main__.ManifestTests.test_plant_types_and_owner_gates_present) ... ok
+test_review_doc_exists_and_links_manifest (__main__.ManifestTests.test_review_doc_exists_and_links_manifest) ... ok
+test_schema_and_counts (__main__.ManifestTests.test_schema_and_counts) ... ok
+test_seed_and_streams_pinned_to_design (__main__.ManifestTests.test_seed_and_streams_pinned_to_design) ... ok
+test_synthetic_not_real_osworld_ids (__main__.ManifestTests.test_synthetic_not_real_osworld_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK

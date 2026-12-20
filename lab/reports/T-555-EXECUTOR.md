@@ -1,0 +1,16 @@
+# T-555 — NEXUS-01 prereg quality review & machine-readable manifest (executor-research)
+
+Дата: 2026-12-20. Verdict: **PASS** (docs/research, S0 design-only; тесты манифеста 6/6 OK). Live desktop/OSWorld/UIA/screenshot/сеть/браузер не запускались.
+
+## Сделано
+- **`docs/nexus/NEXUS-01-PREREG-READY.md`** — ревью воспроизводимости: (1) чёткое разделение synthetic fixture vs реальных OSWorld task IDs (дизайн T-553 их не заявляет: `selection_status = candidate criteria only; exact OSWorld instance IDs not selected`, `missing_instance_policy` «Do not fabricate task IDs»; синтетика — только tests/test_nexus_benchmark_design.py + T-553 evidence); (2) проверка answer-key утечки: в дизайне/JSON нет полей `answer_key/solution/media/`-артефактов (поиск: answer_key 0, answer key 0, answer-key 0, media/ 0; ground truth — только в правилах про защищённый evaluator), `randomization.public_fixture_key_warning` — публичный seed не секрет, live seed отдельные; residual risk — реальные task files/verifier-логи требуют preflight-проверки; (3) machine-readable manifest; (4) план A0 screenshot-CUA vs A1 UIA (preflight owner gate, frame 32×8 families, cyclic 4 kinds/instance, 2 phases, inert controls, randomization streams, timing, execution только после owner approval, detector/gates, metrics, evidence classes); (5) owner gates (network/browser/desktop_read_write_control/shell/credentials/external host — отдельное согласие владельца; design authorization ≠ execution authorization).
+- **`docs/nexus/NEXUS-01-PREREG-MANIFEST.json`** (schema `herness.nexus-prereg-manifest.v1`): status design_only_S0_no_live_execution, live_execution_authorized=false, owner_gate_required_for_live_desktop_or_osworld=true; 32 synthetic instances `SYN-NEXUS01-000..031` (source synthetic_fixture, osworld_task_id=null), 8 families × 4 (labels дизайна); seed block (BLAKE2s, seed hex 553012034a56353889abcdef10235678, 16 bytes, streams, PUBLIC FIXTURE KEY / не секрет); plant_types move/delete/rename/dialog/net-fail+inert (fired_D false); active_cells 256 (4 kinds × 2 rep × 32; early/late 128/128), inert_controls 256 (по слоту); synthetic_vs_real (real_osworld_ids_claimed=0, required real record keys, answer_key policy, owner gate); source_design md/json sha256.
+- **`tests/test_t555_nexus_prereg_manifest.py`** — 6 тестов: schema/counts 32/8/4; synthetic ≠ OSWorld; active/inert 256+256 kinds/phases/unique (instance,rep,kind) для 32×2×4; seed/streams/source sha256; plant types/gates; review doc links.
+
+## Evidence
+- `python tests/test_t555_nexus_prereg_manifest.py` → `lab/tasks/T-555-evidence/unittest-t555.log`: **Ran 6 tests OK** (первый прогон 6→1 fail: уникальность ячеек считалась глобально по (rep,kind,phase) = 20 вместо (instance,rep,kind)=256 → тест исправлен на правильный ключ; также пересобрана cyclic-схема с уникальными (instance,rep,kind)).
+
+## Честные ограничения
+- Только docs/research review; реальных OSWorld task files/VM/image в репо нет — answer-key статус реальных задач UNKNOWN до preflight; проверено отсутствие answer_key-полей и правил blinding в дизайне.
+- Synthetic IDs в манифесте — не OSWorld выборка; не использовать в live prereg как реальные rows. T-553 limitations (in-memory фикс теста, no live validation) остаются.
+- Манифест не подключён к runtime; сеть/секреты/desktop не использовались.

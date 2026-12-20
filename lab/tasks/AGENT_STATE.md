@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:15:41Z`; задач: 251; open: 1; active: 4; blocked: 63; done: 183; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:19:02Z`; задач: 251; open: 1; active: 1; blocked: 63; done: 186; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs
@@ -10,9 +10,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-554` — NEXUS-01 lane scaffold (P2 code): machine-readable lane registry + synthetic fixture validator for contracts/events/evidence classes (owner: executor-code)
-- `T-555` — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop (owner: executor-research)
-- `T-556` — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "reason": "Docs-only S0 brief written and link/term-tested (1/1): explains observed/inferred/proved/predicted, TTL/verification_at fail-closed staleness, irreversible guard, grounded in local AUDIT-01, NEXUS-LANE-R0 (T-554), T-553 protocol; metadata-only, no live network/UI/runtime changes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-556-evidence/unittest-t556.log",
+      "rc": 0,
+      "sha256": "cc9fae3c15b74ae96653649c357de95174a444a074a85e0cec05e35fd6bc1da6"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\docs\\nexus\\NEXUS-EVIDENCE-CLASSES-R0.md",
+      "sha256": "9d38749b6c1b5b83778c4dc532f094133c399b6f55359f97d990e19a2d7bbc9d"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-556-EXECUTOR.md",
+      "sha256": "ba91634b1777c2cbd73276d9e86175b6514b3547df9bd937d240a5ce228c6cd0"
+    }
+  ],
+  "limitations": "Synthesis of existing docs; T-554 tests not re-run (cited 16/16); NEXUS-01 not executed; docs-only.",
+  "ui_evidence": "docs-only (no UI): unittest-t556.log 1/1 rc0; docs/nexus/NEXUS-EVIDENCE-CLASSES-R0.md; report lab/reports/T-556-EXECUTOR.md.",
+  "commit": "ee96f6e4",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only brief, контракты/код не менялись"
+}

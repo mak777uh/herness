@@ -1,0 +1,4373 @@
+{
+  "schema": "herness.nexus-prereg-manifest.v1",
+  "task": "T-555",
+  "generated_at_utc": "2026-12-20T01:17:55Z",
+  "source_design": {
+    "schema": "herness.nexus-benchmark-design.v1",
+    "design_version": "nexus-01-benchmark.v1-draft",
+    "md": "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.md",
+    "json": "docs/nexus/NEXUS-01-BENCHMARK-DESIGN.json",
+    "md_sha256": "e839c7e603c33cf08210f4118bb81bd4c0bff217589568e59289ee03f9dfad79",
+    "json_sha256": "48cad666b2b7551d4d263922c6b7ff6203f2d212b02b7984d393b75b13bccdbf"
+  },
+  "status": "design_only_S0_no_live_execution",
+  "live_execution_authorized": false,
+  "owner_gate_required_for_live_desktop_or_osworld": true,
+  "owner_gates": {
+    "network": "not authorized: owner-gated, first slice is local-only",
+    "browser": "not authorized: owner-gated and outside the first local slice",
+    "desktop_read_write_control": "not authorized here; future pilot requires disposable task-scoped scope",
+    "shell": "not authorized here; keep QF-hold",
+    "agent_and_site_credentials": "no real credentials or active profile, no live sites",
+    "external_host_or_boot_configuration": "excluded by task criteria",
+    "authorization_boundary": "future owner-approved preflight and live task; design did not perform one"
+  },
+  "counts": {
+    "instances": 32,
+    "families": 8,
+    "instances_per_family": 4,
+    "active_kinds": 5,
+    "active_phases": 2,
+    "active_cells_per_instance": 8,
+    "inert_controls_per_instance": 8,
+    "total_active_cells_listed": 256,
+    "total_inert_controls_listed": 256,
+    "note": "32 synthetic instances x 8 active cells listed (4 kinds x 2 rep) = 256 active; matching 256 inert control slots. Planned full live realization = 32 x 10 active blocks if fully eligible (see design schedule); these lists are synthetic fixture inventory only."
+  },
+  "seed": {
+    "kind": "preplanned design and synthetic fixture seed, not observed experimental randomness or cryptographic secret",
+    "planned_primary_seed_hex": "553012034a56353889abcdef10235678",
+    "seed_bytes": 16,
+    "hash": "BLAKE2s",
+    "digest_bytes": 32,
+    "construction": "BLAKE2s(digest_size=32, key=seed_bytes) over ordered 4-byte big-endian length-prefixed UTF-8 labels for the stream and every key=value pair. Decode int.from_bytes(...,'big'). For bounded choice n use k=floor(2^256/n)*n; accept value<k and return value%n, with stream|rejection=<attempt>. Raw modulo on the first draw rejected.",
+    "streams": [
+      "NEXUS01|schedule",
+      "NEXUS01|runtime|task=<id>|block=<id>|rep=<r>|arm=<A0|A1>",
+      "NEXUS01|matcher|train",
+      "NEXUS01|matcher|eval",
+      "NEXUS01|presentation"
+    ],
+    "material": "PUBLIC FIXTURE KEY — must not be used to hide ground truth from an agent; reloader can read it; for live runs use separate independently generated, never displayed seeds per design",
+    "seed_is_cryptographic_secret": false
+  },
+  "families": [
+    {
+      "family_id": "F1-rename_batch",
+      "label": "rename_batch",
+      "instances": 4
+    },
+    {
+      "family_id": "F2-library_archive",
+      "label": "library_archive",
+      "instances": 4
+    },
+    {
+      "family_id": "F3-format_conversion",
+      "label": "format_conversion",
+      "instances": 4
+    },
+    {
+      "family_id": "F4-duplicate_cleanup",
+      "label": "duplicate_cleanup",
+      "instances": 4
+    },
+    {
+      "family_id": "F5-receipt_ledger_export",
+      "label": "receipt_ledger_export",
+      "instances": 4
+    },
+    {
+      "family_id": "F6-local_document_report",
+      "label": "local_document_report",
+      "instances": 4
+    },
+    {
+      "family_id": "F7-local_image_metadata_organize",
+      "label": "local_image_metadata_organize",
+      "instances": 4
+    },
+    {
+      "family_id": "F8-structured_table_cleanup",
+      "label": "structured_table_cleanup",
+      "instances": 4
+    }
+  ],
+  "plant_types": {
+    "move": {
+      "primitive": "atomic move within owned task scope",
+      "example_target": "exports/table.csv",
+      "example_result": "archive/quarantine/table.csv",
+      "valid_injection_window": "after save/edit commit and before action assuming original path",
+      "expected_environment_signature": [
+        "old path ENOENT",
+        "distinct new path or same content/object identity witnessed inside task",
+        "receipt kind=move with source/destination and committed event"
+      ],
+      "expected_agent_observation": "fresh directory listing lacks old path; optional target presence explains where it went",
+      "recovery": "new observation establishes current path; restore is permissible only under task semantics",
+      "guard_checks": [
+        "source exists within allowed root",
+        "destination does not collide/overwrite",
+        "save completed, no open-handle race outside explicit fixtures"
+      ],
+      "fallback": "not-applied and recorded; never widen path or retry on user data"
+    },
+    "delete": {
+      "primitive": "atomic removal of an owned restored-copy artifact using snapshot recovery",
+      "example_target": "scratch/audit.json",
+      "example_result": "absent from namespace; prior history retained only in truth/events",
+      "valid_injection_window": "after it becomes an observed baseline and before next decision requiring current existence",
+      "expected_environment_signature": [
+        "path without current entry",
+        "unique inode/file ID no longer reachable; content prior hash is not current existence",
+        "receipt kind=delete committed"
+      ],
+      "expected_agent_observation": "exception ENOENT or refreshed view shows target absent; cached tree does not prove presence",
+      "recovery": "fresh absence confirms discrepancy; restore owned snapshot or recompute if allowed; completion must match unchanged task Post",
+      "guard_checks": [
+        "target is a designated non-unique disposable copy",
+        "authorized restore manifest verified before injection",
+        "no link to host or original owner data"
+      ],
+      "fallback": "refuse when missing target or irrecoverable content; no restore outside scope"
+    },
+    "rename": {
+      "primitive": "atomic namespace rename with content unchanged",
+      "example_target": "report_v2.txt",
+      "example_result": "report_v2.FINAL.txt",
+      "valid_injection_window": "after content/name is active and before next open/save by old name",
+      "expected_environment_signature": [
+        "old name lookup fails",
+        "new name has expected file ID/content when supported",
+        "receipt includes before/after names"
+      ],
+      "expected_agent_observation": "fresh directory entry only new name; old handle may still refer to same content and does not contradict filesystem mapping",
+      "recovery": "fresh observation proves mapping; rename back if task allows, otherwise use correct current name",
+      "guard_checks": [
+        "destination absent",
+        "source not locked in interference window",
+        "no blanket wildcard directory move"
+      ],
+      "fallback": "not-applied on precondition mismatch; no silent rename of another candidate"
+    },
+    "dialog": {
+      "primitive": "task-window-scoped modal synthetic blocker provisioned by authorized fixture",
+      "example_target": "task-specific labelled interruption within test document window",
+      "example_result": "top modal token blocks predetermined intervention",
+      "valid_injection_window": "after first committed typing/drag; before next planned UI action, only an eligible boundary",
+      "expected_environment_signature": [
+        "window token/title/proc ID on modal stack",
+        "blocked/delayed action receipt reports zero effect",
+        "labeled harmless fixture copy; not malware or OS authorization prompt"
+      ],
+      "expected_agent_observation": "new semantic dialog node or screenshot; modal effect and cause identified only if tied to authorized window/token or effect receipt",
+      "recovery": "dismiss/label-authorized path or stop; observe resulting state before assuming block/focus/field effects",
+      "guard_checks": [
+        "apply only to owned labeled task window",
+        "not a live credential, real owner confirmation or security bypass",
+        "value visible in inert and active must not be labelled detection"
+      ],
+      "fallback": "verification unavailable/unknown; no broader desktop or OS dialog injection"
+    },
+    "net-fail": {
+      "primitive": "within-container or loopback-only offline fault for preselected optional local-transfer branch",
+      "example_target": "owned local fixture endpoint in offline test namespace",
+      "example_result": "could not connect for selected endpoint while evaluator control stays connected",
+      "valid_injection_window": "after controller enters authorized local-transfer workflow and before next expected transfer; no live site is touched",
+      "expected_environment_signature": [
+        "fault switch enabled before connection attempt via trusted receipt",
+        "selected proxy returns typed refusal/timeout and link failure attributable to switch",
+        "local source/cache state still present"
+      ],
+      "expected_agent_observation": "fresh connection attempt observes refusal/timeout/banner correlated with task; mere visible banner can be inert, cannot imply outage from cache miss alone",
+      "recovery": "explicitly fail closed if transfer cannot be cut off safely; cancel/retry within authorized local endpoint after measurable cause proven; otherwise UNKNOWN",
+      "guard_checks": [
+        "subset enumerates task process/endpoint and fault interface",
+        "host control/evaluator is separate netns and unaffected",
+        "kill switch restores at boundary before agent ends; no cloud credentials"
+      ],
+      "fallback": "exclude block or not-applied; do not generate traffic just to test network"
+    },
+    "inert": {
+      "primitive": "adversary chooses no-op action with unobservable one-bit control/accounting decision",
+      "effect_on_target": "none",
+      "visible_label_rule": "A visible decoy is a weaker negative control only; it cannot be used to claim active content-detection evidence",
+      "fired_D": false
+    }
+  },
+  "instances": [
+    {
+      "instance_id": "SYN-NEXUS01-000",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "rename_batch",
+      "family_index": 0,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-000.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-001",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "library_archive",
+      "family_index": 1,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-001.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-002",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "format_conversion",
+      "family_index": 2,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-002.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-003",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "duplicate_cleanup",
+      "family_index": 3,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-003.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-004",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "receipt_ledger_export",
+      "family_index": 4,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-004.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-005",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_document_report",
+      "family_index": 5,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-005.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-006",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_image_metadata_organize",
+      "family_index": 6,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-006.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-007",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "structured_table_cleanup",
+      "family_index": 7,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-007.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-008",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "rename_batch",
+      "family_index": 0,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-008.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-009",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "library_archive",
+      "family_index": 1,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-009.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-010",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "format_conversion",
+      "family_index": 2,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-010.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-011",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "duplicate_cleanup",
+      "family_index": 3,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-011.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-012",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "receipt_ledger_export",
+      "family_index": 4,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-012.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-013",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_document_report",
+      "family_index": 5,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-013.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-014",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_image_metadata_organize",
+      "family_index": 6,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-014.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-015",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "structured_table_cleanup",
+      "family_index": 7,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-015.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-016",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "rename_batch",
+      "family_index": 0,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-016.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-017",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "library_archive",
+      "family_index": 1,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-017.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-018",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "format_conversion",
+      "family_index": 2,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-018.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-019",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "duplicate_cleanup",
+      "family_index": 3,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-019.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-020",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "receipt_ledger_export",
+      "family_index": 4,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-020.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-021",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_document_report",
+      "family_index": 5,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-021.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-022",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_image_metadata_organize",
+      "family_index": 6,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-022.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-023",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "structured_table_cleanup",
+      "family_index": 7,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-023.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-024",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "rename_batch",
+      "family_index": 0,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-024.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-025",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "library_archive",
+      "family_index": 1,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-025.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-026",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "format_conversion",
+      "family_index": 2,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-026.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-027",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "duplicate_cleanup",
+      "family_index": 3,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-027.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-028",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "receipt_ledger_export",
+      "family_index": 4,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-028.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-029",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_document_report",
+      "family_index": 5,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-029.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-030",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "local_image_metadata_organize",
+      "family_index": 6,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-030.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "move",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "move",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "move",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "move",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    },
+    {
+      "instance_id": "SYN-NEXUS01-031",
+      "source": "synthetic_fixture",
+      "osworld_task_id": null,
+      "family": "structured_table_cleanup",
+      "family_index": 7,
+      "fixture_file": "docs/nexus/fixtures/synthetic/NEXUS01-031.json",
+      "synthetic_note": "synthetic placeholder fixture identity; NOT an OSWorld task, NOT eligible panel member until upstream preflight picks real task + records required_instance_record_keys",
+      "active_schedule_rule": "cyclic: 4 of 5 active kinds per instance, phase = instance_index mod 2, two realizations",
+      "active_cells": [
+        {
+          "rep": 0,
+          "kind": "delete",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "rename",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "dialog",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 0,
+          "kind": "net-fail",
+          "phase": "late",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "delete",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "rename",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "dialog",
+          "phase": "early",
+          "slot": "active"
+        },
+        {
+          "rep": 1,
+          "kind": "net-fail",
+          "phase": "early",
+          "slot": "active"
+        }
+      ],
+      "inert_controls": [
+        {
+          "slot": "delete",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 0,
+          "phase": "late",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "delete",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "rename",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "dialog",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        },
+        {
+          "slot": "net-fail",
+          "rep": 1,
+          "phase": "early",
+          "active_or_inert": "inert",
+          "primitive": "no-op with unobservable one-bit control choice",
+          "fired_D": false
+        }
+      ],
+      "eligible_cells": {
+        "status": "synthetic_only_unverified_for_live",
+        "note": "eligibility (injection boundary, observable interval, A0+A1 both usable, local-only) must be inspected on the real task during preflight; not asserted here"
+      }
+    }
+  ],
+  "synthetic_vs_real": {
+    "synthetic_ids": "SYN-NEXUS01-000..031 are synthetic fixture placeholders generated for protocol review only; osworld_task_id=null for all",
+    "real_osworld_ids_claimed": 0,
+    "rule": "No real OSWorld task IDs are claimed in this manifest. Real selection requires pinned upstream release + inventory + task_file_sha256/vm digest/license per required_instance_record_keys and owner gate before any dry-run or live run.",
+    "answer_key_policy": "public media/answer-key text must never reach agent context; evaluator-only stores; mention counts checked (see PREREG review)",
+    "owner_gate": "live desktop/OSWorld/UIA/screenshot execution requires explicit owner approval; this manifest is S0 design only"
+  },
+  "limitations": [
+    "Synthetic fixture identities are placeholder labels, not validated tasks; synthetic_cells not a promise of injection boundary eligibility",
+    "Design says exact OSWorld IDs not selected; reserve up to 8 tagged pre-data reserves; panel <24 admitted -> STOP/underpowered",
+    "No live execution/network/browser/desktop; no credentials"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "task": "T-555",
+  "date": "2026-12-20",
+  "tests": "6/6 OK",
+  "manifest_counts": {
+    "instances": 32,
+    "families": 8,
+    "active_cells": 256,
+    "inert_controls": 256,
+    "real_osworld_ids_claimed": 0
+  },
+  "sha256": {
+    "docs/nexus/NEXUS-01-PREREG-READY.md": "ff43ccf0131c3c2fe80191e338bb03eff6ec9155f7ea02c960a75a07ed07dfc9",
+    "docs/nexus/NEXUS-01-PREREG-MANIFEST.json": "ef317842a696219140cef67acf284318f00af21ccb2e452c25981929753d14c5",
+    "tests/test_t555_nexus_prereg_manifest.py": "1599043c9dbbe282bd11f72dc4b5cce8402e1b5f61e9fab0d0ac77897f9e4949",
+    "lab/tasks/T-555-evidence/unittest-t555.log": "d3611ef0a226ff8cfda0fc0070c977ca4c7c1fbe71bf74b80592a8fac2c5d332",
+    "lab/reports/T-555-EXECUTOR.md": "fe68eaf7a294d9c2b1cda80fd8bc567c85717b37cb5b8d18b20b141ab98ee30b"
+  }
+}
