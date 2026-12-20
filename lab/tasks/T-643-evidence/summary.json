@@ -1,0 +1,13 @@
+{
+  "task": "T-643",
+  "date": "2026-12-20",
+  "tests": "11/11 OK (10 prior + 1 regression)",
+  "normalization": "_vocab_key: normalize_text + casefold + strip('.,:;!?|') both sides",
+  "sha256": {
+    "tools/av_shell_attention.py": "95b15375f224630495d2fd5bbf6bf4e7f6c5e1fca1ee4c7c329d4b623bb8e980",
+    "tests/test_t636_attention_policy.py": "5d965887975c413b6ac6ab58e9e6442b1b0d00cca46afa8edda2ecd5bbbffea4",
+    "lab/tasks/T-643-evidence/unittest-t643-policy.log": "3ccba343f4aa361ebae326b60c1b7c43a458df5f4a9f86636b543c507452ec15",
+    "docs/nexus/AV-SHELL-PILOT-R0.md": "c4ae34719c8cb224a93f64b252e36cb4d83bf3e92e44af89cff2ba90cbcae3ed",
+    "lab/reports/T-643-EXECUTOR.md": "29a0aea3c98e0b1cd82bdf5b4193613067dbb6f503c97bdccfd0689820e8c64a"
+  }
+}

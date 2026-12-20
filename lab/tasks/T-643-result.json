@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure helper fix only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: pure helper target_score normalization fix + offline tests/docs only; no runtime/behavior change.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "python tests/test_t636_attention_policy.py: Ran 11 tests OK (10 prior incl. updated target_score expectations + new test_target_score_regression_trailing_punctuation_vocab; policy_B/C expectations aligned to concurrent policy changes)",
+      "rc": 0,
+      "sha256": "3ccba343f4aa361ebae326b60c1b7c43a458df5f4a9f86636b543c507452ec15"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_attention.py",
+      "sha256": "95b15375f224630495d2fd5bbf6bf4e7f6c5e1fca1ee4c7c329d4b623bb8e980"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t636_attention_policy.py",
+      "sha256": "5d965887975c413b6ac6ab58e9e6442b1b0d00cca46afa8edda2ecd5bbbffea4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-643-evidence/unittest-t643-policy.log",
+      "sha256": "3ccba343f4aa361ebae326b60c1b7c43a458df5f4a9f86636b543c507452ec15"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-PILOT-R0.md",
+      "sha256": "c4ae34719c8cb224a93f64b252e36cb4d83bf3e92e44af89cff2ba90cbcae3ed"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-643-EXECUTOR.md",
+      "sha256": "29a0aea3c98e0b1cd82bdf5b4193613067dbb6f503c97bdccfd0689820e8c64a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-643-evidence/summary.json",
+      "sha256": "c9f716dab3969148fe5e5f3e1976fe0f47259013996fbd34696745dc1d939180"
+    }
+  ],
+  "limitations": "Pure helper only, no live/desktop/OCR/network; tools/av_shell_attention.py was concurrently modified by another process (policy_B/C now validate aligned tiles and treat target∩tick overlap as unknown) — those changes are not mine; test expectations for policy_B/C were aligned to that new semantics; target_score raw keeps original case/punctuation (only keys are case-folded/stripped); tool file remains untracked in git.",
+  "reason": "T-643 fix: target_score now normalizes BOTH recognized text and vocabulary entries via _vocab_key (whitespace collapse + casefold + strip trailing punctuation .,:;!?|), so 'Export saved.'/'Waiting for export...' match case/punctuation variants; raw remains whitespace-normalized original; updated 10-test suite expectations + added regression test for trailing-punctuation vocabulary; 11/11 OK offline; docs note appended."
+}

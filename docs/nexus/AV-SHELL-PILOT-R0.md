@@ -67,3 +67,8 @@ av_screen_terminal, summary_metrics, plus a shape test on the retained run3 arti
 %TEMP%\av-dxcam-t624\venv\Scripts\python.exe -B tools/av_shell_pilot.py --out <dir> --frames 14 --capture auto --interval 0.15 --margin 10 --ocr-psm 6
 python -B -m unittest tests.test_av_shell_pilot -v
 ```
+
+
+## T-643 fix (2026-12-20) — target_score normalization
+
+`target_score` now normalizes **both sides**: `_vocab_key()` = whitespace-collapse + casefold + strip trailing punctuation `.,:;!?|`, applied to the recognized text and to every entry of `own_allowed_vocab`. Previously only the input was stripped, so dictionary entries with trailing punctuation (`Export saved.`, `Waiting for export...`) never matched. `raw` still returns the whitespace-normalized original recognition (not lowercased). Regression tests: `tests/test_t636_attention_policy.py::test_target_score_regression_trailing_punctuation_vocab` + updated `test_target_score_and_normalize_text`. Pure helper only; no live capture.

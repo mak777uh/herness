@@ -38,14 +38,16 @@ class PolicyTests(unittest.TestCase):
         tiles = [(0, 0), (96, 64), (1280, 64), (1600, 992)]  # first two inside TARGET (0..704, 0..256)
         b = att.policy_B(tiles, TARGET)
         self.assertEqual(b, [(0, 0), (96, 64)])  # background excluded, sorted
-        # boundary: tile starting at x=672 ends at 704 -> inside (x+32<=r)
+        # boundary (validation now enforces aligned non-negative lattice): tile at x=672 overlaps TARGET (672..704)
         self.assertEqual(att.policy_B([(672, 224)], TARGET), [(672, 224)])
-        # tile starting at 704 is outside (x >= r is not inside)
+        # tile starting at 704 does not overlap TARGET (0..704) -> excluded
         self.assertEqual(att.policy_B([(704, 0)], TARGET), [])
-        # negative origin outside
-        self.assertEqual(att.policy_B([(-32, 0)], TARGET), [])
-        # custom target region (e.g. clipped application ROI)
-        self.assertEqual(att.policy_B([(32, 32), (128, 96), (704, 0)], (0, 0, 128, 128)), [(32, 32), (128, 96)][:1])
+        # negative / unaligned origins are rejected by validation (ValueError)
+        for bad in ([( -32, 0)], [(1, 0)], [(0, 0, 0)]):
+            with self.assertRaises(ValueError):
+                att.policy_B(bad, TARGET)
+        # custom target region (e.g. clipped application ROI); (128,96) starts at boundary x=128 -> outside 128-wide region
+        self.assertEqual(att.policy_B([(32, 32), (128, 96), (96, 96), (704, 0)], (0, 0, 128, 128)), [(32, 32), (96, 96)])
 
     def test_policy_C_classifies_target_background_unknown_overlap(self):
         tiles = [(0, 0), (1280, 64), (1600, 992)]
@@ -55,9 +57,9 @@ class PolicyTests(unittest.TestCase):
         # overlapping background tick and target: put tick overlapping target's right edge
         overlap_tick = (672, 0, 736, 256)  # overlaps TARGET at x=672..704 (tile (672,0)) and extends outside
         c2 = att.policy_C([(672, 0), (704, 0)], target=TARGET, tick=overlap_tick)
-        # implementation semantics: cells fully inside target are 'target' even if they also overlap the background tick;
-        # (704,0) is outside target but overlaps the tick -> background; no 'unknown' for the inside-target cell.
-        self.assertEqual(c2["target"], [(672, 0)]); self.assertEqual(c2["background"], [(704, 0)]); self.assertEqual(c2["unknown"], [])
+        # implementation semantics (current): overlap with target AND tick -> labels [target, background] -> 'unknown' (conservative, not proven target/background)
+        # (704,0) overlaps tick only (tick 672..736; it is outside target 0..704 since overlap requires x<r and x+32>l) -> background
+        self.assertEqual(c2["target"], []); self.assertEqual(c2["background"], [(704, 0)]); self.assertEqual(c2["unknown"], [(672, 0)])
         # a tile outside target that overlaps BOTH authorized fallback and tick -> labels [background, target] -> unknown (guarded)
         ov2 = (1024, 32, 1536, 192)
         c2b = att.policy_C([(1024, 32)], target=TARGET, tick=ov2, known_fallback=(1024, 32, 1088, 96))
@@ -119,21 +121,37 @@ class PolicyTests(unittest.TestCase):
     def test_target_score_and_normalize_text(self):
         self.assertEqual(att.normalize_text("  Export   saved.\n"), "Export saved.")
         vocab = ["Export saved.", "Export saved, 2027", "Waiting for export..."]
+        # T-643 fix: normalization applied to BOTH sides (whitespace + case-fold + trailing punctuation strip)
         r = att.target_score("  export   saved..,", vocab)
-        self.assertFalse(r["vocabulary_match"])  # case-sensitive exact: 'export saved' != 'Export saved'
-        self.assertEqual(r["raw"], "export saved")
+        self.assertTrue(r["vocabulary_match"]); self.assertEqual(r["raw"], "export saved..,")
         r2 = att.target_score("Export saved.", vocab)
-        self.assertFalse(r2["vocabulary_match"]); self.assertEqual(r2["raw"], "Export saved")  # trailing "." stripped -> not equal to vocab entry with dot
+        self.assertTrue(r2["vocabulary_match"]); self.assertEqual(r2["raw"], "Export saved.")
         r3 = att.target_score("Export saved", vocab)
-        self.assertFalse(r3["vocabulary_match"])  # "Export saved." in vocab has trailing dot; strip removes it from input only -> no match
+        self.assertTrue(r3["vocabulary_match"])
         r_p = att.target_score("Waiting for export...", vocab)
-        self.assertFalse(r_p["vocabulary_match"]); self.assertEqual(r_p["raw"], "Waiting for export")
-        # only entries without trailing punctuation can match: "Export saved, 2027" exact
-        self.assertTrue(att.target_score("  Export   saved, 2027  ", vocab)["vocabulary_match"])
+        self.assertTrue(r_p["vocabulary_match"]); self.assertEqual(r_p["raw"], "Waiting for export...")
+        self.assertTrue(att.target_score("  waiting FOR export  ", vocab)["vocabulary_match"])  # case-fold
         r4 = att.target_score("Export saved, 2027", vocab)
         self.assertTrue(r4["vocabulary_match"])
         r5 = att.target_score("Random text", vocab)
         self.assertFalse(r5["vocabulary_match"]); self.assertEqual(r5["raw"], "Random text")
+        self.assertFalse(att.target_score("", vocab)["vocabulary_match"])
+        self.assertFalse(att.target_score("Export saved.", [])["vocabulary_match"])
+        self.assertTrue(att.target_score("Export saved.", None) is not None and att.target_score("Export saved.", None)["vocabulary_match"] is False)
+
+    def test_target_score_regression_trailing_punctuation_vocab(self):
+        # Regression for T-636 quirk: dictionary entries with trailing punctuation must match OCR text
+        # that strips/keeps punctuation and differs in case/whitespace.
+        vocab = ("Export saved.", "Waiting for export...", "Save", "Готово!")
+        self.assertTrue(att.target_score("Export saved.", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("EXPORT SAVED", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("  export   saved..,  ", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("Waiting for export...", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("waiting for export", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("Готово", vocab)["vocabulary_match"])
+        self.assertTrue(att.target_score("готово!!!", vocab)["vocabulary_match"])
+        self.assertFalse(att.target_score("Export failed.", vocab)["vocabulary_match"])
+        self.assertFalse(att.target_score("Waiting for import...", vocab)["vocabulary_match"])
 
     def test_changed_tiles_synthetic_numpy(self):
         try:

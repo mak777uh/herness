@@ -1,0 +1,16 @@
+test_box_of_and_ordered_cover (__main__.PolicyTests.test_box_of_and_ordered_cover) ... ok
+test_changed_tiles_synthetic_numpy (__main__.PolicyTests.test_changed_tiles_synthetic_numpy) ... ok
+test_clipped_roi_png_rect (__main__.PolicyTests.test_clipped_roi_png_rect) ... ok
+test_inside_overlaps_definitions (__main__.PolicyTests.test_inside_overlaps_definitions) ... ok
+test_latency_percentiles (__main__.PolicyTests.test_latency_percentiles) ... ok
+test_policy_A_returns_all_changed_tiles_sorted (__main__.PolicyTests.test_policy_A_returns_all_changed_tiles_sorted) ... ok
+test_policy_B_filters_to_target_only (__main__.PolicyTests.test_policy_B_filters_to_target_only) ... ok
+test_policy_C_classifies_target_background_unknown_overlap (__main__.PolicyTests.test_policy_C_classifies_target_background_unknown_overlap) ... ok
+test_policy_C_never_returns_unknown_as_target_or_background (__main__.PolicyTests.test_policy_C_never_returns_unknown_as_target_or_background) ... ok
+test_target_score_and_normalize_text (__main__.PolicyTests.test_target_score_and_normalize_text) ... ok
+test_target_score_regression_trailing_punctuation_vocab (__main__.PolicyTests.test_target_score_regression_trailing_punctuation_vocab) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.604s
+
+OK

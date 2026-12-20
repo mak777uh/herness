@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:11:35Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:12:50Z`.
 
 ## Сводка
 - всего задач: 336
-- open: 1; active: 3; blocked: 63; done: 269
+- open: 1; active: 1; blocked: 63; done: 271
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,8 +22,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-641` — P2 code: wire live legacy path of tools/av_shell_action.py to new run_action_loop with default PilotAdapters (real capture/click/ocr/clock/window adapters) — keep old legacy fallback flag; require explicit opt-in env HARNESS_AV_ACTION_LOOP=1; offline fake tests only, no live OS input by executor; honest PARTIAL if untestable · owner: executor-code · status: claimed
-- `T-643` — P2 research: tools/av_shell_attention.py target_score punctuation quirk — normalize dictionary entries punctuation too or document; tests + docs; no live runs · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -156,6 +154,8 @@
 
 ## Закрытые (последние)
 
+- `T-641` — PARTIAL · 2026-12-20T05:12:50Z — P2 code: wire live legacy path of tools/av_shell_action.py to new run_action_loop with default PilotAdapters (real capture/click/ocr/clock/window adapters) — keep old legacy fallback flag; require explicit opt-in env HARNESS_AV_ACTION_LOOP=1; offline fake tests only, no live OS input by executor; honest PARTIAL if untestable
+- `T-643` — PASS · 2026-12-20T05:12:45Z — P2 research: tools/av_shell_attention.py target_score punctuation quirk — normalize dictionary entries punctuation too or document; tests + docs; no live runs
 - `T-639` — PASS · 2026-12-20T05:10:40Z — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
 - `T-640` — PASS · 2026-12-20T05:10:23Z — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation
 - `T-638` — PASS · 2026-12-20T05:09:34Z — P2 code: refactor tools/av_shell_action.py with injectable adapters (capture_fn, click_fn, clock_fn, ocr_fn) so PILOT-ACTION closed loop can be tested offline end-to-end with fake adapters; keep live default path behavior unchanged; tests + docs
@@ -174,8 +174,6 @@
 - `T-624` — PASS · 2026-12-20T04:21:14Z — EXP-DXGI2 (P0): robust DXGI Desktop Duplication capture timing — fix AcquireNextFrame crash via managed wrapper/C# interop or known-good temp pip package (dxcam/bettercam/mss fallback); real p50/p95 ms + dirty rects
 - `T-625` — PASS · 2026-12-20T04:20:33Z — EXP-GLYPH-TK (P1): glyph atlas on real Tk-rendered pixels — build atlas from Tk-rendered glyphs / compare PIL atlas, PrintWindow capture, hit-rate/CER vs Tesseract; can it fix 10pt button?
 - `T-622` — PASS · 2026-12-20T04:17:35Z — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality
-- `T-619` — PARTIAL · 2026-12-20T04:10:24Z — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
-- `T-620` — PASS · 2026-12-20T04:06:07Z — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump
 
 ## Stuck-guard
 
