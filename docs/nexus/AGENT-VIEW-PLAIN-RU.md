@@ -109,3 +109,9 @@
 - [NEXUS-EVIDENCE-CLASSES-R0.md](NEXUS-EVIDENCE-CLASSES-R0.md) — классы свидетельств и свежесть (T-556).
 - [NEXUS-LANE-R0.md](NEXUS-LANE-R0.md) — каркас контрактов/свидетельств (T-554, S0).
 - [agent-view-sample.json](agent-view-sample.json) — машинный образец, который прилагается к спецификации (сверьтесь с его текущей версией; пример в этом тексте — отдельная учебная иллюстрация).
+
+## Ещё по теме (простыми словами)
+
+- [Task Contract, Task State Ledger, Finish Gate и AgentView](AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md) — как устроено управление результатом.
+- [Направление R3 простыми словами](AGENT-VIEW-R3-PLAIN-RU.md) — архитектурный обзор R3.
+- [Отчёт T-569](T-569-PLAIN-RU.md)
