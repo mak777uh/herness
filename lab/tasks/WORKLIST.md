@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:32:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:34:04Z`.
 
 ## Сводка
-- всего задач: 234
-- open: 2; active: 3; blocked: 63; done: 166
+- всего задач: 235
+- open: 2; active: 4; blocked: 63; done: 166
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -26,6 +26,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-538` — P1 ui: fix placeholder hint readability — real pixel contrast 2.65:1 below AA (TEXT3 #ADB2B8 on BG but rendered pixels 90,90,93 on 21,21,23); brighten placeholder hint text token/color in herness-ui-rs so rendered contrast >= 4.5:1, pixel-check via screenshot, keep theme palette semantics; add test + frame evidence; no deploy/active GUI · owner: executor-ui · status: claimed
+- `T-541` — P1 code: pure journal checkpoint digest chain helper core/journal_checkpoint.py — tamper-evident hash chain (leaf digest + prev root + optional HMAC owner-key) with verification and tests; no runtime change · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
