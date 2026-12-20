@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:05:41Z",
+"updated_at": "2026-12-20T05:09:36Z",
 "tasks": [
 {
 "id": "T-566",
@@ -19238,26 +19238,76 @@
 "kind": "research",
 "goal": "From T-631 PASS (action loop CONFIRMED) and T-629 PARTIAL (DXGI full-desktop diff noisy 1920×1080; ROI by window bounds needed): attention/ROI policy experiment on own two Tk windows: tools/av_shell_attention.py — full-screen DXGI frames (in memory, never saved) with our own Tk window at known rect plus simulated background change (second own Tk window with blinking/updating Label like clock): compare A) global full-frame tile diff + OCR all changed ROIs vs B) ROI-restricted diff only target window rect + OCR its changed ROIs vs C) coarse-to-fine attention (classify changed components by static mask/ownership, OCR only target ROIs). Measure: false events from background (clock/caret), missed changes in target, diff time ms, OCR count/time, p50/p95 latency; pure stdlib tests policy; live demo only two own Tk windows — no external window pixels emitted/persisted; docs docs/nexus/AV-SHELL-ATTENTION-R0.md with table and recommendation. Timebox ~15 min; commit+push; record-result/worklist.",
 "acceptance": "runnable demo with evidence/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1790,
 "created_at": "2026-12-20T05:01:42Z",
 "claimed_at": "2026-12-20T05:01:42Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:09:10Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t636_attention_policy.py: 10/10 OK (policy_A/B/C classification incl. inside-target precedence and guarded overlap, box_of/_ordered_cover strict validation, latency nearest-rank p50/p95, clipped_roi strict/None, target_score exact semantics, changed_tiles synthetic numpy uint8 tiles)",
+"rc": 0,
+"sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
+},
+{
+"kind": "command",
+"ref": "live attempt system python: ModuleNotFoundError dxcam (rc=1, run-bounded.log); dxcam venv: rc=2 rows 0 errors 1 RuntimeError own target layout mismatch (run-bounded-dxcam.log, run-bounded/attention-live.json) — no A/B/C metrics measured",
+"rc": 2,
+"sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
+},
+{
+"kind": "file",
+"ref": "tests/test_t636_attention_policy.py",
+"sha256": "3f53e5fa6a4dabf843253a2246f3b057be9cb9acfb7f600bfbd5be67897f543f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-636-evidence/unittest-t636-policy.log",
+"sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-636-evidence/run-bounded.log",
+"sha256": "baf84fb97bfc5e5e9e26123f2cee85e4ac819f6fcf9a633de5c6082fb0e07454"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-636-evidence/run-bounded-dxcam.log",
+"sha256": "72066819c54784e28a01b4d26ed0b2001d5df97c1b633ae89180e5c47c10ac19"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-636-evidence/run-bounded/attention-live.json",
+"sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-636-EXECUTOR.md",
+"sha256": "9c38aaa9fbdbb7709cc90ccd92427a5b99aea904977010869964b53316ae1e97"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-636-evidence/summary.json",
+"sha256": "968c9273412cc3cd2c1207951385d74ad60523cbb0432c6a91cade58c381fdc4"
+}
+],
+"limitations": "Live A/B/C comparison NOT obtained: system python lacks dxcam; dxcam venv run aborted rc=2 at own target layout guard mismatch (rows 0, errors 1); earlier T-636 live logs also failed (box_of ValueError). Only pure policy functions tested offline (10/10). No false-change/latency/OCR measurements; recommendation C is hypothesis only. tools/av_shell_attention.py untouched this round; quirks documented: target_score trailing-punct vocab never matches, bool tile accepted, clipped_roi negative box raises.",
+"reason": "T-636 EXP-ATTENTION PARTIAL: added tests/test_t636_attention_policy.py 10/10 OK covering policy_A/B/C classification/invariants, box/cover validation, latency percentiles, ROI clipping, target_score, changed_tiles on synthetic numpy arrays; live two-window DXGI runs could not produce metrics (dxcam missing in system python; dxcam-venv run aborted with own target layout mismatch, rc=2 rows=0); no A/B/C metric claims made.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first shell integration; no UI runtime changes",
-"revision": 1,
+"ui_note": "Offline policy tests only; live Tk/DXGI attempt failed on geometry guard, no UI/runtime change.",
+"agent_impact": "no",
+"agent_note": "no agent-contract change: offline tests for attention policy pure functions and honest live-failure evidence; no runtime behavior change.",
+"revision": 2,
 "auto": true
 },
 {
@@ -19324,13 +19374,81 @@
 "kind": "fix",
 "goal": "From T-632 PARTIAL: tools/av_shell_action.py currently has only pure guards and a live Tk/dxcam/OCR/SendInput loop with no injectable seam. Refactor: add optional dependency injection (parameters or PilotAdapters dataclass: capture(), click(x,y), now(), ocr(img)) with defaults to existing live functions; pure run loop extracted run_action_loop(contract, adapters, budget) that can run offline with fake adapters. Add tests/test_av_shell_action_injectable.py that runs full precondition→click→fresh capture→verify sequence offline with fake adapters and asserts fake click called exactly once, wrong/stale state leads no click, max attempts respected. Existing tests T-632/T-631 must remain passing; no live capture/input; report evidence.",
 "acceptance": "offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T05:05:34Z",
 "claimed_at": "2026-12-20T05:05:41Z",
+"finished_at": "2026-12-20T05:09:34Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-638-evidence/unittest.log",
+"rc": 0,
+"sha256": "2d3145da3f5d75db0b55119ecfe9a2c69923abe391ddc300ab52e5ec8f3132b7"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-638-evidence/regressions.log",
+"rc": 0,
+"sha256": "5af2f3f764f5a64f7413d8000105860432be2a35adac07faa53be1bb86a927f0"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_action.py",
+"sha256": "39064e7a5275382ae175a7e133443af4d42219c255c2a69a113ace31bcd974ed"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_action_injectable.py",
+"sha256": "c8ce76dad2043aa09076a1f048395f07f6c1d42d83b1830dd43fcffb8c20ca6b"
+},
+{
+"kind": "file",
+"ref": "docs/AV-SHELL-ACTION-INJECTABLE-T638.md",
+"sha256": "8adc41aba528ab13697a7daa128c5acde2c17c0afbe46981a63e3506671e6d4d"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-638-EXECUTOR.md",
+"sha256": "3bba9805cede079afc1c4477fef12c62aabcdfeaa7b345bd8cf8bbb57b7721a8"
+}
+],
+"limitations": "Legacy live Tk/DXGI/SendInput child remains separate and unwired, no live test. Receipts in-memory per adapters; frame freshness is token inequality only; max_attempts stops on first refusal so no high-count loop in current test.",
+"reason": "Added explicit injectable adapters/contract/budget and run_action_loop; fake-only complete precondition→click→fresh capture→verdict passes, exactly one click; stale/wrong preconditions no click and replay/max budget bounded. 11 new and 33 combined tests pass offline.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend/tests/docs; no UI",
+"agent_impact": "yes",
+"agent_note": "Injectable test seam for agent-facing T-631 action examples; additive pure loop without runtime or live GUI default changes.",
+"agent_evidence": [
+"contract: docs/AV-SHELL-ACTION-INJECTABLE-T638.md PilotAdapters/ActionContract/Budget loop",
+"positive: 11 injectable tests OK incl one fake click and fresh token; 33 total incl T-631/T-632 regressions",
+"negative: stale/wrong window before or after capture, same frame token, replay id cached, click exceptions, zero/max budget no click",
+"schema: existing T-631 functions unchanged, additive dataclasses and pure run_action_loop"
+],
+"revision": 2
+},
+{
+"id": "T-639",
+"title": "P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes",
+"kind": "fix",
+"goal": "T-633 found quirk: tile_rects with negative x/y clamps origin but keeps original w/h, producing out-of-frame rectangle for negative tile index. Fix: clip to frame so x>=0,y>=0,x+w<=W,y+h<=H, w/h recomputed; preserve behavior for valid tiles/positive diffs; update/add unit test asserting clipped rect for negative coordinates (and w/h>0 or empty if fully outside); docs note; no runtime/live change.",
+"acceptance": "offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 3,
+"cost": "M",
+"tie": 840,
+"created_at": "2026-12-20T05:05:34Z",
+"claimed_at": "2026-12-20T05:09:36Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -19346,44 +19464,18 @@
 "revision": 1
 },
 {
-"id": "T-639",
-"title": "P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes",
-"kind": "fix",
-"goal": "T-633 found quirk: tile_rects with negative x/y clamps origin but keeps original w/h, producing out-of-frame rectangle for negative tile index. Fix: clip to frame so x>=0,y>=0,x+w<=W,y+h<=H, w/h recomputed; preserve behavior for valid tiles/positive diffs; update/add unit test asserting clipped rect for negative coordinates (and w/h>0 or empty if fully outside); docs note; no runtime/live change.",
-"acceptance": "offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "open",
-"owner": null,
-"impact": 3,
-"cost": "M",
-"tie": 840,
-"created_at": "2026-12-20T05:05:34Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend/tests/docs; no UI"
-},
-{
 "id": "T-640",
 "title": "P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation",
 "kind": "research",
 "goal": "Write docs/nexus/AV-SHELL-EVAL-R0.md: synthesis of what has actually been tested in this repo (T-619 DXGI probe, T-627 PILOT-SENSOR own window, T-631 PILOT-ACTION own click, T-625 Tk glyph atlas, T-626 terminal LLM comparison, T-628 SmolLM2 batched QA partial, T-630 non-transformer CPU probe, T-633 offline contract) — separate local measurements vs design hypotheses; table modality vs measured vs limits; risks/missing tests for comparing screenshot-CUA vs UIA/AgentView vs terminal; no new benchmark claims, no live runs; cite reports/files.",
 "acceptance": "offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T05:05:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-20T05:09:12Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -19395,7 +19487,8 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend/tests/docs; no UI"
+"ui_note": "Backend/tests/docs; no UI",
+"revision": 1
 }
 ]
 }

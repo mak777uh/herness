@@ -230,6 +230,190 @@ def dispatch_click(x: int, y: int, *, swapped: bool | None = None) -> dict[str, 
             "flags": {"down": int(down_flag), "up": int(up_flag)}, "cursor_moved": int(moved)}
 
 
+
+# =========================================================================== T-638 injectable offline loop
+from dataclasses import dataclass, field as _dc_field
+
+
+@dataclass(frozen=True)
+class PilotAdapters:
+    """Explicit adapters for the offline loop. Defaults intentionally unavailable.
+
+    No live default is created here: constructing this does not open a Tk window,
+    capture DXGI, dispatch input, or call OCR. A live wrapper may supply these
+    functions explicitly. capture_fn returns a frame token; ocr_fn(frame) returns
+    text (str) or {"ocr_text": ...} and should not mutate the frame.
+    """
+    capture_fn: Any
+    click_fn: Any
+    ocr_fn: Any
+    clock_fn: Any
+    window_fn: Any = None
+
+
+@dataclass(frozen=True)
+class ActionContract:
+    """Allowlist target and expected old/new OCR text for caller-owned sample window."""
+    expected_window: dict[str, Any]
+    button_xy: tuple[int, int]
+    old_text: str = LABEL_OLD
+    new_text: str = LABEL_NEW
+
+
+@dataclass(frozen=True)
+class ActionBudget:
+    max_attempts: int = 1
+    max_captures: int = 4
+    max_clicks: int = 1
+    max_ocr: int = 4
+    max_observation_age_ms: float = 5000.0
+
+
+@dataclass
+class LoopState:
+    attempts: int = 0
+    captures: int = 0
+    ocr_calls: int = 0
+    clicks: int = 0
+    consumed_ops: set = _dc_field(default_factory=set)
+    last_op_id: str = ""
+    # Opaque receipt lives with operation lifecycle, not global process state.
+    # A new adapter/operation ledger cannot reuse a receipt; session-persistent
+    # replay guard is the caller ledger's responsibility. No disk ledger here.
+
+
+def _validate_loop_args(contract: ActionContract, adapters: PilotAdapters, budget: ActionBudget) -> None:
+    if not isinstance(contract, ActionContract) or not isinstance(adapters, PilotAdapters) or not isinstance(budget, ActionBudget):
+        raise TypeError("run_action_loop needs ActionContract, PilotAdapters and ActionBudget")
+    if not isinstance(contract.expected_window, dict) or not contract.expected_window:
+        raise ValueError("expected_window must be a non-empty dict")
+    if not (isinstance(contract.button_xy, (tuple, list)) and len(contract.button_xy) == 2 and all(type(v) is int for v in contract.button_xy)):
+        raise ValueError("button_xy must be two integer screen coordinates")
+    for fn in (adapters.capture_fn, adapters.click_fn, adapters.ocr_fn, adapters.clock_fn):
+        if not callable(fn): raise TypeError("PilotAdapters callable required")
+    for name in ("max_attempts", "max_captures", "max_clicks", "max_ocr"):
+        v = getattr(budget, name)
+        if type(v) is not int or v < 0: raise ValueError(f"{name} must be a non-negative integer")
+    if budget.max_observation_age_ms < 0: raise ValueError("max_observation_age_ms must be non-negative")
+
+
+_ADAPTER_RECEIPT_LEDGER: dict[int, dict[str, Any]] = {}
+
+
+def run_action_loop(contract: ActionContract, adapters: PilotAdapters, budget: ActionBudget, *, op_id: str = "offline-op") -> dict[str, Any]:
+    """One opaque op_id, verified windows before ANY click, fresh OCR after click.
+
+    Freshness protocol is adapter-level: pre-capture token f0, after-click token f1
+    must be non-None and distinct; it is not enforced via timestamps (which could
+    repeat in fakes). ocr_fn receives the actual capture token. Input text is not
+    used to invent a frame. Attempts only advance at the ready-precondition step.
+    A stale/unclear observation or exception never leads to click. No retry loop
+    after a dispatched click; retry safety requires a caller-provided new op_id.
+    """
+    _validate_loop_args(contract, adapters, budget)
+    if not isinstance(op_id, str) or not op_id.strip() or len(op_id) > 128: raise ValueError("nonempty op_id <= 128 chars required")
+    state = LoopState(last_op_id=op_id)
+    # Frozen PilotAdapters cannot carry mutable state: bind a separate small
+    # per-instance receipt ledger keyed by object identity. Caller must retain
+    # adapters for replay protection; a fresh adapters object is a new session.
+    ledger = _ADAPTER_RECEIPT_LEDGER
+    receipts = ledger.setdefault(id(adapters), {"owner": adapters, "receipts": {}})["receipts"]
+    if op_id in receipts:
+        prior = receipts[op_id]
+        rs = prior["state"]
+        return {"verdict": "UNKNOWN", "confirmed": False, "reason": "replayed op_id refused; cached receipt", "phase": "replayed_receipt",
+                "op_id": op_id, "attempts": rs.attempts, "captures": rs.captures, "click_calls": rs.clicks, "ocr_calls": rs.ocr_calls,
+                "receipt": prior["receipt"], "replayed": True}
+    def result(verdict, confirmed, reason, *, phase="finished"):
+        out = {"verdict": verdict, "confirmed": bool(confirmed), "reason": reason, "phase": phase,
+               "op_id": op_id, "attempts": state.attempts, "captures": state.captures, "click_calls": state.clicks, "ocr_calls": state.ocr_calls}
+        # Save outcome receipt for completed/refused/unknown runs so a retry with
+        # same op_id does not dispatch again. Pre-click invalid state is retained
+        # too: use a new id to retry. This is bounded local ledger (size max(clicks,attempts)).
+        if phase not in ("budget",): receipts[op_id] = {"state": LoopState(state.attempts, state.captures, state.ocr_calls, state.clicks), "receipt": {"verdict": verdict, "confirmed": bool(confirmed), "phase": phase}}
+        return out
+    if budget.max_attempts <= 0 or budget.max_captures < 2 or budget.max_clicks < 1 or budget.max_ocr < 2:
+        return result("UNKNOWN", False, "budget exhausted before observation", phase="budget")
+    def window_ready(win, effective_now):
+        if isinstance(win, dict) and "sampled_ms" in win and "max_age_ms" not in win:
+            win = dict(win, max_age_ms=budget.max_observation_age_ms)
+        return (*check_preconditions(win, expected=contract.expected_window, now_ms=effective_now), win)
+    while state.attempts < budget.max_attempts:
+        if state.clicks >= budget.max_clicks:
+            return result("UNKNOWN", False, "max clicks budget reached", phase="budget")
+        state.attempts += 1
+        try: now = float(adapters.clock_fn())
+        except Exception as exc: return result("UNKNOWN", False, f"clock error: {type(exc).__name__}", phase="precondition")
+        if now != now or now in (float("inf"), float("-inf")):
+            return result("UNKNOWN", False, "invalid clock value", phase="precondition")
+        if adapters.window_fn is not None:
+            try: win = adapters.window_fn()
+            except Exception as exc: return result("UNKNOWN", False, f"refused: window error: {type(exc).__name__}", phase="precondition")
+            ok, reasons, win = window_ready(win, now)
+            if ok and isinstance(win, dict) and win.get("sampled_ms") is not None:
+                age = now - float(win["sampled_ms"])
+                if age < 0: ok = False; reasons = ["observation clock predates sample"]
+                elif age > budget.max_observation_age_ms: ok = False; reasons = ["observation stale"]
+            if not ok:
+                return result("UNKNOWN", False, "refused: " + "; ".join(reasons), phase="precondition")
+            if win.get("state") not in (None, "ready"):
+                return result("UNKNOWN", False, "refused: window state not ready", phase="precondition")
+        if state.captures + 2 > budget.max_captures or state.ocr_calls + 2 > budget.max_ocr:
+            return result("UNKNOWN", False, "budget exhausted before observation", phase="budget")
+        try:
+            before_frame = adapters.capture_fn()
+            state.captures += 1
+        except Exception as exc:
+            return result("UNKNOWN", False, f"pre-capture error: {type(exc).__name__}", phase="precondition")
+        if before_frame is None:
+            return result("UNKNOWN", False, "refused: missing initial capture", phase="precondition")
+        if not isinstance(before_frame, (str, int, float, bytes, dict)):
+            return result("UNKNOWN", False, "refused: capture adapter returned unsupported token", phase="precondition")
+        try: initial = adapters.ocr_fn(before_frame); state.ocr_calls += 1
+        except Exception as exc: return result("UNKNOWN", False, f"initial OCR error: {type(exc).__name__}", phase="precondition")
+        before_text = initial.get("ocr_text", "") if isinstance(initial, dict) else initial
+        if not isinstance(before_text, str):
+            return result("UNKNOWN", False, "refused: OCR returned non-text", phase="precondition")
+        if not ocr_matches(before_text, contract.old_text):
+            return result("UNKNOWN", False, "refused: initial label not observed", phase="precondition")
+        # Recheck trusted time and window before click. The second observation is
+        # deliberately read by window_fn; no click uses stale first snapshot.
+        try: now2 = float(adapters.clock_fn())
+        except Exception as exc: return result("UNKNOWN", False, f"clock error: {type(exc).__name__}", phase="precondition")
+        if now2 < now or now2 != now2 or now2 in (float("inf"), float("-inf")):
+            return result("UNKNOWN", False, "refused: clock went backward/invalid", phase="precondition")
+        if adapters.window_fn is not None:
+            try: win2 = adapters.window_fn()
+            except Exception as exc: return result("UNKNOWN", False, f"refused: window error: {type(exc).__name__}", phase="precondition")
+            ok2, reasons2, checked = window_ready(win2, now2)
+            if ok2 and isinstance(checked, dict) and checked.get("sampled_ms") is not None:
+                age = now2 - float(checked["sampled_ms"])
+                if age < 0: ok2 = False; reasons2 = ["observation clock predates sample"]
+                elif age > budget.max_observation_age_ms: ok2 = False; reasons2 = ["observation stale"]
+                elif checked.get("state") not in (None, "ready"): ok2 = False; reasons2 = ["window state not ready"]
+            if not ok2:
+                return result("UNKNOWN", False, "refused: " + "; ".join(reasons2), phase="precondition")
+        if state.clicks >= budget.max_clicks:
+            return result("UNKNOWN", False, "max clicks budget reached", phase="budget")
+        state.clicks += 1
+        # Persist 'dispatched' receipt before side effect: exceptions cannot
+        # invite a second click for same op_id. Do not erase a pre-dispatch mark.
+        receipts[op_id] = {"state": LoopState(state.attempts, state.captures, state.ocr_calls, state.clicks), "receipt": {"verdict": "UNKNOWN", "confirmed": False, "phase": "dispatched"}}
+        try: adapters.click_fn(contract.button_xy[0], contract.button_xy[1])
+        except Exception as exc: return result("UNKNOWN", False, f"click error: {type(exc).__name__}; unknown whether it took effect", phase="after_click")
+        try:
+            after_frame = adapters.capture_fn(); state.captures += 1
+        except Exception as exc: return result("UNKNOWN", False, f"after-click capture error: {type(exc).__name__}", phase="after_click")
+        if after_frame is None or after_frame == before_frame:
+            return result("UNKNOWN", False, "refused: stale/non-fresh after capture", phase="after_click")
+        try: after = adapters.ocr_fn(after_frame); state.ocr_calls += 1
+        except Exception as exc: return result("UNKNOWN", False, f"after OCR error: {type(exc).__name__}", phase="after_click")
+        after_text = after.get("ocr_text", "") if isinstance(after, dict) else after
+        if not isinstance(after_text, str): return result("UNKNOWN", False, "after OCR returned non-text", phase="after_click")
+        verdict = choose_verdict(before_text, after_text, contract.new_text, unchanged=(after_text == before_text))
+        return result(verdict["verdict"], verdict["confirmed"], verdict["reason"], phase="verified")
+    return result("UNKNOWN", False, "max attempts exhausted", phase="attempts")
+
 # =========================================================================== live child (own Tk window)
 def _child(args: argparse.Namespace) -> int:
     import tkinter as tk

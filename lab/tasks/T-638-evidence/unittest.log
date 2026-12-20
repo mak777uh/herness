@@ -1,0 +1,16 @@
+test_adapters_are_explicitly_composable_and_no_live_defaults (tests.test_av_shell_action_injectable.InjectTests.test_adapters_are_explicitly_composable_and_no_live_defaults) ... ok
+test_budget_max_attempts_caps_retryable_wrong_initial_state (tests.test_av_shell_action_injectable.InjectTests.test_budget_max_attempts_caps_retryable_wrong_initial_state) ... ok
+test_click_exception_does_not_allow_second_click_same_op (tests.test_av_shell_action_injectable.InjectTests.test_click_exception_does_not_allow_second_click_same_op) ... ok
+test_full_sequence_and_exact_one_fake_click (tests.test_av_shell_action_injectable.InjectTests.test_full_sequence_and_exact_one_fake_click) ... ok
+test_max_clicks_zero_or_one_never_calls_more_than_budget (tests.test_av_shell_action_injectable.InjectTests.test_max_clicks_zero_or_one_never_calls_more_than_budget) ... ok
+test_mismatch_after_fresh_capture_not_confirmed_and_only_one_click (tests.test_av_shell_action_injectable.InjectTests.test_mismatch_after_fresh_capture_not_confirmed_and_only_one_click) ... ok
+test_refuse_if_not_ready_before_capture_or_click (tests.test_av_shell_action_injectable.InjectTests.test_refuse_if_not_ready_before_capture_or_click) ... ok
+test_repeated_op_id_refused_and_no_globally_persistent_flag_for_new_adapters (tests.test_av_shell_action_injectable.InjectTests.test_repeated_op_id_refused_and_no_globally_persistent_flag_for_new_adapters) ... ok
+test_same_frame_token_after_click_no_confirmation_or_retry (tests.test_av_shell_action_injectable.InjectTests.test_same_frame_token_after_click_no_confirmation_or_retry) ... ok
+test_stale_window_after_initial_ocr_refused_before_click (tests.test_av_shell_action_injectable.InjectTests.test_stale_window_after_initial_ocr_refused_before_click) ... ok
+test_wrong_initial_label_no_click (tests.test_av_shell_action_injectable.InjectTests.test_wrong_initial_label_no_click) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK

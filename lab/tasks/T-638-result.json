@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Injectable test seam for agent-facing T-631 action examples; additive pure loop without runtime or live GUI default changes.",
+  "agent_evidence": [
+    "contract: docs/AV-SHELL-ACTION-INJECTABLE-T638.md PilotAdapters/ActionContract/Budget loop",
+    "positive: 11 injectable tests OK incl one fake click and fresh token; 33 total incl T-631/T-632 regressions",
+    "negative: stale/wrong window before or after capture, same frame token, replay id cached, click exceptions, zero/max budget no click",
+    "schema: existing T-631 functions unchanged, additive dataclasses and pure run_action_loop"
+  ],
+  "reason": "Added explicit injectable adapters/contract/budget and run_action_loop; fake-only complete precondition→click→fresh capture→verdict passes, exactly one click; stale/wrong preconditions no click and replay/max budget bounded. 11 new and 33 combined tests pass offline.",
+  "limitations": "Legacy live Tk/DXGI/SendInput child remains separate and unwired, no live test. Receipts in-memory per adapters; frame freshness is token inequality only; max_attempts stops on first refusal so no high-count loop in current test.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-638-evidence/unittest.log",
+      "sha256": "2d3145da3f5d75db0b55119ecfe9a2c69923abe391ddc300ab52e5ec8f3132b7",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-638-evidence/regressions.log",
+      "sha256": "5af2f3f764f5a64f7413d8000105860432be2a35adac07faa53be1bb86a927f0",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_action.py",
+      "sha256": "39064e7a5275382ae175a7e133443af4d42219c255c2a69a113ace31bcd974ed"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_action_injectable.py",
+      "sha256": "c8ce76dad2043aa09076a1f048395f07f6c1d42d83b1830dd43fcffb8c20ca6b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AV-SHELL-ACTION-INJECTABLE-T638.md",
+      "sha256": "8adc41aba528ab13697a7daa128c5acde2c17c0afbe46981a63e3506671e6d4d"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-638-EXECUTOR.md",
+      "sha256": "3bba9805cede079afc1c4477fef12c62aabcdfeaa7b345bd8cf8bbb57b7721a8"
+    }
+  ]
+}
