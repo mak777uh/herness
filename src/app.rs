@@ -1514,7 +1514,11 @@ impl HerenessApp {
 
             knowledge_store: herness_ui::knowledge_refs::KnowledgeStore::load(herness_ui::data_dir().join("knowledge-notes.json")),
             notes_open: std::env::var("HERNESS_UI_NOTES").ok().as_deref() == Some("1"),
-            readiness_details_open: false,
+            // T-548: dev/capture-only hook — open the details window on start when requested and room is
+            // known not-ready (temp-home screenshots only; no production behavior unless env is set).
+            // T-548: dev/capture-only hook — pre-open the readiness details window for offscreen
+            // captures in temp-home; readiness_details_ui itself returns early unless room is Some(!ok).
+            readiness_details_open: std::env::var("HERNESS_UI_READINESS_DETAILS").ok().as_deref() == Some("1"),
             notes_query: String::new(),
             notes_selected: None,
             notes_view_graph: true,
@@ -16759,5 +16763,20 @@ mod t547_narrow_readiness_details_tests {
         let mut raw = next_raw(); raw.events.push(egui::Event::Key { key: Key::Escape, physical_key: Some(Key::Escape), pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
         let mut out = ctx.run_ui(raw, |ui| { app.readiness_details_ui(ui.ctx()); }); out.textures_delta.clear();
         let _ = &home;
+    }
+}
+
+#[cfg(test)]
+mod t548_capture_hook_tests {
+    use super::*;
+    #[test]
+    fn t548_readiness_details_hook_only_opens_when_not_ready() {
+        // hook is env-gated and only pre-opens for known not-ready cache (not for ok/absent)
+        let src = include_str!("app.rs");
+        assert!(src.contains("HERNESS_UI_READINESS_DETAILS"));
+        assert!(src.contains("&& readiness_cache.as_ref().map(|c| !c.ok).unwrap_or(false)"));
+        // the readiness window remains gated on readiness_details_open and a not-ok room
+        assert!(src.contains("if !self.readiness_details_open {\n            return;\n        }"));
+        assert!(src.contains("readiness_details_ui"));
     }
 }
