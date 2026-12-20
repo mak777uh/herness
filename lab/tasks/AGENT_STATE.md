@@ -1,16 +1,14 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:09:34Z`; задач: 333; open: 1; active: 2; blocked: 63; done: 267; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:10:40Z`; задач: 333; open: 0; active: 1; blocked: 63; done: 269; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-639` — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
-- acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-640` — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

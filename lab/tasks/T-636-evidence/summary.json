@@ -1,0 +1,16 @@
+{
+  "task": "T-636",
+  "date": "2026-12-20",
+  "verdict": "PARTIAL",
+  "policy_tests": "10/10 OK",
+  "live_attempt": "failed: no dxcam in system python; dxcam venv rc=2 own target layout mismatch (rows 0, errors 1)",
+  "metrics_measured": false,
+  "sha256": {
+    "tests/test_t636_attention_policy.py": "3f53e5fa6a4dabf843253a2246f3b057be9cb9acfb7f600bfbd5be67897f543f",
+    "lab/tasks/T-636-evidence/unittest-t636-policy.log": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490",
+    "lab/tasks/T-636-evidence/run-bounded.log": "baf84fb97bfc5e5e9e26123f2cee85e4ac819f6fcf9a633de5c6082fb0e07454",
+    "lab/tasks/T-636-evidence/run-bounded-dxcam.log": "72066819c54784e28a01b4d26ed0b2001d5df97c1b633ae89180e5c47c10ac19",
+    "lab/tasks/T-636-evidence/run-bounded/attention-live.json": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965",
+    "lab/reports/T-636-EXECUTOR.md": "9c38aaa9fbdbb7709cc90ccd92427a5b99aea904977010869964b53316ae1e97"
+  }
+}

@@ -1,28 +1,24 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:09:34Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:10:40Z`.
 
 ## Сводка
 - всего задач: 333
-- open: 1; active: 2; blocked: 63; done: 267
+- open: 0; active: 1; blocked: 63; done: 269
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- `T-639` — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
-  - goal: T-633 found quirk: tile_rects with negative x/y clamps origin but keeps original w/h, producing out-of-frame rectangle for negative tile index. Fix: clip to frame so x>=0,y>=0,x+w<=W,y+h<=H, w/h recomputed; preserve behavior for valid tiles/positive diffs; update/add unit test asserting clipped rect for negative coordinates (and w/h>0 or empty if fully outside); docs note; no runtime/live change.
-  - acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
+- нет готовых open-задач.
 
 ## Готовые к взятию (порядок `next`)
 
-- `T-639` · impact 3 · M · tie 840 — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
-  - acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
+- —
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-640` — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +151,8 @@
 
 ## Закрытые (последние)
 
+- `T-639` — PASS · 2026-12-20T05:10:40Z — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
+- `T-640` — PASS · 2026-12-20T05:10:23Z — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation
 - `T-638` — PASS · 2026-12-20T05:09:34Z — P2 code: refactor tools/av_shell_action.py with injectable adapters (capture_fn, click_fn, clock_fn, ocr_fn) so PILOT-ACTION closed loop can be tested offline end-to-end with fake adapters; keep live default path behavior unchanged; tests + docs
 - `T-636` — PARTIAL · 2026-12-20T05:09:10Z — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell.
 - `T-637` — PASS · 2026-12-20T05:05:35Z — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager.
@@ -173,8 +171,6 @@
 - `T-622` — PASS · 2026-12-20T04:17:35Z — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality
 - `T-619` — PARTIAL · 2026-12-20T04:10:24Z — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
 - `T-620` — PASS · 2026-12-20T04:06:07Z — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump
-- `T-621` — PASS · 2026-12-20T04:05:15Z — AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first
-- `T-618` — PASS · 2026-12-20T04:02:05Z — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR
 
 ## Stuck-guard
 

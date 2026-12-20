@@ -1,0 +1,58 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Offline policy tests only; live Tk/DXGI attempt failed on geometry guard, no UI/runtime change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: offline tests for attention policy pure functions and honest live-failure evidence; no runtime behavior change.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t636_attention_policy.py: 10/10 OK (policy_A/B/C classification incl. inside-target precedence and guarded overlap, box_of/_ordered_cover strict validation, latency nearest-rank p50/p95, clipped_roi strict/None, target_score exact semantics, changed_tiles synthetic numpy uint8 tiles)",
+      "rc": 0,
+      "sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
+    },
+    {
+      "kind": "command",
+      "ref": "live attempt system python: ModuleNotFoundError dxcam (rc=1, run-bounded.log); dxcam venv: rc=2 rows 0 errors 1 RuntimeError own target layout mismatch (run-bounded-dxcam.log, run-bounded/attention-live.json) — no A/B/C metrics measured",
+      "rc": 2,
+      "sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t636_attention_policy.py",
+      "sha256": "3f53e5fa6a4dabf843253a2246f3b057be9cb9acfb7f600bfbd5be67897f543f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-636-evidence/unittest-t636-policy.log",
+      "sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-636-evidence/run-bounded.log",
+      "sha256": "baf84fb97bfc5e5e9e26123f2cee85e4ac819f6fcf9a633de5c6082fb0e07454"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-636-evidence/run-bounded-dxcam.log",
+      "sha256": "72066819c54784e28a01b4d26ed0b2001d5df97c1b633ae89180e5c47c10ac19"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-636-evidence/run-bounded/attention-live.json",
+      "sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-636-EXECUTOR.md",
+      "sha256": "9c38aaa9fbdbb7709cc90ccd92427a5b99aea904977010869964b53316ae1e97"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-636-evidence/summary.json",
+      "sha256": "968c9273412cc3cd2c1207951385d74ad60523cbb0432c6a91cade58c381fdc4"
+    }
+  ],
+  "limitations": "Live A/B/C comparison NOT obtained: system python lacks dxcam; dxcam venv run aborted rc=2 at own target layout guard mismatch (rows 0, errors 1); earlier T-636 live logs also failed (box_of ValueError). Only pure policy functions tested offline (10/10). No false-change/latency/OCR measurements; recommendation C is hypothesis only. tools/av_shell_attention.py untouched this round; quirks documented: target_score trailing-punct vocab never matches, bool tile accepted, clipped_roi negative box raises.",
+  "reason": "T-636 EXP-ATTENTION PARTIAL: added tests/test_t636_attention_policy.py 10/10 OK covering policy_A/B/C classification/invariants, box/cover validation, latency percentiles, ROI clipping, target_score, changed_tiles on synthetic numpy arrays; live two-window DXGI runs could not produce metrics (dxcam missing in system python; dxcam-venv run aborted with own target layout mismatch, rc=2 rows=0); no A/B/C metric claims made."
+}

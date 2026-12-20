@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Research synthesis doc only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: evaluation threats synthesis doc only; no runtime/code change.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-EVAL-R0.md",
+      "sha256": "4a84e45a1709c845eab234b2b4aa96fc121331eeec03d9bb86bf4a859b1f0736"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-DXGI-PROBE-R0.md",
+      "sha256": "7753ff1f0338073762c51375e0ba67d1aa632cd7f4363e51e782dc6d202d524b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-GLYPH-ATLAS-R0.md",
+      "sha256": "73e40db5d728f2cd7a7b97fdd8f074ee04eabeae6bdbdf30691e4b13de599137"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md",
+      "sha256": "4eb2a28b82813cce1e2a582337614acda5fcc00ed3cdc9d234d1f2d179f28ecd"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-PILOT-R0.md",
+      "sha256": "8a6b38bf5d8e9d6f60674f6540da9233b64866e5956ab83490248f92e1d93c50"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-ACTION-R0.md",
+      "sha256": "084f1774888bd8d2e3ac18d4a300537d49363af4f1a23155edbef7019c8c4e94"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-NONTRANSFORMER-SURVEY-R0.md",
+      "sha256": "f793907e49ccbf2a4ccd6f6554fe67d374851fef48263e6e7876c37d16a8f95a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-626-TERMINAL-LLM-ATTEMPT.md",
+      "sha256": "33549751513ed540db62d250d224fa8fed8f4b6bfb0cdb19c1cd2c8e421b7df4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-628-LLM-EVAL.md",
+      "sha256": "e1bb83537414efc0faaaf5384d8ca2aa0f8d280fec67f0d7028322fb871fd29a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-636-EXECUTOR.md",
+      "sha256": "9c38aaa9fbdbb7709cc90ccd92427a5b99aea904977010869964b53316ae1e97"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-630-evidence/probe-results.json",
+      "sha256": "b1d5ca73d7f0577135acca3b6a71845afb525deed2d9d3193004d7253c6e18c0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-640-evidence/summary.json",
+      "sha256": "3286704f7d802700193525827fcdca20f319f449ee1235809eb00c8e7ecd6f02"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-640-EXECUTOR.md",
+      "sha256": "2aecae7b0cb79d963bc496cbe8f58008c63c2173f7b9ea947671be9f556365f5"
+    }
+  ],
+  "limitations": "Synthesis of existing local reports/logs/JSON only; no new live runs/network/browser; numbers copied from T-619/625/626/628/630/631 reports without re-execution; all UNKNOWNs listed explicitly; no superiority claims for screenshot/CUA vs UIA/AgentView vs terminal.",
+  "reason": "Wrote docs/nexus/AV-SHELL-EVAL-R0.md: owner-friendly synthesis of what has actually been measured locally (T-619/625/626/627/628/630/631/633/636 + design-only T-553/T-555), modality vs measured vs limits table, analysis that no honest comparison exists yet, 10 threats to validity/missing tests, next steps requiring owner-gated prereg; no new live runs or benchmark claims."
+}

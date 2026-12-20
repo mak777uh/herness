@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_attention_live.py", line 121, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--output',required=True);raise SystemExit(main(p.parse_args().output))
+                                                                                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tools\av_attention_live.py", line 47, in main
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);out.joinpath('crops').mkdir(exist_ok=True);crop_dir=out/'crops';source=h.TempDxcamSource();root=tk.Tk();clockroot=tk.Toplevel(root);root.withdraw();clockroot.withdraw();root.title(TITLE);clockroot.title(TICK_TITLE);root.geometry('650x150+24+24');clockroot.geometry('800x150+1000+24');root.resizable(False,False);clockroot.resizable(False,False);bg='#f5df83';tbg='#b7d8f4';label=tk.Label(root,text='Export saved.',font=FONT,bg=bg,fg='#151924',padx=10,pady=8);label.pack(anchor='w',padx=12,pady=12);clk=tk.Label(clockroot,text='Own clock 00',font=('Consolas',22),bg=tbg,fg='#122233',padx=10,pady=8);clk.pack(anchor='nw',padx=17,pady=14);caret=tk.Label(clockroot,text='',font=('Consolas',1),bg=tbg,fg=tbg,padx=2,pady=2);caret.place(x=26,y=71);ticks=[0];root.update_idletasks();clockroot.update_idletasks();root.deiconify();clockroot.deiconify();root.lift();clockroot.lift();root.attributes('-topmost',True);clockroot.attributes('-topmost',True);t0=time.perf_counter_ns();log=[];samples=[];prev=None;pwprev=None;prevtarget=None;errors=[];o=att.TARGET;target_rgb_mean=None;clock_mean=None
+                                                                                                                               ~~~~~~~~~~~~~~~~~^^
+  File "C:\111\herness\tools\av_dxgi_diff_harness.py", line 14, in __init__
+    import dxcam as backend
+ModuleNotFoundError: No module named 'dxcam'

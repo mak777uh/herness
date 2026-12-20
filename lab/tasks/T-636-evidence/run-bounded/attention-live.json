@@ -1,0 +1,28 @@
+{
+  "schema": "herness.attention.own-live.r0",
+  "scope": "Paired actual DXGI own Tk target vs separately disposable own clock Tk, actual native OCR only authorized own region. No full desktop frames or unowned crops saved. No human actions/automation on another app tested.",
+  "tooling_note": "In-memory mask fallback own full rectangle is known user-owned fixture; never unfiltered clock pixels emitted.",
+  "geometry": {
+    "target": {},
+    "clock": {}
+  },
+  "rows": [],
+  "events": [
+    {
+      "at_ms": 79.7878,
+      "kind": "clock_tick_intent",
+      "phase": "own_tick_1",
+      "value": "1"
+    },
+    {
+      "at_ms": 82.1539,
+      "kind": "own_caret_intent",
+      "phase": "caret_toggle",
+      "value": false
+    }
+  ],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"C:\\111\\herness\\tools\\av_attention_live.py\", line 83, in main\n    if rect!=list(att.TARGET):raise RuntimeError('own target layout mismatch '+str(rect))\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: own target layout mismatch [0, 0, 64, 64]\n"
+  ],
+  "budget_seconds": 11.7
+}

@@ -1,0 +1,1306 @@
+{
+  "scope": "Bounded actual-own-TK on screen, global and local genuine DXGI diffs. Never save full frames. No independent GDI timing. Scratch failure attempts excluded. Policy B filtering/ROI ocr only own authorized target. C labels authorized target; background tile classified irrelevant if known clock domain. A baseline proxy: conditional native OCR on own target extraction when unrelated clock-only motion triggers A; in real all-screen A would OCR each unowned region which was not performed and is not zero cost.",
+  "encoding": "UTF-8 utf8",
+  "geometry": {
+    "target_client_abs": [
+      "x",
+      "y",
+      "x+w",
+      "y+h"
+    ],
+    "target_actual": [
+      33,
+      62,
+      683,
+      212
+    ],
+    "target_owner_domain_aligned32_xyxy": [
+      "0",
+      "0",
+      "704",
+      "256"
+    ],
+    "clock_toplevel_requested_client_origin": [
+      1060,
+      24
+    ],
+    "clock_client_size": [
+      450,
+      150
+    ]
+  },
+  "source": "same native dxcam temp wheel with NumPy; fake window ownership not used",
+  "timing": "local_ms = diff only own300? actual650x150 pairs with32px raster using vector equality; full_ms = diff60x34 cells all-screen arrays. Excludes first frame, settle, allocation not representative speed; OCR fresh process Popen communicate includes overhead, excludes warm initialization and serializing image. n<=4 OCR samples tiny and no claim exact overall ms.",
+  "caveats": [
+    "B is a clipped authorized own application region, not automatic detection of arbitrary other windows. Region alone misses transient outside target or target movement unless mask tracking updates known bounds.",
+    "C aligned bounds could include border/adjacent pixels; unknown intersection between mask domains stays unknown, no label-forced ownership.",
+    "Global changes can come from elsewhere and should not count as target event. We count emitted candidate events to target OCR, not full app UI semantic update accuracy."
+  ],
+  "actual_target_client_geometry_not_prose": [
+    33,
+    62,
+    683,
+    212
+  ],
+  "rows": [
+    {
+      "i": 0,
+      "capture_ms": 24.2807,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": null,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 0,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 1,
+      "capture_ms": 4.6472,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 1,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        1088
+      ],
+      "global_tiles": 127,
+      "full_ms": 27.832,
+      "local_ms": 1.3852,
+      "local_tiles": 19,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 16,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 16,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 111,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 209.3496,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Export 2027."
+    },
+    {
+      "i": 2,
+      "capture_ms": 5.6844,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export 2027.",
+      "phase_index": 2,
+      "target_roi_mean_rgb": [
+        237.22,
+        221.92,
+        126.43
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        1088
+      ],
+      "global_tiles": 84,
+      "full_ms": 25.8402,
+      "local_ms": 1.2441,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 66,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "match": false,
+        "seconds_ms": 227.7568,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 3,
+      "capture_ms": 4.3055,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 3,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        1088
+      ],
+      "global_tiles": 70,
+      "full_ms": 25.6193,
+      "local_ms": 1.3518,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 52,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 187.3797,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Waiting for export."
+    },
+    {
+      "i": 4,
+      "capture_ms": 4.3552,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Waiting for export.",
+      "phase_index": 4,
+      "target_roi_mean_rgb": [
+        242.89,
+        220.33,
+        120.94
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 67,
+      "full_ms": 25.412,
+      "local_ms": 1.5039,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        288,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 49,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "match": false,
+        "seconds_ms": 190.5221,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          321,
+          158
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 5,
+      "capture_ms": 4.5242,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 5,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 58,
+      "full_ms": 24.8388,
+      "local_ms": 1.2229,
+      "local_tiles": 9,
+      "local_bbox_rel": [
+        0,
+        32,
+        288,
+        64
+      ],
+      "B_tiles": 11,
+      "B_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "C_target_tiles": 11,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 47,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 185.7173,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          94,
+          321,
+          126
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 6,
+      "capture_ms": 4.4643,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 6,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 46,
+      "full_ms": 24.1414,
+      "local_ms": 1.1903,
+      "local_tiles": 0,
+      "local_bbox_rel": null,
+      "B_tiles": 0,
+      "B_outer": null,
+      "C_target_tiles": 0,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 46,
+      "C_target_outer": null,
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "A_background_triggered_target_ocr_as_baseline_proxy": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 204.7695,
+        "rc": 0
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 7,
+      "capture_ms": 4.7687,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 7,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        64,
+        288,
+        704
+      ],
+      "global_tiles": 64,
+      "full_ms": 25.3272,
+      "local_ms": 1.3832,
+      "local_tiles": 19,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 16,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 16,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 48,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 206.6499,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Export 2027."
+    },
+    {
+      "i": 8,
+      "capture_ms": 5.5821,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export 2027.",
+      "phase_index": 8,
+      "target_roi_mean_rgb": [
+        237.22,
+        221.92,
+        126.43
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 67,
+      "full_ms": 27.705,
+      "local_ms": 1.3184,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 49,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "match": false,
+        "seconds_ms": 307.9484,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 9,
+      "capture_ms": 16.332,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 9,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 67,
+      "full_ms": 37.2292,
+      "local_ms": 1.1825,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 49,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 245.2113,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Waiting for export."
+    },
+    {
+      "i": 10,
+      "capture_ms": 11.0168,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Waiting for export.",
+      "phase_index": 10,
+      "target_roi_mean_rgb": [
+        242.89,
+        220.33,
+        120.94
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 67,
+      "full_ms": 29.398,
+      "local_ms": 1.2348,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        288,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 49,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "match": false,
+        "seconds_ms": 305.7691,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          321,
+          158
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 11,
+      "capture_ms": 4.8969,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 5,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 11,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        0,
+        1856,
+        704
+      ],
+      "global_tiles": 66,
+      "full_ms": 36.9571,
+      "local_ms": 1.2927,
+      "local_tiles": 9,
+      "local_bbox_rel": [
+        0,
+        32,
+        288,
+        64
+      ],
+      "B_tiles": 11,
+      "B_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "C_target_tiles": 11,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 55,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 285.1432,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          94,
+          321,
+          126
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 12,
+      "capture_ms": 8.7483,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 12,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        0,
+        1856,
+        704
+      ],
+      "global_tiles": 54,
+      "full_ms": 28.4832,
+      "local_ms": 1.1781,
+      "local_tiles": 0,
+      "local_bbox_rel": null,
+      "B_tiles": 0,
+      "B_outer": null,
+      "C_target_tiles": 0,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 54,
+      "C_target_outer": null,
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "A_background_triggered_target_ocr_as_baseline_proxy": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 302.8285,
+        "rc": 0
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 13,
+      "capture_ms": 10.9778,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 13,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        0,
+        1824,
+        704
+      ],
+      "global_tiles": 65,
+      "full_ms": 27.0996,
+      "local_ms": 1.2293,
+      "local_tiles": 19,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 16,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 16,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 49,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 295.346,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Export 2027."
+    },
+    {
+      "i": 14,
+      "capture_ms": 6.5787,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export 2027.",
+      "phase_index": 14,
+      "target_roi_mean_rgb": [
+        237.22,
+        221.92,
+        126.43
+      ],
+      "full_outer": [
+        0,
+        64,
+        288,
+        704
+      ],
+      "global_tiles": 66,
+      "full_ms": 66.9122,
+      "local_ms": 1.3926,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 48,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "match": false,
+        "seconds_ms": 289.8908,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 15,
+      "capture_ms": 5.8338,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 15,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        64,
+        288,
+        704
+      ],
+      "global_tiles": 66,
+      "full_ms": 31.1709,
+      "local_ms": 1.4157,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 48,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 306.8225,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Waiting for export."
+    },
+    {
+      "i": 16,
+      "capture_ms": 5.241,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Waiting for export.",
+      "phase_index": 16,
+      "target_roi_mean_rgb": [
+        242.89,
+        220.33,
+        120.94
+      ],
+      "full_outer": [
+        0,
+        64,
+        320,
+        704
+      ],
+      "global_tiles": 66,
+      "full_ms": 31.1663,
+      "local_ms": 1.3169,
+      "local_tiles": 21,
+      "local_bbox_rel": [
+        0,
+        0,
+        288,
+        96
+      ],
+      "B_tiles": 18,
+      "B_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "C_target_tiles": 18,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 48,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "match": false,
+        "seconds_ms": 282.7843,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          321,
+          158
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 17,
+      "capture_ms": 10.6834,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 17,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        64,
+        320,
+        704
+      ],
+      "global_tiles": 57,
+      "full_ms": 46.3834,
+      "local_ms": 1.5385,
+      "local_tiles": 9,
+      "local_bbox_rel": [
+        0,
+        32,
+        288,
+        64
+      ],
+      "B_tiles": 11,
+      "B_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "C_target_tiles": 11,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 46,
+      "C_target_outer": [
+        64,
+        64,
+        320,
+        128
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 341.1138,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          94,
+          321,
+          126
+        ]
+      },
+      "next_phase_text": "Export saved."
+    },
+    {
+      "i": 18,
+      "capture_ms": 9.9072,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "Export saved.",
+      "phase_index": 18,
+      "target_roi_mean_rgb": [
+        243.83,
+        221.14,
+        121.27
+      ],
+      "full_outer": [
+        0,
+        544,
+        288,
+        704
+      ],
+      "global_tiles": 45,
+      "full_ms": 32.865,
+      "local_ms": 1.281,
+      "local_tiles": 0,
+      "local_bbox_rel": null,
+      "B_tiles": 0,
+      "B_outer": null,
+      "C_target_tiles": 0,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 45,
+      "C_target_outer": null,
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "A_background_triggered_target_ocr_as_baseline_proxy": {
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "match": false,
+        "seconds_ms": 314.0751,
+        "rc": 0
+      },
+      "next_phase_text": "File saved."
+    },
+    {
+      "i": 19,
+      "capture_ms": 7.5399,
+      "returned": [
+        1080,
+        1920,
+        3
+      ],
+      "ticks_since_prev": 4,
+      "expected_post_bootstrap": "File saved.",
+      "phase_index": 19,
+      "target_roi_mean_rgb": [
+        231.42,
+        217.75,
+        133.78
+      ],
+      "full_outer": [
+        0,
+        0,
+        1856,
+        704
+      ],
+      "global_tiles": 73,
+      "full_ms": 31.2475,
+      "local_ms": 1.7854,
+      "local_tiles": 19,
+      "local_bbox_rel": [
+        0,
+        0,
+        224,
+        96
+      ],
+      "B_tiles": 16,
+      "B_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "C_target_tiles": 16,
+      "C_background_tiles": 0,
+      "C_background_outer": null,
+      "C_unknown_tiles": 57,
+      "C_target_outer": [
+        64,
+        64,
+        256,
+        160
+      ],
+      "B_outer_is_verified_motion_subset": true,
+      "full_and_local_not_claimed_same_rect": true,
+      "target_OCR": {
+        "text": "File saved.",
+        "expected": "File saved.",
+        "match": false,
+        "seconds_ms": 357.9904,
+        "rc": 0,
+        "roi_abs": [
+          33,
+          62,
+          257,
+          158
+        ]
+      },
+      "next_phase_text": "Export 2027."
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "returned": 20,
+    "pairs": 19,
+    "clock_ticks_total": 83,
+    "observed_clock_tick_pairs": 19,
+    "full_target_change_events": 16,
+    "full_outer_nonempty": 19,
+    "B_outer_nonempty": 16,
+    "B_diff_miss": 0,
+    "C_background_routed": 0,
+    "C_unknown_tiles": 1016,
+    "full_ms": {
+      "n": 19,
+      "p50_ms": 28.4832,
+      "p95_ms": 66.9122,
+      "min_ms": 24.1414,
+      "max_ms": 66.9122
+    },
+    "local_ms": {
+      "n": 19,
+      "p50_ms": 1.3169,
+      "p95_ms": 1.7854,
+      "min_ms": 1.1781,
+      "max_ms": 1.7854
+    },
+    "capture_ms": {
+      "n": 20,
+      "p50_ms": 5.6844,
+      "p95_ms": 16.332,
+      "min_ms": 4.3055,
+      "max_ms": 24.2807
+    },
+    "OCR_B_or_C_target_ms": {
+      "n": 16,
+      "p50_ms": 282.7843,
+      "p95_ms": 357.9904,
+      "min_ms": 185.7173,
+      "max_ms": 357.9904
+    },
+    "OCR_A_target_proxy_ms": {
+      "n": 3,
+      "p50_ms": 302.8285,
+      "p95_ms": 314.0751,
+      "min_ms": 204.7695,
+      "max_ms": 314.0751
+    },
+    "B_C_ocr_invocations": 16,
+    "A_proxy_ocr_invocations": 19
+  }
+}
