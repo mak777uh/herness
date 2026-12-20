@@ -1,0 +1,10 @@
+test_e2e_consent_lease_once_and_facade_sanitization (tests.test_t533_bridge_end_to_end.EndToEndTests.test_e2e_consent_lease_once_and_facade_sanitization) ... ok
+test_expired_consent_refused_offline (tests.test_t533_bridge_end_to_end.EndToEndTests.test_expired_consent_refused_offline) ... ok
+test_missing_consent_refuses_no_fetch_no_consume (tests.test_t533_bridge_end_to_end.EndToEndTests.test_missing_consent_refuses_no_fetch_no_consume) ... ok
+test_opt_in_effective (tests.test_t533_bridge_end_to_end.EndToEndTests.test_opt_in_effective) ... ok
+test_unknown_host_refuses_before_capability_or_backend (tests.test_t533_bridge_end_to_end.EndToEndTests.test_unknown_host_refuses_before_capability_or_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.065s
+
+OK

@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:25:52Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:26:12Z`.
 
 ## Сводка
 - всего задач: 227
-- open: 1; active: 3; blocked: 63; done: 160
+- open: 1; active: 2; blocked: 63; done: 161
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -23,7 +23,6 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
-- `T-533` — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay) · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -156,6 +155,7 @@
 
 ## Закрытые (последние)
 
+- `T-533` — PASS · 2026-12-20T00:26:12Z — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)
 - `T-532` — PARTIAL · 2026-12-20T00:25:52Z — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy
 - `T-531` — PASS · 2026-12-20T00:24:30Z — P2 bridge: write minimal adapter test that passes core/bridge_capability.make_capability_check (once T-526 done) into NetworkBridge.capability_check with FakeFetchBackend — offline allowed/denied scenarios; if T-526 not done, write adapter locally against interface stub and mark PARTIAL
 - `T-526` — PASS · 2026-12-20T00:24:02Z — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
@@ -175,7 +175,6 @@
 - `T-494` — PARTIAL · 2026-12-19T21:22:30Z — P2 DSH AGENT-TEAMS PILOT (isolated temp profile): evaluate @nanmicoder/dsh-agent-teams@0.1.34 (3.4k★ MIT; DAG, mailbox, Approve&Run, live Team UI) for persistent subagents — NOT on active desktop profile without owner OK
 - `T-492` — PARTIAL · 2026-12-19T21:21:16Z — P1 DEXTER-1 0.8B VLA (Steelman Labs): research/eval/pilot plan for open-weight computer-use model (MCP/client/server) — mouse-action manipulator for browser-agent cell; NOT personal Chrome by default; no install without owner approval
 - `T-450` — PARTIAL · 2026-12-19T21:12:59Z — P1 web_search Q5/Q6: cache + TTL + freshness metadata helper (content digest, fetched_at, ttl, stale detection, no PII in keys)
-- `T-486` — PARTIAL · 2026-12-19T21:04:58Z — P0 NETWORK-SEARCH: one canonical entry/policy path — close direct ToolRouter.fetch→webfetch bypass; align wsr0 schema/docs/manifest
 
 ## Stuck-guard
 

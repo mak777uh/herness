@@ -1,0 +1,25 @@
+test_e2e_consent_lease_once_and_facade_sanitization (tests.test_t533_bridge_end_to_end.EndToEndTests.test_e2e_consent_lease_once_and_facade_sanitization) ... FAIL
+test_opt_in_effective (tests.test_t533_bridge_end_to_end.EndToEndTests.test_opt_in_effective) ... FAIL
+
+======================================================================
+FAIL: test_e2e_consent_lease_once_and_facade_sanitization (tests.test_t533_bridge_end_to_end.EndToEndTests.test_e2e_consent_lease_once_and_facade_sanitization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_t533_bridge_end_to_end.py", line 44, in test_e2e_consent_lease_once_and_facade_sanitization
+    self.assertEqual(len(self.backend.calls), 1); self.assertEqual(self.table.get(self.lease.lease_id).uses, 1)
+                                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_opt_in_effective (tests.test_t533_bridge_end_to_end.EndToEndTests.test_opt_in_effective)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_t533_bridge_end_to_end.py", line 35, in test_opt_in_effective
+    self.assertEqual(sorted(NetworkBridge(backend=self.backend).__dict__.items() - set(self.bridge.__dict__.items()))[0][1], False)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: frozenset() != False
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.211s
+
+FAILED (failures=2)
