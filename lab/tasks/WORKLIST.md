@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:50:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:51:04Z`.
 
 ## Сводка
-- всего задач: 241
-- open: 0; active: 3; blocked: 63; done: 175
+- всего задач: 242
+- open: 0; active: 4; blocked: 63; done: 175
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,6 +21,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-543` — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern) · owner: executor-code · status: claimed
 - `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples · owner: executor-research · status: claimed
+- `T-548` — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
