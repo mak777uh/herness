@@ -1263,7 +1263,36 @@ def cmd_live(args) -> int:
     path = report.write(run_dir, args.task, boundaries=boundaries)
     print(json.dumps({"run": run_id, "status": result["status"], "steps": result["steps"],
                       "seconds": elapsed, "report": str(path)}, ensure_ascii=False, indent=2))
-    return 0
+    # T-421 / F-20: a flail/budget/incomplete run is not a success exit code.
+    return live_exit_code(result)
+
+
+def live_exit_code(result: dict) -> int:
+    """T-421/F-20: cmd_live rc — 0 only for status 'done'; typed nonzero otherwise."""
+    status = result.get("status")
+    if status == "done":
+        return 0
+    if status == "flail":
+        return 10
+    if status == "budget":
+        return 11
+    if status in ("incomplete", "error", "exception", None):
+        return 12
+    return 13
+
+
+def live_health() -> dict:
+    """Board size health for the live health metric (1 MiB gate, T-421/F-19)."""
+    from core.board_gate import MAX_BOARD_BYTES
+    from core.task_protocol import TaskBoard
+
+    board_path = ROOT / "lab" / "tasks" / "board.json"
+    if not board_path.exists():
+        return {"ok": False, "status": "missing", "path": str(board_path), "limit_bytes": MAX_BOARD_BYTES}
+    size = board_path.stat().st_size
+    return {"ok": size <= MAX_BOARD_BYTES, "status": "ok" if size <= MAX_BOARD_BYTES else "too_large",
+            "bytes": size, "limit_bytes": MAX_BOARD_BYTES,
+            "headroom_bytes": MAX_BOARD_BYTES - size}
 
 
 def cmd_record(args) -> int:
