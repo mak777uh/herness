@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:46:02Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:49:00Z`.
 
 ## Сводка
 - всего задач: 264
-- open: 0; active: 5; blocked: 63; done: 196
+- open: 0; active: 4; blocked: 63; done: 197
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,7 +22,6 @@
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs · owner: executor-code · status: claimed
 - `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) · owner: executor-code · status: claimed
 - `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) · owner: executor-research · status: claimed
-- `T-570` — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +154,7 @@
 
 ## Закрытые (последние)
 
+- `T-570` — PARTIAL · 2026-12-20T01:49:00Z — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy
 - `T-568` — PARTIAL · 2026-12-20T01:42:01Z — AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit
 - `T-561` — PARTIAL · 2026-12-20T01:34:01Z — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits)
 - `T-563` — PASS · 2026-12-20T01:33:09Z — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
@@ -174,7 +174,6 @@
 - `T-546` — PARTIAL · 2026-12-20T00:57:34Z — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
 - `T-551` — PASS · 2026-12-20T00:57:27Z — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime
 - `T-550` — PASS · 2026-12-20T00:56:09Z — P1 code: journal witness store API contract tests + docs — pin/verify codes, containment outside journal dir, allow_repin explicit only, invalid witness chain typed dict; offline only
-- `T-548` — PARTIAL · 2026-12-20T00:53:57Z — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report
 
 ## Stuck-guard
 

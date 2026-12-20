@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:46:02Z`; задач: 264; open: 0; active: 5; blocked: 63; done: 196; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:49:00Z`; задач: 264; open: 0; active: 4; blocked: 63; done: 197; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -12,7 +12,6 @@
 - `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs (owner: executor-code)
 - `T-566` — AV-R3-01 (P1 code): Task Contract schema agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts/recovery journal (pure stdlib, tests only, no capture/input) (owner: executor-code)
 - `T-567` — AV-4B (P1 research): lit_verify — AUDIT-02-VERIFIED.md primary-source check of AGENT-VIEW-SPEC-0.2 §A claims (with sha256/date, [verify]/UNCONFIRMED where unproven) (owner: executor-research)
-- `T-570` — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 

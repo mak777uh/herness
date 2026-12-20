@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:46:02Z",
+"updated_at": "2026-12-20T01:49:00Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14874,26 +14874,46 @@
 "kind": "fix",
 "goal": "From T-569 explainer and owner AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md: create docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md (plain Russian, 80-150 lines): what Task Contract is, Finish Gate independent verification, auxiliary AgentView, what is design-only NOT wired, what not to claim; synthetic «Открыть файл» example; links T-569 explainer, AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md, AGENTVIEW-FABRIC-SPEC-R0.md, AUDIT-01/02; only docs, no code/css/rust/html/deploy; if README touched run readme guards rc0; if not, still verify links/docs.",
 "acceptance": "docs-only; plain Russian; synthetic example labelled; links exist; honest limits; no code/deploy.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "S",
 "tie": 850,
 "created_at": "2026-12-20T01:45:53Z",
 "claimed_at": "2026-12-20T01:46:02Z",
-"finished_at": null,
+"finished_at": "2026-12-20T01:49:00Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-570-evidence/unittest-t570.log",
+"rc": 0,
+"sha256": "ff5074690b0f724bb80ba007641c0b3278041c109ec138f95348bbd573dfb48a"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness\\docs\\nexus\\AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md",
+"sha256": "2330ea8585d8bbb9cf01db640885bd9b2aa8b45cc13c337852683c39d3ce3068"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-570-EXECUTOR.md",
+"sha256": "fa1a006abd2fec0a09d5e1d513247f932c9ae5e0647df179ad4f4993ed55d30f"
+}
+],
+"limitations": "Docs-only; T-377 gate means verdict PARTIAL (no live CUA); synthetic example invented; README untouched.",
+"reason": "Docs-only plain-Russian note written: Task Contract, Task State Ledger, independent Finish Gate, auxiliary AgentView; synthetic «Открыть файл» JSON; explicit design-only NOT wired and non-claims; links to R3/FABRIC spec, AUDIT-01/02, T-569-PLAIN-RU + evidence; link/JSON test 1/1 rc0. No code/deploy/live claims.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Docs-only plain-language explainer; no UI",
-"revision": 1
+"ui_evidence": "Docs-only note (no UI rendering change in this slice): Visual: not evaluated live — no new screenshots; Interaction: not run; Usability: not run; live CUA not run — limitation. unittest-t570.log 1/1 rc0; docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md; report lab/reports/T-570-EXECUTOR.md.",
+"agent_impact": "no",
+"agent_note": "не влияет: docs-only учебная заметка; контракты/код не менялись",
+"revision": 2
 }
 ]
 }
