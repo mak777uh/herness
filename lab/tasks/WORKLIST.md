@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:14:16Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:23:34Z`.
 
 ## Сводка
-- всего задач: 339
-- open: 0; active: 4; blocked: 63; done: 272
+- всего задач: 342
+- open: 0; active: 4; blocked: 63; done: 275
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-646` — SHELL-V1 (P0): one coherent own-window shell demo CLI (tools/av_shell_v1.py) — DXGI ROI capture → diff → changed-ROI OCR → persistent eid state → terminal view/delta/brief → guarded real click → verify CONFIRMED; live terminal deltas for agent view. · owner: executor-code · status: claimed
-- `T-647` — AGENT-VIEW-R0 (P2): agent-facing text console UX — viewer over shell events (snapshot at rev, delta-only changed lines, compact brief), command vocabulary design, measured sizes; docs AV-AGENT-VIEW-R0.md + tools/av_shell_view.py + tests. · owner: executor-ui · status: claimed
-- `T-648` — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests. · owner: executor-research · status: claimed
+- `T-649` — VIEW-PATCH-FIX (P2): fix av_shell_view delta replay contract — replay_delta must accept full render_screen output with view banner (or viewer strips/adapts banner explicitly); turn T-647 4 OK/2 FAIL/8 ERROR → green; drop WIP; small clean write; doc update · owner: executor-ui · status: claimed
+- `T-650` — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable) · owner: executor-research · status: claimed
+- `T-651` — SHELL-ENGINE-HARDENING (P1): small core improvements after V1 pilot — (a) make av_shell_v1/av_shell_task timings exclude cold-start by warm-up OCR call (measure warm scan and warm changed-frame latency); (b) add compact JSONL "agent events" (line per delta: {rev, op, eid, text, rect}) in addition to terminal text; (c) unit test edge cases: no change frames emit nothing; rapid double change; OCR empty/garble must not confirm; include in AV-SHELL-V1-R0 doc; tests ≥8; report real numbers rerun. · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +154,9 @@
 
 ## Закрытые (последние)
 
+- `T-648` — PARTIAL · 2026-12-20T05:23:03Z — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests.
+- `T-647` — PARTIAL · 2026-12-20T05:20:44Z — AGENT-VIEW-R0 (P2): agent-facing text console UX — viewer over shell events (snapshot at rev, delta-only changed lines, compact brief), command vocabulary design, measured sizes; docs AV-AGENT-VIEW-R0.md + tools/av_shell_view.py + tests.
+- `T-646` — PASS · 2026-12-20T05:17:36Z — SHELL-V1 (P0): one coherent own-window shell demo CLI (tools/av_shell_v1.py) — DXGI ROI capture → diff → changed-ROI OCR → persistent eid state → terminal view/delta/brief → guarded real click → verify CONFIRMED; live terminal deltas for agent view.
 - `T-642` — PASS · 2026-12-20T05:13:31Z — P2 code: tools/av_shell_pilot.py negative tile coordinates quirk for tuples — T-639 dropped wholly-outside negative tuple rather than clipping; add safe _clip for tuple path equivalent to dict path if visible extent exists, or document rationale; add tests; no live capture
 - `T-641` — PARTIAL · 2026-12-20T05:12:50Z — P2 code: wire live legacy path of tools/av_shell_action.py to new run_action_loop with default PilotAdapters (real capture/click/ocr/clock/window adapters) — keep old legacy fallback flag; require explicit opt-in env HARNESS_AV_ACTION_LOOP=1; offline fake tests only, no live OS input by executor; honest PARTIAL if untestable
 - `T-643` — PASS · 2026-12-20T05:12:45Z — P2 research: tools/av_shell_attention.py target_score punctuation quirk — normalize dictionary entries punctuation too or document; tests + docs; no live runs
@@ -171,9 +174,6 @@
 - `T-628` — PARTIAL · 2026-12-20T04:47:01Z — LLM-EVAL (P1): finish SmolLM2-360M download in temp (previous attempt stalled at 504MB/724MB) and run T-626 28-question protocol across JSON/terminal/verbose views — accuracy/tokens/latency; honest partial if download fails again.
 - `T-627` — PASS · 2026-12-20T04:42:20Z — PILOT-SENSOR (P0): first integrated own-window pipeline — DXGI/PrintWindow frames -> tile diff -> changed ROI -> portable Tesseract OCR -> incremental events -> terminal text view; measure latency; privacy-safe (no full-frame persistence).
 - `T-629` — PARTIAL · 2026-12-20T04:39:49Z — DXGI-DIFF (P1): DXGI full-monitor frame diff of our own test window changes — compare with PrintWindow diff: correctness of changed region/timing, reused for sensor loop; no full-frame persistence.
-- `T-626` — PARTIAL · 2026-12-20T04:28:57Z — EXP-TERMINAL-LLM (P1): text-only agent comprehension/token comparison — JSON vs terminal vs dump on synthetic Q&A; tiny local LLM if available, else objective coverage/token check; honest limits
-- `T-624` — PASS · 2026-12-20T04:21:14Z — EXP-DXGI2 (P0): robust DXGI Desktop Duplication capture timing — fix AcquireNextFrame crash via managed wrapper/C# interop or known-good temp pip package (dxcam/bettercam/mss fallback); real p50/p95 ms + dirty rects
-- `T-625` — PASS · 2026-12-20T04:20:33Z — EXP-GLYPH-TK (P1): glyph atlas on real Tk-rendered pixels — build atlas from Tk-rendered glyphs / compare PIL atlas, PrintWindow capture, hit-rate/CER vs Tesseract; can it fix 10pt button?
 
 ## Stuck-guard
 

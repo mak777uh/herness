@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:14:16Z",
+"updated_at": "2026-12-20T05:23:34Z",
 "tasks": [
 {
 "id": "T-566",
@@ -19801,26 +19801,102 @@
 "kind": "research",
 "goal": "Round51: integrate what worked into ONE coherent shell CLI demo on own window: tools/av_shell_v1.py — one command runs: own Tk window (reuse structure from av_shell_task: title label, real Button Save + Clear, Checkbutton Auto-export) → DXGI dxcam capture restricted to OWN window rect (attention policy B — proven best in T-636: ROI-only diff, 16/16 changes caught, no background) → tile diff → changed ROI → Tesseract changed ROI only → persistent state/eid (T-635 identity: same label text change keeps eid) → terminal view/delta (av_screen_terminal) → guarded real click via injectable action loop (T-638 run_action_loop/precondition+SendInput with SM_SWAPBUTTON quirk+activation click) → fresh capture → OCR verify → CONFIRMED verdict; print a compact AGENT VIEW (terminal text + JSONL events) as the main output. Also make agent-facing CLI usable: `--watch-seconds N` prints incremental terminal deltas and state changes live-ish (screen.txt style with rev numbers), `--brief` prints compact current state (elements eid/text/rect/enabled/source), `--json events`. Keep all own-window-only guards; full frames never saved; no external windows/pixels. Tests: pure stdlib >=12 covering state/eid, delta render, precondition/verdict integration on injected adapters (reuse av_shell_action run_action_loop), CLI arg parsing/dry-run plan. Real run evidence: events.jsonl, screen.txt/brief output, report.json with timings, verdict CONFIRMED; docs docs/nexus/AV-SHELL-V1-R0.md with measured numbers (initial scan, changed-frame OCR, action→change latency, OCR warm) and limitations (single own window; small buttons OCR weak; geometry click; status Saved Tk state). Timebox ~25 min; commit+push after green, record-result/worklist.",
 "acceptance": "runnable demo with evidence/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1880,
 "created_at": "2026-12-20T05:14:16Z",
 "claimed_at": "2026-12-20T05:14:16Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:17:36Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-646-evidence/unittest.log",
+"rc": 0,
+"sha256": "dedd36ffabdfb5f84fb82ac6c75955013efac14abac25aabfbf372606ef3fa8c"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-646-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "c71f51d783728bd8032b0e0c081177783fa2dcc0f26300357ad76824cd6f560d"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-646-evidence/run.log",
+"rc": 0,
+"sha256": "3b05a7d40a5c8762b6758d1f0a4251dc91b82eccb3eacb7af7841f11b8850997"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-646-evidence/dry-run.log",
+"rc": 0,
+"sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-646-evidence/run/report.json",
+"sha256": "0ca496518f7e27b033a6588f9272692f63f8619463fa13b7f8a89dc21964b9d4"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-646-evidence/run/events.jsonl",
+"sha256": "69bc70dad5a61d8009bdf0953141efcf0b1bb27fdfcb94a08933c7550f40a99f"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-646-evidence/run/brief.txt",
+"sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-646-evidence/run/screen.txt",
+"sha256": "c9917c51de9b8b5789c4aa4e11880b14836c4801a5217b394b98ea0a614ed2d0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-646-evidence/dry/report.json",
+"sha256": "bc3461ac1aadc0a6290edbfe19df5cf0f6a4c33f233556dae487213ea5ffa872"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_v1.py",
+"sha256": "d6399ff28916b9c676bed32ebfd0e7dfabdd48cc3e88a91124c263d9cafc8746"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_v1.py",
+"sha256": "3ab5c7badc9e1bbbbb478930589a9e0d27406874ccf8680fcc87c560ef205d4b"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-V1-R0.md",
+"sha256": "0485613fb0e875bfcc159e66cc9cd38534846f4a72e8ea868a7fecbd34769ae5"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-646-av-shell-v1.md",
+"sha256": "dcb773b2ea04dafbf4ead6568ea10dfd985f97945ada18c23f5199979a291856"
+}
+],
+"limitations": "Single own window only; tiny-button/checkbox OCR weak ('Save Clear','T Auto-export') → click target from known geometry; elements are OCR line-band texts (one eid per band); status 'Saved' verified in Tk widget state; first Save press yields 2026 (2027 covered by tests/identity logic); DWM topmost quirk T-627; SM_SWAPBUTTON + activation click T-631; no runtime wiring.",
+"reason": "T-646 SHELL-V1 tools/av_shell_v1.py coherent own-window CLI demo: own 560x220 Tk window (title Label, real Buttons Save/Clear, Checkbutton) → DXGI dxcam capture of own window rect only (policy B ROI-only diff) → tile diff 16px/coalesce → changed ROI+margin (full-width line bands) → Tesseract psm 6 changed ROIs only → persistent eids (T-635 reducer) → av_screen_terminal render/delta → guarded real click on Save via injectable av_shell_action.run_action_loop (T-638 ActionContract/PilotAdapters/ActionBudget with live window_fn/capture_fn/ocr_fn/click_fn/clock_fn; activation click + SM_SWAPBUTTON RIGHTDOWN/RIGHTUP) → fresh capture → OCR → CONFIRMED. AGENT VIEW primary outputs: --brief (eid|text|rect|enabled|source), --json, --watch-seconds N live deltas, --out files report.json/events.jsonl/screen.txt/brief.txt/delta.txt; --dry-run pure offline demo CONFIRMED via injected adapters. LIVE: verdict CONFIRMED, initial scan 656 ms (OCR 161/147/146 ms), dispatch 36.8 ms, action→first changed frame 821.5 ms, changed-frame latency 218.4 ms, OCR warm 200.8 ms, events 3 appeared + moved el-1 + changed el-1 'Invoice export'→'Export saved. Invoice 2026.' same eid, gone 0. 13 tests OK x2; docs AV-SHELL-V1-R0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first shell integration; no UI runtime changes",
-"revision": 1,
+"agent_impact": "yes",
+"agent_note": "Unified own-window shell CLI: AGENT VIEW brief/json/watch with stable eids and guarded action→observation loop (T-646 SHELL-V1).",
+"agent_evidence": [
+"tools/av_shell_v1.py",
+"lab/tasks/T-646-evidence/run/report.json"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -19829,26 +19905,56 @@
 "kind": "research",
 "goal": "Round51: agent-facing \"console\" UX evaluation + live-readability test of tools/av_shell_v1 outputs (or current T-635/T-636 JSON/task reports if v1 still in progress): build docs/nexus/AV-AGENT-VIEW-R0.md — design the simplest text-only agent interface: screen view (elements list with eid/text/rect/source/flags), incremental DELTA lines (rev changes), brief one-liner, and command vocabulary decide whether CLI (sh, python) or simple textual protocol is best for current DeepSeek agent; also build a tiny viewer tool tools/av_shell_view.py that reads events.jsonl/state snapshots from T-635/T-636/T-641 evidence and prints (a) human-readable screen snapshot at revision r, (b) diff between revision r1/r2 only changed lines, (c) compact brief (<500 bytes) — tests >=8 pure stdlib on retained evidence; measure bytes/tokens(est) for screen/brief/delta vs raw JSON report; honest limits (no new LLM run; readability assessment is structured). This clarifies \"окошко агента\" (console-like) from owner audits. Docs-only/tools; commit+push, record-result/worklist. ~20min.",
 "acceptance": "runnable demo with evidence/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1860,
 "created_at": "2026-12-20T05:14:16Z",
 "claimed_at": "2026-12-20T05:14:16Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:20:44Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_shell_view.py",
+"sha256": "2edeaa0d79161819fbbe22fea5e9620c464830569c09a442dbae37d0de55bcd9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-647-evidence/measurements.json",
+"sha256": "074156ea84e7ee815b3e82306e0d1682c3d41478eb4014d546609a81c1ef8686"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-647-evidence/tests.log",
+"rc": 1,
+"sha256": "27a6bad3564001f1ba6831fb409b9a663ac541dbb60f23509605b94c0b43abf6"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-647-agent-view.md",
+"sha256": "9dfd8b21b0000bb81025452a1bf8d9dd7fda6b4dbbfca3f27c8562d271667711"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-AGENT-VIEW-R0.md",
+"sha256": "6af430f07ee204cdb0f6d8d576d6cf5664127f0eaf1336d8d363832a2b710f33"
+}
+],
+"limitations": "PARTIAL, not a green contract. Viewer only; real see/brief worked on existing T-635, synthetic tests cover expected envelope; delta render confirmed changed-only but public replay failed. Prepared 14 tests had 10 failures/errors from format mismatch; do not promote to PASS. Ceil(codepoints/4) token estimate only; raw report different info than projection. No live GUI/capture/OCR/UIA/input or LLM comprehension evidence. T-636 is attention metrics, no EID state; T-646 not yet available verified.",
+"reason": "T-647 PARTIAL prototype viewer: see and brief read actual retained T-635 trace/final state two revisions; see structured fields/source decoded verified, brief r2 113 bytes under499. Patches generated for only changed row ~set el-1 (143B), and plain terminal body replays equal. Full advertised see+patch envelope through replay fails invalid terminal header. 14 tests prepared; latest run 4 OK,2 failures,8 errors; no complete success. Original T-636 attention evidence different schema, not invented EIDs; T-646 no established snapshot artifact at initial read. Documented command vocabulary and limits, no new live actions/LLM.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first shell integration; no UI runtime changes",
-"revision": 1,
+"ui_evidence": "No live capture. Actual retained T-635 OCR/text bands projected as text; synthesized focused/flags test cases only.",
+"agent_impact": "no",
+"agent_note": "не влияет: только офлайн-просмотр сохранённых текстовых наблюдений; живые окна и права не изменялись.",
+"revision": 2,
 "auto": true
 },
 {
@@ -19857,13 +19963,60 @@
 "kind": "research",
 "goal": "Round51: owner asked for many small experiments; next ambitious small experiment after T-636 attention: extend T-631/T-635 loop with TASK SEMANTICS for a multi-step goal — own temp Tk window with two buttons (e.g. \"Next\" cycles state label 1→2→3, \"Finish\" sets Done), and a TaskContract-like goal (\"reach state 3 then press Finish\"), with agent policy (small deterministic planner) doing sequence: capture → decide button from state (via OCR text/known geometry) → guarded click → observe fresh frame/OCR → verify; prove not just single click but 2-3 step sequence with receipts at each step; measure total latency per step; failure injection: simulate a busy/no-response click (button disabled for a moment? or wrong state) → policy must re-observe and not blindly retry (blind_retry_guard idea from T-566) — demonstrate UNKNOWN then recover; pure stdlib policy/verdict tests >=12; live own-window run; docs docs/nexus/AV-SHELL-SEQUENCE-R0.md with real numbers + limitations (OCR small button weak → use big labels/known geometry; own window only). Timebox ~20min; commit+push, record-result/worklist.",
 "acceptance": "runnable demo with evidence/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 1840,
 "created_at": "2026-12-20T05:14:16Z",
 "claimed_at": "2026-12-20T05:14:16Z",
+"finished_at": "2026-12-20T05:23:03Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-648-evidence/tests.log",
+"rc": 0,
+"sha256": "da6b8240af83f9fa4759704c70eeb7c84594df7c3f699245845381687c3f1777"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-SEQUENCE-R0.md",
+"sha256": "0980b23db8aedd4d196d25986741062cbecfba230b48065fdcdab9a5386e0c92"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-648-evidence/sequence-result.json",
+"sha256": "aca89cd4004e7b92f468c8d9edbfa159816ffdab03813538ee7639ad4641bd94"
+}
+],
+"limitations": "n9 small sample single clean own Tk; full observation times include fresh native CLI overhead. No complete OS mouse click timing, real Finish click success, arbitrary GUI reliability or production p95 claims. Only status crop pixels persisted. Earlier unfinalized drafts excluded from evidence. Repeated state yields unknown in policy rather than blind click. Reads own fixture and fixture-driven independent simulated worker recovery, not physical external busy-service verification.",
+"reason": "PASS bounded own-window guarded-sequence experiment:9 real DXGI/OCR fresh own-status observations,4 ACT,3 UNKNOWN,2 SUCCESS;4 own Tk command attempts (2 busy Next,1 successful Next->Step3,1 busy Finish), all followed by fresh observation. Three temporary no-response phases return UNKNOWN with no automatic replay; independently supplied later state permits a fresh verified next action. Own displayed Done verified twice and no button pressed in either SUCCESS read.16 pure stdlib policy/evidence tests rc0. Current run measured median grab3.955ms, own-label OCR168.151ms, capture-through-OCR176.928ms;4 rounds with deliberate waits+observation+own action command median341.926ms. PARTIAL overall: synthetic temporary nonresponse (own command handlers record attempt no change, gray painted control), not OS-level real disabled field or production click/failure semantics. Large status OCR only; button labels fixture geometry not OCR; final own run driver exited2 on an erroneous optional repeated-Done UNKNOWN assertion. Audit clarifies first and second raw OCR Done, both SUCCESS and no action, all measured rows retained. Commit573982f3 pushed origin/main.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Only disposable own Tk screen fixture; synthetic guarded own-widget command attempts and visual availability changes; no foreign actions, actual OS keyboard/mouse input or integrated UI behavior.",
+"agent_impact": "no",
+"agent_note": "Research-only: no change to DSH runtime, APIs, production policy or capture backend.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-649",
+"title": "VIEW-PATCH-FIX (P2): fix av_shell_view delta replay contract — replay_delta must accept full render_screen output with view banner (or viewer strips/adapts banner explicitly); turn T-647 4 OK/2 FAIL/8 ERROR → green; drop WIP; small clean write; doc update",
+"kind": "research",
+"goal": "From T-647 PARTIAL (0d5d0caa): see r2 (325B banner, 256B body) and brief r2 (113B) work; public delta ~set el-1 143B works; defect = terminal.replay_delta raises \"invalid terminal header\" when fed full render_screen envelope WITH view banner; plain terminal body matches. Task: (1) in tools/av_shell_view.py (or a tiny adapter in it) make delta replay accept BOTH plain render_screen body AND full viewer output with banner (explicit strip/parse of viewer header, verify body header + rev; replay_delta can stay strict for terminal-only body — document choice); (2) fix any remaining test errors to get ≥14/14 green; (3) update docs AV-AGENT-VIEW-R0.md with status PASS (bounded) and measured bytes (see 325/brief113/delta143); report/result; commit+push; record-result/worklist. Single clean write per lead permission; timebox 10 min; if exceed → honest PARTIAL.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 1920,
+"created_at": "2026-12-20T05:23:34Z",
+"claimed_at": "2026-12-20T05:23:34Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -19875,7 +20028,63 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first shell integration; no UI runtime changes",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-650",
+"title": "EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable)",
+"kind": "research",
+"goal": "From T-624/T-627/T-631 PASS (PrintWindow/DXGI + OCR on own windows) and owner \"любые интерфейсы, видимые на экране\": test a toolkit that exposes NO UIA names: own HTML page rendered by installed Edge/Chrome (msedge.exe/chrome.exe; find path via Get-Command or standard Program Files) in --headless=new with --screenshot (own page, large text 36-40px e.g. <canvas> drawn via JS or big CSS text in safe http/data URL) — obtain PNG of own page; run Tesseract temp (dsh-t592-ocr) psm 6 to read the text; compare with same text rendered in PIL/Tk; optionally use dxcam to capture own browser window if headed (only own). Also check Chromium UIA (optional: named controls vs canvas only) — NOT required. Report: can pixel-only OCR read own browser canvas text at large font reliably? measure ms/CER; limits (small text fragile; browser headless may lack GPU; only own page; no external sites). Save only own page PNG/text; docs docs/nexus/AV-CANVAS-BROWSER-R0.md; optional tools/av_canvas_probe.py/ps1 + tests pure; commit+push, record-result/worklist. Timebox ~15 min; honest PARTIAL if browser unavailable.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1880,
+"created_at": "2026-12-20T05:23:34Z",
+"claimed_at": "2026-12-20T05:23:34Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-651",
+"title": "SHELL-ENGINE-HARDENING (P1): small core improvements after V1 pilot — (a) make av_shell_v1/av_shell_task timings exclude cold-start by warm-up OCR call (measure warm scan and warm changed-frame latency); (b) add compact JSONL \"agent events\" (line per delta: {rev, op, eid, text, rect}) in addition to terminal text; (c) unit test edge cases: no change frames emit nothing; rapid double change; OCR empty/garble must not confirm; include in AV-SHELL-V1-R0 doc; tests ≥8; report real numbers rerun.",
+"kind": "research",
+"goal": "From T-646 PASS (V1): initial scan 656ms / OCR warm ~200ms, changed-frame 218ms; timings vary with Tesseract warm state; small buttons OCR fragmentary. Task: add optional warm-up step at start (one small OCR call on empty/synthetic ROI before measuring, noted in report) to av_shell_v1 or a wrapper; measure again warm numbers; add agent events JSONL small lines; tests for edge cases. Keep own-window-only guards. 10-15 min; commit+push, record-result/worklist; honest PASS/PARTIAL.",
+"acceptance": "runnable demo/evidence or honest typed failure; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 3,
+"cost": "M",
+"tie": 1860,
+"created_at": "2026-12-20T05:23:34Z",
+"claimed_at": "2026-12-20T05:23:34Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell follow-up; no UI runtime changes",
 "revision": 1,
 "auto": true
 }

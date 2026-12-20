@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:14:16Z`; задач: 339; open: 0; active: 4; blocked: 63; done: 272; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:23:34Z`; задач: 342; open: 0; active: 4; blocked: 63; done: 275; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,9 +9,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-646` — SHELL-V1 (P0): one coherent own-window shell demo CLI (tools/av_shell_v1.py) — DXGI ROI capture → diff → changed-ROI OCR → persistent eid state → terminal view/delta/brief → guarded real click → verify CONFIRMED; live terminal deltas for agent view. (owner: executor-code)
-- `T-647` — AGENT-VIEW-R0 (P2): agent-facing text console UX — viewer over shell events (snapshot at rev, delta-only changed lines, compact brief), command vocabulary design, measured sizes; docs AV-AGENT-VIEW-R0.md + tools/av_shell_view.py + tests. (owner: executor-ui)
-- `T-648` — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests. (owner: executor-research)
+- `T-649` — VIEW-PATCH-FIX (P2): fix av_shell_view delta replay contract — replay_delta must accept full render_screen output with view banner (or viewer strips/adapts banner explicitly); turn T-647 4 OK/2 FAIL/8 ERROR → green; drop WIP; small clean write; doc update (owner: executor-ui)
+- `T-650` — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable) (owner: executor-research)
+- `T-651` — SHELL-ENGINE-HARDENING (P1): small core improvements after V1 pilot — (a) make av_shell_v1/av_shell_task timings exclude cold-start by warm-up OCR call (measure warm scan and warm changed-frame latency); (b) add compact JSONL "agent events" (line per delta: {rev, op, eid, text, rect}) in addition to terminal text; (c) unit test edge cases: no change frames emit nothing; rapid double change; OCR empty/garble must not confirm; include in AV-SHELL-V1-R0 doc; tests ≥8; report real numbers rerun. (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
