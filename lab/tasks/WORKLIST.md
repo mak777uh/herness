@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:44:35Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:45:28Z`.
 
 ## Сводка
-- всего задач: 293
-- open: 0; active: 2; blocked: 63; done: 228
+- всего задач: 296
+- open: 0; active: 5; blocked: 63; done: 228
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,6 +20,9 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-599` — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests · owner: executor-code · status: claimed
+- `T-600` — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env · owner: executor-research · status: claimed
+- `T-601` — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?) · owner: executor-research · status: claimed
+- `T-602` — AV-UI-CERT (P1 ui): address lead_cycle STALE — validate dirty room.rs T-552 decode_readable build/test through UI tests and, if green, commit needed UI source fix (certify T-552) so auto-deploy gate can pass; check T-538..T-549 regressions · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
