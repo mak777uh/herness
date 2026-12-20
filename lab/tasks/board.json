@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:02:40Z",
+"updated_at": "2026-12-20T04:09:35Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18176,26 +18176,77 @@
 "kind": "research",
 "goal": "OWNER DECISION 2026-12-20 06:58: technical choices delegated to lead; agent view form to be chosen experimentally. Experiment 3 (audit H8/2B): tools/av_screen_terminal.py: consume screen-shell events/state (from T-613/T-617 JSONL or mock state dict) -> render compact virtual terminal text view: header line with rev/cursor/focus/opaque count; rows representing elements like \"[e1] button Save at (12,40) enabled\" or grid cells; delta view = only changed lines between two revisions (diff redraw, like terminal update); functions render_screen(state)->str, render_delta(prev,new)->str, token_estimate ~= len(text)/4 words. Demo on sample/pipeline fixtures from T-617/T-613 -> output screen.txt + delta.txt + token stats vs full JSON state dump (bytes/rough tokens); tests >=10 pure stdlib comparing state round-trip/delta correctness/only-changed lines/no-loss of eid. Docs docs/nexus/AV-SCREEN-TERMINAL-R0.md with real numbers and honest assessment: is terminal form more natural/compact for text-only agent? (we evaluate compactness & information retention, not claim LLM comprehension without an LLM run). Commit+push after green; record-result/worklist.",
 "acceptance": "tests/measurements/evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1580,
 "created_at": "2026-12-20T03:59:58Z",
 "claimed_at": "2026-12-20T03:59:58Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:06:07Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_screen_terminal.py",
+"sha256": "70182b1d1c5d5e773060ea169b54ac92e9a6693db5856fae5bde52fbdfc64946"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_screen_terminal.py",
+"sha256": "379bf4607470a1ed51497969167e95a2d52bf9b9364eef95f00b123851ea9eeb"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-620-evidence/tests.log",
+"rc": 0,
+"sha256": "cf3ce66b5db00e69a75a200e48f9d661fe380b5aa1820f2aa1c592d5a4622e56"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-620-evidence/demo.log",
+"rc": 0,
+"sha256": "58903ed19343d8ba15b28d3c8297b1801bbdf42509c29a11f00fa023a66fb45c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-620-evidence/normalized-measurements.json",
+"sha256": "4f9f1d10a63681614db95ddf97e95f421ab25d03dc3615c8898aa093914d0088"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-620-evidence/integrity.json",
+"sha256": "d336378e8556c52a1facd47b1fcc918dc89ae2b637968eebfbec076258893c84"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-620-evidence/mirror-screen.txt",
+"sha256": "994ab3d10c5691c01785f03ef759a8474338135988d15b9343f1afac15ca904e"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-620-evidence/pipeline-screen.txt",
+"sha256": "0597c88de8eb61ff8b7c546c2be35d427789337b326a716a59ff867fce614c3b"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-SCREEN-TERMINAL-R0.md",
+"sha256": "499ff2651c253ededf0bab89c1304ae22d3fce2fd58cec99cc011ba509a74757"
+}
+],
+"limitations": "Offline virtual text delta over pre-existing synthetic reference fixtures; no actual terminal/tmux/ANSI, pixel capture or UI map. Keyed ~set/~del patch contains full replaced row, requires previous state and is not same-information delta JSON benchmark. Actual tokenizer counts are not measured; division by 4 is rough estimate. No LLM comprehension experiment, real GUI, OCR/UIA/network or input. Opaque count flags incomplete modeled coverage, not count real unseen objects. Raw first JSON baseline was replaced by normalized same-field comparison; details/old drafts are retained and disambiguated.",
+"reason": "T-620 PASS bounded synthetic experiment. render_screen header/EID role flags coords text source confidence and opaque; render_delta changes only affected keyed rows or header, typed add/set/del patch replayed to exact canonical text. 15 pure-stdlib tests OK rc0, demo rc0 on T-613 mirror and T-617 mask streams. Equal-field full JSON baseline: mirror terminal 869 bytes vs 1435 (39.44% smaller), pipeline 709 vs 1195 (40.67% smaller); estimates ceil(codepoints/4) 214 vs 360 and 176 vs 299. Deltas 481 and 208 bytes. No LLM/capture/OCR/input performed; compaction not proof of natural comprehension or speed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first experiment; no UI runtime changes",
-"revision": 1,
+"ui_evidence": "No real GUI screenshots. Offline encoded text rows and keyed deltas of synthetic T-613/T-617 events; replay and byte comparisons verified, no LLM or OS verdict.",
+"agent_impact": "no",
+"agent_note": "не влияет: офлайн-эксперимент читает сохранённые моки, реальный GUI/права не изменяются.",
+"revision": 2,
 "auto": true
 },
 {
@@ -18204,13 +18255,92 @@
 "kind": "research",
 "goal": "OWNER delegated: run multiple small experiments, adopt what works. From audit H9/1A: design and implement bounded oracle exam harness: tools/av_oracle_exam.py (pure stdlib + optional Tk synthetic capture): (1) deterministic scenario generator producing frame sequences with known ground truth: own synthetic form(s) with elements (label, button, textbox, checkbox) and planted mutations at known frames: text changed, element appeared/gone, moved, disabled/enabled, 1px shift, color-only change, plus decoys: clock text change, blinking caret/spinner animation; (2) emits frames PNG/minimal RGB? To keep stdlib offline, represent frames as simple deterministic bitmap fixtures (e.g. solid-background boxes with known text labels or pixel patterns) OR use mock state events as \"perceived stream\"; (3) evaluator computes metrics from perceived events vs ground truth: element recall/precision, mutation recall (appeared/gone/moved/renamed), false-change rate on decoys, ID churn (same eid preserved when object unchanged in snapshot), latency (if timestamps), CER if text given; (4) CLI prints metrics JSON for a baseline \"perfect perceiver\" and a couple of deliberately broken perceivers (e.g. ignores moves, emits spurious changes on decoys) to prove the evaluator catches failures (positive & negative controls); (5) prereg file docs/prereg/AV-MIRROR-R1.md with thresholds M-AV-01..12 adapted honestly (note some require real capture — mark PLAN vs MEASURED). Tests ≥12 pure stdlib. Doc docs/nexus/AV-ORACLE-EXAM-R0.md. No user windows; no real capture required. Bounded; commit+push after green; record-result/worklist.",
 "acceptance": "unittest tests.test_av_oracle_exam rc0; metrics demo positive+negative controls; prereg doc; report/evidence/result; commit+push; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1620,
 "created_at": "2026-12-20T04:01:00Z",
 "claimed_at": "2026-12-20T04:02:40Z",
+"finished_at": "2026-12-20T04:05:15Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-621-evidence/unittest.log",
+"rc": 0,
+"sha256": "2cfb68460b66e462efcc0f2d1f7b801af0b27418a9f225d655986998cfd7ccc0"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-621-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "33cca2f3890c9e920e3fee6470e156fc477cf9be78c936632da438ce5a854080"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-621-evidence/oracle-run.log",
+"rc": 0,
+"sha256": "b8075a17c954a678f39b5abf87b942016e13d6d62b39c48d4481c92462bd6659"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-621-evidence/oracle-exam.json",
+"sha256": "fba22343a5835ff69f77db0eb41f802d5c4c12009ce2dbb371220ebc2d9e5114"
+},
+{
+"kind": "file",
+"ref": "tools/av_oracle_exam.py",
+"sha256": "223d44b39664296bd9356f738b23a6416e8172e274b95105e1ceeead69456e3a"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_oracle_exam.py",
+"sha256": "8c0cd2f7c620faac3fd69fa926c744069754e752b1924ee6a9fc114bc42b8221"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-ORACLE-EXAM-R0.md",
+"sha256": "aedf20f9a13dbd5f691cd136a4c04117e8d15b75525c0a110402405d97c702ce"
+},
+{
+"kind": "file",
+"ref": "docs/prereg/AV-MIRROR-R1.md",
+"sha256": "5ddd58d94dad39fbb84dcad049bfc390e88c02a92049af55bd3ea5f70969072d"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-621-av-oracle-exam.md",
+"sha256": "a6f6edd80f7646d5993eff178fb697bd708d652c968644a7581bf22ae3c4f253"
+}
+],
+"limitations": "Synthetic semantic event stream only (no pixels/OCR perception); thresholds calibrated on synthetic data only; real capture latency/recall unmeasured (PLAN); perceivers are hand-built controls; no runtime wiring.",
+"reason": "tools/av_oracle_exam.py deterministic synthetic oracle exam: own form scenes (label/button/textbox/checkbox) with ground truth, 10 scenarios planting text_changed/appeared/gone/moved/resized/disabled/enabled/shift_1px/color_only + decoy scenario (clock/caret/spinner). Evaluator computes mutation recall overall/by_kind, mutation precision, element precision/recall, false_changes/false_change_frame_count/decoy_frames, id_churn/churn_events, CER, optional latency_ms. Results: perfect 1.0 recall, precision 1.0, CER 0, churn 0, false changes 0; negative_ignores_moves mutation recall 0.70 (0 on moved/resized/shift_1px, element recall 0.75); negative_noisy_decoys 5 false changes on 5 decoy frames, precision<1; negative_id_churn 50 churn events, element precision 0.1667, 56 spurious; no_perceiver recall 0.3. Deterministic; 16 tests OK x2; prereg AV-MIRROR-R1 M-AV-01..12 (synthetic measured, latency PLAN); docs AV-ORACLE-EXAM-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first oracle exam harness/research; no UI runtime changes",
+"agent_impact": "no",
+"agent_note": "Офлайн-стенд оценки perceiver-потоков на синтетике; на поведение агента не влияет.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-622",
+"title": "EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality",
+"kind": "research",
+"goal": "OWNER question 2026-12-20 07:10: maybe we can read the pixel stream directly from the monitor hardware? Need a precise honest answer + experiment. (1) research/survey with primary sources (web allowed): what hardware paths exist to obtain the pixel stream: GPU framebuffer/compositor output (D3D11/DXGI Desktop Duplication reads composited desktop backbuffer from GPU memory; WGC captures GPU texture), Linux DRM/KMS primary framebuffer (only if OS owns a dumb/linear scanout buffer; PRIME/atomic/DMA-BUF not trivial), display cable (HDMI/DP link is serialized video; DDC/CI, DPCD/AUX channels carry control/EDID/brightness NOT pixels; reading the physical link needs an HDMI/DP capture device, and HDCP-protected content cannot be captured in clear; monitor panel framebuffer is internal and not readable from host), specialized capture cards (USB/PCIe HDMI/DP capture) — hardware but still captures the outgoing signal; (2) on-host probe (Windows): inspect adapters/outputs via DXGI/PowerShell; check if D3D11/DXGI works in this session, whether an HDMI/DP/USB capture device is present (Device Manager/PNP/VideoCapture/WDM categories); check Linux/WSL availability is not the Windows desktop; (3) output docs/nexus/AV-DISPLAY-HW-R0.md with a clear table: path, what it reads (GPU composited pixels vs physical link vs internal monitor memory), practicality on this host, constraints (HDCP, secure desktop, multi-monitor, HDR, protected content, exclusive fullscreen), evidence links; honest statement: \"directly from the monitor hardware\" is generally not possible for pixel stream — closest is GPU compositor readback (DXGI/WGC) or a capture card on the video cable; (4) optional tiny probe script tools/av_display_hw_probe.py/ps1 reporting adapters/outputs/capture devices; tests for parser only; no capture of user private content stored. No administrative installs; no false claims. Commit+push after green; report/evidence/result; record-result/worklist.",
+"acceptance": "doc with primary-source citations + on-host findings (adapters/outputs/capture devices or honest unavailability); optional probe script+tests; report/evidence/result; commit+push; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 900,
+"created_at": "2026-12-20T04:09:35Z",
+"claimed_at": "2026-12-20T04:09:35Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -18222,7 +18352,7 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first oracle exam harness/research; no UI runtime changes",
+"ui_note": "Outcome-first research; no UI runtime changes",
 "revision": 1,
 "auto": true
 }

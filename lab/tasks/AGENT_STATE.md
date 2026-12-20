@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T04:02:40Z`; задач: 315; open: 0; active: 4; blocked: 63; done: 248; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T04:09:35Z`; задач: 316; open: 0; active: 3; blocked: 63; done: 250; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -10,8 +10,7 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-619` — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers (owner: executor-research)
-- `T-620` — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump (owner: executor-ui)
-- `T-621` — AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first (owner: executor-code)
+- `T-622` — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

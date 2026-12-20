@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T04:02:40Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T04:09:35Z`.
 
 ## Сводка
-- всего задач: 315
-- open: 0; active: 4; blocked: 63; done: 248
+- всего задач: 316
+- open: 0; active: 3; blocked: 63; done: 250
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,8 +20,7 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-619` — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers · owner: executor-research · status: claimed
-- `T-620` — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump · owner: executor-ui · status: claimed
-- `T-621` — AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first · owner: executor-code · status: claimed
+- `T-622` — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +153,8 @@
 
 ## Закрытые (последние)
 
+- `T-620` — PASS · 2026-12-20T04:06:07Z — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump
+- `T-621` — PASS · 2026-12-20T04:05:15Z — AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first
 - `T-618` — PASS · 2026-12-20T04:02:05Z — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR
 - `T-612` — PARTIAL · 2026-12-20T04:00:27Z — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits
 - `T-616` — PASS · 2026-12-20T04:00:22Z — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green
@@ -172,8 +173,6 @@
 - `T-607` — PASS · 2026-12-20T03:05:31Z — AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md
 - `T-601` — PARTIAL · 2026-12-20T02:54:45Z — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?)
 - `T-600` — PASS · 2026-12-20T02:53:08Z — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env
-- `T-602` — PARTIAL · 2026-12-20T02:50:45Z — AV-UI-CERT (P1 ui): address lead_cycle STALE — validate dirty room.rs T-552 decode_readable build/test through UI tests and, if green, commit needed UI source fix (certify T-552) so auto-deploy gate can pass; check T-538..T-549 regressions
-- `T-599` — PASS · 2026-12-20T02:46:38Z — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests
 
 ## Stuck-guard
 
