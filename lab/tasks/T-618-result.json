@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_glyph_atlas.py P0 experiment: pure-stdlib Atlas (exact shape-prefixed sha1 bitmap hash + near Hamming lookup), column-projection glyph segmentation, gap-based word spaces, Levenshtein CER/accuracy, render-and-verify; Pillow renders control lines with Segoe UI 10pt (13px at 96 dpi) on solid background (no screen capture/Tk input). Atlas 149 glyphs ASCII+Cyrillic missing 0. Measured 4 control lines: 54 expected glyphs, 54 hits (100%), 54 exact, 0 near, 0 misses, mean CER 0.0, mean ~1.70 ms/line; decoded exactly 'Export saved. Invoice 2026.', 'Save', 'Status: OK (100%)', 'Invoice 2026'; render-and-verify pixel-exact for all four. Space threshold tuned from measured gap distribution (letter gaps 1-2px vs spaces 5-6px). 15 tests OK x2 (pure stdlib tiny synthetic bitmaps + optional Pillow live incl. Cyrillic and wrong-hypothesis detection).",
+  "limitations": "Positive only for identical rasterisation (same font/size/anti-aliasing/solid background); real-screen ClearType/DPI/other fonts untested and likely to drop exact-hit-rate; near-match path not exercised on real captures; Tk vs PIL antialiasing not directly compared; not a general screen-OCR replacement (T-600 OCR remains fallback); no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-618-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "f09dc4c71b34d79c63e76e51b1a28a42dfc4fd73ac1632f6b79345f6da399b2d"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-618-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "c66e3122ded252f4ea630b5b0601350838119bc45256b031e65afb925b243798"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-618-evidence/glyph-run.log",
+      "rc": 0,
+      "sha256": "6fb546368ecf2bc2ccd2bee86be9be57cc4f70ca3aeff517ac69199174e2cec1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-618-evidence/glyph-report.json",
+      "sha256": "6fb546368ecf2bc2ccd2bee86be9be57cc4f70ca3aeff517ac69199174e2cec1"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_glyph_atlas.py",
+      "sha256": "26db4a54d9d443034d67ce931ee826c61e3d6c62e68807f16c1949fcbb843c5b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_glyph_atlas.py",
+      "sha256": "cb56871902da264703d9099769937e827c247444505ae1e27f2a3f6358dcbc92"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-GLYPH-ATLAS-R0.md",
+      "sha256": "73e40db5d728f2cd7a7b97fdd8f074ee04eabeae6bdbdf30691e4b13de599137"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-618-av-glyph-atlas.md",
+      "sha256": "aa0d29c0f8c3d81594c35431e593eda7904081a60f0e2f46d225648a52f2e91d"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Эксперимент glyph-atlas для собственных рендеров текста; на поведение агента не влияет."
+}

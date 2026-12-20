@@ -1,0 +1,20 @@
+test_atlas_exact_near_and_miss_lookup (tests.test_av_glyph_atlas.CoreTests.test_atlas_exact_near_and_miss_lookup) ... ok
+test_atlas_rejects_empty_bitmap (tests.test_av_glyph_atlas.CoreTests.test_atlas_rejects_empty_bitmap) ... ok
+test_glyph_hash_is_stable_and_shape_sensitive (tests.test_av_glyph_atlas.CoreTests.test_glyph_hash_is_stable_and_shape_sensitive) ... ok
+test_hamming_and_distance (tests.test_av_glyph_atlas.CoreTests.test_hamming_and_distance) ... ok
+test_levenshtein_cer_accuracy (tests.test_av_glyph_atlas.CoreTests.test_levenshtein_cer_accuracy) ... ok
+test_normalize_trims_empty_rows_and_columns (tests.test_av_glyph_atlas.CoreTests.test_normalize_trims_empty_rows_and_columns) ... ok
+test_normalized_pixels_crop (tests.test_av_glyph_atlas.CoreTests.test_normalized_pixels_crop) ... ok
+test_projection_segmentation_splits_letters (tests.test_av_glyph_atlas.CoreTests.test_projection_segmentation_splits_letters) ... ok
+test_pt_to_px (tests.test_av_glyph_atlas.CoreTests.test_pt_to_px) ... ok
+test_reconstruct_reports_hits_and_misses (tests.test_av_glyph_atlas.CoreTests.test_reconstruct_reports_hits_and_misses) ... ok
+test_word_split_and_gaps (tests.test_av_glyph_atlas.CoreTests.test_word_split_and_gaps) ... ok
+test_atlas_supports_cyrillic (tests.test_av_glyph_atlas.PilExperimentTests.test_atlas_supports_cyrillic) ... ok
+test_cli_writes_report (tests.test_av_glyph_atlas.PilExperimentTests.test_cli_writes_report) ... ok
+test_live_experiment_renders_control_lines (tests.test_av_glyph_atlas.PilExperimentTests.test_live_experiment_renders_control_lines) ... ok
+test_render_and_verify_detects_wrong_hypothesis (tests.test_av_glyph_atlas.PilExperimentTests.test_render_and_verify_detects_wrong_hypothesis) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.573s
+
+OK

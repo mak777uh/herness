@@ -1,0 +1,150 @@
+{
+ "schema": "agentview.glyph-experiment.v1",
+ "status": "DONE",
+ "hypothesis": "glyph atlas + exact/near bitmap match + render-and-verify reaches hit-rate >= 85% at 10 pt",
+ "font": {
+  "font_path": "C:\\Windows\\Fonts\\segoeui.ttf",
+  "font_name": "Segoe UI Regular",
+  "size_pt": 10.0,
+  "size_px": 13,
+  "dpi": 96,
+  "charset_size": 149,
+  "glyphs": 149,
+  "missing": "",
+  "tracking": 0.0
+ },
+ "atlas_build_ms": 0.0,
+ "lines": [
+  {
+   "line": "Export saved. Invoice 2026.",
+   "decoded": "Export saved. Invoice 2026.",
+   "expected_glyphs": 24,
+   "segments": 24,
+   "hits": 24,
+   "hit_rate": 1.0,
+   "exact": 24,
+   "near": 0,
+   "misses": 0,
+   "char_accuracy": 1.0,
+   "cer": 0.0,
+   "ns_per_line": 2916200,
+   "us_per_line": 2916.2,
+   "render_and_verify": {
+    "exact_same_pixels": true,
+    "same_shape": true,
+    "bit_accuracy": 1.0,
+    "hamming_bits": 0,
+    "ref_shape": [
+     13,
+     156
+    ],
+    "hyp_shape": [
+     13,
+     156
+    ]
+   }
+  },
+  {
+   "line": "Save",
+   "decoded": "Save",
+   "expected_glyphs": 4,
+   "segments": 4,
+   "hits": 4,
+   "hit_rate": 1.0,
+   "exact": 4,
+   "near": 0,
+   "misses": 0,
+   "char_accuracy": 1.0,
+   "cer": 0.0,
+   "ns_per_line": 705500,
+   "us_per_line": 705.5,
+   "render_and_verify": {
+    "exact_same_pixels": true,
+    "same_shape": true,
+    "bit_accuracy": 1.0,
+    "hamming_bits": 0,
+    "ref_shape": [
+     9,
+     25
+    ],
+    "hyp_shape": [
+     9,
+     25
+    ]
+   }
+  },
+  {
+   "line": "Status: OK (100%)",
+   "decoded": "Status: OK (100%)",
+   "expected_glyphs": 15,
+   "segments": 15,
+   "hits": 15,
+   "hit_rate": 1.0,
+   "exact": 15,
+   "near": 0,
+   "misses": 0,
+   "char_accuracy": 1.0,
+   "cer": 0.0,
+   "ns_per_line": 2007500,
+   "us_per_line": 2007.5,
+   "render_and_verify": {
+    "exact_same_pixels": true,
+    "same_shape": true,
+    "bit_accuracy": 1.0,
+    "hamming_bits": 0,
+    "ref_shape": [
+     11,
+     102
+    ],
+    "hyp_shape": [
+     11,
+     102
+    ]
+   }
+  },
+  {
+   "line": "Invoice 2026",
+   "decoded": "Invoice 2026",
+   "expected_glyphs": 11,
+   "segments": 11,
+   "hits": 11,
+   "hit_rate": 1.0,
+   "exact": 11,
+   "near": 0,
+   "misses": 0,
+   "char_accuracy": 1.0,
+   "cer": 0.0,
+   "ns_per_line": 1954700,
+   "us_per_line": 1954.7,
+   "render_and_verify": {
+    "exact_same_pixels": true,
+    "same_shape": true,
+    "bit_accuracy": 1.0,
+    "hamming_bits": 0,
+    "ref_shape": [
+     10,
+     70
+    ],
+    "hyp_shape": [
+     10,
+     70
+    ]
+   }
+  }
+ ],
+ "totals": {
+  "lines": 4,
+  "expected_glyphs": 54,
+  "hits": 54,
+  "hit_rate": 1.0,
+  "exact": 54,
+  "near": 0,
+  "misses": 0,
+  "mean_char_accuracy": 1.0,
+  "mean_cer": 0.0,
+  "ns_per_line_mean": 1895975,
+  "us_per_line_mean": 1895.97
+ },
+ "hypothesis_supported": true,
+ "note": "rendered control lines with PIL (ImageDraw.text, Segoe UI, 10pt = 14px at 96 dpi) on a solid background; no screen capture, no Tk input"
+}
