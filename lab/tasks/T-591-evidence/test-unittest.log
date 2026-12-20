@@ -1,0 +1,21 @@
+test_01_changed_source_marks_root_stale_and_child_reopens (tests.test_av_event_invalidation.InvalidationRecovery.test_01_changed_source_marks_root_stale_and_child_reopens) ... ok
+test_02_first_reference_observation_invalidates_dependent (tests.test_av_event_invalidation.InvalidationRecovery.test_02_first_reference_observation_invalidates_dependent) ... ok
+test_03_invalidation_blocks_blind_action (tests.test_av_event_invalidation.InvalidationRecovery.test_03_invalidation_blocks_blind_action) ... ok
+test_04_conflict_exposes_disagreement_and_reopens_child (tests.test_av_event_invalidation.InvalidationRecovery.test_04_conflict_exposes_disagreement_and_reopens_child) ... ok
+test_05_out_of_order_event_is_rejected_atomically (tests.test_av_event_invalidation.InvalidationRecovery.test_05_out_of_order_event_is_rejected_atomically) ... ok
+test_06_redelivery_of_same_event_does_not_increment_journal (tests.test_av_event_invalidation.InvalidationRecovery.test_06_redelivery_of_same_event_does_not_increment_journal) ... ok
+test_07_checkpoint_recovery_preserves_provenance (tests.test_av_event_invalidation.InvalidationRecovery.test_07_checkpoint_recovery_preserves_provenance) ... ok
+test_08_checkpoint_tamper_does_not_mutate_projection (tests.test_av_event_invalidation.InvalidationRecovery.test_08_checkpoint_tamper_does_not_mutate_projection) ... ok
+test_09_bad_event_does_not_leak_partial_ledger_revision (tests.test_av_event_invalidation.InvalidationRecovery.test_09_bad_event_does_not_leak_partial_ledger_revision) ... ok
+test_10_timeout_unknown_effect_blocks_retry_and_checkpoint_recovery (tests.test_av_event_invalidation.InvalidationRecovery.test_10_timeout_unknown_effect_blocks_retry_and_checkpoint_recovery) ... ok
+test_11_only_named_reconciled_checkpoint_may_restore (tests.test_av_event_invalidation.InvalidationRecovery.test_11_only_named_reconciled_checkpoint_may_restore) ... ok
+test_12_unaccounted_tail_cannot_be_assumed_undone (tests.test_av_event_invalidation.InvalidationRecovery.test_12_unaccounted_tail_cannot_be_assumed_undone) ... ok
+test_13_expired_fact_cannot_be_replayed_as_fresh (tests.test_av_event_invalidation.InvalidationRecovery.test_13_expired_fact_cannot_be_replayed_as_fresh) ... ok
+test_14_new_observed_evidence_stays_distinct_in_history (tests.test_av_event_invalidation.InvalidationRecovery.test_14_new_observed_evidence_stays_distinct_in_history) ... ok
+test_15_jsonl_export_rejects_corrupt_input_typed (tests.test_av_event_invalidation.InvalidationRecovery.test_15_jsonl_export_rejects_corrupt_input_typed) ... ok
+test_16_checkpoint_does_not_certify_unrecovered_write (tests.test_av_event_invalidation.InvalidationRecovery.test_16_checkpoint_does_not_certify_unrecovered_write) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.062s
+
+OK

@@ -1,0 +1,20 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "ui_note":"Design and in-memory synthetic fixture only; no live GUI, capture, input or runtime.",
+  "agent_impact":"yes",
+  "agent_note":"Proposed event/dependency and recovery design only; not integrated and not ready for execution.",
+  "agent_evidence":[
+    "contract: docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md describes explicit T-566 TaskLedger facts, dependency closure, source conflicts, checkpoint validation and no-dispatch on unknown effect",
+    "positive: exploratory TaskLedger-backed fact-change/invalidation controls executed; final full resume log not green, prototype not accepted",
+    "negative: tests document rejection of expired facts, stale dispatch, tampered checkpoint digest and unresolved tails; no runtime/action authority granted",
+    "limitations: the last reported 16-control prototype run had failures/errors; no unfiltered green count or operational proof claimed"
+  ],
+  "reason":"Design-only PARTIAL: wrote T-587 event invalidation/recovery journal plan citing R3 and T-566. Prototype available locally not part of accepted commit, unfinished due fixture inconsistency and unresolved checkpoint/recovery semantics; no AV runtime integration or successful all-green demonstration claimed.",
+  "limitations":"No compaction implementation or verified kernel. Research prototypes/tests uncommitted pending corrections; not acceptance or reliable product capability. Only design doc committed f2297787 and pushed origin main rc0. No runtime/capture, no product code changed.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md","sha256":"d6a6cfa64c4d518048d8d6a1761fd5b0d753321d96c61bb5f44a98c25f9c98fd"},
+    {"kind":"test","ref":"lab/tasks/T-587-final-control.log","rc":1,"sha256":"908b8f59687e1d4d127db9711b66e1e31b55cd4a6bcbf5a7f270576ee4860c03"},
+    {"kind":"file","ref":"tools/av_event_model_r0.py","sha256":"99232c79ba1e1e691c70dedeebb6d733dc9c2b1ff69dcf0975a3810b2c007593"}
+  ]
+}

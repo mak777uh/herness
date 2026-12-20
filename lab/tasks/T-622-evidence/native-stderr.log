@@ -1,0 +1,21 @@
+Add-Type : c:\Users\Admin\AppData\Local\Temp\afy32gsg.0.cs(21) : Недопустимый терм ">" в выражении
+c:\Users\Admin\AppData\Local\Temp\afy32gsg.0.cs(20) :  finally{Rel(da);Rel(hack);}
+c:\Users\Admin\AppData\Local\Temp\afy32gsg.0.cs(21) : >>>  var outs=new System.Collections.Generic.List<object>();row["
+max_output_slots_attempted"]=8;for(int outidx=0;outidx<8;outidx++){IntPtr tar=op;h=((Next)Marshal.GetDelegateForFunctio
+nPointer(V(ad,7),typeof(Next)))(ad,(uint)outidx,out tar);op=tar;if(h<0){row["enumeration_stopped_after_outputs"]=outidx
+;row["enumeration_stop_hr"]="0x"+h.ToString("X8");break;}int[] rect=Ints(op,7,4,64,96);int[] rate=Ints(op,8,6,24,28);va
+r o=new Dictionary<string,object>();o["output_index"]=outidx;o["output_name"]=Str(op,7);o["desktop_left_top_right_botto
+m"]=rect;o["mode_count"]=rate.Length==6?rate[0]:null;if(rate.Length==6&&rate[0]>0){o["first_mode_width_height_px"]=new 
+int[]{rate[2],rate[3]};o["first_mode_refresh_num_den"]=new long[]{(uint)rate[4]>>>0,(uint)rate[5]>>>0};}outs.Add(o);Rel
+(op);op=IntPtr.Zero;}
+c:\Users\Admin\AppData\Local\Temp\afy32gsg.0.cs(22) :  row["outputs"]=(System.Collections.Generic.List<object>)outs;ada
+pters.Add(row);Rel(ad);ad=IntPtr.Zero;}q["adapters"]=adapters;q["outputs_count"]=adapters.Count>0&&adapters[0] is Dicti
+onary<string,object>?((System.Collections.Generic.List<object>)((Dictionary<string,object>)adapters[0])["outputs"]).Cou
+nt:0;return q;
+At line:45 char:1
++ Add-Type -TypeDefinition $native;Add-Type -TypeDefinition $graphics
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 

@@ -1,0 +1,15 @@
+exit 1
+probe-native-start-runner-2026-12-20T04:06:53.5423052Z
+
+
+Add-Type : c:\Users\Admin\AppData\Local\Temp\md2dgf0h.0.cs(23) : Несколько аргументов делегата "NativeDxgiProbe619.Enum
+
+Next" являются недопустимыми
+
+c:\Users\Admin\AppData\Local\Temp\md2dgf0h.0.cs(22) :    if(dup==IntPtr.Zero){return 2;}
+
+c:\Users\Admin\AppData\Local\Temp\md2dgf0h.0.cs(23) : >>>    Console.Out.WriteLine("FIRST_HARDWARE_DUPLICATION_SUCCESS"
+
+);Console.Out.Flush();Console.Out.WriteLine("DUP_PTR="+dup.ToInt64()+" VTABLE_ENTRY_8=0x"+V(dup,8).ToInt64().ToString("
+
+X")+" ENTRY_14=0x"+V(dup,14).ToInt64().ToString("X")+" ENTRY_17=0x"

@@ -1,0 +1,24 @@
+test_01_identical_unmodified_buffers_no_tile_or_OCR (tests.test_shell_tile_core.Core.test_01_identical_unmodified_buffers_no_tile_or_OCR) ... ok
+test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell (tests.test_shell_tile_core.Core.test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell) ... ok
+test_03_ragged_last_row_and_column_keep_true_dimensions (tests.test_shell_tile_core.Core.test_03_ragged_last_row_and_column_keep_true_dimensions) ... ok
+test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge (tests.test_shell_tile_core.Core.test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge) ... ok
+test_05_coalesce_overlap_and_touch_but_leave_gap (tests.test_shell_tile_core.Core.test_05_coalesce_overlap_and_touch_but_leave_gap) ... ok
+test_06_reverse_order_produces_identical_clusters (tests.test_shell_tile_core.Core.test_06_reverse_order_produces_identical_clusters) ... ok
+test_07_zero_and_negative_channel_values_are_valid_raw_pixels (tests.test_shell_tile_core.Core.test_07_zero_and_negative_channel_values_are_valid_raw_pixels) ... ok
+test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords (tests.test_shell_tile_core.Core.test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords) ... FAIL
+test_09_event_json_required_keys_numbers_and_raw_values (tests.test_shell_tile_core.Core.test_09_event_json_required_keys_numbers_and_raw_values) ... ok
+test_10_schema_fails_closed_type_bounds_typing_not_coercion (tests.test_shell_tile_core.Core.test_10_schema_fails_closed_type_bounds_typing_not_coercion) ... ok
+
+======================================================================
+FAIL: test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords (tests.test_shell_tile_core.Core.test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 31, in test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords
+    with self.assertRaises(ValueError):shell.tile_diff(*arguments)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+FAILED (failures=1)

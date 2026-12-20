@@ -1,0 +1,37 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-d027a",
+      "text": "Одно сырое сообщение без готовых атомов",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Одно сырое сообщение без готовых атомов",
+      "parent_id": "raw-1cde72",
+      "source": "audit",
+      "why": "fallback: автосплит не дал атомов — сообщение сохранено как заметка",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-1cde72",
+      "text": "Одно сырое сообщение без готовых атомов",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "audit",
+      "source_message_id": "",
+      "content_sha256": "34145faa7c7f11c1f1f70f2470973b4e42809efb9b7b73dc2de642172d5bc3c0",
+      "capture_state": "committed",
+      "interpretation_state": "interpreted",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    }
+  ]
+}

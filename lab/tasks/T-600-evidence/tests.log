@@ -1,0 +1,15 @@
+test_01_native_36_configs_combine_all_dimensions (tests.test_av_ocr_scale.OCRScale.test_01_native_36_configs_combine_all_dimensions) ... ok
+test_02_each_case_retains_a_measured_tk_png_with_hash (tests.test_av_ocr_scale.OCRScale.test_02_each_case_retains_a_measured_tk_png_with_hash) ... ok
+test_03_primary_measurement_uses_actual_nonempty_stdout_and_no_hidden_replacement (tests.test_av_ocr_scale.OCRScale.test_03_primary_measurement_uses_actual_nonempty_stdout_and_no_hidden_replacement) ... ok
+test_04_real_english_buttons_miss_at_small_size (tests.test_av_ocr_scale.OCRScale.test_04_real_english_buttons_miss_at_small_size) ... ok
+test_05_high_contrast_button_words_sometimes_correct_native_russian (tests.test_av_ocr_scale.OCRScale.test_05_high_contrast_button_words_sometimes_correct_native_russian) ... ok
+test_06_mixed_control_has_real_russian_output_and_label_miss (tests.test_av_ocr_scale.OCRScale.test_06_mixed_control_has_real_russian_output_and_label_miss) ... ok
+test_07_raw_whole_client_metrics_not_inline_proxy (tests.test_av_ocr_scale.OCRScale.test_07_raw_whole_client_metrics_not_inline_proxy) ... ok
+test_08_independent_timing_replays_match_saved_stdout_all_36 (tests.test_av_ocr_scale.OCRScale.test_08_independent_timing_replays_match_saved_stdout_all_36) ... ok
+test_09_report_rows_derived_from_retained_observed_controls (tests.test_av_ocr_scale.OCRScale.test_09_report_rows_derived_from_retained_observed_controls) ... ok
+test_10_bundle_contains_nonempty_observed_png_and_results_not_all_synthetic_black (tests.test_av_ocr_scale.OCRScale.test_10_bundle_contains_nonempty_observed_png_and_results_not_all_synthetic_black) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.059s
+
+OK

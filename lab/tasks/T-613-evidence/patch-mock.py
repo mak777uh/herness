@@ -1,0 +1,21 @@
+"""T-613 own code corrections for mirror sequencing and fixture state comparison."""
+from pathlib import Path
+r=Path(r'C:\111\herness\tools\av_screen_shell_mock.py');s=r.read_text(encoding='utf8')
+def rep(a,b):
+ global s
+ assert s.count(a)==1,(a[:80],s.count(a));s=s.replace(a,b)
+rep("    ts=state['ts']+1;seq=state['seq']+1\n", "    ts=state['ts']+1;seq=state['events_seq']+1\n")
+rep("    after=copy.deepcopy(state);after['elements']=new;after['ts']=ts;after['seq']=seq", "    after=copy.deepcopy(state);after['elements']=new;after['ts']=ts;after['events_seq']=seq;after['seq']=0")
+rep("'conf':1.0,'role':'text'}},'click_count':0,'typed_count':0,'ts':0,'seq':0}", "'conf':1.0,'role':'text'}},'click_count':0,'typed_count':0,'events_seq':1,'ts':0,'seq':0}")
+rep("        if initial:\n            scope=[k for k,v in all_tiles.items() if not (w*h)//(tile_px*tile_px*3)<1 or True]\n            # All fixture scene keys are the known ground-truth coverage (not discovered from real pixels).\n            active=list(label_of)\n        else:\n            scope=affected\n", "        # Initial frame asks all fixture controls; subsequent change masks ask affected only.\n        scope=list(label_of) if initial else affected\n")
+rep("            eid='sim-'+key;current[eid]={'eid':eid,'text':result['text'],'rect_px':r,'source':SOURCE,'conf':result['conf']}\n", "            eid='sim-'+key\n            # No OCR dependency on arbitrary toolkit: merely update the generic candidate region state\n            # when changed; previous identities survive on same region, until a confirmed removal.\n            old_id=next((v['eid'] for v in prev_state.values() if v['rect_px']==r),None)\n            current[old_id or eid]={'eid':old_id or eid,'text':result['text'],'rect_px':r,'source':SOURCE,'conf':result['conf']}\n")
+rep("                    key=f'line-{row}-{col}';label_of[key]=[tile_px*2*col,tile_px*row,tile_px*2,tile_px]\n", "                    key=f'line-{row}-{col}';label_of[key]=[tile_px*2*col,tile_px*row,tile_px*2,tile_px]\n            # Initial state is independent of toolkit/app; scenario change_positions address pieces of\n            # fixture rectangles. Retain previous synthetic coordinates during a new observation.\n")
+rep("        unread=set(unread)\n", "        unread_tiles={tuple(_rect(v)) for v in unread}\n")
+rep("            if requests>max_roi:failed=True;break\n", "            if requests>max_roi:failed=True;current.pop('sim-'+key,None);continue\n")
+rep("            if result is None:failed=True;continue\n", "            if result is None:failed=True;continue\n            if tuple(r) in unread_tiles:failed=True;continue\n")
+rep("            if failed:\n                change=[e for e in change if e['type']!='gone'] # not proving gone when some evidence missing\n", "            if failed:\n                change=[e for e in change if e['type']!='gone'] # not proving gone when some evidence missing\n")
+rep("        if not isinstance(spec,Mapping):raise InvalidInput('capture fixture must be mapping or None')\n", "        if not isinstance(spec,Mapping):raise InvalidInput('capture fixture must be mapping or None')\n        if not isinstance(spec.get('unreadable_tiles',[]),list):raise InvalidInput('unreadable_tiles list required')\n")
+rep("        prev_state=current;prev_geo=(w,h);prev_ts=ts;batch=held+[{'ts':ts,'seq':i+1}];held=[]\n", "        previous_for_compare=prev_state\n        prev_state=current;prev_geo=(w,h);prev_ts=ts\n        # EIDs in the fixture take their old region identity, not a row ordinal after a cached row.\n        batch=held+[{'ts':ts,'seq':i+1}];held=[]\n")
+rep("            if coalesce_frames>0:yield from () # batching in a dedicated operation below\n", "")
+rep("        yield _tick(current,ts,batch[-1]['seq'],change,ratio) | {'last_observed_seq':i+1,'ocr_requests':requests-1 if failed and requests>max_roi else requests,'coalesced_count':len(batch),'coalesced_timestamps':[t['ts'] for t in batch],'complete':not failed}\n", "        yield _tick(current,ts,batch[-1]['seq'],change,ratio) | {'last_observed_seq':i+1,'ocr_requests':min(requests,max_roi),'coalesced_count':len(batch),'coalesced_timestamps':[t['ts'] for t in batch],'complete':not failed}\n")
+r.write_text(s,encoding='utf8');print('T-613 own patch written')

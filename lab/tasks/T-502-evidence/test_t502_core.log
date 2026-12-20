@@ -1,0 +1,15 @@
+test_core_has_no_scrub_dependency_or_network_calls (tests.test_t502_web_cache_core.CoreCacheTests.test_core_has_no_scrub_dependency_or_network_calls) ... ok
+test_corrupt_lines_isolated_and_torn_tail_refused (tests.test_t502_web_cache_core.CoreCacheTests.test_corrupt_lines_isolated_and_torn_tail_refused) ... ok
+test_future_clock_and_stale_selection (tests.test_t502_web_cache_core.CoreCacheTests.test_future_clock_and_stale_selection) ... ok
+test_invalid_inputs_are_refused (tests.test_t502_web_cache_core.CoreCacheTests.test_invalid_inputs_are_refused) ... ok
+test_make_record_shape_digest_and_determinism (tests.test_t502_web_cache_core.CoreCacheTests.test_make_record_shape_digest_and_determinism) ... ok
+test_multiprocess_locked_append (tests.test_t502_web_cache_core.CoreCacheTests.test_multiprocess_locked_append) ... ok
+test_roundtrip_lookup_ttl_and_appends (tests.test_t502_web_cache_core.CoreCacheTests.test_roundtrip_lookup_ttl_and_appends) ... ok
+test_same_instant_ties_deterministic_and_independent_of_order (tests.test_t502_web_cache_core.CoreCacheTests.test_same_instant_ties_deterministic_and_independent_of_order) ... ok
+test_tamper_and_schema_refused (tests.test_t502_web_cache_core.CoreCacheTests.test_tamper_and_schema_refused) ... ok
+test_ttl_and_freshness_boundaries (tests.test_t502_web_cache_core.CoreCacheTests.test_ttl_and_freshness_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 13.635s
+
+OK

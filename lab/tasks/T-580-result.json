@@ -1,0 +1,16 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "ui_note":"Synthetic PNG probe and read-only Windows Runtime checks; no live GUI, screenshot, installation to UI or change to the desktop runtime.",
+  "agent_impact":"no",
+  "agent_note":"Research-only probe and standalone validation helpers; no change to live tools or defaults.",
+  "reason":"Synthetic 736x108 PNG with ground-truth text was generated. Temp pip installed pytesseract but no Tesseract binary found. PowerShell winrt OCR engine metadata listed en-US and ru, but default file-stream/task adaptations did not deliver a RecognizeAsync success. Result typed OCR_UNAVAILABLE, no fabricated OCR content, timing, recall or CER. Offline comparison metrics and failure behavior validated 10/10 rc0. Honest partial feasibility, no claim Windows OCR globally unavailable.",
+  "limitations":"No successful OCR engine run; no ms/CER/recall measurements. Experimental capture adapter not certified end-to-end. Temp dependencies at %TEMP%/dsh-t580-ocr only; no external model, screen capture, UIA or input. Commit 0a524813 and push origin main rc0.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-OCR-PROBE-R0.md","sha256":"7a646e48e8e07df36ef1bfcae2fda815d4dc0fe279b64acaf8430efdc681ba5d"},
+    {"kind":"test","ref":"lab/tasks/T-580-evidence/metrics-test.log","rc":0,"sha256":"d8fd0dcdc69886af6e65411dedc85b0ae71e9399678f481364b72c1b03bae015"},
+    {"kind":"file","ref":"lab/tasks/T-580-evidence/ocr-result.json","sha256":"69f797737c7de6887afdd88cb0be28de042cfd96cb6d589c98d2bc4966515d97"},
+    {"kind":"file","ref":"tools/av_ocr_metrics.py","sha256":"9bfd08b15451a7e23819490e627b8a17f7faa8df23d359ead06157a9f11d7241"},
+    {"kind":"file","ref":"lab/tasks/T-580-evidence/winrt-ocr-availability.json","sha256":"12ec445dbb633d2856afada7b4b72b7948a12942d8790febca6e7c7e1e420006"}
+  ]
+}

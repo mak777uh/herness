@@ -1,0 +1,35 @@
+{
+  "schema": "agentview.ocr.root.dpi.r0",
+  "status": "RUNNING",
+  "scope": "Actual freshly initialized Tcl/Tk with -scaling per render. Disposable own Tk window/toolkit only, synthetic sources explicitly given in argv; not production/real DPI monitor changes. Observed glyph pixels differ; files include normal Tk border/antialias.",
+  "method": {
+    "fresh_runtime": "new Python/Tk interpreter per render, sys.argv[2:] -scaling before Tk initialization",
+    "source_render_process": "same child process captures own HWND via PrintWindow(PW_RENDERFULLCONTENT), writes PNG; parent invokes native OCR only after child exits and hash check",
+    "old_cache_note": "T-608 first-single-shot setting tk scaling on existing buttons produced same hash despite readback: retained first results excluded from actual larger-source claims.",
+    "psm": "primary unconstrained psm7 diagnostic cropped full own control; raw stdout still newlines counted",
+    "ms_scope": "native CLI Popen+communicate per captured/derived PNG excluding capture, read render, resize/encode, QA/hash, Python/Pillow startup and warmup; not UI time",
+    "normalization": "none"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "eng_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "osd": true,
+    "native_version": "tesseract v5.4.0.20240606",
+    "repeats": 5,
+    "warmups": 0
+  },
+  "cases": [
+    {
+      "tag": "native1.0_Segoe20_light",
+      "scale": 1.0,
+      "family": "Segoe UI",
+      "points": 20,
+      "theme": "light",
+      "status": "NOT_MEASURED",
+      "jobs": []
+    }
+  ],
+  "errors": []
+}

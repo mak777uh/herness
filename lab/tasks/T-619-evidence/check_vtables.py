@@ -1,0 +1,7 @@
+"""Offline COM slot accounting for typed interop; no live capture."""
+import json
+from pathlib import Path
+path=Path('tools/av_dxgi_trace.cs');s=path.read_text(encoding='utf8');print('Captured interface calls: D3D factory/adapter/output slots in trace are raw Delegate.GetDelegateForFunctionPointer, not COM RCW. Actual error observed before any frame counts; not claim hardware denied.')
+# Output1 interface compatibility probe only counts and print already-observed device/factory results; never persist pixels.
+p=Path(__file__).resolve().parents[1]/'T-619-status.json'
+d={'ok':False,'error_hr':None,'error_process_code':'0xC0000005','error_text':'Native AccessViolationException in manually-built IDXGIOutputDuplication vtable delegate, after genuine device/factory/output and DuplicateOutput returned S_OK.','frames':0,'frames_requested':20,'adapter':'adapter index0 enumerated; no GPU claims beyond real hardware call success','output':'output index0 IDXGIOutput1 DuplicateOutput returned S_OK; no frame data obtained','frame_size':None,'dirty_rects_per_frame':[],'timings':{'samples':0,'acquire_p50_us':None,'acquire_p95_us':None},'notes':['Compiled interop self-test passed. Three-frame trace hit error before any numeric frame print; no measured usable p50/p95. No desktop pixels read/written/persisted; VM/headless/RDP not concluded.','Native invalid vtable interop is not DXGI_UNSUPPORTED and not evidence WGC/DXGI unavailable; no WGC attempt and no verified full frame loop.']};p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

@@ -1,0 +1,10 @@
+test_all_local_checksum_paths_safe_and_retrieved (tests.test_audit_02_verification_contract.LiteratureEvidenceContract.test_all_local_checksum_paths_safe_and_retrieved) ... ok
+test_claims_are_primary_witnessed_and_distinct (tests.test_audit_02_verification_contract.LiteratureEvidenceContract.test_claims_are_primary_witnessed_and_distinct) ... ok
+test_claims_did_not_become_stan_measurements (tests.test_audit_02_verification_contract.LiteratureEvidenceContract.test_claims_did_not_become_stan_measurements) ... ok
+test_external_contradiction_is_a_bounded_refutation (tests.test_audit_02_verification_contract.LiteratureEvidenceContract.test_external_contradiction_is_a_bounded_refutation) ... ok
+test_saved_primary_and_unpinned_local_snapshots_are_distinct (tests.test_audit_02_verification_contract.LiteratureEvidenceContract.test_saved_primary_and_unpinned_local_snapshots_are_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.049s
+
+OK

@@ -1,0 +1,22 @@
+ACCEPT 3 3 1 1 1 []
+REJECT 3 3 1 1 0 tile: out of range (0)
+REJECT 3 2 1 1 2 current: expected contiguous 1D byte buffer of length 3, got nbytes=2, ndim=1, format=B
+REJECT 3 0 1 1 1 current: expected contiguous 1D byte buffer of length 3, got nbytes=0, ndim=1, format=B
+REJECT 4 4 1 1 2 previous: expected contiguous 1D byte buffer of length 3, got nbytes=4, ndim=1, format=B
+Traceback (most recent call last):
+  File "C:\111\herness\tools\probe_t616.py", line 9, in <module>
+    print('crop extra',s.crop_ocr_tiles(bytes([0,18,52,86]),bytes([0,18,52,86]),1,1,1,lambda r,t:{'ms':0,'text':'x'}))
+                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 69, in crop_ocr_tiles
+    start=time.perf_counter_ns();events,flags,ocr_ms=_crop_event_checked(prev,current,width,height,tile,ocr_roi,use_full);wall=(time.perf_counter_ns()-start)/1e6
+                                                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 50, in _crop_event_checked
+    w,h,want=packed_rgb(prev,current,width,height);tile=integer(tile,positive=True,label='tile')
+             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 33, in packed_rgb
+    return _payload.packed_rgb(previous,current,width,height,allow_absent_baseline=current is not None and previous is None)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_payload_validate.py", line 14, in packed_rgb
+    if not valid:raise ValueError(f'{key}: expected contiguous 1D byte buffer of length {want}, got nbytes={q.nbytes}, ndim={q.ndim}, format={q.format}')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: previous: expected contiguous 1D byte buffer of length 3, got nbytes=4, ndim=1, format=B

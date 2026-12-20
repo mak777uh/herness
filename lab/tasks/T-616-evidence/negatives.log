@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\111\herness\lab\tasks\T-616-evidence\validate_examples.py", line 4, in <module>
+    ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT/'tools'));import av_shell_capture as s
+                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 89
+    validate.packed_rgb(prev,current,width,height);width=validate.integer(width,positive=True,label='width');height=validate.integer(height,positive=True,label='height');tile=validate.integer(tile,positive=True,label='tile');if not isinstance(use_full,bool):raise ValueError('use_full must be bool')
+                                                                                                                                                                                                                                 ^^
+SyntaxError: invalid syntax

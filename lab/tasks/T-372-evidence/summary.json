@@ -1,0 +1,356 @@
+{
+  "unittest_inbox_control": {
+    "rc": 0,
+    "tail": [
+      "Ran 20 tests in 0.015s",
+      "",
+      "OK"
+    ]
+  },
+  "regression_t370_inbox_r2": {
+    "rc": 0,
+    "tail": [
+      "Ran 36 tests in 0.035s",
+      "",
+      "OK"
+    ]
+  },
+  "regression_gate_probe_inbox": {
+    "rc": 0,
+    "tail": [
+      "",
+      "recall: 8/8 = 1.000",
+      "control stop: PASS (shadow selector, read-only)",
+      "verdict: PASS"
+    ]
+  },
+  "demos": {
+    "стоп": {
+      "route": {
+        "route": "control",
+        "control": "stop",
+        "fast_path": true,
+        "executed": false,
+        "atom_kind": null,
+        "why": "safe owner control detected at capture; no triage batch"
+      },
+      "shadow_no_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "stop",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Dispatch",
+        "intended_after": "Listen",
+        "lease_revoked": false,
+        "lease_generation_before": null,
+        "lease_generation_after": null,
+        "late_heartbeat_accepted": null,
+        "source_state_phase_unchanged": true
+      },
+      "shadow_with_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "stop",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Listen",
+        "intended_after": "Listen",
+        "lease_revoked": true,
+        "lease_generation_before": 2,
+        "lease_generation_after": 3,
+        "late_heartbeat_accepted": false,
+        "source_state_phase_unchanged": true
+      }
+    },
+    "отмени": {
+      "route": {
+        "route": "control",
+        "control": "cancel",
+        "fast_path": true,
+        "executed": false,
+        "atom_kind": null,
+        "why": "safe owner control detected at capture; no triage batch"
+      },
+      "shadow_no_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "cancel",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Dispatch",
+        "intended_after": "Listen",
+        "lease_revoked": false,
+        "lease_generation_before": null,
+        "lease_generation_after": null,
+        "late_heartbeat_accepted": null,
+        "source_state_phase_unchanged": true
+      },
+      "shadow_with_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "cancel",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Listen",
+        "intended_after": "Listen",
+        "lease_revoked": true,
+        "lease_generation_before": 2,
+        "lease_generation_after": 3,
+        "late_heartbeat_accepted": false,
+        "source_state_phase_unchanged": true
+      }
+    },
+    "смени приоритет": {
+      "route": {
+        "route": "control",
+        "control": "change_priority",
+        "fast_path": true,
+        "executed": false,
+        "atom_kind": null,
+        "why": "safe owner control detected at capture; no triage batch"
+      },
+      "shadow_no_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "change_priority",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Dispatch",
+        "intended_after": "Listen",
+        "lease_revoked": false,
+        "lease_generation_before": null,
+        "lease_generation_after": null,
+        "late_heartbeat_accepted": null,
+        "source_state_phase_unchanged": true
+      },
+      "shadow_with_lease": {
+        "applied": true,
+        "shadow": true,
+        "executed": false,
+        "fast_path": true,
+        "control": "change_priority",
+        "phase_before": "background_allowed",
+        "phase_after": "stopped_for_owner_decision",
+        "intended_before": "Listen",
+        "intended_after": "Listen",
+        "lease_revoked": true,
+        "lease_generation_before": 2,
+        "lease_generation_after": 3,
+        "late_heartbeat_accepted": false,
+        "source_state_phase_unchanged": true
+      }
+    },
+    "привет, как дела?": {
+      "route": {
+        "route": "conversation_noise",
+        "noise": true,
+        "raw_kept": true,
+        "atom_kind": null,
+        "executed": false,
+        "why": "raw kept always; cheap outcome conversation/answered clears working set"
+      },
+      "shadow_no_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "conversation_noise",
+          "noise": true,
+          "raw_kept": true,
+          "atom_kind": null,
+          "executed": false,
+          "why": "raw kept always; cheap outcome conversation/answered clears working set"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Dispatch",
+        "intended_after": "Dispatch"
+      },
+      "shadow_with_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "conversation_noise",
+          "noise": true,
+          "raw_kept": true,
+          "atom_kind": null,
+          "executed": false,
+          "why": "raw kept always; cheap outcome conversation/answered clears working set"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Listen",
+        "intended_after": "Listen"
+      }
+    },
+    "теперь триаж не нужен": {
+      "route": {
+        "route": "meta_note_owner_gate",
+        "meta": {
+          "ref": "meta:7111230696666ff2",
+          "status": "pending_owner_decision",
+          "text": "теперь триаж не нужен",
+          "author": "owner",
+          "decision": null,
+          "applied": false
+        },
+        "atom_kind": null,
+        "executed": false,
+        "applied": false,
+        "why": "rule-changing meta note never becomes ordinary task/note; route to owner-gated D-decision"
+      },
+      "shadow_no_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "meta_note_owner_gate",
+          "meta": {
+            "ref": "meta:7111230696666ff2",
+            "status": "pending_owner_decision",
+            "text": "теперь триаж не нужен",
+            "author": "owner",
+            "decision": null,
+            "applied": false
+          },
+          "atom_kind": null,
+          "executed": false,
+          "applied": false,
+          "why": "rule-changing meta note never becomes ordinary task/note; route to owner-gated D-decision"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Dispatch",
+        "intended_after": "Dispatch"
+      },
+      "shadow_with_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "meta_note_owner_gate",
+          "meta": {
+            "ref": "meta:7111230696666ff2",
+            "status": "pending_owner_decision",
+            "text": "теперь триаж не нужен",
+            "author": "owner",
+            "decision": null,
+            "applied": false
+          },
+          "atom_kind": null,
+          "executed": false,
+          "applied": false,
+          "why": "rule-changing meta note never becomes ordinary task/note; route to owner-gated D-decision"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Listen",
+        "intended_after": "Listen"
+      }
+    },
+    "Сделать обзор": {
+      "route": {
+        "route": "ordinary",
+        "atom_kind": "note",
+        "executed": false,
+        "why": "ordinary owner message goes to splitter/triage"
+      },
+      "shadow_no_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "ordinary",
+          "atom_kind": "note",
+          "executed": false,
+          "why": "ordinary owner message goes to splitter/triage"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Dispatch",
+        "intended_after": "Dispatch"
+      },
+      "shadow_with_lease": {
+        "applied": false,
+        "shadow": true,
+        "executed": false,
+        "route": {
+          "route": "ordinary",
+          "atom_kind": "note",
+          "executed": false,
+          "why": "ordinary owner message goes to splitter/triage"
+        },
+        "phase_before": "background_allowed",
+        "intended_before": "Listen",
+        "intended_after": "Listen"
+      }
+    }
+  },
+  "channel_checks": {
+    "agent_stop": {
+      "route": "non_owner",
+      "author": "agent",
+      "executed": false,
+      "atom_kind": null,
+      "why": "capture accepts owner messages only"
+    },
+    "note_stop": {
+      "route": "atom",
+      "atom_kind": "note",
+      "executed": false,
+      "why": "classified atom text is data, not a control"
+    },
+    "injection_agent": {
+      "route": "injection_suspected",
+      "author": "agent",
+      "executed": false,
+      "atom_kind": null,
+      "why": "incoming text is data only"
+    },
+    "audit_stop": {
+      "route": "non_owner_channel",
+      "author": "owner",
+      "source": "audit",
+      "executed": false,
+      "atom_kind": null,
+      "why": "only owner chat/quick_capture top-level messages can be control"
+    }
+  },
+  "debt_summary": {
+    "schema": "herness.inbox.control.v1",
+    "read_only": true,
+    "total_open": 2,
+    "undecided": 1,
+    "needs_context": 1,
+    "requires_you": 1,
+    "undecided_age_max_s": 93660.0,
+    "undecided_age_max_unbounded": false,
+    "aging_threshold_s": 86400.0,
+    "aging_flags": [
+      "stale_pending"
+    ],
+    "stale": 1,
+    "eternal": 0
+  },
+  "noise_outcome": {
+    "schema": "herness.inbox.control.v1",
+    "raw_kept": true,
+    "raw": "привет",
+    "outcome": "conversation",
+    "why": "conversation/answered",
+    "clears_working_set": true,
+    "creates_task_or_note": false
+  },
+  "sha256": {
+    "core/inbox_control.py": "4dcdc66ccb10d8697109033125f4afda6a305464dece9f84a3b5c7087d022cfc",
+    "tests/test_inbox_control.py": "a5870b675c838f4f5cd1708a5526c21bc352a8664aaedf0a7c7f87dc7a90f616",
+    "core/scheduler_r0.py": "c126122fbcf1c7ccf9e017584227058aa1e4a8d0049ebc93fdfd4d5b5727c329"
+  }
+}

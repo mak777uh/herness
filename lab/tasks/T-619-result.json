@@ -1,0 +1,15 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "agent_note": "Research-only native metadata experiment; no change to current capture runtime, installed drivers or permissions.",
+  "agent_impact": "no",
+  "ui_note": "Own Windows DXGI calls only; no foreign app content, screenshots or display pixels written. C# runtime was interrupted by local interop errors.",
+  "reason": "PARTIAL hardware-interface stage. Final native hardware trace got S_OK for D3D11CreateDevice, CreateDXGIFactory1, EnumAdapter0, EnumOutput0, IDXGIOutput1.DuplicateOutput. AcquireNextFrame through hand-written vtable delegate ended0xC0000005 before any usable frame timing or rect counts. Zero measured frames/frame_size/timings; process code explicitly distinguished from HRESULT, no claim hardware unsupported/RDP/WGC tested/private screen capture. C# pure delegate self-test confirms only synthetic case. 3 metadata-validation tests green. Original experiment/draft runner not a validated timing library. Public report and minimal status/log/R0 tests committed+pushed92136603.",
+  "limitations": "Need supported managed DXGI wrapper/verified ABI and explicit timeouts; real20-50 frame loop, size, dirty/move rect geometry, release timings and WGC fallback unknown. Scratch native files include failed build snapshots not intended as reproducible validated probe.",
+  "evidence": [
+    {"kind":"test","ref":"lab/tasks/T-619-evidence/summary-tests.log","rc":0,"sha256":"c44be817e27f0720339fb770aebb34cd43f80562f3562c5ce48a9dfecb04c3ee"},
+    {"kind":"file","ref":"docs/nexus/AV-DXGI-PROBE-R0.md","sha256":"7753ff1f0338073762c51375e0ba67d1aa632cd7f4363e51e782dc6d202d524b"},
+    {"kind":"file","ref":"lab/tasks/T-619-evidence/trace-stage.log","sha256":"9f8f8950c2482b4adc6c59be794c98893e0777ef7805f8437730a007ce699efd"},
+    {"kind":"file","ref":"lab/tasks/T-619-evidence/T-619-status.json","sha256":"6ab57842ce6a96e14105a01273f952edcbfefdb18b597bda111cb8ce3ed14b98"}
+  ]
+}

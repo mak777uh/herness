@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "commit": "9acea6f2",
+  "reason": "Docs-only T-588 plain-Russian R3 quickstart: commands python -B tools/av_r3_pass.py, --tamper formula and source explain stdlib CSV→XLSX→independent gate; real PASS rc0 and both CONTRADICTED rc1 verified on physical non-aliased TEMP. Honest limits: no Office execution/calculation, no UIA, not arbitrary workbooks, forbidden flag is caller evidence. AgentView auxiliary. Local link/command/outcome checks rc0; README untouched/no deploy.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-R3-QUICKSTART-RU.md",
+      "sha256": "c45508916b30504696f7dcca1dcb8c889aebc30e0403a0ba64a53e1a900256c4"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-588-R3-QUICKSTART.md",
+      "sha256": "129c3fa3e184afc180ad428b8f6c7d4de4288af1379a418c0a56ec7f1322a2d6"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-588-evidence/check-links.txt",
+      "sha256": "e2ef84099502a557fcd9985c19c86e3573cea1632dd97a2f1f43a09ed50ef622",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-588-evidence/positive-physical.log",
+      "sha256": "f619832b73b879171ed9c7fc28c6416853748dc70e2831c05a6613fefe9daa27",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-588-evidence/formula-physical.log",
+      "sha256": "bdfec21eb6a713d3436c5c14c37e2ef50ad98a163e964f59e820080462367f20",
+      "rc": 1
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-588-evidence/source-physical.log",
+      "sha256": "032a4181ca9fb93d361a60b62dc559bb77c7cc27337889d097ab63815cd031e6",
+      "rc": 1
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-588-evidence/positive-shortpath.log",
+      "sha256": "79e35c1076fb1bec32104af3c4ca14e1df4964e61c2097166f53e7326893b925",
+      "rc": 1
+    }
+  ],
+  "limitations": "Docs/link check and manual replay of existing R3 three CLI outcomes only; no original T-579 test suite rerun, not live UI/UIA certification. Standard Windows temp alias can produce path-mismatch CONTRADICTED even with verify_goal PASS; documented and replayed with physical TEMP. No README/runtime/deploy changes.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only quickstart, файловый runtime и права не изменены.",
+  "ui_evidence": "Docs-only, no live UI or screenshots; CLI receipts/link checks only."
+}

@@ -1,0 +1,6 @@
+DXCamera instance already exists for device=0 output=0 backend=dxgi; returning existing instance. Delete the old object with `del obj` to recreate it with new parameters.
+DXCamera instance already exists for device=0 output=0 backend=dxgi; returning existing instance. Delete the old object with `del obj` to recreate it with new parameters.
+factory sig (device_idx: 'int' = 0, output_idx: 'int | None' = None, region: 'Region | None' = None, output_color: 'ColorMode' = 'RGB', max_buffer_len: 'int' = 8, backend: 'CaptureBackend' = 'dxgi', processor_backend: 'ProcessorBackend' = 'cv2') -> 'DXCamera'
+dup property <class 'dxcam.core.dxgi_duplicator.DXGIDuplicator'>
+latest (self, copy: 'bool' = True, with_timestamp: 'bool' = False) -> 'Frame | tuple[Frame, float] | None'
+xinput None None

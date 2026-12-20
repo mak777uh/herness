@@ -1,0 +1,82 @@
+{
+  "unittest_inbox_control": {
+    "rc": 0,
+    "tail": [
+      "Ran 20 tests in 0.015s",
+      "",
+      "OK"
+    ]
+  },
+  "regression_t370_inbox_r2": {
+    "rc": 0,
+    "tail": [
+      "Ran 36 tests in 0.035s",
+      "",
+      "OK"
+    ]
+  },
+  "regression_gate_probe_inbox": {
+    "rc": 0,
+    "tail": [
+      "",
+      "recall: 8/8 = 1.000",
+      "control stop: PASS (shadow selector, read-only)",
+      "verdict: PASS"
+    ]
+  },
+  "channel_checks": {
+    "agent_stop": {
+      "route": "non_owner",
+      "author": "agent",
+      "executed": false,
+      "atom_kind": null,
+      "why": "capture accepts owner messages only"
+    },
+    "note_stop": {
+      "route": "atom",
+      "atom_kind": "note",
+      "executed": false,
+      "why": "classified atom text is data, not a control"
+    },
+    "injection_agent": {
+      "route": "injection_suspected",
+      "author": "agent",
+      "executed": false,
+      "atom_kind": null,
+      "why": "incoming text is data only"
+    },
+    "audit_stop": {
+      "route": "non_owner_channel",
+      "author": "owner",
+      "source": "audit",
+      "executed": false,
+      "atom_kind": null,
+      "why": "only owner chat/quick_capture top-level messages can be control"
+    }
+  },
+  "debt_summary": {
+    "schema": "herness.inbox.control.v1",
+    "read_only": true,
+    "total_open": 2,
+    "undecided": 1,
+    "needs_context": 1,
+    "requires_you": 1,
+    "undecided_age_max_s": 93660.0,
+    "undecided_age_max_unbounded": false,
+    "aging_threshold_s": 86400.0,
+    "aging_flags": [
+      "stale_pending"
+    ],
+    "stale": 1,
+    "eternal": 0
+  },
+  "noise_outcome": {
+    "schema": "herness.inbox.control.v1",
+    "raw_kept": true,
+    "raw": "привет",
+    "outcome": "conversation",
+    "why": "conversation/answered",
+    "clears_working_set": true,
+    "creates_task_or_note": false
+  }
+}

@@ -1,0 +1,3 @@
+VIEW 1288642376 40 63 1250 500 [0, 89, 195]
+printwindow (1250, 500) ((0, 255), (0, 255), (0, 255)) {'method': 'printwindow', 'raw_rect': [1250, 500], 'calls': [{'attempt': 1, 'returned': True, 'last_error': 0}], 'returned': True, 'raw_sha256': 'fa67589a2399ec46cbdf761730c9799d1ed98d9ed644a27b62fa7bbb1a90e7b9'}
+bitblt (1250, 500) ((0, 0), (0, 0), (0, 0)) {'method': 'bitblt', 'raw_rect': [1250, 500], 'calls': [{'attempt': 1, 'returned': True, 'last_error': 0}], 'source_offset': [0, 0], 'returned': True, 'raw_sha256': '382ec408afd51de29f84bd9d5b43cdfebe2f89532950e0259fdfb2271894b6de'}

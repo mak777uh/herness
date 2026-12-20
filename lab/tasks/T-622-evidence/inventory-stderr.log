@@ -1,0 +1,20 @@
+Add-Type : c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(12) : Наиболее подходящий перегруженный метод для "System.Ru
+ntime.InteropServices.Marshal.ReadIntPtr(object, int)" имеет несколько недопустимых аргументов
+c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(11) :  static string Name(IntPtr o,int slot){IntPtr p=IntPtr.Zero;try{i
+nt h=((FnText)Del<FnText>(o,slot))(o,out p);if(h>=0&&p!=IntPtr.Zero)try{return Marshal.PtrToStringUni(p);}finally{Marsh
+al.Release(p);}return "unavailable hr="+h.ToString("X8");}catch(Exception e){return "metadata_error "+e.GetType().Name;
+}}
+c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(12) : >>>  static int[] Desc(IntPtr o,uint idx,int off){IntPtr p=Marsha
+l.AllocHGlobal(300);for(int k=0;k<75;k++)Marshal.WriteInt32(p,k*4,0);try{int hr=((ReadDesc)Marshal.GetDelegateForFuncti
+onPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(o),idx*IntPtr.Size),typeof(ReadDesc)))(o,p);return new int[]{hr,Marshal
+.ReadInt32(p,off),Marshal.ReadInt32(p,off+4),Marshal.ReadInt32(p,off+8),Marshal.ReadInt32(p,off+12)};}finally{Marshal.F
+reeHGlobal(p);}}
+c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(13) :  [UnmanagedFunctionPointer(CallingConvention.StdCall)]delegate in
+t ReadDesc(IntPtr self,IntPtr buf);
+At line:3 char:1
++ Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path 'C:\111\h ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 

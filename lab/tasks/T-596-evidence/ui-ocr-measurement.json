@@ -1,0 +1,265 @@
+{
+  "schema": "agentview.ocr-ui-probe.r0",
+  "status": "MEASURED_OWN_TK_CAPTURE",
+  "allowed_process": 23836,
+  "scope": "only a disposable own Tk Toplevel. Only its handle sourced from root.winfo_id is passed to capture; transient visible during own grid/layout; no input injection or real application. Window title is an Tk caption, not part of client pixels.",
+  "native_window": {
+    "title": "AV OCR probe",
+    "label": "Export saved. Invoice 2026.",
+    "button": "Save",
+    "root_pid": 23836,
+    "hwnd": 16854186,
+    "session_id": 1,
+    "tk_version": "8.6.15",
+    "dpi": 96,
+    "size_at_capture": [
+      640,
+      204
+    ],
+    "root_screen": [
+      40,
+      63
+    ],
+    "label_class": "Label",
+    "button_class": "Button",
+    "label_widget": "Export saved. Invoice 2026.",
+    "button_widget": "Save",
+    "title_widget": "AV OCR probe",
+    "font_actual": "{Segoe UI} 22 bold",
+    "button_bbox_xywh": [
+      24,
+      112,
+      57,
+      39
+    ],
+    "label_bbox_pixels_nonempty_dark": 0
+  },
+  "reference": {
+    "title": "AV OCR probe",
+    "label": "Export saved. Invoice 2026.",
+    "button": "Save",
+    "label_reference": "Export saved. Invoice 2026.",
+    "all_visible_text_reference": "AV OCR probe Export saved. Invoice 2026. Save"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_version": "tesseract v5.4.0.20240606",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "eng_tessdata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "cli_arguments": [
+      "stdout",
+      "-l",
+      "eng",
+      "--oem",
+      "3",
+      "--psm",
+      "3"
+    ],
+    "normalization": "none",
+    "timeout_s": 60
+  },
+  "timing_scope": "per invocation includes native CLI Popen+communicate, excludes engine/Pillow startup, warmup, PNG hashing, pre-open, image capture/rendering.",
+  "methods": {
+    "printwindow": {
+      "capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          640,
+          204
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "b73c29a169ab55fdc6e9c801dd8de8aae3b44b3ec1fbe84a28ddae5c5b8dd892",
+        "rgb_extrema": [
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ]
+        ],
+        "channel_mean": [
+          231.7219,
+          236.6738,
+          241.8238
+        ],
+        "uniform": false,
+        "distinct_rgb_values": 522
+      },
+      "output": {
+        "file": "ui-printwindow.png",
+        "sha256": "694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1",
+        "width": 640,
+        "height": 204
+      },
+      "measurements": [
+        {
+          "repeat": 1,
+          "ms": 163.6856,
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "metrics": {
+            "label": {
+              "cer": 0.37037037037037035,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 10,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 8.25,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 33,
+              "normalization": "none"
+            },
+            "all_visible_text": {
+              "cer": 0.4222222222222222,
+              "character_bag_recall": 0.6888888888888889,
+              "whitespace_word_bag_recall": 0.625,
+              "edit_distance_codepoints": 19,
+              "normalization": "none"
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "ms": 164.3055,
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "metrics": {
+            "label": {
+              "cer": 0.37037037037037035,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 10,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 8.25,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 33,
+              "normalization": "none"
+            },
+            "all_visible_text": {
+              "cer": 0.4222222222222222,
+              "character_bag_recall": 0.6888888888888889,
+              "whitespace_word_bag_recall": 0.625,
+              "edit_distance_codepoints": 19,
+              "normalization": "none"
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "ms": 153.8135,
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "metrics": {
+            "label": {
+              "cer": 0.37037037037037035,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 10,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 8.25,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 33,
+              "normalization": "none"
+            },
+            "all_visible_text": {
+              "cer": 0.4222222222222222,
+              "character_bag_recall": 0.6888888888888889,
+              "whitespace_word_bag_recall": 0.625,
+              "edit_distance_codepoints": 19,
+              "normalization": "none"
+            }
+          }
+        },
+        {
+          "repeat": 4,
+          "ms": 170.3945,
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "metrics": {
+            "label": {
+              "cer": 0.37037037037037035,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 10,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 8.25,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 33,
+              "normalization": "none"
+            },
+            "all_visible_text": {
+              "cer": 0.4222222222222222,
+              "character_bag_recall": 0.6888888888888889,
+              "whitespace_word_bag_recall": 0.625,
+              "edit_distance_codepoints": 19,
+              "normalization": "none"
+            }
+          }
+        },
+        {
+          "repeat": 5,
+          "ms": 165.648,
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "metrics": {
+            "label": {
+              "cer": 0.37037037037037035,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 10,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 8.25,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 33,
+              "normalization": "none"
+            },
+            "all_visible_text": {
+              "cer": 0.4222222222222222,
+              "character_bag_recall": 0.6888888888888889,
+              "whitespace_word_bag_recall": 0.625,
+              "edit_distance_codepoints": 19,
+              "normalization": "none"
+            }
+          }
+        }
+      ],
+      "timing_samples_note": "same captured file, sequential warmups, per-repeat invocation time. OCR text checked as raw stdout.",
+      "stderr_sample": "Estimating resolution as 269\r\n",
+      "capture_status": "MEASURED",
+      "summary": {
+        "n": 5,
+        "min_ms": 153.8135,
+        "median_ms": 164.3055,
+        "max_ms": 170.3945,
+        "unique_raw_outputs": [
+          "Export saved. Invoice 2026.\n\nSave\n"
+        ]
+      }
+    }
+  },
+  "limitations": "Reads one own standard Tk window on an interactive console, no real app/UIA/dpi matrix/runtime coverage; whitespace/control chars count as edits and absent title/button is not a universal recall guarantee. Grayscale/normalized comparison not performed; no title claim without OCR samples."
+}

@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_ocr_root_fresh.py", line 94, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "C:\111\herness\tools\av_ocr_root_fresh.py", line 93, in main
+    return paint_main(a) if a.paint else run(a)
+                                         ~~~^^^
+  File "C:\111\herness\tools\av_ocr_root_fresh.py", line 57, in run
+    p=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=45);line=p.stdout.decode('utf8','replace').strip();assert p.returncode==0 and line.startswith('OWN_RENDER='),('OWN_RENDER_FAILED',tag,p.returncode,line,p.stderr.decode('utf8','replace')[:280]);row['render']=json.loads(line[len('OWN_RENDER='):]);save()
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 1665, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe', '-B', 'C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tools\\av_ocr_root_fresh.py', '--tag', 'native1.0_Segoe20_light', '--scale', '1.0', '--family', 'Segoe UI', '--size', '20', '--theme', 'light', '--repeats', '5', '--warmups', '0', '--image', 'lab\\tasks\\T-608-evidence\\fresh-dpi\\native1.0_Segoe20_light', '--engine', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe', '--include-temp', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t580-ocr', '--dwell', '.22', '--output', 'lab\\tasks\\T-608-evidence\\fresh-dpi']' timed out after 45 seconds

@@ -1,0 +1,2 @@
+suite: OK; rc=0 -- tests.test_t484_network_bridge
+SUMMARY suite_count=1 suites_ok=1 suites_failed=0 ran=9 passed=9 failed=0 errors=0 skipped=0 ok=true

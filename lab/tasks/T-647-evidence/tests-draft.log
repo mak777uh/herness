@@ -1,0 +1,208 @@
+test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final (tests.test_av_shell_view.ViewProjection.test_01_retained_t635_journal_reconstructs_two_observed_revisions_and_matches_final) ... ok
+test_02_see_keeps_id_rect_source_conf_focus_flags_and_projects_no_new_semantics (tests.test_av_shell_view.ViewProjection.test_02_see_keeps_id_rect_source_conf_focus_flags_and_projects_no_new_semantics) ... ERROR
+test_03_exact_snapshot_matches_raw_structural_fields_and_has_no_fake_default_role (tests.test_av_shell_view.ViewProjection.test_03_exact_snapshot_matches_raw_structural_fields_and_has_no_fake_default_role) ... ERROR
+test_04_delta_only_changed_row_no_unchanged_id_text_and_exact_keyed_replay (tests.test_av_shell_view.ViewProjection.test_04_delta_only_changed_row_no_unchanged_id_text_and_exact_keyed_replay) ... ERROR
+test_05_same_elements_with_only_new_revision_change_has_empty_terminal_delta (tests.test_av_shell_view.ViewProjection.test_05_same_elements_with_only_new_revision_change_has_empty_terminal_delta) ... ERROR
+test_06_delta_moved_and_flag_changed_uses_same_eid_no_copy_of_unchanged_rows (tests.test_av_shell_view.ViewProjection.test_06_delta_moved_and_flag_changed_uses_same_eid_no_copy_of_unchanged_rows) ... ERROR
+test_07_brief_under_499_bytes_exact_labels_count_no_drop_and_explicit_omission (tests.test_av_shell_view.ViewProjection.test_07_brief_under_499_bytes_exact_labels_count_no_drop_and_explicit_omission) ... ok
+test_08_utf8_budget_accounts_multibyte_text_not_only_len_unicode (tests.test_av_shell_view.ViewProjection.test_08_utf8_budget_accounts_multibyte_text_not_only_len_unicode) ... FAIL
+test_09_protocol_is_line_based_unknown_or_missing_revision_and_control_input_rejected (tests.test_av_shell_view.ViewProjection.test_09_protocol_is_line_based_unknown_or_missing_revision_and_control_input_rejected) ... ERROR
+test_10_act_is_an_inert_intent_not_input_or_confirmation_and_does_not_mutate_observation (tests.test_av_shell_view.ViewProjection.test_10_act_is_an_inert_intent_not_input_or_confirmation_and_does_not_mutate_observation) ... ERROR
+test_11_alias_or_duplicate_eids_rejected_and_view_comments_do_not_alter_text (tests.test_av_shell_view.ViewProjection.test_11_alias_or_duplicate_eids_rejected_and_view_comments_do_not_alter_text) ... ERROR
+test_12_unsupported_state_malformed_trace_final_header_does_not_silently_guess (tests.test_av_shell_view.ViewProjection.test_12_unsupported_state_malformed_trace_final_header_does_not_silently_guess) ... FAIL
+test_13_cli_and_jsonl_evidence_work_without_capture_in_empty_tmp (tests.test_av_shell_view.ViewProjection.test_13_cli_and_jsonl_evidence_work_without_capture_in_empty_tmp) ... ok
+test_14_ratio_is_view_to_view_projection_and_not_raw_report_byte_comparison (tests.test_av_shell_view.ViewProjection.test_14_ratio_is_view_to_view_projection_and_not_raw_report_byte_comparison) ... ERROR
+
+======================================================================
+ERROR: test_02_see_keeps_id_rect_source_conf_focus_flags_and_projects_no_new_semantics (tests.test_av_shell_view.ViewProjection.test_02_see_keeps_id_rect_source_conf_focus_flags_and_projects_no_new_semantics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 27, in test_02_see_keeps_id_rect_source_conf_focus_flags_and_projects_no_new_semantics
+    s=material('b',"Save [x] — fine" ,x=12,y=40,**{'enabled':True,'selected':True,'focused':True,'conf':.92});txt=v.see(s);self.assertIn('focus=b',txt);self.assertIn('SHELL — retained observation',txt);row=txt.splitlines()[3];self.assertIn('[b] @(12,40) text enabled selected — Save [x] — fine | 120x32 ocr_simulated c=0.920',row);self.assertNotIn('contract_id',row);self.assertIn('[role]',v.see(material('role','text')));self.assertIn('no inference',v.see.__doc__.lower()) if False else None
+                                                                                                                  ~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 67, in see
+    return 'SHELL — retained observation view, not a live desktop\n'+_plain(state)
+                                                                     ~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_03_exact_snapshot_matches_raw_structural_fields_and_has_no_fake_default_role (tests.test_av_shell_view.ViewProjection.test_03_exact_snapshot_matches_raw_structural_fields_and_has_no_fake_default_role)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 30, in test_03_exact_snapshot_matches_raw_structural_fields_and_has_no_fake_default_role
+    source=material('n','ready',rev=7,conf=.73);one=v._snapshot(source);self.assertEqual(one['rev'],7);self.assertEqual(one['elements'][0]['conf'],.73);visible=v._plain(source);parsed=v.terminal.parse_screen(visible);self.assertEqual(parsed['elements']['n']['text'],'ready');self.assertEqual(parsed['elements']['n']['rect_px'],[0,0,120,32]);self.assertEqual(parsed['elements']['n']['conf'],.73);self.assertEqual(parsed['rev'],7);self.assertNotIn('elements',[]);self.assertEqual(one['source'],'ocr')
+                                                                                                                                                                ~~~~~~~~^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_04_delta_only_changed_row_no_unchanged_id_text_and_exact_keyed_replay (tests.test_av_shell_view.ViewProjection.test_04_delta_only_changed_row_no_unchanged_id_text_and_exact_keyed_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 32, in test_04_delta_only_changed_row_no_unchanged_id_text_and_exact_keyed_replay
+    a=material('change','Before');a['elements'].append(material('same','Untouched')['elements'][0]);a['elements'].append(material('gone','Removed')['elements'][0]);b=copy.deepcopy(a);b['rev']=3;b['elements'][0]['text']='After';b['elements'].pop();b['elements'].append(material('new','Added')['elements'][0]);d=v.delta(a,b);self.assertIn('~set change ',d);self.assertIn('~del gone',d);self.assertIn('~add new ',d);self.assertNotIn('[same]',d);self.assertNotIn('Untouched',d);self.assertNotIn('Removed',d);self.assertEqual(v.terminal.replay_delta(v.terminal.parse_screen(v._plain(a)),d),v.terminal.render_screen(v.terminal._from_input({'rev':3,'focus':'-', 'elements':[dict(e,role=e.get('role','element')) for e in v._snapshot(b)['elements']]})));self.assertEqual(d.count('~set'),1)
+                                                                                                                                                                                                                                                                                                                      ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in delta
+    d=terminal.render_delta(patch_body(a),patch_body(b))
+                            ~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 75, in patch_body
+    base=terminal.parse_screen(_plain(s));values=[dict(e,role=e.get('role','element')) for e in base['elements'].values()]
+                               ~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_05_same_elements_with_only_new_revision_change_has_empty_terminal_delta (tests.test_av_shell_view.ViewProjection.test_05_same_elements_with_only_new_revision_change_has_empty_terminal_delta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 34, in test_05_same_elements_with_only_new_revision_change_has_empty_terminal_delta
+    a=material('one','unchanged');b=copy.deepcopy(a);b['rev']=18;self.assertEqual(v.delta(a,b),'');self.assertIn('rev=18',v.see(b));self.assertNotIn('rev=18',v.see(a));self.assertEqual(v.brief(a).count('=unchanged'),1)
+                                                                                  ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in delta
+    d=terminal.render_delta(patch_body(a),patch_body(b))
+                            ~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 75, in patch_body
+    base=terminal.parse_screen(_plain(s));values=[dict(e,role=e.get('role','element')) for e in base['elements'].values()]
+                               ~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_06_delta_moved_and_flag_changed_uses_same_eid_no_copy_of_unchanged_rows (tests.test_av_shell_view.ViewProjection.test_06_delta_moved_and_flag_changed_uses_same_eid_no_copy_of_unchanged_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 36, in test_06_delta_moved_and_flag_changed_uses_same_eid_no_copy_of_unchanged_rows
+    a=material('f','same',enabled=True,selected=False);b=material('f','same',x=30,y=70,enabled=False,selected=True,focused=True);d=v.delta(a,b);self.assertEqual(d.count('~set f '),1);self.assertIn('@(30,70)',d);self.assertIn('disabled selected',d);self.assertNotIn('@(0,0)',d);self.assertIn('focus=f',v.see(b));self.assertEqual(v.terminal.replay_delta(v.terminal.parse_screen(v._plain(a)),d),v.terminal.render_screen(v.terminal._from_input({'rev':2,'focus':'f','elements':[dict(e,role=e.get('role','element')) for e in v._snapshot(b)['elements']]})))
+                                                                                                                                   ~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 77, in delta
+    d=terminal.render_delta(patch_body(a),patch_body(b))
+                            ~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 75, in patch_body
+    base=terminal.parse_screen(_plain(s));values=[dict(e,role=e.get('role','element')) for e in base['elements'].values()]
+                               ~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_09_protocol_is_line_based_unknown_or_missing_revision_and_control_input_rejected (tests.test_av_shell_view.ViewProjection.test_09_protocol_is_line_based_unknown_or_missing_revision_and_control_input_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 47, in test_09_protocol_is_line_based_unknown_or_missing_revision_and_control_input_rejected
+    h={2:v._snapshot(material('b','ready'))};self.assertEqual(v.command(' brief 2 ',h),v.brief(h[2]));self.assertIn('rev=2',v.command('see 2',h));self.assertEqual(v.command('brief',h),v.brief(h[2]));self.assertEqual(v.command('delta 2 2',h),'');self.assertEqual(v.command('act 2 b click',h),'act 2 b click | intent only; not an authorization or execution receipt\n')
+                                                                                                                            ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 177, in command
+    return see(history[ks[0]]) if parts[0]=='see' else (delta(history[ks[0]],history[ks[1]]) if parts[0]=='delta' else brief(history[ks[0]]))
+           ~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 67, in see
+    return 'SHELL — retained observation view, not a live desktop\n'+_plain(state)
+                                                                     ~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_10_act_is_an_inert_intent_not_input_or_confirmation_and_does_not_mutate_observation (tests.test_av_shell_view.ViewProjection.test_10_act_is_an_inert_intent_not_input_or_confirmation_and_does_not_mutate_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 51, in test_10_act_is_an_inert_intent_not_input_or_confirmation_and_does_not_mutate_observation
+    a=material('b','ready',enabled=True);before=copy.deepcopy(a);self.assertTrue(v.command('act 2 b click',{2:a}).startswith('act 2 b click | intent only'));self.assertEqual(v.see(a),v.see(before));self.assertEqual(v.command('brief 2',{2:a}),v.brief(a));self.assertEqual(a,before)
+                                                                                                                                                                              ~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 67, in see
+    return 'SHELL — retained observation view, not a live desktop\n'+_plain(state)
+                                                                     ~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_11_alias_or_duplicate_eids_rejected_and_view_comments_do_not_alter_text (tests.test_av_shell_view.ViewProjection.test_11_alias_or_duplicate_eids_rejected_and_view_comments_do_not_alter_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 55, in test_11_alias_or_duplicate_eids_rejected_and_view_comments_do_not_alter_text
+    b=material('e','x | y — z ]');self.assertIn('x | y — z ]',v.see(b));self.assertIn('x | y — z ]',v.brief(b));self.assertIn('~set e ',v.delta(material('e','old'),b))
+                                                              ~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 67, in see
+    return 'SHELL — retained observation view, not a live desktop\n'+_plain(state)
+                                                                     ~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+ERROR: test_14_ratio_is_view_to_view_projection_and_not_raw_report_byte_comparison (tests.test_av_shell_view.ViewProjection.test_14_ratio_is_view_to_view_projection_and_not_raw_report_byte_comparison)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 70, in test_14_ratio_is_view_to_view_projection_and_not_raw_report_byte_comparison
+    a=material('b','ready',rev=2);raw=json.dumps(a,ensure_ascii=False,separators=(',',':'));self.assertGreater(len(raw.encode('utf8')),len(v.see(a).encode('utf8')));self.assertLessEqual(len(v.brief(a).encode('utf8')),499);self.assertEqual(len(v.delta(a,a)),0);self.assertLessEqual((len(json.dumps({'phase':'initial','frame':0,'events':[]}))),1025) if False else None
+                                                                                                                                           ~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 67, in see
+    return 'SHELL — retained observation view, not a live desktop\n'+_plain(state)
+                                                                     ~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 61, in _plain
+    try:return terminal.render_screen(_terminal_state(s))
+                                      ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_view.py", line 51, in _terminal_state
+    if source not in ('ocr','ocr_simulated','oracle_simulated_fallback'):raise ViewError('unsupported source projection')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_view.ViewError: unsupported source projection
+
+======================================================================
+FAIL: test_08_utf8_budget_accounts_multibyte_text_not_only_len_unicode (tests.test_av_shell_view.ViewProjection.test_08_utf8_budget_accounts_multibyte_text_not_only_len_unicode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 45, in test_08_utf8_budget_accounts_multibyte_text_not_only_len_unicode
+    self.assertGreater(len(v.brief(a,499)),len(b));self.assertIn('view r3 1 bands',b);self.assertIn('+1 omitted',b)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 53 not greater than 53
+
+======================================================================
+FAIL: test_12_unsupported_state_malformed_trace_final_header_does_not_silently_guess (tests.test_av_shell_view.ViewProjection.test_12_unsupported_state_malformed_trace_final_header_does_not_silently_guess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_view.py", line 57, in test_12_unsupported_state_malformed_trace_final_header_does_not_silently_guess
+    with self.assertRaises(v.ViewError):v.evidence_history(EVENTS,REPORT) if False else v.derive_order([])
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: ViewError not raised
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.246s
+
+FAILED (failures=2, errors=9)

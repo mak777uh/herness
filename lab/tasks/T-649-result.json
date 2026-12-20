@@ -1,0 +1,42 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "909cd08b",
+  "reason": "T-649 attempted one bounded integrated rewrite of view envelope. New view-side adapter intended to unpeel only exact banner; changed CLI see2=325B rc0,brief2=113B rc0. 15 tests run:6 pass,3 fail,6 error. Delta1→2 CLI rc2: body header revision mismatch; new expected-rev check compares old input header to new rev. No corrected replay contract claimed. Common terminal remains strict unchanged. Prior 143B rendering from T-647 preserved; not established as green current full contract. WIP honest partial.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_view.py",
+      "sha256": "9289c7ea9655fd183c78f51f01c8f40b81a3ab91b917eb52e5701729694efea6"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_view.py",
+      "sha256": "ad306728f5d148d83817cf33867ac1746ddea26f1eac89b4a3d5c72a8f36cdd9"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-649-evidence/tests.log",
+      "sha256": "30d5edfc1fa948c65fcd6620b947037baee626eb782ceeae3118c6b543bd0e81",
+      "rc": 1
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-649-evidence/cli-evidence.json",
+      "sha256": "2793b732c6f16ec49ec57129f461b45b56447f6003567951bb2665892f32b643"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-649-view-patch-fix.md",
+      "sha256": "62a7cf65640b3ba0b234fe4fd4ae771ab452590d6d5d50f21994b5d5a6ea5a0d"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-AGENT-VIEW-R0.md",
+      "sha256": "1f5af0a3bf679fb75b2f335d8c1a269bf104e4bfeeed2ecaa33e66b48b21a9eb"
+    }
+  ],
+  "limitations": "PARTIAL, T-649 delta fix not accepted: actual view CLI delta and full test gate red. Offline T-635 only; T-636 lacks same ID-state export. No new live UI/LLM. Rough ceil(codepoints/4) not tokenizer or proof of LLM understanding. Need split old-revision check vs new result then rerun suite without loosening.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: офлайн-просмотр сохранённых данных; системный ввод и реальные окна не менялись.",
+  "ui_evidence": "No live capture/actions. Retained T-635 OCR/text projected to text; actual see/brief outputs and red delta evidence preserved."
+}

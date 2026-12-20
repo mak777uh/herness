@@ -1,0 +1,8 @@
+test_alias_unknown_canonical_detected (__main__.T443.test_alias_unknown_canonical_detected) ... ok
+test_clean_state_with_fresh_dispatch_no_issues (__main__.T443.test_clean_state_with_fresh_dispatch_no_issues) ... ok
+test_detects_duplicate_collision_unknown_question_stale_dispatch (__main__.T443.test_detects_duplicate_collision_unknown_question_stale_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.105s
+
+OK

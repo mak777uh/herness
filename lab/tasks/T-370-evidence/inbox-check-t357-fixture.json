@@ -1,0 +1,46 @@
+{
+  "schema": "herness.gtd.r1",
+  "ok": true,
+  "problems": [],
+  "items": {
+    "in-357-task1": "new",
+    "in-357-note1": "triaged",
+    "in-357-task2": "new",
+    "in-357-note2": "triaged",
+    "in-357-quick": "new"
+  },
+  "last_decision": {
+    "in-357-note1": 0,
+    "in-357-note2": 1
+  },
+  "undecided": [
+    "in-357-task1",
+    "in-357-task2",
+    "in-357-quick"
+  ],
+  "needs_context": [],
+  "metrics": {
+    "layout": "envelopes",
+    "undecided_age_max": 17400.0,
+    "undecided_age_max_infinite": false,
+    "raw_total": 2,
+    "atoms_total": 5,
+    "decisions_total": 2,
+    "orphan": 0,
+    "orphan_decisions": 0,
+    "lost_raw": 0,
+    "fallback_atoms": 0,
+    "fallback_share": 0.0,
+    "needs_context": 0,
+    "needs_context_share": 0.0,
+    "undecided": 3,
+    "uncovered_raw": 0,
+    "legacy_layout": false,
+    "pending_threshold_s": 86400.0,
+    "decided_items": 2,
+    "max_age_s": 86400.0
+  },
+  "file": "lab\\tasks\\T-357-evidence\\fixture-gtd-r1-t357.json",
+  "sha256": "ba663ca7ee8a39779e31d9d097ab6827c756ea22938907224713f6f9a573029a",
+  "read_only": true
+}

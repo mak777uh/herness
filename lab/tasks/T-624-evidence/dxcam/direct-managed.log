@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import dxcam,time; f=dxcam.create(output_color='RGB'); print('FACTORY',type(f),type(f)._DUPLICATOR,type(f)._DUPLICATOR.__module__); print('GRAB method',f.grab.__code__.co_varnames); t=time.perf_counter_ns();
+                                                                                   ^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'DXCamera' has no attribute '_DUPLICATOR'

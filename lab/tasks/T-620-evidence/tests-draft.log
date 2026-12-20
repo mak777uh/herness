@@ -1,0 +1,26 @@
+..FE...........
+======================================================================
+ERROR: test_04_duplicate_or_missing_ids_rejected_and_no_unlabeled_text_lost (tests.test_av_screen_terminal.TerminalScreen.test_04_duplicate_or_missing_ids_rejected_and_no_unlabeled_text_lost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_terminal.py", line 37, in test_04_duplicate_or_missing_ids_rejected_and_no_unlabeled_text_lost
+    txt=t.render_screen(state({'x':item('x','[] — | literal'),'y':item('y','[] dup',role='button enabled')}));got=t.parse_screen(txt);self.assertEqual(got['elements']['x']['text'],'[] — | literal');self.assertEqual(len(got['elements']),2);self.assertEqual(got['elements']['y']['role'],'button enabled')
+                                                                                                                  ~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_screen_terminal.py", line 185, in parse_screen
+    if flags.count('enabled') + flags.count('disabled') > 1 or flags.count('selected')+flags.count('unselected')>1: raise TerminalInput('duplicate optional attrs')
+                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_screen_terminal.TerminalInput: duplicate optional attrs
+
+======================================================================
+FAIL: test_03_mirror_cells_supported_as_same_state_and_window_rect_positive_bounds (tests.test_av_screen_terminal.TerminalScreen.test_03_mirror_cells_supported_as_same_state_and_window_rect_positive_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_terminal.py", line 30, in test_03_mirror_cells_supported_as_same_state_and_window_rect_positive_bounds
+    data={'cells':{'name':item('name','Name: Ada',16,56,'input',conf=1.0),'agree':item('agree','Agree: checked',16,16,'checkbox',conf=1.0)},'events_seq':3,'ts':0,'actions':2};txt=t.render_screen(data);self.assertEqual(len(txt.splitlines()),3);self.assertTrue(txt.startswith('screen rev=3'));self.assertIn('[name] @(16,56) input — Name: Ada',txt);self.assertIn('',txt) if False else None
+                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '[name] @(16,56) input — Name: Ada' not found in 'screen rev=3 cursor=- focus=- opaque=0 simulated=1\n[agree] @(16,16) checkbox enabled — Agree: checked | 80x24 ocr_simulated c=1.000\n[name] @(16,56) input enabled — Name: Ada | 80x24 ocr_simulated c=1.000\n'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.174s
+
+FAILED (failures=1, errors=1)

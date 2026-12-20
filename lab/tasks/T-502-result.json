@@ -1,0 +1,42 @@
+{
+  "verdict": "PASS",
+  "task": "T-502",
+  "reason": "T-450a core-cache slice: added core/web_cache_core.py (herness.web-cache.core.v1) implementing deterministic TTL/digest/roundtrip with opaque caller-supplied wc1-<64hex> keys, trusted UTC clock, freshness/validate, locked append/read and corrupt-line isolation; tests/test_t502_web_cache_core.py 10 test methods OK in temp dirs with no network. T-450 parent core/web_cache.py and its tests untouched (8/8 regression OK). Commit f4693c6a adds only the two new files.",
+  "limitations": "Does not replace or rewrite T-450 core/web_cache.py; not wired into web_search_pipeline or runtime/CLI. Scrub/PII/path normalization is explicitly out of scope and remains T-450 heuristic; core requires already privacy-safe opaque keys and stores caller payloads as-is. Core schema herness.web-cache.core.v1 differs from T-450 herness.web-cache.v1 (cross-format records rejected). Advisory locks only, no lock timeout/daemon; unterminated JSONL tail blocks appends by design. No live network, no performance benchmark beyond 4x40 append test.",
+  "agent_impact": "no",
+  "agent_note": "Не влияет: additive opt-in backend helper; существующие модули не менялись.",
+  "evidence": [
+    {
+      "kind": "file",
+      "sha256": "7007494a44088015b702c04ff9625764170b03579f4a2327592519e5307110cd",
+      "ref": "core/web_cache_core.py"
+    },
+    {
+      "kind": "file",
+      "sha256": "a305376a806ef32032302b9c8c41b605cf7e6db793ff285fd4d4a81c3a9c50ac",
+      "ref": "tests/test_t502_web_cache_core.py"
+    },
+    {
+      "kind": "report",
+      "sha256": "6beafa1b579d6990629508463bebb8e2cfcce7fd65013cb69bb38faf306d6ab3",
+      "rc": 0,
+      "ref": "lab/tasks/T-502-evidence/test_t502_core.log"
+    },
+    {
+      "kind": "report",
+      "sha256": "7185bc8890f344c791392cafc36293ec440128754aef7153187d8632e051b6c4",
+      "rc": 0,
+      "ref": "lab/tasks/T-502-evidence/test_t450_regression.log"
+    },
+    {
+      "kind": "report",
+      "sha256": "4e4f1cd373e45fba9ce87908946965a5c8617bb3167792232e85bbd90e9f51bc",
+      "ref": "lab/reports/T-502-web-cache-core-split.md"
+    },
+    {
+      "kind": "file",
+      "sha256": "e99ac48afeddc79ad0fa739ed5681cadc736a2cfbdcc3d7ec2b2fdcf8b9abfe9",
+      "ref": "lab/tasks/T-502-evidence/commit.txt"
+    }
+  ]
+}

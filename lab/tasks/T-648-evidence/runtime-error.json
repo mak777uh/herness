@@ -1,0 +1,55 @@
+{
+  "err": [
+    "Traceback (most recent call last):\n  File \"C:\\111\\herness\\tools\\av_sequence_runtime.py\", line 53, in main\n    settle(180);boot=begin_and_if_action('0-actual-idle',70);assert boot['action']=='Next';r.update_idletasks();r.update()\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\111\\herness\\tools\\av_sequence_runtime.py\", line 51, in begin_and_if_action\n    op=inv(act);op['authorized_from_token']=ob.token;ev['action_receipt']=op;ev['after_previous_click_through_action_end_ms']=(time.perf_counter_ns()-start)/1e6\n  File \"C:\\111\\herness\\tools\\av_sequence_runtime.py\", line 45, in inv\n    b=buttons[action];assert b.cget('state')=='normal';a=time.perf_counter_ns();b.invoke();c=time.perf_counter_ns();return {'at_ns':a,'invoke_ms':(c-a)/1e6,'button':action}\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  ],
+  "state": {
+    "stage": 0,
+    "clicks": [],
+    "wrong": [],
+    "busy_next": true,
+    "busy_finish": true,
+    "busy_end_ns": 0
+  },
+  "shots": [
+    {
+      "token": 1,
+      "tag": "0-actual-idle",
+      "capture_ms": 9.0835,
+      "ocr_ms": 173.4368,
+      "ocr_text": "Idle",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Idle",
+        "reason": "recognized"
+      },
+      "model_stage": 0,
+      "target_owner_abs": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "own_button_states_at_observe": {
+        "Next": "disabled",
+        "Finish": "disabled"
+      },
+      "pure_observation_ms": 200.6402,
+      "digest": "a75f6eb7579dc38f5068922206891584ae7fc42d242bd5a5c1052df17f4931f5"
+    }
+  ],
+  "events": [
+    {
+      "tag": "0-actual-idle",
+      "observation_token": 1,
+      "state": "Idle",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 200.6402,
+      "after_previous_click_to_verified_decision_ms": 283.1105
+    }
+  ]
+}

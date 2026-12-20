@@ -1,0 +1,71 @@
+5.1.26100.10248
+STA
+C:\Windows\System32\UIAutomationCore.dll size=4300800 version=7.2.26100.8875 (WinBuild.160101.0800) hash=700b3a777365185a749b962f91b6fc5b0a7a81161980c39d5a9c71a8384fdb98
+C:\Windows\SysWOW64\UIAutomationCore.dll size=3442688 version=7.2.26100.10068 (WinBuild.160101.0800) hash=0631cb71990b99cfaa6c27d9ea6d4ef0556b3c474d8f1f0348c9859fe28a17d5
+missing=C:\Windows\System32\UIAutomationClient.dll
+C:\Windows\Microsoft.NET\assembly\GAC_MSIL\UIAutomationClient\v4.0_4.0.0.0__31bf3856ad364e35\UIAutomationClient.dll size=173880 version=4.8.10008.0 built by: d5c29ab0c000000 hash=1b773ab910b09ac7887b7ee1264731cefe76d6255ce958e96fcf681380fb6c2d
+C:\Windows\Microsoft.NET\assembly\GAC_MSIL\UIAutomationTypes\v4.0_4.0.0.0__31bf3856ad364e35\UIAutomationTypes.dll size=234808 version=4.8.10008.0 built by: d5c29ab0c000000 hash=09564fbe057201e221b5cc1534a3d9fe666e91e00602900c80dc20c926d850f6
+class={FF48DBA4-60EF-4201-AA87-54103EEF594E} exists=True
+ subkey=InprocServer32
+
+
+(default)      : C:\Windows\System32\uiautomationcore.dll
+ThreadingModel : Both
+PSPath         : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\CLSID\{FF48DBA4-60EF-4201-AA87-54103EEF594E}\Inp
+                 rocServer32\
+PSParentPath   : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\CLSID\{FF48DBA4-60EF-4201-AA87-54103EEF594E}
+PSChildName    : InprocServer32
+PSProvider     : Microsoft.PowerShell.Core\Registry
+
+
+
+class=WOW6432Node\{FF48DBA4-60EF-4201-AA87-54103EEF594E} exists=True
+ subkey=InprocServer32
+
+
+(default)      : C:\Windows\SysWOW64\uiautomationcore.dll
+ThreadingModel : Both
+PSPath         : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\WOW6432Node\CLSID\{FF48DBA4-60EF-4201-AA87-54103
+                 EEF594E}\InprocServer32\
+PSParentPath   : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\WOW6432Node\CLSID\{FF48DBA4-60EF-4201-AA87-54103
+                 EEF594E}
+PSChildName    : InprocServer32
+PSProvider     : Microsoft.PowerShell.Core\Registry
+
+
+
+class={E22AD333-B25F-460C-83D0-0581107395C9} exists=True
+ subkey=InprocServer32
+
+
+(default)      : C:\Windows\System32\uiautomationcore.dll
+ThreadingModel : Both
+PSPath         : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\CLSID\{E22AD333-B25F-460C-83D0-0581107395C9}\Inp
+                 rocServer32\
+PSParentPath   : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\CLSID\{E22AD333-B25F-460C-83D0-0581107395C9}
+PSChildName    : InprocServer32
+PSProvider     : Microsoft.PowerShell.Core\Registry
+
+
+
+class=WOW6432Node\{E22AD333-B25F-460C-83D0-0581107395C9} exists=True
+ subkey=InprocServer32
+
+
+(default)      : C:\Windows\SysWOW64\uiautomationcore.dll
+ThreadingModel : Both
+PSPath         : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\WOW6432Node\CLSID\{E22AD333-B25F-460C-83D0-05811
+                 07395C9}\InprocServer32\
+PSParentPath   : Microsoft.PowerShell.Core\Registry::HKEY_CLASSES_ROOT\WOW6432Node\CLSID\{E22AD333-B25F-460C-83D0-05811
+                 07395C9}
+PSChildName    : InprocServer32
+PSProvider     : Microsoft.PowerShell.Core\Registry
+
+
+
+class={27F73E6C-E72E-4B5B-A894-A8F455A4BB16} exists=False
+class=WOW6432Node\{27F73E6C-E72E-4B5B-A894-A8F455A4BB16} exists=False
+assemblies=UIAutomationClient, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+DOTNET_UIA_ERROR: System.Management.Automation.RuntimeException Unable to find type [System.Windows.Automation.ControlType].
+at <ScriptBlock>, <No file>: line 33
+at <ScriptBlock>, <No file>: line 1

@@ -1,0 +1,28 @@
+D3D11 driver=HARDWARE, timeout_ms=2
+D3D11CreateDevice hr=0x00000000
+CreateDXGIFactory1 hr=0x00000000
+adapter=0,output=0,DuplicateOutput hr=0x00000000
+RESULT=HARDWARE_DUPLICATION_INTERFACE_GRANTED
+
+
+Unhandled Exception: System.Runtime.InteropServices.SEHException: External component has thrown an exception.
+   at StageReadOnly619.Available(Int32 wanted, UInt32 acquireTimeoutMs)
+   at CallSite.Target(Closure , CallSite , Type , Int32 , Int32 )
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute3[T0,T1,T2,TRet](CallSite site, T0 arg0, T1 arg1, T2 arg2)
+   at System.Management.Automation.Interpreter.DynamicInstruction`4.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.Interpreter.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.LightLambda.RunVoid1[T0](T0 arg0)
+   at System.Management.Automation.DlrScriptCommandProcessor.RunClause(Action`1 clause, Object dollarUnderbar, Object inputToProcess)
+   at System.Management.Automation.DlrScriptCommandProcessor.Complete()
+   at System.Management.Automation.CommandProcessorBase.DoComplete()
+   at System.Management.Automation.Internal.PipelineProcessor.DoCompleteCore(CommandProcessorBase commandRequestingUpstreamCommandsToStop)
+   at System.Management.Automation.Internal.PipelineProcessor.SynchronousExecuteEnumerate(Object input)
+   at System.Management.Automation.Runspaces.LocalPipeline.InvokeHelper()
+   at System.Management.Automation.Runspaces.LocalPipeline.InvokeThreadProc()
+   at System.Management.Automation.Runspaces.PipelineThread.WorkerProc()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state, Boolean preserveSyncCtx)
+   at System.Threading.ExecutionContext.Run(ExecutionContext executionContext, ContextCallback callback, Object state, Boolean preserveSyncCtx)
+   at System.Threading.ExecutionContext.Run(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.ThreadHelper.ThreadStart()

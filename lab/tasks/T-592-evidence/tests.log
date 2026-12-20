@@ -1,0 +1,21 @@
+test_empty_ground_truth_is_not_percentage (tests.test_av_ocr_metrics.OCRMetrics.test_empty_ground_truth_is_not_percentage) ... ok
+test_exact_recall_no_error (tests.test_av_ocr_metrics.OCRMetrics.test_exact_recall_no_error) ... ok
+test_missing_word_not_recalled (tests.test_av_ocr_metrics.OCRMetrics.test_missing_word_not_recalled) ... ok
+test_observer_requires_hypothesis_not_reference_echo (tests.test_av_ocr_metrics.OCRMetrics.test_observer_requires_hypothesis_not_reference_echo) ... ok
+test_repeated_characters_multiset_not_membership (tests.test_av_ocr_metrics.OCRMetrics.test_repeated_characters_multiset_not_membership) ... ok
+test_substitution_known (tests.test_av_ocr_metrics.OCRMetrics.test_substitution_known) ... ok
+test_synthetic_fixture_only_local_png (tests.test_av_ocr_metrics.OCRMetrics.test_synthetic_fixture_only_local_png) ... ok
+test_unavailable_is_typed_and_never_fabricates_output (tests.test_av_ocr_metrics.OCRMetrics.test_unavailable_is_typed_and_never_fabricates_output) ... ok
+test_unicode_codepoints_and_no_normalization (tests.test_av_ocr_metrics.OCRMetrics.test_unicode_codepoints_and_no_normalization) ... ok
+test_whitespace_counts_against_cer_not_word_bag (tests.test_av_ocr_metrics.OCRMetrics.test_whitespace_counts_against_cer_not_word_bag) ... ok
+test_01_real_ocr_output_not_placeholder (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_01_real_ocr_output_not_placeholder) ... ok
+test_02_real_stdout_evaluated_without_normalization (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_02_real_stdout_evaluated_without_normalization) ... ok
+test_03_observed_raw_control_preprocessing_and_runtime_provenance (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_03_observed_raw_control_preprocessing_and_runtime_provenance) ... ok
+test_04_measurements_are_positive_and_summary_matches (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_04_measurements_are_positive_and_summary_matches) ... ok
+test_05_non_identifying_diagnostic_retains_original_image_and_no_blackout (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_05_non_identifying_diagnostic_retains_original_image_and_no_blackout) ... ok
+test_06_output_nonempty_and_crlf_metric_distinguishable (tests.test_av_ocr_tesseract_probe.NativeMeasurements.test_06_output_nonempty_and_crlf_metric_distinguishable) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.006s
+
+OK

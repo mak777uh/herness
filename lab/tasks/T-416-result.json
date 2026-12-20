@@ -1,0 +1,48 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Reproduced F-07 audit-before-commit failure in reap_expired with real code: injected append_audit OSError leaves board open without audit. Task outbox probe historical-events slice partly developed; four added controls rc1 are not green. Existing outbox regression 22/22 and lease 33/33 passed; no production board/GUI modified, no T-416 acceptance claimed.",
+  "limitations": "No full lease transaction with durable operation ID or reconcile; no end-to-end execute-submit-verify-accept-integrate-notify crash-window matrix. core/task_outbox.py has uncommitted partial changes with failing history controls. Only synthetic temp fixtures; no full suite/CI.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-416-evidence/unittest-resume.log",
+      "sha256": "f17d8d4e8d7d8b72237c3b16a1fcfd9947fec6f151acf8b8e4badcf8f9a865f9",
+      "rc": 1
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-416-evidence/outbox-resume.log",
+      "sha256": "d6b0c399e1f980de0fdd4024a7a388f60b4b4f96aeba3bee1bf9b31eccef0b52",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-416-evidence/lease-resume.log",
+      "sha256": "693346d68fd47293f413b89807607ff14aa478798202bbe6317e9a3bcc586f43",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/task_outbox.py",
+      "sha256": "9db3ce75d2ee21f650c5011d31164746f5af3c4153fefd3e6ea8e9089b76527f"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_outbox_history_truth.py",
+      "sha256": "90497d28074f620bd9144b35fe0c52a76a7eb6f26ddc3f859d89fec33e6738fb"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-416-EXECUTOR.md",
+      "sha256": "698f4b37baba79e51d797df5af9817e58f84933410e46ac29b731b0b53929c43"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Task outbox recovery and lease reap output can affect agent-facing tools; partial slice does not change production behavior.",
+  "agent_evidence": [
+    "contract: T-416 outbox/lease scope, report lab/reports/T-416-EXECUTOR.md",
+    "positive: tests/t353_lease_cases.py 33/33 rc0; tests/t352_outbox_cases.py 22/22 rc0",
+    "negative: tests/test_outbox_history_truth.py 4 controls rc1 document failing audit-before-commit and history predicates",
+    "schema: no production schema changed; core/task_outbox.py partial probe only"
+  ]
+}

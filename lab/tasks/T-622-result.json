@@ -1,0 +1,15 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Read-only display/camera hardware inventory and feasibility survey; no videos opened or display pixels saved. Native drafts that failed are not evidence.",
+  "agent_note":"Research-only; no change to runtime behavior, capture backends or installed drivers.",
+  "reason":"PASS bounded survey result. GPU composition/framebuffer routes (DXGI/WGC; Linux DRM/KMS/PRIME/DMA-BUF with format/modifier and scanout constraints) differ from cable HDMI/DP capture hardware, control channels DDC/CI DPCD EDID/CEC unrelated to pixel dump, and inaccessible typical panel-internal RAM. Actual WMI/PNP inventory valid rc0: Intel UHD630/RTX3070 Laptop, one BisonCam webcam in Camera class, no devices in Image class; no wired capture hardware identified. T623 corroborates one actual monitor and no HDMI/DP capture. T619 DuplicateOutput S_OK recorded with zero valid frames; WGC not tested. Primary references linked. Two inventory tests green. Report and observable inventory commit f14dd827 pushed main.",
+  "limitations":"No new capture path invented or validated for arbitrary protected content. Unusual or hidden capture hardware, HDMI/DP ports not opened, HDR/HDCP/exclusivity/general compatibility not tested. Native inventory drafts timeouts excluded. Conclusion includes optional display-server GPU mirror or separately connected permitted cable capture, not direct ordinary host access to monitor internals.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-622-evidence/tests.log","rc":0,"sha256":"d8dfd89dec2c95bc98da7fc002c38213da1e07eca37c5881c7deb2356162efcf"},
+    {"kind":"file","ref":"docs/nexus/AV-DISPLAY-HW-R0.md","sha256":"6257a557592e8c816ec339c2cc6454d3cdf17838db5bc6d481a8257a2589682d"},
+    {"kind":"file","ref":"lab/tasks/T-622-evidence/display-hw-summary.json","sha256":"1c52c4968e5f822d6966cb1ef2fff40cf77f37ac8e54165842a126fc269ca3ff"},
+    {"kind":"file","ref":"lab/tasks/T-622-evidence/AV-DISPLAY-HW-R0.md","sha256":"6257a557592e8c816ec339c2cc6454d3cdf17838db5bc6d481a8257a2589682d"}
+  ]
+}

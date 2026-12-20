@@ -1,0 +1,99 @@
+FF..FFEEF..F.F....
+======================================================================
+ERROR: test_07_unicode_same_state_text_preserves_name_and_pure_action_no_mutate (tests.test_av_screen_shell_mock.MockDeltas.test_07_unicode_same_state_text_preserves_name_and_pure_action_no_mutate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 52, in test_07_unicode_same_state_text_preserves_name_and_pure_action_no_mutate
+    s=copy.deepcopy(m.initial_mirror_state());after,tick=m._action(s,{'type':'type','eid':'name','text':'Имя — строка 02'});self.assertEqual(after['cells']['name']['value'],'Имя — строка 02');self.assertIn('Имя — строка 02',m.render_agent_view_text(after));self.assertEqual(after['cells']['name']['eid'],'name');self.assertIsNot(after['cells'],s['cells']);self.assertEqual(after['cells']['name']['rect_px'],[16,56,256,32]);self.assertEqual(tick['receipt']['changed_eids'],['name','status'])
+                                                         ^^^^^^^^^
+AttributeError: module 'tools.av_screen_shell_mock' has no attribute '_action'
+
+======================================================================
+ERROR: test_08_jsonl_roundtrip_schema_unchanged_fields_not_resent_but_delta_changes_are_specific (tests.test_av_screen_shell_mock.MockDeltas.test_08_jsonl_roundtrip_schema_unchanged_fields_not_resent_but_delta_changes_are_specific)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 57, in test_08_jsonl_roundtrip_schema_unchanged_fields_not_resent_but_delta_changes_are_specific
+    for e in row['events']:self.assertEqual(e['source'],m.SOURCE);self.assertIn(e['type'],('appeared','changed','gone'));self.assertEqual(set(e['rect_px']).issubset({16,96,208,256,320,32}))
+                                                                                                                         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: TestCase.assertEqual() missing 1 required positional argument: 'second'
+
+======================================================================
+FAIL: test_01_first_snapshot_then_delta_only_unchanged_not_in_delta_stable_id (tests.test_av_screen_shell_mock.MockDeltas.test_01_first_snapshot_then_delta_only_unchanged_not_in_delta_stable_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 29, in test_01_first_snapshot_then_delta_only_unchanged_not_in_delta_stable_id
+    self.assertTrue(all(e['type']=='changed' for e in rows[1]['events']+rows[2]['events']));self.assertEqual([e['eid'] for e in rows[1]['events']],['agree','status']);self.assertNotIn('name',[e['eid'] for e in rows[1]['events']]);self.assertNotIn('name',json.dumps(rows[1]['events']))
+                                                                                                                                                                                                                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'name' unexpectedly found in '[{"type": "changed", "eid": "agree", "text": "Agree: checked", "rect_px": [16, 16, 208, 32], "source": "ocr_simulated", "conf": 1.0, "changed_fields": ["text"]}, {"type": "changed", "eid": "status", "text": "Waiting: agree and enter a name", "rect_px": [16, 96, 320, 32], "source": "ocr_simulated", "conf": 0.96, "changed_fields": ["text", "conf"]}]'
+
+======================================================================
+FAIL: test_02_click_and_type_mutate_state_event_consumer_text_and_hash_receipt (tests.test_av_screen_shell_mock.MockDeltas.test_02_click_and_type_mutate_state_event_consumer_text_and_hash_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 34, in test_02_click_and_type_mutate_state_event_consumer_text_and_hash_receipt
+    self.assertEqual(view['screen'],_view(st));self.assertEqual(st['cells']['agree']['checked'],True);self.assertEqual(st['cells']['name']['value'],'Ada');self.assertEqual(st['cells']['status']['text'],'Ready: Ada');self.assertTrue(rows[-1]['receipt']['verified_in_model']);self.assertEqual(rows[-1]['receipt']['state_sha256'],m._hash({'events_seq':st['events_seq'],'ts':st['ts'],'cells':_view(st)}));self.assertEqual((st['clicks'],st['types']),(1,1))
+                                                                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '412e469c3964b4f7c7837bce8039ee15f568598110f29825d103014bcd2d9561' != 'f137c0b943736c99852b673885b0c138f34c4ed46ec893aad2558d9b56816a9c'
+- 412e469c3964b4f7c7837bce8039ee15f568598110f29825d103014bcd2d9561
++ f137c0b943736c99852b673885b0c138f34c4ed46ec893aad2558d9b56816a9c
+
+
+======================================================================
+FAIL: test_05_delta_fold_and_receipt_matches_authoritative_state_model_after_each_action (tests.test_av_screen_shell_mock.MockDeltas.test_05_delta_fold_and_receipt_matches_authoritative_state_model_after_each_action)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 44, in test_05_delta_fold_and_receipt_matches_authoritative_state_model_after_each_action
+    before,_=_action(s,action);self.assertEqual(s['ts']+1,tick['ts']);self.assertEqual(s['events_seq']+1,tick['seq']);self.assertEqual(_action(s,action)[0]['cells'],before['cells']);s=before;view=m.apply_event_stream([tick],previous=seen['screen']);self.assertEqual(view['screen'],_view(s));self.assertEqual(tick['receipt']['state_sha256'],m._hash({'events_seq':s['events_seq'],'ts':s['ts'],'cells':_view(s)}));seen=view
+                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '26f2003964dea84567dfd6127f7122b536a8621cad69dd65ef8d45c404fb5c98' != 'b81f7a760b308e823e83b487c827431ca7fb3bdc723ab7685d128c0a2bbe2470'
+- 26f2003964dea84567dfd6127f7122b536a8621cad69dd65ef8d45c404fb5c98
++ b81f7a760b308e823e83b487c827431ca7fb3bdc723ab7685d128c0a2bbe2470
+
+
+======================================================================
+FAIL: test_06_action_bad_or_unknown_role_leaves_pure_input_state_unchanged (tests.test_av_screen_shell_mock.MockDeltas.test_06_action_bad_or_unknown_role_leaves_pure_input_state_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 49, in test_06_action_bad_or_unknown_role_leaves_pure_input_state_unchanged
+    with self.assertRaises(m.InvalidInput):_action(s,a)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: InvalidInput not raised
+
+======================================================================
+FAIL: test_09_invalid_event_schema_unknown_changed_gone_duplicate_confidence_ts_seq_rejected (tests.test_av_screen_shell_mock.MockDeltas.test_09_invalid_event_schema_unknown_changed_gone_duplicate_confidence_ts_seq_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 69, in test_09_invalid_event_schema_unknown_changed_gone_duplicate_confidence_ts_seq_rejected
+    with self.assertRaises(m.InvalidInput):m.apply_event_stream([rows[0],q])
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: InvalidInput not raised
+
+======================================================================
+FAIL: test_12_first_full_then_changed_delta_only_cache_and_no_redundant_OCR (tests.test_av_screen_shell_mock.NeutralCaptureFixture.test_12_first_full_then_changed_delta_only_cache_and_no_redundant_OCR)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 85, in test_12_first_full_then_changed_delta_only_cache_and_no_redundant_OCR
+    rows=list(m.run_shell_mock([0,30,60],capture=cap,synthetic_ocr=ocr,max_roi=12));self.assertEqual(len(rows[0]['events']),12);self.assertEqual([e['eid'] for e in rows[1]['events']],['sim-line-0-0']);self.assertEqual(rows[1]['ocr_requests'],1);self.assertEqual(len([x for x in calls if x[0]==1]),1)
+                                                                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 12
+
+======================================================================
+FAIL: test_14_removed_only_for_explicit_complete_scene_OCR_loss_never_gone (tests.test_av_screen_shell_mock.NeutralCaptureFixture.test_14_removed_only_for_explicit_complete_scene_OCR_loss_never_gone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 94, in test_14_removed_only_for_explicit_complete_scene_OCR_loss_never_gone
+    rows=list(m.run_shell_mock([0,20,40],capture=cap,synthetic_ocr=ocr,max_roi=12));self.assertEqual(rows[1]['events'],[]);self.assertFalse(rows[1]['complete']);self.assertEqual([e['type'] for e in rows[2]['events']],['gone']);self.assertEqual(rows[2]['events'][0]['eid'],'sim-line-0-0')
+                                                                                                                                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['gone']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'gone'
+
+- []
++ ['gone']
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.164s
+
+FAILED (failures=7, errors=2)

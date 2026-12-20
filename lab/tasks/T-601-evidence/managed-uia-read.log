@@ -1,0 +1,11 @@
+STA=STA
+PSVersion=5.1.26100.10248
+UIAutomationClient=UIAutomationClient, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+UIAutomationTypes=UIAutomationTypes, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+$INIT={"pid": 27292, "hwnd": 106702840, "title": "AV UIA diagnostic own window", "size": [520, 150]}
+FROM_HANDLE_RETURNED=True
+ROOT= type=ControlType.Pane
+DESCENDANT_COUNT=2
+CHILD name=[] type=ControlType.Pane
+CHILD name=[] type=ControlType.Pane
+OWN_TK_EXIT=0

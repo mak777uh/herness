@@ -1,0 +1,17 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only own-launched disposable native WinForms controls, closed with normal exit; no foreign windows, input, user files or persistent settings changed.",
+  "agent_note":"Research-only native screenshot results; no change to current agent execution, permissions or default readers.",
+  "reason":"PASS narrow own-launched synthetic WinForms capture slice, not third-party app survey. Actual PrintWindow 600x178 gives nonuniform pixels containing label/edit/button (plus nonclient frame title/offset); native Tesseract produces invoice words including body strings and Save. Fixed declared pre-OCR ROI 500x150 removes title; normal and borderless forms return same actual stdout, raw metrics include extras. Three calls each config identical output; fixed crop median217.6586ms, borderless207.4679ms. Commit8fefda20 pushed main rc0. Temp Python clr unavailable, STA PowerShell actual code succeeded; no private app. No exact punctuation claim or OS success verification.",
+  "limitations":"Only our own fresh native controls (3 capture sessions), not Notepad/other real independent apps. Full frame title/offset means whole-window scoring inflated; raw edit includes trailing }, no normalized zero. Screen crop works for this fixture only and removes other possible content. Three samples per case only native CLI timing excluding rendering/capture. Scripts are research fixtures, not general capture tool. No automated tests added; actual raw evidence and replay not claimed as full green coverage.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-OCR-REALAPPS-R0.md","sha256":"2c6a3aad3601acc607795e4751117d0a20ac0002f6f9fb7cbe7364d58400a7ce"},
+    {"kind":"command","ref":"lab/tasks/T-606-evidence/winforms/native-app-results.json","rc":0,"sha256":"8caac650edf254126406cb7712b61687e3187177be9fafbaaa1598ccfc7d1d9a"},
+    {"kind":"file","ref":"lab/tasks/T-606-evidence/winforms/native-correction-results.json","sha256":"193f4684919024addc3b8d40bb9664e9f0a0bd90392ae93fd673c247196e64ae"},
+    {"kind":"file","ref":"lab/tasks/T-606-evidence/T-606-native-evidence.zip","sha256":"56a387f65996e433de067f253cd1a1b10b359e921210bf6b63a6969cc3fbe673"},
+    {"kind":"file","ref":"lab/tasks/T-606-evidence/winforms/own-winforms.png","sha256":"bab16d66a8762f016bd8bbf42e3aae5f43d1cf90a60bdb1ca633821440c48493"},
+    {"kind":"file","ref":"lab/tasks/T-606-evidence/winforms/own-content-clip.png","sha256":"a509cba4b9f5121e8a5a8798814b0285ea8015ec4350ac4d8a9b18e369b99021"}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "dataset_sha256": "65e2491157f7c8c3445b9fadced717e724c282942f8071d982f0769cdefe7f31",
+    "questions": 28,
+    "views": 3,
+    "runs": 1,
+    "temperature": 0.0,
+    "max_new_tokens": 32,
+    "batch_decode_size": 1,
+    "threads": 4,
+    "prompt_count": 84,
+    "llm_executed": false,
+    "reason": "No local model snapshot supplied; deterministic prompts/coverage only."
+  },
+  "views": {
+    "compact_json": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    },
+    "terminal": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    },
+    "verbose_jsonl": {
+      "calls": 0,
+      "correct": 0,
+      "accuracy": null,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "latency_total_seconds": 0,
+      "mean_latency_seconds": null,
+      "prompt_estimate_sum_calls": 0
+    }
+  },
+  "rows": [],
+  "unattempted_or_exceptions": []
+}

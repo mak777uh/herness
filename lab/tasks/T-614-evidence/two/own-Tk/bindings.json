@@ -1,0 +1,274 @@
+[
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 0,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-00.png",
+    "sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+    "observed_caption": "Export saved. Invoice 2026.",
+    "observed_button": "Saved",
+    "mutation": "",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "0e1850d80daff1d2974d2ad538167890e9a6d97a20f8dff366befbf11c4c1c15"
+    }
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 1,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-01.png",
+    "sha256": "ffbeec289593a5ecd4b265d4d40cb11ebf4b7d39c4fdf4afdd106bb9dd4c2281",
+    "observed_caption": "Export saved. Invoice 2027.",
+    "observed_button": "Saved",
+    "mutation": "label_2027",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "14261993c8600b466bc96036ebdb6bd13cca1e896e0158eafeeb7b89803f630c"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 0,
+    "to_frame": 1,
+    "from_rgb_path": "view-00.png",
+    "to_rgb_path": "view-01.png",
+    "available_ms": 135994936.6062
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 2,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-02.png",
+    "sha256": "ffbeec289593a5ecd4b265d4d40cb11ebf4b7d39c4fdf4afdd106bb9dd4c2281",
+    "observed_caption": "Export saved. Invoice 2027.",
+    "observed_button": "Saved",
+    "mutation": "",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "14261993c8600b466bc96036ebdb6bd13cca1e896e0158eafeeb7b89803f630c"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 1,
+    "to_frame": 2,
+    "from_rgb_path": "view-01.png",
+    "to_rgb_path": "view-02.png",
+    "available_ms": 135994936.6062
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 3,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-03.png",
+    "sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+    "observed_caption": "Export saved. Invoice 2027.",
+    "observed_button": "Save",
+    "mutation": "button_Save",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "cd16d5a6d5276fadd4036f62b8b78cbfaa11dd9e051806a7424e3ef7cb47b3dc"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 2,
+    "to_frame": 3,
+    "from_rgb_path": "view-02.png",
+    "to_rgb_path": "view-03.png",
+    "available_ms": 135995110.9675
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 4,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-04.png",
+    "sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+    "observed_caption": "Export saved. Invoice 2027.",
+    "observed_button": "Save",
+    "mutation": "",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "cd16d5a6d5276fadd4036f62b8b78cbfaa11dd9e051806a7424e3ef7cb47b3dc"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 3,
+    "to_frame": 4,
+    "from_rgb_path": "view-03.png",
+    "to_rgb_path": "view-04.png",
+    "available_ms": 135995110.9675
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 5,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-05.png",
+    "sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+    "observed_caption": "Export saved. Invoice 2027.",
+    "observed_button": "Save",
+    "mutation": "",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "cd16d5a6d5276fadd4036f62b8b78cbfaa11dd9e051806a7424e3ef7cb47b3dc"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 4,
+    "to_frame": 5,
+    "from_rgb_path": "view-04.png",
+    "to_rgb_path": "view-05.png",
+    "available_ms": 135995110.9675
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 6,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-06.png",
+    "sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+    "observed_caption": "Export saved. Invoice 2026.",
+    "observed_button": "Saved",
+    "mutation": "return_changed",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "0e1850d80daff1d2974d2ad538167890e9a6d97a20f8dff366befbf11c4c1c15"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 5,
+    "to_frame": 6,
+    "from_rgb_path": "view-05.png",
+    "to_rgb_path": "view-06.png",
+    "available_ms": 135995298.0034
+  },
+  {
+    "kind": "OWN_TK_CAPTURE",
+    "frame": 7,
+    "width": 680,
+    "height": 220,
+    "rgb_path": "view-07.png",
+    "sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+    "observed_caption": "Export saved. Invoice 2026.",
+    "observed_button": "Saved",
+    "mutation": "",
+    "capture": {
+      "method": "printwindow",
+      "raw_rect": [
+        680,
+        220
+      ],
+      "calls": [
+        {
+          "attempt": 1,
+          "returned": true,
+          "last_error": 0
+        }
+      ],
+      "returned": true,
+      "raw_sha256": "0e1850d80daff1d2974d2ad538167890e9a6d97a20f8dff366befbf11c4c1c15"
+    }
+  },
+  {
+    "kind": "OWN_TK_PIXEL_CHANGE",
+    "from_frame": 6,
+    "to_frame": 7,
+    "from_rgb_path": "view-06.png",
+    "to_rgb_path": "view-07.png",
+    "available_ms": 135995298.0034
+  }
+]

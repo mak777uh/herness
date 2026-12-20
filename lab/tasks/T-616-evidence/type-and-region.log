@@ -1,0 +1,90 @@
+test_01_exact_rgb_payload_hex_not_assumed_octal (tests.test_shell_validation_t616.Validation.test_01_exact_rgb_payload_hex_not_assumed_octal) ... ok
+test_02_exact_required_rgb_lengths_reject_short_extra_mismatch_even_by_one (tests.test_shell_validation_t616.Validation.test_02_exact_required_rgb_lengths_reject_short_extra_mismatch_even_by_one) ... ok
+test_03_integer_type_or_sign_rejected_without_coercion (tests.test_shell_validation_t616.Validation.test_03_integer_type_or_sign_rejected_without_coercion) ... FAIL
+test_04_non_bytes_or_noncontiguous_views_rejected (tests.test_shell_validation_t616.Validation.test_04_non_bytes_or_noncontiguous_views_rejected) ... ok
+test_05_valid_raw_bytearray_and_contiguous_memoryview_compare_literally (tests.test_shell_validation_t616.Validation.test_05_valid_raw_bytearray_and_contiguous_memoryview_compare_literally) ... FAIL
+test_06_coalesce_types_and_exact_coordinate_length_bounds (tests.test_shell_validation_t616.Validation.test_06_coalesce_types_and_exact_coordinate_length_bounds) ... ERROR
+test_07_crop_full_baseline_requires_same_length_and_only_then_runs_full_ocr (tests.test_shell_validation_t616.Validation.test_07_crop_full_baseline_requires_same_length_and_only_then_runs_full_ocr) ... ERROR
+test_08_no_ocr_or_invalid_slice_on_unchanged_bad_payload_or_region_type (tests.test_shell_validation_t616.Validation.test_08_no_ocr_or_invalid_slice_on_unchanged_bad_payload_or_region_type) ... ERROR
+test_09_event_bounds_reject_bool_and_nonfinite_numbers_in_frame_and_roi (tests.test_shell_validation_t616.Validation.test_09_event_bounds_reject_bool_and_nonfinite_numbers_in_frame_and_roi) ... FAIL
+
+======================================================================
+ERROR: test_06_coalesce_types_and_exact_coordinate_length_bounds (tests.test_shell_validation_t616.Validation.test_06_coalesce_types_and_exact_coordinate_length_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 25, in test_06_coalesce_types_and_exact_coordinate_length_bounds
+    with self.assertRaises(ValueError):s.coalesce_tiles(*args)
+                                       ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+ERROR: test_07_crop_full_baseline_requires_same_length_and_only_then_runs_full_ocr (tests.test_shell_validation_t616.Validation.test_07_crop_full_baseline_requires_same_length_and_only_then_runs_full_ocr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 32, in test_07_crop_full_baseline_requires_same_length_and_only_then_runs_full_ocr
+    self.assertEqual(calls,[]);e,f,ms=s.crop_ocr_tiles(None,b'123',1,1,2,ocr,True);self.assertEqual(calls,[{'x':0,'y':0,'w':1,'h':1}]);self.assertEqual(f,[]);self.assertEqual(e[0]['type'],'initial')
+                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 89, in crop_ocr_tiles
+    validate.packed_rgb(prev,current,width,height);width=validate.integer(width,positive=True,label='width');height=validate.integer(height,positive=True,label='height');tile=validate.integer(tile,positive=True,label='tile')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_validate.py", line 18, in packed_rgb
+    if not isinstance(bytes_,(bytes,bytearray,memoryview)):raise ValueError(f'{name}: RGB buffer must be bytearray/bytes/memoryview')
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: previous: RGB buffer must be bytearray/bytes/memoryview
+
+======================================================================
+ERROR: test_08_no_ocr_or_invalid_slice_on_unchanged_bad_payload_or_region_type (tests.test_shell_validation_t616.Validation.test_08_no_ocr_or_invalid_slice_on_unchanged_bad_payload_or_region_type)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 38, in test_08_no_ocr_or_invalid_slice_on_unchanged_bad_payload_or_region_type
+    with self.assertRaises(ValueError):s.crop_ocr_tiles(a,a,1,1,1,ocr);self.assertEqual(calls,[])
+                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 94, in crop_ocr_tiles
+    else:regions=coalesce_tiles(flags,width,height)
+                 ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+FAIL: test_03_integer_type_or_sign_rejected_without_coercion (tests.test_shell_validation_t616.Validation.test_03_integer_type_or_sign_rejected_without_coercion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 15, in test_03_integer_type_or_sign_rejected_without_coercion
+    with self.assertRaises(ValueError):s.tile_diff(b'\x00'*3,b'\x00'*3,w,h,t)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_05_valid_raw_bytearray_and_contiguous_memoryview_compare_literally (tests.test_shell_validation_t616.Validation.test_05_valid_raw_bytearray_and_contiguous_memoryview_compare_literally)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 20, in test_05_valid_raw_bytearray_and_contiguous_memoryview_compare_literally
+    a=bytearray(b'\x00\x02\x12');v=memoryview(a);b=bytearray(a);b[2]=99;self.assertEqual(s.tile_diff(a,b,1,1,1),[{'x':0,'y':0,'w':1,'h':1}]);self.assertEqual(s.tile_diff(v,v,1,1,1),[])
+                                                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(0, 0)] != [{'x': 0, 'y': 0, 'w': 1, 'h': 1}]
+
+First differing element 0:
+(0, 0)
+{'x': 0, 'y': 0, 'w': 1, 'h': 1}
+
+- [(0, 0)]
++ [{'h': 1, 'w': 1, 'x': 0, 'y': 0}]
+
+======================================================================
+FAIL: test_09_event_bounds_reject_bool_and_nonfinite_numbers_in_frame_and_roi (tests.test_shell_validation_t616.Validation.test_09_event_bounds_reject_bool_and_nonfinite_numbers_in_frame_and_roi)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_validation_t616.py", line 44, in test_09_event_bounds_reject_bool_and_nonfinite_numbers_in_frame_and_roi
+    with self.assertRaises(ValueError):s.to_event(**v)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.034s
+
+FAILED (failures=3, errors=3)

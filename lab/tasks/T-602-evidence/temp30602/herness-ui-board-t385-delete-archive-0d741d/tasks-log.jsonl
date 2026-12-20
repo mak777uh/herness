@@ -1,0 +1,4 @@
+{"action":"created","actor":"owner","at":"2026-12-20T05:46:55","detail":"Удалить с архивом [normal]","task_id":"T-20261220-001","ts":1797734815.111504}
+{"action":"archived","actor":"owner","at":"2026-12-20T05:46:55","detail":"delete","op_id":"delete-archived-1797734815-2b8a8b0f","task_id":"T-20261220-001","ts":1797734815.211622}
+{"action":"deleted","actor":"owner","at":"2026-12-20T05:46:55","detail":"","op_id":"delete-archived-1797734815-2b8a8b0f","task_id":"T-20261220-001","ts":1797734815.2198563}
+{"action":"restored","actor":"owner","at":"2026-12-20T05:46:55","detail":"undo-delete","task_id":"T-20261220-001","ts":1797734815.2617023}

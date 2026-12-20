@@ -1,0 +1,85 @@
+test_01_identical_unmodified_buffers_no_tile_or_OCR (tests.test_shell_tile_core.Core.test_01_identical_unmodified_buffers_no_tile_or_OCR) ... ERROR
+test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell (tests.test_shell_tile_core.Core.test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell) ... ok
+test_03_ragged_last_row_and_column_keep_true_dimensions (tests.test_shell_tile_core.Core.test_03_ragged_last_row_and_column_keep_true_dimensions) ... ok
+test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge (tests.test_shell_tile_core.Core.test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge) ... ERROR
+test_05_coalesce_overlap_and_touch_but_leave_gap (tests.test_shell_tile_core.Core.test_05_coalesce_overlap_and_touch_but_leave_gap) ... ERROR
+test_06_reverse_order_produces_identical_clusters (tests.test_shell_tile_core.Core.test_06_reverse_order_produces_identical_clusters) ... ERROR
+test_07_zero_and_negative_channel_values_are_valid_raw_pixels (tests.test_shell_tile_core.Core.test_07_zero_and_negative_channel_values_are_valid_raw_pixels) ... ok
+test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords (tests.test_shell_tile_core.Core.test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords) ... FAIL
+test_09_event_json_required_keys_numbers_and_raw_values (tests.test_shell_tile_core.Core.test_09_event_json_required_keys_numbers_and_raw_values) ... ok
+test_10_schema_fails_closed_type_bounds_typing_not_coercion (tests.test_shell_tile_core.Core.test_10_schema_fails_closed_type_bounds_typing_not_coercion) ... ok
+test_extra_packed_buffer_raises (tests.test_shell_core_guards.Guards.test_extra_packed_buffer_raises) ... ok
+test_short_packed_buffer_raises (tests.test_shell_core_guards.Guards.test_short_packed_buffer_raises) ... ok
+test_zero_width_raises (tests.test_shell_core_guards.Guards.test_zero_width_raises) ... ok
+test_short_packed_buffer_rejected (tests.test_shell_byte_guards_r1.ByteGuards.test_short_packed_buffer_rejected) ... ok
+test_zero_dimension_rejected (tests.test_shell_byte_guards_r1.ByteGuards.test_zero_dimension_rejected) ... ok
+test_01_real_tk_final_ten_frames_and_no_extra_event_replays (tests.test_shell_capture_observations.ActualEvidence.test_01_real_tk_final_ten_frames_and_no_extra_event_replays) ... ok
+test_02_real_raw_ocr_fragments_and_failure_preserved (tests.test_shell_capture_observations.ActualEvidence.test_02_real_raw_ocr_fragments_and_failure_preserved) ... ok
+test_03_real_record_measured_latency_and_exact_native_outputs (tests.test_shell_capture_observations.ActualEvidence.test_03_real_record_measured_latency_and_exact_native_outputs) ... ok
+test_04_real_separate_owner_windows_provenance_for_shared_pipeline (tests.test_shell_capture_observations.ActualEvidence.test_04_real_separate_owner_windows_provenance_for_shared_pipeline) ... ok
+test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings (tests.test_shell_capture_observations.ActualEvidence.test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings) ... ok
+
+======================================================================
+ERROR: test_01_identical_unmodified_buffers_no_tile_or_OCR (tests.test_shell_tile_core.Core.test_01_identical_unmodified_buffers_no_tile_or_OCR)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 16, in test_01_identical_unmodified_buffers_no_tile_or_OCR
+    rgb=bytes((20,30,40))*31*27;calls=[];e,f,ms=shell.crop_ocr_tiles(rgb,rgb,31,27,16,lambda r,t:calls.append(r));self.assertEqual(f,[]);self.assertEqual(e,[]);self.assertEqual(calls,[]);self.assertEqual(ms,0)
+                                                ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 94, in crop_ocr_tiles
+    else:regions=coalesce_tiles(flags,width,height)
+                 ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+ERROR: test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge (tests.test_shell_tile_core.Core.test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 22, in test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge
+    a=bytes((9,1,1))*19*37;b=bytearray(a);b[((36*19)+18)*3+2]=27;tiles=shell.tile_diff(a,bytes(b),19,37,7);self.assertEqual(tiles,[(2,5)]);self.assertEqual(shell.coalesce_tiles([{'x':14,'y':35,'w':5,'h':2}],19,37),[{'x':14,'y':35,'w':5,'h':2}])
+                                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+ERROR: test_05_coalesce_overlap_and_touch_but_leave_gap (tests.test_shell_tile_core.Core.test_05_coalesce_overlap_and_touch_but_leave_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 24, in test_05_coalesce_overlap_and_touch_but_leave_gap
+    rects=[{'x':0,'y':0,'w':7,'h':7},{'x':7,'y':0,'w':7,'h':7},{'x':16,'y':0,'w':2,'h':2}];self.assertEqual(shell.coalesce_tiles(rects,30,20),[{'x':0,'y':0,'w':14,'h':7},{'x':16,'y':0,'w':2,'h':2}]);self.assertEqual(shell.coalesce_tiles(rects,30,20,gap=2),[{'x':0,'y':0,'w':18,'h':7}])
+                                                                                                            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+ERROR: test_06_reverse_order_produces_identical_clusters (tests.test_shell_tile_core.Core.test_06_reverse_order_produces_identical_clusters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 26, in test_06_reverse_order_produces_identical_clusters
+    r=[{'x':7,'y':12,'w':10,'h':10},{'x':0,'y':0,'w':4,'h':4},{'x':17,'y':12,'w':4,'h':4},{'x':2,'y':5,'w':4,'h':4}];self.assertEqual(shell.coalesce_tiles(r,30,30),shell.coalesce_tiles(list(reversed(r)),30,30))
+                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 37, in coalesce_tiles
+    if not isinstance(changed,Sequence) or isinstance(changed,(str,bytearray,memoryview)):raise ValueError('changed must be a sequence of rect mappings or grid coordinates')
+                              ^^^^^^^^
+NameError: name 'Sequence' is not defined
+
+======================================================================
+FAIL: test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords (tests.test_shell_tile_core.Core.test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_shell_tile_core.py", line 31, in test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords
+    with self.assertRaises(ValueError):shell.tile_diff(*arguments)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.107s
+
+FAILED (failures=1, errors=4)

@@ -1,0 +1,20 @@
+asmload=System.Runtime.WindowsRuntime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+System.Threading.Tasks.Task AsTask(Windows.Foundation.IAsyncAction)
+System.Threading.Tasks.Task AsTask(Windows.Foundation.IAsyncAction, System.Threading.CancellationToken)
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult](Windows.Foundation.IAsyncOperation`1[TResult])
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult](Windows.Foundation.IAsyncOperation`1[TResult], System.Threading.CancellationToken)
+System.Threading.Tasks.Task AsTask[TProgress](Windows.Foundation.IAsyncActionWithProgress`1[TProgress])
+System.Threading.Tasks.Task AsTask[TProgress](Windows.Foundation.IAsyncActionWithProgress`1[TProgress], System.Threading.CancellationToken)
+System.Threading.Tasks.Task AsTask[TProgress](Windows.Foundation.IAsyncActionWithProgress`1[TProgress], System.IProgress`1[TProgress])
+System.Threading.Tasks.Task AsTask[TProgress](Windows.Foundation.IAsyncActionWithProgress`1[TProgress], System.Threading.CancellationToken, System.IProgress`1[TProgress])
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult,TProgress](Windows.Foundation.IAsyncOperationWithProgress`2[TResult,TProgress])
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult,TProgress](Windows.Foundation.IAsyncOperationWithProgress`2[TResult,TProgress], System.Threading.CancellationToken)
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult,TProgress](Windows.Foundation.IAsyncOperationWithProgress`2[TResult,TProgress], System.IProgress`1[TProgress])
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult,TProgress](Windows.Foundation.IAsyncOperationWithProgress`2[TResult,TProgress], System.Threading.CancellationToken, System.IProgress`1[TProgress])
+
+RecognizerLanguage            
+------------------            
+Windows.Globalization.Language
+type-ok
+
+

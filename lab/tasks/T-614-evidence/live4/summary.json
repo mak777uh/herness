@@ -1,0 +1,77 @@
+{
+  "schema": "agentview.shell.capture.r0",
+  "status": "MEASURED_OWN_TK_POLL_CAPTURE",
+  "scope": "Own disposable Tk client/window pixels via PrintWindow only; no DXGI, global capture, input or real file actions. OCR is raw evidence, no semantics mapping.",
+  "tile": 32,
+  "frames": 10,
+  "first_change_latency_definition": "True state applied+painted → first capture ROI response completion excluding JSON append; includes capture/polling pause/OCR for mutation frame, may see state change already happened. Total includes PNG save/IO & tiling; median and max help honest latency.",
+  "total_definition": "wall from frame_start to frame completion before JSON append. Includes capture, pixel diff, OCR calls and saving frame/ROI PNGs. Does NOT include external agent time, wakeup, or actual OS action latency.",
+  "latency_ms": [
+    1227.5333,
+    33.6014,
+    55.3588,
+    758.1124,
+    31.1711,
+    615.599,
+    43.9377,
+    1141.3211,
+    33.0843,
+    35.5361
+  ],
+  "median_total_ms": 49.648250000000004,
+  "max_total_ms": 1227.5333,
+  "capture_ms": [
+    24.9791,
+    18.1766,
+    28.1794,
+    26.5942,
+    15.7126,
+    29.7224,
+    20.8563,
+    15.2562,
+    20.0717,
+    22.7303
+  ],
+  "ocr_ms": [
+    1112.5344,
+    0.0,
+    0.0,
+    709.4684,
+    0.0,
+    564.6368,
+    0.0,
+    1109.0696,
+    0.0,
+    0.0
+  ],
+  "changed_frame_indices": [
+    3,
+    5,
+    7
+  ],
+  "first_change_ms": [
+    757.9655000269413,
+    615.3223999738693,
+    1141.1540000140667
+  ],
+  "event_file": "events.jsonl",
+  "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "eng_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "true_widget_state_changes": [
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Saved",
+      "ready_ts_ms": 135808588.758
+    },
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Save",
+      "ready_ts_ms": 135809532.5827
+    },
+    {
+      "label": "Export saved. Invoice 2026.",
+      "button": "Saved",
+      "ready_ts_ms": 135810322.6634
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+test_doc_plain_ru_has_required_parts_and_valid_json_example (lab.tasks.T-564-evidence.test_t564.T564.test_doc_plain_ru_has_required_parts_and_valid_json_example) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK

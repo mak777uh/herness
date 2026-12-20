@@ -1,0 +1,16 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Disposable own-process Tk window only, destroyed on exit; no other window pixels, input, activation, profile or persistent UI settings touched.",
+  "agent_note":"Bounded research measurement; no change to runtime behavior, current screen read tools, permissions or execution defaults.",
+  "reason":"PASS bounded synthetic own-window capture. PrintWindow(PW_RENDERFULLCONTENT) returned actual nonuniform 640x204 pixels of own Tk window; 522 RGB values in clean final capture, 503 in earlier verified. Tesseract reads the full label sentence and Save correctly; latest raw label CER 10/27=.37037, both recalls 1.0, timings 153.8135/164.3055/170.3945 min/median/max ms (5 repeats). Same output over five repeats; earlier own-window median177.6619. BitBlt returned success yet actual all-black; excluded with no OCR claimed. Ten offline artifact checks green; commit 81a1766e pushed main rc0. No clicks/state effect verification/runtime integration.",
+  "limitations":"One process-created Tk client at 96dpi, English text; no title in captured client pixels and no guarantee for real UI apps. Raw CER includes actual line controls/blank line, no normalization to zero. Timings exclude capture and startup, one machine and small fixture. Test suite checks retained evidence, driver run proves capture pipeline. No UIA/COM repair, foreign desktop capture or full OCR agent loop demonstrated.",
+  "evidence":[
+    {"kind":"file","ref":"lab/tasks/T-596-evidence/ui-ocr-measurement.json","sha256":"3792fe9375f88e0b5fcf3740ca4ba2cfbd741a3ac23ab303842b3df2fb0f4953"},
+    {"kind":"file","ref":"lab/tasks/T-596-evidence/ui-printwindow.png","sha256":"694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1"},
+    {"kind":"file","ref":"lab/tasks/T-596-evidence/ui-printwindow-1.txt","sha256":"e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"},
+    {"kind":"test","ref":"lab/tasks/T-596-evidence/test-ui.log","rc":0,"sha256":"e7b4e84620d5ae6a19f207131d298f0ce4556dac3be4e349dd6830a00584358a"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-UI-PROBE-R0.md","sha256":"8127926d17f9c9ffabfac88d7cf739a2fd10f646d53189e26b41dd2a4b1685b2"}
+  ]
+}

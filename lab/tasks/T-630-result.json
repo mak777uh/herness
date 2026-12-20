@@ -1,0 +1,15 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Research and synthetic numeric probe only; no desktop capture, GUI interaction or model deployment.",
+  "agent_note":"Research-only: no change to DSH runtime or tools.",
+  "reason":"PASS scoped survey of SNN libraries/conversion, reservoirs/local learning, Mamba/RWKV temporal models and unavailable neuromorphic chip target with primary docs/license/license caveats. Actual pure-NumPy toy for nonlinear temporal parity with engineered 4x5 features (not real pixels/OCR): seed630/631/632 predictions correct48/51/51 of192 for frozen32-unit reservoir(516 readout params;1184 fixed), MLP jointly trained324params102/95/86, linear24params37/49/43. Actual CPU single-record reservoir median1.522/1.159/1.147ms; MLP0.186/0.179/0.190ms. Not universal speed/size win and no end-to-end IR accuracy demonstrated. No heavyweight PyTorch/SNN/Mamba install/download attempted. Five offline schema/integrity tests rc0. Commit0828e466 pushed main.","limitations":"Nonlinear engineered binary pulse streams and synthetic labels, not Screen Encoder GUI images/actual role/text verification. Reservoir untuned/small and CPU NumPy implementation unoptimized versus1000-epoch MLP; no universal comparisons, GPU/Loihi energy or real ms on full screen. Tonic wrong guessed source URL then corrected to neuromorphs; license observed repo metadata. Lava main repo public archive banner; separate lava-dl BSD license. License information not legal advice. Minor source citations and all surveyed verdicts explicitly speculative."
+,
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-630-evidence/tests.log","rc":0,"sha256":"dc455db134118eb96e05480e23c90db1ef75e734ec7da5bb04c9fd7e21c3fa7d"},
+    {"kind":"file","ref":"docs/nexus/AV-NONTRANSFORMER-SURVEY-R0.md","sha256":"f793907e49ccbf2a4ccd6f6554fe67d374851fef48263e6e7876c37d16a8f95a"},
+    {"kind":"file","ref":"lab/tasks/T-630-evidence/probe-results.json","sha256":"b1d5ca73d7f0577135acca3b6a71845afb525deed2d9d3193004d7253c6e18c0"},
+    {"kind":"file","ref":"lab/tasks/T-630-evidence/source-index.md","sha256":"e925370c0082892cbf7274f17131a9ed5b617159c6b1675796c324956540377c"}
+  ]
+}

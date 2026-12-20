@@ -1,0 +1,15 @@
+"""T-620 final integrity: compare rendered/replayed fixtures, byte baselines and local links."""
+from pathlib import Path
+import copy,hashlib,json,re,subprocess,sys
+r=Path(r'C:\111\herness');e=r/'lab/tasks/T-620-evidence';sys.path.insert(0,str(r));from tools import av_screen_terminal as t
+doc=r/'docs/nexus/AV-SCREEN-TERMINAL-R0.md';s=doc.read_text(encoding='utf8');links=re.findall(r'\]\(([^)]+)\)',s);assert all((doc.parent/x).is_file() for x in links),links
+m=json.loads((e/'measurements.json').read_text(encoding='utf8'));log=(e/'tests.log').read_text(encoding='utf8');assert 'Ran 15 tests' in log and '\nOK\n' in log
+for name,rows in m.items():
+ fixture=r/'lab/tasks/T-617-evidence'/('sample.jsonl' if name=='mirror' else 'pipeline.jsonl');assert fixture.stat().st_size==sum(i['event_json_bytes']+1 for i in rows) # each JSONL record ends with newline (excluded from the compact inline event comparison)
+ raw=(e/f'{name}-json.txt').read_text(encoding='utf8').splitlines();assert len(raw)==3 and all(len(x.encode('utf8'))==j['full_json_bytes'] for x,j in zip(raw,rows))
+ for x in rows:assert x['screen_est']==(x['screen_bytes']+3)//4 and x['screen_bytes']<x['full_json_bytes']
+ hist=[json.loads(l) for l in fixture.read_text(encoding='utf8').splitlines()];prev=None
+ for i in range(len(hist)):
+  st=t.state_from_stream(hist[:i+1]);text=t.render_screen(st);delta='' if prev is None else t.render_delta(t.parse_screen(prev),st);assert t.parse_screen(text)['rev']==i+1;assert t.replay_delta(prev,delta)==text if prev is not None else '\n'.join(text.splitlines())+'\n';prev=text
+ out={'links':len(links),'tests_passed':15,'tests_rc':0,'skipped':0,'demo_rc':0,'per_fixture':{'mirror':[869,1255,481,2350],'pipeline':[709,1021,208,1919]},'fields':'[three-screen bytes, three-full-JSON bytes, aggregate terminal delta bytes, source event JSONL bytes]','sha256':{p:hashlib.sha256((r/p).read_bytes()).hexdigest() for p in ['tools/av_screen_terminal.py','tests/test_av_screen_terminal.py','lab/tasks/T-620-evidence/mirror-screen.txt','lab/tasks/T-620-evidence/pipeline-screen.txt']}}
+(e/'integrity.json').write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n',encoding='utf8');print(json.dumps(out));git=['git','-C',str(r)];paths=['tools/av_screen_terminal.py','tests/test_av_screen_terminal.py','docs/nexus/AV-SCREEN-TERMINAL-R0.md','lab/tasks/T-620-evidence/tests.log','lab/tasks/T-620-evidence/demo.log','lab/tasks/T-620-evidence/integrity.json']+[str((e/x).relative_to(r)).replace('\\','/') for x in ['mirror-screen.txt','mirror-delta.txt','pipeline-screen.txt','pipeline-delta.txt','measurements.json','summary.json','table.md','mirror-json.txt','pipeline-json.txt']];subprocess.check_call(git+['add','--',*paths]);subprocess.check_call(git+['commit','-m','T-620 PASS offline renderer/delta rows: stable EID geometry text source, differential replay, measured bytes/tokens estimate vs matched JSON; 15 stdlib checks OK, SIMULATED only']);subprocess.check_call(git+['push','origin','HEAD']);print(subprocess.check_output(git+['rev-parse','--short','HEAD'],text=True).strip())

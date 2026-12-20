@@ -1,0 +1,20 @@
+probe-native-start-runner-2026-12-20T04:05:22.9157851Z
+Add-Type : c:\Users\Admin\AppData\Local\Temp\jlsq0i35.0.cs(23) : Несколько аргументов делегата "NativeDxgiProbe619.Enum
+Next" являются недопустимыми
+c:\Users\Admin\AppData\Local\Temp\jlsq0i35.0.cs(22) :    if(dup==IntPtr.Zero){return 2;}
+c:\Users\Admin\AppData\Local\Temp\jlsq0i35.0.cs(23) : >>>    Console.Out.WriteLine("FIRST_HARDWARE_DUPLICATION_SUCCESS"
+);Console.Out.Flush();var nextFrame=(Next)Marshal.GetDelegateForFunctionPointer(V(dup,8),typeof(Next));var info=(ReadIn
+fo)Marshal.GetDelegateForFunctionPointer(V(dup,17),typeof(ReadInfo));var rel=(Release)Marshal.GetDelegateForFunctionPoi
+nter(V(dup,14),typeof(Release));int done=0;int mode=IntPtr.Size*8==64?512:384;for(int i=0;i<n;i++){h=next(dup,new IntPt
+r(10),out fr);Msg(h,"AcquireNextFrame ("+i+")");if(h<0)return 3;h=info(dup,0,out inf);Msg(h,"GetFrameInfo");if(h<0)retu
+rn 4;Console.Out.WriteLine("FRAME "+i+" dirty_bytes="+Marshal.ReadInt32(inf,20)+" move_bytes="+Marshal.ReadInt32(inf,32
+));h=rel(dup);if(h<0){Msg(h,"ReleaseFrame");return 5;}fr=IntPtr.Zero;done++;Console.Out.Flush();}return done==n?0:6;
+c:\Users\Admin\AppData\Local\Temp\jlsq0i35.0.cs(24) :   }catch(Exception ex){Console.Error.WriteLine(ex.ToString());ret
+urn 99;}finally{Rel(fr);Rel(inf);Rel(dup);Rel(output);Rel(ad);Rel(fac);Rel(ctrl);try{timeEndPeriod(1);}catch{}}
+At line:7 char:1
++ Add-Type -TypeDefinition @'
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 

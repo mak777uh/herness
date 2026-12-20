@@ -1,0 +1,808 @@
+{
+  "add": {
+    "IDF1": 0.985075,
+    "id_switches": 11,
+    "strict_match_accuracy": 0.244444,
+    "frames": 45,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "add",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "btnPrint",
+          "item1": "txtSecret",
+          "item2": "btnSave",
+          "item3": "btnOpen",
+          "item4": "lblName",
+          "item5": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "canvas": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "sb": "lblPwd",
+          "status": "btnRun",
+          "twinA": "item1",
+          "twinB": "txtName",
+          "print": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "remove": {
+    "IDF1": 0.892308,
+    "id_switches": 14,
+    "strict_match_accuracy": 0.162791,
+    "frames": 43,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "remove",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "form": "item2",
+          "lblname": "pnlCanvas",
+          "name": "grpForm",
+          "lblpwd": "item5",
+          "secret": "item4",
+          "agree": "chkAgree",
+          "list": "lblStatus",
+          "item1": "txtSecret",
+          "item2": "btnSave",
+          "item3": "btnOpen",
+          "item4": "lblName",
+          "item5": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "canvas": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "sb": "lblPwd",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "rename": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "rename",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "move": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "move",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "disable": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "disable",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "rerender": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "rerender",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "drag_window": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "drag_window",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "virtualize": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "virtualize",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "password_canary": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "password_canary",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "twins_swap": {
+    "IDF1": 1.333333,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.5,
+    "frames": 44,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "twins_swap",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "rerender_x3": {
+    "IDF1": 1.6,
+    "id_switches": 0,
+    "strict_match_accuracy": 0.75,
+    "frames": 88,
+    "trace": [
+      {
+        "perturbation": "baseline",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "rerender",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "rerender",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      },
+      {
+        "perturbation": "rerender",
+        "map": {
+          "root": "item3",
+          "tb": "FixtureCtl|50000|ok|[72, 100, 60, 24]",
+          "save": "lstItems",
+          "open": "sbMain",
+          "run": "item2",
+          "form": "pnlCanvas",
+          "lblname": "grpForm",
+          "name": "item5",
+          "lblpwd": "item4",
+          "secret": "chkAgree",
+          "agree": "lblStatus",
+          "list": "txtSecret",
+          "item1": "btnSave",
+          "item2": "btnOpen",
+          "item3": "lblName",
+          "item4": "FixtureCtl|50032|av fixture — synth|[0, 0, 800, 600]",
+          "item5": "FixtureCtl|50000|ok|[8, 100, 60, 24]",
+          "canvas": "lblPwd",
+          "sb": "btnRun",
+          "status": "item1",
+          "twinA": "txtName",
+          "twinB": "tbMain"
+        }
+      }
+    ],
+    "hypotheses": [],
+    "max_confidence_assigned": 1.0
+  },
+  "twins": {
+    "swap": {
+      "deltas": [],
+      "twin_entities": []
+    },
+    "duplicate": {
+      "deltas": [
+        {
+          "seq": 2,
+          "at": 1500,
+          "type": "appeared",
+          "eid": "e_93988d45340c",
+          "before": null,
+          "after": {
+            "eid": "e_93988d45340c",
+            "kind": "button",
+            "name": "OK",
+            "rect": [
+              8,
+              100,
+              60,
+              24
+            ]
+          },
+          "ev": "observed"
+        },
+        {
+          "seq": 2,
+          "at": 1500,
+          "type": "identity_split",
+          "eid": "e_93988d45340c",
+          "before": "e_93988d45",
+          "after": "e_93988d45340c",
+          "ev": "inferred"
+        },
+        {
+          "seq": 2,
+          "at": 1500,
+          "type": "identity_split",
+          "eid": "e_93988d45340c",
+          "before": "e_086d0b2f",
+          "after": "e_93988d45340c",
+          "ev": "inferred"
+        }
+      ],
+      "twin_entities": []
+    }
+  }
+}

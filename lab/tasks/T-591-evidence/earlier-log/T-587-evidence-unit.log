@@ -1,0 +1,140 @@
+test_01_fact_changed_invalidates_transitive_dependants (tests.test_av_event_invalidation.OfflineEventProjection.test_01_fact_changed_invalidates_transitive_dependants) ... FAIL
+test_02_same_value_reobservations_do_not_invalidate_good_plan (tests.test_av_event_invalidation.OfflineEventProjection.test_02_same_value_reobservations_do_not_invalidate_good_plan) ... FAIL
+test_03_fact_invalidation_blocks_transitive_execution (tests.test_av_event_invalidation.OfflineEventProjection.test_03_fact_invalidation_blocks_transitive_execution) ... 
+  test_03_fact_invalidation_blocks_transitive_execution (tests.test_av_event_invalidation.OfflineEventProjection.test_03_fact_invalidation_blocks_transitive_execution) (node='plan.notify') ... FAIL
+test_03_fact_invalidation_blocks_transitive_execution (tests.test_av_event_invalidation.OfflineEventProjection.test_03_fact_invalidation_blocks_transitive_execution) ... ERROR
+test_04_conflict_is_not_overwritten_in_history (tests.test_av_event_invalidation.OfflineEventProjection.test_04_conflict_is_not_overwritten_in_history) ... ok
+test_05_rejected_time_travel_is_atomic (tests.test_av_event_invalidation.OfflineEventProjection.test_05_rejected_time_travel_is_atomic) ... ok
+test_06_duplicate_event_id_is_not_applied_twice (tests.test_av_event_invalidation.OfflineEventProjection.test_06_duplicate_event_id_is_not_applied_twice) ... ok
+test_07_checkpoint_round_trip_preserves_provenance_and_invalidation (tests.test_av_event_invalidation.OfflineEventProjection.test_07_checkpoint_round_trip_preserves_provenance_and_invalidation) ... ERROR
+test_08_tampered_checkpoint_digest_is_rejected (tests.test_av_event_invalidation.OfflineEventProjection.test_08_tampered_checkpoint_digest_is_rejected) ... ERROR
+test_09_failed_event_restores_ledger_and_nodes (tests.test_av_event_invalidation.OfflineEventProjection.test_09_failed_event_restores_ledger_and_nodes) ... ok
+test_10_journal_timeout_requires_fresh_recheck_before_recovery (tests.test_av_event_invalidation.OfflineEventProjection.test_10_journal_timeout_requires_fresh_recheck_before_recovery) ... ERROR
+test_11_after_restart_no_dispatch_without_new_observation (tests.test_av_event_invalidation.OfflineEventProjection.test_11_after_restart_no_dispatch_without_new_observation) ... ERROR
+test_12_fresh_observation_after_expiration_is_distinct_from_promotion (tests.test_av_event_invalidation.OfflineEventProjection.test_12_fresh_observation_after_expiration_is_distinct_from_promotion) ... FAIL
+test_13_unknown_tail_blocks_unverified_restore (tests.test_av_event_invalidation.OfflineEventProjection.test_13_unknown_tail_blocks_unverified_restore) ... ERROR
+test_14_rechanging_upstream_reopens_downstream_verified_plan (tests.test_av_event_invalidation.OfflineEventProjection.test_14_rechanging_upstream_reopens_downstream_verified_plan) ... ok
+test_15_jsonl_roundtrip_is_synthetic_and_preserves_event_order (tests.test_av_event_invalidation.OfflineEventProjection.test_15_jsonl_roundtrip_is_synthetic_and_preserves_event_order) ... ok
+
+======================================================================
+ERROR: test_03_fact_invalidation_blocks_transitive_execution (tests.test_av_event_invalidation.OfflineEventProjection.test_03_fact_invalidation_blocks_transitive_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 57, in test_03_fact_invalidation_blocks_transitive_execution
+    self.assertEqual(ex.exception.code,'STALE_PLAN_DISPATCH_BLOCKED')
+                     ^^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+ERROR: test_07_checkpoint_round_trip_preserves_provenance_and_invalidation (tests.test_av_event_invalidation.OfflineEventProjection.test_07_checkpoint_round_trip_preserves_provenance_and_invalidation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 76, in test_07_checkpoint_round_trip_preserves_provenance_and_invalidation
+    p=model();changed(p);s=snapshot(p);q=model();cp=q.restore(copy.deepcopy(s))
+                                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_event_invalidation_demo.py", line 101, in restore
+    chk(self.last_checkpoint_digest==cp["digest"],"CHECKPOINT_NOT_SELECTED_FROM_HISTORY")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Projection' object has no attribute 'last_checkpoint_digest'
+
+======================================================================
+ERROR: test_08_tampered_checkpoint_digest_is_rejected (tests.test_av_event_invalidation.OfflineEventProjection.test_08_tampered_checkpoint_digest_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 83, in test_08_tampered_checkpoint_digest_is_rejected
+    with self.assertRaises(d.ProjectionError) as ex:model().restore(s)
+                                                    ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_event_invalidation_demo.py", line 101, in restore
+    chk(self.last_checkpoint_digest==cp["digest"],"CHECKPOINT_NOT_SELECTED_FROM_HISTORY")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Projection' object has no attribute 'last_checkpoint_digest'
+
+======================================================================
+ERROR: test_10_journal_timeout_requires_fresh_recheck_before_recovery (tests.test_av_event_invalidation.OfflineEventProjection.test_10_journal_timeout_requires_fresh_recheck_before_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 96, in test_10_journal_timeout_requires_fresh_recheck_before_recovery
+    with self.assertRaises(d.ProjectionError) as ex:model().restore(s)
+                                                    ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_event_invalidation_demo.py", line 101, in restore
+    chk(self.last_checkpoint_digest==cp["digest"],"CHECKPOINT_NOT_SELECTED_FROM_HISTORY")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Projection' object has no attribute 'last_checkpoint_digest'
+
+======================================================================
+ERROR: test_11_after_restart_no_dispatch_without_new_observation (tests.test_av_event_invalidation.OfflineEventProjection.test_11_after_restart_no_dispatch_without_new_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 103, in test_11_after_restart_no_dispatch_without_new_observation
+    p=model();s=snapshot(p);q=model();q.restore(s)
+                                      ~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_event_invalidation_demo.py", line 101, in restore
+    chk(self.last_checkpoint_digest==cp["digest"],"CHECKPOINT_NOT_SELECTED_FROM_HISTORY")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Projection' object has no attribute 'last_checkpoint_digest'
+
+======================================================================
+ERROR: test_13_unknown_tail_blocks_unverified_restore (tests.test_av_event_invalidation.OfflineEventProjection.test_13_unknown_tail_blocks_unverified_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 118, in test_13_unknown_tail_blocks_unverified_restore
+    with self.assertRaises(d.ProjectionError) as ex:model().restore(s)
+                                                    ~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_event_invalidation_demo.py", line 101, in restore
+    chk(self.last_checkpoint_digest==cp["digest"],"CHECKPOINT_NOT_SELECTED_FROM_HISTORY")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Projection' object has no attribute 'last_checkpoint_digest'
+
+======================================================================
+FAIL: test_01_fact_changed_invalidates_transitive_dependants (tests.test_av_event_invalidation.OfflineEventProjection.test_01_fact_changed_invalidates_transitive_dependants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 42, in test_01_fact_changed_invalidates_transitive_dependants
+    self.assertEqual(p.nodes['plan.export']['status'],'invalidated')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'planned' != 'invalidated'
+- planned
++ invalidated
+
+
+======================================================================
+FAIL: test_02_same_value_reobservations_do_not_invalidate_good_plan (tests.test_av_event_invalidation.OfflineEventProjection.test_02_same_value_reobservations_do_not_invalidate_good_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 49, in test_02_same_value_reobservations_do_not_invalidate_good_plan
+    self.assertEqual(x['invalidated'],[]);self.assertEqual(p.nodes['plan.export']['status'],'verified')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['plan.notify'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'plan.notify'
+
+- ['plan.notify']
++ []
+
+======================================================================
+FAIL: test_03_fact_invalidation_blocks_transitive_execution (tests.test_av_event_invalidation.OfflineEventProjection.test_03_fact_invalidation_blocks_transitive_execution) (node='plan.notify')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 55, in test_03_fact_invalidation_blocks_transitive_execution
+    with self.subTest(node=node),self.assertRaises(d.ProjectionError) as ex:
+                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ProjectionError not raised
+
+======================================================================
+FAIL: test_12_fresh_observation_after_expiration_is_distinct_from_promotion (tests.test_av_event_invalidation.OfflineEventProjection.test_12_fresh_observation_after_expiration_is_distinct_from_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_event_invalidation.py", line 114, in test_12_fresh_observation_after_expiration_is_distinct_from_promotion
+    self.assertEqual(ex.exception.code,'EVIDENCE_NOT_REFRESHED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FACT_UNKNOWN' != 'EVIDENCE_NOT_REFRESHED'
+- FACT_UNKNOWN
++ EVIDENCE_NOT_REFRESHED
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.075s
+
+FAILED (failures=4, errors=6)

@@ -1,0 +1,14 @@
+test_asserted_not_storage_not_reproduction (tests.test_evidence_truth.EvidenceTruthTests.test_asserted_not_storage_not_reproduction) ... ok
+test_board_audit_readonly_denominators (tests.test_evidence_truth.EvidenceTruthTests.test_board_audit_readonly_denominators) ... ok
+test_claims_status (tests.test_evidence_truth.EvidenceTruthTests.test_claims_status) ... ok
+test_correction_requires_link_author_reason_evidence_verdict (tests.test_evidence_truth.EvidenceTruthTests.test_correction_requires_link_author_reason_evidence_verdict) ... ok
+test_journal_strict_and_external_head (tests.test_evidence_truth.EvidenceTruthTests.test_journal_strict_and_external_head) ... ok
+test_missing_absolute_traversal_refused (tests.test_evidence_truth.EvidenceTruthTests.test_missing_absolute_traversal_refused) ... ok
+test_missing_crypto_is_unverified_not_zero (tests.test_evidence_truth.EvidenceTruthTests.test_missing_crypto_is_unverified_not_zero) ... ok
+test_record_binds_content_and_controls (tests.test_evidence_truth.EvidenceTruthTests.test_record_binds_content_and_controls) ... ok
+test_stored_and_hash_verified (tests.test_evidence_truth.EvidenceTruthTests.test_stored_and_hash_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.017s
+
+OK

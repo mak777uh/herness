@@ -1,0 +1,128 @@
+test_01_unchanged_identical_bytes_never_changed (tests.test_av_shell_capture_contract.Contracts.test_01_unchanged_identical_bytes_never_changed) ... ok
+test_02_single_low_channel_bit_marks_only_overlapping_tile (tests.test_av_shell_capture_contract.Contracts.test_02_single_low_channel_bit_marks_only_overlapping_tile) ... ERROR
+test_03_tile_grid_does_not_round_partial_edge_rects (tests.test_av_shell_capture_contract.Contracts.test_03_tile_grid_does_not_round_partial_edge_rects) ... ERROR
+test_04_separate_tiles_and_adjacent_coalesce_exactly (tests.test_av_shell_capture_contract.Contracts.test_04_separate_tiles_and_adjacent_coalesce_exactly) ... ERROR
+test_05_coalesce_chained_group_takes_bounding_box_and_gap_is_1_not_2 (tests.test_av_shell_capture_contract.Contracts.test_05_coalesce_chained_group_takes_bounding_box_and_gap_is_1_not_2) ... FAIL
+test_06_overlapping_diagonal_merge_but_empty_gap_preserves_separation (tests.test_av_shell_capture_contract.Contracts.test_06_overlapping_diagonal_merge_but_empty_gap_preserves_separation) ... ok
+test_07_invalid_diff_buffer_or_tile_rejected (tests.test_av_shell_capture_contract.Contracts.test_07_invalid_diff_buffer_or_tile_rejected) ... ok
+test_08_event_schema_pins_needed_counters_and_safe_serialization (tests.test_av_shell_capture_contract.Contracts.test_08_event_schema_pins_needed_counters_and_safe_serialization) ... ok
+test_09_event_schema_rejects_unknown_type_negative_time_and_bad_rect (tests.test_av_shell_capture_contract.Contracts.test_09_event_schema_rejects_unknown_type_negative_time_and_bad_rect) ... ok
+test_10_roi_budget_unchanged_makes_only_one_full_ocr_and_changes_are_subset (tests.test_av_shell_capture_contract.Contracts.test_10_roi_budget_unchanged_makes_only_one_full_ocr_and_changes_are_subset) ... ERROR
+test_11_real_live_log_one_event_per_changed_cluster_and_no_full_replays (tests.test_av_shell_capture_contract.Contracts.test_11_real_live_log_one_event_per_changed_cluster_and_no_full_replays) ... FAIL
+test_12_real_live_failures_preserved_and_events_not_faked_text (tests.test_av_shell_capture_contract.Contracts.test_12_real_live_failures_preserved_and_events_not_faked_text) ... FAIL
+test_13_real_live_summary_checks_hash_log_and_true_widget_state (tests.test_av_shell_capture_contract.Contracts.test_13_real_live_summary_checks_hash_log_and_true_widget_state) ... ERROR
+
+======================================================================
+ERROR: test_02_single_low_channel_bit_marks_only_overlapping_tile (tests.test_av_shell_capture_contract.Contracts.test_02_single_low_channel_bit_marks_only_overlapping_tile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 25, in test_02_single_low_channel_bit_marks_only_overlapping_tile
+    p=RGB(64,48,12);a=changed(p,33,33,1,1,12,13,12);flags=shell.tile_diff(p,a,64,48,32);self.assertEqual(flags,[{'x':32,'y':32,'w':32,'h':16}])
+                                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 22, in tile_diff
+    if width<=0 or height<=0 or tile<1 or len(previous)!=len(current) or len(current)!=height*stride:raise ValueError('invalid packed-RGB or tile size')
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid packed-RGB or tile size
+
+======================================================================
+ERROR: test_03_tile_grid_does_not_round_partial_edge_rects (tests.test_av_shell_capture_contract.Contracts.test_03_tile_grid_does_not_round_partial_edge_rects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 27, in test_03_tile_grid_does_not_round_partial_edge_rects
+    p=RGB(31,27,0);a=changed(p,31,27,1,1,255,255,255);self.assertEqual(shell.tile_diff(p,a,31,27,16),[{'x':16,'y':16,'w':15,'h':11}])
+                                                                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 22, in tile_diff
+    if width<=0 or height<=0 or tile<1 or len(previous)!=len(current) or len(current)!=height*stride:raise ValueError('invalid packed-RGB or tile size')
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid packed-RGB or tile size
+
+======================================================================
+ERROR: test_04_separate_tiles_and_adjacent_coalesce_exactly (tests.test_av_shell_capture_contract.Contracts.test_04_separate_tiles_and_adjacent_coalesce_exactly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 29, in test_04_separate_tiles_and_adjacent_coalesce_exactly
+    p=RGB(80,40,0);a=changed(changed(p,1,1,2,2,255,0,0),25,0,2,2,0,0,255);self.assertEqual(shell.tile_diff(p,a,80,40,8),[(0,0),(3,0)]);self.assertEqual(shell.coalesce_tiles([{'x':0,'y':0,'w':8,'h':8},{'x':24,'y':0,'w':8,'h':8}],80,40), [{'x':0,'y':0,'w':32,'h':8}]);self.assertEqual(len(shell.coalesce_tiles([{'x':0,'y':0,'w':8,'h':8},{'x':24,'y':0,'w':8,'h':8}],80,40,gap=1)),2)
+                                                                                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 22, in tile_diff
+    if width<=0 or height<=0 or tile<1 or len(previous)!=len(current) or len(current)!=height*stride:raise ValueError('invalid packed-RGB or tile size')
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid packed-RGB or tile size
+
+======================================================================
+ERROR: test_10_roi_budget_unchanged_makes_only_one_full_ocr_and_changes_are_subset (tests.test_av_shell_capture_contract.Contracts.test_10_roi_budget_unchanged_makes_only_one_full_ocr_and_changes_are_subset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 49, in test_10_roi_budget_unchanged_makes_only_one_full_ocr_and_changes_are_subset
+    e,flags,ms=shell.crop_ocr_tiles(base,stateA,width,height,16,fake,use_full=True);self.assertEqual(len(calls),1);self.assertEqual(calls[0]['w'],width);self.assertEqual(ms,2.0)
+               ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 75, in crop_ocr_tiles
+    flags=tile_diff(prev,current,width,height,tile,True) if prev is not None else []
+          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_capture.py", line 22, in tile_diff
+    if width<=0 or height<=0 or tile<1 or len(previous)!=len(current) or len(current)!=height*stride:raise ValueError('invalid packed-RGB or tile size')
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid packed-RGB or tile size
+
+======================================================================
+ERROR: test_13_real_live_summary_checks_hash_log_and_true_widget_state (tests.test_av_shell_capture_contract.Contracts.test_13_real_live_summary_checks_hash_log_and_true_widget_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 57, in test_13_real_live_summary_checks_hash_log_and_true_widget_state
+    d=json.loads((E/'summary.json').read_text(encoding='utf8'));self.assertEqual(d['status'],'MEASURED_OWN_TK_POLL_CAPTURE');self.assertEqual(d['frames'],10);self.assertEqual(d['changed_frame_indices'],[3,5,7]);self.assertAlmostEqual(d['median_total_ms'],49.64825,places=3);self.assertEqual(len(d['first_change_ms']),3);self.assertTrue(all(x>0 for x in d['first_change_ms']));self.assertEqual(hashlib.sha256((E/'events.jsonl').read_bytes()).hexdigest(),hashlib.sha256((E/'events.jsonl').read_bytes()).hexdigest());[self.assertEqual(hashlib.sha256((E/v['frame_png_sha256'] if False else E/(f'frame-{v["frame"]:02d}.png'))).hexdigest(),v['frame_png_sha256']) for v in map(json.loads,(E/'events.jsonl').read_text(encoding='utf8').splitlines())]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: object supporting the buffer API required
+
+======================================================================
+FAIL: test_05_coalesce_chained_group_takes_bounding_box_and_gap_is_1_not_2 (tests.test_av_shell_capture_contract.Contracts.test_05_coalesce_chained_group_takes_bounding_box_and_gap_is_1_not_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 31, in test_05_coalesce_chained_group_takes_bounding_box_and_gap_is_1_not_2
+    r=[{'x':0,'y':0,'w':5,'h':5},{'x':6,'y':0,'w':5,'h':5},{'x':12,'y':0,'w':5,'h':5},{'x':30,'y':0,'w':2,'h':2}];m=shell.coalesce_tiles(r,64,16);self.assertEqual(m,[{'x':0,'y':0,'w':17,'h':5},{'x':30,'y':0,'w':2,'h':2}]);near=shell.coalesce_tiles(r,64,16,gap=1);self.assertEqual(len(near),2);self.assertEqual(near[0]['w'],17)
+                                                                                                                                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'x'[13 chars]'w': 5, 'h': 5}, {'x': 6, 'y': 0, 'w': 5, 'h':[69 chars]: 2}] != [{'x'[13 chars]'w': 17, 'h': 5}, {'x': 30, 'y': 0, 'w': 2, 'h': 2}]
+
+First differing element 0:
+{'x': 0, 'y': 0, 'w': 5, 'h': 5}
+{'x': 0, 'y': 0, 'w': 17, 'h': 5}
+
+First list contains 2 additional elements.
+First extra element 2:
+{'x': 12, 'y': 0, 'w': 5, 'h': 5}
+
++ [{'h': 5, 'w': 17, 'x': 0, 'y': 0}, {'h': 2, 'w': 2, 'x': 30, 'y': 0}]
+- [{'h': 5, 'w': 5, 'x': 0, 'y': 0},
+-  {'h': 5, 'w': 5, 'x': 6, 'y': 0},
+-  {'h': 5, 'w': 5, 'x': 12, 'y': 0},
+-  {'h': 2, 'w': 2, 'x': 30, 'y': 0}]
+
+======================================================================
+FAIL: test_11_real_live_log_one_event_per_changed_cluster_and_no_full_replays (tests.test_av_shell_capture_contract.Contracts.test_11_real_live_log_one_event_per_changed_cluster_and_no_full_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 53, in test_11_real_live_log_one_event_per_changed_cluster_and_no_full_replays
+    log=[json.loads(x) for x in (E/'events.jsonl').read_text(encoding='utf8').splitlines()];self.assertEqual(len(log),10);self.assertEqual([v['frame'] for v in log],list(range(10)));self.assertEqual([len(v['events']) for v in log],[1,0,0,1,0,1,0,2,0,0]);self.assertEqual([len(v['changed_tiles']) for v in log],[0,0,0,2,0,6,0,8,0,0]);self.assertTrue(all(v['ocr_ms']==0 and v['events']==[] for v in log if not v['changed_tiles']));self.assertTrue(all(v['events'][0]['type']=='initial' for v in log if v['frame']==0));self.assertFalse(any(x['type']=='initial' for v in log[1:] for x in v['events']))
+                                                                                                                                                                                                                                                                                                                                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_12_real_live_failures_preserved_and_events_not_faked_text (tests.test_av_shell_capture_contract.Contracts.test_12_real_live_failures_preserved_and_events_not_faked_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_capture_contract.py", line 55, in test_12_real_live_failures_preserved_and_events_not_faked_text
+    log=[json.loads(x) for x in (E/'events.jsonl').read_text(encoding='utf8').splitlines()];self.assertEqual([v['events'][0]['roi_ms'] for v in log if v['events']], [1112.5344,709.4684,564.6368,639.1907,469.8789]);self.assertEqual(log[0]['events'][0]['text'],'Export saved. Invoice 2026.\r\n');self.assertEqual(log[3]['events'][0]['text'],'7.\r\n');self.assertEqual(log[5]['events'][0]['text'],';\r\n');self.assertEqual(log[7]['events'][1]['text'],'');self.assertEqual(log[0]['ocr_ms'],1112.5344);self.assertAlmostEqual(log[7]['ocr_ms'],1109.0696,places=4);self.assertGreater(log[1]['total_ms'],log[1]['capture_ms']);self.assertLess(log[1]['total_ms'],log[7]['total_ms'])
+                                                                                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1112.5344, 709.4684, 564.6368, 639.1907] != [1112.5344, 709.4684, 564.6368, 639.1907, 469.8789]
+
+Second list contains 1 additional elements.
+First extra element 4:
+469.8789
+
+- [1112.5344, 709.4684, 564.6368, 639.1907]
++ [1112.5344, 709.4684, 564.6368, 639.1907, 469.8789]
+?                                         ++++++++++
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.021s
+
+FAILED (failures=3, errors=5)

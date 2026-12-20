@@ -1,0 +1,13 @@
+Collecting pytesseract
+  Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+Collecting packaging>=21.3 (from pytesseract)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting Pillow>=8.0.0 (from pytesseract)
+  Downloading pillow-13.0.0-cp313-cp313-win_amd64.whl.metadata (9.3 kB)
+Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp313-cp313-win_amd64.whl (7.3 MB)
+   ---------------------------------------- 7.3/7.3 MB 4.6 MB/s  0:00:01
+Installing collected packages: Pillow, packaging, pytesseract
+
+Successfully installed Pillow-13.0.0 packaging-26.4 pytesseract-0.3.13

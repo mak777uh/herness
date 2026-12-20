@@ -286,4 +286,4 @@ warning: associated function `new` is never used
    |            ^^^
 
 warning: `herness-ui` (bin "herness-ui") generated 33 warnings (run `cargo fix --bin "herness-ui" -p herness-ui` to apply 7 suggestions)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 49.62s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.59s

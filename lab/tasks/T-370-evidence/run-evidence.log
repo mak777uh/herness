@@ -1,0 +1,132 @@
+{
+  "unittest_inbox_r2": {
+    "rc": 0,
+    "tail": [
+      "Ran 36 tests in 0.020s",
+      "",
+      "OK"
+    ]
+  },
+  "gate_probe_inbox": {
+    "rc": 0,
+    "tail": [
+      "",
+      "recall: 8/8 = 1.000",
+      "control stop: PASS (shadow selector, read-only)",
+      "verdict: PASS"
+    ]
+  },
+  "negative_control_blind_gate": {
+    "rc": 1,
+    "red": true,
+    "out_tail": [
+      "eternal_pending              НЕТ    RuntimeError: eternal pending was not noticed: []",
+      "",
+      "recall: 0/3 = 0.000",
+      "control stop: PASS (shadow selector, read-only)",
+      "verdict: FAIL"
+    ]
+  },
+  "probe_only_control": {
+    "rc": 0,
+    "tail": [
+      "",
+      "recall: 1/1 = 1.000",
+      "control stop: PASS (shadow selector, read-only)",
+      "verdict: PASS"
+    ]
+  },
+  "live_gtd_readonly": {
+    "path": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\gtd.json",
+    "sha256_before": "1eed35d74aea50b41a45ba6ad10af29ac4daea08a8c1998f73f720fc78e53277",
+    "sha256_after": "1eed35d74aea50b41a45ba6ad10af29ac4daea08a8c1998f73f720fc78e53277",
+    "unchanged": true,
+    "ok": false,
+    "layout": "t340_no_raw_on_disk",
+    "items": 2,
+    "decisions": 2,
+    "raw_messages": 0,
+    "problems": [
+      {
+        "code": "lost_raw",
+        "ref": "in-20261218-1656-repo-links",
+        "message": "item in-20261218-1656-repo-links: no stored raw and no envelope (Rust normalizes raw from text on load only)"
+      },
+      {
+        "code": "lost_raw",
+        "ref": "in-20261218-1745-gtd-pipeline",
+        "message": "item in-20261218-1745-gtd-pipeline: no stored raw and no envelope (Rust normalizes raw from text on load only)"
+      }
+    ],
+    "metrics": {
+      "orphan": 2,
+      "undecided_age_max": 0.0,
+      "undecided": 0,
+      "fallback_share": 0.0,
+      "needs_context_share": 0.0,
+      "reply_latency_p95": null,
+      "revoke_latency_p95": null,
+      "replay_agreement": null,
+      "thresholds": "not_set_by_T370 (decided after baseline/prereg; parameters only)"
+    }
+  },
+  "t357_fixture": {
+    "ok": true,
+    "layout": "envelopes",
+    "items": {
+      "in-357-task1": "new",
+      "in-357-note1": "triaged",
+      "in-357-task2": "new",
+      "in-357-note2": "triaged",
+      "in-357-quick": "new"
+    },
+    "metrics": {
+      "orphan": 0,
+      "undecided_age_max": 17400.0,
+      "fallback_share": 0.0,
+      "needs_context_share": 0.0
+    }
+  },
+  "shadow_control": {
+    "before": {
+      "shadow": true,
+      "executed": false,
+      "read_only": true,
+      "control_stop_detected": false,
+      "phase": "background_allowed",
+      "intended_action": {
+        "kind": "Dispatch",
+        "reason": "permitted_ready_task",
+        "epoch": 7,
+        "state": "background_allowed",
+        "shadow": true,
+        "executed": false,
+        "slice_id": null,
+        "n": 0,
+        "task_id": "T-1"
+      },
+      "dispatcher_stopped": false
+    },
+    "after_stop": {
+      "shadow": true,
+      "executed": false,
+      "read_only": true,
+      "control_stop_detected": true,
+      "phase": "stopped_for_owner_decision",
+      "intended_action": {
+        "kind": "Listen",
+        "reason": "stopped_for_owner_decision",
+        "epoch": 7,
+        "state": "stopped_for_owner_decision",
+        "shadow": true,
+        "executed": false,
+        "slice_id": null,
+        "n": 0,
+        "task_id": null
+      },
+      "dispatcher_stopped": true
+    },
+    "state_phase_persisted": "background_allowed",
+    "note": "pure shadow; no dispatcher/lease/UI touched"
+  }
+}

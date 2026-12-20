@@ -1,0 +1,71 @@
+{"task_id": "T-502", "owner": "executor-code", "at": "2026-12-19T23:55:25Z", "outcome": "UNKNOWN", "measure": null, "note": "fresh subagent executor-code-r1 dispatched by lead 02:55 (blocked/no attempt record yet, heartbeat started)"}
+{"task_id": "T-485", "owner": "executor-research", "at": "2026-12-19T23:55:26Z", "outcome": "UNKNOWN", "measure": null, "note": "fresh subagent executor-research-r1 dispatched by lead 02:55 (blocked/no attempt record yet, heartbeat started)"}
+{"task_id": "T-543", "owner": "executor-code", "at": "2026-12-20T00:41:56Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched fresh executor-code turn 03:41 for T-543 after T-540 PASS"}
+{"task_id": "T-529", "owner": "executor-research", "at": "2026-12-20T00:41:56Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research turn 03:33 for T-529"}
+{"task_id": "T-539", "owner": "executor-ui", "at": "2026-12-20T00:41:57Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched fresh executor-ui turn 03:33 for T-539"}
+{"task_id": "T-545", "owner": "executor-code", "at": "2026-12-20T00:43:49Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched fresh executor-code turn for T-545 at 03:44"}
+{"task_id": "T-553", "owner": "executor-research", "at": "2026-12-20T01:01:23Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research fresh turn 04:01 for T-553 NEXUS-01 benchmark design"}
+{"task_id": "T-554", "owner": "executor-code", "at": "2026-12-20T01:02:42Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code fresh turn 04:03 NEXUS-01 lane scaffold"}
+{"task_id": "T-552", "owner": "executor-ui", "at": "2026-12-20T01:04:12Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched fresh executor-ui turn 04:03 for T-552 WSL stderr encoding"}
+{"task_id": "T-560", "owner": "executor-code", "at": "2026-12-20T01:21:09Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code round47 for AGENT-VIEW AV-0 schema"}
+{"task_id": "T-562", "owner": "executor-research", "at": "2026-12-20T01:21:09Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research round47 for AGENT-VIEW AV-4 verification"}
+{"task_id": "T-563", "owner": "executor-research", "at": "2026-12-20T01:24:16Z", "outcome": "UNKNOWN", "measure": null, "note": "lead queued fresh executor-research turn for T-563 agent-view v2 draft after T-562"}
+{"task_id": "T-565", "owner": "executor-code", "at": "2026-12-20T01:26:46Z", "outcome": "UNKNOWN", "measure": null, "note": "lead claimed T-565 Russian AGENT-VIEW README pointer for executor-code after AV-0"}
+{"task_id": "T-566", "owner": "executor-code", "at": "2026-12-20T01:29:05Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code 04:29 for AV-R3-01 Task Contract/Ledger/Finish Gate"}
+{"task_id": "T-567", "owner": "executor-research", "at": "2026-12-20T01:29:05Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research 04:29 for AV-4B lit_verify"}
+{"task_id": "T-568", "owner": "executor-code", "at": "2026-12-20T01:29:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code 04:29 for AV-0.2 v2 fields"}
+{"task_id": "T-569", "owner": "executor-ui", "at": "2026-12-20T01:29:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-ui 04:29 for T-569 plain RU update"}
+{"task_id": "T-572", "owner": "executor-code", "at": "2026-12-20T01:52:17Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code 04:52 P0 AV-R3-02 temp fixture + Finish Gate"}
+{"task_id": "T-573", "owner": "executor-research", "at": "2026-12-20T01:52:17Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research 04:52 P1 AV-R3-00 Phase0 baseline audit"}
+{"task_id": "T-575", "owner": "executor-code", "at": "2026-12-20T01:52:17Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code 04:52 AV-VOI planner"}
+{"task_id": "T-576", "owner": "executor-research", "at": "2026-12-20T01:52:17Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research 04:52 AV-METRICS TPD economics"}
+{"task_id": "T-578", "owner": "executor-ui", "at": "2026-12-20T02:12:34Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-ui 05:13 T-578 identity metrics"}
+{"task_id": "T-579", "owner": "executor-code", "at": "2026-12-20T02:12:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-code 05:13 T-579 finish gate CLI"}
+{"task_id": "T-580", "owner": "executor-research", "at": "2026-12-20T02:12:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research 05:13 T-580 OCR probe"}
+{"task_id": "T-581", "owner": "executor-research", "at": "2026-12-20T02:12:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched executor-research 05:13 T-581 local DSH guide"}
+{"task_id": "T-586", "owner": "executor-code", "at": "2026-12-20T02:18:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:18 AV-GATEFAST-V2"}
+{"task_id": "T-587", "owner": "executor-research", "at": "2026-12-20T02:18:07Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:18 AV-R3-DEEP"}
+{"task_id": "T-588", "owner": "executor-ui", "at": "2026-12-20T02:18:08Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 05:18 AV-R3-UI-PLAIN"}
+{"task_id": "T-589", "owner": "executor-code", "at": "2026-12-20T02:22:26Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:23 for AV-GRID packed grid"}
+{"task_id": "T-590", "owner": "executor-code", "at": "2026-12-20T02:22:26Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:23 for AV-CODEBOOK ledger"}
+{"task_id": "T-591", "owner": "executor-research", "at": "2026-12-20T02:27:28Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:27 T-591 finish T-587 prototype"}
+{"task_id": "T-592", "owner": "executor-research", "at": "2026-12-20T02:27:28Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:27 T-592 OCR probe retry"}
+{"task_id": "T-593", "owner": "executor-code", "at": "2026-12-20T02:28:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:30 T-593 Win32 fallback reader"}
+{"task_id": "T-594", "owner": "executor-code", "at": "2026-12-20T02:28:36Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:30 T-594 OCR env script"}
+{"task_id": "T-595", "owner": "executor-ui", "at": "2026-12-20T02:30:26Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 05:30 T-595 status one-pager"}
+{"task_id": "T-596", "owner": "executor-research", "at": "2026-12-20T02:40:05Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:42 T-596 OCR of our temp Tk window"}
+{"task_id": "T-597", "owner": "executor-code", "at": "2026-12-20T02:40:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:42 T-597 Tk Win32 text investigation"}
+{"task_id": "T-598", "owner": "executor-ui", "at": "2026-12-20T02:40:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 05:42 T-598 onepager update"}
+{"task_id": "T-599", "owner": "executor-code", "at": "2026-12-20T02:44:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:47 T-599 OCR E2E CLI"}
+{"task_id": "T-600", "owner": "executor-research", "at": "2026-12-20T02:45:29Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:46 T-600 OCR scale/robustness"}
+{"task_id": "T-601", "owner": "executor-research", "at": "2026-12-20T02:45:29Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 05:46 T-601 UIA registry diagnostics"}
+{"task_id": "T-602", "owner": "executor-ui", "at": "2026-12-20T02:45:29Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 05:46 T-602 UI cert/deploy-ready for T-552"}
+{"task_id": "T-603", "owner": "executor-code", "at": "2026-12-20T02:51:07Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 05:49 T-603 T-552-FIX honest WSL decoder"}
+{"task_id": "T-604", "owner": "executor-code", "at": "2026-12-20T03:00:46Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 06:00 T-604 native UIA probe"}
+{"task_id": "T-605", "owner": "executor-research", "at": "2026-12-20T03:02:22Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 06:00 T-605 OCR ROI preprocessing"}
+{"task_id": "T-606", "owner": "executor-research", "at": "2026-12-20T03:02:23Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 06:00 T-606 OCR real own-launched apps"}
+{"task_id": "T-607", "owner": "executor-ui", "at": "2026-12-20T03:03:06Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 06:02 T-607 OCR plain-RU explainer"}
+{"task_id": "T-608", "owner": "executor-research", "at": "2026-12-20T03:15:55Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 06:16 T-608 OCR small-button root cause"}
+{"task_id": "T-609", "owner": "executor-ui", "at": "2026-12-20T03:15:56Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 06:16 T-609 plain-RU ROI/results explainer"}
+{"task_id": "T-604", "owner": "executor-code", "at": "2026-12-20T03:27:51Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round48 lead re-dispatched pending native UIA probe"}
+{"task_id": "T-610", "owner": "executor-research", "at": "2026-12-20T03:28:03Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round48 lead dispatched research OCR robust rates"}
+{"task_id": "T-611", "owner": "executor-ui", "at": "2026-12-20T03:28:04Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round48 lead dispatched ui onepager update 0625"}
+{"task_id": "T-615", "owner": "executor-code", "at": "2026-12-20T03:45:24Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 06:45 T-615 optional UIA enrichment merge"}
+{"task_id": "T-616", "owner": "executor-research", "at": "2026-12-20T03:49:57Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched research 06:50 T-616 reconcile red shell tests"}
+{"task_id": "T-617", "owner": "executor-ui", "at": "2026-12-20T03:49:58Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched ui 06:50 T-617 complete mock pipeline"}
+{"task_id": "T-618", "owner": "executor-code", "at": "2026-12-20T03:59:59Z", "outcome": "UNKNOWN", "measure": null, "note": "owner delegated: lead launched EXP-GLYPH atlas experiment"}
+{"task_id": "T-620", "owner": "executor-ui", "at": "2026-12-20T03:59:59Z", "outcome": "UNKNOWN", "measure": null, "note": "owner delegated: lead launched EXP-TERMINAL renderer experiment"}
+{"task_id": "T-619", "owner": "executor-research", "at": "2026-12-20T04:00:48Z", "outcome": "UNKNOWN", "measure": null, "note": "T-616 PASS ready recorded; launching metadata-only D3D11/DXGI own-session probe, no external content persisted."}
+{"task_id": "T-621", "owner": "executor-code", "at": "2026-12-20T04:02:40Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 07:02 T-621 AV-ORACLE due to owner parallel experiments"}
+{"task_id": "T-622", "owner": "executor-research", "at": "2026-12-20T04:09:36Z", "outcome": "UNKNOWN", "measure": null, "note": "owner hardware display read question -> lead dispatched T-622 HW display-path survey"}
+{"task_id": "T-625", "owner": "executor-code", "at": "2026-12-20T04:15:41Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched 07:16 EXP-GLYPH-TK real Tk glyph atlas"}
+{"task_id": "T-626", "owner": "executor-ui", "at": "2026-12-20T04:15:42Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched 07:16 EXP-TERMINAL-LLM eval"}
+{"task_id": "T-624", "owner": "executor-research", "at": "2026-12-20T04:17:36Z", "outcome": "UNKNOWN", "measure": null, "note": "T-622 closed; explore trustworthy DXGI COM managed wrapper / known temp backend with bounded capture-free checks."}
+{"task_id": "T-627", "owner": "executor-code", "at": "2026-12-20T04:29:58Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round49 lead dispatched PILOT-SENSOR"}
+{"task_id": "T-628", "owner": "executor-ui", "at": "2026-12-20T04:29:58Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round49 lead dispatched LLM-EVAL resume"}
+{"task_id": "T-629", "owner": "executor-research", "at": "2026-12-20T04:29:58Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round49 lead dispatched DXGI-DIFF"}
+{"task_id": "T-630", "owner": "executor-research", "at": "2026-12-20T04:40:52Z", "outcome": "UNKNOWN", "measure": null, "note": "owner idea 07:37 non-transformer brain-inspired models -> lead dispatched T-630 survey+probe"}
+{"task_id": "T-631", "owner": "executor-code", "at": "2026-12-20T04:45:35Z", "outcome": "UNKNOWN", "measure": null, "note": "lead dispatched code 07:45 PILOT-ACTION real click loop own window"}
+{"task_id": "T-632", "owner": "executor-code", "at": "2026-12-20T05:00:47Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round50 lead dispatched PILOT-TASK multi-element eid loop"}
+{"task_id": "T-633", "owner": "executor-research", "at": "2026-12-20T05:00:47Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round50 lead dispatched EXP-ATTENTION ROI policy"}
+{"task_id": "T-634", "owner": "executor-ui", "at": "2026-12-20T05:00:47Z", "outcome": "UNKNOWN", "measure": null, "note": "goal round50 lead dispatched DOC-SYNTHESIS-RU"}

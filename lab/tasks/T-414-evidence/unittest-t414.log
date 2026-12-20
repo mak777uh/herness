@@ -1,0 +1,20 @@
+test_backtracking_regex_is_refused_fast_and_never_stalls (__main__.GrepBounds.test_backtracking_regex_is_refused_fast_and_never_stalls) ... ok
+test_caller_max_results_cannot_raise_cap (__main__.GrepBounds.test_caller_max_results_cannot_raise_cap) ... ok
+test_default_grep_on_repo_docs_still_works (__main__.GrepBounds.test_default_grep_on_repo_docs_still_works) ... ok
+test_pattern_length_depth_and_syntax (__main__.GrepBounds.test_pattern_length_depth_and_syntax) ... ok
+test_per_file_byte_budget_and_marker (__main__.GrepBounds.test_per_file_byte_budget_and_marker) ... ok
+test_result_cap_not_marked_when_exactly_found_and_no_more (__main__.GrepBounds.test_result_cap_not_marked_when_exactly_found_and_no_more) ... ok
+test_bad_glob_rejected (__main__.GrepDenyParity.test_bad_glob_rejected) ... ok
+test_every_denied_name_is_refused_like_read (__main__.GrepDenyParity.test_every_denied_name_is_refused_like_read) ... ok
+test_nested_denied_paths_filtered (__main__.GrepDenyParity.test_nested_denied_paths_filtered) ... ok
+test_nonexistent_denied_vs_allowed (__main__.GrepDenyParity.test_nonexistent_denied_vs_allowed) ... ok
+test_fetch_huge_max_bytes_never_asks_for_huge_read (__main__.WebFetchClamp.test_fetch_huge_max_bytes_never_asks_for_huge_read) ... ok
+test_loopback_bounded_reading (__main__.WebFetchClamp.test_loopback_bounded_reading) ... ok
+test_router_clamps_model_max_bytes (__main__.WebFetchClamp.test_router_clamps_model_max_bytes) ... ok
+test_router_read_limit_cannot_exceed_cap (__main__.WebFetchClamp.test_router_read_limit_cannot_exceed_cap) ... ok
+test_server_cap_independent_of_caller (__main__.WebFetchClamp.test_server_cap_independent_of_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.306s
+
+OK

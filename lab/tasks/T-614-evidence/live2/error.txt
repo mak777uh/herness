@@ -1,0 +1,6 @@
+AssertionError: 
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_shell_capture.py", line 109, in run
+    rgb=im.convert('RGB');assert rgb.size==(W,H) and any(lo!=hi for lo,hi in rgb.getextrema());cur=rgb.tobytes();rgb.save(args.output/f'frame-{f:02d}.png','PNG') # own actual frame only
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

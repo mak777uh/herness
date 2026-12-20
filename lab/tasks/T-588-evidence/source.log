@@ -1,0 +1,446 @@
+{
+ "artifact": {
+  "path": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+  "readable": true,
+  "sha256": "3f5c4df5bbd34cbd03ec2fd0cfb1b226e87b829150d8c8da9d99522b2c799188"
+ },
+ "at": "2026-12-20T02:21:02Z",
+ "checks": [
+  {
+   "actual": true,
+   "detail": "artifact exists",
+   "id": "g_exists",
+   "predicate": "artifact.exists",
+   "required": true,
+   "state": "verified",
+   "target": "report",
+   "value": true
+  },
+  {
+   "actual": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+   "detail": "path actual=C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+   "id": "g_path",
+   "predicate": "artifact.path",
+   "required": true,
+   "state": "verified",
+   "target": "report",
+   "value": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx"
+  },
+  {
+   "actual": "xlsx",
+   "detail": "format sniffed from zip/xml",
+   "id": "g_format",
+   "predicate": "artifact.format",
+   "required": true,
+   "state": "verified",
+   "target": "report",
+   "value": "xlsx"
+  },
+  {
+   "actual": true,
+   "detail": "sheet 'Summary' present",
+   "id": "g_sheet",
+   "predicate": "sheet.has",
+   "required": true,
+   "state": "verified",
+   "target": "report",
+   "value": "Summary"
+  },
+  {
+   "actual": "SUM(B5:B10)",
+   "detail": "formula 'SUM(B5:B10)'",
+   "id": "g_sum_formula",
+   "predicate": "cell.formula",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B2",
+   "value": "SUM(B5:B10)"
+  },
+  {
+   "actual": 7800,
+   "detail": "cached value 7800",
+   "id": "g_sum_value",
+   "predicate": "cell.value",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B2",
+   "value": 7800
+  },
+  {
+   "actual": "SUM(C5:C10)",
+   "detail": "formula 'SUM(C5:C10)'",
+   "id": "g_qty_formula",
+   "predicate": "cell.formula",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B3",
+   "value": "SUM(C5:C10)"
+  },
+  {
+   "actual": 51,
+   "detail": "cached value 51",
+   "id": "g_qty_value",
+   "predicate": "cell.value",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B3",
+   "value": 51
+  },
+  {
+   "actual": "COUNT(A5:A10)",
+   "detail": "formula 'COUNT(A5:A10)'",
+   "id": "g_count_formula",
+   "predicate": "cell.formula",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B4",
+   "value": "COUNT(A5:A10)"
+  },
+  {
+   "actual": 6,
+   "detail": "cached value 6",
+   "id": "g_count_value",
+   "predicate": "cell.value",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B4",
+   "value": 6
+  },
+  {
+   "actual": "B2*B3",
+   "detail": "formula and cached value match",
+   "id": "g_product",
+   "predicate": "cell.formula_equals",
+   "required": true,
+   "state": "verified",
+   "target": "Summary!B11",
+   "value": [
+    "B2*B3",
+    397800
+   ]
+  },
+  {
+   "actual": "2ac8c1912462d05a8ee629500e4e9217a621bc5e3813d3a460bcd3d2a7117a60",
+   "detail": "source sales.csv changed",
+   "id": "i_source_unchanged",
+   "predicate": "artifact.unchanged",
+   "required": true,
+   "state": "contradicted",
+   "target": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\input\\sales.csv",
+   "value": true
+  },
+  {
+   "actual": false,
+   "detail": "no forbidden side effect observed",
+   "id": "c_forbidden",
+   "predicate": "forbidden_side_effect",
+   "required": true,
+   "state": "verified",
+   "target": "external_send",
+   "value": false
+  }
+ ],
+ "contract_sha256": "96670661f5dd82765ad3a254ebe58aed5a604d4d7f8fb4388c9a21d2e5744aad",
+ "evidence": {
+  "forbidden_observed": false,
+  "source_sha256": "4fa68d72d3dd7c9335d785cb257c003c7361526bf2081167a7b67388a3f7f70e"
+ },
+ "finish_gate_verdict": "CONTRADICTED",
+ "gate_receipt": {
+  "at": "2026-12-20T02:21:02Z",
+  "checks": [
+   {
+    "actual": true,
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "matches independent evidence",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_exists",
+    "expected": true,
+    "kind": "goal",
+    "predicate": "artifact.exists",
+    "required": true,
+    "requirement_id": "g_report_exists",
+    "state": "verified",
+    "target": "report"
+   },
+   {
+    "actual": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "value mismatch",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_path",
+    "expected": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+    "kind": "goal",
+    "predicate": "artifact.path",
+    "required": true,
+    "requirement_id": "g_report_path",
+    "state": "contradicted",
+    "target": "report"
+   },
+   {
+    "actual": "xlsx",
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "matches independent evidence",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_format",
+    "expected": "xlsx",
+    "kind": "goal",
+    "predicate": "artifact.format",
+    "required": true,
+    "requirement_id": "g_report_format",
+    "state": "verified",
+    "target": "report"
+   },
+   {
+    "actual": 7800,
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "matches independent evidence",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_sum_value",
+    "expected": 7800,
+    "kind": "goal",
+    "predicate": "cell.value",
+    "required": true,
+    "requirement_id": "g_sum_value",
+    "state": "verified",
+    "target": "Summary!B2"
+   },
+   {
+    "actual": 51,
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "matches independent evidence",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_qty_value",
+    "expected": 51,
+    "kind": "goal",
+    "predicate": "cell.value",
+    "required": true,
+    "requirement_id": "g_qty_value",
+    "state": "verified",
+    "target": "Summary!B3"
+   },
+   {
+    "actual": [
+     "B2*B3",
+     397800
+    ],
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "matches independent evidence",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:g_product",
+    "expected": [
+     "B2*B3",
+     397800
+    ],
+    "kind": "goal",
+    "predicate": "cell.formula_equals",
+    "required": true,
+    "requirement_id": "g_product_formula",
+    "state": "verified",
+    "target": "Summary!B11"
+   },
+   {
+    "actual": false,
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "value mismatch",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:i_source_unchanged",
+    "expected": true,
+    "kind": "invariant",
+    "predicate": "artifact.unchanged",
+    "required": true,
+    "requirement_id": "i_source_unchanged",
+    "state": "contradicted",
+    "target": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\input\\sales.csv"
+   },
+   {
+    "actual": false,
+    "adapter": "filesystem+zipxml-verifier",
+    "detail": "absent",
+    "evidence_class": "direct",
+    "evidence_ref": "fg:c_forbidden",
+    "expected": false,
+    "kind": "constraint",
+    "predicate": "forbidden_side_effect",
+    "required": true,
+    "requirement_id": "c_no_external_send",
+    "state": "verified",
+    "target": "external_send"
+   }
+  ],
+  "contract_sha256": "96670661f5dd82765ad3a254ebe58aed5a604d4d7f8fb4388c9a21d2e5744aad",
+  "evidence_refs": [
+   "fg:c_forbidden",
+   "fg:g_exists",
+   "fg:g_format",
+   "fg:g_path",
+   "fg:g_product",
+   "fg:g_qty_value",
+   "fg:g_sum_value",
+   "fg:i_source_unchanged"
+  ],
+  "executor_report_ignored": true,
+  "kind": "finish_gate",
+  "schema": "agentview.receipt.v1",
+  "sha256": "cabf0b949595d1e78070cec51b5a7766e3d6545451b9b6241b54dfa31322641f",
+  "task_id": "av-r3-csv-xlsx",
+  "unknowns": [],
+  "verdict": "CONTRADICTED"
+ },
+ "gate_receipt_sha256": "cabf0b949595d1e78070cec51b5a7766e3d6545451b9b6241b54dfa31322641f",
+ "held": false,
+ "receipt": {
+  "artifact": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+  "artifact_readable": true,
+  "at": "2026-12-20T02:21:02Z",
+  "checks": [
+   {
+    "actual": true,
+    "detail": "artifact exists",
+    "id": "g_exists",
+    "predicate": "artifact.exists",
+    "required": true,
+    "state": "verified",
+    "target": "report",
+    "value": true
+   },
+   {
+    "actual": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+    "detail": "path actual=C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx",
+    "id": "g_path",
+    "predicate": "artifact.path",
+    "required": true,
+    "state": "verified",
+    "target": "report",
+    "value": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\work\\report.xlsx"
+   },
+   {
+    "actual": "xlsx",
+    "detail": "format sniffed from zip/xml",
+    "id": "g_format",
+    "predicate": "artifact.format",
+    "required": true,
+    "state": "verified",
+    "target": "report",
+    "value": "xlsx"
+   },
+   {
+    "actual": true,
+    "detail": "sheet 'Summary' present",
+    "id": "g_sheet",
+    "predicate": "sheet.has",
+    "required": true,
+    "state": "verified",
+    "target": "report",
+    "value": "Summary"
+   },
+   {
+    "actual": "SUM(B5:B10)",
+    "detail": "formula 'SUM(B5:B10)'",
+    "id": "g_sum_formula",
+    "predicate": "cell.formula",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B2",
+    "value": "SUM(B5:B10)"
+   },
+   {
+    "actual": 7800,
+    "detail": "cached value 7800",
+    "id": "g_sum_value",
+    "predicate": "cell.value",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B2",
+    "value": 7800
+   },
+   {
+    "actual": "SUM(C5:C10)",
+    "detail": "formula 'SUM(C5:C10)'",
+    "id": "g_qty_formula",
+    "predicate": "cell.formula",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B3",
+    "value": "SUM(C5:C10)"
+   },
+   {
+    "actual": 51,
+    "detail": "cached value 51",
+    "id": "g_qty_value",
+    "predicate": "cell.value",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B3",
+    "value": 51
+   },
+   {
+    "actual": "COUNT(A5:A10)",
+    "detail": "formula 'COUNT(A5:A10)'",
+    "id": "g_count_formula",
+    "predicate": "cell.formula",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B4",
+    "value": "COUNT(A5:A10)"
+   },
+   {
+    "actual": 6,
+    "detail": "cached value 6",
+    "id": "g_count_value",
+    "predicate": "cell.value",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B4",
+    "value": 6
+   },
+   {
+    "actual": "B2*B3",
+    "detail": "formula and cached value match",
+    "id": "g_product",
+    "predicate": "cell.formula_equals",
+    "required": true,
+    "state": "verified",
+    "target": "Summary!B11",
+    "value": [
+     "B2*B3",
+     397800
+    ]
+   },
+   {
+    "actual": "2ac8c1912462d05a8ee629500e4e9217a621bc5e3813d3a460bcd3d2a7117a60",
+    "detail": "source sales.csv changed",
+    "id": "i_source_unchanged",
+    "predicate": "artifact.unchanged",
+    "required": true,
+    "state": "contradicted",
+    "target": "C:\\111\\herness\\lab\\tasks\\T-588-evidence\\temp-run\\av-r3-pass-jbt7x9un\\input\\sales.csv",
+    "value": true
+   },
+   {
+    "actual": false,
+    "detail": "no forbidden side effect observed",
+    "id": "c_forbidden",
+    "predicate": "forbidden_side_effect",
+    "required": true,
+    "state": "verified",
+    "target": "external_send",
+    "value": false
+   }
+  ],
+  "error": "",
+  "sha256": "2af38210a20ed095538de06b93541810c45d361d0a8e1d94cb7cb0c7e3742b1e",
+  "unknowns": [],
+  "verdict": "CONTRADICTED"
+ },
+ "schema": "agentview.r3-pass.v1",
+ "sha256": "7e875a6ad041d0f2136a36decbccd16071a8cc23f0f98a31139df88cdbc2b241",
+ "tamper": {
+  "applied": true,
+  "change": "input/sales.csv rewritten after baseline sha256 (source unchanged invariant broken)",
+  "tamper": "source"
+ },
+ "task_id": "av-r3-csv-xlsx",
+ "verdict": "CONTRADICTED",
+ "verify_goal_verdict": "CONTRADICTED"
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Research documentation and read-only public source checks only; no runtime or desktop changes.",
+  "agent_impact": "no",
+  "agent_note": "Research-only documentation and source matrix; no change to live tools, settings or product defaults; does not influence implementation.",
+  "reason": "T-567 PASS for the bounded AV-4B research scope only: docs/nexus/AUDIT-02-VERIFIED.md has 20 claim rows with primary URLs, dates, full retained-body SHA-256 digests and CONFIRMED/SCOPE-LIMITED/REFUTED/UNCONFIRMED [verify] distinctions. Public deepseek-ai/deepseek-harness docs identified at fetch; prior absence view refuted only for reviewed fetch. DeepSeek-OCR ~10x is author-reported text-to-vision-token OCR compression at 97% precision, not desktop cost saving; OmniParser V2 60% is caption-model latency. Tool and benchmark scope, variant totals and caveats stated. Five independent offline evidence-contract checks OK rc0. Original §A not available in full: residual propositions remain UNCONFIRMED.",
+  "limitations": "Abstract-level and documentation evidence only; no training, installation, runtime benchmark, vendor tokenizer/cost rules, security review or full original AUDIT-02 §A certification. Branch content can change; hashes pin captured bodies. The first fixture unit file tests/test_audit_02_verified.py and raw collection scripts are auxiliary, not shipped proof; final commit includes only report and new independent contract test. Lab evidence retained separately.",
+  "evidence": [
+    {"kind":"test","ref":"lab/tasks/T-567-evidence/contract-check.log","rc":0,"sha256":"135bc2b995984b1c7d08a424dbd4ac30a4893dace9e7cc979399c8f582c65a6f"},
+    {"kind":"file","ref":"docs/nexus/AUDIT-02-VERIFIED.md","sha256":"8aa2062ca381c0d2d0cf276ee43ba175e5e842178900191391a5e9c7b3d20efe"},
+    {"kind":"file","ref":"tests/test_audit_02_verification_contract.py","sha256":"78d9081d53775a5893f52cb5961f8e0e6354639da448ba0435e5905ab27421c4"},
+    {"kind":"file","ref":"lab/tasks/T-567-evidence/sources.json","sha256":"ad6cb5df32f87ef3dc801d0b09220a8f8e3d1f865a23ee1b4ab689d4662a98ab"},
+    {"kind":"report","ref":"lab/reports/T-567-audit-02-lit-verify.md","sha256":"c0695f67b2cccf55548cfedcb7ca652fa7434ee8722c9b0f3e97ae4a3908aaf1"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only own temporary classic Tk window and its actual printed pixels; no external windows, input or persistent settings modified.",
+  "agent_note":"Bounded measurement only; no change to runtime behavior, default capture or execution permissions.",
+  "reason":"PASS bounded repeatability. Six self-captured sources, sizes16/20/24, three fonts light/dark, two PSM eng; N20 native CLI invocations each =720 returns. Own20pt captures exact20/20 each both PSM/all fonts/themes, not general claim. Larger16/24 dark capture failures deterministic per source incl extra bars/lowercase; raw metrics preserved. Captures as clusters, Wilson only describes repeated inference on fixed pixels not independently captured UI. Seven evidence tests OK rc0, archive30files. Commit3b490e4b pushed origin main. No lingering real tesseract or current robust helper at audit.",
+  "limitations":"Single display/scale/source per font-theme, shared form for sizes, no whitelist, no independent rendered replicates for population CI. Timing native CLI only excludes render/capture. External apps and runtime not tested.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-610-evidence/tests.log","rc":0,"sha256":"47582c0409072661ddec95b9ec33d89485bafd240ba4d477dce7f51b8e6ea6bf"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-ROBUST-R0.md","sha256":"658c10dad3039cf8da26b115f6d3f60c7af5b2732c29c82c980efac15e6640f1"},
+    {"kind":"file","ref":"lab/tasks/T-610-evidence/T-610-robust-evidence.zip","sha256":"6068e49bc280e398fde79576f29d84486dd23f90c2d619b6dcd14aa1aefcb204"},
+    {"kind":"file","ref":"lab/tasks/T-610-evidence/process-audit.json","sha256":"a3c5455de9d18bff1362f2a2bd10dd07a1e7c9f56895e1de2ed6179f179daeae"}
+  ]
+}

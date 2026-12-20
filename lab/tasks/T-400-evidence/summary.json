@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-19",
+  "task": "T-400",
+  "hypotheses": {
+    "G-1": "planned only",
+    "G-2": "planned only",
+    "G-3": "planned only",
+    "G-4": "baseline measured",
+    "G-5": "planned only",
+    "G-6": "planned only",
+    "G-7": "planned only"
+  },
+  "chosen_metrics": [
+    "orphan",
+    "undecided_age_max",
+    "fallback_share",
+    "needs_context_share"
+  ],
+  "baseline": {
+    "t357_fixture": {
+      "file": "lab/tasks/T-357-evidence/fixture-gtd-r1-t357.json",
+      "file_sha256": "ba663ca7ee8a39779e31d9d097ab6827c756ea22938907224713f6f9a573029a",
+      "at_now": "2026-12-19T04:00:00Z",
+      "ok": true,
+      "layout": "envelopes",
+      "orphan": 0,
+      "undecided_age_max": 17400.0,
+      "fallback_share": 0.0,
+      "needs_context_share": 0.0,
+      "items": 5,
+      "decisions": 2,
+      "raw_total": 2
+    },
+    "live_legacy_readonly": {
+      "path": "%LOCALAPPDATA%/herness-ui/data/gtd.json",
+      "file_sha256_after": "1eed35d74aea50b41a45ba6ad10af29ac4daea08a8c1998f73f720fc78e53277",
+      "read_only": true,
+      "ok": false,
+      "layout": "t340_no_raw_on_disk",
+      "orphan": 2,
+      "undecided_age_max": 0.0,
+      "fallback_share": 0.0,
+      "needs_context_share": 0.0,
+      "note": "2 legacy items without stored raw (normalized from text on load only); no open items"
+    },
+    "latency_p95": "null (no runtime telemetry; thresholds not invented)"
+  },
+  "sha256": {
+    "research/prereg/T-400-G1-G7-HYPOTHESES-PREREG-20261219.json": "739f4cf298e5506fdd571fbeb00cff3ea4a9b16734db7ca351ae4e22d6245a12",
+    "research/prereg/validate_t400.py": "f9d93c187211b00326b371f8087cf8f66e882366ef597d935b17e6bf9b496223",
+    "docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md": "5aaa088e35deddfddc32b5756e367a02c077f912505f1ba03305be5d0c5e6cce",
+    "lab/tasks/T-400-evidence/validate.log": "f03f0364a72fb3185dba73f7a5f36dfb4be569322b25b5b856c591896b1d78da",
+    "lab/tasks/T-400-evidence/baseline-t357-fixture.json": "1f43a6a4699873824ff64f394725e4ebc96c8c028a5498f1f22fb6d6fa3b4826",
+    "lab/tasks/T-400-evidence/baseline-live-readonly.json": "95a3f3a2ce56fe2c37fb7f8aaf27e67d54b7279123e56a190b45e7584433026a",
+    "lab/tasks/T-400-evidence/baseline-gate-probe-inbox.json": "a4f9bc99f6bd2cd7a18ca254908f794bd47712644f9518581964f32f283cf68c"
+  },
+  "sources": {
+    "plan_doc": "docs/RESEARCH-HYPOTHESES-G1-G7-PLAN-R1.md",
+    "audit_triage": "docs/AGENT-ENV-SYSTEM-AUDIT-TRIAGE-20261219.md",
+    "external_references": "metadata-only/unverified (Amershi 2019; Parasuraman 2000) — not used as evidence"
+  }
+}

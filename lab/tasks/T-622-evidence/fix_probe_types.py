@@ -1,0 +1,3 @@
+"""Record cleanup only: normalize C# integer-vs-native-IntPtr variable types in inventory probe; no hardware capability change."""
+from pathlib import Path
+p=Path(__file__).resolve().parents[3]/'tools/av_display_hw_probe.ps1';s=p.read_text(encoding='utf8');s=s.replace('int maxAdapters=hardware?16:0;','int maxAdapters=hardware?16:0;').replace('}else{fa=Marshal.GetHINSTANCE(typeof(DisplayInventory622).Module);q["factory1_hr"]="not_attempted_no_device";}','}q["factory1_hr"]=q.ContainsKey("factory1_hr")?q["factory1_hr"]:"not_attempted_no_device";').replace(';int hid=Marshal.GetHINSTANCE(typeof(DisplayInventory622).Module);',';').replace('var hi=Marshal.QueryInterface','int hi=Marshal.QueryInterface');p.write_text(s,encoding='utf8')

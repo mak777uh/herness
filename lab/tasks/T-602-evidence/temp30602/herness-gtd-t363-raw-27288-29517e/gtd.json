@@ -1,0 +1,21 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-3a4829779bd1f85b",
+      "text": "Привет, сделай X",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "msg-1",
+      "content_sha256": "914c81abac33bce19cbb18c13fd740984196c1acd35b55126abe22effa7e2d5b",
+      "capture_state": "committed",
+      "interpretation_state": "unclassified",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    }
+  ]
+}

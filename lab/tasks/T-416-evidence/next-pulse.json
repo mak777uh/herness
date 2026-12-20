@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T17:02:01Z",
+  "executors": [
+    {
+      "executor": "executor-code",
+      "assigned": false,
+      "reason": "busy"
+    }
+  ],
+  "assigned": 0
+}

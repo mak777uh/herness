@@ -1,0 +1,396 @@
+{
+  "errors": [],
+  "ticks": {
+    "value": 4,
+    "clicks": [
+      {
+        "which": "Next",
+        "ordinal": 1,
+        "at_monotonic_ns": 141654123559100,
+        "stage_at_click": 0,
+        "effect": "ignored_busy_no_change",
+        "terminal_action": "Next"
+      },
+      {
+        "which": "Next",
+        "ordinal": 2,
+        "at_monotonic_ns": 141654509779600,
+        "stage_at_click": 0,
+        "effect": "verified_model_incremented",
+        "terminal_action": "Next"
+      },
+      {
+        "which": "Next",
+        "ordinal": 3,
+        "at_monotonic_ns": 141655120812700,
+        "stage_at_click": 1,
+        "effect": "verified_model_incremented",
+        "terminal_action": "Next"
+      },
+      {
+        "which": "Next",
+        "ordinal": 4,
+        "at_monotonic_ns": 141655738875300,
+        "stage_at_click": 2,
+        "effect": "verified_model_incremented",
+        "terminal_action": "Next"
+      },
+      {
+        "which": "Finish",
+        "ordinal": 5,
+        "at_monotonic_ns": 141656376486600,
+        "stage_at_click": 3,
+        "effect": "ignored_busy_no_change",
+        "terminal_action": "Finish"
+      },
+      {
+        "which": "Finish",
+        "ordinal": 6,
+        "at_monotonic_ns": 141656987847900,
+        "stage_at_click": 3,
+        "effect": "Done_real_handler",
+        "terminal_action": "Finish"
+      }
+    ],
+    "ignore_next": [
+      false,
+      false
+    ],
+    "ignore_finish": false,
+    "wrong_click": [],
+    "finish_fault_injected": true
+  },
+  "events": [
+    {
+      "tag": "boot",
+      "observation_token": 1,
+      "state": "Idle",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 193.798,
+      "click_receipt": {
+        "action": "Next",
+        "ms": 0.0569,
+        "invoked_at_ns": 141654123511100,
+        "own_invoke_complete_ns": 141654123568000,
+        "native_handle": 949358014,
+        "observation_token": 1
+      },
+      "elapsed_ms": 602.7626
+    },
+    {
+      "tag": "1-busy-agent",
+      "observation_token": 2,
+      "state": "Idle",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 170.6234,
+      "settle_plus_observe_ms": 386.1419,
+      "click_receipt": {
+        "action": "Next",
+        "ms": 0.2622,
+        "invoked_at_ns": 141654509737600,
+        "own_invoke_complete_ns": 141654509999800,
+        "native_handle": 949358014
+      },
+      "action_elapsed_total_ms": 386.4203
+    },
+    {
+      "tag": "2-reobserve-step1",
+      "observation_token": 3,
+      "state": "Step 1",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 186.3696,
+      "settle_plus_observe_ms": 397.1092,
+      "click_receipt": {
+        "action": "Next",
+        "ms": 0.1819,
+        "invoked_at_ns": 141655120781200,
+        "own_invoke_complete_ns": 141655120963100,
+        "native_handle": 949358014
+      },
+      "action_elapsed_total_ms": 397.3067
+    },
+    {
+      "tag": "3-step2-route",
+      "observation_token": 4,
+      "state": "Step 2",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Next",
+        "reason": "known_next_cycle"
+      },
+      "action": "Next",
+      "observe_ms": 185.5463,
+      "settle_plus_observe_ms": 400.9279,
+      "click_receipt": {
+        "action": "Next",
+        "ms": 0.1741,
+        "invoked_at_ns": 141655738849500,
+        "own_invoke_complete_ns": 141655739023600,
+        "native_handle": 949358014
+      },
+      "action_elapsed_total_ms": 401.1137
+    },
+    {
+      "tag": "4-busy-finish",
+      "observation_token": 5,
+      "state": "Step 3",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Finish",
+        "reason": "precondition_verified_for_finish"
+      },
+      "action": "Finish",
+      "observe_ms": 208.473,
+      "settle_plus_observe_ms": 427.2056,
+      "click_receipt": {
+        "action": "Finish",
+        "ms": 0.0599,
+        "invoked_at_ns": 141656376440500,
+        "own_invoke_complete_ns": 141656376500400,
+        "native_handle": 116069502
+      },
+      "action_elapsed_total_ms": 427.2854
+    },
+    {
+      "tag": "5-reobserve-finish",
+      "observation_token": 6,
+      "state": "Step 3",
+      "decision": {
+        "verdict": "ACT",
+        "action": "Finish",
+        "reason": "precondition_verified_for_finish"
+      },
+      "action": "Finish",
+      "observe_ms": 169.8938,
+      "settle_plus_observe_ms": 389.8194,
+      "click_receipt": {
+        "action": "Finish",
+        "ms": 0.249,
+        "invoked_at_ns": 141656987819200,
+        "own_invoke_complete_ns": 141656988068200,
+        "native_handle": 116069502
+      },
+      "action_elapsed_total_ms": 390.0819
+    },
+    {
+      "tag": "6-done-verify",
+      "observation_token": 7,
+      "state": "Done",
+      "decision": {
+        "verdict": "SUCCESS",
+        "action": null,
+        "reason": "goal_verified"
+      },
+      "action": null,
+      "observe_ms": 180.1342,
+      "settle_plus_observe_ms": 391.3573,
+      "phase_total_ms": 391.36
+    },
+    {
+      "tag": "final-independent-postcheck",
+      "observation_token": 8,
+      "state": "Done",
+      "decision": {
+        "verdict": "UNKNOWN",
+        "action": null,
+        "reason": "unchanged_state_needs_human_or_fresh_observation_not_retry"
+      },
+      "action": null,
+      "observe_ms": 177.8105,
+      "phase_total_ms": 4462.2031
+    }
+  ],
+  "observations": [
+    {
+      "token": 1,
+      "tag": "0-initial",
+      "capture_ms": 8.3943,
+      "ocr_ms": 166.0426,
+      "ocr_text": "Idle",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Idle",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 0,
+      "total_observe_end_ms": 193.7943,
+      "image_sha256": "b6bf17c71f96824c300f0daf6092af770e07ad5bc836b6f484b80f29fea6a358",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 2,
+      "tag": "1",
+      "capture_ms": 3.2737,
+      "ocr_ms": 159.2468,
+      "ocr_text": "Idle",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Idle",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 0,
+      "total_observe_end_ms": 170.6198,
+      "image_sha256": "b6bf17c71f96824c300f0daf6092af770e07ad5bc836b6f484b80f29fea6a358",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 3,
+      "tag": "2",
+      "capture_ms": 3.641,
+      "ocr_ms": 177.3258,
+      "ocr_text": "Step 1",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Step 1",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 1,
+      "total_observe_end_ms": 186.3672,
+      "image_sha256": "91956c9d4b317812dc24b8063f50c63d065eb461f9ad887ea15a57c91c3052d6",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 4,
+      "tag": "3",
+      "capture_ms": 4.4147,
+      "ocr_ms": 175.656,
+      "ocr_text": "Step 2",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Step 2",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 2,
+      "total_observe_end_ms": 185.5438,
+      "image_sha256": "8ade7c7e3ab5dfba7c51be63aa12c4cff9ae38198a2524c2e76bbe1f0cd5a193",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 5,
+      "tag": "4",
+      "capture_ms": 3.9372,
+      "ocr_ms": 198.0315,
+      "ocr_text": "Step 3",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Step 3",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 3,
+      "total_observe_end_ms": 208.4698,
+      "image_sha256": "098f83d39bacfb5c32ad96eb66b75e72791e22311b1c2eb75117bdf264bcc015",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 6,
+      "tag": "5",
+      "capture_ms": 3.7486,
+      "ocr_ms": 161.1347,
+      "ocr_text": "Step 3",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Step 3",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 3,
+      "total_observe_end_ms": 169.8906,
+      "image_sha256": "098f83d39bacfb5c32ad96eb66b75e72791e22311b1c2eb75117bdf264bcc015",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 7,
+      "tag": "6",
+      "capture_ms": 3.7826,
+      "ocr_ms": 171.1309,
+      "ocr_text": "Done",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Done",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 4,
+      "total_observe_end_ms": 180.131,
+      "image_sha256": "90f3b7fed0779bdca7713b853389399008126bce2898474ba53a51703bc2f1ae",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    },
+    {
+      "token": 8,
+      "tag": "7-independent-postverify",
+      "capture_ms": 3.8611,
+      "ocr_ms": 168.7892,
+      "ocr_text": "Done",
+      "ocr_rc": 0,
+      "state": {
+        "state": "Done",
+        "reason": "recognized"
+      },
+      "actual_model_stage": 4,
+      "total_observe_end_ms": 177.80769999999998,
+      "image_sha256": "90f3b7fed0779bdca7713b853389399008126bce2898474ba53a51703bc2f1ae",
+      "own_client_rect": [
+        33,
+        62,
+        683,
+        212
+      ],
+      "mode": "DXGI primary RGB in RAM + native large own label OCR"
+    }
+  ]
+}

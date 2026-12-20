@@ -1,0 +1,22 @@
+[
+  {
+    "path": "core/browser_owner_adapter.py",
+    "sha256": "cd2719f39f7d3f888c74e6e30086587484338af5237c5551686e1723b81d3b9c"
+  },
+  {
+    "path": "tests/test_t485_browser_owner_adapter.py",
+    "sha256": "83c630a4be5933ee9062aed319d5a21ba75efcb28580369aa824c5474ebec88c"
+  },
+  {
+    "path": "lab/reports/T-485-owner-adapter.md",
+    "sha256": "e77b4f8d66e553bdefdc0caaa5a2e214d5c61f17a822b29f307c8b154ae7277e"
+  },
+  {
+    "path": "lab/tasks/T-485-evidence/unit-tests.log",
+    "sha256": "34c43dc270f947c3605c770fac24dbe1866faf3fe04f141ea89efb8a18b43871"
+  },
+  {
+    "path": "lab/tasks/T-485-evidence/summary.txt",
+    "sha256": "ce74d7f46d73726a6a0ab72c957b9366a735d4a70a72d6919d7e4d1e1f7db716"
+  }
+]

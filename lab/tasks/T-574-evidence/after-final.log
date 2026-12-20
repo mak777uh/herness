@@ -1,0 +1,13 @@
+add True 12 0 None
+remove True 16 0 None
+rename True 0 0 None
+move True 0 0 None
+disable True 0 0 None
+rerender True 0 0 None
+drag_window True 3 0 None
+virtualize True 0 0 None
+password_canary True 0 0 None
+twins_swap True 2 0 None
+duplicate_same_rect_probe None None 0 [('e_086d0b2f', [72, 100, 60, 24], 0.75), ('e_93988d45', [8, 100, 60, 24], 0.75), ('e_93988d45340c', [8, 100, 60, 24], 1.0)]
+rerender {'passes': 3, 'changed_after_filter': [{'after_pass': 2, 'changed': 0, 'total': 22}, {'after_pass': 3, 'changed': 0, 'total': 22}, {'after_pass': 4, 'changed': 0, 'total': 22}], 'entity_count': 22}
+direct {1: ('e_A', 0.75, False), 2: ('e_B', 0.75, False)}

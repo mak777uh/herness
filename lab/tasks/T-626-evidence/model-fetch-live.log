@@ -1,0 +1,12 @@
+commit a10cc1512eabd3dde888204e902eca88bddb4951
+config.json 846
+generation_config.json 132
+model.safetensors 723674912
+tokenizer.json 2104556
+tokenizer_config.json 3764
+special_tokens_map.json 655
+('config.json', 846, 1.166)
+('generation_config.json', 132, 1.253)
+('tokenizer_config.json', 3764, 1.47)
+('special_tokens_map.json', 655, 2.57)
+('tokenizer.json', 2104556, 5.373)

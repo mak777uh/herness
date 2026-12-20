@@ -1,0 +1,3852 @@
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/checkout@v4
+* Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) (ID 155573590060)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Установка elan (без дефолтного тулчейна)
+  * Пин тулчейна из proofs/lean-toolchain (единый источник)
+  * Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  * Post Run actions/checkout@v4
+* Rust-тесты ядра (ID 155573590084)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run dtolnay/rust-toolchain@stable
+  * Rust manifest: lib, integration и binary smoke
+  * Post Run actions/checkout@v4
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Зависимость jsonschema
+  * Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Run dtolnay/rust-toolchain@stable
+  * Зависимости Python
+  * Покрытие test manifest
+  * Зависимости Rust для offline controls
+  * Linux namespace capability diagnostic
+  * Linux namespace propagation candidate
+  * Linux namespace mapping candidate
+  * Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/checkout@v4
+* плагин (кадры HSJ2) (ID 155573590192)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Кадры журнала: CRC, версия, непрерывность
+  * Post Run actions/checkout@v4
+* допуск и test-only репетиция (ID 155573590194)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Run dtolnay/rust-toolchain@stable
+  * Зависимости Python
+  * Self-tests admission, promoter и owner-проверки
+  * Сборка head_slice_host и canonical_check
+  * Дифференциальная проверка JCS (Python vs Rust)
+  * Test-only активационная репетиция
+  * Сухая owner-церемония (положительная ветка, песочница)
+  * Показать evidence при сбое
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  * Пин тулчейна из proofs/lean-toolchain (единый источник)
+  * Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  * Post Run actions/checkout@v4
+* Rust-тесты ядра (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  * Rust manifest: lib, integration и binary smoke
+  * Post Run actions/checkout@v4
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Зависимость jsonschema
+  * Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  * Зависимости Python
+  * Покрытие test manifest
+  * Зависимости Rust для offline controls
+  * Linux namespace capability diagnostic
+  * Linux namespace propagation candidate
+  * Linux namespace mapping candidate
+  * Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* допуск и test-only репетиция (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  * Self-tests admission, promoter и owner-проверки
+  * Сборка head_slice_host и canonical_check
+  * Дифференциальная проверка JCS (Python vs Rust)
+  * Test-only активационная репетиция
+  * Сухая owner-церемония (положительная ветка, песочница)
+  * Показать evidence при сбое
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  * Пин тулчейна из proofs/lean-toolchain (единый источник)
+  * Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  * Post Run actions/checkout@v4
+* Rust-тесты ядра (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  * Rust manifest: lib, integration и binary smoke
+  * Post Run actions/checkout@v4
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* допуск и test-only репетиция (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  * Сборка head_slice_host и canonical_check
+  * Дифференциальная проверка JCS (Python vs Rust)
+  * Test-only активационная репетиция
+  * Сухая owner-церемония (положительная ветка, песочница)
+  * Показать evidence при сбое
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  * Пин тулчейна из proofs/lean-toolchain (единый источник)
+  * Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  * Post Run actions/checkout@v4
+* Rust-тесты ядра (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  * Rust manifest: lib, integration и binary smoke
+  * Post Run actions/checkout@v4
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* допуск и test-only репетиция (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  * Сухая owner-церемония (положительная ветка, песочница)
+  * Показать evidence при сбое
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  * Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  * Post Run actions/checkout@v4
+* Rust-тесты ядра (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  * Rust manifest: lib, integration и binary smoke
+  * Post Run actions/checkout@v4
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push less than a minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+* утверждения и их ожидания (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  * Проверка команд утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  * Гейты
+  * Пре-регистрация пилота
+  * Свидетельства утверждений
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* гейты (профиль auto) (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  * Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 1 minute ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main gates · 50421773146
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* негативные тесты инструмента (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  * Selftest (негативные тесты прибора, блокирующие)
+  * known-residual C-0358: netns suite (не блокирует)
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+
+X main gates · 50421773146
+Triggered via push about 4 minutes ago
+
+JOBS
+✓ утверждения и их ожидания in 1m0s (ID 155573589838)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Проверка команд утверждений
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть) in 34s (ID 155573590060)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Установка elan (без дефолтного тулчейна)
+  ✓ Пин тулчейна из proofs/lean-toolchain (единый источник)
+  ✓ Позитив обязан собрать, негатив обязан упасть (прибор fail-closed)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Rust-тесты ядра in 37s (ID 155573590084)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Rust manifest: lib, integration и binary smoke
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X гейты (профиль auto) in 1m45s (ID 155573590165)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Зависимость jsonschema
+  ✓ Покрытие test manifest
+  X Гейты
+  - Пре-регистрация пилота
+  - Свидетельства утверждений
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ негативные тесты инструмента in 3m51s (ID 155573590190)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Покрытие test manifest
+  ✓ Зависимости Rust для offline controls
+  ✓ Linux namespace capability diagnostic
+  ✓ Linux namespace propagation candidate
+  ✓ Linux namespace mapping candidate
+  ✓ Витрина README (негативные контроли прибора)
+  ✓ Selftest (негативные тесты прибора, блокирующие)
+  ✓ known-residual C-0358: netns suite (не блокирует)
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ плагин (кадры HSJ2) in 12s (ID 155573590192)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Кадры журнала: CRC, версия, непрерывность
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ допуск и test-only репетиция in 30s (ID 155573590194)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Зависимости Python
+  ✓ Self-tests admission, promoter и owner-проверки
+  ✓ Сборка head_slice_host и canonical_check
+  ✓ Дифференциальная проверка JCS (Python vs Rust)
+  ✓ Test-only активационная репетиция
+  ✓ Сухая owner-церемония (положительная ветка, песочница)
+  - Показать evidence при сбое
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+плагин (кадры HSJ2): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+допуск и test-only репетиция: .github#2
+

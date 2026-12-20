@@ -1,0 +1,173 @@
+{
+  "status": "MEASURED_PORTABLE_TESSERACT_SYNTHETIC_PNG",
+  "scope": "one artificial PNG via pytesseract native process; OCR latency excludes interpreter startup/dependencies/native cold start/image open and QA; not UI capture",
+  "engine": {
+    "python": "3.13.15",
+    "pytesseract": "0.3.13",
+    "pillow": "13.0.0",
+    "native_first_line": "tesseract v5.4.0.20240606",
+    "engine_name": "tesseract.exe",
+    "engine_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "eng_tessdata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "image_sha256": "747a8fa5b5ea889cce6d7f9ab10210031aae87985739976260f4ea55f14d3d02",
+    "image_format": "PNG",
+    "image_size": [
+      736,
+      108
+    ],
+    "image_mode": "RGB",
+    "lang": "eng",
+    "timeout_seconds": 60,
+    "tesseract_oem": 3,
+    "tesseract_psm": 3,
+    "diagnostic": {
+      "in_memory_png_roundtrip_band_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "tesseract_command": [
+        "tesseract.exe",
+        "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-580-evidence\\synthetic-invoice.png",
+        "stdout",
+        "-l",
+        "eng",
+        "--oem",
+        "3",
+        "--psm",
+        "3"
+      ]
+    }
+  },
+  "provenance": {
+    "native_version_output": [
+      "tesseract v5.4.0.20240606",
+      " leptonica-1.84.1",
+      "  libgif 5.2.1 : libjpeg 8d (libjpeg-turbo 3.0.1) : libpng 1.6.43 : libtiff 4.6.0 : zlib 1.3 : libwebp 1.4.0 : libopenjp2 2.5.2",
+      " Found AVX2",
+      " Found AVX",
+      " Found FMA",
+      " Found SSE4.1",
+      " Found libarchive 3.7.4 zlib/1.3.1 liblzma/5.6.1 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.6"
+    ],
+    "binding_call": "direct Tesseract CLI with explicit native path, stdout and stderr pipes; no output-file mode; wrapper PIL copy roundtrip diagnosed separately",
+    "normalization": "none",
+    "timing_clock": "time.perf_counter_ns",
+    "measurement_unit": "milliseconds per OCR invocation, per repeat, separate process",
+    "native_stdout_is_actual_ocr_output": true
+  },
+  "reference": "Export saved. Invoice 2026.",
+  "warmup_unsampled_requests": 2,
+  "samples": [
+    {
+      "repeat": 1,
+      "ms_invocation_including_decode_inside_binding": 303.4704,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 2,
+      "ms_invocation_including_decode_inside_binding": 284.6762,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 3,
+      "ms_invocation_including_decode_inside_binding": 262.9745,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 4,
+      "ms_invocation_including_decode_inside_binding": 232.2763,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 5,
+      "ms_invocation_including_decode_inside_binding": 224.4672,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 6,
+      "ms_invocation_including_decode_inside_binding": 197.7259,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    },
+    {
+      "repeat": 7,
+      "ms_invocation_including_decode_inside_binding": 178.0219,
+      "raw_output": "Export saved. Invoice 2026.\r\n",
+      "metrics": {
+        "cer": 0.07407407407407407,
+        "character_bag_recall": 1.0,
+        "whitespace_word_bag_recall": 1.0,
+        "edit_distance_codepoints": 2,
+        "normalization": "none"
+      }
+    }
+  ],
+  "summary": {
+    "repeat_count": 7,
+    "min_ms": 178.0219,
+    "median_ms": 232.2763,
+    "max_ms": 303.4704,
+    "all_metrics_identical": true,
+    "raw_text_values": [
+      "Export saved. Invoice 2026.\r\n"
+    ],
+    "metrics": {
+      "cer": 0.07407407407407407,
+      "character_bag_recall": 1.0,
+      "whitespace_word_bag_recall": 1.0,
+      "edit_distance_codepoints": 2,
+      "normalization": "none"
+    }
+  }
+}

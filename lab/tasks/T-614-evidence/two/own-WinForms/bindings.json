@@ -1,0 +1,170 @@
+﻿[
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  0,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-00.png",
+        "sha256":  "be8c187b9fb20b0963fda60c83c84fe8fa31202bcf1cf00153a8c2e6f4ee2df0",
+        "observed_caption":  "Export saved. Invoice 2026.",
+        "observed_button":  "Saved",
+        "mutation":  "",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  1,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-01.png",
+        "sha256":  "0370aa002508f5b806acf6911e3bac5f5ee7406aa02268f9c693a9f571c191b9",
+        "observed_caption":  "Export saved. Invoice 2027.",
+        "observed_button":  "Saved",
+        "mutation":  "label_2027",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  0,
+        "to_frame":  1,
+        "from_rgb_path":  "view-00.png",
+        "to_rgb_path":  "view-01.png",
+        "available_ms":  1797738126.716
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  2,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-02.png",
+        "sha256":  "0370aa002508f5b806acf6911e3bac5f5ee7406aa02268f9c693a9f571c191b9",
+        "observed_caption":  "Export saved. Invoice 2027.",
+        "observed_button":  "Saved",
+        "mutation":  "",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  1,
+        "to_frame":  2,
+        "from_rgb_path":  "view-01.png",
+        "to_rgb_path":  "view-02.png",
+        "available_ms":  0
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  3,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-03.png",
+        "sha256":  "841c53b05b4a9e315f7b8f6cff34d53a1c4656e8ce5ac0bc7a0682f1ada521f6",
+        "observed_caption":  "Export saved. Invoice 2027.",
+        "observed_button":  "Save",
+        "mutation":  "button_Save",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  2,
+        "to_frame":  3,
+        "from_rgb_path":  "view-02.png",
+        "to_rgb_path":  "view-03.png",
+        "available_ms":  1797738134.717
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  4,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-04.png",
+        "sha256":  "841c53b05b4a9e315f7b8f6cff34d53a1c4656e8ce5ac0bc7a0682f1ada521f6",
+        "observed_caption":  "Export saved. Invoice 2027.",
+        "observed_button":  "Save",
+        "mutation":  "",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  3,
+        "to_frame":  4,
+        "from_rgb_path":  "view-03.png",
+        "to_rgb_path":  "view-04.png",
+        "available_ms":  0
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  5,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-05.png",
+        "sha256":  "841c53b05b4a9e315f7b8f6cff34d53a1c4656e8ce5ac0bc7a0682f1ada521f6",
+        "observed_caption":  "Export saved. Invoice 2027.",
+        "observed_button":  "Save",
+        "mutation":  "",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  4,
+        "to_frame":  5,
+        "from_rgb_path":  "view-04.png",
+        "to_rgb_path":  "view-05.png",
+        "available_ms":  0
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  6,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-06.png",
+        "sha256":  "be8c187b9fb20b0963fda60c83c84fe8fa31202bcf1cf00153a8c2e6f4ee2df0",
+        "observed_caption":  "Export saved. Invoice 2026.",
+        "observed_button":  "Saved",
+        "mutation":  "return_changed",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  5,
+        "to_frame":  6,
+        "from_rgb_path":  "view-05.png",
+        "to_rgb_path":  "view-06.png",
+        "available_ms":  1797738146.466
+    },
+    {
+        "kind":  "OWN_WINFORMS_CAPTURE",
+        "frame":  7,
+        "width":  696,
+        "height":  284,
+        "rgb_path":  "view-07.png",
+        "sha256":  "be8c187b9fb20b0963fda60c83c84fe8fa31202bcf1cf00153a8c2e6f4ee2df0",
+        "observed_caption":  "Export saved. Invoice 2026.",
+        "observed_button":  "Saved",
+        "mutation":  "",
+        "window_handle":  725749284,
+        "form_process":  7468,
+        "capture_diversity":  255
+    },
+    {
+        "kind":  "OWN_WINFORMS_PIXEL_CHANGE",
+        "from_frame":  6,
+        "to_frame":  7,
+        "from_rgb_path":  "view-06.png",
+        "to_rgb_path":  "view-07.png",
+        "available_ms":  0
+    }
+]

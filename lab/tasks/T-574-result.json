@@ -1,0 +1,58 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "4f256ec5",
+  "reason": "Sparse deterministic Hungarian/primal-dual one-to-one matching in core/agent_view_identity.py with canonical signature tie-break; original core+v2draft 58/58 pass. New guards 13/14 pass, own test_12 has an incorrect expectation for OK vs DIFFERENT (cost .386 <= .75). On one-frame synthetic unique-key subset old greedy already retained same IDs; no invented improvement. Anonymous twins with swapped geometry keep two geometry-anchored IDs, not guaranteed semantic labels; changed rule tested under nonambiguous fixtures.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/agent_view_identity.py",
+      "sha256": "ca2290bf8a3967462e90747b7b4006188dc1b729bcc3d5e9e35d8680ff3ffea2"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_identity.py",
+      "sha256": "8cec35312240884f8b14d684d061909b00edd4560a0cf2bbe9fd596510ba2e3e"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-574-evidence/identity14-final.log",
+      "sha256": "c363354713603d11152279fb57e0950688568da5c1a96dceb1b4b8e016a981f3",
+      "rc": 101
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-574-evidence/regression-first.log",
+      "sha256": "f448e0bca5f1092902e4f568013ac5eef9fc2ca28305585c8df4f84163daee7e",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-574-evidence/direct-comparison.log",
+      "sha256": "08cb228fa7cca99c276dd74681a0715a95964ab8962f781c9eda38535d13d14f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-574-evidence/direct-before-after.json",
+      "sha256": "beb1a27df4da9adc4e18df783888f70378d1a11235430b7567a708e4866aa030"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-574-IDENTITY.md",
+      "sha256": "110ceaec73c6cd39ead78a0d2398798e631c6f66dae66596a9ceb209deb870ea"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-IDENTITY-R0.md",
+      "sha256": "1976de330d1a21605158a37b1a6f2c9afcf70c8cafe6ba5aeb6ba354912b005f"
+    }
+  ],
+  "limitations": "14 own guards not all green (1 local similarity expectation); only synthetic fixture, no H-AV2 ≥.95 certification. Earlier exploratory benchmark tools were removed/uncommitted; committed direct-before-after has exact snapshot signatures for old/new. Not deployed.",
+  "agent_impact": "yes",
+  "agent_note": "Затрагивает identity matching Agent-View v2; при неоднозначных twins результат не гарантирован, core 58/58 тестов проходят.",
+  "ui_evidence": "Docs/identity unit tests only; no visual UI change.",
+  "agent_evidence": [
+    "T-574-evidence/unittest-t574.log (before correcting own final test): core/draft 58/58 green, new guards 13/14; own contract pending, not PASS",
+    "Positive test: verify sparse Hungarian keeps exact one-to-one nonambiguous assignments test_08 and preserves same-aid objects in rerender core tests",
+    "Negative tests: test_04 threshold rejection, test_07 duplicate ids/reject invalid thresholds; test_12 own replacement fixture currently FAILS (shown in identity14-final.log)"
+  ]
+}

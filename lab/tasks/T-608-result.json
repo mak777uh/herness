@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only own disposable Tk pixels, no external apps or input; experimental helper launch bug mitigated and no remaining processes from owned helpers.",
+  "agent_note":"Research-only measurement; no change to current runtime behavior, inference defaults, permissions or integrations.",
+  "reason":"PARTIAL root-cause measured slice with honest negative small control. Larger actual Consolas20/Segoe20 buttons read unconstrained Save raw on five calls (PSM7 plus selected PSM10/11/6), while small10 reads _sae | or ae, specific thresholded PSM can save small word but not reliably all configs. 140 successful eng OCR rows plus7 osd=735 actual returns, seven OEM0 LSTM-only eng errors. Original tk-scaling attempt did not alter existing button pixels. Higher-DPI rerender methodology incomplete/unproven and recursive helper invalidated/disabled. Ten evidence tests green, report/archive commit5e37b111 pushed main rc0.",
+  "limitations":"No validated 2x fresh re-render conclusion. No universal hard Tesseract size minimum, no real apps or semantic runtime. Whitelist/PSM strictly diagnostics; native big source 'Save\r\n' still raw CER0.5 against no-newline reference. Failed helper spawning noted and stopped; no future use supported for that launcher. Temp/local evidence only.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-608-evidence/tests.log","rc":0,"sha256":"a42d1ee33da826815a488f98727cd6a9248783d4e0c2c6ee41940f63d4622b23"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-ROOT-R0.md","sha256":"bd0b64dd7ca1415b9733c1e05755664f5babb4156d2b4d0e377d724c01c42b4c"},
+    {"kind":"file","ref":"lab/tasks/T-608-evidence/T-608-root-evidence.zip","sha256":"e01e2e708b4cafbc349689edcd830dfb973b8e4b79163be6417e095c7e5d3328"},
+    {"kind":"file","ref":"lab/tasks/T-608-evidence/root/ocr-root-results.json","sha256":"7bed5e1fdfd218db039447ca89f2e9a24cf83976b27d2229e578600c23cab531"}
+  ]
+}

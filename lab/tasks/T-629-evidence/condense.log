@@ -1,0 +1,2 @@
+counts {'dxgi_grab': 18, 'printwindow_full_frame': 18, 'dxgi_full_rgb_diff': 17, 'printwindow_local_rgb_diff': 17} same_roi [3, 4, 9] actual_events [3, 4, 9] cache 8
+SHA 1b86bffbe940c96e46b98e5eefe80452924b7a8dcba5829af25fa63e17f10aea

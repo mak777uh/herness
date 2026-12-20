@@ -1,0 +1,10 @@
+﻿{
+    "status":  "AVAILABLE_API",
+    "max_image_dimension":  10000,
+    "psversion":  "5.1.26100.10248",
+    "default_language":  "ru",
+    "available_languages":  [
+                                "en-US",
+                                "ru"
+                            ]
+}

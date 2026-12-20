@@ -1,0 +1,8 @@
+Unable to find type [System.WindowsRuntimeSystemExtensions].
+At line:1 char:32
++ ... ionPreference="Stop"; [System.WindowsRuntimeSystemExtensions].GetMeth ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.WindowsRuntimeSystemExtensions:TypeName) [], ParentContainsErr 
+   orRecordException
+    + FullyQualifiedErrorId : TypeNotFound
+ 

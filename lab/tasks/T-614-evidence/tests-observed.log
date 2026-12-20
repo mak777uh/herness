@@ -1,0 +1,10 @@
+test_01_real_tk_final_ten_frames_and_no_extra_event_replays (tests.test_shell_capture_observations.ActualEvidence.test_01_real_tk_final_ten_frames_and_no_extra_event_replays) ... ok
+test_02_real_raw_ocr_fragments_and_failure_preserved (tests.test_shell_capture_observations.ActualEvidence.test_02_real_raw_ocr_fragments_and_failure_preserved) ... ok
+test_03_real_record_measured_latency_and_exact_native_outputs (tests.test_shell_capture_observations.ActualEvidence.test_03_real_record_measured_latency_and_exact_native_outputs) ... ok
+test_04_real_separate_owner_windows_provenance_for_shared_pipeline (tests.test_shell_capture_observations.ActualEvidence.test_04_real_separate_owner_windows_provenance_for_shared_pipeline) ... ok
+test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings (tests.test_shell_capture_observations.ActualEvidence.test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+OK

@@ -1,0 +1,44 @@
+test_lease_requeue_crash_is_not_open_without_reap (tests.test_outbox_history_truth.HistoryTests.test_lease_requeue_crash_is_not_open_without_reap) ... FAIL
+test_ledger_historicates_ack_event_only (tests.test_outbox_history_truth.HistoryTests.test_ledger_historicates_ack_event_only) ... ERROR
+test_no_ledger_or_malformed_ledger_fail_closed (tests.test_outbox_history_truth.HistoryTests.test_no_ledger_or_malformed_ledger_fail_closed) ... FAIL
+test_submitted_claim_keeps_event_not_orphan (tests.test_outbox_history_truth.HistoryTests.test_submitted_claim_keeps_event_not_orphan) ... ok
+
+======================================================================
+ERROR: test_ledger_historicates_ack_event_only (tests.test_outbox_history_truth.HistoryTests.test_ledger_historicates_ack_event_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_outbox_history_truth.py", line 48, in test_ledger_historicates_ack_event_only
+    board = TaskBoard.load(b); t = board.task("T-090"); t.status = "done"; t.finished_at = "2026-12-19T09:05:00Z"; t.verdict = "PARTIAL"; t.limitations = "fixture"; t.reason = "fixture"; board.save(b)
+                                                                                                                                                                                           ~~~~~~~~~~^^^
+  File "C:\111\herness\core\task_protocol.py", line 1325, in save
+    self.validate()
+    ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\task_protocol.py", line 895, in validate
+    task.validate()
+    ~~~~~~~~~~~~~^^
+  File "C:\111\herness\core\task_protocol.py", line 481, in validate
+    raise TaskProtocolError(f"{self.id}: закрытие без evidence запрещено")
+core.task_protocol.TaskProtocolError: T-090: закрытие без evidence запрещено
+
+======================================================================
+FAIL: test_lease_requeue_crash_is_not_open_without_reap (tests.test_outbox_history_truth.HistoryTests.test_lease_requeue_crash_is_not_open_without_reap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_outbox_history_truth.py", line 79, in test_lease_requeue_crash_is_not_open_without_reap
+    self.fail("reap returned partial success: board open despite audit outage (needs transaction)")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: reap returned partial success: board open despite audit outage (needs transaction)
+
+======================================================================
+FAIL: test_no_ledger_or_malformed_ledger_fail_closed (tests.test_outbox_history_truth.HistoryTests.test_no_ledger_or_malformed_ledger_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_outbox_history_truth.py", line 66, in test_no_ledger_or_malformed_ledger_fail_closed
+    self.assertEqual(len(out.recovery_probe(b)["orphaned_events"]), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.214s
+
+FAILED (failures=2, errors=1)

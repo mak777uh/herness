@@ -1,0 +1,8 @@
+& : File C:\111\herness\tools\av_display_hw_observe.ps1 cannot be loaded. The file C:\111\herness\tools\av_display_hw_o
+bserve.ps1 is not digitally signed. You cannot run this script on the current system. For more information about runnin
+g scripts and setting execution policy, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:3
++ & 'C:\\111\\herness\\tools\\av_display_hw_observe.ps1'
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess

@@ -1,0 +1,77 @@
+{
+  "schema": "agentview.shell.capture.r0",
+  "status": "MEASURED_OWN_TK_POLL_CAPTURE",
+  "scope": "Own disposable Tk client/window pixels via PrintWindow only; no DXGI, global capture, input or real file actions. OCR is raw evidence, no semantics mapping.",
+  "tile": 32,
+  "frames": 10,
+  "first_change_latency_definition": "True state applied+painted → first capture ROI response completion excluding JSON append; includes capture/polling pause/OCR for mutation frame, may see state change already happened. Total includes PNG save/IO & tiling; median and max help honest latency.",
+  "total_definition": "wall from frame_start to frame completion before JSON append. Includes capture, pixel diff, OCR calls and saving frame/ROI PNGs. Does NOT include external agent time, wakeup, or actual OS action latency.",
+  "latency_ms": [
+    218.9794,
+    46.2408,
+    41.079,
+    102.6131,
+    43.1032,
+    112.5751,
+    42.8209,
+    178.1468,
+    41.571,
+    45.5552
+  ],
+  "median_total_ms": 45.897999999999996,
+  "max_total_ms": 218.9794,
+  "capture_ms": [
+    31.1385,
+    30.5427,
+    25.5961,
+    24.7778,
+    26.5058,
+    29.3957,
+    24.0934,
+    40.5985,
+    21.8742,
+    25.4935
+  ],
+  "ocr_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "changed_frame_indices": [
+    3,
+    5,
+    7
+  ],
+  "first_change_ms": [
+    102.31019997596741,
+    112.41860002279282,
+    177.94060000777245
+  ],
+  "event_file": "events.jsonl",
+  "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "eng_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "true_widget_state_changes": [
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Saved",
+      "ready_ts_ms": 135762779.527
+    },
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Save",
+      "ready_ts_ms": 135763090.7826
+    },
+    {
+      "label": "Export saved. Invoice 2026.",
+      "button": "Saved",
+      "ready_ts_ms": 135763400.4402
+    }
+  ]
+}

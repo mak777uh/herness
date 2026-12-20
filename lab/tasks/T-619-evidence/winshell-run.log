@@ -1,0 +1,25 @@
+native_exit 3221225477
+PROBE_START 2026-12-20T04:07:47.5640387Z
+D3D11 driver=HARDWARE
+D3D11CreateDevice hr=0x00000000
+CreateDXGIFactory1 hr=0x00000000
+
+
+Unhandled Exception: System.AccessViolationException: Attempted to read or write protected memory. This is often an indication that other memory is corrupt.
+   at System.String.wcslen(Char* ptr)
+   at System.String.CtorCharPtr(Char* ptr)
+   at System.Runtime.InteropServices.Marshal.PtrToStringUni(IntPtr ptr)
+   at DxgiStageReadOnly.Run(Int32 n)
+   at CallSite.Target(Closure , CallSite , Type , Int32 )
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at System.Management.Automation.Interpreter.DynamicInstruction`3.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.Interpreter.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.LightLambda.RunVoid1[T0](T0 arg0)
+   at System.Management.Automation.DlrScriptCommandProcessor.RunClause(Action`1 clause, Object dollarUnderbar, Object inputToProcess)
+   at System.Management.Automation.DlrScriptCommandProcessor.Complete()
+   at System.Management.Automation.CommandProcessorBase.DoComplete()
+   at System.Management.Automation.Internal.PipelineProcessor.DoCompleteCore(CommandProcessorBase commandRequestingUpstreamCommandsToStop)
+   at System.Management.Automation.Internal.PipelineProcessor.SynchronousExecuteEnumerate(Object input)
+   at System.Management.Automation.PipelineOps.InvokePipeline(Object input, Boolean ignoreInput, C

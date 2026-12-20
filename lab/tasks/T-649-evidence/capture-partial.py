@@ -1,0 +1,24 @@
+"""T-649 save failed-gate truth, read-only actual see/brief CLI and delta failure; no edits or bypass."""
+from pathlib import Path
+import hashlib,json,re,subprocess
+r=Path(r'C:\111\herness');e=r/'lab/tasks/T-649-evidence';py=r'C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe'
+log=(e/'tests.log').read_text(encoding='utf8');assert 'Ran 15 tests' in log and 'FAILED (failures=3, errors=6)' in log
+base=[py,'-B','tools/av_shell_view.py','--events','lab/tasks/T-635-evidence/run/events.jsonl','--report','lab/tasks/T-635-evidence/run/task-report.json'];m={}
+for verb in ('see','brief','delta'):
+    p=subprocess.run(base+((['see','2'] if verb=='see' else ['brief','2']) if verb!='delta' else ['delta','1','2']),cwd=r,capture_output=True,text=True,encoding='utf8');m[verb]={'rc':p.returncode,'out':p.stdout,'stderr':p.stderr,'out_utf8_bytes':len(p.stdout.encode('utf8'))}
+    print(verb,'rc',p.returncode,'bytes',len(p.stdout.encode('utf8')),'output',p.stdout.strip()[:100],'stderr',p.stderr.strip()[:120])
+assert m['see']['rc']==0 and m['see']['out_utf8_bytes']==325 and m['brief']['rc']==0 and m['brief']['out_utf8_bytes']==113 and m['delta']['rc']==2 and 'body header revision mismatch' in m['delta']['stderr']
+m['audit']={'tests':15,'ok_count':6,'fail':3,'errors':6,'rc':1,'no_pass_claim':True,'delta_143b_not_confirmed_current':True};m['sha256']={f:hashlib.sha256((r/f).read_bytes()).hexdigest() for f in ('tools/av_shell_view.py','tests/test_av_shell_view.py','docs/nexus/AV-AGENT-VIEW-R0.md','lab/reports/T-649-view-patch-fix.md','lab/tasks/T-649-evidence/tests.log')};m['see_brief_basis']='actual read-only CLI in T-649; same see/brief used old T-647 path for measurements, unchanged outputs 325/113';m['partial_evidence_t648']=json.loads((r/'lab/tasks/T-647-evidence/measurements.json').read_text(encoding='utf8'))['projected_delta_render_utf8']==143
+(e/'cli-evidence.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+for d in (r/'docs/nexus/AV-AGENT-VIEW-R0.md',r/'lab/reports/T-649-view-patch-fix.md'):
+    broken=[x for x in re.findall(r'\]\(([^)]+)\)',d.read_text(encoding='utf8')) if not (d.parent/x).is_file()];assert not broken,(d,broken)
+files=['tools/av_shell_view.py','tests/test_av_shell_view.py','docs/nexus/AV-AGENT-VIEW-R0.md','lab/reports/T-649-view-patch-fix.md','lab/tasks/T-649-evidence/cli-evidence.json','lab/tasks/T-649-evidence/tests.log'];g=['git','-C',str(r)];subprocess.check_call(g+['add','--',*files]);subprocess.check_call(g+['commit','-m','WIP T-649 PARTIAL view patch: separate envelope attempted, common terminal unchanged; 15 tests 6pass/3fail/6error; CLI delta rev check defect remains; see325/brief113 verified','--',*files]);subprocess.check_call(g+['push','origin','HEAD']);commit=subprocess.check_output(g+['rev-parse','--short','HEAD'],text=True).strip();print('commit',commit)
+def ev(p,k,rc=None):
+ o={'kind':k,'ref':p,'sha256':hashlib.sha256((r/p).read_bytes()).hexdigest()}
+ if rc is not None:o['rc']=rc
+ return o
+res={'verdict':'PARTIAL','commit':commit,'reason':'T-649 attempted one bounded integrated rewrite of view envelope. New view-side adapter intended to unpeel only exact banner; changed CLI see2=325B rc0,brief2=113B rc0. 15 tests run:6 pass,3 fail,6 error. Delta1→2 CLI rc2: body header revision mismatch; new expected-rev check compares old input header to new rev. No corrected replay contract claimed. Common terminal remains strict unchanged. Prior 143B rendering from T-647 preserved; not established as green current full contract. WIP honest partial.','evidence':[ev('tools/av_shell_view.py','file'),ev('tests/test_av_shell_view.py','file'),ev('lab/tasks/T-649-evidence/tests.log','test',1),ev('lab/tasks/T-649-evidence/cli-evidence.json','file'),ev('lab/reports/T-649-view-patch-fix.md','report'),ev('docs/nexus/AV-AGENT-VIEW-R0.md','report')],'limitations':'PARTIAL, T-649 delta fix not accepted: actual view CLI delta and full test gate red. Offline T-635 only; T-636 lacks same ID-state export. No new live UI/LLM. Rough ceil(codepoints/4) not tokenizer or proof of LLM understanding. Need split old-revision check vs new result then rerun suite without loosening.','agent_impact':'no','agent_note':'не влияет: офлайн-просмотр сохранённых данных; системный ввод и реальные окна не менялись.','ui_evidence':'No live capture/actions. Retained T-635 OCR/text projected to text; actual see/brief outputs and red delta evidence preserved.'}
+(r/'lab/tasks/T-649-result.json').write_text(json.dumps(res,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+for cmd in ([py,'-B','bin/subagent_executor.py','--record-result','T-649','--executor','executor-ui','--result','lab/tasks/T-649-result.json'],[py,'-B','bin/task_protocol.py','worklist','lab/tasks/board.json','--write']):
+ rc=subprocess.call(cmd,cwd=r)
+ if rc:raise SystemExit(rc)

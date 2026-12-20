@@ -1,0 +1,65 @@
+{
+  "schema": "agentview.ocr-scale.r0",
+  "status": "MEASURED_MATRIX_PARTIAL",
+  "scope": "Disposable own Tk/PrintWindow only; complete client bitmap. Not real application, full desktop, title-pixel, DPI scaling sweep or model measurement.",
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_version": "tesseract v5.4.0.20240606",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "tessdata_sha256": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "osd": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff",
+      "rus": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+    },
+    "available_langs": [
+      "eng",
+      "rus"
+    ],
+    "cli": "stdout -l LANG --oem 3 --psm 3",
+    "warmups_per_case": 0,
+    "repeats": 1,
+    "normalization": "none",
+    "timing_scope": "per CLI invocation Popen+communicate incl. native process I/O/startup; excludes Python/Pillow initialization, engine version preflight, window generation/layout/sleep, capture PNG/readcheck, warm-ups and JSON serialization"
+  },
+  "cases": [
+    {
+      "config_id": "Segoe UI/20/light/eng",
+      "font_family": "Segoe UI",
+      "font_size_points": 20,
+      "background": "light",
+      "lang_code_requested": "eng",
+      "ocr_lang": "eng",
+      "status": "CAPTURE_OR_OCR_ERROR",
+      "capture": null,
+      "output": null,
+      "samples": [],
+      "detail": "NameError: name 'u' is not defined",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\111\\herness\\tools\\av_ocr_scale.py\", line 87, in run\n    img,cap,observed=capture_case(root,label,button,hwnd,family,size,bg,Image,ImageStat,sg)\n                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\111\\herness\\tools\\av_ocr_scale.py\", line 46, in capture_case\n    visible={'title':root.title(),'font_family':family,'font_size_tk_points':size,'weight':'bold' if bold else 'normal','background':'light' if bg==LIGHT else 'dark','tk_scaling':float(root.tk.call('tk','scaling')),'dpi':u.GetDpiForWindow(hwnd),'label':label.cget('text'),'button':button.cget('text'),'label_actual_font':str(label.cget('font')),'button_actual_font':str(button.cget('font')),'button_class':button.winfo_class(),'label_class':label.winfo_class(),'root_size':[root.winfo_width(),root.winfo_height()]}\n                                                                                                                                                                                                                             ^\nNameError: name 'u' is not defined\n"
+    },
+    {
+      "config_id": "Times/14/dark/mixed",
+      "font_family": "Times",
+      "font_size_points": 14,
+      "background": "dark",
+      "lang_code_requested": "mixed",
+      "ocr_lang": "eng+rus",
+      "status": "CAPTURE_OR_OCR_ERROR",
+      "capture": null,
+      "output": null,
+      "samples": [],
+      "detail": "NameError: name 'u' is not defined",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\111\\herness\\tools\\av_ocr_scale.py\", line 87, in run\n    img,cap,observed=capture_case(root,label,button,hwnd,family,size,bg,Image,ImageStat,sg)\n                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\111\\herness\\tools\\av_ocr_scale.py\", line 46, in capture_case\n    visible={'title':root.title(),'font_family':family,'font_size_tk_points':size,'weight':'bold' if bold else 'normal','background':'light' if bg==LIGHT else 'dark','tk_scaling':float(root.tk.call('tk','scaling')),'dpi':u.GetDpiForWindow(hwnd),'label':label.cget('text'),'button':button.cget('text'),'label_actual_font':str(label.cget('font')),'button_actual_font':str(button.cget('font')),'button_class':button.winfo_class(),'label_class':label.winfo_class(),'root_size':[root.winfo_width(),root.winfo_height()]}\n                                                                                                                                                                                                                             ^\nNameError: name 'u' is not defined\n"
+    }
+  ],
+  "errors": [
+    {
+      "id": "Segoe UI/20/light/eng",
+      "error": "NameError: name 'u' is not defined"
+    },
+    {
+      "id": "Times/14/dark/mixed",
+      "error": "NameError: name 'u' is not defined"
+    }
+  ]
+}

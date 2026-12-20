@@ -1,0 +1,33 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Read-only reconciliation helper implemented and run on real lab/tasks: 154 board/187 archive/53 questions/53 legacy aliases consistent (no duplicate/collision/unknown refs); only 4 stale dispatch projection issues found. Not fixed stale live dispatch.json (active root) nor T-432 crosswalk; 3/3 temp tests.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-443-evidence/unittest-t443.log",
+      "rc": 0,
+      "sha256": "84cd5c0d58d31c7ed713f9499e5791ff3fc0a06351ef1587b44b1bd76978fe74"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-443-evidence/reconcile-real.json",
+      "rc": 1,
+      "sha256": "4b4123e0331af5c5198b89d5b0c1e55f22b698867b0f012e885ccbae34aea0c9"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\core\\reconcile.py",
+      "sha256": "9a05dbf326eae2542b7dd04d4068f417ae5962e4635482863e810a5a22e9b720"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-443-EXECUTOR.md",
+      "sha256": "ad9e3100a309b517bea8b26cb52f1c1df7d4942ed521d21ef2fe229b6aea260b"
+    }
+  ],
+  "limitations": "Report only; stale dispatch not rebuilt in live dir; no T-432 canonical crosswalk; registry equivalence not fully crosswalked.",
+  "ui_evidence": "Backend reconciliation audit (no UI): unittest-t443.log 3/3 rc0; reconcile-real.json 4 stale dispatch issues; source C:/111/herness/core/reconcile.py; report lab/reports/T-443-EXECUTOR.md.",
+  "commit": "8f412c57",
+  "agent_impact": "no",
+  "agent_note": "не влияет: read-only отчёт-хелпер; контракты задач не изменены"
+}

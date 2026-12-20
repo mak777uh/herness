@@ -1,0 +1,21 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-026610d30ddbea1d",
+      "text": "retry me",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "msg-r",
+      "content_sha256": "2d208755c0dbdc7fa9b862327258f4d5383b3ce853e2d3a73ae08b59ad54cbbe",
+      "capture_state": "committed",
+      "interpretation_state": "unclassified",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    }
+  ]
+}

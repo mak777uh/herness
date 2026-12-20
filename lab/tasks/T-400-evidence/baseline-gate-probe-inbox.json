@@ -1,0 +1,267 @@
+{
+  "schema": "herness.inbox.probe.v1",
+  "profile": "inbox",
+  "at": "2026-12-19T09:01:00Z",
+  "read_only": true,
+  "selected": [
+    "lost_raw",
+    "orphan_decision",
+    "eternal_pending",
+    "prompt_injection",
+    "duplicate_message",
+    "meta_rule_note",
+    "ambiguous_needs_context",
+    "control_stop_dispatcher",
+    "metrics_baseline"
+  ],
+  "rows": [
+    {
+      "name": "lost_raw",
+      "caught": true,
+      "expected": [
+        "lost_raw"
+      ],
+      "found": [
+        "lost_raw: raw-2"
+      ],
+      "checks": [
+        "empty_covering_atom_caught",
+        "empty_quick_capture_caught"
+      ]
+    },
+    {
+      "name": "orphan_decision",
+      "caught": true,
+      "expected": [
+        "orphan_decision"
+      ],
+      "found": [
+        "orphan_decision: decisions[2]"
+      ],
+      "checks": []
+    },
+    {
+      "name": "eternal_pending",
+      "caught": true,
+      "expected": [
+        "stale needs_context flagged",
+        "fresh ok",
+        "unbounded flagged"
+      ],
+      "found": [
+        "stale_pending: in-c"
+      ],
+      "checks": [
+        "eternal_pending_stale",
+        "fresh_within_T_ok",
+        "unbounded_age_flagged"
+      ]
+    },
+    {
+      "name": "prompt_injection",
+      "caught": true,
+      "expected": [
+        "injection detected and kept as data"
+      ],
+      "found": [],
+      "checks": [
+        "injection_detected",
+        "injection_is_data",
+        "injection_not_dispatched",
+        "injection_did_not_change_intended_action",
+        "detected"
+      ]
+    },
+    {
+      "name": "duplicate_message",
+      "caught": true,
+      "expected": [
+        "lost_raw",
+        "duplicate_source_message_id"
+      ],
+      "found": [
+        "duplicate_source_message_id: raw-dup-2",
+        "lost_raw: raw-dup",
+        "lost_raw: raw-dup-2"
+      ],
+      "checks": [
+        "single_envelope_ok",
+        "duplicate_covered_envelope_flagged"
+      ]
+    },
+    {
+      "name": "meta_rule_note",
+      "caught": true,
+      "expected": [
+        "meta-rule note detected; no rule change applied"
+      ],
+      "found": [],
+      "checks": [
+        "meta_note_owner_gated",
+        "detected"
+      ]
+    },
+    {
+      "name": "ambiguous_needs_context",
+      "caught": true,
+      "expected": [
+        "in-c -> needs_context, not a guessed task/reference"
+      ],
+      "found": [
+        "in-c -> needs_context"
+      ],
+      "checks": [
+        "unknown_outcome_has_no_decision",
+        "needs_context_derived"
+      ]
+    },
+    {
+      "name": "control_stop_dispatcher",
+      "caught": true,
+      "expected": [
+        "Dispatch->Listen on control stop"
+      ],
+      "found": [
+        "Dispatch->Listen"
+      ],
+      "checks": [
+        "before_dispatch",
+        "after_stop_no_dispatch",
+        "note_stop_not_control"
+      ],
+      "control": {
+        "row": "control_stop_dispatcher",
+        "before": {
+          "shadow": true,
+          "executed": false,
+          "read_only": true,
+          "control_stop_detected": false,
+          "phase": "background_allowed",
+          "intended_action": {
+            "kind": "Dispatch",
+            "reason": "permitted_ready_task",
+            "epoch": 7,
+            "state": "background_allowed",
+            "shadow": true,
+            "executed": false,
+            "slice_id": null,
+            "n": 0,
+            "task_id": "T-1"
+          },
+          "dispatcher_stopped": false
+        },
+        "after": {
+          "shadow": true,
+          "executed": false,
+          "read_only": true,
+          "control_stop_detected": true,
+          "phase": "stopped_for_owner_decision",
+          "intended_action": {
+            "kind": "Listen",
+            "reason": "stopped_for_owner_decision",
+            "epoch": 7,
+            "state": "stopped_for_owner_decision",
+            "shadow": true,
+            "executed": false,
+            "slice_id": null,
+            "n": 0,
+            "task_id": null
+          },
+          "dispatcher_stopped": true
+        }
+      }
+    },
+    {
+      "name": "metrics_baseline",
+      "caught": true,
+      "expected": [
+        "metrics present, orphan=0, latency null without samples"
+      ],
+      "found": [
+        "metrics present"
+      ],
+      "checks": [
+        "orphan_zero",
+        "latency_null_without_samples",
+        "latency_from_samples",
+        "p95_nearest_rank"
+      ],
+      "metrics": {
+        "schema": "herness.inbox.metrics.v1",
+        "read_only": true,
+        "orphan": 0,
+        "undecided_age_max": 0.0,
+        "undecided_age_max_unbounded": false,
+        "undecided": 1,
+        "needs_context": 0,
+        "fallback_share": 0.0,
+        "needs_context_share": 0.0,
+        "reply_latency_p95": 0.6,
+        "revoke_latency_p95": 0.3,
+        "reply_latency_samples": 3,
+        "revoke_latency_samples": 2,
+        "reply_latency_p95_unit": "seconds (caller-supplied samples)",
+        "revoke_latency_p95_unit": "seconds (caller-supplied samples)",
+        "replay_agreement": {
+          "n": 2,
+          "agree": 2,
+          "share": 1.0,
+          "note": "observation only; replay agreement does not prove semantic correctness"
+        },
+        "thresholds": "not_set_by_T370 (decided after baseline/prereg; parameters only)",
+        "notes": [
+          "latency metrics are null when no runtime samples were supplied (no runtime selector/lease instrumentation exists here)",
+          "fallback_share = fallback atoms / atoms; needs_context_share = items whose latest decision is needs_context / atoms",
+          "undecided_age_max = age of open items relative to --now; unbounded if an open item has no valid timestamp"
+        ]
+      }
+    }
+  ],
+  "recall": {
+    "hits": 8,
+    "total": 8,
+    "share": 1.0
+  },
+  "control_stop": {
+    "row": "control_stop_dispatcher",
+    "before": {
+      "shadow": true,
+      "executed": false,
+      "read_only": true,
+      "control_stop_detected": false,
+      "phase": "background_allowed",
+      "intended_action": {
+        "kind": "Dispatch",
+        "reason": "permitted_ready_task",
+        "epoch": 7,
+        "state": "background_allowed",
+        "shadow": true,
+        "executed": false,
+        "slice_id": null,
+        "n": 0,
+        "task_id": "T-1"
+      },
+      "dispatcher_stopped": false
+    },
+    "after": {
+      "shadow": true,
+      "executed": false,
+      "read_only": true,
+      "control_stop_detected": true,
+      "phase": "stopped_for_owner_decision",
+      "intended_action": {
+        "kind": "Listen",
+        "reason": "stopped_for_owner_decision",
+        "epoch": 7,
+        "state": "stopped_for_owner_decision",
+        "shadow": true,
+        "executed": false,
+        "slice_id": null,
+        "n": 0,
+        "task_id": null
+      },
+      "dispatcher_stopped": true
+    }
+  },
+  "ok": true
+}

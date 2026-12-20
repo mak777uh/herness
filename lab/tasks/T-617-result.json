@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "commit": "1015a211",
+  "reason": "Bounded synthetic T-617: explicit bool changed mask -> tiles -> connected ROIs -> fixture OCR stub or marked oracle fallback -> JSONL deltas/reducer/text. 17 tests rc0 with 0 skip: complete first snapshot then changed-only, stable EID, no-change/no OCR, unknown fallback not gone, partial fallback disabled complete=false, ROI budget, explicit known gone; preserved click/type mirror state with 1 full and 2 incremental outputs. CLI rc0 sample.jsonl/screen.md plus pipeline.jsonl/pipeline-screen.md; docs 14 links exist. No genuine capture, Tesseract/OCR/UIA/input; no universal GUI equivalence or frame batching claim.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_mock_pipeline.py",
+      "sha256": "a82df2620de430952cb46a703086031f0bf80e413dcc3bb6f99845a787d6d9ea"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_screen_shell_mock.py",
+      "sha256": "d64c3c55a1891d0e87e5bd5c06c9f61ae4eadcd921f0b948451503f3768f77d0"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_screen_shell_mock.py",
+      "sha256": "eaba6a3056964a49aaba1f4c58e905bb21ea144bc6a9b435d680a3ca87145b02"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-617-evidence/tests.log",
+      "sha256": "520b86065c39fa25436f6c82b69bb47714e59968ae7e7f61a3e6950febe54afe",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-617-evidence/demo.log",
+      "sha256": "a09b31653b79d0ab2639590e71f2e21cf1304031135f4df6c149b43ee78f63fc",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-617-evidence/final-integrity.log",
+      "sha256": "736ded992261cdb30087ec1b275b6878f9dac40cd4adb83c4bf7230895983e3c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-617-evidence/pipeline.jsonl",
+      "sha256": "9530be7022670d645291a2cd5645baa11c0306845f145e61b2c21248e9f23ec5"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-617-evidence/sample.jsonl",
+      "sha256": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-617-evidence/screen.md",
+      "sha256": "f57402d27e325bfabd7f88fa3c028cd49cc67aaccf7aabf09218361ecba2a290"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md",
+      "sha256": "cd1a07d517ddc85f6dbe121a82b39cbfb96170f8bc3b33b60741d67b0b95b347"
+    }
+  ],
+  "limitations": "SIMULATED ONLY bounded app-agnostic mock: boolean masks are not a real screen-diff API; planted oracle labels are not measured OCR. Oracle fallback optional and source marked oracle_simulated_fallback, confidence .75 fixture; missing OCR with fallback off -> incomplete/unknown. full_region_mask is an explicit fixture claim, not image classification. No real frame capture, input, UIA, Tesseract, performance/reliability/live privacy guarantee; temporal coalescing unimplemented. Existing mirror is same fixture form, not proof of matching real application effects.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только офлайн-макет/события и тесты; активный GUI, права и системные данные не изменяются.",
+  "ui_evidence": "No actual GUI evidence: boolean synthetic masks, stub/oracle text, optional decorative Pillow PNG. Demo integrity and 17 executed tests checked."
+}

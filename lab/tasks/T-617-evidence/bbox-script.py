@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path(r'C:\111\herness\tools\av_shell_mock_pipeline.py');s=p.read_text(encoding='utf8');a="if any(_bbox({'rect_px':old['rect_px']},a) for a in active_rois):continue";assert s.count(a)==1;s=s.replace(a,"if any(_bbox(tuple(old['rect_px']),a) for a in active_rois):continue");a="if eid not in current and any(_bbox(v,a) for a in active_rois):";assert s.count(a)==1;s=s.replace(a,"if eid not in current and any(_bbox(tuple(v['rect_px']),a) for a in active_rois):");p.write_text(s,encoding='utf8')

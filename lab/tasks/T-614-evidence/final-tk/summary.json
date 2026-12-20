@@ -1,0 +1,80 @@
+{
+  "frame_owner_window_identity": 1956622946992,
+  "event_file_sha256": "b3cf47d26c3726fbc8ca4f2ba8036d172fee248f0ff3dd78c7e90bfbfeef5bef",
+  "native_pixels_definition": "packed RGB bytes from own PrintWindow capture; PNGs saved for audit only. Same generic diff/OCR path can consume WinForms client frame from sibling helper (separate evidence, no per-app logic).",
+  "schema": "agentview.shell.capture.r0",
+  "status": "MEASURED_OWN_TK_POLL_CAPTURE",
+  "scope": "Own disposable Tk client/window pixels via PrintWindow only; no DXGI, global capture, input or real file actions. OCR is raw evidence, no semantics mapping.",
+  "tile": 32,
+  "frames": 10,
+  "first_change_latency_definition": "True state applied+painted → first capture ROI response completion excluding JSON append; includes capture/polling pause/OCR for mutation frame, may see state change already happened. Total includes PNG save/IO & tiling; median and max help honest latency.",
+  "total_definition": "wall from frame_start to frame completion before JSON append. Includes capture, pixel diff, OCR calls and saving frame/ROI PNGs. Does NOT include external agent time, wakeup, or actual OS action latency.",
+  "latency_ms": [
+    1070.7501,
+    38.3437,
+    38.6619,
+    592.2139,
+    40.1265,
+    1396.1628,
+    29.1176,
+    1697.5468,
+    37.4058,
+    38.0599
+  ],
+  "median_total_ms": 39.3942,
+  "max_total_ms": 1697.5468,
+  "capture_ms": [
+    32.628,
+    19.6642,
+    22.2521,
+    21.8309,
+    22.5728,
+    35.236,
+    15.0142,
+    16.759,
+    20.435,
+    19.3672
+  ],
+  "ocr_ms": [
+    940.4449,
+    0.0,
+    0.0,
+    547.195,
+    0.0,
+    1339.4212,
+    0.0,
+    1654.0796,
+    0.0,
+    0.0
+  ],
+  "changed_frame_indices": [
+    3,
+    5,
+    7
+  ],
+  "first_change_ms": [
+    591.9147000014782,
+    1396.0144000053406,
+    1697.347500026226
+  ],
+  "event_file": "events.jsonl",
+  "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "eng_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "true_widget_state_changes": [
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Saved",
+      "ready_ts_ms": 135928393.4479
+    },
+    {
+      "label": "Export saved. Invoice 2027.",
+      "button": "Save",
+      "ready_ts_ms": 135929188.1641
+    },
+    {
+      "label": "Export saved. Invoice 2026.",
+      "button": "Saved",
+      "ready_ts_ms": 135930750.2686
+    }
+  ]
+}

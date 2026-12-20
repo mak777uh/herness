@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "agent_impact": "no",
+  "ui_note": "Design-only owner-aligned AV screen-shell specification. Original scope explicitly requires no live external capture; no live capture or UI runtime changed by T-612.",
+  "agent_note": "Research-only design; no change to current runtime or agent integrations",
+  "reason": "Owner-facing R0 design PASS at research scope (record PARTIAL overall delivery because real full-screen display and action verified loop remain planned). Commit 993e4fdd etc and c56059f5 contain updated docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md, sha f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d. Includes pixel-first app-agnostic mirror: authorized real effects via OS input; fresh re-observation→delta→outcome verification, text/event view including honest uncertainty/color metadata not image-only. Full state store reused with delta/TTL/staleness/invalidation; snapshot only start/resync/explicit request. Captured-vs-semantic separation, safety, UIA optional enrichment, PrintWindow own fallback bounded, DXGI/WGC planned. No extra full-screen capability or arbitrary UI testing claimed.",
+  "limitations": "Design only, no production mirror, DXGI/WGC capture, arbitrary app success or action/security runtime claim. Source design report references observable T-614 bounded implementation (separate PARTIAL record).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md",
+      "sha256": "f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-CAPTURE-R0.md",
+      "sha256": "3f924e26b01da7e873545e80b6410870c1ada777e45f0a50931aa5a5e96067ec"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-614-evidence/tests-pass.log",
+      "rc": 0,
+      "sha256": "ebba767ce666b1bb56d00d93f49c4bfcd9f63f66ad24352f568372ee9d012be4"
+    }
+  ]
+}

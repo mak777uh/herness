@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "commit": "c653d5f1",
+  "reason": "T-620 PASS bounded synthetic experiment. render_screen header/EID role flags coords text source confidence and opaque; render_delta changes only affected keyed rows or header, typed add/set/del patch replayed to exact canonical text. 15 pure-stdlib tests OK rc0, demo rc0 on T-613 mirror and T-617 mask streams. Equal-field full JSON baseline: mirror terminal 869 bytes vs 1435 (39.44% smaller), pipeline 709 vs 1195 (40.67% smaller); estimates ceil(codepoints/4) 214 vs 360 and 176 vs 299. Deltas 481 and 208 bytes. No LLM/capture/OCR/input performed; compaction not proof of natural comprehension or speed.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_screen_terminal.py",
+      "sha256": "70182b1d1c5d5e773060ea169b54ac92e9a6693db5856fae5bde52fbdfc64946"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_screen_terminal.py",
+      "sha256": "379bf4607470a1ed51497969167e95a2d52bf9b9364eef95f00b123851ea9eeb"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-620-evidence/tests.log",
+      "sha256": "cf3ce66b5db00e69a75a200e48f9d661fe380b5aa1820f2aa1c592d5a4622e56",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-620-evidence/demo.log",
+      "sha256": "58903ed19343d8ba15b28d3c8297b1801bbdf42509c29a11f00fa023a66fb45c",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-620-evidence/normalized-measurements.json",
+      "sha256": "4f9f1d10a63681614db95ddf97e95f421ab25d03dc3615c8898aa093914d0088"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-620-evidence/integrity.json",
+      "sha256": "d336378e8556c52a1facd47b1fcc918dc89ae2b637968eebfbec076258893c84"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-620-evidence/mirror-screen.txt",
+      "sha256": "994ab3d10c5691c01785f03ef759a8474338135988d15b9343f1afac15ca904e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-620-evidence/pipeline-screen.txt",
+      "sha256": "0597c88de8eb61ff8b7c546c2be35d427789337b326a716a59ff867fce614c3b"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-SCREEN-TERMINAL-R0.md",
+      "sha256": "499ff2651c253ededf0bab89c1304ae22d3fce2fd58cec99cc011ba509a74757"
+    }
+  ],
+  "limitations": "Offline virtual text delta over pre-existing synthetic reference fixtures; no actual terminal/tmux/ANSI, pixel capture or UI map. Keyed ~set/~del patch contains full replaced row, requires previous state and is not same-information delta JSON benchmark. Actual tokenizer counts are not measured; division by 4 is rough estimate. No LLM comprehension experiment, real GUI, OCR/UIA/network or input. Opaque count flags incomplete modeled coverage, not count real unseen objects. Raw first JSON baseline was replaced by normalized same-field comparison; details/old drafts are retained and disambiguated.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: офлайн-эксперимент читает сохранённые моки, реальный GUI/права не изменяются.",
+  "ui_evidence": "No real GUI screenshots. Offline encoded text rows and keyed deltas of synthetic T-613/T-617 events; replay and byte comparisons verified, no LLM or OS verdict."
+}

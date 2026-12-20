@@ -1,0 +1,49 @@
+{
+  "schema": "herness.gtd.r1",
+  "ok": false,
+  "problems": [
+    {
+      "code": "lost_raw",
+      "ref": "in-20261218-1656-repo-links",
+      "message": "item in-20261218-1656-repo-links: no stored raw and no envelope (Rust normalizes raw from text on load only)"
+    },
+    {
+      "code": "lost_raw",
+      "ref": "in-20261218-1745-gtd-pipeline",
+      "message": "item in-20261218-1745-gtd-pipeline: no stored raw and no envelope (Rust normalizes raw from text on load only)"
+    }
+  ],
+  "items": {
+    "in-20261218-1656-repo-links": "triaged",
+    "in-20261218-1745-gtd-pipeline": "triaged"
+  },
+  "last_decision": {
+    "in-20261218-1656-repo-links": 0,
+    "in-20261218-1745-gtd-pipeline": 1
+  },
+  "undecided": [],
+  "needs_context": [],
+  "metrics": {
+    "layout": "t340_no_raw_on_disk",
+    "undecided_age_max": 0.0,
+    "raw_total": 0,
+    "atoms_total": 2,
+    "decisions_total": 2,
+    "orphan": 2,
+    "orphan_decisions": 0,
+    "lost_raw": 2,
+    "fallback_atoms": 0,
+    "fallback_share": 0.0,
+    "needs_context": 0,
+    "needs_context_share": 0.0,
+    "undecided": 0,
+    "uncovered_raw": 0,
+    "legacy_layout": false,
+    "pending_threshold_s": 86400.0,
+    "decided_items": 2,
+    "max_age_s": 86400.0
+  },
+  "file": "C:\\Users\\Admin\\AppData\\Local\\herness-ui\\data\\gtd.json",
+  "sha256": "1eed35d74aea50b41a45ba6ad10af29ac4daea08a8c1998f73f720fc78e53277",
+  "read_only": true
+}

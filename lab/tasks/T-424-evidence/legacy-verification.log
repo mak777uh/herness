@@ -1,0 +1,13 @@
+[FAIL] build пишет валидный паспорт: rc=0, schema=verification-record-v2, commit=40
+[ok] self-seal сходится: sha256:01146c1c… == sha256:01146c1c…
+[ok] tamper паспорта красит check: rc=1
+[ok] паспорт без поля красит check: rc=1
+[ok] несуществующий паспорт — rc=1
+[ok] closure-claim без паспорта — rc=1: [FAIL] паспорт не найден: research/outputs/X-CLOSURE.verification-record.json
+[FAIL] closure-claim с паспортом — rc=1: [FAIL] X-CLOSURE.verification-record.json: нет обязательного поля artifact_sha25
+[ok] non-closure без паспорта — rc=0: C-9002: ожидание 'Вердикт: PASS' найдено в свидетельстве
+[ok] closure до cutover без паспорта — rc=0: C-9003: ожидание 'Вердикт: PASS' найдено в свидетельстве
+[FAIL] живое дерево check-all rc=1: 6
+[FAIL] E-033-meters-CLOSURE.verification-record.json: control_status не VERIFIED/UNKNOWN
+паспортов: 107; провалов: 107
+проверок: 10; провалов: 3

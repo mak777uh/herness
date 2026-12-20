@@ -1,0 +1,16 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only retained static Tk PNG processing; no capture, input, screen or profile changes.",
+  "agent_note":"Research only; no change to current agent behavior, permissions, defaults or inference tools.",
+  "reason":"PARTIAL real negative result. 180 ROI invocations across 6 transforms x5 PSM on 180 whole-image English/Russian baseline rows from six saved size10 captures. All actual runs emitted stdout; no job yielded exact button word or raw button CER0. Raw failures preserved, including empty, misrecognized punctuation, a/NO/EE. Fixed ROI above removed labels and is not equivalent whole-window crop; no reliable fix. Doc/table/PNG/code/7 real artifact tests passed. Commit261f1a5d pushed main rc0.",
+  "limitations":"Fixed ROI y>=90 only on size10 English/Russian original synthetic fixtures; no new OCR model, retries/recommendation of safe failure fallback. 36 retained transform PNGs (some dedupe by pixel/hash across context changes), 180 ROI jobs plus 180 comparison rows. No reliability confirmed. Actual raw output, not invented text.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-605-evidence/tests.log","rc":0,"sha256":"20725b9085c850dbf7f0b6b0e7bc31c5fafdac71ed323bec3f55c4dcc7b31a94"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-ROI-R0.md","sha256":"283c41ea551fdec385ed77109bd50d5ddb6d81a88ee68149056b5dccfa4408e5"},
+    {"kind":"file","ref":"lab/tasks/T-605-evidence/T-605-roi-evidence.zip","sha256":"ba8b2caf78748720f6a1dfb1ba8563bfdc8660c9c44a75ab1442bbf6f837e7fc"},
+    {"kind":"file","ref":"lab/tasks/T-605-evidence/roi-results.json","sha256":"c30b0f7c35c36486c7f7c9dbabd427a74560686f9232112d0843b3a5497625d0"},
+    {"kind":"file","ref":"lab/tasks/T-605-evidence/baseline-vs-roi.md","sha256":"4fabacfca4747f4159c4e61510b0cd64553f074e229ef0daee300abef6a51221"}
+  ]
+}

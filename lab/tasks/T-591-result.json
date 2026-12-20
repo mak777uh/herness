@@ -1,0 +1,21 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"yes",
+  "ui_note":"Deterministic design helper only; no live UI actions, screenshot, or runtime change.",
+  "agent_note":"Synthetic only; adds a non-wired test model with explicit stale-plan gate, not integrated into execution.",
+  "agent_evidence":[
+    "contract: tools/av_event_model_r0.py uses T-566 TaskLedger as persisted fact history and limits invalidation/recovery to explicit synthetic events and checkpoints, no OS effects",
+    "positive: unittest tests.test_av_event_invalidation rc0 16/16; demo rc0 shows changed fingerprint invalidates root, downstream reopened and restored provenance remains r1",
+    "negative: tests check stale plan dispatch rejected, conflicting sources retained, invalid sequence/tampered checkpoint rejected, unresolved timeout/tail cannot be treated as successful recovery",
+    "limitations: design-only tests not a real recovery kernel; no compaction or OS rollback implementation"
+  ],
+  "reason":"T-591 corrected model fixture isolation and checkpoint/source freshness semantics, exposed real gaps rather than weakening checks. 16/16 offline tests and demo rc0. Committed model, demo, test and corrected report via d37eba57; pushed origin main rc0. Validation covers synthetic graph/checkpoint invariants, not runtime recovery.",
+  "limitations":"No runtime, capture, OS recovery, compacting implementation or event transport. Timestamp mismatch and arbitrary substrate failure remain enforced. T-566 unmodified.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-591-evidence/test-unittest.log","rc":0,"sha256":"26823c751554cc03b1c399e5b1e0db33cef904097cc0b0e5aced165fc0a5f221"},
+    {"kind":"command","ref":"lab/tasks/T-591-evidence/demo.json","rc":0,"sha256":"3e61a4cbae6cae32ca0ae5c83bb7ea09434af45bfd4c14222b6b41446931024f"},
+    {"kind":"file","ref":"tools/av_event_model_r0.py","sha256":"560e534ac2bc8750598ca0e44a9306842a2891712bab36eaff03880fd6225998"},
+    {"kind":"file","ref":"docs/nexus/AV-R3-EVENT-INVALIDATION-R0.md","sha256":"58deaf8d3c38fb355650ef02eb8c758530a9bda1ac89c5fe72524df12d7f52fd"}
+  ]
+}

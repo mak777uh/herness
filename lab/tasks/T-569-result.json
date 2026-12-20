@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "reason": "Docs-only T-569: created new AGENT-VIEW-R3-PLAIN-RU.md explaining Task Contract, independent Finish Gate, auxiliary AgentView/UIA/screenshots; explicit unknown/confidence, no 100% realism claim, one reproducible temp scenario as plan not measured, bytes vs tokens/episode economics, and excluded own capture/OCR/input/universal driver. Five relative links resolve; Python doc checks rc0, T-564 regression rc0. Existing plain note not included in commit.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md",
+      "sha256": "08083054a4a05ee3afb653d2a7db2815754f9ee7d794977bddb79369a71ba280"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-569-PLAIN-RU.md",
+      "sha256": "6a25efcc70bd796c3c3f3cbdb108d870866b7fc81603f3ebd754f51ec68516ab"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-569-evidence/check_doc.py",
+      "sha256": "3f8faaca05788ebb76d5f35af1c45c0d1b0fa36dee7e370c206bceb2182843f9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-569-evidence/check-doc.txt",
+      "sha256": "9ce663d60ea776d1fe4060ffba00bd35d62ab52db1336565f640042bb3e19ffe"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-569-evidence/t564-regression.txt",
+      "sha256": "a563fd24bbf235e7425c37e635e971540f21c8e778e6f8b0c072708f6ff246cd",
+      "rc": 0
+    }
+  ],
+  "limitations": "Scope is prose and local link/phrase checks only; no runtime, benchmark, CUA, README check, or source/UI/deploy change. T-564 existing note has other uncommitted concurrent additions, left untouched and not in this commit. Specs are descriptive sources of architecture, not proof of an end-to-end implementation.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only пояснение направления без изменений агентного runtime, прав или интерфейса.",
+  "commit": "476b1570"
+}

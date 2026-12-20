@@ -1,0 +1,8 @@
+Exception calling "Load" with "1" argument(s): "Could not load file or assembly 'System.Runtime.WindowsRuntime' or one 
+of its dependencies. The system cannot find the file specified."
+At C:\111\herness\lab\tasks\T-580-evidence\check-async-helper.ps1:3 char:1
++ [System.Reflection.Assembly]::Load('System.Runtime.WindowsRuntime').F ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : FileNotFoundException
+ 

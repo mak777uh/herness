@@ -1,0 +1,48 @@
+{
+  "verdict": "PASS",
+  "commit": "1e15bb54",
+  "reason": "T-578 green scoped identity test/metrics slice: test_12 now correctly checks old aid+name similarity admits at cost 0.38625 and a different signature forces a fresh ID; near-tie explicitly checks one canonical identity_split. 14 identity +58 existing core/draft=72/72 OK. Stdlib tools/av_identity_metrics.py reports greedy vs Hungarian old-ID retention, diagnostic false-ID-loss and anonymous geometry twins with no invented truth. On ten planted single-perturbation fixtures both retain matching old IDs except one moved/renamed; no improvement claimed. Docs updated, pure stdlib.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tests/test_agent_view_identity.py",
+      "sha256": "0f2624198369e0f07a4f3116d269360ded06d928a02d78948e1c166fa2ba9883"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_identity_metrics.py",
+      "sha256": "58081a5a3383eff2d58ec4f7c4b9a92c2916e2dd20f232738ea8cc343d5c8b36"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-578-tests.log",
+      "sha256": "bcdb93f839f33bad92b3249ad24774aa50fcbfb2e65b26ca4f5361f95dbb4fec",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-578-evidence/paired-metrics.json",
+      "sha256": "31d98af71bcdd1ba699f08f2e236544f79ba0f6babb79a8189f7c63af64c4e4d"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-578-evidence/paired-metrics.log",
+      "sha256": "6965d75e74bf53c872fc5b0bc5e2689295971dd5fdae9edf9b61d737d836449f",
+      "rc": 0
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-578-IDF-METRICS.md",
+      "sha256": "f9da2843cd6d6351caf269f222da86530c55720624e479708c31f46ce1c9fb06"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AGENT-VIEW-IDENTITY-R0.md",
+      "sha256": "294642ebfc7851da9023175f2779a0ad2f6435dce2b562d9e32a6fd977e566d1"
+    }
+  ],
+  "limitations": "Synthetic fixture only, no H-AV2 threshold certification or UIA/live benchmark; FGR labelled false-ID-loss diagnostic not stored gone events. Anonymous twin geometry preserves position anchored old IDs for both algorithms but semantic attribution UNKNOWN. No source matching algorithm/UI changes or deploy.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только тестовое ожидание agent-view identity и offline measurements/docs; production matching и runtime не менялись.",
+  "ui_evidence": "No visual change or UI evidence: pure stdlib synthetic identity tests + offline fixture metrics only."
+}

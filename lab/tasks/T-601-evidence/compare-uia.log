@@ -1,0 +1,18 @@
+STA=STA
+CLIENT_PRESENT=UIAutomationClient, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+NATIVE_ACTIVATION_OK=E22AD333-B25F-460C-83D0-0581107395C9
+NATIVE_ACTIVATION_OK=FF48DBA4-60EF-4201-AA87-54103EEF594E
+NATIVE_CAST_OK=False
+<INIT>{"pid": 27760, "hwnd": 125903020, "title": "AV UIA diagnostic own window", "size": [520, 150]}</INIT>
+NATIVE_ELEMENT_HANDLE_DISPATCH=False
+ROOT=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILD=1 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILD=2 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILDCOUNT=2
+VIEW=System.Windows.Automation.TreeWalker CHILD=1 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILD=2 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILDCOUNT=2
+VIEW=System.Windows.Automation.TreeWalker CHILD=1 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILD=2 type=ControlType.Pane name=[]
+VIEW=System.Windows.Automation.TreeWalker CHILDCOUNT=2
+OWN_TK_EXIT=0

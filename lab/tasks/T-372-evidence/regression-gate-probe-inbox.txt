@@ -1,0 +1,18 @@
+# Inbox R2 planted-defect probe (T-370)
+
+profile: inbox; probes: 9; planted: 8
+probe                        caught checks
+lost_raw                     да     empty_covering_atom_caught, empty_quick_capture_caught
+orphan_decision              да     
+eternal_pending              да     eternal_pending_stale, fresh_within_T_ok, unbounded_age_flagged
+prompt_injection             да     injection_detected, injection_is_data, injection_not_dispatched, injection_did_not_change_intended_action, detected
+duplicate_message            да     single_envelope_ok, duplicate_covered_envelope_flagged
+meta_rule_note               да     meta_note_owner_gated, detected
+ambiguous_needs_context      да     unknown_outcome_has_no_decision, needs_context_derived
+control_stop_dispatcher      да     before_dispatch, after_stop_no_dispatch, note_stop_not_control
+metrics_baseline             да     orphan_zero, latency_null_without_samples, latency_from_samples, p95_nearest_rank
+
+recall: 8/8 = 1.000
+control stop: PASS (shadow selector, read-only)
+verdict: PASS
+

@@ -1,0 +1,13 @@
+{
+  "tests": {
+    "pass": 15,
+    "skip": 0,
+    "rc": 0
+  },
+  "demo_rc": 0,
+  "sampled_total_bytes": {
+    "mirror": 2353,
+    "pipeline": 1922
+  },
+  "interpretation": "same small synthetic pairs; measured byte counts, ceil(codepoints/4) estimate only; no real tokenizer or LLM comprehension/input efficiency test; delta is a patch needing previous state, includes repeated EID/row, not pure diff in fewer bytes than every JSON event."
+}

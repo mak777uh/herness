@@ -1,0 +1,34 @@
+STA=STA
+PSVersion=5.1.26100.10248
+UIAutomationClient=UIAutomationClient, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+UIAutomationTypes=UIAutomationTypes, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+OWN_TK_EXIT=1
+Own Tk missing stdout   File "<string>", line 1
+    import tkinter as t, json, time, os ; r=t.Tk(); r.withdraw(); r.title('AV UIA diagnostic own window'); r.geometry('
+520x150+32+32') ; t.Label(r,text='Export saved. Invoice 2026.').pack(); t.Button(r,text='Save',command=lambda:None).pac
+k() ; r.update(); r.deiconify(); r.lift(); r.update(); r.update_idletasks(); r.update() ; print(json.dumps({'pid':os.ge
+tpid(),'hwnd':r.winfo_id(),'title':r.title(),'size':[r.winfo_width(),r.winfo_height()]}),flush=True) ; try: r.after(140
+00,r.quit);r.mainloop() ; finally: r.destroy()
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+                                                                                                       ^^^
+SyntaxError: invalid syntax
+At line:25 char:78
++ ... pty($line)){throw ('Own Tk missing stdout '+$proc.StandardError.ReadT ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Own Tk missing ...nvalid syntax
+:String) [], RuntimeException
+    + FullyQualifiedErrorId : Own Tk missing stdout   File "<string>", line 1
+        import tkinter as t, json, time, os ; r=t.Tk(); r.withdraw(); r.title('AV UIA diagnostic own window'); r.geome 
+   try('520x150+32+32') ; t.Label(r,text='Export saved. Invoice 2026.').pack(); t.Button(r,text='Save',command=lambda  
+  :None).pack() ; r.update(); r.deiconify(); r.lift(); r.update(); r.update_idletasks(); r.update() ; print(json.dum   
+ ps({'pid':os.getpid(),'hwnd':r.winfo_id(),'title':r.title(),'size':[r.winfo_width(),r.winfo_height()]}),flush=True    
+) ; try: r.after(14000,r.quit);r.mainloop() ; finally: r.destroy()
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+                                                                                                                       
+    ^^^
+SyntaxError: invalid syntax
+ 

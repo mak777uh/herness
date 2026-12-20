@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_dxgi_probe.py", line 38, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "C:\111\herness\tools\av_dxgi_probe.py", line 36, in main
+    if not (a.output/'dxgi-native.json').exists():raise RuntimeError('No native JSON; compiler/native exit '+str(r.returncode)+' see pwsh-build-run.log')
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No native JSON; compiler/native exit 1 see pwsh-build-run.log

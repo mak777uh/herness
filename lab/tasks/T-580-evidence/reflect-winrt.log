@@ -1,0 +1,9 @@
+TYPE=System.WindowsRuntimeSystemExtensions
+System.Threading.Tasks.Task AsTask(Windows.Foundation.IAsyncAction)
+System.Threading.Tasks.Task AsTask(Windows.Foundation.IAsyncAction, System.Threading.CancellationToken)
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult](Windows.Foundation.IAsyncOperation`1[TResult])
+System.Threading.Tasks.Task`1[TResult] AsTask[TResult](Windows.Foundation.IAsyncOperation`1[TResult], System.Threading.CancellationToken)
+System.Threading.Tasks.Task AsTask[TProgress](Windows.Foundation.IAsyncActionWithProgress`1[TProgress])
+ENGINE=ru
+Windows.Foundation.IAsyncOperation`1[Windows.Graphics.Imaging.BitmapDecoder] CreateAsync(Windows.Storage.Streams.IRandomAccessStream)
+Windows.Foundation.IAsyncOperation`1[Windows.Graphics.Imaging.BitmapDecoder] CreateAsync(System.Guid, Windows.Storage.Streams.IRandomAccessStream)

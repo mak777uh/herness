@@ -1,0 +1,26 @@
+{
+    "pid":  32084,
+    "isWin10":  "Microsoft Windows NT 10.0.26300.0",
+    "winFormsVersion":  "System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "outer":  [
+                  32,
+                  32,
+                  538,
+                  261
+              ],
+    "client":  [
+                   490,
+                   190
+               ],
+    "clientOrigin":  [
+                         40,
+                         63
+                     ],
+    "visible":  true,
+    "topLevelParent":  true,
+    "parentPid":  32084,
+    "handle":  130295696,
+    "title":  "Own geometry test",
+    "osEnv":  "Windows_NT",
+    "framework":  "4.0.30319.42000"
+}

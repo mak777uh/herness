@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_ocr_root_screen.py", line 120, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "C:\111\herness\tools\av_ocr_root_screen.py", line 119, in main
+    return paint(a) if a.paint is not None else run(a)
+                                                ~~~^^^
+  File "C:\111\herness\tools\av_ocr_root_screen.py", line 61, in run
+    subprocess.run([sys.executable,'-B',str(Path(__file__).resolve()),'--paint',str(fidx),'--scale',str(scale),'--theme',row['theme'],'--tag',tag,'--output',str(folder),'--engine',str(native),'--include-temp',str(args.include_temp),'--repeats','5'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=25)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe', '-B', 'C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\tools\\av_ocr_root_screen.py', '--paint', '0', '--scale', '1.334646962233169', '--theme', 'light', '--tag', 'SegoeUI20_light_x1', '--output', 'C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\tasks\\T-608-evidence\\root-screen\\SegoeUI20_light_x1', '--engine', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe', '--include-temp', 'C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t580-ocr', '--repeats', '5']' returned non-zero exit status 1.

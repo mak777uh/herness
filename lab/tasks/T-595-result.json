@@ -1,0 +1,80 @@
+{
+  "verdict": "PASS",
+  "commit": "bee15fe9",
+  "reason": "Docs-only owner one-pager with six exact commands, current code/test and CLI outcomes, synthetic/grading limits, synthetic grid 3885 compact JSON/3857 declared bytes not universal 4KB, OCR session failure not Windows-wide detection, verified current Win32 fallback vs UIA COM unavailable, T-591 16/16 synthetic. Live replay rc0: identity 14, grid 13, ledger 17, R3 CLI 10, TaskContract 23; result verifier + current events 37 (21+16), R3 PASS and ledger/event demos rc0. 17 relative targets exist. No README/UI change/deploy.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+      "sha256": "aa805e144cd091f698833878dea4ee5cd4e4f96030f89e577445aadd9d55ba11"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-595-OWNER-ONEPAGER.md",
+      "sha256": "bd967ac9e84408f0e55fc03fa609b1b19b1aaf1e62a86c6a7b7e23c5556c514f"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/check-onepager.log",
+      "sha256": "7de8c9265205e0a6b6e70253f21e626d4ad5d1e9a1b7cceea6072bccd3581af3",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-595-evidence/green-replay-summary.json",
+      "sha256": "ad44764bdf1af3a2807ccdb90ba16640c1c2108e0caa5793a6c0f26026f246e8"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/identity-14.stderr.log",
+      "sha256": "2525fa5f0015d673a69bce01032a8285d0affce91c2aef6963252c07c6bb0e2f",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/grid-13.stderr.log",
+      "sha256": "287c36494357bbe9347a8f76477e8a37fc6bb21e70c151bd1d1ef161b862fb91",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/ledger-17.stderr.log",
+      "sha256": "cb2d2b8fd3e1f2828f8ed7952ed7f559aa6f0e4775c6e98e8da7e2034259d960",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/task-23.stderr.log",
+      "sha256": "632bb0d5946db2df302079134960cd0a9c5e84b7ad09bef3507b3891ebfe4d89",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-595-evidence/extra-counts.log",
+      "sha256": "ffe6f4d7f5b7ffda0b86ccbc225815a3cad50241093360453f30344d8e41a1e9",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-595-evidence/r3pass.stdout.log",
+      "sha256": "75cb6b5ae896bab9d62212884056c826fd8c5246f282c3ac568275a27f7258a5",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-595-evidence/ledger.stdout.log",
+      "sha256": "16a751d540dacacb4e549912645a1b1a5ef70ad63ed6e9de1002d84953e53772",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-595-evidence/event.stdout.log",
+      "sha256": "d2190dec29a498bb1fc202b81445d771f8c77db660a58db4b58043b7caeeb02e",
+      "rc": 0
+    }
+  ],
+  "limitations": "Docs-only and scoped offline/synthetic replay. No new UIA/OCR live scan, real benchmark, Windows performance certification or Office calculation claim. T-580 OCR is PARTIAL and T-593 degraded Win32 is not UIA. Run-time numbers can vary; TEMP aliases can diverge. README unchanged and no UI/deploy.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: сводка для владельца и проверки ссылок; runtime, права и данные не изменялись.",
+  "ui_evidence": "No new live UI or visual evidence: six offline/file/temp commands validated; explicit PARTIAL/no UIA OCR or shared benchmark claim."
+}

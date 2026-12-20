@@ -1,0 +1,15 @@
+test_01_png_hash_is_fixed_and_matches_measured_pixels (tests.test_av_ocr_ui_probe.UIObservations.test_01_png_hash_is_fixed_and_matches_measured_pixels) ... ok
+test_02_raw_cap_ocr_has_both_real_controls (tests.test_av_ocr_ui_probe.UIObservations.test_02_raw_cap_ocr_has_both_real_controls) ... ok
+test_03_native_crlf_diff_to_label_is_ten_phantom_whitespace_edits (tests.test_av_ocr_ui_probe.UIObservations.test_03_native_crlf_diff_to_label_is_ten_phantom_whitespace_edits) ... ok
+test_04_blank_line_is_preserved_and_all_five_stdout_hex_matches (tests.test_av_ocr_ui_probe.UIObservations.test_04_blank_line_is_preserved_and_all_five_stdout_hex_matches) ... ok
+test_05_five_samples_ordered_positive_and_median_reported (tests.test_av_ocr_ui_probe.UIObservations.test_05_five_samples_ordered_positive_and_median_reported) ... ok
+test_06_pixel_sample_is_nonuniform_and_actual_file_is_7426_bytes (tests.test_av_ocr_ui_probe.UIObservations.test_06_pixel_sample_is_nonuniform_and_actual_file_is_7426_bytes) ... ok
+test_07_black_bitblt_not_scored_as_ocr (tests.test_av_ocr_ui_probe.UIObservations.test_07_black_bitblt_not_scored_as_ocr) ... ok
+test_08_live_window_text_and_no_claim_of_title_in_client_capture (tests.test_av_ocr_ui_probe.UIObservations.test_08_live_window_text_and_no_claim_of_title_in_client_capture) ... ok
+test_09_gdi_BGRA_raw_layout_not_rgb_and_positive_dpi_fit (tests.test_av_ocr_ui_probe.UIObservations.test_09_gdi_BGRA_raw_layout_not_rgb_and_positive_dpi_fit) ... ok
+test_10_first_verified_run_not_mixed_with_final (tests.test_av_ocr_ui_probe.UIObservations.test_10_first_verified_run_not_mixed_with_final) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+OK

@@ -1,0 +1,21 @@
+{
+  "ok": false,
+  "error_hr": null,
+  "error_process_code": "0xC0000005",
+  "error_text": "Native AccessViolationException in manually-built IDXGIOutputDuplication vtable delegate, after genuine device/factory/output and DuplicateOutput returned S_OK.",
+  "frames": 0,
+  "frames_requested": 20,
+  "adapter": "adapter index0 enumerated; no GPU claims beyond real hardware call success",
+  "output": "output index0 IDXGIOutput1 DuplicateOutput returned S_OK; no frame data obtained",
+  "frame_size": null,
+  "dirty_rects_per_frame": [],
+  "timings": {
+    "samples": 0,
+    "acquire_p50_us": null,
+    "acquire_p95_us": null
+  },
+  "notes": [
+    "Compiled interop self-test passed. Three-frame trace hit error before any numeric frame print; no measured usable p50/p95. No desktop pixels read/written/persisted; VM/headless/RDP not concluded.",
+    "Native invalid vtable interop is not DXGI_UNSUPPORTED and not evidence WGC/DXGI unavailable; no WGC attempt and no verified full frame loop."
+  ]
+}

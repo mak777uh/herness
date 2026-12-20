@@ -1,0 +1,1 @@
+INVALID_INPUT: rectangle must have ints [x,y,w,h], nonnegative origin and positive size

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_dxgi_paired_measure.py", line 48, in main
+    ds=time.perf_counter_ns();boxes=cap.tile_diff(prev_dx,dx,32);dt=(time.perf_counter_ns()-ds)/1e6;outer=cap.union_box(boxes);row.update({'changed_region_full':outer,'dxgi_changed_tiles_rects':boxes,'dxgi_diff_ms':dt});calls.append(dt)
+                                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_dxgi_capture.py", line 40, in tile_diff
+    h,w,_=a.shape; bh=math.ceil(h/tile);bw=math.ceil(w/tile);padded=np.zeros((bh*tile,bw*tile,3),dtype=np.bool_);padded[:h,:w]=np.any(a!=b,axis=2)
+                                                                                                                 ~~~~~~^^^^^^^
+ValueError: could not broadcast input array from shape (1080,1920) into shape (1080,1920,3)

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_ocr_realapp_probe.py", line 98, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "C:\111\herness\tools\av_ocr_realapp_probe.py", line 97, in main
+    return run(a)
+  File "C:\111\herness\tools\av_ocr_realapp_probe.py", line 32, in run
+    import clr
+ModuleNotFoundError: No module named 'clr'

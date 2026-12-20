@@ -1,0 +1,15 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Authorized current-host hardware frame measurement in memory only. No application pixels, screenshots, controls or text exported; no pointer actions or global driver changes.",
+  "agent_note":"Research-only measurement/dependency in isolated temp venv; no change to current DSH runtime or integrations.",
+  "reason":"PASS bounded managed backend measurement. dxcam0.3.0 Python3.13 in isolated temp venv with comtypes1.5.0/NumPy2.5.5/Pillow13.0.0. Explicit backend=dxgi, processor_backend=numpy, output_color=RGB; actual _duplicator is DXGIDuplicator, primary output0 internal Intel UHD630 reports1920x1080. 250 DXCamera.grab polls:135 non-null1080x1920x3 arrays,115 None,0 exceptions/crashes; measured p50=4.79565ms, p95 nearest-rank=9.3287ms among250; full run≈1008.427ms. No persisted pixels or private text. Results do not establish fresh-change count per nonnull or that each non-null is repainted. DXGI dirty/move vector counts remain not exposed by used high-level backend and unmeasured, T-619 old raw vtable still PARTIAL. 3 numeric/schema tests rc0. Commit69f59706 pushed main.",
+  "limitations":"Idle single primary output, fixed session/host and invoked processor. Package includes new temp dependencies and no WGC path; not a general camera/latency guarantee, no HDR/multimonitor/protected-action claims. Raw private display frames were never saved, only numerical process measurements reviewed for evidence.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-624-evidence/tests.log","rc":0,"sha256":"dc0b5d2f53b4a0cefbeb7c021a78af6f8e8cabe3e008d66aaa4946d9118f9689"},
+    {"kind":"file","ref":"docs/nexus/AV-DXGI-PROBE2-R0.md","sha256":"82665723a3d74cb78f8a2f26da7df03852560e8b610585bf24990d0ec603f99e"},
+    {"kind":"file","ref":"lab/tasks/T-624-evidence/dxcam/dxcam-timing-summary.json","sha256":"46bce76c8f050a5a1e6ef7b7732fa4db919766207813028cc2678f0c729ed56b"},
+    {"kind":"file","ref":"lab/tasks/T-624-evidence/dxcam/dxcam-numeric.json","sha256":"414dbfb2a10da44f7e95b4b09c8fa12e283ae1df1ca389b9db9393292afe53b2"}
+  ]
+}

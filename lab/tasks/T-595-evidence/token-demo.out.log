@@ -1,0 +1,89 @@
+{
+  "status": "SYNTHETIC_ESTIMATE_ONLY",
+  "scenarios": [
+    {
+      "t_full_frame_BASE_estimate": 1024,
+      "N": 5,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 500,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 5240.0,
+      "A1_full_a0_text_only_tpd": 1048.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 112,
+      "A1_L1_plus_delta_no_frame_tpd": 22.4,
+      "inputs_unmeasured": true
+    },
+    {
+      "t_full_frame_BASE_estimate": 2048,
+      "N": 5,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 500,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 10360.0,
+      "A1_full_a0_text_only_tpd": 2072.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 112,
+      "A1_L1_plus_delta_no_frame_tpd": 22.4,
+      "inputs_unmeasured": true
+    },
+    {
+      "t_full_frame_BASE_estimate": 1024,
+      "N": 20,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 2000,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 20960.0,
+      "A1_full_a0_text_only_tpd": 1048.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 472,
+      "A1_L1_plus_delta_no_frame_tpd": 23.6,
+      "inputs_unmeasured": true
+    },
+    {
+      "t_full_frame_BASE_estimate": 2048,
+      "N": 20,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 2000,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 41440.0,
+      "A1_full_a0_text_only_tpd": 2072.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 472,
+      "A1_L1_plus_delta_no_frame_tpd": 23.6,
+      "inputs_unmeasured": true
+    },
+    {
+      "t_full_frame_BASE_estimate": 1024,
+      "N": 50,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 5000,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 52400.0,
+      "A1_full_a0_text_only_tpd": 1048.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 1192,
+      "A1_L1_plus_delta_no_frame_tpd": 23.84,
+      "inputs_unmeasured": true
+    },
+    {
+      "t_full_frame_BASE_estimate": 2048,
+      "N": 50,
+      "A0_vision_per_frame_estimate": 100,
+      "A0_total_estimate": 5000,
+      "A0_average_per_decision_estimate": 100.0,
+      "A0_status": "SYNTHETIC_VISION_ESTIMATE",
+      "A1_full_a0_text_only_total": 103600.0,
+      "A1_full_a0_text_only_tpd": 2072.0,
+      "A1_text_status": "ESTIMATE_FULL_FRAME_COST_INCLUDED",
+      "A1_L1_plus_delta_no_frame_raw_total": 1192,
+      "A1_L1_plus_delta_no_frame_tpd": 23.84,
+      "inputs_unmeasured": true
+    }
+  ]
+}

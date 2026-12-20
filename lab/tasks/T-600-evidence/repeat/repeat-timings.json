@@ -1,0 +1,974 @@
+[
+  {
+    "key": "Segoe UI/10/light/eng",
+    "png_sha256": "ea193febe555f69b34ecb889c79a4515a413dcb4612e21878533c4df53c09aff",
+    "min_ms": 199.8375,
+    "median_ms": 201.3664,
+    "max_ms": 202.8105,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 201.3664,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\ncon |\r\n",
+        "stdout_sha256": "d70d867ab681b037d7e2dd02acbded79496ae9b4f5e39b739856647012ccdaa1"
+      },
+      {
+        "repeat": 2,
+        "ms": 202.8105,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\ncon |\r\n",
+        "stdout_sha256": "d70d867ab681b037d7e2dd02acbded79496ae9b4f5e39b739856647012ccdaa1"
+      },
+      {
+        "repeat": 3,
+        "ms": 199.8375,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\ncon |\r\n",
+        "stdout_sha256": "d70d867ab681b037d7e2dd02acbded79496ae9b4f5e39b739856647012ccdaa1"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/10/light/eng+rus",
+    "png_sha256": "68eeb48fd07a8f0bf9bd991674cc9a2193933b73b9f6cebd44dc5fa5c9798eaa",
+    "min_ms": 211.7309,
+    "median_ms": 224.4668,
+    "max_ms": 279.5635,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 224.4668,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить,\r\n",
+        "stdout_sha256": "a69ca3db0345abac6732074548208cd09c5ba5435d0aef79622a4f6f3f582e2a"
+      },
+      {
+        "repeat": 2,
+        "ms": 211.7309,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить,\r\n",
+        "stdout_sha256": "a69ca3db0345abac6732074548208cd09c5ba5435d0aef79622a4f6f3f582e2a"
+      },
+      {
+        "repeat": 3,
+        "ms": 279.5635,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить,\r\n",
+        "stdout_sha256": "a69ca3db0345abac6732074548208cd09c5ba5435d0aef79622a4f6f3f582e2a"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/10/dark/eng",
+    "png_sha256": "d6c99f08e5d4653a9ddd237d3a0eb88fd4332050ab09a620ad8dec6636d9a46d",
+    "min_ms": 195.6534,
+    "median_ms": 199.658,
+    "max_ms": 223.796,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 223.796,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n",
+        "stdout_sha256": "87a49ef21757239aae1231afbaaf4aa974e8ca89b390737374e96237c93596ad"
+      },
+      {
+        "repeat": 2,
+        "ms": 199.658,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n",
+        "stdout_sha256": "87a49ef21757239aae1231afbaaf4aa974e8ca89b390737374e96237c93596ad"
+      },
+      {
+        "repeat": 3,
+        "ms": 195.6534,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n",
+        "stdout_sha256": "87a49ef21757239aae1231afbaaf4aa974e8ca89b390737374e96237c93596ad"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/10/dark/eng+rus",
+    "png_sha256": "fb5f2afb80764b41f4b32bd10409f91c4417540a05435fc7f5c792105411f268",
+    "min_ms": 219.8047,
+    "median_ms": 226.4708,
+    "max_ms": 242.5685,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 226.4708,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 242.5685,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 219.8047,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/14/light/eng",
+    "png_sha256": "96c4eb942964a31a0f94411710597103e8accc045adc1783f085fff816dd8203",
+    "min_ms": 203.9573,
+    "median_ms": 215.3301,
+    "max_ms": 220.2675,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 203.9573,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 215.3301,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 220.2675,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/14/light/eng+rus",
+    "png_sha256": "ffa00b60a58ac3dea73717fe79fee617a0b0e60d31d338dca2a6520406455a2f",
+    "min_ms": 235.6125,
+    "median_ms": 243.4064,
+    "max_ms": 252.939,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 235.6125,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 252.939,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 243.4064,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/14/dark/eng",
+    "png_sha256": "da92fdec3092112f9939febeb590e061f68d8aea9ead047bb520fc32c0774158",
+    "min_ms": 188.221,
+    "median_ms": 198.7081,
+    "max_ms": 203.4933,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 188.221,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 203.4933,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 198.7081,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/14/dark/eng+rus",
+    "png_sha256": "39bfe3b4785c4f8a6296980834f1cd0aba275a289c255cfba27cbd74df078fb4",
+    "min_ms": 242.7478,
+    "median_ms": 263.1432,
+    "max_ms": 264.1256,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 263.1432,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 264.1256,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 242.7478,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/20/light/eng",
+    "png_sha256": "62b93c7d4832766f316fef3154a8e5115dcaddd7bffbb1885f9d83649d025d24",
+    "min_ms": 202.1559,
+    "median_ms": 214.4459,
+    "max_ms": 220.9169,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 214.4459,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 202.1559,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 220.9169,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/20/light/eng+rus",
+    "png_sha256": "beb0f4ff92a5da29034d1e9438470fc3ee471814e27f4f436d8e6b4a47b6acc0",
+    "min_ms": 233.5986,
+    "median_ms": 237.485,
+    "max_ms": 256.7204,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 256.7204,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 233.5986,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 237.485,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/20/dark/eng",
+    "png_sha256": "e5aeee0ef949d38b058ce80e03ac8f0c9cfbab733d817ed3975d83fb03de831a",
+    "min_ms": 257.3136,
+    "median_ms": 364.9068,
+    "max_ms": 430.7686,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 257.3136,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 430.7686,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 364.9068,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Segoe UI/20/dark/eng+rus",
+    "png_sha256": "91dc499d2cf7a31558395ae81083917abe0d538ea7d1b1554bba3350649c8d7d",
+    "min_ms": 361.7718,
+    "median_ms": 382.1539,
+    "max_ms": 443.4926,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 361.7718,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 382.1539,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 443.4926,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/10/light/eng",
+    "png_sha256": "ad5439be0adbaa267a333874bf6546d33d41ca9c38d6a0c6fea264dc694ca23a",
+    "min_ms": 273.2828,
+    "median_ms": 297.7053,
+    "max_ms": 329.8986,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 297.7053,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nso\r\n",
+        "stdout_sha256": "d03884418cdfd51afba6ab9a9d5464f0226d67fc30f7be6e9d504fce7e259056"
+      },
+      {
+        "repeat": 2,
+        "ms": 273.2828,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nso\r\n",
+        "stdout_sha256": "d03884418cdfd51afba6ab9a9d5464f0226d67fc30f7be6e9d504fce7e259056"
+      },
+      {
+        "repeat": 3,
+        "ms": 329.8986,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nso\r\n",
+        "stdout_sha256": "d03884418cdfd51afba6ab9a9d5464f0226d67fc30f7be6e9d504fce7e259056"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/10/light/eng+rus",
+    "png_sha256": "feeb49270bf7105f00ff82be5f2e040aef3b05eb92c5456e94a7ac465aa28162",
+    "min_ms": 279.2489,
+    "median_ms": 289.6414,
+    "max_ms": 348.0711,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 348.0711,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 279.2489,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 289.6414,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/10/dark/eng",
+    "png_sha256": "0974c2943879af69e0c76732a3125de7fba3b9b4a53d7cd0efcc80187ff85370",
+    "min_ms": 225.4724,
+    "median_ms": 245.3399,
+    "max_ms": 259.5247,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 259.5247,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 245.3399,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 225.4724,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/10/dark/eng+rus",
+    "png_sha256": "ffecba70003bcc182d48b3e6e74291e6a74f42ea2222fa144acaf392029ef1d2",
+    "min_ms": 298.3606,
+    "median_ms": 303.3774,
+    "max_ms": 321.8254,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 298.3606,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 303.3774,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 321.8254,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/14/light/eng",
+    "png_sha256": "0b8b0b06b45586c46fe59bc1aa9652923465eafb6a8bee73e46d879698c1ea4b",
+    "min_ms": 254.0379,
+    "median_ms": 269.4247,
+    "max_ms": 286.2715,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 269.4247,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 254.0379,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 286.2715,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/14/light/eng+rus",
+    "png_sha256": "4d652980589f4873196f4f7602fed2aa19361b2f0980021ccc7aa66f6a109d0d",
+    "min_ms": 268.5147,
+    "median_ms": 296.8604,
+    "max_ms": 297.5686,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 297.5686,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 268.5147,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 296.8604,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/14/dark/eng",
+    "png_sha256": "b7e85b455763dfa16d1e2028025774f2053524ea1dadb0bcf474e1a1c0a1f0db",
+    "min_ms": 255.1651,
+    "median_ms": 258.064,
+    "max_ms": 274.8891,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 258.064,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 274.8891,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 255.1651,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/14/dark/eng+rus",
+    "png_sha256": "fbd00114e6d47ef5a96304224485601e02fd9654c87a001ab9c29bdcf596d947",
+    "min_ms": 230.1332,
+    "median_ms": 286.3772,
+    "max_ms": 350.0803,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 286.3772,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 350.0803,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 230.1332,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/20/light/eng",
+    "png_sha256": "eb62fe0beee826e1fa4a6ebeaa47ff08d4c7debc6701ae91d966ff8bbcb95539",
+    "min_ms": 198.3899,
+    "median_ms": 199.825,
+    "max_ms": 221.7609,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 199.825,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 221.7609,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 198.3899,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/20/light/eng+rus",
+    "png_sha256": "35fdbe622711bb19ae2b160cecf87dd6aefc102df10dd637e1720f8d4355b710",
+    "min_ms": 254.5057,
+    "median_ms": 272.569,
+    "max_ms": 303.7483,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 254.5057,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 272.569,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 303.7483,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/20/dark/eng",
+    "png_sha256": "30a47739b27a8bb9f4f62653a6ba4aeaa888df7eb301f91fb3c1a3da0dada235",
+    "min_ms": 230.5884,
+    "median_ms": 239.4896,
+    "max_ms": 271.9357,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 271.9357,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 239.4896,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 230.5884,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Consolas/20/dark/eng+rus",
+    "png_sha256": "78cf28acb4e2335a87a0edd012be0e4ca3d00a4876b2d63e3e163f90c775865b",
+    "min_ms": 257.0895,
+    "median_ms": 272.0684,
+    "max_ms": 282.3479,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 257.0895,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 272.0684,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 282.3479,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Times/10/light/eng",
+    "png_sha256": "5c3aa33852a7f8445a808d03affd6c7328b63228122237bdf57e59022d32bd95",
+    "min_ms": 213.4922,
+    "median_ms": 283.6099,
+    "max_ms": 317.458,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 317.458,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 283.6099,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 213.4922,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Times/10/light/eng+rus",
+    "png_sha256": "8417faff75602a887a2ac9c5f23bf99082f72b5280d217132b1451303600a50b",
+    "min_ms": 205.2394,
+    "median_ms": 215.3424,
+    "max_ms": 220.2774,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 215.3424,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 220.2774,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 205.2394,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Times/10/dark/eng",
+    "png_sha256": "7d2d2be4b3878f1b4731083b341384585ea7cf5e078ed1e27333ff932b93ad72",
+    "min_ms": 198.2647,
+    "median_ms": 208.5913,
+    "max_ms": 215.5519,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 215.5519,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      },
+      {
+        "repeat": 2,
+        "ms": 208.5913,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      },
+      {
+        "repeat": 3,
+        "ms": 198.2647,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      }
+    ]
+  },
+  {
+    "key": "Times/10/dark/eng+rus",
+    "png_sha256": "0f21831d08f8e5292fcb759243c9e48d6680b46851d061d063d4fea5fc64d81e",
+    "min_ms": 284.808,
+    "median_ms": 301.3796,
+    "max_ms": 315.1515,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 284.808,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      },
+      {
+        "repeat": 2,
+        "ms": 315.1515,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      },
+      {
+        "repeat": 3,
+        "ms": 301.3796,
+        "raw_stdout": "‘Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "2127213d1acb86e896df7bda4f335581452dea17fe27a0379b0ebd13c08cfc01"
+      }
+    ]
+  },
+  {
+    "key": "Times/14/light/eng",
+    "png_sha256": "2442ec22897f5f9981184590ed0c7e2c709fd93e8d57a54549a60e452573cc6c",
+    "min_ms": 217.9501,
+    "median_ms": 256.7812,
+    "max_ms": 298.09,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 298.09,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 217.9501,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 256.7812,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Times/14/light/eng+rus",
+    "png_sha256": "e97e4d88eb3867471b113780b73458b7851069df33da53907ce5b5fe539602c6",
+    "min_ms": 255.8753,
+    "median_ms": 270.6562,
+    "max_ms": 286.0936,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 286.0936,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить\r\n",
+        "stdout_sha256": "049f64176be25cec03ada777010bf82227b4d76ce5df1c444011cbbc995774c7"
+      },
+      {
+        "repeat": 2,
+        "ms": 270.6562,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить\r\n",
+        "stdout_sha256": "049f64176be25cec03ada777010bf82227b4d76ce5df1c444011cbbc995774c7"
+      },
+      {
+        "repeat": 3,
+        "ms": 255.8753,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n‘Сохранить\r\n",
+        "stdout_sha256": "049f64176be25cec03ada777010bf82227b4d76ce5df1c444011cbbc995774c7"
+      }
+    ]
+  },
+  {
+    "key": "Times/14/dark/eng",
+    "png_sha256": "4040641ed4811be7605521e19a3fbe75c148e9a7c611a42db6a5a057b37c07a8",
+    "min_ms": 232.2204,
+    "median_ms": 237.665,
+    "max_ms": 311.5543,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 232.2204,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n=\r\n",
+        "stdout_sha256": "77df485295a2df5df2b4c5001752453771bf4cd8e4f17c1041ac3b9a7417d09c"
+      },
+      {
+        "repeat": 2,
+        "ms": 237.665,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n=\r\n",
+        "stdout_sha256": "77df485295a2df5df2b4c5001752453771bf4cd8e4f17c1041ac3b9a7417d09c"
+      },
+      {
+        "repeat": 3,
+        "ms": 311.5543,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n=\r\n",
+        "stdout_sha256": "77df485295a2df5df2b4c5001752453771bf4cd8e4f17c1041ac3b9a7417d09c"
+      }
+    ]
+  },
+  {
+    "key": "Times/14/dark/eng+rus",
+    "png_sha256": "969253ce82e96268375d560554d0849c0e4c406e20491a3574a4449e13cd616b",
+    "min_ms": 268.7984,
+    "median_ms": 337.4381,
+    "max_ms": 409.789,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 268.7984,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 2,
+        "ms": 337.4381,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      },
+      {
+        "repeat": 3,
+        "ms": 409.789,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n",
+        "stdout_sha256": "171bb820f8b235e0b55c41b2462be86812acf115b4fd63bcfd3afef5d7fe8102"
+      }
+    ]
+  },
+  {
+    "key": "Times/20/light/eng",
+    "png_sha256": "3b36a8a93942696d396ac2b522bbe4fd3b2eed1b4e62272018cd539f62cbde09",
+    "min_ms": 283.7763,
+    "median_ms": 289.1669,
+    "max_ms": 330.1833,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 283.7763,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 289.1669,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 330.1833,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Times/20/light/eng+rus",
+    "png_sha256": "231cfc853a6226476cef81f84d63d9e652278246dbf6bdab9d2495639ef360e3",
+    "min_ms": 290.1263,
+    "median_ms": 301.5091,
+    "max_ms": 326.178,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 326.178,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 290.1263,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 301.5091,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  },
+  {
+    "key": "Times/20/dark/eng",
+    "png_sha256": "48666e0ed02d790b0488b7005f0a75ea5a26fec0ff7a16236319996158ce3cd0",
+    "min_ms": 237.2484,
+    "median_ms": 248.7056,
+    "max_ms": 278.9289,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 278.9289,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 2,
+        "ms": 237.2484,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      },
+      {
+        "repeat": 3,
+        "ms": 248.7056,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+        "stdout_sha256": "e27812ae6982a5e1b156494c901f22ca7c2f8d417109afa1cfb2103255332e29"
+      }
+    ]
+  },
+  {
+    "key": "Times/20/dark/eng+rus",
+    "png_sha256": "131af424043f135a0d8e9a77b21fcbceb035329044a8a9263446c9122e0e347f",
+    "min_ms": 291.6167,
+    "median_ms": 302.0463,
+    "max_ms": 319.2522,
+    "repetitions": [
+      {
+        "repeat": 1,
+        "ms": 291.6167,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 2,
+        "ms": 319.2522,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      },
+      {
+        "repeat": 3,
+        "ms": 302.0463,
+        "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+        "stdout_sha256": "8c821fd6888d6ba9064bf27e46073e510c38d5a68f74e92f59c6fae69c8f627e"
+      }
+    ]
+  }
+]

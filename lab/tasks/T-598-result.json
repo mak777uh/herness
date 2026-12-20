@@ -1,0 +1,53 @@
+{
+  "verdict": "PASS",
+  "commit": "c96cfb00",
+  "reason": "Docs-only T-598: appended dated 05:40 section to owner status one-pager, preserving old text and six commands. Current portable Tesseract on synthetic PNG returned real output twice, 7 runs each, CER 2/27 including CRLF, medians 232.3/193.4ms. T-594 temp venv OCR_READY pytesseract 0.3.13 Pillow 13.0.0 Tesseract 5.4.0.20240606; dry-run plan rc0, no install. Clarifies real UI capture still pending, degraded Win32 is not UIA, synthetic event prototype 16/16. All 25 relative targets exist.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+      "sha256": "ebb2b80f081741669239b51a41a537a8d17b9baaefe1d8469d1ca45895c53e24"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-598-ONEPAGER-UPDATE.md",
+      "sha256": "1d463a22f21dd34942a3e06b5f90b4547ab075a6e1fd54406268555f33c228c7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-598-evidence/check-update.py",
+      "sha256": "4a711d6aa95d2918761cefb76db49f43df43a6ed8dfe5b5c4f082f0a2d212811"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-598-evidence/link-check.log",
+      "sha256": "c0fc60fef6e8f18ea838f5d2ee884aeee68c9dc70963ddff37706f7df1cad2b3",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-598-evidence/ocr-dry.out",
+      "sha256": "d03a88b280edbeb4d7f015ee999947b459c3ec61db7ccb99bb1c1a00439270ab",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-592-evidence/tesseract-measurement.json",
+      "sha256": "55a7600eb90aac764ff82c0e5bbec5ef9ae3617e0ee3258ab7b8699224e9d7ea"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-592-evidence/tesseract-recheck.json",
+      "sha256": "c894476992b89e5d7f9cc5f352720d68adced4dcbf2e623108056e360dadfc0e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-594-evidence/run4.json",
+      "sha256": "0fbfe3f460ff8ad599a33e6fb580961943e0a54bdeef4331e916904317506694"
+    }
+  ],
+  "limitations": "Docs-only update plus local dry-run and reading existing OCR/Win32 artifacts. No new live OCR UI capture, UIA COM, benchmark, global install, code or UI deploy; T-596 still in progress. Timing excludes Python startup and is on one artificial PNG.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: обновление пояснительного документа, runtime и продуктовые данные не изменялись.",
+  "ui_evidence": "No live UI or screenshot verification. Synthetic OCR PNG evidence only; real UI capture remains pending. Dry-run plan and local links checked."
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "Q01",
+    "fixture": "mirror",
+    "rev": 1,
+    "question": "Which simulated element id changes when the checkbox for agreement is clicked?",
+    "answer": "agree",
+    "category": "form_control_id",
+    "ground_truth_field": "agree.eid"
+  },
+  {
+    "id": "Q02",
+    "fixture": "mirror",
+    "rev": 1,
+    "question": "Is agreement checked in this synthetic form? Answer yes or no.",
+    "answer": "no",
+    "category": "form_consent_state",
+    "ground_truth_field": "agree.text"
+  },
+  {
+    "id": "Q03",
+    "fixture": "mirror",
+    "rev": 1,
+    "question": "What is the full simulated confirmation text?",
+    "answer": "Ready for a name and consent",
+    "category": "form_outcome_text",
+    "ground_truth_field": "confirmation.text"
+  },
+  {
+    "id": "Q04",
+    "fixture": "mirror",
+    "rev": 1,
+    "question": "What is the simulated current name field value, without the Name: prefix?",
+    "answer": "(empty)",
+    "category": "form_input_value",
+    "ground_truth_field": "name.text"
+  },
+  {
+    "id": "Q05",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "Which simulated element id changes when the checkbox for agreement is clicked?",
+    "answer": "agree",
+    "category": "form_control_id",
+    "ground_truth_field": "agree.eid"
+  },
+  {
+    "id": "Q06",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "Is agreement checked in this synthetic form? Answer yes or no.",
+    "answer": "yes",
+    "category": "form_consent_state",
+    "ground_truth_field": "agree.text"
+  },
+  {
+    "id": "Q07",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "What is the full simulated confirmation text?",
+    "answer": "Waiting for agreement and a name",
+    "category": "form_outcome_text",
+    "ground_truth_field": "confirmation.text"
+  },
+  {
+    "id": "Q08",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "What is the simulated current name field value, without the Name: prefix?",
+    "answer": "(empty)",
+    "category": "form_input_value",
+    "ground_truth_field": "name.text"
+  },
+  {
+    "id": "Q09",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "Which simulated element id changes when the checkbox for agreement is clicked?",
+    "answer": "agree",
+    "category": "form_control_id",
+    "ground_truth_field": "agree.eid"
+  },
+  {
+    "id": "Q10",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "Is agreement checked in this synthetic form? Answer yes or no.",
+    "answer": "yes",
+    "category": "form_consent_state",
+    "ground_truth_field": "agree.text"
+  },
+  {
+    "id": "Q11",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "What is the full simulated confirmation text?",
+    "answer": "Ready: Ada",
+    "category": "form_outcome_text",
+    "ground_truth_field": "confirmation.text"
+  },
+  {
+    "id": "Q12",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "What is the simulated current name field value, without the Name: prefix?",
+    "answer": "Ada",
+    "category": "form_input_value",
+    "ground_truth_field": "name.text"
+  },
+  {
+    "id": "Q13",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "Which action type was applied to produce this revision? Answer click or type.",
+    "answer": "click",
+    "category": "history_action",
+    "ground_truth_field": "action.type"
+  },
+  {
+    "id": "Q14",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "What is the simulated confirmation text after the most recent action?",
+    "answer": "Waiting for agreement and a name",
+    "category": "causal_form_reading",
+    "ground_truth_field": "confirmation.text"
+  },
+  {
+    "id": "Q15",
+    "fixture": "mirror",
+    "rev": 2,
+    "question": "What is the simulated name field text after the most recent action?",
+    "answer": "Name: (empty)",
+    "category": "causal_input_reading",
+    "ground_truth_field": "name.text"
+  },
+  {
+    "id": "Q16",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "Which action type was applied to produce this revision? Answer click or type.",
+    "answer": "type",
+    "category": "history_action",
+    "ground_truth_field": "action.type"
+  },
+  {
+    "id": "Q17",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "What is the simulated confirmation text after the most recent action?",
+    "answer": "Ready: Ada",
+    "category": "causal_form_reading",
+    "ground_truth_field": "confirmation.text"
+  },
+  {
+    "id": "Q18",
+    "fixture": "mirror",
+    "rev": 3,
+    "question": "What is the simulated name field text after the most recent action?",
+    "answer": "Name: Ada",
+    "category": "causal_input_reading",
+    "ground_truth_field": "name.text"
+  },
+  {
+    "id": "Q19",
+    "fixture": "pipeline",
+    "rev": 1,
+    "question": "What is the simulated text for ROI eid simroi_0002?",
+    "answer": "Synthetic first line",
+    "category": "mask_current_text",
+    "ground_truth_field": "simroi_0002.text"
+  },
+  {
+    "id": "Q20",
+    "fixture": "pipeline",
+    "rev": 1,
+    "question": "What is the provenance source for simroi_0003: stub OCR or oracle fallback?",
+    "answer": "oracle fallback",
+    "category": "provenance",
+    "ground_truth_field": "simroi_0003.source"
+  },
+  {
+    "id": "Q21",
+    "fixture": "pipeline",
+    "rev": 2,
+    "question": "What is the simulated text for ROI eid simroi_0002?",
+    "answer": "Synthetic first line stub",
+    "category": "mask_current_text",
+    "ground_truth_field": "simroi_0002.text"
+  },
+  {
+    "id": "Q22",
+    "fixture": "pipeline",
+    "rev": 2,
+    "question": "What is the provenance source for simroi_0003: stub OCR or oracle fallback?",
+    "answer": "oracle fallback",
+    "category": "provenance",
+    "ground_truth_field": "simroi_0003.source"
+  },
+  {
+    "id": "Q23",
+    "fixture": "pipeline",
+    "rev": 3,
+    "question": "What is the simulated text for ROI eid simroi_0002?",
+    "answer": "Synthetic first line stub",
+    "category": "mask_current_text",
+    "ground_truth_field": "simroi_0002.text"
+  },
+  {
+    "id": "Q24",
+    "fixture": "pipeline",
+    "rev": 3,
+    "question": "What is the provenance source for simroi_0003: stub OCR or oracle fallback?",
+    "answer": "oracle fallback",
+    "category": "provenance",
+    "ground_truth_field": "simroi_0003.source"
+  },
+  {
+    "id": "Q25",
+    "fixture": "pipeline",
+    "rev": 2,
+    "question": "Which element ids changed or appeared at exactly this revision? Comma-separated IDs.",
+    "answer": "simroi_0002",
+    "category": "delta_changed_ids",
+    "ground_truth_field": "events"
+  },
+  {
+    "id": "Q26",
+    "fixture": "pipeline",
+    "rev": 2,
+    "question": "Which element ids were explicitly gone at exactly this revision? Comma-separated IDs or none.",
+    "answer": "none",
+    "category": "delta_gone_id",
+    "ground_truth_field": "events"
+  },
+  {
+    "id": "Q27",
+    "fixture": "pipeline",
+    "rev": 3,
+    "question": "Which element ids changed or appeared at exactly this revision? Comma-separated IDs.",
+    "answer": "none",
+    "category": "delta_changed_ids",
+    "ground_truth_field": "events"
+  },
+  {
+    "id": "Q28",
+    "fixture": "pipeline",
+    "rev": 3,
+    "question": "Which element ids were explicitly gone at exactly this revision? Comma-separated IDs or none.",
+    "answer": "none",
+    "category": "delta_gone_id",
+    "ground_truth_field": "events"
+  }
+]

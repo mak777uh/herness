@@ -1,0 +1,325 @@
+{
+  "method": "GDI GetTextExtentPoint32W on same local Windows font names; measured logical extent, not OCR ground truth",
+  "results": {
+    "Consolas 12px Save": {
+      "width": 28,
+      "height": 14,
+      "font": "Consolas",
+      "tm_height": 14,
+      "tm_ascent": 11,
+      "tm_descent": 3
+    },
+    "Segoe UI 12px Export saved. Invoice 2026.": {
+      "width": 140,
+      "height": 15,
+      "font": "Segoe UI",
+      "tm_height": 15,
+      "tm_ascent": 12,
+      "tm_descent": 3
+    },
+    "Consolas 13px Save": {
+      "width": 28,
+      "height": 15,
+      "font": "Consolas",
+      "tm_height": 15,
+      "tm_ascent": 12,
+      "tm_descent": 3
+    },
+    "Segoe UI 13px Export saved. Invoice 2026.": {
+      "width": 158,
+      "height": 17,
+      "font": "Segoe UI",
+      "tm_height": 17,
+      "tm_ascent": 14,
+      "tm_descent": 3
+    },
+    "Consolas 14px Save": {
+      "width": 32,
+      "height": 17,
+      "font": "Consolas",
+      "tm_height": 17,
+      "tm_ascent": 13,
+      "tm_descent": 4
+    },
+    "Segoe UI 14px Export saved. Invoice 2026.": {
+      "width": 167,
+      "height": 19,
+      "font": "Segoe UI",
+      "tm_height": 19,
+      "tm_ascent": 15,
+      "tm_descent": 4
+    },
+    "Consolas 15px Save": {
+      "width": 32,
+      "height": 18,
+      "font": "Consolas",
+      "tm_height": 18,
+      "tm_ascent": 14,
+      "tm_descent": 4
+    },
+    "Segoe UI 15px Export saved. Invoice 2026.": {
+      "width": 178,
+      "height": 20,
+      "font": "Segoe UI",
+      "tm_height": 20,
+      "tm_ascent": 16,
+      "tm_descent": 4
+    },
+    "Consolas 16px Save": {
+      "width": 36,
+      "height": 19,
+      "font": "Consolas",
+      "tm_height": 19,
+      "tm_ascent": 15,
+      "tm_descent": 4
+    },
+    "Segoe UI 16px Export saved. Invoice 2026.": {
+      "width": 187,
+      "height": 21,
+      "font": "Segoe UI",
+      "tm_height": 21,
+      "tm_ascent": 17,
+      "tm_descent": 4
+    },
+    "Consolas 19px Save": {
+      "width": 40,
+      "height": 22,
+      "font": "Consolas",
+      "tm_height": 22,
+      "tm_ascent": 17,
+      "tm_descent": 5
+    },
+    "Segoe UI 19px Export saved. Invoice 2026.": {
+      "width": 225,
+      "height": 25,
+      "font": "Segoe UI",
+      "tm_height": 25,
+      "tm_ascent": 20,
+      "tm_descent": 5
+    },
+    "Consolas 20px Save": {
+      "width": 44,
+      "height": 23,
+      "font": "Consolas",
+      "tm_height": 23,
+      "tm_ascent": 18,
+      "tm_descent": 5
+    },
+    "Segoe UI 20px Export saved. Invoice 2026.": {
+      "width": 236,
+      "height": 28,
+      "font": "Segoe UI",
+      "tm_height": 28,
+      "tm_ascent": 23,
+      "tm_descent": 5
+    },
+    "Consolas 24px Save": {
+      "width": 52,
+      "height": 28,
+      "font": "Consolas",
+      "tm_height": 28,
+      "tm_ascent": 22,
+      "tm_descent": 6
+    },
+    "Segoe UI 24px Export saved. Invoice 2026.": {
+      "width": 287,
+      "height": 32,
+      "font": "Segoe UI",
+      "tm_height": 32,
+      "tm_ascent": 26,
+      "tm_descent": 6
+    },
+    "Consolas 25px Save": {
+      "width": 56,
+      "height": 29,
+      "font": "Consolas",
+      "tm_height": 29,
+      "tm_ascent": 23,
+      "tm_descent": 6
+    },
+    "Segoe UI 25px Export saved. Invoice 2026.": {
+      "width": 297,
+      "height": 35,
+      "font": "Segoe UI",
+      "tm_height": 35,
+      "tm_ascent": 28,
+      "tm_descent": 7
+    },
+    "Consolas 26px Save": {
+      "width": 56,
+      "height": 31,
+      "font": "Consolas",
+      "tm_height": 31,
+      "tm_ascent": 24,
+      "tm_descent": 7
+    },
+    "Segoe UI 26px Export saved. Invoice 2026.": {
+      "width": 308,
+      "height": 36,
+      "font": "Segoe UI",
+      "tm_height": 36,
+      "tm_ascent": 29,
+      "tm_descent": 7
+    },
+    "Consolas 27px Save": {
+      "width": 60,
+      "height": 32,
+      "font": "Consolas",
+      "tm_height": 32,
+      "tm_ascent": 25,
+      "tm_descent": 7
+    },
+    "Segoe UI 27px Export saved. Invoice 2026.": {
+      "width": 321,
+      "height": 37,
+      "font": "Segoe UI",
+      "tm_height": 37,
+      "tm_ascent": 30,
+      "tm_descent": 7
+    },
+    "Consolas 28px Save": {
+      "width": 60,
+      "height": 33,
+      "font": "Consolas",
+      "tm_height": 33,
+      "tm_ascent": 26,
+      "tm_descent": 7
+    },
+    "Segoe UI 28px Export saved. Invoice 2026.": {
+      "width": 331,
+      "height": 38,
+      "font": "Segoe UI",
+      "tm_height": 38,
+      "tm_ascent": 31,
+      "tm_descent": 7
+    },
+    "Consolas 29px Save": {
+      "width": 64,
+      "height": 34,
+      "font": "Consolas",
+      "tm_height": 34,
+      "tm_ascent": 27,
+      "tm_descent": 7
+    },
+    "Segoe UI 29px Export saved. Invoice 2026.": {
+      "width": 345,
+      "height": 40,
+      "font": "Segoe UI",
+      "tm_height": 40,
+      "tm_ascent": 32,
+      "tm_descent": 8
+    },
+    "Consolas 30px Save": {
+      "width": 64,
+      "height": 36,
+      "font": "Consolas",
+      "tm_height": 36,
+      "tm_ascent": 28,
+      "tm_descent": 8
+    },
+    "Segoe UI 30px Export saved. Invoice 2026.": {
+      "width": 357,
+      "height": 41,
+      "font": "Segoe UI",
+      "tm_height": 41,
+      "tm_ascent": 33,
+      "tm_descent": 8
+    },
+    "Consolas 32px Save": {
+      "width": 72,
+      "height": 37,
+      "font": "Consolas",
+      "tm_height": 37,
+      "tm_ascent": 29,
+      "tm_descent": 8
+    },
+    "Segoe UI 32px Export saved. Invoice 2026.": {
+      "width": 382,
+      "height": 45,
+      "font": "Segoe UI",
+      "tm_height": 45,
+      "tm_ascent": 36,
+      "tm_descent": 9
+    },
+    "Consolas 38px Save": {
+      "width": 84,
+      "height": 45,
+      "font": "Consolas",
+      "tm_height": 45,
+      "tm_ascent": 35,
+      "tm_descent": 10
+    },
+    "Segoe UI 38px Export saved. Invoice 2026.": {
+      "width": 446,
+      "height": 51,
+      "font": "Segoe UI",
+      "tm_height": 51,
+      "tm_ascent": 41,
+      "tm_descent": 10
+    },
+    "Consolas 40px Save": {
+      "width": 88,
+      "height": 47,
+      "font": "Consolas",
+      "tm_height": 47,
+      "tm_ascent": 37,
+      "tm_descent": 10
+    },
+    "Segoe UI 40px Export saved. Invoice 2026.": {
+      "width": 478,
+      "height": 54,
+      "font": "Segoe UI",
+      "tm_height": 54,
+      "tm_ascent": 43,
+      "tm_descent": 11
+    },
+    "Consolas 42px Save": {
+      "width": 92,
+      "height": 50,
+      "font": "Consolas",
+      "tm_height": 50,
+      "tm_ascent": 39,
+      "tm_descent": 11
+    },
+    "Segoe UI 42px Export saved. Invoice 2026.": {
+      "width": 502,
+      "height": 57,
+      "font": "Segoe UI",
+      "tm_height": 57,
+      "tm_ascent": 46,
+      "tm_descent": 11
+    },
+    "Consolas 76px Save": {
+      "width": 168,
+      "height": 89,
+      "font": "Consolas",
+      "tm_height": 89,
+      "tm_ascent": 70,
+      "tm_descent": 19
+    },
+    "Segoe UI 76px Export saved. Invoice 2026.": {
+      "width": 903,
+      "height": 101,
+      "font": "Segoe UI",
+      "tm_height": 101,
+      "tm_ascent": 81,
+      "tm_descent": 20
+    },
+    "Consolas 80px Save": {
+      "width": 176,
+      "height": 94,
+      "font": "Consolas",
+      "tm_height": 94,
+      "tm_ascent": 74,
+      "tm_descent": 20
+    },
+    "Segoe UI 80px Export saved. Invoice 2026.": {
+      "width": 949,
+      "height": 106,
+      "font": "Segoe UI",
+      "tm_height": 106,
+      "tm_ascent": 86,
+      "tm_descent": 20
+    }
+  }
+}

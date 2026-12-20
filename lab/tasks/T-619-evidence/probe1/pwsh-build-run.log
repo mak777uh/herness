@@ -1,0 +1,16 @@
+
+Add-Type : c:\Users\Admin\AppData\Local\Temp\lbv3j5hn.0.cs(30) : Недопустимый терм "uint" в выражении
+c:\Users\Admin\AppData\Local\Temp\lbv3j5hn.0.cs(29) :   try{
+c:\Users\Admin\AppData\Local\Temp\lbv3j5hn.0.cs(30) : >>>    timeBeginPeriod(1);hr=D3D11CreateDevice(IntPtr.Zero,1,IntP
+tr.Zero,0,IntPtr.Zero,0,7,out dev,out uint fl,out ctx);data["d3d11_hr"]=hr;if(hr!=0)return Fail(data,steps,hr,"D3D11Cre
+ateDevice hardware",ref text);data["hardware_feature_level"]=fl;steps.Add("D3D11CreateDevice hardware ok");
+c:\Users\Admin\AppData\Local\Temp\lbv3j5hn.0.cs(31) :    var iid=new Guid("770aae78-f26f-4dba-a829-253c83d1b387");hr=Cr
+eateDXGIFactory1(ref iid,out fact);data["factory1_hr"]=hr;if(hr!=0)return Fail(data,steps,hr,"CreateDXGIFactory1",ref t
+ext);
+At line:1 char:101
++ ... coding UTF8;Add-Type -TypeDefinition $source -Language CSharp; $text= ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 

@@ -1,0 +1,54 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "113b4b25",
+  "reason": "T-613 bounded offline mock mirror: shared synthetic state has click agree / type name actions → stable EID deltas and render_agent_view_text; first full snapshot then delta-only and unchanged event payload elided. Actual bounded unittest 12 passing + 2 explicit skips (generic frame-diff/OCR fallback and coalescing incomplete), NOT 14 accepted. Demo outputs JSONL/text/optional decorative Pillow PNG rc0, all links valid. Docs state SIMULATED only, app-agnostic core, not real GUI equivalence or capture/input.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_screen_shell_mock.py",
+      "sha256": "1f1339b6b1d8819dad3796b04e8103cb9a5c50935bcf6ef0e5804ca0255d4c23"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_screen_shell_mock.py",
+      "sha256": "fed1c28b2c669ebf62bc1f491efdbd30fd186dfe62caee708e21cbd7518c8a2b"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-613-evidence/test-bounded.log",
+      "sha256": "6b3ee07b0a66146f10cad50d9df912bdfb96484a0d6cdabd5f7d70f34cb1f82f",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-613-evidence/demo.log",
+      "sha256": "05c51a7f91c292dc7a17c8642e18066fcc31b5a5e2bc881ea8fa8d8aba9de4cc",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-613-evidence/integrity.log",
+      "sha256": "b12ab71e21a70993bf9686a64878ca78126bbeebaf8cfd609f18e12c9f0c2686",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-613-evidence/sample.jsonl",
+      "sha256": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-613-evidence/screen.md",
+      "sha256": "f6575293e5d072cfbbd4011429846604853b5bdd8529dcf278a8efbc45b083d4"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md",
+      "sha256": "fbb9d4c7c046ef187aa22e97f807a807398c177c14f3970ca02bebb705229d34"
+    }
+  ],
+  "limitations": "Only the bounded mirror example (click checkbox/type input/confirmation text + event reducer) works and is verified. General run_shell_mock change-mask/OCR fallback/coalescing and generic no-coverage tests are deliberately not implemented/skipped, certification of each skipped as pending; 12 not 14 executed green. SIMULATED model semantics not live GUI equivalence, safety, capture or input. No actual screen/UIA/OCR/Tesseract calls or network.",
+  "ui_evidence": "No real UI or screen evidence in this slice: synthetic JSONL/text/optional decorative RGB PNG; no pixel source capture; no live UI. Input intentionally unmade; verified_in_model is purely mock state.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: изолированный модуль, макеты и тесты; реальный runtime/GUI/права не изменялись."
+}

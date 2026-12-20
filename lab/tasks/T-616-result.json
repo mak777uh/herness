@@ -1,0 +1,15 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Pure offline validation and test repair only. No live window capture or OCR orchestration rerun; real T-614 logs/pixels unchanged.",
+  "agent_note":"Research-only API input-contract fix; no change to runtime tools or desktop capture behavior/permissions.",
+  "reason":"PASS strict RGB byte count/type and pixel bounds/coalescing/ROI schema/validation with original four requested modules green. Exact source-width*height*3 checks reject short/extra malformed buffers; no absent baseline accepted by tile_diff; only crop initial frame can lack prior and still validates current. Valid 1x1 RGB and in-bounds rects were wrongly listed as reject in exploratory cases; moved to explicit positive assertions with real invalid variants still rejecting. Event schema rejects bool/nonfinite timing. AST of run/main identical to authenticated original T-614 source, real raw JSONL summary hashes unchanged. Final 31-test offline suite rc0 including four previous red modules, regression extension, runner guard. Commit e14bfee4 pushed origin/main.",
+  "limitations":"Offline scope: no claim arbitrary UI semantic accuracy, no recapture; validation helper-module APIs are additive. Original T-614 PARTIAL scope and limits stand.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-616-evidence/final-suite.log","rc":0,"sha256":"6a4dc0517aa0b67634122868b903385527d37bc427cae2c6cedd5a0866c5867e"},
+    {"kind":"file","ref":"docs/nexus/AV-SHELL-CAPTURE-R0.md","sha256":"3f924e26b01da7e873545e80b6410870c1ada777e45f0a50931aa5a5e96067ec"},
+    {"kind":"file","ref":"lab/tasks/T-616-evidence/T-616-fix-report.md","sha256":"aedbfe14bef1fa8bf48cab90d902c9913663e4088d229c4d98fe9a5c51fff5c0"},
+    {"kind":"file","ref":"tools/av_shell_capture.py","sha256":"5c099674880476dae7b556d779a3c1a5c6e3c0f9ccb39a583d3e18dc6121ac10"}
+  ]
+}

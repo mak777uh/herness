@@ -1,0 +1,14 @@
+.F..........ss
+======================================================================
+FAIL: test_02_mirrored_action_event_state_text_and_receipt_hash (tests.test_av_screen_shell_mock.MockDeltaAndMirror.test_02_mirrored_action_event_state_text_and_receipt_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_screen_shell_mock.py", line 28, in test_02_mirrored_action_event_state_text_and_receipt_hash
+    self.assertEqual(text,m.render_agent_view_text(rows));self.assertIn('SIMULATED SCREEN',text);self.assertIn('NOT live desktop or UIA evidence',text);self.assertIn('agree | Agree: checked',text);self.assertIn('name | Name: Ada',text);self.assertIn('confirmation | Ready: Ada',text);self.assertIn('[confirmation] text: Ready: Ada',m.render_mirror_text(st))
+                                                                                                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NOT live desktop or UIA evidence' not found in 'SIMULATED SCREEN — synthetic stub/oracle text, NOT live OCR, desktop or UIA evidence\nlast seq=3 coverage=changed complete_last=True\nagree | Agree: checked | rect_px [16, 16, 208, 32] | ocr_simulated conf 1.000\nname | Name: Ada | rect_px [16, 56, 256, 32] | ocr_simulated conf 1.000\nconfirmation | Ready: Ada | rect_px [16, 96, 320, 32] | ocr_simulated conf 0.960\n'
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.025s
+
+FAILED (failures=1, skipped=2)

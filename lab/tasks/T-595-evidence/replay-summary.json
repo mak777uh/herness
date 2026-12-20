@@ -1,0 +1,64 @@
+{
+  "core-units": {
+    "rc": 1,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "-m",
+      "unittest",
+      "tests.test_agentview_task",
+      "tests.test_av_r3_pass",
+      "tests.test_agent_view_grid",
+      "tests.test_agent_view_ledger",
+      "tests.test_agent_view_identity"
+    ],
+    "stderr_bytes": 960
+  },
+  "identity-metrics": {
+    "rc": 0,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "-m",
+      "unittest",
+      "tests.test_agent_view_identity"
+    ],
+    "stderr_bytes": 118
+  },
+  "r3-pass": {
+    "rc": 0,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "tools/av_r3_pass.py"
+    ],
+    "stderr_bytes": 0
+  },
+  "ledger-demo": {
+    "rc": 0,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "tools/av_ledger_demo.py"
+    ],
+    "stderr_bytes": 0
+  },
+  "token-demo": {
+    "rc": 0,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "tools/av_token_cost.py"
+    ],
+    "stderr_bytes": 0
+  },
+  "event-demo": {
+    "rc": 0,
+    "cmd": [
+      "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "tools/av_event_invalidation_demo.py"
+    ],
+    "stderr_bytes": 0
+  }
+}

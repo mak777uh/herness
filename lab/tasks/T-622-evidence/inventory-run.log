@@ -1,0 +1,9 @@
+exit 1
+Add-Type : c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(12) : Наиболее подходящий перегруженный метод для "System.Ru
+
+ntime.InteropServices.Marshal.ReadIntPtr(object, int)" имеет несколько недопустимых аргументов
+
+c:\Users\Admin\AppData\Local\Temp\t0qf0o0a.0.cs(11) :  static string Name(IntPtr o,int slot){IntPtr p=IntPtr.Zero;try{i
+
+nt h=((FnText)Del<FnText>(o,slot))(o,out p);if(h>=0&&p!=IntPtr
+

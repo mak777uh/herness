@@ -1,0 +1,430 @@
+{
+  "schema": "agentview.ocr-scale.r0",
+  "status": "MATRIX_RECORDED",
+  "scope": "Own disposable Tk body via PrintWindow; full client PNG includes button, excludes Tk window title. Only 96dpi-equivalent Tk scaling, no DPI/scale sweep, no external desktop capture, no clicks or runtime integration.",
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_version": "tesseract v5.4.0.20240606",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "tessdata_sha256": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "rus": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225",
+      "osd": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+    },
+    "available_langs": [
+      "eng",
+      "rus"
+    ],
+    "cli": "stdout -l OCR_LANG --oem 3 --psm 3",
+    "warmups": 0,
+    "repeats": 1,
+    "normalization": "none",
+    "timing_scope": "measured CLI Popen+communicate per captured PNG, includes native process setup with invocation; excludes Pillow/Python startup, rendering, window dwell, capture/PNG/hash/checks, warmups and serialization"
+  },
+  "cases": [
+    {
+      "key": "Segoe UI/20/light/eng",
+      "family": "Segoe UI",
+      "size": 20,
+      "theme": "light",
+      "ocr_lang": "eng",
+      "text_lang": "latin",
+      "label": "Export saved. Invoice 2026.",
+      "button": "Save",
+      "status": "MEASURED_FULL_CLIENT_CAPTURE",
+      "capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          880,
+          190
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "912ce9b23c800cba5e28b115ab19e097b8866aec8ecfc8d07798d046892759f0",
+        "rgb_extrema": [
+          [
+            17,
+            255
+          ],
+          [
+            19,
+            255
+          ],
+          [
+            19,
+            255
+          ]
+        ],
+        "uniform": false,
+        "distinct_rgb_values": 2719,
+        "channel_mean": [
+          233.46075,
+          238.30095,
+          243.29073
+        ]
+      },
+      "output": {
+        "png": "00-SegoeUI-20-light-eng.png",
+        "sha256": "62b93c7d4832766f316fef3154a8e5115dcaddd7bffbb1885f9d83649d025d24",
+        "dimensions": [
+          880,
+          190
+        ]
+      },
+      "samples": [
+        {
+          "repeat": 1,
+          "ms": 189.6842,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a536176650d0a",
+          "views": {
+            "raw_whole_client_vs_component": {
+              "label": {
+                "cer": 0.37037037037037035,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 10,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 8.25,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 33,
+                "normalization": "none"
+              }
+            },
+            "inline_view": {
+              "label": {
+                "cer": 0.25925925925925924,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 7,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 7.5,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 30,
+                "normalization": "none"
+              }
+            }
+          },
+          "stderr_sample": "Estimating resolution as 249\r\n"
+        }
+      ],
+      "observed_window": {
+        "label_class": "Label",
+        "button_class": "Button",
+        "label_widget_text": "Export saved. Invoice 2026.",
+        "button_widget_text": "Save",
+        "title": "AV OCR scale probe",
+        "family_requested": "Segoe UI",
+        "font_actual": "{Segoe UI} 20 bold",
+        "button_actual_font": "{Segoe UI} 20",
+        "point_size": 20,
+        "theme": "light",
+        "bg_hex": "#edf2f7",
+        "fpix": {
+          "label_height": 65,
+          "label_width": 391,
+          "button_height": 71,
+          "button_width": 88
+        },
+        "dpi": 96,
+        "tk_scaling": 1.334646962233169,
+        "window_size": [
+          880,
+          190
+        ]
+      },
+      "summary": {
+        "n": 1,
+        "min_ms": 189.6842,
+        "median_ms": 189.6842,
+        "max_ms": 189.6842,
+        "unique_raw_outputs": [
+          "Export saved. Invoice 2026.\r\n\r\nSave\r\n"
+        ],
+        "all_views_identical": true
+      }
+    },
+    {
+      "key": "Consolas/10/light/eng+rus",
+      "family": "Consolas",
+      "size": 10,
+      "theme": "light",
+      "ocr_lang": "eng+rus",
+      "text_lang": "russian",
+      "label": "Экспорт сохранён. Счёт 2026.",
+      "button": "Сохранить",
+      "status": "MEASURED_FULL_CLIENT_CAPTURE",
+      "capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          880,
+          190
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "37387b16b09e3eed951dfd23a58f2ceed8cfa83cc0db1482ecb361a0b3bc3889",
+        "rgb_extrema": [
+          [
+            14,
+            255
+          ],
+          [
+            14,
+            255
+          ],
+          [
+            14,
+            255
+          ]
+        ],
+        "uniform": false,
+        "distinct_rgb_values": 1295,
+        "channel_mean": [
+          236.24426,
+          241.1641,
+          246.11791
+        ]
+      },
+      "output": {
+        "png": "01-Consolas-10-light-mixed.png",
+        "sha256": "feeb49270bf7105f00ff82be5f2e040aef3b05eb92c5456e94a7ac465aa28162",
+        "dimensions": [
+          880,
+          190
+        ]
+      },
+      "samples": [
+        {
+          "repeat": 1,
+          "ms": 186.2811,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n",
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0ad0a1d0bed185d180d0b0d0bdd0b8d182d18c0d0a",
+          "views": {
+            "raw_whole_client_vs_component": {
+              "label": {
+                "cer": 1.2857142857142858,
+                "character_bag_recall": 0.5714285714285714,
+                "whitespace_word_bag_recall": 0.25,
+                "edit_distance_codepoints": 36,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 3.6666666666666665,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 33,
+                "normalization": "none"
+              }
+            },
+            "inline_view": {
+              "label": {
+                "cer": 1.1785714285714286,
+                "character_bag_recall": 0.5714285714285714,
+                "whitespace_word_bag_recall": 0.25,
+                "edit_distance_codepoints": 33,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 3.3333333333333335,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 30,
+                "normalization": "none"
+              }
+            }
+          },
+          "stderr_sample": "Estimating resolution as 124\r\n"
+        }
+      ],
+      "observed_window": {
+        "label_class": "Label",
+        "button_class": "Button",
+        "label_widget_text": "Export saved. Invoice 2026.",
+        "button_widget_text": "Сохранить",
+        "title": "AV OCR scale probe",
+        "family_requested": "Consolas",
+        "font_actual": "Consolas 10 bold",
+        "button_actual_font": "Consolas 10",
+        "point_size": 10,
+        "theme": "light",
+        "bg_hex": "#edf2f7",
+        "fpix": {
+          "label_height": 43,
+          "label_width": 229,
+          "button_height": 32,
+          "button_width": 84
+        },
+        "dpi": 96,
+        "tk_scaling": 1.334646962233169,
+        "window_size": [
+          880,
+          190
+        ]
+      },
+      "summary": {
+        "n": 1,
+        "min_ms": 186.2811,
+        "median_ms": 186.2811,
+        "max_ms": 186.2811,
+        "unique_raw_outputs": [
+          "Export saved. Invoice 2026.\r\n\r\nСохранить\r\n"
+        ],
+        "all_views_identical": true
+      }
+    },
+    {
+      "key": "Times/14/dark/eng",
+      "family": "Times",
+      "size": 14,
+      "theme": "dark",
+      "ocr_lang": "eng",
+      "text_lang": "latin",
+      "label": "Export saved. Invoice 2026.",
+      "button": "Save",
+      "status": "MEASURED_FULL_CLIENT_CAPTURE",
+      "capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          880,
+          190
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "076d4255173b592ed2db7f911fa5f4d8b3679b90406407e0038596de712975e0",
+        "rgb_extrema": [
+          [
+            2,
+            244
+          ],
+          [
+            3,
+            246
+          ],
+          [
+            5,
+            250
+          ]
+        ],
+        "uniform": false,
+        "distinct_rgb_values": 1853,
+        "channel_mean": [
+          18.28343,
+          35.23008,
+          52.22887
+        ]
+      },
+      "output": {
+        "png": "02-Times-14-dark-eng.png",
+        "sha256": "4040641ed4811be7605521e19a3fbe75c148e9a7c611a42db6a5a057b37c07a8",
+        "dimensions": [
+          880,
+          190
+        ]
+      },
+      "samples": [
+        {
+          "repeat": 1,
+          "ms": 179.3859,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\n=\r\n",
+          "raw_stdout_utf8_hex": "4578706f72742073617665642e20496e766f69636520323032362e0d0a0d0a3d0d0a",
+          "views": {
+            "raw_whole_client_vs_component": {
+              "label": {
+                "cer": 0.25925925925925924,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 7,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 7.75,
+                "character_bag_recall": 0.75,
+                "whitespace_word_bag_recall": 0.0,
+                "edit_distance_codepoints": 31,
+                "normalization": "none"
+              }
+            },
+            "inline_view": {
+              "label": {
+                "cer": 0.14814814814814814,
+                "character_bag_recall": 1.0,
+                "whitespace_word_bag_recall": 1.0,
+                "edit_distance_codepoints": 4,
+                "normalization": "none"
+              },
+              "button": {
+                "cer": 7.0,
+                "character_bag_recall": 0.75,
+                "whitespace_word_bag_recall": 0.0,
+                "edit_distance_codepoints": 28,
+                "normalization": "none"
+              }
+            }
+          },
+          "stderr_sample": "Estimating resolution as 160\r\n"
+        }
+      ],
+      "observed_window": {
+        "label_class": "Label",
+        "button_class": "Button",
+        "label_widget_text": "Export saved. Invoice 2026.",
+        "button_widget_text": "Save",
+        "title": "AV OCR scale probe",
+        "family_requested": "Times",
+        "font_actual": "Times 14 bold",
+        "button_actual_font": "Times 14",
+        "point_size": 14,
+        "theme": "dark",
+        "bg_hex": "#102132",
+        "fpix": {
+          "label_height": 50,
+          "label_width": 266,
+          "button_height": 43,
+          "button_width": 61
+        },
+        "dpi": 96,
+        "tk_scaling": 1.334646962233169,
+        "window_size": [
+          880,
+          190
+        ]
+      },
+      "summary": {
+        "n": 1,
+        "min_ms": 179.3859,
+        "median_ms": 179.3859,
+        "max_ms": 179.3859,
+        "unique_raw_outputs": [
+          "Export saved. Invoice 2026.\r\n\r\n=\r\n"
+        ],
+        "all_views_identical": true
+      }
+    }
+  ],
+  "errors": []
+}

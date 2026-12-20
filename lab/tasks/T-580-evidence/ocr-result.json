@@ -1,0 +1,41 @@
+{
+  "schema": "av.ocr-probe.r0",
+  "status": "OCR_UNAVAILABLE",
+  "fixture": {
+    "sha256": "747a8fa5b5ea889cce6d7f9ab10210031aae87985739976260f4ea55f14d3d02",
+    "file": "lab/tasks/T-580-evidence/synthetic-invoice.png",
+    "png_bytes": 7035,
+    "width": 736,
+    "height": 108,
+    "font": "segoeui.ttf",
+    "font_sha256": "704eada12961a27fd271f7d3b09e2066520e758390c1776744eff430fee30f6e",
+    "font_size_px": 32,
+    "x": 24,
+    "y": 28,
+    "text_bbox": [24, 39, 406, 70]
+  },
+  "ground_truth": "Export saved. Invoice 2026.",
+  "engine": "Windows.Media.Ocr",
+  "scope": "synthetic one-line PNG only; not live desktop/UI, screen coverage or benchmark",
+  "ocr": {
+    "status": "OCR_UNAVAILABLE",
+    "reason": "Windows Runtime surface readable; installed PowerShell cannot bridge bitmap stream or await OCR operations with default System.WindowsRuntimeSystemExtensions projection. No RecognizeAsync call established; earlier INVALID_REPEATS was a harness invocation error, not an OCR result.",
+    "winrt_ocr_engine_language": "ru",
+    "winrt_recognizer_language_tags_source": "lab/tasks/T-580-evidence/winrt-ocr-availability.json",
+    "recognizer_available_languages": ["en-US", "ru"],
+    "windows_ocr_api_query_succeeded": true,
+    "real_ocr_text": null,
+    "recognize_attempt_success": false
+  },
+  "metrics": null,
+  "latency_warmup_excluded_ms": null,
+  "pip": {
+    "target": "C:/Users/Admin/AppData/Local/Temp/dsh-t580-ocr",
+    "installed_versions_logged": ["Pillow 13.0.0", "packaging 26.4", "pytesseract 0.3.13"],
+    "system_python_import_pytesseract_before": false,
+    "tesseract_on_path_before": false,
+    "tesseract_standard_path_found": false,
+    "pytesseract_alone_is_not_an_engine": true
+  },
+  "harness_note": "tools/av_ocr_probe.py is a bounded experimental probe, not validated full Windows OCR runtime. Current report verdict PARTIAL, zero hallucinated OCR text or numeric CER/latency claims."
+}

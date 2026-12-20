@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "i": 0,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 1,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 2,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 3,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 4,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 5,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 6,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    },
+    {
+      "i": 7,
+      "returned": true,
+      "same_rgb_as_start_capture": false,
+      "grab_ms": null
+    }
+  ],
+  "notes": "NO PIXELS SAVED. Multiple identical cache-like results after forced False flag and unchanged PrintWindow. Source grab only calls cached array when acquisition fails; no public surface to distinguish cached array vs recurring pixel-identical compositor updates here. Do not treat timestamp or return non-None as guarantee new painted content."
+}

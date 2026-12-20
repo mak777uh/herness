@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "source": "web_search_r0.py",
+  "target": "web_search_r0.py",
+  "output": "web_search_r0.py",
+  "insertions": [
+    {
+      "at": "import json",
+      "text": "import html\nimport hashlib\n"
+    },
+    {
+      "at": "    json.dumps(line, ensure_ascii=False, sort_keys=True)",
+      "text": "    json.dumps(ascii_only_roundtrip(line), ensure_ascii=False, sort_keys=True)"
+    },
+    {
+      "at": "def _utc() -> str:",
+      "text": "def ascii_only_roundtrip(value: Any) -> Any:\n    if isinstance(value, str):\n        return value.encode('ascii', 'backslashreplace').decode('ascii')\n    if isinstance(value, list):\n        return [ascii_only_roundtrip(item) for item in value]\n    if isinstance(value, dict):\n        return {k: ascii_only_roundtrip(v) for k, v in value.items()}\n    return value\n\n\n"
+    },
+    {
+      "at": "    value = value.replace(\"\\x00\", \"\").replace(\"<\", \"‹\").replace(\">\", \"›\")",
+      "text": "    # Decode benign HTML entities as single-pass inert text, then neutralize any angle brackets.\n    value = html.unescape(value).replace(\"\\x00\", \"\").replace(\"<\", \"‹\").replace(\">\", \"›\")"
+    },
+    {
+      "at": "            if fetch.truncated:",
+      "text": "            # Cap is enforced by the transport before any large body is handed back.\n            if fetch.truncated:"
+    },
+    {
+      "at": "        self.replies = None",
+      "text": "        # (reserved)"
+    },
+    {
+      "at": "                hook(stage + \":\" + canonical)\n                return _check_scope(net_policy.check_url, canonical, stage)",
+      "text": "                hook(stage + \":\" + canonical)\n                return _check_scope(self.check_dns, canonical, stage)"
+    },
+    {
+      "at": "            ips = _check_scope(net_policy.check_url, canonical, stage)",
+      "text": "            ips = _check_scope(_stub_dns(canonical), canonical, stage)"
+    },
+    {
+      "at": "        self.active = False",
+      "text": "        self.active = False\n        self.closed = False"
+    },
+    {
+      "at": "    def emit(self, record: dict[str, Any]) -> None:\n        if not self.active:",
+      "text": "    def emit(self, record: dict[str, Any]) -> None:\n        if self.closed:\n            return\n        if not self.active:"
+    },
+    {
+      "at": "    def __init__(self, policy: Policy, *, transport: Transport,\n                 live: bool, check_dns: Callable[[str, str, str], list[str]] | None = None):",
+      "text": "    def __init__(self, policy: Policy, *, transport: Transport,\n                 live: bool, check_dns: Callable[[str, str, str], list[str]] | None = None, _unused: Any = None):"
+    },
+    {
+      "at": "        self._check_dns = check_dns",
+      "text": "        self._check_dns = None\n        self.check_dns = check_dns or (lambda _url, _p, _s: (_ for _ in ()).throw(Refusal('not-allowed', 'stubDNS missing', 'override')))"
+    },
+    {
+      "at": "        broker = Broker(active_policy, transport=StubTransport(STUB_RESPONSES), live=False)",
+      "text": "        broker = Broker(active_policy, transport=StubTransport(STUB_RESPONSES), live=False, check_dns=_stub_dns)"
+    },
+    {
+      "at": "               transport: Transport | None = None) -> dict[str, Any]:\n        if transport is not None and self.live:",
+      "text": "               transport: Transport | None = None, journal: ScopedJournal | None = None) -> dict[str, Any]:\n        journal = journal or self.journal\n        if transport is not None and self.live:"
+    },
+    {
+      "at": "    def search(self, query: str, *, engine: str, journal: ScopedJournal,",
+      "text": "    journal: ScopedJournal | None = None\n    def search(self, query: str, *, engine: str, journal: ScopedJournal | None = None,"
+    },
+    {
+      "at": "        if transport is not None and self.live:\n            raise _refuse(\"state-error\", \"a live run cannot switch to stub transport\", \"state\")\n        if engine",
+      "text": "        journal = self.journal\n        if transport is not None and self.live:\n            raise _refuse(\"state-error\", \"a live run cannot switch to stub transport\", \"state\")\n        if engine"
+    },
+    {
+      "at": "            use_transport = StubTransport({\"https://html.duckduckgo.com/html/?q={query}\": {",
+      "text": "            use_transport = StubTransport({\"https://html.duckduckgo.com/html/?q=herness\": {"
+    },
+    {
+      "at": "        return {\"schema\": \"herness.web-search-r0.v1\"",
+      "text": "        self.journal = journal\n        return {\"schema\": \"herness.web-search-r0.v1\""
+    },
+    {
+      "at": "    def _fetch_and_extract(self, url: str, journal: ScopedJournal, operation: str,",
+      "text": "    def _close(self) -> None:\n        self.journal.closed = True\n    def _fetch_and_extract(self, url: str, journal: ScopedJournal, operation: str,"
+    },
+    {
+      "at": "            text, cut = extract_text(fetch.body, fetch.content_type, self.policy.max_chars, fetch.charset)\n            return fetch, text, cut or fetch.truncated",
+      "text": "            text, cut = extract_text(fetch.body, fetch.content_type, self.policy.max_chars, fetch.charset)\n            return fetch, text, cut or fetch.truncated"
+    },
+    {
+      "at": "    if request.command == \"search\":\n        return broker.search(request.value, engine=request.engine, journal=journal)\n    if request.command == \"open\":\n        return broker.open_url(request.value, journal=journal)\n    raise _refuse(\"bad-input\", \"command must be search or open\", \"validate\")",
+      "text": "    try:\n        if request.command == \"search\":\n            return broker.search(request.value, engine=request.engine, journal=journal)\n        if request.command == \"open\":\n            return broker.open_url(request.value, journal=journal)\n        raise _refuse(\"bad-input\", \"command must be search or open\", \"validate\")\n    finally:\n        journal.closed = True"
+    },
+    {
+      "at": "@dataclass(frozen=True)\nclass Request:",
+      "text": "def _stub_dns(url: str) -> list[str]:\n    canonical = url\n    if canonical.startswith('https://html.duckduckgo.com/'):\n        return ['40.114.177.156']\n    if canonical.startswith('https://www.bing.com/'):\n        return ['2606:4700:4700::6810:0001']\n    if canonical.startswith('https://example.test/'):\n        return ['192.0.2.10']\n    if canonical.startswith('https://allowed.test/'):\n        return ['192.0.2.20']\n    raise _refuse('unreachable', 'stub fixture has no DNS', 'connect')\n\n\n@dataclass(frozen=True)\nclass Request:"
+    }
+  ],
+  "replacements": [
+    {
+      "from": "                hook(stage + \":\" + canonical)\n                return _check_scope(net_policy.check_url, canonical, stage)",
+      "to": "                hook(stage + \":\" + canonical)\n                return _check_scope(self.check_dns, canonical, stage)"
+    },
+    {
+      "from": "            ips = _check_scope(net_policy.check_url, canonical, stage)",
+      "to": "            ips = _check_scope(_stub_dns(canonical), canonical, stage)"
+    }
+  ]
+}

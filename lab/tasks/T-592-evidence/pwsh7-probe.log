@@ -1,0 +1,3 @@
+7.7.1
+InvalidOperation: Не удалось найти тип [Windows.Media.Ocr.OcrEngine,Windows.Foundation, ContentType=WindowsRuntime].
+InvalidOperation: Не удалось найти тип [Windows.Media.Ocr.OcrEngine].

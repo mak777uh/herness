@@ -1,0 +1,37 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "0d5d0caa",
+  "reason": "T-647 PARTIAL prototype viewer: see and brief read actual retained T-635 trace/final state two revisions; see structured fields/source decoded verified, brief r2 113 bytes under499. Patches generated for only changed row ~set el-1 (143B), and plain terminal body replays equal. Full advertised see+patch envelope through replay fails invalid terminal header. 14 tests prepared; latest run 4 OK,2 failures,8 errors; no complete success. Original T-636 attention evidence different schema, not invented EIDs; T-646 no established snapshot artifact at initial read. Documented command vocabulary and limits, no new live actions/LLM.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_view.py",
+      "sha256": "2edeaa0d79161819fbbe22fea5e9620c464830569c09a442dbae37d0de55bcd9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-647-evidence/measurements.json",
+      "sha256": "074156ea84e7ee815b3e82306e0d1682c3d41478eb4014d546609a81c1ef8686"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-647-evidence/tests.log",
+      "sha256": "27a6bad3564001f1ba6831fb409b9a663ac541dbb60f23509605b94c0b43abf6",
+      "rc": 1
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-647-agent-view.md",
+      "sha256": "9dfd8b21b0000bb81025452a1bf8d9dd7fda6b4dbbfca3f27c8562d271667711"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-AGENT-VIEW-R0.md",
+      "sha256": "6af430f07ee204cdb0f6d8d576d6cf5664127f0eaf1336d8d363832a2b710f33"
+    }
+  ],
+  "limitations": "PARTIAL, not a green contract. Viewer only; real see/brief worked on existing T-635, synthetic tests cover expected envelope; delta render confirmed changed-only but public replay failed. Prepared 14 tests had 10 failures/errors from format mismatch; do not promote to PASS. Ceil(codepoints/4) token estimate only; raw report different info than projection. No live GUI/capture/OCR/UIA/input or LLM comprehension evidence. T-636 is attention metrics, no EID state; T-646 not yet available verified.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только офлайн-просмотр сохранённых текстовых наблюдений; живые окна и права не изменялись.",
+  "ui_evidence": "No live capture. Actual retained T-635 OCR/text bands projected as text; synthesized focused/flags test cases only."
+}

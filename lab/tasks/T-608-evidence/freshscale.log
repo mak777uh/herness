@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_ocr_root_freshscale.py", line 65, in <module>
+    if __name__=='__main__':raise SystemExit(main())
+                                             ~~~~^^
+  File "C:\111\herness\tools\av_ocr_root_freshscale.py", line 64, in main
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--engine',type=Path,required=True);p.add_argument('--include-temp',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--repeats',type=int,default=5);return run(p.parse_args(argv))
+                                                                                                                                                                                                                                                                        ~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tools\av_ocr_root_freshscale.py", line 24, in run
+    tcl=t.Tcl();tcl.eval('package require Tk');tcl.eval('tk scaling '+str(scale));root=t.Toplevel(tcl);root.withdraw();root.title('AV own button scale root');root.geometry(f'{W}x{H}+32+32');root.resizable(False,False)
+                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+_tkinter.TclError: couldn't load library "C:/Users/Admin/AppData/Local/Programs/Python/Python313/tcl/tk8.6/../../bin/tk86t.dll": this library or a dependent library could not be found in library path

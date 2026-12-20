@@ -1,0 +1,130 @@
+status: RECORDED case jobs: 147 errors 7
+render identifiability [('native96_segoe20_light', 'eb237897ff', [98, 81], 96, 1.3333333333333333, '{Segoe UI} 20'), ('native192_segoe20_light_repeat', 'eb237897ff', [98, 81], 96, 2.6666666666666665, '{Segoe UI} 20'), ('native144_segoe20_light', 'eb237897ff', [98, 81], 96, 2.0, '{Segoe UI} 20'), ('native96_segoe10_light', '8670a4f94f', [58, 46], 96, 1.3333333333333333, '{Segoe UI} 10'), ('native192_segoe10_light', '8670a4f94f', [58, 46], 96, 2.6666666666666665, '{Segoe UI} 10'), ('native192_consolas20_light', '4693feaf79', [180, 125], 96, 2.6666666666666665, 'Consolas 20'), ('native192_segoe20_dark', '39464bc576', [173, 140], 96, 2.6666666666666665, '{Segoe UI} 20'), ('native96_consolas20_light', '18fea264a7', [103, 72], 96, 1.3333333333333333, 'Consolas 20')]
+native96_consolas20_light raw_primary_lstm_psm7 5 ['Save\r\n'] 133.8
+native96_consolas20_light raw_lstm_psm10 5 ['Save\r\n'] 130.7
+native96_consolas20_light raw_lstm_psm13 0 ['“save |\r\n'] 131.4
+native96_consolas20_light raw_psm6 5 ['Save\r\n'] 130.2
+native96_consolas20_light whitelist_psm7 5 ['Save\r\n'] 133.2
+native96_consolas20_light whitelist_psm10 5 ['Save\r\n'] 125.7
+native96_consolas20_light model_osd_oem1_psm7 0 ['saνe\r\n'] 137.8
+native96_consolas20_light sharpen_lstm_psm7 5 ['Save\r\n'] 128.9
+native96_consolas20_light sharpen_lstm_psm10 5 ['Save\r\n'] 143.1
+native96_consolas20_light invert_lstm_psm7 5 ['Save\r\n'] 137.3
+native96_consolas20_light x4_lanczos_lstm_psm7 5 ['Save\r\n'] 147.5
+native96_consolas20_light x4_lanczos_lstm_psm10 0 ['save |\r\n'] 151.2
+native96_consolas20_light x6_lanczos_lstm_psm7 5 ['Save\r\n'] 157.4
+native96_consolas20_light x6_lanczos_lstm_psm10 0 ['save |\r\n'] 158.0
+native96_consolas20_light x4_sharp_psm7 5 ['Save\r\n'] 148.4
+native96_consolas20_light x6_sharp_psm7 5 ['Save\r\n'] 153.6
+native96_consolas20_light gray_th160_psm7 5 ['Save\r\n'] 128.0
+native96_consolas20_light gray_th220_psm7 5 ['Save\r\n'] 127.7
+native96_consolas20_light x4_sharp_gray_th160_psm7 5 ['Save\r\n'] 133.0
+native96_consolas20_light x6_sharp_gray_th220_psm10 0 ['save |\r\n'] 140.7
+native192_segoe20_light_repeat raw_primary_lstm_psm7 5 ['Save\r\n'] 131.6
+native192_segoe20_light_repeat raw_lstm_psm10 5 ['Save\r\n'] 135.6
+native192_segoe20_light_repeat raw_lstm_psm13 0 ['save |\r\n'] 137.5
+native192_segoe20_light_repeat raw_psm6 5 ['Save\r\n'] 140.9
+native192_segoe20_light_repeat whitelist_psm7 5 ['Save\r\n'] 143.8
+native192_segoe20_light_repeat whitelist_psm10 5 ['Save\r\n'] 136.3
+native192_segoe20_light_repeat model_osd_oem1_psm7 0 ['5aνе\r\n'] 139.7
+native192_segoe20_light_repeat sharpen_lstm_psm7 5 ['Save\r\n'] 129.8
+native192_segoe20_light_repeat sharpen_lstm_psm10 5 ['Save\r\n'] 127.4
+native192_segoe20_light_repeat invert_lstm_psm7 5 ['Save\r\n'] 128.2
+native192_segoe20_light_repeat x4_lanczos_lstm_psm7 5 ['Save\r\n'] 147.2
+native192_segoe20_light_repeat x4_lanczos_lstm_psm10 0 ['save\r\n'] 145.6
+native192_segoe20_light_repeat x6_lanczos_lstm_psm7 5 ['Save\r\n'] 158.0
+native192_segoe20_light_repeat x6_lanczos_lstm_psm10 0 ['save.\r\n'] 165.1
+native192_segoe20_light_repeat x4_sharp_psm7 5 ['Save\r\n'] 174.4
+native192_segoe20_light_repeat x6_sharp_psm7 5 ['Save\r\n'] 184.3
+native192_segoe20_light_repeat gray_th160_psm7 5 ['Save\r\n'] 144.2
+native192_segoe20_light_repeat gray_th220_psm7 5 ['Save\r\n'] 127.9
+native192_segoe20_light_repeat x4_sharp_gray_th160_psm7 5 ['Save\r\n'] 134.6
+native192_segoe20_light_repeat x6_sharp_gray_th220_psm10 0 ['save\r\n'] 148.7
+native144_segoe20_light raw_primary_lstm_psm7 5 ['Save\r\n'] 248.7
+native144_segoe20_light raw_lstm_psm10 5 ['Save\r\n'] 184.3
+native144_segoe20_light raw_lstm_psm13 0 ['save |\r\n'] 176.8
+native144_segoe20_light raw_psm6 5 ['Save\r\n'] 150.2
+native144_segoe20_light whitelist_psm7 5 ['Save\r\n'] 147.2
+native144_segoe20_light whitelist_psm10 5 ['Save\r\n'] 199.1
+native144_segoe20_light model_osd_oem1_psm7 0 ['5aνе\r\n'] 163.1
+native144_segoe20_light sharpen_lstm_psm7 5 ['Save\r\n'] 138.0
+native144_segoe20_light sharpen_lstm_psm10 5 ['Save\r\n'] 134.4
+native144_segoe20_light invert_lstm_psm7 5 ['Save\r\n'] 278.0
+native144_segoe20_light x4_lanczos_lstm_psm7 5 ['Save\r\n'] 225.1
+native144_segoe20_light x4_lanczos_lstm_psm10 0 ['save\r\n'] 187.2
+native144_segoe20_light x6_lanczos_lstm_psm7 5 ['Save\r\n'] 227.5
+native144_segoe20_light x6_lanczos_lstm_psm10 0 ['save.\r\n'] 305.7
+native144_segoe20_light x4_sharp_psm7 5 ['Save\r\n'] 315.6
+native144_segoe20_light x6_sharp_psm7 5 ['Save\r\n'] 171.3
+native144_segoe20_light gray_th160_psm7 5 ['Save\r\n'] 138.5
+native144_segoe20_light gray_th220_psm7 5 ['Save\r\n'] 344.9
+native144_segoe20_light x4_sharp_gray_th160_psm7 5 ['Save\r\n'] 532.5
+native144_segoe20_light x6_sharp_gray_th220_psm10 0 ['save\r\n'] 629.0
+native96_segoe10_light raw_lstm_psm10 0 ['_sae |\r\n'] 574.1
+native96_segoe10_light raw_lstm_psm13 0 ['_sae |\r\n'] 352.7
+native96_segoe10_light raw_psm6 0 ['_sae |\r\n'] 388.5
+native96_segoe10_light whitelist_psm7 0 ['ae\r\n'] 441.6
+native96_segoe10_light whitelist_psm10 0 ['ae\r\n'] 504.8
+native96_segoe10_light model_osd_oem1_psm7 0 ['회\r\n'] 397.1
+native96_segoe10_light sharpen_lstm_psm10 0 ['save\r\n'] 370.8
+native96_segoe10_light x4_lanczos_lstm_psm7 0 ['Save |\r\n'] 476.6
+native96_segoe10_light x4_lanczos_lstm_psm10 0 ['save |\r\n'] 567.7
+native96_segoe10_light x6_lanczos_lstm_psm10 0 ['sae |\r\n'] 516.0
+native96_segoe10_light x6_sharp_psm7 0 ['Save |\r\n'] 794.9
+native96_segoe10_light gray_th160_psm7 5 ['Save\r\n'] 640.9
+native96_segoe10_light x6_sharp_gray_th220_psm10 0 ['save |\r\n'] 503.9
+native192_segoe10_light raw_lstm_psm10 0 ['_sae |\r\n'] 444.0
+native192_segoe10_light raw_lstm_psm13 0 ['_sae |\r\n'] 605.0
+native192_segoe10_light raw_psm6 0 ['_sae |\r\n'] 485.6
+native192_segoe10_light whitelist_psm7 0 ['ae\r\n'] 453.9
+native192_segoe10_light whitelist_psm10 0 ['ae\r\n'] 339.0
+native192_segoe10_light model_osd_oem1_psm7 0 ['회\r\n'] 385.0
+native192_segoe10_light sharpen_lstm_psm10 0 ['save\r\n'] 475.1
+native192_segoe10_light x4_lanczos_lstm_psm7 0 ['Save |\r\n'] 365.3
+native192_segoe10_light x4_lanczos_lstm_psm10 0 ['save |\r\n'] 493.7
+native192_segoe10_light x6_lanczos_lstm_psm10 0 ['sae |\r\n'] 165.6
+native192_segoe10_light x6_sharp_psm7 0 ['Save |\r\n'] 148.6
+native192_segoe10_light gray_th160_psm7 5 ['Save\r\n'] 143.3
+native192_segoe10_light x6_sharp_gray_th220_psm10 0 ['save |\r\n'] 278.2
+native192_consolas20_light raw_primary_lstm_psm7 5 ['Save\r\n'] 196.3
+native192_consolas20_light raw_lstm_psm10 5 ['Save\r\n'] 301.4
+native192_consolas20_light raw_lstm_psm13 0 ['“Save |\r\n'] 160.1
+native192_consolas20_light raw_psm6 5 ['Save\r\n'] 219.7
+native192_consolas20_light whitelist_psm7 5 ['Save\r\n'] 310.1
+native192_consolas20_light whitelist_psm10 5 ['Save\r\n'] 235.9
+native192_consolas20_light model_osd_oem1_psm7 0 ['saνe\r\n'] 316.1
+native192_consolas20_light sharpen_lstm_psm7 5 ['Save\r\n'] 184.1
+native192_consolas20_light sharpen_lstm_psm10 5 ['Save\r\n'] 306.8
+native192_consolas20_light invert_lstm_psm7 5 ['Save\r\n'] 205.5
+native192_consolas20_light x4_lanczos_lstm_psm7 0 ['save\r\n'] 200.4
+native192_consolas20_light x4_lanczos_lstm_psm10 0 ['save\r\n'] 211.3
+native192_consolas20_light x6_lanczos_lstm_psm10 0 ['save\r\n'] 238.7
+native192_consolas20_light x6_sharp_psm7 0 ['save\r\n'] 234.3
+native192_consolas20_light gray_th160_psm7 5 ['Save\r\n'] 151.8
+native192_consolas20_light gray_th220_psm7 5 ['Save\r\n'] 164.3
+native192_consolas20_light x6_sharp_gray_th220_psm10 0 ['save |\r\n'] 531.4
+native192_segoe20_dark raw_primary_lstm_psm7 5 ['Save\r\n'] 490.0
+native192_segoe20_dark raw_lstm_psm10 0 ['“save\r\n'] 471.7
+native192_segoe20_dark raw_lstm_psm11 5 ['Save\r\n'] 381.9
+native192_segoe20_dark raw_lstm_psm13 0 ['“Save\r\n'] 191.4
+native192_segoe20_dark raw_psm6 5 ['Save\r\n'] 147.4
+native192_segoe20_dark whitelist_psm7 5 ['Save\r\n'] 142.0
+native192_segoe20_dark whitelist_psm10 5 ['Save\r\n'] 141.4
+native192_segoe20_dark model_osd_oem1_psm7 0 ['5aνe\r\n'] 145.7
+native192_segoe20_dark sharpen_lstm_psm7 5 ['Save\r\n'] 148.9
+native192_segoe20_dark sharpen_lstm_psm10 5 ['Save\r\n'] 147.8
+native192_segoe20_dark invert_lstm_psm7 5 ['Save\r\n'] 141.7
+native192_segoe20_dark x4_lanczos_lstm_psm7 5 ['Save\r\n'] 176.7
+native192_segoe20_dark x4_lanczos_lstm_psm10 0 ['‘Save\r\n'] 176.2
+native192_segoe20_dark x6_lanczos_lstm_psm7 5 ['Save\r\n'] 210.8
+native192_segoe20_dark x6_lanczos_lstm_psm10 0 ['‘Save\r\n'] 227.4
+native192_segoe20_dark x4_sharp_psm7 5 ['Save\r\n'] 171.2
+native192_segoe20_dark x6_sharp_psm7 5 ['Save\r\n'] 221.0
+native192_segoe20_dark gray_th160_psm7 5 ['Save\r\n'] 142.5
+native192_segoe20_dark gray_th220_psm7 5 ['Save\r\n'] 138.8
+native192_segoe20_dark x4_sharp_gray_th160_psm7 5 ['Save\r\n'] 152.5
+native192_segoe20_dark x6_sharp_gray_th220_psm10 5 ['Save\r\n'] 163.2
+small_exact native192_segoe10_light gray_th160_psm7 ['Save\r\n'] 143.2533
+small_exact native96_segoe10_light gray_th160_psm7 ['Save\r\n'] 640.943
+metrics_10 [('native96_segoe10_light', 'raw_lstm_psm10', ['_sae |\r\n'], 0), ('native96_segoe10_light', 'raw_lstm_psm11', ['_sae |\r\n'], 0), ('native96_segoe10_light', 'raw_lstm_psm13', ['_sae |\r\n'], 0), ('native96_segoe10_light', 'sharpen_lstm_psm10', ['save\r\n'], 0), ('native96_segoe10_light', 'whitelist_psm10', ['ae\r\n'], 0), ('native96_segoe10_light', 'x4_lanczos_lstm_psm7', ['Save |\r\n'], 0), ('native96_segoe10_light', 'x6_lanczos_lstm_psm10', ['sae |\r\n'], 0), ('native96_segoe10_light', 'x6_sharp_psm7', ['Save |\r\n'], 0)]
+raw exact-case-empty []

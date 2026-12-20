@@ -1,0 +1,79 @@
+
+7-Zip 24.07 (x64) : Copyright (c) 1999-2024 Igor Pavlov : 2024-06-19
+
+Scanning the drive for archives:
+1 file, 50175248 bytes (48 MiB)
+
+Extracting archive: C:\Users\Admin\AppData\Local\Temp\dsh-t592-ocr\tesseract-w64-setup.exe
+
+WARNINGS:
+Headers Error
+
+--
+Path = C:\Users\Admin\AppData\Local\Temp\dsh-t592-ocr\tesseract-w64-setup.exe
+Type = PE
+WARNINGS:
+Headers Error
+Physical Size = 50175248
+CPU = x86
+Characteristics = Executable 32-bit NoLineNums NoLocalSyms NoDebugInfo
+Created = 2022-08-15 08:58:35
+Headers Size = 1024
+Checksum = 50222029
+Name = tesseract-ocr-w64-setup-5.4.0.20240606.exe
+Image Size = 495616
+Section Alignment = 4096
+File Alignment = 512
+Code Size = 38400
+Initialized Data Size = 56832
+Uninitialized Data Size = 131072
+Linker Version = 2.37
+OS Version = 4.0
+Image Version = 6.0
+Subsystem Version = 4.0
+Subsystem = Windows GUI
+DLL Characteristics = Relocated NX-Compatible TerminalServerAware
+Stack Reserve = 2097152
+Stack Commit = 4096
+Heap Reserve = 1048576
+Heap Commit = 4096
+Image Base = 4194304
+Comment = 
+{
+FileVersion: 5.4.0.55518
+FileVersion: 2024-06-06-16-47-23
+ProductVersion: 5.4.0.55518
+ProductVersion: 5.4.0.20240606
+Comments: patched version provided by Stefan Weil
+CompanyName: Universitatsbibliothek Mannheim
+FileDescription: Tesseract OCR
+InternalName: Tesseract
+LegalCopyright: Apache-2.0
+OriginalFilename: tesseract-ocr-w64-setup-5.4.0.20240606.exe
+ProductName: Tesseract-OCR
+}
+----
+Path = [0]
+Size = 50041864
+Packed Size = 50041864
+Virtual Size = 50041864
+Offset = 121344
+--
+Path = [0]
+Type = Nsis
+Offset = 2560
+Physical Size = 50039304
+Method = LZMA:25
+Solid = +
+Headers Size = 630564
+Embedded Stub Size = 0
+SubType = NSIS-3 Unicode
+
+Everything is Ok
+
+Archives with Warnings: 1
+
+Warnings: 1
+Files: 53
+Size:       171540295
+Compressed: 50175248

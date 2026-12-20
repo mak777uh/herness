@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only own disposable Tk window capture/color update; no input/actions on external apps. Full desktop arrays kept in volatile RAM only, cropped own UI PNGs and numbers committed, no full-screen PNG.",
+  "agent_note":"Research-only calibrated RGB delta; no change to production capture backend or DSH runtime.",
+  "reason":"PASS bounded own-window visibility: actual dxcam0.3/DXGIDuplicator with explicit NumPy processor, create not open.18 real non-null 1080x1920x3 captures;17 full RGB diffs; own650x150 Tk at [33,62,683,212] produced observed DXGI ROI change and PrintWindow changed bounds at frames3,4,9. Full-screen DXGI outer bbox oversized from other redraw activity; full bbox equals PrintWindow window bbox0frames. This prevents exact tight-region match claim. Timings medians: dxcam grab7.7211ms, own PrintWindow inclRGB21.4316ms, full RGB+bbox82.3909ms, own-window RGB+bbox3.3070ms. Different scopes, not production speed ranking. Actual inspect wheel grab default fresh-only and explicit False can be cached if no acquisition; one-shot ticks-1 even fresh so do not infer repaint counts; False controls8/8 different RGB from prior frozen sample, not evidence as confirmed cache. Dirty/move count from package unexposed.10 pure tile/ROI truth tests green rc0, measured evidence audit good, no private content outside own crops persisted. Commit a9404e84 pushed origin main.",
+  "limitations":"Full desktop diffs include unrelated UI changes, outer bounding rectangle is conservative not complete mask. Only one bounded own Tk experiment/session; wrong probe and unstable control runs excluded. Confirm cache origin unavailable as public flag; no external app behavior/action or general latency guarantee. No full screen image writes. ",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-629-evidence/tests.log","rc":0,"sha256":"8baccbe64fb66374b59f64e2a6f64b4ec6ca69dc59516801572b344f914328ea"},
+    {"kind":"file","ref":"docs/nexus/AV-DXGI-DIFF-R0.md","sha256":"1ab1b06d1cc9d7d8bd74a7c0dd3654fa5d7765dfedc45d193ff83a4ab691be94"},
+    {"kind":"file","ref":"lab/tasks/T-629-evidence/dxgi-diff-summary.json","sha256":"1b86bffbe940c96e46b98e5eefe80452924b7a8dcba5829af25fa63e17f10aea"},
+    {"kind":"file","ref":"lab/tasks/T-629-evidence/cache-proof.md","sha256":"a6d101e11217e1cfe276ad7259439b73c5cdb3823b34589b3627df69ba2fa6b6"}
+  ]
+}

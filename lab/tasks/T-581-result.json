@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Local read-only package/doc path, version and filesystem metadata inspection; no desktop or profile edits.",
+  "agent_note":"Research-only read-only local artifact inspection; no change to live tools, runtime behavior, settings or defaults.",
+  "reason":"Read Desktop ASAR package manifests via installed Electron as Node in read-only mode, checked executable/source hashes. Installed runtime, MCP and Windows package versions all 0.3.0-rc.3. Known public guide path absent inside this packaged ASAR; no verbatim installed guide/commands claimed. Recommended existing DSH scoped fixture as baseline candidate only, not measured task success.",
+  "limitations":"Installed guide body/commands not extracted; public docs are not evidence of rc.3 behavior or local access. No CUA interaction, install, app launch or model call. Exact inspected setup differs from public master newer version. Commit 0a524813 pushed to origin main rc0.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-DSH-LOCAL-R0.md","sha256":"f08a94c3e021a344d20177d8f8e73c81772b94feca68a9dc7d74516b2242e6b9"},
+    {"kind":"file","ref":"lab/tasks/T-581-evidence/installed-evidence/manifest.json","sha256":"f170d1371d7c87d0b321ede43b5126eac3df01b80e727a4202ddffa3d6d0e29f"},
+    {"kind":"file","ref":"lab/tasks/T-581-evidence/installed-evidence/metadata.stdout.json","sha256":"701930b5c1a324933c8d22affcf4c57fe8832d7957afde4f9a203bb39aa3e986"},
+    {"kind":"file","ref":"lab/tasks/T-581-evidence/locate.log","sha256":"9ed5d7ddfa6bdc671f6e3e017689c85aa9120955c74dda682b0d4652c7b687ea"}
+  ]
+}

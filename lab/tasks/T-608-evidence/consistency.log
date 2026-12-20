@@ -1,0 +1,8 @@
+small controls [('raw_primary_lstm_psm7', 0, ['_sae |\r\n'], 587.8), ('raw_lstm_psm10', 0, ['_sae |\r\n'], 574.1), ('raw_lstm_psm11', 0, ['_sae |\r\n'], 334.9), ('raw_lstm_psm13', 0, ['_sae |\r\n'], 352.7), ('raw_psm6', 0, ['_sae |\r\n'], 388.5), ('whitelist_psm7', 0, ['ae\r\n'], 441.6), ('whitelist_psm10', 0, ['ae\r\n'], 504.8), ('model_osd_oem1_psm7', 0, ['회\r\n'], 397.1), ('sharpen_lstm_psm7', 0, ['save\r\n'], 356.9), ('sharpen_lstm_psm10', 0, ['save\r\n'], 370.8), ('invert_lstm_psm7', 0, ['_ sae |\r\n'], 642.4), ('x4_lanczos_lstm_psm7', 0, ['Save |\r\n'], 476.6), ('x4_lanczos_lstm_psm10', 0, ['save |\r\n'], 567.7), ('x6_lanczos_lstm_psm7', 0, ['Save |\r\n'], 481.0), ('x6_lanczos_lstm_psm10', 0, ['sae |\r\n'], 516.0), ('x4_sharp_psm7', 0, ['Save |\r\n'], 912.1), ('x6_sharp_psm7', 0, ['Save |\r\n'], 794.9), ('gray_th160_psm7', 5, ['Save\r\n'], 640.9), ('gray_th220_psm7', 0, ['_ swe |\r\n'], 403.1), ('x4_sharp_gray_th160_psm7', 0, ['Save |\r\n'], 382.6), ('x6_sharp_gray_th220_psm10', 0, ['save |\r\n'], 503.9)]
+all calls 735 returns 735
+true success rows 73
+all osd errors [(['saνe\r\n'], 0), (['5aνе\r\n'], 0), (['5aνе\r\n'], 0), (['회\r\n'], 0), (['회\r\n'], 0), (['saνe\r\n'], 0), (['5aνe\r\n'], 0)]
+native96_segoe20_light 1.3333333333333333 96 [98, 81] {Segoe UI} 20 eb237897ff0d 'Save\r\n'
+native96_segoe10_light 1.3333333333333333 96 [58, 46] {Segoe UI} 10 8670a4f94f4d ''
+native192_segoe10_light 2.6666666666666665 96 [58, 46] {Segoe UI} 10 8670a4f94f4d ''
+native192_segoe20_dark 2.6666666666666665 96 [173, 140] {Segoe UI} 20 39464bc57646 'Save\r\n'

@@ -1,0 +1,15 @@
+test_01_64_measured_logs_three_true_unsupported_oem_errors (tests.test_av_ocr_root_evidence.OCRRootProof.test_01_64_measured_logs_three_true_unsupported_oem_errors) ... ok
+test_02_actual_src_pngs_maps_to_scores_including_literal_newlines (tests.test_av_ocr_root_evidence.OCRRootProof.test_02_actual_src_pngs_maps_to_scores_including_literal_newlines) ... ok
+test_03_big_consolas20_unconstrained_native_works5_on_multiple_psm (tests.test_av_ocr_root_evidence.OCRRootProof.test_03_big_consolas20_unconstrained_native_works5_on_multiple_psm) ... ok
+test_04_actual_10pt_not_reliable_psm10_cannot_rescue_all (tests.test_av_ocr_root_evidence.OCRRootProof.test_04_actual_10pt_not_reliable_psm10_cannot_rescue_all) ... ok
+test_05_cropping_then_scale_ui_models_differs_across_lexical_prior (tests.test_av_ocr_root_evidence.OCRRootProof.test_05_cropping_then_scale_ui_models_differs_across_lexical_prior) ... ok
+test_06_threshold_real_small_hit_not_universal_all_psm_valid (tests.test_av_ocr_root_evidence.OCRRootProof.test_06_threshold_real_small_hit_not_universal_all_psm_valid) ... ok
+test_07_osd_is_not_a_usable_save_recognizer (tests.test_av_ocr_root_evidence.OCRRootProof.test_07_osd_is_not_a_usable_save_recognizer) ... ok
+test_08_old_dark_large_fails_at_psm10_psm13_returns_false_positive_char (tests.test_av_ocr_root_evidence.OCRRootProof.test_08_old_dark_large_fails_at_psm10_psm13_returns_false_positive_char) ... ok
+test_09_pixel_hash_refutes_initial_same_runt_scaling_assumption (tests.test_av_ocr_root_evidence.OCRRootProof.test_09_pixel_hash_refutes_initial_same_runt_scaling_assumption) ... ok
+test_10_table_derived_raw_truth_and_actual_latency_bounds (tests.test_av_ocr_root_evidence.OCRRootProof.test_10_table_derived_raw_truth_and_actual_latency_bounds) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.184s
+
+OK

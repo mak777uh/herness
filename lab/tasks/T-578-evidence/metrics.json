@@ -1,0 +1,239 @@
+{
+  "kind": "paired synthetic fixture, seed1337; same inputs greedy-control vs production Hungarian",
+  "tracks": {
+    "add": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "remove": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 19,
+        "false_gone_count": 7,
+        "fgr": 0.35,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 19,
+        "false_gone_count": 7,
+        "fgr": 0.35,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "rename": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 19,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 19,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "move": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "disable": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "rerender": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "drag_window": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "virtualize": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "password_canary": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    },
+    "twins_swap": {
+      "greedy": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      },
+      "associate": {
+        "tp": 0,
+        "old_unique": 20,
+        "idf1_like": 0.0,
+        "id_switches": 20,
+        "false_gone_count": 6,
+        "fgr": 0.3,
+        "note": "truth by fixture semantics, stable layer separation; removed/new excluded from assigned old-ID recall"
+      }
+    }
+  },
+  "twins": {
+    "greedy": {
+      "observable_positions": [
+        [
+          "positionAt_A",
+          "e_086d0b2f",
+          0.75
+        ],
+        [
+          "positionAt_B",
+          "e_93988d45",
+          0.75
+        ]
+      ],
+      "duplicate_eids": false,
+      "semantic_attribution": "UNKNOWN: identical observed signature at the same positions; no ground truth claim"
+    },
+    "associate": {
+      "observable_positions": [
+        [
+          "positionAt_A",
+          "e_086d0b2f",
+          0.75
+        ],
+        [
+          "positionAt_B",
+          "e_93988d45",
+          0.75
+        ]
+      ],
+      "duplicate_eids": false,
+      "semantic_attribution": "UNKNOWN: identical observed signature at the same positions; no ground truth claim"
+    }
+  }
+}

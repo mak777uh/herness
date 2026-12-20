@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"T-614 only own disposable test windows PrintWindow polling; T-612 design-only with no runtime changes. No user/external app capture or OS actions.",
+  "agent_note":"Research-only; no change to current runtime behavior, capture backend, desktop permissions or deployment.",
+  "reason":"Bounded PASS at research scope with real own Tk 10-frame PrintWindow JSONL: frame0 full ROI OCR once, 3 real changed frames OCR only to changed bboxes, other6 no OCR/no delta emissions. Native capture median22.25ms, per-frame total median39.39ms/max1697.55ms includes file savings; first change median1396.01ms after paint to OCR completion, not action latency. Own WinForms pixels fed same pixel diff/ROI OCR code: both8 frames with1 baseline full OCR and3 changed frames, bad OCR fragments retained, not auto-corrected. Added T-612 mirror semantics real effects+fresh re-observation+trust boundaries, optional rich control names, incremental state/delta reuse/coalescing/resync, no per-app pixel core. FULL display DXGI/WGC and real action not established. 16 allowed passing evidence/contract tests rc0. A red exploratory short-byte input regression remains explicitly reported/unclaimed green; core measured evidence unaffected. Commit c56059f5 pushed origin main.",
+  "limitations":"Own fixed synthetic captures only; no proprietary/Qt/browser/game, full monitor DXGI or OS input actions. Real ROI OCR returned fragments/incorrect strings; no semantic validation. Original temp Tesseract payload absent, reconstructed from verified retained installer into temporary directory with DLLs, no install.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-614-evidence/tests-pass.log","rc":0,"sha256":"ebba767ce666b1bb56d00d93f49c4bfcd9f63f66ad24352f568372ee9d012be4"},
+    {"kind":"file","ref":"docs/nexus/AV-SHELL-CAPTURE-R0.md","sha256":"38a06342d7a9a3e6596141a37dce969eccc9bf6064b69319bce6384d818ca0a4"},
+    {"kind":"file","ref":"docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md","sha256":"f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d"},
+    {"kind":"file","ref":"lab/tasks/T-614-evidence/T-614-shell-evidence.zip","sha256":"62669abe8a0936c545438656514dcda67b0ae41a91ddc61e63828389398572c4"}
+  ]
+}

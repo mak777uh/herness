@@ -1,0 +1,51 @@
+test_busy_unknown_does_not_certify_success (tests.test_av_shell_sequence_r0.SequencePolicy.test_busy_unknown_does_not_certify_success) ... ok
+test_capture_or_ocr_failure_cannot_use_previous_success (tests.test_av_shell_sequence_r0.SequencePolicy.test_capture_or_ocr_failure_cannot_use_previous_success) ... ok
+test_different_new_read_of_same_step3_requires_decision (tests.test_av_shell_sequence_r0.SequencePolicy.test_different_new_read_of_same_step3_requires_decision) ... FAIL
+test_done_does_not_cause_finish (tests.test_av_shell_sequence_r0.SequencePolicy.test_done_does_not_cause_finish) ... FAIL
+test_duplicate_or_NaN_token_and_stale_source_rejected (tests.test_av_shell_sequence_r0.SequencePolicy.test_duplicate_or_NaN_token_and_stale_source_rejected) ... ok
+test_goal_done_no_more_actions (tests.test_av_shell_sequence_r0.SequencePolicy.test_goal_done_no_more_actions) ... ok
+test_missing_ticket_or_mismatched_obs_never_clicks (tests.test_av_shell_sequence_r0.SequencePolicy.test_missing_ticket_or_mismatched_obs_never_clicks) ... FAIL
+test_none_relocates_to_unknown_verdict (tests.test_av_shell_sequence_r0.SequencePolicy.test_none_relocates_to_unknown_verdict) ... ok
+test_nonmonotonic_token_rejected (tests.test_av_shell_sequence_r0.SequencePolicy.test_nonmonotonic_token_rejected) ... ok
+test_numeric_records_support_bounded_claim (tests.test_av_shell_sequence_r0.SequencePolicy.test_numeric_records_support_bounded_claim) ... ok
+test_parse_exact_all_five_states_and_whitespace (tests.test_av_shell_sequence_r0.SequencePolicy.test_parse_exact_all_five_states_and_whitespace) ... ok
+test_parse_unknown_or_empty_never_guessed (tests.test_av_shell_sequence_r0.SequencePolicy.test_parse_unknown_or_empty_never_guessed) ... ok
+test_route_walk_progression (tests.test_av_shell_sequence_r0.SequencePolicy.test_route_walk_progression) ... ok
+test_same_state_reobserve_guard_no_blind_retry (tests.test_av_shell_sequence_r0.SequencePolicy.test_same_state_reobserve_guard_no_blind_retry) ... ok
+test_token_consumed_once_and_stale_not_replay (tests.test_av_shell_sequence_r0.SequencePolicy.test_token_consumed_once_and_stale_not_replay) ... ok
+test_unknown_does_not_burn_future_state_read_and_recovery_newtoken (tests.test_av_shell_sequence_r0.SequencePolicy.test_unknown_does_not_burn_future_state_read_and_recovery_newtoken) ... ok
+
+======================================================================
+FAIL: test_different_new_read_of_same_step3_requires_decision (tests.test_av_shell_sequence_r0.SequencePolicy.test_different_new_read_of_same_step3_requires_decision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_sequence_r0.py", line 36, in test_different_new_read_of_same_step3_requires_decision
+    g=p.Guard();a=p.Observation(1,'a','Step 3');g.decide(a);g.authorize(a);u=p.Observation(2,'b','Step 3');self.assertIsNone(g.authorize(u));self.assertEqual(g.decide(u)['verdict'],'UNKNOWN');self.assertIsNone(g.authorize(u));b=p.Observation(3,'c','Step 3');g.decide(b);self.assertEqual(g.authorize(b),'Finish')
+                                                                                                                                                                                                                                                                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'Finish'
+
+======================================================================
+FAIL: test_done_does_not_cause_finish (tests.test_av_shell_sequence_r0.SequencePolicy.test_done_does_not_cause_finish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_sequence_r0.py", line 38, in test_done_does_not_cause_finish
+    g=p.Guard();o=p.Observation(7,'done','Done');self.assertEqual(g.decide(o)['verdict'],'SUCCESS');self.assertIsNone(g.authorize(o));self.assertEqual(g.decide(p.Observation(8,'done2','Done'))['reason'],'already_done_during_verify_no_blind_retry')
+                                                                                                                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'goal_verified' != 'already_done_during_verify_no_blind_retry'
+- goal_verified
++ already_done_during_verify_no_blind_retry
+
+
+======================================================================
+FAIL: test_missing_ticket_or_mismatched_obs_never_clicks (tests.test_av_shell_sequence_r0.SequencePolicy.test_missing_ticket_or_mismatched_obs_never_clicks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_sequence_r0.py", line 28, in test_missing_ticket_or_mismatched_obs_never_clicks
+    obs=p.Observation(1,'a','Idle');self.assertIsNone(p.Guard().authorize(obs));o2=p.Observation(1,'a','Idle');other=p.Guard();other.decide(obs);self.assertIsNone(other.authorize(o2))
+                                                                                                                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Next' is not None
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.003s
+
+FAILED (failures=3)

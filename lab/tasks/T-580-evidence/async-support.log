@@ -1,0 +1,8 @@
+Unable to find type [System.Threading.Tasks.WindowsRuntimeSystemExtensions].
+At C:\111\herness\lab\tasks\T-580-evidence\check-async.ps1:3 char:1
++ [System.Threading.Tasks.WindowsRuntimeSystemExtensions].GetMethods()  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Threadin...ystemExtensions:TypeName) [], ParentContainsErrorRe 
+   cordException
+    + FullyQualifiedErrorId : TypeNotFound
+ 

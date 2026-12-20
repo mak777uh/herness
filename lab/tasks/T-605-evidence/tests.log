@@ -1,0 +1,12 @@
+test_01_manifest_has12_runs_six_per_language (tests.test_av_ocr_roi_proof.Proof.test_01_manifest_has12_runs_six_per_language) ... ok
+test_02_real_metrics_selected_raw_stdout_extras_and_bytes (tests.test_av_ocr_roi_proof.Proof.test_02_real_metrics_selected_raw_stdout_extras_and_bytes) ... ok
+test_03_bad_binarization_not_success (tests.test_av_ocr_roi_proof.Proof.test_03_bad_binarization_not_success) ... ok
+test_04_no_positive_or_normalized_substitute (tests.test_av_ocr_roi_proof.Proof.test_04_no_positive_or_normalized_substitute) ... ok
+test_05_hash_mismatch_uses_same_processed_file_but_real_byte_dedup (tests.test_av_ocr_roi_proof.Proof.test_05_hash_mismatch_uses_same_processed_file_but_real_byte_dedup) ... ok
+test_06_exact_table_notes_real_failure_and_line_break (tests.test_av_ocr_roi_proof.Proof.test_06_exact_table_notes_real_failure_and_line_break) ... ok
+test_07_empty_roi_real_and_original_hashes_match_current_bytes (tests.test_av_ocr_roi_proof.Proof.test_07_empty_roi_real_and_original_hashes_match_current_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.047s
+
+OK

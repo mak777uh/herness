@@ -1,0 +1,16 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Read-only registry/COM/DLL checks and read of own temporary Tk window handle; no other windows, input, registry, settings or runtime modifications.",
+  "agent_note":"Read-only diagnostics; no change to runtime execution behavior, permissions, default screen reading or integrations.",
+  "reason":"PARTIAL for useful named-tree UIA; read-only activation PASS. HKCR 64 and WOW6432 contain registered UIA class GUIDs mapped to real System32/SysWOW64 DLLs. Installed .NET GAC UIAutomationClient+Types loaded in PowerShell5.1 STA; FromHandle on own disposable Tk returned unnamed root Pane with two unnamed child Panes. COM read-only Activator instances by explicit GUID also succeeded, but old Python REGDB_E_CLASSNOTREG remains unresolved. No native C# dispatch attempted; no registry repair needed or made. Commit d936fdeb pushed main rc0.",
+  "limitations":"Only fresh synthetic classic Tk and direct managed children; no named controls, no external app or useful UIA replacement. Error classification not proved via trace; PowerShell5.1 not PS7, GAC UIAutomationTypes must preload. No new automated tests or functional model upgrade, no registry edits. Raw logs retained in lab.",
+  "evidence":[
+    {"kind":"file","ref":"docs/nexus/AV-UIA-DIAGNOSTICS-R0.md","sha256":"5e4b0a7776507c07499e6a7e8e7b85b33c685e875fd6280c5c142ea643585ba8"},
+    {"kind":"file","ref":"lab/tasks/T-601-evidence/compare-uia.log","sha256":"9d5ee59406dd5e5d42e817c73cf7a7691c93535822c54ffed7abd46565a1b6a1"},
+    {"kind":"file","ref":"lab/tasks/T-601-evidence/managed-uia-read.log","sha256":"46eeaa5c45090019063f587123f1bc214c62e58dcb43c487997468f16ef722c8"},
+    {"kind":"file","ref":"lab/tasks/T-601-evidence/runtime-diag.log","sha256":"53e379cee90be2c1fa99da0418ed9637222bf4165ba68166d5048954a9adf353"},
+    {"kind":"file","ref":"lab/tasks/T-601-evidence/com-readonly.log","sha256":"58da88ea6d176f1083d20cdfe74df61042257ecf613420c4a0839dcb450ebfba"}
+  ]
+}

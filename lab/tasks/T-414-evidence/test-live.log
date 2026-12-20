@@ -1,0 +1,10 @@
+[ok] вызов инструмента доходит до цикла и исполняется
+[ok] наблюдение возвращается модели после вызова
+[ok] схема инструмента передаётся модели
+[ok] текстовый ответ завершает цикл без вызова
+[ok] F-01: unknown ToolRouter.dispatch gives typed refusal before ShellTool; no file side effect
+[ok] F-02: LiveProvider preserves all tool calls, real IDs, and observe() uses actual tool_call_id
+[ok] F-02: malformed LiveProvider tool arguments raise protocol error (no {'command':''} fallback)
+
+живой цикл: 7/7 ok
+провалов: 0

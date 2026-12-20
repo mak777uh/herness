@@ -1,0 +1,8 @@
+Unable to find type [System.Threading.Tasks.WindowsRuntimeSystemExtensions].
+At C:\111\herness\lab\tasks\T-580-evidence\actual-winrt-ocr.ps1:5 char:4
++ $T=[System.Threading.Tasks.WindowsRuntimeSystemExtensions]
++    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Threadin...ystemExtensions:TypeName) [], ParentContainsErrorRe 
+   cordException
+    + FullyQualifiedErrorId : TypeNotFound
+ 

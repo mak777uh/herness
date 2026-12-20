@@ -1,0 +1,5 @@
+"""T-626 record observed local model transfer stoppage before deadline; read-only filesystem, no process ops."""
+from pathlib import Path
+import datetime,json
+r=Path(r'C:\111\herness\lab\tasks\T-626-evidence');f=r/'model-snapshot/model.safetensors.partial';full=r/'model-snapshot/model.safetensors'
+obs={'observed_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'partial_weights_bytes':f.stat().st_size if f.is_file() else None,'complete_weights_exists':full.is_file(),'download_nominal_timebox_seconds':300,'why_model_outcome_unavailable':'Correct loader requires completed model.safetensors; only incomplete transfer received within timebox. Attempt error was FileNotFoundError due to default temp then explicitly checked correct local loader with working temp: OSError no model.safetensors/pytorch_model.bin in incomplete partial directory. Background fetch ended before producing full file. No inference calls or successful answers made.','qa_accuracy':None,'tokenizer_completion_random_answers_hidden':False};(r/'download-failure-observed.json').write_text(json.dumps(obs,ensure_ascii=False,indent=2)+'\n',encoding='utf8');print(obs)

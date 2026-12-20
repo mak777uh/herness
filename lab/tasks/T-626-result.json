@@ -1,0 +1,47 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "a5420cb8",
+  "reason": "T-626 PARTIAL: prepared 28 deterministic fixture Q&A across 84 matched prompts (compact JSON, terminal, original JSONL through current revision); strict offline scorer and 10 protocol tests OK. Objective A/B parse/state labels complete; view bytes 12580 vs 7562 vs 45095, ceil(Unicode chars/4) estimates 3152 vs 1867 vs 11284. Host had no ready Ollama/llama; CPU packages installed in temp; pinned SmolLM2 weights transfer exceeded 300s and remained incomplete (504365056/723674912 B). Typed model loader OSError lacked model.safetensors; no successful LLM outputs, accuracy/completion-token/latency not measured.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_terminal_llm_eval.py",
+      "sha256": "70c1d82d018e5845fe188f190e80432e33ce4ee02f5fc46289aea4dcd102be0b"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-626-evidence/qa.json",
+      "sha256": "65e2491157f7c8c3445b9fadced717e724c282942f8071d982f0769cdefe7f31"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-626-evidence/protocol-tests.log",
+      "sha256": "2ff97e5d05496af3f6ef8c4a9e218ed0c3bd08d29518f53e1d0f4e155d80e6cb",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-626-evidence/out-no-llm/completeness.json",
+      "sha256": "0eb0c26377627602ff71bf2e64e1cb90162967cfa1af7714f3e8f800727263a8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-626-evidence/out-model-attempt-timeout/results.json",
+      "sha256": "9169d0008610b456c57370db48cc78cf94e5378ac4e7d249cdf1852917ee04cd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-626-evidence/download-failure-observed.json",
+      "sha256": "3c5bbf3c8fdc02aff733d11c80c8d692d6eb5353c713dad00ef61caafca5e13d"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md",
+      "sha256": "dc278734f1fb221aeb366f4726f35ad112dd6fadadac716f9bad579e457a2a11"
+    }
+  ],
+  "limitations": "Only bounded offline synthetic-state benchmark protocol and objective coverage/size measured; no LLM comprehension/accuracy, completion tokens or answer latency measured. Weight download/CDN/loader incomplete within timebox, no substitute random answers or remote model. No real capture/input/OCR/UIA. Objective A/B equality not proof of reading comprehension; Q&A has repeated states and small fixtures. Partial weights and temp environments not committed.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: офлайн-подготовка benchmark на синтетических данных, активное GUI и права не менялись. Comprehension LLM не измерено.",
+  "ui_evidence": "No real GUI evidence; synthetic T-613/T-617 view strings only. Accuracy is null, not 0, because no completed LLM calls."
+}

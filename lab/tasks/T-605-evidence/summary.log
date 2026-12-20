@@ -1,0 +1,44 @@
+cases 12 jobs 360
+errors []
+baseline to ROI psm same table:
+Segoe UI/10/light/eng 'Save'
+ whole 8.75 0.0
+ roi [(6, 'a', 0.75, 0.0), (7, 'a', 0.75, 0.0), (11, '—', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Segoe UI/10/light/eng+rus 'Сохранить'
+ whole 3.889 0.0
+ roi [(6, 'NO', 1.0, 0.0), (7, 'NO', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Segoe UI/10/dark/eng 'Save'
+ whole 7.0 0.0
+ roi [(6, '', 1.0, 0.0), (7, '—', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Segoe UI/10/dark/eng+rus 'Сохранить'
+ whole 3.222 0.0
+ roi [(6, '', 1.0, 0.0), (7, '—', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Consolas/10/light/eng 'Save'
+ whole 8.0 0.0
+ roi [(6, '—_—_—_—', 2.25, 0.0), (7, '—_—_—_—', 2.25, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Consolas/10/light/eng+rus 'Сохранить'
+ whole 3.667 1.0
+ roi [(6, '—_———', 1.0, 0.0), (7, '—_———', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Consolas/10/dark/eng 'Save'
+ whole 6.5 0.0
+ roi [(6, '', 1.0, 0.0), (7, '', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Consolas/10/dark/eng+rus 'Сохранить'
+ whole 3.222 0.0
+ roi [(6, '', 1.0, 0.0), (7, '', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Times/10/light/eng 'Save'
+ whole 6.5 0.0
+ roi [(6, '_—_—_—', 2.0, 0.0), (7, '_—_—_—', 2.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Times/10/light/eng+rus 'Сохранить'
+ whole 3.222 0.0
+ roi [(6, '—', 1.0, 0.0), (7, '—', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Times/10/dark/eng 'Save'
+ whole 6.75 0.0
+ roi [(6, '', 1.0, 0.0), (7, '', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+Times/10/dark/eng+rus 'Сохранить'
+ whole 3.333 0.0
+ roi [(6, '', 1.0, 0.0), (7, '', 1.0, 0.0), (11, '', 1.0, 0.0), (12, '', 1.0, 0.0)]
+all variant exact zero 0 of 360
+exact stripped 0
+no empty variants [('strong_th187_lanczos3/psm7', 0)]
+selected rows summary
+first example Times/10/dark/eng+rus C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\lab\tasks\T-605-evidence\baseline-vs-roi.md

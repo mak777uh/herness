@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "commit": "edf3cfae",
+  "reason": "Docs-only T-611 dated 06:25 owner summary preserving old text. Actual installed UI SHA 8bc522a7467965ebdbce12ab36ea857159631a362d99b89291b3b6c30e971ed4 and backup SHA 095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c checked read-only; accepted T-603 240/240 log and 488-byte real fixture decoder guard. Running window needs restart to show deployed image. T-608 exact Save on bigger ~20pt controls five repeated calls vs fragile 10pt; scaling unchanged pixels excluded; native UIA T-604 claimed, T-601 managed client gets only unnamed Pane for Tk. T-605 negative ROI and T-606 own limited mixed OCR retained. All 32 relative links valid.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+      "sha256": "d04bded73932aee09e129630e9c6d283cc17121a0b97155cd35b2508865732da"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-611-ONEPAGER-0625.md",
+      "sha256": "d82e2d64f85e4d44c19bc702c34424eac32352e13f654b2b074ef4b4f5cc679d"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-611-evidence/link-check.log",
+      "sha256": "158c66f87415432c68d54b8b98172d894e2068e7f514da79f13c83308a22a256",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-611-evidence/cert-facts.json",
+      "sha256": "158c66f87415432c68d54b8b98172d894e2068e7f514da79f13c83308a22a256"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-611-evidence/check-update.py",
+      "sha256": "48e6764b5d43ede17edbdc851053fe1a84fb429984d54cc553ee1661708afdb6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-603-evidence/cargo-lib-full-final.log",
+      "sha256": "fd8b7a9dbb4fa32cc31d4a0afa62a88a79c5c4871dbf17ed24f76e93b5c58ce1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-603-evidence/deploy.log",
+      "sha256": "c2dd2fd5bd6457ba8d46d002948413e23e15996685b8c94f1abf8d35359725d6"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-608-result.json",
+      "sha256": "d3512ded3cbfedfa5e30ba1be36ca415e9c4a761bc0f2bdf511a944fad8ceb52"
+    }
+  ],
+  "limitations": "Docs/link/hash and existing log integrity read-only. No fresh UI run, OCR/tests/build/install/restart or root rebuild; T-604 still claimed. OCR large raw includes CRLF and small buttons unresolved; excluded scaling experiment. Historical earlier COM binding explanation superseded by managed UIA diagnosis and remains labeled historical.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: сводка и проверка ссылок/истории; GUI, runtime и права не менялись.",
+  "ui_evidence": "Read-only on-disk canonical UI and backup hash verification, actual installed UI image updated in prior T-603. Open window still old until restart; no screenshot or live UI capture this docs task."
+}

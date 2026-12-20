@@ -1,0 +1,11 @@
+STA=STA
+id=CUIAutomation wow=False classid= FAIL=System.Management.Automation.PSInvalidCastException HRESULT=0x80004002 Cannot convert null to type "System.Guid".
+id=CUIAutomation wow=True classid=CUIAutomation FAIL=System.FormatException HRESULT=0x80131537 Guid should contain 32 digits with 4 dashes (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+id=CUIAutomation8 wow=False classid= FAIL=System.Management.Automation.PSInvalidCastException HRESULT=0x80004002 Cannot convert null to type "System.Guid".
+id=CUIAutomation8 wow=True classid=CUIAutomation8 FAIL=System.FormatException HRESULT=0x80131537 Guid should contain 32 digits with 4 dashes (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).
+id={E22AD333-B25F-460C-83D0-0581107395C9} wow=False classid= FAIL=System.Management.Automation.PSInvalidCastException HRESULT=0x80004002 Cannot convert null to type "System.Guid".
+id={E22AD333-B25F-460C-83D0-0581107395C9} wow=True classid={E22AD333-B25F-460C-83D0-0581107395C9} instance=True
+id={FF48DBA4-60EF-4201-AA87-54103EEF594E} wow=False classid= FAIL=System.Management.Automation.PSInvalidCastException HRESULT=0x80004002 Cannot convert null to type "System.Guid".
+id={FF48DBA4-60EF-4201-AA87-54103EEF594E} wow=True classid={FF48DBA4-60EF-4201-AA87-54103EEF594E} instance=True
+id={27F73E6C-E72E-4B5B-A894-A8F455A4BB16} wow=False classid= FAIL=System.Management.Automation.PSInvalidCastException HRESULT=0x80004002 Cannot convert null to type "System.Guid".
+id={27F73E6C-E72E-4B5B-A894-A8F455A4BB16} wow=True classid={27F73E6C-E72E-4B5B-A894-A8F455A4BB16} FAIL=System.Runtime.InteropServices.COMException HRESULT=0x80040154 Retrieving the COM class factory for component with CLSID {27F73E6C-E72E-4B5B-A894-A8F455A4BB16} failed due to the following error: 80040154 Class not registered (Exception from HRESULT: 0x80040154 (REGDB_E_CLASSNOTREG)).

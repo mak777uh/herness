@@ -1,0 +1,7 @@
+FRAMEWORK_RUNTIME=C:\WINDOWS\Microsoft.Net\assembly\GAC_MSIL\System.Runtime.WindowsRuntime\v4.0_4.0.0.0__b77a5c561934e089\System.Runtime.WindowsRuntime.dll
+ADAPTER_ERR=c:\Users\Admin\AppData\Local\Temp\ruhvn5f2.0.cs(1) : Имя типа или пространства имен "Media" отсутствует в пространстве имен "Windows" (пропущена ссылка на сборку?)
+
+c:\Users\Admin\AppData\Local\Temp\ruhvn5f2.0.cs(1) : >>> using System; using System.IO; using System.Threading.Tasks; using Windows.Media.Ocr; using Windows.Graphics.Imaging; using System.IO.WindowsRuntimeStreamExtensions;
+
+c:\Users\Admin\AppData\Local\Temp\ruhvn5f2.0.cs(2) : public static class T580Bridge {
+

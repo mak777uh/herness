@@ -1,0 +1,21 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-e54241692addf139",
+      "text": "owner message",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "msg-o",
+      "content_sha256": "15aa29726342a30d33ec671e3d319deb79c16a8e5abf329bf1542367516ca43e",
+      "capture_state": "committed",
+      "interpretation_state": "unclassified",
+      "pending_reply": true,
+      "outcome_ref": "outcome-1",
+      "outcome_verdict": "PASS"
+    }
+  ]
+}

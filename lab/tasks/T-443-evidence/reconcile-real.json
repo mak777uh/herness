@@ -1,0 +1,31 @@
+{
+  "schema": "herness.reconcile.r0",
+  "generated_at": "2026-12-19T17:02:09Z",
+  "counts": {
+    "board_tasks": 154,
+    "board_unique_ids": 154,
+    "archive_tasks": 187,
+    "archive_unique_ids": 187,
+    "questions": 53,
+    "legacy_aliases": 53
+  },
+  "issues": [
+    {
+      "code": "dispatch_projection_stale",
+      "message": "source_revision mismatch: projection='2026-12-19T13:46:16Z' live='2026-12-19T16:53:11Z'"
+    },
+    {
+      "code": "dispatch_projection_stale",
+      "message": "source_sha256 mismatch: board changed after projection generated"
+    },
+    {
+      "code": "dispatch_projection_stale",
+      "message": "remaining_open stale: projection=1 live open=4"
+    },
+    {
+      "code": "dispatch_projection_stale",
+      "message": "timestamp mismatch: generated_at 2026-12-19T13:47:21Z < board updated_at 2026-12-19T16:53:11Z"
+    }
+  ],
+  "ok": false
+}

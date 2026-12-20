@@ -1,0 +1,389 @@
+{
+  "schema": "agentview.ocr-realapp.r0",
+  "status": "RECORDED_OWN_WINFORMS_VARIANTS",
+  "scope": "Own native Controls on standard WinForms form, no foreign app/files; nonClientRendered=True deliberately proved our actual screenshot. Geometry crop x20,y24 ROI only, not a general content-format fix. Real normal Size.Area remains to be tested; no user window save or click.",
+  "reference": {
+    "title": "AV Own Invoice",
+    "label": "Export saved. Invoice 2026.",
+    "edit": "Reference INV-0420. Total $27.00",
+    "button": "Save"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "tessdata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "psm": 3,
+    "oem": 3
+  },
+  "trials": [
+    {
+      "original_capture_style": "clip",
+      "status": "MEASURED_OWN_NATIVE_CONTENT_CROP",
+      "observed_fixture": {
+        "pid": 34352,
+        "hwnd": 64236776,
+        "title": "AV Own Invoice",
+        "client": [
+          600,
+          178
+        ],
+        "dpi": 96,
+        "controls": [
+          {
+            "name": "invoice_caption",
+            "text": "Export saved. Invoice 2026.",
+            "kind": "System.Windows.Forms.Label"
+          },
+          {
+            "name": "order_reference",
+            "text": "Reference INV-0420. Total $27.00",
+            "kind": "System.Windows.Forms.TextBox"
+          },
+          {
+            "name": "save_control",
+            "text": "Save",
+            "kind": "System.Windows.Forms.Button"
+          }
+        ]
+      },
+      "raw_capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          600,
+          178
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "bd6e6406c188cb05e504c4da9998840e4c770922cb0ee77a3c55abe2628fdaef",
+        "extrema": [
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ]
+        ],
+        "rgb_values": 4499,
+        "png": "own-raw-clip.png",
+        "sha256": "bab16d66a8762f016bd8bbf42e3aae5f43d1cf90a60bdb1ca633821440c48493",
+        "size": [
+          600,
+          178
+        ]
+      },
+      "roi": {
+        "xyxy": [
+          20,
+          24,
+          520,
+          174
+        ],
+        "png": "own-content-clip.png",
+        "sha256": "a509cba4b9f5121e8a5a8798814b0285ea8015ec4350ac4d8a9b18e369b99021",
+        "size": [
+          500,
+          150
+        ]
+      },
+      "samples": [
+        {
+          "repeat": 1,
+          "ms": 212.4314,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 210\r\n"
+        },
+        {
+          "repeat": 2,
+          "ms": 217.6586,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 210\r\n"
+        },
+        {
+          "repeat": 3,
+          "ms": 228.0557,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 210\r\n"
+        }
+      ],
+      "summary": {
+        "n": 3,
+        "min_ms": 212.4314,
+        "median_ms": 217.6586,
+        "max_ms": 228.0557,
+        "raw_unique": [
+          "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n"
+        ]
+      },
+      "fixture_exit": 0
+    },
+    {
+      "original_capture_style": "none",
+      "status": "MEASURED_OWN_NATIVE_CONTENT_CROP",
+      "observed_fixture": {
+        "pid": 23904,
+        "hwnd": 37235922,
+        "title": "AV Own Invoice",
+        "client": [
+          600,
+          178
+        ],
+        "dpi": 96,
+        "controls": [
+          {
+            "name": "invoice_caption",
+            "text": "Export saved. Invoice 2026.",
+            "kind": "System.Windows.Forms.Label"
+          },
+          {
+            "name": "order_reference",
+            "text": "Reference INV-0420. Total $27.00",
+            "kind": "System.Windows.Forms.TextBox"
+          },
+          {
+            "name": "save_control",
+            "text": "Save",
+            "kind": "System.Windows.Forms.Button"
+          }
+        ]
+      },
+      "raw_capture": {
+        "method": "printwindow",
+        "raw_rect": [
+          600,
+          178
+        ],
+        "calls": [
+          {
+            "attempt": 1,
+            "returned": true,
+            "last_error": 0
+          }
+        ],
+        "returned": true,
+        "raw_sha256": "2f9753e05cce998ee6eb03a9db6e8515764340a8ee39d8345bdc630899c5fd3b",
+        "extrema": [
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ],
+          [
+            0,
+            255
+          ]
+        ],
+        "rgb_values": 4287,
+        "png": "own-raw-none.png",
+        "sha256": "47efbc759bdbe58b93cf7b3aadf8f6423e3e1e998cec48fcfbf7014e6fdd9553",
+        "size": [
+          600,
+          178
+        ]
+      },
+      "roi": {
+        "xyxy": [
+          20,
+          24,
+          520,
+          174
+        ],
+        "png": "own-content-none.png",
+        "sha256": "6dbb5326d266fb5c3ae08e47b07151863a9c386288f856625b346366d4f31608",
+        "size": [
+          500,
+          150
+        ]
+      },
+      "samples": [
+        {
+          "repeat": 1,
+          "ms": 212.7484,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 208\r\n"
+        },
+        {
+          "repeat": 2,
+          "ms": 207.4679,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 208\r\n"
+        },
+        {
+          "repeat": 3,
+          "ms": 204.2106,
+          "raw_stdout": "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n",
+          "raw_sha256": "8f89162e5401c04f3d37677ce27492a9581d2348e2276cb712839f6913f0a8e6",
+          "metrics": {
+            "label": {
+              "cer": 1.7407407407407407,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 47,
+              "normalization": "none"
+            },
+            "edit": {
+              "cer": 1.3125,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 0.75,
+              "edit_distance_codepoints": 42,
+              "normalization": "none"
+            },
+            "button": {
+              "cer": 17.5,
+              "character_bag_recall": 1.0,
+              "whitespace_word_bag_recall": 1.0,
+              "edit_distance_codepoints": 70,
+              "normalization": "none"
+            }
+          },
+          "stderr": "Estimating resolution as 208\r\n"
+        }
+      ],
+      "summary": {
+        "n": 3,
+        "min_ms": 204.2106,
+        "median_ms": 207.4679,
+        "max_ms": 212.7484,
+        "raw_unique": [
+          "Export saved. Invoice 2026.\r\n\r\nReference INV-0420. Total $27.00}\r\n\r\nSave\r\n"
+        ]
+      },
+      "fixture_exit": 0
+    }
+  ]
+}

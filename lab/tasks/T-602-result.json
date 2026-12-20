@@ -1,0 +1,44 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "d4a80120",
+  "reason": "T-602 WIP UI validation: full GNU release library tests 239/239 rc0, WIP release bin build rc0. Existing actual 488-byte T-552 fixture decoded by verbatim WIP function contains 4 U+0A0D/U+D00/U+01A/U+004 controls (hybrid sanitization branch skipped), while unit test substitutes synthetic UTF16 tail and cannot certify this output. No reliable discrimination spec for ambiguous UTF16 vs valid UTF8 with NUL; no deployment or WIP source commit. UI gate remains STALE. Evidence/report committed and pushed in herness.",
+  "evidence": [
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-602-UI-CERT.md",
+      "sha256": "cf752a3c6d601f2035e1c6941761247d5f13c62323f1b8c47ddba120f7d18204"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-602-evidence/cert-facts.json",
+      "sha256": "90e4dd81894f947babc6c0feaaaaa96063da47b53222ea5f70dab39999ed58cc"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-602-evidence/cargo-test-release-lib.out.log",
+      "sha256": "c6131f1722b59cf1e9abe97a456e4171160b47219e53a338129cf0a75194c70c",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-602-evidence/cargo-build-wip.log",
+      "sha256": "3af2b2f2c6b1a3932c56036ab7ce5f62e7bb6c2908145bfe8a6d063b7f4d4680",
+      "rc": 0
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-602-evidence/repro-decode-final.log",
+      "sha256": "a0e6abd042c9f2d98585649816e8c09e1006800c13295d0d6581336461dcd112",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "C:/111/herness-ui-rs/tests/room-t552-child.stdout.bin",
+      "sha256": "fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66"
+    }
+  ],
+  "limitations": "239 cargo tests and build success are WIP-only; captured actual fixture read produces printable URL but non-newline U/D controls and replacement prefix; not certified, no deploy/restart/backup/replacement of canonical exe. Encoding heuristic needs correction and honest tests; UIA/live UI not tested.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: изменения в продуктовый код/GUI не закоммичены и не установлены; только отчёт и доказательства.",
+  "ui_evidence": "UI deployment held, no new live GUI/UIA screenshots. Canonical exe SHA-256 unchanged 095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c; WIP target-t435 executable hash 8c1d84a7124fa29f038636fc8656f34e49f1ec034cf90a3e01f611250d49f916 not deployed."
+}

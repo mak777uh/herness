@@ -32,3 +32,18 @@
 {"at": "2026-12-19T21:45:29Z", "event": "loop_pass", "closed_since_last": [], "assigned": 0, "assignments": [], "liveness": {"counts": {"active": 0, "dead": 4, "claimed_total": 4}, "dead_ids": ["T-361", "T-485", "T-498", "T-502"]}}
 {"at": "2026-12-20T00:05:38Z", "event": "queue_starved", "idle_executors": ["executor-code", "executor-ui"]}
 {"at": "2026-12-20T00:05:38Z", "event": "loop_pass", "closed_since_last": [{"executor": "executor-code", "task_id": "T-502", "verdict": "PASS", "status": "done", "closed_at": "2026-12-20T00:04:51Z"}], "assigned": 0, "assignments": [], "liveness": {"counts": {"active": 1, "dead": 1, "claimed_total": 2}, "dead_ids": ["T-361"]}}
+{"at": "2026-12-20T02:15:46Z", "event": "busy", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-20T02:15:46Z", "event": "busy", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-20T02:15:46Z", "event": "busy", "executor": "executor-research", "task_id": null}
+{"at": "2026-12-20T02:18:54Z", "event": "busy", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-20T02:18:54Z", "event": "busy", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-20T02:18:54Z", "event": "busy", "executor": "executor-research", "task_id": null}
+{"at": "2026-12-20T02:37:54Z", "event": "busy", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-20T02:37:54Z", "event": "no_eligible_task", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-20T02:37:54Z", "event": "busy", "executor": "executor-research", "task_id": null}
+{"at": "2026-12-20T03:26:19Z", "event": "busy", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-20T03:26:19Z", "event": "no_eligible_task", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-20T03:26:19Z", "event": "busy", "executor": "executor-research", "task_id": null}
+{"at": "2026-12-20T04:31:23Z", "event": "busy", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-20T04:31:23Z", "event": "busy", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-20T04:31:23Z", "event": "busy", "executor": "executor-research", "task_id": null}

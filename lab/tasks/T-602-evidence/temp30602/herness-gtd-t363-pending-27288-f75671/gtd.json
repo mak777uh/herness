@@ -1,0 +1,35 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-32b1628417748cb7",
+      "text": "hello",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "chat-main-sess-1-e82134e9720d",
+      "content_sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "capture_state": "committed",
+      "interpretation_state": "unclassified",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    },
+    {
+      "id": "raw-f937d657069bd6b4",
+      "text": "new text",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "chat-main-sess-1-04ccad27bc3e",
+      "content_sha256": "cb0208b0b1fa06bc59f85c8b2be1e45ff2ef6ddbf0cef02e9f276b8208ea48ab",
+      "capture_state": "committed",
+      "interpretation_state": "unclassified",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    }
+  ]
+}

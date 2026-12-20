@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_shell_finalize_t616.py", line 53, in <module>
+    print(main(write='--write' in sys.argv))
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\111\herness\tools\av_shell_finalize_t616.py", line 38, in main
+    exec(compile(text,'t616-installed-candidate','exec'),ns);probe=ns
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "t616-installed-candidate", line 13, in <module>
+NameError: name '__file__' is not defined. Did you mean: '__name__'?

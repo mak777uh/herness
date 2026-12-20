@@ -1,0 +1,33 @@
+{
+  "schema": "herness.t529.web-helper-runner-evidence.v1",
+  "verdict": "PARTIAL",
+  "python": {"executable": "C:/Users/Admin/AppData/Local/Programs/Python/Python313/python.exe", "version": "3.13", "flags": ["-B", "-I"]},
+  "runner": "tests/run_web_helpers_unittest.py",
+  "runner_sha256": "c6d6754418ea95b6242e7dda36b2da86f8036c31d8e642ca1615bdd1791de674",
+  "run": {
+    "command": "C:/Users/Admin/AppData/Local/Programs/Python/Python313/python.exe -B -I C:/111/herness/tests/run_web_helpers_unittest.py --out lab/tasks/T-529-evidence/unittest.log",
+    "cwd": "C:/111/herness",
+    "rc": 1,
+    "log": "lab/tasks/T-529-evidence/unittest.log",
+    "log_sha256": "5005d686a7265a15877563137b573a623abccec3c54c53d15390c7020e7a7d30",
+    "suite_count": 39,
+    "suites_ok": 35,
+    "suites_failed": 4,
+    "ran": 333,
+    "passed": 323,
+    "failed": 0,
+    "errors": 4,
+    "skipped": 0,
+    "ok": false,
+    "scope": "Manual curated suite allowlist; discovery here means explicit per-module python -m unittest execution, not automatic test-file discovery. Not runtime integration or security validation."
+  },
+  "children_ok": ["tests.test_t482_process_containment has a real unittest OK (skipped=1) response with rc=0; the parent parser marked it UNPARSED FINAL SUMMARY and discounted that skip."],
+  "children_not_launched": [
+    "tests.test_t489_call_budget_conservative: runner AST import allow check rejects the valid from core.web_call_budget import ...",
+    "tests.test_t490_lease_grant: same, valid from core.web_tool_lease import ...",
+    "tests.test_browser_owner_session: same, valid direct/package import validated against the wrong expected module"
+  ],
+  "parent_error_count_is_not_child_failures": true,
+  "direct_t489": {"command": "python -B -I tests/test_t489_call_budget_conservative.py", "rc": 1, "failure": "ModuleNotFoundError: No module named 'core'", "log": "lab/tasks/T-529-evidence/direct-t489-failure.log", "log_sha256": "eb59626dfbab77d66dc23bfaaab09da7bc43783744a2ee5a48c7533805581574"},
+  "limits": ["No new end-to-end PASS claimed for these 39 modules.", "No standalone runner contract suite or failure-path regression tests added.", "No live network, real secrets, active root, runtime or helper changes; transient test fixtures only."]
+}

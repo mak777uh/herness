@@ -1,58 +1,15 @@
 {
-  "verdict": "PARTIAL",
-  "ui_impact": "no",
-  "ui_note": "Offline policy tests only; live Tk/DXGI attempt failed on geometry guard, no UI/runtime change.",
-  "agent_impact": "no",
-  "agent_note": "no agent-contract change: offline tests for attention policy pure functions and honest live-failure evidence; no runtime behavior change.",
-  "evidence": [
-    {
-      "kind": "test",
-      "ref": "tests/test_t636_attention_policy.py: 10/10 OK (policy_A/B/C classification incl. inside-target precedence and guarded overlap, box_of/_ordered_cover strict validation, latency nearest-rank p50/p95, clipped_roi strict/None, target_score exact semantics, changed_tiles synthetic numpy uint8 tiles)",
-      "rc": 0,
-      "sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
-    },
-    {
-      "kind": "command",
-      "ref": "live attempt system python: ModuleNotFoundError dxcam (rc=1, run-bounded.log); dxcam venv: rc=2 rows 0 errors 1 RuntimeError own target layout mismatch (run-bounded-dxcam.log, run-bounded/attention-live.json) — no A/B/C metrics measured",
-      "rc": 2,
-      "sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
-    },
-    {
-      "kind": "file",
-      "ref": "tests/test_t636_attention_policy.py",
-      "sha256": "3f53e5fa6a4dabf843253a2246f3b057be9cb9acfb7f600bfbd5be67897f543f"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-636-evidence/unittest-t636-policy.log",
-      "sha256": "f815da6914d1f0f01d51e4c46af071ece4b8ef8413450ff94bab0dc836cb3490"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-636-evidence/run-bounded.log",
-      "sha256": "baf84fb97bfc5e5e9e26123f2cee85e4ac819f6fcf9a633de5c6082fb0e07454"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-636-evidence/run-bounded-dxcam.log",
-      "sha256": "72066819c54784e28a01b4d26ed0b2001d5df97c1b633ae89180e5c47c10ac19"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-636-evidence/run-bounded/attention-live.json",
-      "sha256": "c94f63ae002f34b63e0a9ac885ff87b572cdc20d1c1568c554dd32fc3bb2a965"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/reports/T-636-EXECUTOR.md",
-      "sha256": "9c38aaa9fbdbb7709cc90ccd92427a5b99aea904977010869964b53316ae1e97"
-    },
-    {
-      "kind": "file",
-      "ref": "lab/tasks/T-636-evidence/summary.json",
-      "sha256": "968c9273412cc3cd2c1207951385d74ad60523cbb0432c6a91cade58c381fdc4"
-    }
-  ],
-  "limitations": "Live A/B/C comparison NOT obtained: system python lacks dxcam; dxcam venv run aborted rc=2 at own target layout guard mismatch (rows 0, errors 1); earlier T-636 live logs also failed (box_of ValueError). Only pure policy functions tested offline (10/10). No false-change/latency/OCR measurements; recommendation C is hypothesis only. tools/av_shell_attention.py untouched this round; quirks documented: target_score trailing-punct vocab never matches, bool tile accepted, clipped_roi negative box raises.",
-  "reason": "T-636 EXP-ATTENTION PARTIAL: added tests/test_t636_attention_policy.py 10/10 OK covering policy_A/B/C classification/invariants, box/cover validation, latency percentiles, ROI clipping, target_score, changed_tiles on synthetic numpy arrays; live two-window DXGI runs could not produce metrics (dxcam missing in system python; dxcam-venv run aborted with own target layout mismatch, rc=2 rows=0); no A/B/C metric claims made."
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Two self-owned disposable Tk windows only for authorized attention experiment; no user-interface change, synthetic input, foreign window crops or full-frame persistence.",
+  "agent_note":"Research-only: no change to DSH runtime, APIs, or production capture backend.",
+  "reason":"Bounded own-screen fixture20 DXGI arrays/19 pairs,83 own clock ticks every pair: full-screen candidates19/19. B (authorized target ROI) and tight-mask C retained all16 observed target changes and routed zero clock unrelated motion to OCR; A proxy would invoke OCR all19 times incl3 clock-only triggers. Observed p50/p95 ms: full RGB diff28.4832/66.9122 vs local RGB1.3169/1.7854. Fresh native OCR B/C16 invocations p50282.7843/p95357.9904; A proxy19 including target-own crops triggered by clock (3 durations204.7695/302.8285/314.0751; proxy not foreign-region OCR timing). Native raw text exact intended16/16 and stale proxy exact3/3 means correctness is not freshness. Honest PARTIAL: C tight clock label mask leaves1016 unknown tile-occurrences over pairs (not equal events), no evidence it labels distant background well; masks must remain conservative. Full desktop A OCR on unrelated windows deliberately not performed, latency total proxied. Fixed own ROI not generally robust to movement/occlusion across arbitrary apps. Nine pure stdlib tests rc0; no runtime errors in final validation. Commit3098ee56 pushed origin/main. Task T-636 explicit lead remap disentangled prior T633 P2.",
+  "limitations":"n<=20 tiny non-statistical single host test using dxcam NumPy + native fresh Tesseract; own target only, no human action or arbitrary native apps. Only authorized own rectangles saved. Initial OCR punctuation-trim flag erroneous corrected in audit while preserving raw strings; full measured policy rows preserved. C unknown region/timing separately acknowledged. No ideal Screen-IR speed achieved; OCR remains~283ms median at own changed region.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-636-evidence/tests.log","rc":0,"sha256":"e318aa6f8cc9fba08b111fe21b8b446b912337e8f54d4fce98026373e2e186d1"},
+    {"kind":"file","ref":"docs/nexus/AV-SHELL-ATTENTION-R0.md","sha256":"118f33d57a3bc6f06effbfd81798718d78d425333f10d37e5797ae3ccc51d406"},
+    {"kind":"file","ref":"lab/tasks/T-636-evidence/attention-live.json","sha256":"008dda68da516d8916328299acf1520783e827e18004d8ab359bae221ff52898"},
+    {"kind":"file","ref":"lab/tasks/T-636-evidence/attention-receipts.json","sha256":"27795066153a852c9072809bd4df412e1198ed71d3443c086f8a2f12534f1c59"}
+  ]
 }

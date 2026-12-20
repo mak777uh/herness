@@ -1,0 +1,16 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Disposable own Tk process for screen stress capture; no input, foreign window capture, profile settings or runtime edits.",
+  "agent_note":"Research-only probes and evidence tests; no change to current tool execution, permissions, runtime behavior or defaults.",
+  "reason":"PASS bounded actual-capture matrix. 36 own-window PNGs generated via PrintWindow: 3 fonts x 3 sizes x 2 themes x English-only/bilingual; native Tesseract 5.4 with eng/eng+rus. Real raw stdout, PNG hashes, 36-case table and timings retained in tracked archive. Every text label has exact sentence visible raw for English but small button misses persist (con |, so, equals, blanks). Whole raw scores not normalized; real Russian output included. 10 regression checks OK rc0 and commit885e8759 pushed main.",
+  "limitations":"Only one own Tk 880x190 client at 96dpi, fonts requested not universal face guarantees. Has raw newline/button scoring, English-only not Russian test. 3 repeat timings per case after initial run; 3 runs identical output. Raw CER can exceed1 due punctuation splits. No production or generalized reliability claimed.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-600-evidence/tests.log","rc":0,"sha256":"d1a8d6c5610963a2a12e2eb202bcccfecbdf7bcf6cdd75e43dfea6cc194ad698"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-SCALE-R0.md","sha256":"2b39036c500a80013c5553166370fb78ee5c47a1612c2c94c3441c877144c4d0"},
+    {"kind":"file","ref":"lab/tasks/T-600-evidence/T-600-matrix.zip","sha256":"99746b9a519bb33183fd8d35b59839ac255429e8f3d14a8c4f129b0428902e5c"},
+    {"kind":"file","ref":"lab/tasks/T-600-evidence/matrix/ocr-scale-results.json","sha256":"a22545a6768cc18a9fc87613de762386a0872f218610a3da7cf99cb5c9161d15"},
+    {"kind":"file","ref":"lab/tasks/T-600-evidence/repeat/repeat-timings.json","sha256":"503d59ada858917394addbafa1c5b9af04058ed78a34c0ea039a61a090e26d60"}
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "herness.gtd.r1",
+  "items": [
+    {
+      "id": "in-e37aa",
+      "text": "Сделать обзор до вечера",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "status": "new",
+      "kind": "task",
+      "raw": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "parent_id": "raw-d40fbd",
+      "source": "chat",
+      "why": "владелец просит результат сегодня",
+      "links": [
+        "docs/report.md"
+      ],
+      "linked_goal": "",
+      "linked_note": ""
+    },
+    {
+      "id": "in-badf2",
+      "text": "Владелец любит короткие отчёты",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "status": "new",
+      "kind": "note",
+      "raw": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "parent_id": "raw-d40fbd",
+      "source": "chat",
+      "why": "",
+      "links": [],
+      "linked_goal": "",
+      "linked_note": ""
+    }
+  ],
+  "decisions": [],
+  "raw_messages": [
+    {
+      "id": "raw-d40fbd",
+      "text": "Сделать обзор до вечера. Заметка: владелец любит короткие отчёты.",
+      "author": "owner",
+      "at": "2026-12-20T02:46:55Z",
+      "source": "chat",
+      "source_message_id": "",
+      "content_sha256": "43b7060f48b5691b03c303485bd049ba42bf807ab1006e69a342a96ce5a1395e",
+      "capture_state": "committed",
+      "interpretation_state": "interpreted",
+      "pending_reply": true,
+      "outcome_ref": "",
+      "outcome_verdict": ""
+    }
+  ]
+}

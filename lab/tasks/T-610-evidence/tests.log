@@ -1,0 +1,12 @@
+test_01_wilson_zero_and_one_bounded_expected_formula (tests.test_av_ocr_robust.Robust.test_01_wilson_zero_and_one_bounded_expected_formula) ... ok
+test_02_actual_sample_counts_complete_required_design (tests.test_av_ocr_robust.Robust.test_02_actual_sample_counts_complete_required_design) ... ok
+test_03_actual_captures_hash_pin_each_group (tests.test_av_ocr_robust.Robust.test_03_actual_captures_hash_pin_each_group) ... ok
+test_04_each_raw_hex_matches_stdout_and_no_output_repaired (tests.test_av_ocr_robust.Robust.test_04_each_raw_hex_matches_stdout_and_no_output_repaired) ... ok
+test_05_size16_20_same_font_is_not_automatically_reliable (tests.test_av_ocr_robust.Robust.test_05_size16_20_same_font_is_not_automatically_reliable) ... ok
+test_06_zero_success_still_has_measured_latency_and_raw_cer (tests.test_av_ocr_robust.Robust.test_06_zero_success_still_has_measured_latency_and_raw_cer) ... ok
+test_07_observed_pooling_complete_and_counts20 (tests.test_av_ocr_robust.Robust.test_07_observed_pooling_complete_and_counts20) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.065s
+
+OK

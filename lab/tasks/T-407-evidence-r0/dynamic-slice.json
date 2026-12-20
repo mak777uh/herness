@@ -1,0 +1,83 @@
+[
+  {
+    "scope": "R0 prototype on temp dirs, no production Recovery",
+    "real_writer": {
+      "pid": 17104,
+      "rc": 33,
+      "ready": "READY",
+      "stderr": ""
+    },
+    "raw_size": 1074,
+    "verifier_before": {
+      "ok": true,
+      "events": 3,
+      "reason": "ок; оборванный хвост в карантине"
+    },
+    "torn_suffix_raw_prefix": "eyJzZXEiOiA0LCAidHMiOiAiMjAyNi0xMi0xOVQwODoyNzo1OC41MzkrMDA6MDAiLCAidHlwZSI6ICJydW4v",
+    "quarantine_copy_hash_equal": true,
+    "after_explicit_quarantine": {
+      "ok": true,
+      "events": 3
+    },
+    "verdict_before": "NO_PASS_NO_ATTESTATION",
+    "verdict_after": "NO_PASS_INCOMPLETE_RUN",
+    "full_production_PASS": false
+  },
+  {
+    "child": {
+      "pid": 15120,
+      "rc": 34,
+      "ready": "READY",
+      "stderr": ""
+    },
+    "malformed_entries": 2,
+    "original_bytes": 726,
+    "fixture_bytes_saved": true,
+    "verdict": "NO_PASS"
+  },
+  {
+    "native": true,
+    "pid": 5556,
+    "taskkill_rc": 0,
+    "child_rc": 1,
+    "old_projection_bytes_intact": "{\"status\":\"RUNNING\",\"version\":1}",
+    "verdict": "NO_PASS",
+    "limitation": "terminated before rename; does not show native kill at same instruction as os.replace"
+  },
+  {
+    "child": {
+      "pid": 19744,
+      "rc": 35,
+      "ready": "READY",
+      "stderr": ""
+    },
+    "anchor_bytes": null,
+    "raw_files": [
+      [
+        "probe.jsonl",
+        476
+      ],
+      [
+        "probe.lock",
+        97
+      ]
+    ]
+  },
+  {
+    "whole_chain_rehashed_verifier_ok": false,
+    "artifact_substitution_caught_by": "core.journal.Journal.verify ContractError",
+    "old_hs_recomputed_chain_not_authenticated": true
+  },
+  {
+    "frozen_hsj3_good_records": 3,
+    "kind_flip_caught": true,
+    "binary_fixtures_sealed_untouched_in_static_repo": true
+  },
+  {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "returncode_of_this_producer": 0,
+    "test_scope": "positive crash/tamper controls; state-machine full suite has known failures; not a full PASS",
+    "full_recovery_suite_result": "FAIL: 2 passed, 12 failed, rc=1; see lab/tasks/T-407-evidence-probe/summary.json"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "doc": "docs/nexus/AGENT-VIEW-R3-PLAIN-RU.md",
+  "doc_sha256": "08083054a4a05ee3afb653d2a7db2815754f9ee7d794977bddb79369a71ba280",
+  "lines": 37,
+  "links": [
+    "AGENT-VIEW-PLAIN-RU.md",
+    "AGENTVIEW-FABRIC-SPEC-R0.md",
+    "AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md",
+    "AGENT-VIEW-R3-SYNTHESIS-LEAD.md",
+    "AGENT-VIEW-SPEC-0.2-DIGEST.md"
+  ],
+  "all_relative_links_resolve": true,
+  "old_plain_no_removed_lines_vs_27272c4f": true,
+  "old_plain_working_sha256": "f4540610075d80d1a48f7be173ea6880e934f74ea343e2bb9abb15735c52ad99",
+  "checks": "scope/phrases links only; not a runtime or WCAG test"
+}

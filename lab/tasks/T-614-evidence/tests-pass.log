@@ -1,0 +1,21 @@
+test_01_identical_unmodified_buffers_no_tile_or_OCR (tests.test_shell_tile_core.Core.test_01_identical_unmodified_buffers_no_tile_or_OCR) ... ok
+test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell (tests.test_shell_tile_core.Core.test_02_one_channel_one_pixel_sensitive_to_just_one_grid_cell) ... ok
+test_03_ragged_last_row_and_column_keep_true_dimensions (tests.test_shell_tile_core.Core.test_03_ragged_last_row_and_column_keep_true_dimensions) ... ok
+test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge (tests.test_shell_tile_core.Core.test_04_same_size_nonmultiple_tile_does_not_miss_pixel_at_bottom_edge) ... ok
+test_05_coalesce_overlap_and_touch_but_leave_gap (tests.test_shell_tile_core.Core.test_05_coalesce_overlap_and_touch_but_leave_gap) ... ok
+test_06_reverse_order_produces_identical_clusters (tests.test_shell_tile_core.Core.test_06_reverse_order_produces_identical_clusters) ... ok
+test_07_zero_and_negative_channel_values_are_valid_raw_pixels (tests.test_shell_tile_core.Core.test_07_zero_and_negative_channel_values_are_valid_raw_pixels) ... ok
+test_09_event_json_required_keys_numbers_and_raw_values (tests.test_shell_tile_core.Core.test_09_event_json_required_keys_numbers_and_raw_values) ... ok
+test_10_schema_fails_closed_type_bounds_typing_not_coercion (tests.test_shell_tile_core.Core.test_10_schema_fails_closed_type_bounds_typing_not_coercion) ... ok
+test_short_packed_buffer_rejected (tests.test_shell_byte_guards_r1.ByteGuards.test_short_packed_buffer_rejected) ... ok
+test_zero_dimension_rejected (tests.test_shell_byte_guards_r1.ByteGuards.test_zero_dimension_rejected) ... ok
+test_01_real_tk_final_ten_frames_and_no_extra_event_replays (tests.test_shell_capture_observations.ActualEvidence.test_01_real_tk_final_ten_frames_and_no_extra_event_replays) ... ok
+test_02_real_raw_ocr_fragments_and_failure_preserved (tests.test_shell_capture_observations.ActualEvidence.test_02_real_raw_ocr_fragments_and_failure_preserved) ... ok
+test_03_real_record_measured_latency_and_exact_native_outputs (tests.test_shell_capture_observations.ActualEvidence.test_03_real_record_measured_latency_and_exact_native_outputs) ... ok
+test_04_real_separate_owner_windows_provenance_for_shared_pipeline (tests.test_shell_capture_observations.ActualEvidence.test_04_real_separate_owner_windows_provenance_for_shared_pipeline) ... ok
+test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings (tests.test_shell_capture_observations.ActualEvidence.test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.008s
+
+OK

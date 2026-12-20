@@ -1,0 +1,16 @@
+{
+  "verdict":"PASS",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only synthetic PNG processed in memory/temp; no GUI state, input, screenshots or installed runtime settings altered.",
+  "agent_note":"Research-only measurement scripts and tests. No change to current runtime behavior, defaults, execution permissions or tools.",
+  "reason":"PASS bounded synthetic slice. Owner-authorized portable Tesseract v5.4.0.20240606 extracted for use under TEMP, native stdout returned actual nonempty OCR twice (7 samples each). Direct read text was 'Export saved. Invoice 2026.' plus CRLF; unnormalized codepoint CER=2/27=0.074074, char and white word recalls=1.0. Original PNG pinned hash unchanged and pixel round-trip diagnostic zero difference. Temporary extraction no installer run or PATH/registry edits. Earlier empty PIL-wrapper calls excluded from measured results. Commit b0d9ffde pushed to main rc0, tests rc0 16 tests.",
+  "limitations":"One tiny artificial PNG on this host; 232.2763 ms median in run A, 193.3645 in separate B. No live UI screenshot/desktop OCR/WinRT full run or 3rd-party released binary authenticity validation beyond matching observed release metadata. Temp-only payload, direct subprocess CLI measured, not pytesseract run_and_get_output; pure metric/regression tests invoke no new OCR. No runtime capture or model claim.",
+  "evidence":[
+    {"kind":"file","ref":"lab/tasks/T-592-evidence/tesseract-measurement.json","sha256":"55a7600eb90aac764ff82c0e5bbec5ef9ae3617e0ee3258ab7b8699224e9d7ea"},
+    {"kind":"file","ref":"lab/tasks/T-592-evidence/tesseract-recheck.json","sha256":"c894476992b89e5d7f9cc5f352720d68adced4dcbf2e623108056e360dadfc0e"},
+    {"kind":"test","ref":"lab/tasks/T-592-evidence/tests.log","rc":0,"sha256":"0fbea129aac0fa20b77bc522b018b2438595450e216bcca7ee77a083e82d427b"},
+    {"kind":"command","ref":"lab/tasks/T-592-evidence/tesseract-probe.log","rc":0,"sha256":"65743640bc8127a8095f005682a06e2a0ec101c9d2cc130842908268850f9dbb"},
+    {"kind":"file","ref":"docs/nexus/AV-OCR-PROBE-R0.md","sha256":"ba50dc87c00a69f4ad5317600e4e286ce0c438b388a39f2b5f7cfcd832e06f5c"}
+  ]
+}

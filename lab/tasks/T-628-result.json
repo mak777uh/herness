@@ -1,0 +1,53 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "928a4117",
+  "reason": "T-628 PARTIAL: resumed pinned SmolLM2-360M-Instruct weights to 723674912B via HTTP Range 206 (99.332s); local torch2.16.0+cpu/transformers5.27.1 loaded real Safetensors and produced real answers. One formal batch six (Q01,Q02 × 3 views, seed626, temp0, CPU 4 threads, max32) took 252.934158s: compact_json 0/2, terminal 0/2, verbose_jsonl 1/2 yes/no/match exact; terminal responses can be verbose. 78 of expected 84 formal cells uncompleted within budget: no full 28×3 accuracy, completion counts or latency extrapolation. Three serial probes of Q01 corroborate same answers, not added to formal matrix. No remote/cloud actual model, no capture/input.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-628-evidence/resume-fetch-observation.json",
+      "sha256": "51237e86d9fd1d9a1c33b3c94a515c96d3dd9f3e22f62588977fe86456e4adc8"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-628-evidence/smoke.json",
+      "sha256": "7b0f4336dfa6fd4d4c8485185f9fbb2e28274b78fcc305f97f8e645aca14664f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-628-evidence/raw-partial.jsonl",
+      "sha256": "72db5ac428c792bfefe15e4256eb3ffa4620b1815ceaf3a523e21ae6617cbcc7"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-628-evidence/single-answer-probes.json",
+      "sha256": "204b5f0ec021140a7ee4bb0cfc58b48b3015a178c64b2c60ff9af57a5feaf055"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-628-evidence/partial-validated.json",
+      "sha256": "8e731238132f7056970a6929972bd2b4cba6d5b77d9478338c2b504a6a3b2c25"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-628-evidence/model-run-batch.log",
+      "sha256": "307e42af25cf66a204386dc0b51f2151e08db0ab1b0389b6eff987b95afe8cfe",
+      "rc": -1
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-TERMINAL-LLM-EVAL-R0.md",
+      "sha256": "4eb2a28b82813cce1e2a582337614acda5fcc00ed3cdc9d234d1f2d179f28ecd"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-628-evidence/tests.log",
+      "sha256": "712ee499d0f621149ee21270a57cd082f79acd5e099510659e5c2ae5fe192619",
+      "rc": 0
+    }
+  ],
+  "limitations": "Only 2 of 28 questions in 6 formal batched responses + 3 separate Q01 probes single deterministic CPU run. Partial observed scores not full accuracy or ceteris paribus format ranking; latency is one batch and serial probes in contended CPU, no per-request batch wall-time claim. Model 360M small, synthetic fixtures, strict deterministic grader on first content line; no broad LLM/real GUI/input evidence. Previous 84× runner started but yielded no completed row in ~3min; batched same protocol stopped due budget after one complete batch. Model/venv retained outside commit only.",
+  "ui_evidence": "No real capture/input/screenshots; static synthetic protocol and actual CPU text completions on mock T-613/T-617. Exact observed sample only; full matrix not completed.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: локальные офлайн-ответы модели на синтетику; реальный GUI, права и системные настройки не изменялись."
+}

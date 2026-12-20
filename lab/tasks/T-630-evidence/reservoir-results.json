@@ -1,0 +1,352 @@
+{
+  "schema": "herness.t630.synthetic-reservoir.r0",
+  "scope": "Engineered synthetic four-step temporal event-feature toy benchmark. Does not prove full-screen/text/UI understanding or roles on real GUIs. No actual GUI capture/OCR or external trained model used.",
+  "data": {
+    "train": 192,
+    "test": 96,
+    "steps": 4,
+    "features_per_step": 6,
+    "interpretation": "Synthetic pulse/blackout ghost/direction bits and nuisance noise, deterministic engineered labels; not real RGB pixels or verified semantic roles."
+  },
+  "seeds": [
+    630,
+    631,
+    632
+  ],
+  "input_shape": [
+    192,
+    4,
+    6
+  ],
+  "cpu": "AMD64",
+  "reservoir_units": 48,
+  "results": [
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "n_per_class": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.68575,
+        "p95": 1.3570549999999963
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.10014999999999999,
+        "p95": 0.30845500000000015,
+        "min": 0.0792,
+        "max": 6.477
+      },
+      "seed": 630,
+      "model": "reservoir",
+      "weights": {
+        "trained_readout_float_values": 772,
+        "fixed_recurrent_float_values": 2592,
+        "floating_recurrent_state_per_stream": 48,
+        "normalization_train_floats": 12
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "n_per_class": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.1164,
+        "p95": 0.13731499999999994
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.0487,
+        "p95": 0.063315,
+        "min": 0.0419,
+        "max": 0.233
+      },
+      "seed": 630,
+      "model": "mlp",
+      "weights": {
+        "trained_float_values": 532,
+        "floating_state_per_stream": 48,
+        "fixed_recurrent_float_values": 0
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "n_per_class": {
+        "accent_left": 22,
+        "accent_right": 20,
+        "large_change": 24,
+        "status_note": 30
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.0868,
+        "p95": 0.1491649999999999
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.0377,
+        "p95": 0.041305,
+        "min": 0.0321,
+        "max": 0.1699
+      },
+      "seed": 630,
+      "model": "linear",
+      "weights": {
+        "trained_weights": 28,
+        "fixed_recurrent_floats": 0,
+        "state_per_stream": 0
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "n_per_class": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.6671,
+        "p95": 0.7710549999999997
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.1033,
+        "p95": 0.14174500000000012,
+        "min": 0.0841,
+        "max": 0.2851
+      },
+      "seed": 631,
+      "model": "reservoir",
+      "weights": {
+        "trained_readout_float_values": 772,
+        "fixed_recurrent_float_values": 2592,
+        "floating_recurrent_state_per_stream": 48,
+        "normalization_train_floats": 12
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "n_per_class": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.1142,
+        "p95": 0.14451999999999998
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.04345,
+        "p95": 0.056,
+        "min": 0.0378,
+        "max": 0.141
+      },
+      "seed": 631,
+      "model": "mlp",
+      "weights": {
+        "trained_float_values": 532,
+        "floating_state_per_stream": 48,
+        "fixed_recurrent_float_values": 0
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "n_per_class": {
+        "accent_left": 19,
+        "accent_right": 26,
+        "large_change": 30,
+        "status_note": 21
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.0836,
+        "p95": 0.106805
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.03585,
+        "p95": 0.053825000000000005,
+        "min": 0.0283,
+        "max": 2.1993
+      },
+      "seed": 631,
+      "model": "linear",
+      "weights": {
+        "trained_weights": 28,
+        "fixed_recurrent_floats": 0,
+        "state_per_stream": 0
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "n_per_class": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.67595,
+        "p95": 1.2425399999999978
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.09534999999999999,
+        "p95": 0.15966000000000005,
+        "min": 0.0734,
+        "max": 1.5174
+      },
+      "seed": 632,
+      "model": "reservoir",
+      "weights": {
+        "trained_readout_float_values": 772,
+        "fixed_recurrent_float_values": 2592,
+        "floating_recurrent_state_per_stream": 48,
+        "normalization_train_floats": 12
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "n_per_class": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.1247,
+        "p95": 0.14401499999999998
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.0463,
+        "p95": 0.06309000000000002,
+        "min": 0.0397,
+        "max": 0.1561
+      },
+      "seed": 632,
+      "model": "mlp",
+      "weights": {
+        "trained_float_values": 532,
+        "floating_state_per_stream": 48,
+        "fixed_recurrent_float_values": 0
+      }
+    },
+    {
+      "n": 96,
+      "accuracy": 1.0,
+      "correct": 96,
+      "correct_per_class_counts": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "n_per_class": {
+        "accent_left": 31,
+        "accent_right": 31,
+        "large_change": 17,
+        "status_note": 17
+      },
+      "batch_latency_ms": {
+        "runs": 200,
+        "p50": 0.0773,
+        "p95": 0.1258999999999999
+      },
+      "single_record_latency_ms": {
+        "runs": 300,
+        "p50": 0.033049999999999996,
+        "p95": 0.04351000000000003,
+        "min": 0.029,
+        "max": 1.5005
+      },
+      "seed": 632,
+      "model": "linear",
+      "weights": {
+        "trained_weights": 28,
+        "fixed_recurrent_floats": 0,
+        "state_per_stream": 0
+      }
+    }
+  ]
+}

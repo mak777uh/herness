@@ -1,0 +1,1051 @@
+{
+  "schema": "agentview.shell.shared-pixel.r0",
+  "status": "MEASURED_SHARED_PIXEL_PIPELINE_FOR_OWN_TEST_WINDOWS",
+  "scope": "Own provided Tk Paint/PrintWindow window and own native WinForms client screenshots. Same pixel diff/coalescing into actual OCR responses; no actions/semantics. Native toolkit specific render differs. PNG writes and fixed pauses inflate timing, separate world clocks not compared.",
+  "engine_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "same_core_for_both_toolkits": "fbf3252351e2534bb0b886872077267abd102dba7c320aa9cc394e0be1eb65d4",
+  "results": [
+    {
+      "provider": "own-Tk",
+      "measured_frames": 8,
+      "full_window_OCR_frames": 1,
+      "candidate_event_count": 5,
+      "ocr_failures": 0,
+      "delta_frames": [
+        1,
+        3,
+        6
+      ],
+      "frame_timings": [
+        {
+          "frame": 0,
+          "total_ms": 251.599,
+          "changed_pixels_tiles": 0,
+          "responses": 1,
+          "ocr_ms": 246.0629
+        },
+        {
+          "frame": 1,
+          "total_ms": 224.7438,
+          "changed_pixels_tiles": 2,
+          "responses": 1,
+          "ocr_ms": 218.7946
+        },
+        {
+          "frame": 2,
+          "total_ms": 4.7349,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 3,
+          "total_ms": 219.8071,
+          "changed_pixels_tiles": 6,
+          "responses": 1,
+          "ocr_ms": 212.6277
+        },
+        {
+          "frame": 4,
+          "total_ms": 5.1281,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 5,
+          "total_ms": 6.0663,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 6,
+          "total_ms": 479.1174,
+          "changed_pixels_tiles": 8,
+          "responses": 2,
+          "ocr_ms": 470.83590000000004
+        },
+        {
+          "frame": 7,
+          "total_ms": 6.895,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        }
+      ],
+      "log": [
+        {
+          "ts_ms": 136096514.259,
+          "frame": 0,
+          "events": [
+            {
+              "type": "initial",
+              "text": "Export saved. Invoice 2026.\r\n",
+              "rect": [
+                0,
+                0,
+                680,
+                220
+              ],
+              "roi_ms": 246.0629
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 246.0629,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": true,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 251.599,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": null
+        },
+        {
+          "ts_ms": 136096755.7314,
+          "frame": 1,
+          "events": [
+            {
+              "type": "changed",
+              "text": "7.\r\n",
+              "rect": [
+                352,
+                0,
+                32,
+                64
+              ],
+              "roi_ms": 218.7946
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 218.7946,
+          "changed_tiles": [
+            {
+              "x": 352,
+              "y": 0,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 352,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 352,
+              "y": 0,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 352,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 224.7438,
+          "toolkit_ui_mutation_ticket": "label_2027",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "ffbeec289593a5ecd4b265d4d40cb11ebf4b7d39c4fdf4afdd106bb9dd4c2281",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602210979.3005
+        },
+        {
+          "ts_ms": 136096777.0896,
+          "frame": 2,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 4.7349,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "ffbeec289593a5ecd4b265d4d40cb11ebf4b7d39c4fdf4afdd106bb9dd4c2281",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211000.5793
+        },
+        {
+          "ts_ms": 136097004.7694,
+          "frame": 3,
+          "events": [
+            {
+              "type": "changed",
+              "text": ";\r\n",
+              "rect": [
+                96,
+                64,
+                64,
+                96
+              ],
+              "roi_ms": 212.6277
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 212.6277,
+          "changed_tiles": [
+            {
+              "x": 96,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 96,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 219.8071,
+          "toolkit_ui_mutation_ticket": "button_Save",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211054.0037
+        },
+        {
+          "ts_ms": 136097019.2329,
+          "frame": 4,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 5.1281,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211068.3577
+        },
+        {
+          "ts_ms": 136097035.243,
+          "frame": 5,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 6.0663,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "1ab5c380ae2da3f5aeccf20e57a9f3d263c8b894a42850847998462857a59ff6",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211084.401
+        },
+        {
+          "ts_ms": 136097530.4554,
+          "frame": 6,
+          "events": [
+            {
+              "type": "changed",
+              "text": "6.\r\n",
+              "rect": [
+                352,
+                0,
+                32,
+                64
+              ],
+              "roi_ms": 217.6637
+            },
+            {
+              "type": "changed",
+              "text": "",
+              "rect": [
+                96,
+                64,
+                64,
+                96
+              ],
+              "roi_ms": 253.1722
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 470.83590000000004,
+          "changed_tiles": [
+            {
+              "x": 352,
+              "y": 0,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 352,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 352,
+              "y": 0,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 352,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 96,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 2,
+          "total_ms_measured_image_diff_and_OCR": 479.1174,
+          "toolkit_ui_mutation_ticket": "return_changed",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211392.6514
+        },
+        {
+          "ts_ms": 136097556.3585,
+          "frame": 7,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-Tk",
+          "full_window_ocr": false,
+          "frame_size": [
+            680,
+            220
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 6.895,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "e41376d830fcc399eaeae92a845a42b39fa73107188286e340aca2dcda86da54",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797602211418.4756
+        }
+      ]
+    },
+    {
+      "provider": "own-WinForms",
+      "measured_frames": 8,
+      "full_window_OCR_frames": 1,
+      "candidate_event_count": 5,
+      "ocr_failures": 0,
+      "delta_frames": [
+        1,
+        3,
+        6
+      ],
+      "frame_timings": [
+        {
+          "frame": 0,
+          "total_ms": 310.0706,
+          "changed_pixels_tiles": 0,
+          "responses": 1,
+          "ocr_ms": 302.9185
+        },
+        {
+          "frame": 1,
+          "total_ms": 228.4728,
+          "changed_pixels_tiles": 2,
+          "responses": 1,
+          "ocr_ms": 220.4744
+        },
+        {
+          "frame": 2,
+          "total_ms": 8.0659,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 3,
+          "total_ms": 229.1054,
+          "changed_pixels_tiles": 6,
+          "responses": 1,
+          "ocr_ms": 220.5582
+        },
+        {
+          "frame": 4,
+          "total_ms": 7.46,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 5,
+          "total_ms": 6.627,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        },
+        {
+          "frame": 6,
+          "total_ms": 422.7773,
+          "changed_pixels_tiles": 8,
+          "responses": 2,
+          "ocr_ms": 411.74260000000004
+        },
+        {
+          "frame": 7,
+          "total_ms": 4.5333,
+          "changed_pixels_tiles": 0,
+          "responses": 0,
+          "ocr_ms": 0
+        }
+      ],
+      "log": [
+        {
+          "ts_ms": 136097884.3199,
+          "frame": 0,
+          "events": [
+            {
+              "type": "initial",
+              "text": ": Export saved. Invoice 2026.\r\n",
+              "rect": [
+                0,
+                0,
+                696,
+                284
+              ],
+              "roi_ms": 302.9185
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 302.9185,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": true,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 310.0706,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "b3c13906081617bfc71539aa3304e7d8e040290817f8dbe96d0513c496c42f58",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": null
+        },
+        {
+          "ts_ms": 136098131.7603,
+          "frame": 1,
+          "events": [
+            {
+              "type": "changed",
+              "text": "2/-\r\n",
+              "rect": [
+                320,
+                32,
+                32,
+                64
+              ],
+              "roi_ms": 220.4744
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 220.4744,
+          "changed_tiles": [
+            {
+              "x": 320,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 320,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 320,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 320,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 228.4728,
+          "toolkit_ui_mutation_ticket": "label_2027",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "e5cd008b247ac2300da5e8bda7d7deb87f04fca180c4aa935c737f5bd4192326",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1795940469165.2039
+        },
+        {
+          "ts_ms": 136098156.8549,
+          "frame": 2,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 8.0659,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "e5cd008b247ac2300da5e8bda7d7deb87f04fca180c4aa935c737f5bd4192326",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797738207316.9724
+        },
+        {
+          "ts_ms": 136098403.7077,
+          "frame": 3,
+          "events": [
+            {
+              "type": "changed",
+              "text": "Save\r\n",
+              "rect": [
+                96,
+                128,
+                96,
+                64
+              ],
+              "roi_ms": 220.5582
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 220.5582,
+          "changed_tiles": [
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 1,
+          "total_ms_measured_image_diff_and_OCR": 229.1054,
+          "toolkit_ui_mutation_ticket": "button_Save",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "29020e7c97b8293c3f69312183e41e2f0fbecbd3d6ee6cf506ed945f73c19932",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1795940469429.1245
+        },
+        {
+          "ts_ms": 136098428.0733,
+          "frame": 4,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 7.46,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "29020e7c97b8293c3f69312183e41e2f0fbecbd3d6ee6cf506ed945f73c19932",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797738207588.2131
+        },
+        {
+          "ts_ms": 136098451.7925,
+          "frame": 5,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 6.627,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2027.",
+          "actual_generated_button": "Save",
+          "source_sha256": "29020e7c97b8293c3f69312183e41e2f0fbecbd3d6ee6cf506ed945f73c19932",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797738207611.8777
+        },
+        {
+          "ts_ms": 136098891.8302,
+          "frame": 6,
+          "events": [
+            {
+              "type": "changed",
+              "text": "26.\r\n",
+              "rect": [
+                320,
+                32,
+                32,
+                64
+              ],
+              "roi_ms": 206.9665
+            },
+            {
+              "type": "changed",
+              "text": "Saved\r\n",
+              "rect": [
+                96,
+                128,
+                96,
+                64
+              ],
+              "roi_ms": 204.7761
+            }
+          ],
+          "capture_ms": 0.0,
+          "ocr_ms": 411.74260000000004,
+          "changed_tiles": [
+            {
+              "x": 320,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 320,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [
+            {
+              "x": 320,
+              "y": 32,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 320,
+              "y": 64,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 128,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 96,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 128,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 160,
+              "y": 160,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "roi_request_count": 2,
+          "total_ms_measured_image_diff_and_OCR": 422.7773,
+          "toolkit_ui_mutation_ticket": "return_changed",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "b3c13906081617bfc71539aa3304e7d8e040290817f8dbe96d0513c496c42f58",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1795940469905.5073
+        },
+        {
+          "ts_ms": 136098911.6386,
+          "frame": 7,
+          "events": [],
+          "capture_ms": 0.0,
+          "ocr_ms": 0,
+          "changed_tiles": [],
+          "total_ms": 0.0,
+          "toolkit": "own-WinForms",
+          "full_window_ocr": false,
+          "frame_size": [
+            696,
+            284
+          ],
+          "changed_pixel_rects": [],
+          "roi_request_count": 0,
+          "total_ms_measured_image_diff_and_OCR": 4.5333,
+          "toolkit_ui_mutation_ticket": "",
+          "actual_generated_label": "Export saved. Invoice 2026.",
+          "actual_generated_button": "Saved",
+          "source_sha256": "b3c13906081617bfc71539aa3304e7d8e040290817f8dbe96d0513c496c42f58",
+          "source_capture_field_note": "WinForms original renderer labels its field sha256 as digest of raw RGBA bytes not PNG file; cross-toolkit frames converted and canonical PNG-file hash recorded in source_sha256. Tk PNG raw captured decoded to same RGB.",
+          "render_world_ready_to_report_ms": 1797738208071.7388
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+﻿{
+    "profile":  "Desktop",
+    "status":  "AVAILABLE_API",
+    "psversion":  "5.1.26100.10248",
+    "max_image_dimension":  10000,
+    "available_languages":  [
+                                "en-US",
+                                "ru"
+                            ]
+}

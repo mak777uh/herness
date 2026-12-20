@@ -1,0 +1,13 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Only disposable own Tk screen fixture; synthetic guarded own-widget command attempts and visual availability changes; no foreign actions, actual OS keyboard/mouse input or integrated UI behavior.",
+  "agent_note":"Research-only: no change to DSH runtime, APIs, production policy or capture backend.",
+  "reason":"PASS bounded own-window guarded-sequence experiment:9 real DXGI/OCR fresh own-status observations,4 ACT,3 UNKNOWN,2 SUCCESS;4 own Tk command attempts (2 busy Next,1 successful Next->Step3,1 busy Finish), all followed by fresh observation. Three temporary no-response phases return UNKNOWN with no automatic replay; independently supplied later state permits a fresh verified next action. Own displayed Done verified twice and no button pressed in either SUCCESS read.16 pure stdlib policy/evidence tests rc0. Current run measured median grab3.955ms, own-label OCR168.151ms, capture-through-OCR176.928ms;4 rounds with deliberate waits+observation+own action command median341.926ms. PARTIAL overall: synthetic temporary nonresponse (own command handlers record attempt no change, gray painted control), not OS-level real disabled field or production click/failure semantics. Large status OCR only; button labels fixture geometry not OCR; final own run driver exited2 on an erroneous optional repeated-Done UNKNOWN assertion. Audit clarifies first and second raw OCR Done, both SUCCESS and no action, all measured rows retained. Commit573982f3 pushed origin/main.","limitations":"n9 small sample single clean own Tk; full observation times include fresh native CLI overhead. No complete OS mouse click timing, real Finish click success, arbitrary GUI reliability or production p95 claims. Only status crop pixels persisted. Earlier unfinalized drafts excluded from evidence. Repeated state yields unknown in policy rather than blind click. Reads own fixture and fixture-driven independent simulated worker recovery, not physical external busy-service verification.",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-648-evidence/tests.log","rc":0,"sha256":"da6b8240af83f9fa4759704c70eeb7c84594df7c3f699245845381687c3f1777"},
+    {"kind":"file","ref":"docs/nexus/AV-SHELL-SEQUENCE-R0.md","sha256":"0980b23db8aedd4d196d25986741062cbecfba230b48065fdcdab9a5386e0c92"},
+    {"kind":"file","ref":"lab/tasks/T-648-evidence/sequence-result.json","sha256":"aca89cd4004e7b92f468c8d9edbfa159816ffdab03813538ee7639ad4641bd94"}
+  ]
+}

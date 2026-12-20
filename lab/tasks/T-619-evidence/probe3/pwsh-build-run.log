@@ -1,0 +1,25 @@
+Add-Type : c:\Users\Admin\AppData\Local\Temp\s0j1mfd2.0.cs(33) : ожидалась )
+c:\Users\Admin\AppData\Local\Temp\s0j1mfd2.0.cs(32) :    var fa=D<EnumAdapter>(fact,12);int a=0;
+c:\Users\Admin\AppData\Local\Temp\s0j1mfd2.0.cs(33) : >>>    while(true){hr=fa(fact,(uint)a,out ad);if(hr!=0){data["las
+t_adapter_hr"]="0x"+hr.ToString("X8");break;}var gp=new Guid("29038f61-3839-4626-91fd-086879011a05");hr=Marshal.QueryIn
+terface(ad,ref gp,out IntPtr att);if(hr==0){int attached=0;var chk=D<Attached>(att,8);int hh=chk(att,out attached);data
+["adapter_"+a+"_attached"]=hh==0?attached:null;Rel(att);}var gd=new Guid("8c65209b-7e2d-4b56-aab3-653e92f80b7f");hr=Mar
+shal.QueryInterface(ad,ref gd,out IntPtr d3);if(hr==0){var del=D<AdapterDel>(d3,14);int p=0;var h=del(d3,6,out p,out st
+ring desc);if(h==0)data["adapter_"+a+"_description"]=desc;Rel(d3);}var ow=EnumOutputDelegate(ad,7);int o=0;
+c:\Users\Admin\AppData\Local\Temp\s0j1mfd2.0.cs(34) :     while(true){hr=ow(ad,(uint)o,out op);if(hr!=0){data["adapter_
+"+a+"_enum_output_hr"]="0x"+hr.ToString("X8");break;}IntPtr oi=IntPtr.Zero;Guid iidOutput=new Guid("00cddea8-939b-4b83-
+a340-a685226666cc");hr=Marshal.QueryInterface(op,ref iidOutput,out oi);if(hr!=0)return Fail(data,steps,hr,"IDXGIOutput:
+:QueryInterface",ref text);var dp=D<Dup>(oi,22);hr=dp(oi,dev,out dup);data["adapter_"+a+"_output"+o+"_duplicate_hr"]="0
+x"+hr.ToString("X8");object pd=null;try{var pdd=Marshal.GetObjectForIUnknown(oi);var od=(OutputDesc)typeof(Probe).GetMe
+thod("GetSignature",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).Invoke(null,new obj
+ect[]{op,7});pd=new{output_index=o,bounds=new[]{od.bounds.l,od.bounds.t,od.bounds.r,od.bounds.b},attached=od.attached,r
+otated=od.rotated,is_monitor=od.monitor}; }catch(Exception ex){pd=ex.Message;}data["adapter_"+a+"_output"+o+"_info"]=pd
+;if(hr!=0){Rel(oi);Rel(op);o++;continue;}data["selected_adapter"]=a;data["selected_output"]=o;data["selected_output_des
+c"]=pd;steps.Add("DuplicateOutput actual hardware output ok");
+At line:1 char:101
++ ... coding UTF8;Add-Type -TypeDefinition $source -Language CSharp; $text= ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 

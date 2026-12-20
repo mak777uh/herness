@@ -1,0 +1,60 @@
+test_asserted_not_storage_not_reproduction (tests.test_evidence_truth.EvidenceTruthTests.test_asserted_not_storage_not_reproduction) ... ok
+test_board_audit_readonly_denominators (tests.test_evidence_truth.EvidenceTruthTests.test_board_audit_readonly_denominators) ... FAIL
+test_claims_status (tests.test_evidence_truth.EvidenceTruthTests.test_claims_status) ... ERROR
+test_correction_requires_link_author_reason_evidence_verdict (tests.test_evidence_truth.EvidenceTruthTests.test_correction_requires_link_author_reason_evidence_verdict) ... ok
+test_journal_strict_and_external_head (tests.test_evidence_truth.EvidenceTruthTests.test_journal_strict_and_external_head) ... FAIL
+test_missing_absolute_traversal_refused (tests.test_evidence_truth.EvidenceTruthTests.test_missing_absolute_traversal_refused) ... ok
+test_missing_crypto_is_unverified_not_zero (tests.test_evidence_truth.EvidenceTruthTests.test_missing_crypto_is_unverified_not_zero) ... FAIL
+test_record_binds_content_and_controls (tests.test_evidence_truth.EvidenceTruthTests.test_record_binds_content_and_controls) ... ok
+test_stored_and_hash_verified (tests.test_evidence_truth.EvidenceTruthTests.test_stored_and_hash_verified) ... ok
+
+======================================================================
+ERROR: test_claims_status (tests.test_evidence_truth.EvidenceTruthTests.test_claims_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_evidence_truth.py", line 65, in test_claims_status
+    self.assertNotEqual(vc.main([]), 0)
+                        ~~~~~~~^^^^
+  File "C:\111\herness\bin\verify_claims.py", line 114, in main
+    print("[" + mark.ljust(4) + "] " + row["id"] + " " + row["text"][:70])
+                                                         ~~~^^^^^^^^
+KeyError: 'text'
+
+======================================================================
+FAIL: test_board_audit_readonly_denominators (tests.test_evidence_truth.EvidenceTruthTests.test_board_audit_readonly_denominators)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_evidence_truth.py", line 113, in test_board_audit_readonly_denominators
+    self.assertEqual(a["states"], {"hash-verified": 1, "asserted": 1})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'hash-verified': 1, 'asserted': 1, 'mismatch': 0} != {'hash-verified': 1, 'asserted': 1}
+- {'asserted': 1, 'hash-verified': 1, 'mismatch': 0}
+?                                   ---------------
+
++ {'asserted': 1, 'hash-verified': 1}
+
+======================================================================
+FAIL: test_journal_strict_and_external_head (tests.test_evidence_truth.EvidenceTruthTests.test_journal_strict_and_external_head)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_evidence_truth.py", line 73, in test_journal_strict_and_external_head
+    self.assertEqual(check(b""), "INVALID")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'EMPTY' != 'INVALID'
+- EMPTY
++ INVALID
+
+
+======================================================================
+FAIL: test_missing_crypto_is_unverified_not_zero (tests.test_evidence_truth.EvidenceTruthTests.test_missing_crypto_is_unverified_not_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_evidence_truth.py", line 105, in test_missing_crypto_is_unverified_not_zero
+    self.assertIn("requires PyNaCl or cryptography", proc.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'requires PyNaCl or cryptography' not found in 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import importlib.util; s=importlib.util.spec_from_file_location(\'ha\', r\'C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\host_anchor_verify.py\'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~^^^\n  File "<frozen importlib._bootstrap_external>", line 1023, in exec_module\n  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed\n  File "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\bin\\host_anchor_verify.py", line 193, in <module>\n    @dataclass(frozen=True)\n     ~~~~~~~~~^^^^^^^^^^^^^\n  File "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\dataclasses.py", line 1344, in wrap\n    return _process_class(cls, init, repr, eq, order, unsafe_hash,\n                          frozen, match_args, kw_only, slots,\n                          weakref_slot)\n  File "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\dataclasses.py", line 997, in _process_class\n    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,\n        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                 _is_kw_only))):\n                 ^^^^^^^^^^^^\n  File "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\dataclasses.py", line 757, in _is_type\n    ns = sys.modules.get(cls.__module__).__dict__\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: \'NoneType\' object has no attribute \'__dict__\'. Did you mean: \'__dir__\'?\n'
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.809s
+
+FAILED (failures=3, errors=1)

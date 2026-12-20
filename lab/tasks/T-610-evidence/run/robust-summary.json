@@ -1,0 +1,57 @@
+{
+  "schema": "agentview.ocr.robust.r0",
+  "status": "ERROR_OR_PARTIAL",
+  "scope": "Quantify OCR on six distinct own disposable classic Tk captures. All 3 sizes in one screenshot per font+theme; sizes not independent forms. Native OCR only (eng). No Notepad, user inputs/external apps or actual Save.",
+  "reference": {
+    "top_label": "Export saved. Invoice 2026.",
+    "top_button": "Save"
+  },
+  "target_button": "Save",
+  "design": {
+    "fonts": [
+      "Segoe UI",
+      "Consolas",
+      "Times"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "sizes_tk_points": [
+      16,
+      20,
+      24
+    ],
+    "psms": [
+      7,
+      10
+    ],
+    "repeats_per_psm_and_size": 20,
+    "independence": "distinct new native CLI process each invoke on same capture PNG. Deliberate fixed-source repeatability, not cross-capture independence; repeated outputs correlated by fixed pixels.",
+    "not_tested": "no Russian/aliases/whitelists/combination x4 vs native rerender; not rasterized labels and no pixel edits. No fitted/re-selected subsets; both PSM rows included.",
+    "false_negative": "Rates are hits when exact stripped-newline text equals Save; raw stdout/CER have native CRLF. Failure can be empty/wrong/partial/punctuation.",
+    "timing_scope": "steady-state measured repeated CLI Popen+communicate on fixed hash-pinned screenshot; starts after one unrecorded native warmup per PSM/capture (included in process count not samples); excludes rendering/capture/Pillow init/resizing/hash, warmup and total JSON time. No capture/UI/action latency."
+  },
+  "environment": {
+    "python": "3.13.15",
+    "pillow": "13.0.0",
+    "native_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "eng_traineddata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "native_version": "tesseract v5.4.0.20240606"
+  },
+  "cases": [
+    {
+      "id": "SegoeUI/light/mixin",
+      "font": "Segoe UI",
+      "theme": "light",
+      "status": "NOT_MEASURED",
+      "groups": []
+    }
+  ],
+  "errors": [
+    {
+      "detail": "AssertionError: uniform/weak own capture",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\111\\herness\\tools\\av_ocr_robust.py\", line 81, in run\n    full=pic.convert('RGB');ext=full.getextrema();distinct=len(full.getcolors(maxcolors=full.width*full.height) or []);assert not all(lo==hi for lo,hi in ext) and distinct>1000,'uniform/weak own capture'\n                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: uniform/weak own capture\n"
+    }
+  ]
+}

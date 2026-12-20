@@ -1,0 +1,86 @@
+{
+  "add": {
+    "IDF1": 0.97561,
+    "frames": 1,
+    "matched": 20,
+    "gt": 21,
+    "missed_new": 1,
+    "switches": 0
+  },
+  "remove": {
+    "IDF1": 0.974359,
+    "frames": 1,
+    "matched": 20,
+    "gt": 19,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "rename": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 21,
+    "gt": 21,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "move": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 20,
+    "gt": 20,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "disable": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 22,
+    "gt": 22,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "rerender": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 22,
+    "gt": 22,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "drag_window": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 22,
+    "gt": 22,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "virtualize": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 22,
+    "gt": 22,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "password_canary": {
+    "IDF1": 1.0,
+    "frames": 1,
+    "matched": 22,
+    "gt": 22,
+    "missed_new": 0,
+    "switches": 0
+  },
+  "twins_swap": {
+    "ambiguous_twins": true,
+    "twin_eids_before": [
+      "e_086d0b2f",
+      "e_93988d45"
+    ],
+    "twin_eids_after": [
+      "e_086d0b2f",
+      "e_93988d45"
+    ],
+    "twin_hypotheses": []
+  }
+}

@@ -1,0 +1,3 @@
+"""T-617 complete fold used for rendering live deltas (standalone sequential delta subset needs existing state)."""
+from pathlib import Path
+p=Path(r'C:\111\herness\tests\test_av_screen_shell_mock.py');s=p.read_text(encoding='utf8');a="self.assertIn('Synthetic changed title',m.render_agent_view_text(ticks[1:]));";assert s.count(a)==1;s=s.replace(a,"self.assertIn('Synthetic headline',m.render_agent_view_text(m.apply_event_stream(ticks[1:],previous=old_by_text_delta)));");a="old_by_text={e['text']:e for e in ticks[0]['events']};";assert s.count(a)==1;s=s.replace(a,"old_by_text={e['text']:e for e in ticks[0]['events']};old_by_text_delta=m.apply_event_stream(ticks[:1])['screen'];");p.write_text(s,encoding='utf8')

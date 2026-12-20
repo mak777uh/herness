@@ -1,0 +1,6 @@
+ReadTool .env: '[stderr]\nsecret path denied'
+GrepTool 'secret' (glob=*): '(совпадений нет)'
+GrepTool reads .env? False | reads credentials.yaml? False
+GrepTool max_results=100000 -> lines: 121
+clamp_max_bytes(10**12): 1000000 | webfetch.MAX_FETCH_BYTES present: True | server cap: 1000000
+ToolRouter passes model max_bytes to webfetch.fetch: 1000000
