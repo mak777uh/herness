@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:36:08Z",
+"updated_at": "2026-12-20T03:45:24Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17542,26 +17542,50 @@
 "kind": "research",
 "goal": "From T-608 PARTIAL (large Consolas20 exact Save 5/5; small10 fragile; in-place tk scaling no pixel change; fresh 2x not validated) and T-600 PASS: quantify reliability on OUR OWN Tk window only (never external desktop): large-label/button at sizes 16/20/24, fonts Segoe UI/Consolas/Times light+dark, N=20 independent runs each, PSM 7 vs 10, eng only; compute exact raw string rate, raw CER/ms median (use tools/av_ocr_metrics.py); optionally test char whitelist for Save; report honest success rates table and Wilson CI for the large case; verify no lingering tesseract/helper processes; save summary JSON + PNG sample; docs/nexus/AV-OCR-ROBUST-R0.md; tools/av_ocr_robust.py. If repeat too expensive (>15 min) cap configs and say so. Temp env reuse av_ocr_env.py/T-592. No runtime claim. Commit+push after green, record-result/worklist.",
 "acceptance": "tests/logs evidence; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 940,
 "created_at": "2026-12-20T03:28:01Z",
 "claimed_at": "2026-12-20T03:28:02Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:37:43Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-610-evidence/tests.log",
+"rc": 0,
+"sha256": "47582c0409072661ddec95b9ec33d89485bafd240ba4d477dce7f51b8e6ea6bf"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-ROBUST-R0.md",
+"sha256": "658c10dad3039cf8da26b115f6d3f60c7af5b2732c29c82c980efac15e6640f1"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-610-evidence/T-610-robust-evidence.zip",
+"sha256": "6068e49bc280e398fde79576f29d84486dd23f90c2d619b6dcd14aa1aefcb204"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-610-evidence/process-audit.json",
+"sha256": "a3c5455de9d18bff1362f2a2bd10dd07a1e7c9f56895e1de2ed6179f179daeae"
+}
+],
+"limitations": "Single display/scale/source per font-theme, shared form for sizes, no whitelist, no independent rendered replicates for population CI. Timing native CLI only excludes render/capture. External apps and runtime not tested.",
+"reason": "PASS bounded repeatability. Six self-captured sources, sizes16/20/24, three fonts light/dark, two PSM eng; N20 native CLI invocations each =720 returns. Own20pt captures exact20/20 each both PSM/all fonts/themes, not general claim. Larger16/24 dark capture failures deterministic per source incl extra bars/lowercase; raw metrics preserved. Captures as clusters, Wilson only describes repeated inference on fixed pixels not independently captured UI. Seven evidence tests OK rc0, archive30files. Commit3b490e4b pushed origin main. No lingering real tesseract or current robust helper at audit.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first research/docs; no unrelated UI changes",
-"revision": 1,
+"ui_note": "Only own temporary classic Tk window and its actual printed pixels; no external windows, input or persistent settings modified.",
+"agent_impact": "no",
+"agent_note": "Bounded measurement only; no change to runtime behavior, default capture or execution permissions.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17718,6 +17742,34 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Screen-shell research/mock/capture probe; no changes to main UI runtime",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-615",
+"title": "AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first",
+"kind": "research",
+"goal": "From T-604 PASS (tools/av_uia_tree.py parse agentview.uia-tree.v1 with named nodes) and owner screen-shell addenda (T-612..614; app-agnostic pixel-first core + optional UIA enrichment): implement tools/av_shell_uia_merge.py (pure stdlib): inputs events.jsonl (or list of elements with rect_px, text, eid, source \"ocr\"/\"pixel\") + uia doc (av_uia_tree.load / parse_findings) → merge algorithm: for each UIA node (named, non-Window) compute IoU with pixel elements bbox; if IoU >= threshold (e.g. 0.5) attach uia fields {name, role, automation_id, patterns} to element and prefer UIA name over noisy OCR text where name nonempty (keep ocr_text original for audit); if no matching pixel element create enriched element with source \"uia\" bounds from UIA; never drop elements; report conflicts (ocr text != uia name) as list; returns merged state + stats {matched, added, conflicts}; tests ≥10 (IoU math, exact merge, threshold, no-UIA passes through unchanged, conflict, named Window skipped, deterministic, sample from T-604 evidence matched to synthetic rects); CLI demo: run on a small synthetic event set + T-604 retained artifact → output merged.md/json; docs/nexus/AV-SHELL-UIA-ADAPTER-R0.md (design: enrichment optional, no app-specific code; pixel core unchanged; works without UIA). No runtime capture/input. Commit+push after green; record-result/worklist.",
+"acceptance": "tests rc0 (≥10); report/evidence/result; commit+push; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 980,
+"created_at": "2026-12-20T03:45:23Z",
+"claimed_at": "2026-12-20T03:45:24Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first optional UIA enrichment helper; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
