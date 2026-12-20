@@ -1,0 +1,18 @@
+test_sample_t604_artifact_merges_synthetic_pixels (tests.test_av_shell_uia_merge.ArtifactTests.test_sample_t604_artifact_merges_synthetic_pixels) ... ok
+test_iou_exact_disjoint_partial_and_degenerate (tests.test_av_shell_uia_merge.IouTests.test_iou_exact_disjoint_partial_and_degenerate) ... ok
+test_determinism_repeat_and_deepcopy (tests.test_av_shell_uia_merge.MergeTests.test_determinism_repeat_and_deepcopy) ... ok
+test_exact_match_enriches_in_place_with_uia_fields (tests.test_av_shell_uia_merge.MergeTests.test_exact_match_enriches_in_place_with_uia_fields) ... ok
+test_load_pixels_from_events_jsonl_and_pixels_file (tests.test_av_shell_uia_merge.MergeTests.test_load_pixels_from_events_jsonl_and_pixels_file) ... ok
+test_markdown_and_cli_synthetic_with_artifact (tests.test_av_shell_uia_merge.MergeTests.test_markdown_and_cli_synthetic_with_artifact) ... ok
+test_multiple_conflicts_listed (tests.test_av_shell_uia_merge.MergeTests.test_multiple_conflicts_listed) ... ok
+test_no_uia_passthrough (tests.test_av_shell_uia_merge.MergeTests.test_no_uia_passthrough) ... ok
+test_one_to_one_highest_iou_wins_deterministic (tests.test_av_shell_uia_merge.MergeTests.test_one_to_one_highest_iou_wins_deterministic) ... ok
+test_same_text_no_conflict_still_enriched (tests.test_av_shell_uia_merge.MergeTests.test_same_text_no_conflict_still_enriched) ... ok
+test_threshold_controls_matching (tests.test_av_shell_uia_merge.MergeTests.test_threshold_controls_matching) ... ok
+test_unmatched_node_added_as_uia_element_nothing_dropped (tests.test_av_shell_uia_merge.MergeTests.test_unmatched_node_added_as_uia_element_nothing_dropped) ... ok
+test_window_and_unnamed_nodes_skipped (tests.test_av_shell_uia_merge.MergeTests.test_window_and_unnamed_nodes_skipped) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.222s
+
+OK

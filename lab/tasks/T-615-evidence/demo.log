@@ -1,0 +1,160 @@
+{
+ "schema": "agentview.shell-uia-merged.v1",
+ "source_layer": "pixel+uia",
+ "uia_enabled": true,
+ "threshold": 0.5,
+ "elements": [
+  {
+   "eid": "px-button",
+   "rect_px": [
+    88,
+    161,
+    120,
+    34
+   ],
+   "text": "Save",
+   "source": "ocr",
+   "uia": {
+    "name": "Save",
+    "role": "pane",
+    "automation_id": "413139116",
+    "patterns": [],
+    "role_raw": "Pane",
+    "control_type": "ControlType.Pane",
+    "class_name": "WindowsForms10.BUTTON.app.0.26d0a72_r8_ad1",
+    "bounds": [
+     88.0,
+     161.0,
+     120.0,
+     34.0
+    ],
+    "match_iou": 1.0,
+    "uia_id": "uia-2"
+   },
+   "uia_source_layer": "uia",
+   "uia_match_iou": 1.0,
+   "ocr_text": "Sove"
+  },
+  {
+   "eid": "px-label",
+   "rect_px": [
+    88,
+    115,
+    235,
+    31
+   ],
+   "text": "Export saved. Invoice 2026.",
+   "source": "ocr",
+   "uia": {
+    "name": "Export saved. Invoice 2026.",
+    "role": "pane",
+    "automation_id": "542379366",
+    "patterns": [],
+    "role_raw": "Pane",
+    "control_type": "ControlType.Pane",
+    "class_name": "WindowsForms10.STATIC.app.0.26d0a72_r8_ad1",
+    "bounds": [
+     88.0,
+     115.0,
+     235.0,
+     31.0
+    ],
+    "match_iou": 1.0,
+    "uia_id": "uia-1"
+   },
+   "uia_source_layer": "uia",
+   "uia_match_iou": 1.0,
+   "ocr_text": "Export saved. Inv0ice 2O26."
+  },
+  {
+   "eid": "px-title",
+   "rect_px": [
+    60,
+    60,
+    520,
+    30
+   ],
+   "text": "AV UIA native probe",
+   "source": "ocr"
+  },
+  {
+   "eid": "px-unmatched",
+   "rect_px": [
+    400,
+    400,
+    60,
+    20
+   ],
+   "text": "watermark",
+   "source": "pixel"
+  },
+  {
+   "eid": "px-value",
+   "rect_px": [
+    88,
+    211,
+    240,
+    20
+   ],
+   "text": "typed-value",
+   "source": "ocr",
+   "uia": {
+    "name": "typed-value",
+    "role": "pane",
+    "automation_id": "72362858",
+    "patterns": [],
+    "role_raw": "Pane",
+    "control_type": "ControlType.Pane",
+    "class_name": "WindowsForms10.EDIT.app.0.26d0a72_r8_ad1",
+    "bounds": [
+     88.0,
+     211.0,
+     240.0,
+     20.0
+    ],
+    "match_iou": 1.0,
+    "uia_id": "uia-3"
+   },
+   "uia_source_layer": "uia",
+   "uia_match_iou": 1.0,
+   "ocr_text": "typed-vаlue"
+  }
+ ],
+ "stats": {
+  "matched": 3,
+  "added": 0,
+  "conflicts": 3,
+  "skipped_windows": 1,
+  "skipped_unnamed": 0,
+  "candidates": 3
+ },
+ "conflicts": [
+  {
+   "eid": "px-label",
+   "ocr_text": "Export saved. Inv0ice 2O26.",
+   "uia_name": "Export saved. Invoice 2026.",
+   "uia_id": "uia-1",
+   "iou": 1.0
+  },
+  {
+   "eid": "px-button",
+   "ocr_text": "Sove",
+   "uia_name": "Save",
+   "uia_id": "uia-2",
+   "iou": 1.0
+  },
+  {
+   "eid": "px-value",
+   "ocr_text": "typed-vаlue",
+   "uia_name": "typed-value",
+   "uia_id": "uia-3",
+   "iou": 1.0
+  }
+ ],
+ "skipped": [
+  {
+   "uia_id": "uia-0",
+   "reason": "window"
+  }
+ ]
+}

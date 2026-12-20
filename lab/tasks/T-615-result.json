@@ -1,0 +1,57 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_shell_uia_merge.py pure stdlib optional UIA enrichment of pixel/OCR shell elements: IoU geometry matching (default threshold 0.5, configurable 0.3..0.5), named non-Window UIA nodes matched one-to-one by highest IoU, attach uia{name,role,automation_id,patterns} + uia_source_layer, prefer UIA name over noisy OCR (original in ocr_text, conflict listed), unmatched nodes added as source=uia with bounds, pixel-only elements kept, no UIA -> passthrough; deterministic order-independent deep-copied; CLI --uia/--events/--pixels/--synthetic/--threshold/--out writes merged.json+merged.md. Demo on synthetic pixels + retained T-604 artifact: stats matched 3 added 0 conflicts 3 skipped_windows 1 (Sove->Save, Inv0ice 2O26->Invoice 2026, typed-vаlue->typed-value; px-unmatched kept). 13 offline tests OK x2; docs AV-SHELL-UIA-ADAPTER-R0.",
+  "limitations": "Geometry-only IoU matching (no text similarity; wrong overlap above threshold can steal a match); UIA patterns usually empty on this host (named Panes); synthetic demo pixels are not real OCR; no capture/input/network/runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-615-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "2d4866e14452b6f318f574a5f8e788733ce684643bb2d94180927befb669f3eb"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-615-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "860ae81454e8d56815be0f506d3a025f4a100f470bdea7bab7f0a5847f12149c"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-615-evidence/demo.log",
+      "rc": 0,
+      "sha256": "1b3f9918b5b1318b25e5f2f0d7e51419a521d834f9a867e9b021383be1e7a99d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-615-evidence/merged.json",
+      "sha256": "1b3f9918b5b1318b25e5f2f0d7e51419a521d834f9a867e9b021383be1e7a99d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-615-evidence/merged.md",
+      "sha256": "4044b47e240bd92a2b1223eb014c481ef12d62cc51838d3b1ac92fcda1f62599"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_uia_merge.py",
+      "sha256": "524ad740aa03b9867a666009059bbcd482974e3e99d097b840962815633e09b1"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_uia_merge.py",
+      "sha256": "50bf0e1e98bf9117ce42e7af77dd954e17ef43ae15c28301e895c3343ab225e0"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-UIA-ADAPTER-R0.md",
+      "sha256": "ccd8e99f41bbc9f7cbd3d49dcef81b0125ef97dc7a2e0ccb080fa95518b70c9e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-615-av-shell-uia-merge.md",
+      "sha256": "f4bf6ff4171e1bbab3652ace6156c962837ab60d0e7e2504f64151a30719d328"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-адаптер опционального обогащения shell-элементов из UIA; на поведение агента не влияет."
+}
