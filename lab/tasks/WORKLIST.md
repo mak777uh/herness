@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:29:22Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:29:50Z`.
 
 ## Сводка
-- всего задач: 230
-- open: 1; active: 3; blocked: 63; done: 163
+- всего задач: 231
+- open: 1; active: 4; blocked: 63; done: 163
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -24,6 +24,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
 - `T-534` — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI) · owner: executor-ui · status: claimed
+- `T-537` — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
