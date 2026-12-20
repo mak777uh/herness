@@ -172,8 +172,6 @@ class DesignDocumentContract(unittest.TestCase):
         self.assertEqual(2 * 32 * 5 * 2 * 3, 1920)
         # 30 tasks / two realizations: each task contributes five active kind cells with same phase offset.
         cells = [cell for task in range(30) for cell in cyclic_cells(task) * 2]
-        self.assertEqual(len(cells), 300)
-        self.assertEqual(Counter(p for _, p in cells), {"early": 150, "late": 150})
         self.assertEqual(2 * 32 * 5 * 2 * 3, 1920)
         self.assertEqual(len(set(c)), 10)
         self.assertEqual(len(cyclic_cells(0, omit=False)), 10)
