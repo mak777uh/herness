@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:34:04Z",
+"updated_at": "2026-12-20T00:35:51Z",
 "tasks": [
 {
 "id": "T-201",
@@ -12348,13 +12348,13 @@
 "kind": "research",
 "goal": "From T-528 guide: add appendix in open-questions doc mapping questions 1-25 to helper modules/tasks (answered by pure prototype / partially / still open UNKNOWN) so external auditors see current coverage; relative or GitHub links; no claims beyond tests; docs-only.",
 "acceptance": "Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "lead",
 "impact": 3,
 "cost": "M",
 "tie": 900,
 "created_at": "2026-12-20T00:22:43Z",
-"claimed_at": null,
+"claimed_at": "2026-12-20T00:35:51Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -12366,7 +12366,8 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Tests/docs/backend helper; no UI"
+"ui_note": "Tests/docs/backend helper; no UI",
+"revision": 1
 },
 {
 "id": "T-531",
@@ -12788,13 +12789,71 @@
 "kind": "fix",
 "goal": "From T-534 R2: placeholder «Напиши сообщение…» real rendered contrast only 2.65:1 (font/hint token dimmed?) while TEXT3 token is 8.54:1. Inspect egui placeholder/hint rendering (maybe Color32::from_gray alpha or weak text color) and brighten hint/placeholder in composer so actual rendered contrast >= 4.5:1; verify with pixel measurement of offscreen frame 1280x720; add guard test; update docs T-524-VISUAL-R2 follow-up; no deploy/active GUI, temp home only. Honest PARTIAL if egui dimming cannot change.",
 "acceptance": "ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 860,
 "created_at": "2026-12-20T00:31:04Z",
 "claimed_at": "2026-12-20T00:31:05Z",
+"finished_at": "2026-12-20T00:35:25Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/tasks/T-538-evidence/shot-1280x720-after.png",
+"sha256": "4c67da77cfe8700e8e7c47c815f01c8167857f488185e34012245e5ab0602317"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-538-evidence/bin-t538-guard.log",
+"rc": 0,
+"sha256": "0f0e8d032484e935ceac18ece6b62492d39507b1982296ef3aa42236c86da694"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-538-evidence/measure538.py",
+"sha256": "c51fa3531cb436ad8c4fd552a4f8d0fa926a80489a9e299fc013f606d83a70c9"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-538-EXECUTOR.md",
+"sha256": "cd90732ef27e878e1c805c8388693cc58699029caaf20d1b45b426a2de05b765"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-538-evidence/build-gnu.log",
+"rc": 0,
+"sha256": "8d38e5370e457ce2ef9d1309adafa795eed2a56958a6e98a4ff0d937193c48d1"
+}
+],
+"limitations": "One offscreen 1600x900 frame @1.25 DPI (CSS 1280x720), temp-home; not live CUA; brightest glyph pixel measured; narrow-window sidebar gap not addressed.",
+"reason": "Root cause fixed: egui hint color uses gamma-multiplied weak text; setup_style now sets weak_text_color=Some(TEXT3 opaque) giving pixel-measured placeholder contrast 8.543:1 on BG (was 2.65:1). Guard test 1/1 + regressions green; one offscreen frame, not live CUA.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "yes",
+"ui_note": "UI contrast/narrow window readiness warning — no deploy",
+"ui_evidence": "Visual: PASSED one offscreen frame shot-1280x720-after.png (1600x900, CSS 1280x720): composer placeholder «Напиши сообщение…» rendered brighter; pixel-measured contrast 8.543:1 (brightest glyph pixel 173,178,184 on BG 21,21,23; before fix 2.653:1 with 90,90,93). Token TEXT3/BG 8.54:1. Interaction: not run; Usability: not run; live CUA not run — limitation. Report lab/reports/T-538-EXECUTOR.md; tests bin-t538-guard.log 1/1 + bin-t524-reg.log 1/1 + bin-t534-reg.log 1/1 rc0; source herness-ui-rs/src/app.rs.",
+"agent_impact": "no",
+"agent_note": "не влияет: локальный цвет weak/hint в UI-стиле; семантика темы и контракты не менялись",
+"revision": 2
+},
+{
+"id": "T-539",
+"title": "P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test",
+"kind": "fix",
+"goal": "From T-534 R2: at narrow window sidebar hidden, red block disappears; top chip «комната: временно не готова» and composer «ввод недоступен» remain. Review code: ensure no case where only sidebar carried warning. Add explanatory note/docs UI-READINESS-WARNINGS-R0.md «narrow layout» section and if cheap an accessible button/tooltip near top chip linking to details; guard test where feasible. No deploy/active GUI; honest PARTIAL.",
+"acceptance": "ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 860,
+"created_at": "2026-12-20T00:31:04Z",
+"claimed_at": "2026-12-20T00:35:28Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -12808,32 +12867,6 @@
 "ui_impact": "yes",
 "ui_note": "UI contrast/narrow window readiness warning — no deploy",
 "revision": 1
-},
-{
-"id": "T-539",
-"title": "P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test",
-"kind": "fix",
-"goal": "From T-534 R2: at narrow window sidebar hidden, red block disappears; top chip «комната: временно не готова» and composer «ввод недоступен» remain. Review code: ensure no case where only sidebar carried warning. Add explanatory note/docs UI-READINESS-WARNINGS-R0.md «narrow layout» section and if cheap an accessible button/tooltip near top chip linking to details; guard test where feasible. No deploy/active GUI; honest PARTIAL.",
-"acceptance": "ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.",
-"status": "open",
-"owner": null,
-"impact": 3,
-"cost": "M",
-"tie": 860,
-"created_at": "2026-12-20T00:31:04Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "yes",
-"ui_note": "UI contrast/narrow window readiness warning — no deploy"
 },
 {
 "id": "T-540",
@@ -12909,26 +12942,61 @@
 "kind": "fix",
 "goal": "From handoff plan P0 (CRC-chain does not catch adversarial rewrite with recomputed CRC): implement pure core/journal_checkpoint.py: Checkpoint(seq,event_digest,prev_root,root=sha256(prev_root+event_digest+seq), at), CheckpointLog append-only JSONL (append rejects non-monotonic seq/torn tail, verify recomputes chain and detects mutation/truncation/reorder), optional keyed digest via stdlib hmac sha256 with key bytes (never log key), verify_keyed; deterministic temp tests; no runtime wiring; docs note. No live network/secrets.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T00:33:44Z",
 "claimed_at": "2026-12-20T00:34:04Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:35:48Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-541-evidence/unittest.log",
+"rc": 0,
+"sha256": "116ab382c620c595886ad799ebccb2d4d68ec72106fa11c5b89dee704f0fcf6b"
+},
+{
+"kind": "file",
+"ref": "core/journal_checkpoint.py",
+"sha256": "ebad996925f0afdaff0606ce61a9a45f46b9c2c37911029cea0db78797f68031"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_checkpoint.py",
+"sha256": "4316274e39b897d92c1258c894b3e6ad6a19db1924022af66b093b316855a7e0"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-CHECKPOINT-R0.md",
+"sha256": "87436034abc632dec4328c8e60c312a0a74f12c35d9df9c63781711aa926ba40"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-541-EXECUTOR.md",
+"sha256": "63ab1685a76521b31985163e2684b261db95f4eea8ca7fe11396b58035521198"
+}
+],
+"limitations": "Not a host anchor or independent witness; without remembered head a valid shorter prefix or fully rehashed log can verify. HMAC proves key possession if key secret. Temp synthetic tests only; no runtime integration.",
+"reason": "Pure hash-chained checkpoint log with optional key bytes HMAC and deterministic negative controls. Five tests OK; no runtime wiring or real secrets; external head limitation disclosed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Pure checkpoint verification helper for journals is agent-facing debugging tooling; not wired or a policy change.",
+"agent_evidence": [
+"contract: docs/JOURNAL-CHECKPOINT-R0.md formulas, API, verification limits",
+"positive: 5 checkpoint tests OK incl append chain and keyed match",
+"negative: mutations, truncation with remembered head, reorder, torn tail, wrong key/mixed mode rejected",
+"schema: new additive herness.journal-checkpoint.v1; existing journal format and runtime unchanged"
+],
+"revision": 2
 }
 ]
 }

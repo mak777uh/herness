@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:34:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:35:48Z`.
 
 ## Сводка
 - всего задач: 235
-- open: 2; active: 4; blocked: 63; done: 166
+- open: 1; active: 3; blocked: 63; done: 168
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,15 +18,12 @@
 
 - `T-530` · impact 3 · M · tie 900 — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
   - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
-- `T-539` · impact 3 · M · tie 860 — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test
-  - acceptance: ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
-- `T-538` — P1 ui: fix placeholder hint readability — real pixel contrast 2.65:1 below AA (TEXT3 #ADB2B8 on BG but rendered pixels 90,90,93 on 21,21,23); brighten placeholder hint text token/color in herness-ui-rs so rendered contrast >= 4.5:1, pixel-check via screenshot, keep theme palette semantics; add test + frame evidence; no deploy/active GUI · owner: executor-ui · status: claimed
-- `T-541` — P1 code: pure journal checkpoint digest chain helper core/journal_checkpoint.py — tamper-evident hash chain (leaf digest + prev root + optional HMAC owner-key) with verification and tests; no runtime change · owner: executor-code · status: claimed
+- `T-539` — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -159,6 +156,8 @@
 
 ## Закрытые (последние)
 
+- `T-541` — PASS · 2026-12-20T00:35:48Z — P1 code: pure journal checkpoint digest chain helper core/journal_checkpoint.py — tamper-evident hash chain (leaf digest + prev root + optional HMAC owner-key) with verification and tests; no runtime change
+- `T-538` — PARTIAL · 2026-12-20T00:35:25Z — P1 ui: fix placeholder hint readability — real pixel contrast 2.65:1 below AA (TEXT3 #ADB2B8 on BG but rendered pixels 90,90,93 on 21,21,23); brighten placeholder hint text token/color in herness-ui-rs so rendered contrast >= 4.5:1, pixel-check via screenshot, keep theme palette semantics; add test + frame evidence; no deploy/active GUI
 - `T-540` — PASS · 2026-12-20T00:32:53Z — P1 code: docs index — link offline bridge checks runner and web helper status guide in README or NETWORK-SEARCH-R0
 - `T-534` — PARTIAL · 2026-12-20T00:30:41Z — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI)
 - `T-537` — PASS · 2026-12-20T00:30:30Z — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes
@@ -177,8 +176,6 @@
 - `T-520` — PASS · 2026-12-20T00:17:40Z — P1 NETWORK-SEARCH follow-up: wire pure helpers into a read-only facade core/web_search_facade.py (fetch backend + budget + normalize + egress policy + privacy scrub; typed refused errors) with offline fake-backend tests
 - `T-521` — PASS · 2026-12-20T00:17:22Z — P1 NETWORK-SEARCH follow-up: real CLI for core/network_bridge.py (bin/network_bridge_cli.py) — explicit --allow-host, --url, --agent-id/--task-id, default live disabled; JSON output; tests with fake fetcher
 - `T-485` — PARTIAL · 2026-12-20T00:08:05Z — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
-- `T-502` — PASS · 2026-12-20T00:04:51Z — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
-- `T-498` — PARTIAL · 2026-12-20T00:04:10Z — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
 
 ## Stuck-guard
 

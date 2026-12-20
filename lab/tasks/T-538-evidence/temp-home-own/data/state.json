@@ -1,0 +1,66 @@
+{
+  "version": 2,
+  "settings": {
+    "root": "C:\\111\\herness\\lab\\tasks\\T-538-evidence\\temp-home-own\\root",
+    "model": "deepseek-v4.1-flash-1214",
+    "reasoning_effort": "high",
+    "bridge_port": 8790,
+    "upstream": "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1/chat/completions",
+    "max_goal_rounds": 5,
+    "usage": "compact",
+    "reduce_motion": false,
+    "text_scale": 100,
+    "auto_minimize": false,
+    "completion_notify": false,
+    "sidebar_open": true,
+    "sidebar_drawer_open": false
+  },
+  "cells": [
+    {
+      "id": "main",
+      "name": "Главная",
+      "role": "lead",
+      "parent": null,
+      "created_at": "2026-12-20T03:35:46"
+    }
+  ],
+  "active_cell": "main",
+  "sessions": [
+    {
+      "id": "main-default",
+      "cell_id": "main",
+      "title": "Главная",
+      "created_at": "2026-12-20T03:35:46",
+      "updated_at": "2026-12-20T03:35:46",
+      "file": "@root-history",
+      "goal": null,
+      "archived": false
+    }
+  ],
+  "active_sessions": {
+    "main": "main-default"
+  },
+  "schedules": [],
+  "continuous": {
+    "enabled": false,
+    "max_rounds": 10,
+    "max_wall_time_s": 1800,
+    "max_consecutive_failures": 3,
+    "rounds": 0,
+    "failures": 0,
+    "started_at": 0.0,
+    "blocked_reason": null,
+    "cooldown_until": 0.0
+  },
+  "attention": {
+    "focus_losses_auto_off": 1,
+    "restore_cycles_auto_off": 1,
+    "focus_losses_auto_on": 0,
+    "restore_cycles_auto_on": 0,
+    "auto_minimize_actions": 0,
+    "completion_requested": 0,
+    "completion_delivered": 0,
+    "completion_suppressed": 0,
+    "completion_skipped_opt_out": 0
+  }
+}

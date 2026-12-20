@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "source": "DSH profile / Alibaba Token Plan personal (Singapore); неизвестные окна — null, показывать «—»",
+  "models": [
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "context_window": 1000000,
+      "max_output": 393216,
+      "vision": true,
+      "source": "DSH profile cordis.patch.yml (qwen-token-plan-individual, 15.12.2026)"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "context_window": 1000000,
+      "max_output": 393216,
+      "vision": true,
+      "source": "DSH profile cordis.patch.yml (qwen-token-plan-individual, 15.12.2026)"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    },
+    {
+      "id": "qwen3.8-max",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    },
+    {
+      "id": "qwen3.8-flash",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    },
+    {
+      "id": "qwen3.7-plus",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    },
+    {
+      "id": "qwen3.6-flash",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    },
+    {
+      "id": "qwen4-max",
+      "context_window": null,
+      "max_output": null,
+      "vision": null,
+      "source": null
+    }
+  ]
+}
