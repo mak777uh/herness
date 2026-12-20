@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T01:24:10Z",
+"updated_at": "2026-12-20T01:26:46Z",
 "tasks": [
 {
 "id": "T-201",
@@ -14341,13 +14341,13 @@
 "kind": "fix",
 "goal": "Make AGENT-VIEW plain explainer discoverable: add a short \"С чего начать\" section at top of docs/nexus/AGENT-VIEW-PLAIN-RU.md linking docs/nexus/AGENT-VIEW-TASK-SPEC.md, NEXUS-01-BENCHMARK-DESIGN.md, NEXUS-02-SKETCH.md, docs/nexus/AUDIT-01.md; optionally add ONE plain-Russian sentence with link to AGENT-VIEW-PLAIN-RU.md in README.md near the «Сетевой поиск» section (do NOT alter numbers block or other text); run bin/readme_check.py + bin/readme_readability.py rc0; evidence/report; no code/deploy.",
 "acceptance": "docs only; readme guards rc0 if README touched; links valid; no code/deploy.",
-"status": "open",
-"owner": null,
+"status": "claimed",
+"owner": "executor-code",
 "impact": 3,
 "cost": "S",
 "tie": 850,
 "created_at": "2026-12-20T01:24:34Z",
-"claimed_at": null,
+"claimed_at": "2026-12-20T01:26:46Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -14359,7 +14359,8 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Docs-only plain Russian pointer; no UI"
+"ui_note": "Docs-only plain Russian pointer; no UI",
+"revision": 1
 }
 ]
 }
