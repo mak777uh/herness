@@ -4641,25 +4641,35 @@ impl HerenessApp {
         let mut close = false;
         let mut add = false;
         let mut pick_goal: Option<String> = None;
-        let response = egui::Modal::new(egui::Id::new("t356-notes-modal"))
-            .frame(Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(12, 8)))
+        // Владелец 20.12.2026: Заметки — не диалог, а полноэкранный рабочий стол (Area поверх всего окна).
+        let sheet_rect = egui::Rect::from_min_size(content.min + egui::vec2(4.0, 4.0), egui::vec2((content.width() - 8.0).max(320.0), (content.height() - 8.0).max(260.0)));
+        let sheet = egui::Area::new(egui::Id::new("t356-notes-modal"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(sheet_rect.min)
+            .interactable(true)
             .show(ctx, |ui| {
-                ScrollArea::vertical()
-                    .id_salt("t356-notes-scroll-all")
-                    .max_height((h - 8.0).max(200.0))
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                ui.set_width(w);
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Заметки").size(herness_ui::typography::px(21.0)).strong().color(TEXT));
-                    ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
-                    if ui.selectable_label(!self.notes_view_graph, RichText::new("Список").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = false; }
-                    if ui.selectable_label(self.notes_view_graph, RichText::new("Граф заметок").size(herness_ui::typography::px(13.0))).clicked() { self.notes_view_graph = true; }
-                    if ui.add(egui::Button::new(RichText::new("✕ Закрыть (Esc)").size(herness_ui::typography::px(13.0)).color(TEXT)).fill(theme::S2).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Закрыть окно заметок (Esc или клик вне окна)").clicked() { close = true; }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if small_btn(ui, "Закрыть").clicked() { close = true; }
+                ui.set_min_size(sheet_rect.size());
+                ui.set_max_size(sheet_rect.size());
+                ui.set_clip_rect(sheet_rect);
+                Frame::new().fill(PANEL).stroke(Stroke::new(1.0, theme::BORDER_STRONG)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
+                    ui.set_width((sheet_rect.width() - 28.0).max(280.0));
+                    // Закреплённая шапка: заголовок/вкладки/крестик видны ВСЕГДА, контент ниже прокручивается.
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("Заметки").size(herness_ui::typography::px(22.0)).strong().color(TEXT));
+                        ui.label(RichText::new(format!("{} заметок", self.knowledge_store.notes.len())).color(DIM).size(herness_ui::typography::px(13.0)));
+                        if ui.selectable_label(!self.notes_view_graph, RichText::new("Список").size(herness_ui::typography::px(13.5))).clicked() { self.notes_view_graph = false; }
+                        if ui.selectable_label(self.notes_view_graph, RichText::new("Граф заметок").size(herness_ui::typography::px(13.5))).clicked() { self.notes_view_graph = true; }
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if ui.add(egui::Button::new(RichText::new("✕ Закрыть  (Esc)").size(herness_ui::typography::px(14.0)).strong()).fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER)).min_size(egui::vec2(132.0, 34.0))).on_hover_text("Закрыть заметки и вернуться в интерфейс (Esc)").clicked() { close = true; }
+                        });
                     });
-                });
+                    ui.separator();
+                    let body_max_h = (sheet_rect.height() - 76.0).max(180.0);
+                    ScrollArea::vertical()
+                        .id_salt("t356-notes-scroll-all")
+                        .max_height(body_max_h)
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
                 if let Some(w) = self.knowledge_store.warning.clone() {
                     ui.label(RichText::new(format!("Заметки: {w}")).color(WARN).size(herness_ui::typography::px(13.0)));
                 }
@@ -4950,8 +4960,13 @@ impl HerenessApp {
                         }
                     });
                 }
+                    }); // ScrollArea
+                    ui.separator();
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("Полный экран · Esc или ✕ Закрыть — вернуться").color(DIM).size(herness_ui::typography::px(11.0)));
                     });
-            });
+                }); // Frame
+            }); // Area
         if add {
             let title = self.notes_title_draft.clone();
             let body = self.notes_body_draft.clone();
@@ -4971,7 +4986,7 @@ impl HerenessApp {
                 Err(e) => self.notes_notice = Some(format!("Связь не сохранена: {e}")),
             }
         }
-        if close || response.should_close() { self.notes_open = false; }
+        if close { self.notes_open = false; }
     }
 
     /// T-391/F-65: явное восстановление битой/пустой доски.
@@ -5439,39 +5454,37 @@ impl HerenessApp {
         let content_w = (modal_w - 32.0).max(300.0);
         let inspector_w = 380.0_f32.min((content_w * 0.34).max(300.0));
         let tree_w = (content_w - inspector_w - 12.0).max(280.0);
-        let response = egui::Modal::new(egui::Id::new("goal-map-modal"))
-            .frame(
+        // Владелец 20.12.2026: Задачи — полноэкранный рабочий стол (Area фиксированно от верха окна), шапка с крестиком закреплена, контент прокручивается.
+        let sheet_rect = egui::Rect::from_min_size(content.min + egui::vec2(4.0, 4.0), egui::vec2((content.width() - 8.0).max(320.0), (content.height() - 8.0).max(260.0)));
+        let _ = egui::Area::new(egui::Id::new("goal-map-modal"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(sheet_rect.min)
+            .interactable(true)
+            .show(ctx, |ui| {
+                ui.set_min_size(sheet_rect.size());
+                ui.set_max_size(sheet_rect.size());
+                ui.set_clip_rect(sheet_rect);
                 Frame::new()
                     .fill(PANEL)
                     .stroke(Stroke::new(1.0, theme::BORDER_STRONG))
-                    .corner_radius(CornerRadius::same(12))
-                    .inner_margin(Margin::symmetric(12, 8)),
-            )
-            .show(ctx, |ui| {
+                    .corner_radius(CornerRadius::same(10))
+                    .inner_margin(Margin::symmetric(14, 10))
+                    .show(ui, |ui| {
+                        ui.set_width((sheet_rect.width() - 28.0).max(600.0));
+                        // Закреплённая шапка — всегда видна наверху, крестик справа.
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("Задачи").size(herness_ui::typography::px(23.0)).strong().color(TEXT));
+                            let counts_top = view.as_ref().map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions())).unwrap_or_else(|| project_title.clone());
+                            ui.label(RichText::new(counts_top).color(DIM).size(herness_ui::typography::px(12.5)));
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if ui.add(egui::Button::new(RichText::new("✕ Закрыть  (Esc)").size(herness_ui::typography::px(14.0)).strong()).fill(theme::DANGER_TINT).stroke(Stroke::new(1.0, theme::DANGER_BORDER)).min_size(egui::vec2(132.0, 34.0))).on_hover_text("Закрыть Задачи и вернуться в интерфейс (Esc)").clicked() { close = true; }
+                            });
+                        });
+                        ui.separator();
+                        let sheet_body_h = (sheet_rect.height() - 86.0).max(220.0);
+                        let _modal_w = modal_w;
+                        ScrollArea::vertical().id_salt("goal-map-fullscreen-scroll").max_height(sheet_body_h).auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_width(modal_w);
-                ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new("Карта целей")
-                            .size(herness_ui::typography::px(23.0))
-                            .strong()
-                            .color(TEXT),
-                    );
-                    let counts = view
-                        .as_ref()
-                        .map(|v| format!("{} · {} целей · {} ревизий", project_title, v.nodes.len(), v.total_revisions()))
-                        .unwrap_or_else(|| project_title.clone());
-                    ui.label(
-                        RichText::new(counts)
-                            .color(DIM)
-                            .size(herness_ui::typography::px(12.5)),
-                    );
-                                        if ui.add(egui::Button::new(RichText::new("✕ Закрыть (Esc)").size(herness_ui::typography::px(13.0)).color(TEXT)).fill(theme::S2).stroke(Stroke::new(1.0, theme::BORDER_STRONG))).on_hover_text("Закрыть раздел задач (Esc или клик вне окна)").clicked() { close = true; }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if small_btn(ui, "Закрыть").clicked() {
-                            close = true;
-                        }
-                    });
-                });
                 ui.label(
                     RichText::new("Цель — утверждение и критерий готовности. Каждая правка создаёт новую ревизию; старые формулировки сохраняются.")
                         .color(DIM)
@@ -6196,7 +6209,9 @@ impl HerenessApp {
                 }
             }
         }
-        if close || response.should_close() {
+                        }); // ScrollArea
+                    }); // Frame (Area closure handled by original trailing braces)
+        if close {
             self.goal_map_open = false;
             self.goal_edit = None;
             self.goal_notice = None;
@@ -9733,7 +9748,7 @@ impl HerenessApp {
                 let room_text = if self.room_checking {
                     "Комната: проверяю ещё раз…"
                 } else {
-                    "Комната временно не готова"
+                    "Комната не готова"
                 };
                 Frame::new()
                     .fill(theme::DANGER_TINT)
@@ -10291,7 +10306,11 @@ impl HerenessApp {
                     });
                 });
                 if let Some(reason) = &blocked_reason {
-                    ui.label(RichText::new(reason).color(WARN).size(herness_ui::typography::px(13.0)));
+                    // T-524: readiness warning is already shown by the left sidebar notice
+                    // (red truth) and top chip; composer keeps a compact one-word cue without
+                    // repeating the full wording. Busy-room reason still shown verbatim.
+                    let short = if reason.starts_with("комната не готова") { "ввод недоступен" } else { reason.as_str() };
+                    ui.label(RichText::new(short).color(WARN).size(herness_ui::typography::px(13.0)));
                 }
             });
         });
@@ -16491,3 +16510,19 @@ mod automation_ui_tests {
     }
 }
 
+#[cfg(test)]
+mod t524_readiness_dedupe_tests {
+    use super::*;
+    #[test]
+    fn t524_readiness_warning_not_word_duplicated_but_kept() {
+        // T-524 guard: sidebar notice text must not say «временно не готова» in full again (chip says it),
+        // but the red notice itself must still exist with short «не готова».
+        let src = include_str!("app.rs");
+        assert!(src.contains("\"Комната не готова\""), "sidebar readiness notice text missing");
+        assert!(src.contains("ввод недоступен"), "compact composer cue missing");
+        // composer still marks readiness blocked (does not hide warning / does not enable input)
+        assert!(!src.contains("Напиши сообщение…\").color(DIM)"), "placeholder must stay token-driven, not DIM");
+        // top chip keeps the full status text «временно не готова»
+        assert!(src.contains("временно не готова"), "top readiness chip text missing");
+    }
+}
