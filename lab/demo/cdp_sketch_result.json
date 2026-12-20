@@ -1,0 +1,27 @@
+{
+ "stats": {
+  "dario:contour": [
+   165,
+   153,
+   4
+  ],
+  "dario:hatch": [
+   318,
+   636,
+   86
+  ],
+  "horse:contour": [
+   188,
+   700,
+   1
+  ],
+  "horse:hatch": [
+   0,
+   328,
+   6
+  ]
+ },
+ "ink_px": 447780,
+ "time_s": 128.3,
+ "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\cdp_sketch_final.png"
+}

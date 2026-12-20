@@ -1,0 +1,19 @@
+{
+ "subjects": {
+  "dario": {
+   "strokes": 322,
+   "ok": 173,
+   "fail": 0,
+   "skipped": 149
+  },
+  "horse": {
+   "strokes": 1621,
+   "ok": 333,
+   "fail": 0,
+   "skipped": 1288
+  }
+ },
+ "ink_px": 253478,
+ "time_s": 87.5,
+ "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\cdp_scene2_final.png"
+}
