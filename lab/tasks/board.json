@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:15:26Z",
+"updated_at": "2026-12-20T00:16:19Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11821,6 +11821,33 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI"
+},
+{
+"id": "T-524",
+"title": "P2 UI follow-up (executor-ui): readiness warning consolidation + placeholder contrast check in herness-ui-rs theme tokens",
+"kind": "fix",
+"goal": "Lead read-only visual observation of offscreen screenshot ui-home-side-round40.png: room-not-ready shown 3 times (sidebar red block, top chip, composer orange line) and placeholder looks low contrast. Additive UI work: in herness-ui-rs add helper/theme contrast unit test for placeholder text using existing theme blend_over tokens, and document in docs/UI-READINESS-WARNINGS-R0.md single primary banner + compact chip; if feasible additive small change reducing duplicate readiness wording WITHOUT hiding warning (keep red truth) + guard test; no deploy/active GUI touches; honest PARTIAL if cargo needs GNU/MSVC.",
+"acceptance": "Evidence/docs; additive guard tests; no deploy, no weakened warnings; honest PARTIAL if cargo cannot run.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 920,
+"created_at": "2026-12-20T00:16:19Z",
+"claimed_at": "2026-12-20T00:16:19Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "UI helper/test/docs only; no active deploy",
+"revision": 1
 }
 ]
 }

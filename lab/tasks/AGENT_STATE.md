@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:15:26Z`; задач: 217; open: 2; active: 3; blocked: 63; done: 149; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:16:19Z`; задач: 218; open: 2; active: 4; blocked: 63; done: 149; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-522` — P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests
@@ -12,6 +12,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-520` — P1 NETWORK-SEARCH follow-up: wire pure helpers into a read-only facade core/web_search_facade.py (fetch backend + budget + normalize + egress policy + privacy scrub; typed refused errors) with offline fake-backend tests (owner: executor-research)
 - `T-521` — P1 NETWORK-SEARCH follow-up: real CLI for core/network_bridge.py (bin/network_bridge_cli.py) — explicit --allow-host, --url, --agent-id/--task-id, default live disabled; JSON output; tests with fake fetcher (owner: executor-code)
+- `T-524` — P2 UI follow-up (executor-ui): readiness warning consolidation + placeholder contrast check in herness-ui-rs theme tokens (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
