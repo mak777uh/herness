@@ -148,7 +148,8 @@ def _kb():
                     ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
 
     class U(ctypes.Union):
-        _fields_ = [("ki", KI)]
+        _fields_ = [("ki", KI),
+                    ("_pad", ctypes.c_byte * 32)]  # INPUT union = 32B на x64
 
     class INP(ctypes.Structure):
         _fields_ = [("type", ctypes.c_ulong), ("union", U)]

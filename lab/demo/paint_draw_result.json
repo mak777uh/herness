@@ -1,0 +1,15 @@
+{
+ "verdict": "PASS",
+ "draw_ms": 1952.8,
+ "moves": 116,
+ "region": [
+  575,
+  279,
+  959,
+  663
+ ],
+ "ink_before": 404,
+ "ink_after": 1527,
+ "ink_delta": 1123,
+ "window": "Без имени - Paint"
+}
