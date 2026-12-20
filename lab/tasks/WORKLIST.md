@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:59:20Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:11:53Z`.
 
 ## Сводка
 - всего задач: 271
-- open: 0; active: 4; blocked: 63; done: 204
+- open: 0; active: 2; blocked: 63; done: 206
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,8 +20,6 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged · owner: executor-code · status: claimed
-- `T-574` — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline · owner: executor-ui · status: claimed
-- `T-577` — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +152,8 @@
 
 ## Закрытые (последние)
 
+- `T-577` — PARTIAL · 2026-12-20T02:11:53Z — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits
+- `T-574` — PARTIAL · 2026-12-20T02:11:22Z — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline
 - `T-575` — PASS · 2026-12-20T01:59:20Z — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests
 - `T-572` — PASS · 2026-12-20T01:59:19Z — AV-R3-02 (P0 code): temp fixture-app with exact inventory + ghost transitions + Independent Finish Gate on one CSV→XLSX→verify pass (Phase0-ready)
 - `T-566` — PASS · 2026-12-20T01:59:18Z — AV-R3-01 (P0 outcome core): Task Contract agentview.task.v1 + Task State Ledger + Independent Finish Gate + receipts (pure stdlib, tests only)
@@ -172,8 +172,6 @@
 - `T-564` — PARTIAL · 2026-12-20T01:24:04Z — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code
 - `T-559` — PARTIAL · 2026-12-20T01:21:20Z — P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy
 - `T-558` — PASS · 2026-12-20T01:20:21Z — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution
-- `T-556` — PASS · 2026-12-20T01:19:02Z — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns
-- `T-555` — PASS · 2026-12-20T01:18:54Z — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop
 
 ## Stuck-guard
 
