@@ -1,0 +1,14 @@
+{
+  "task": "T-562",
+  "verdict": "PARTIAL",
+  "av4_acceptance": "NOT_SIGNED_OFF",
+  "evidence_level": "S0",
+  "av0_source": {"commit": "9dc9705b", "sha256": "a3e8cfaaf8df776bc3168aa06530e720b37aa6b163e0cd509fdd61ccd394610c"},
+  "scope": "Reference AV-4 synthetic fixture design, independent oracle tests (work in progress) and bounded actual AV-0 probes; no live desktop, network, browser, provider, CLI or AV-1.",
+  "independent_suite": {"command": "python -B -m unittest tests.test_agent_view_verification -v", "ran": 15, "ok": 2, "failures": 7, "errors": 6, "rc": 1, "status": "RED, incomplete repair; final pre-commit log is lab/tasks/T-562-evidence/unittest.log", "note": "Failures may reflect known in-test fixture semantics; do not interpret as 13 product bugs."},
+  "author_baseline": {"command": "python -B -m unittest tests.test_agent_view -v", "ran": 35, "passed": 35, "rc": 0, "log": "lab/tasks/T-562-evidence/av0-baseline.log"},
+  "actual_probe": {"log": "lab/tasks/T-562-evidence/av0-probes.log", "rc": 0, "checks": ["0x0 window accepted with positive nodes", "negative/fractional node dims normalized to zero", "masked password node present; synthetic sentinel strings absent", "offscreen parent filtered, nested child reported as root", "explicit stale snapshot preserves observed evidence and 1.0 confidence", "TTL expiry boundary correct; diff(None) unavailable without gone", "normal removal yields gone deltas"]},
+  "sample": {"path": "docs/nexus/agent-view-sample.json", "plain_synthetic": true, "nodes": 20, "deltas": 3, "unknowns": 1, "windows": 2, "comment": "Hand-authored sample, not product output. First test of sample still red; counts JSON-visible, primary scene remains one window plus auxiliary window metadata."},
+  "metrics": "Synthetic 1280x720 RGB PNG (1280*720*3 bytes raw) by stdlib zlib; not rendered/captured OS window. Byte/JPEG/PNG vs JSON measure only, mock timing only; no token, provider cost, UIA latency or completeness conclusion. The PNG/size measurements are in the oracle suite and currently fail/error in that suite; no live table claimed.",
+  "limitations": ["Author AV-0 appeared in-progress, so this is an early probe at captured hash rather than stable acceptance review.", "Independent oracle suite red, its fixes deferred; no AV-0 implementation edits, no AV-1 claims.", "Stale/zero-window/offscreen controls conflict with proposed accept expectations; author must triage intended contract vs defect without waiving the independent failures.", "No QF or owner authority change."]
+}

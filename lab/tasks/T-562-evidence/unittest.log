@@ -1,0 +1,124 @@
+test_0x0_and_inverted_windows_fail_without_fabricated_scenes (tests.test_agent_view_verification.AgentViewVerification.test_0x0_and_inverted_windows_fail_without_fabricated_scenes) ... ok
+test_canonical_size_time_independent_reordered_sibling_determinism_and_no_spurious_delta (tests.test_agent_view_verification.AgentViewVerification.test_canonical_size_time_independent_reordered_sibling_determinism_and_no_spurious_delta) ... ok
+test_empty_nonpassword_no_value_presence_in_serialization (tests.test_agent_view_verification.AgentViewVerification.test_empty_nonpassword_no_value_presence_in_serialization) ... ok
+test_empty_tree_and_missing_bounds_do_not_make_fabricated_nodes (tests.test_agent_view_verification.AgentViewVerification.test_empty_tree_and_missing_bounds_do_not_make_fabricated_nodes) ... FAIL
+test_explicit_twenty_pair_staircase_all_gone_counts_without_silence (tests.test_agent_view_verification.AgentViewVerification.test_explicit_twenty_pair_staircase_all_gone_counts_without_silence) ... ok
+test_hidden_change_is_not_a_gone_event_however_new_scene_hash_changes (tests.test_agent_view_verification.AgentViewVerification.test_hidden_change_is_not_a_gone_event_however_new_scene_hash_changes) ... ok
+test_mock_latency_counts_construction_only_and_measurements_are_positive (tests.test_agent_view_verification.AgentViewVerification.test_mock_latency_counts_construction_only_and_measurements_are_positive) ... ok
+test_password_hidden_nested_and_empty_fields_never_leak_or_reparent_normally (tests.test_agent_view_verification.AgentViewVerification.test_password_hidden_nested_and_empty_fields_never_leak_or_reparent_normally) ... FAIL
+test_png_1280_720_real_deflate_bytes_and_crcs_with_temp_write (tests.test_agent_view_verification.AgentViewVerification.test_png_1280_720_real_deflate_bytes_and_crcs_with_temp_write) ... ERROR
+test_removed_node_without_event_produces_gone_not_silent (tests.test_agent_view_verification.AgentViewVerification.test_removed_node_without_event_produces_gone_not_silent) ... FAIL
+test_sample_is_explicit_synthetic_schema_with_two_windows_twenty_nodes_three_deltas_one_unknown (tests.test_agent_view_verification.AgentViewVerification.test_sample_is_explicit_synthetic_schema_with_two_windows_twenty_nodes_three_deltas_one_unknown) ... ERROR
+test_three_observable_scene_transitions_and_reordered_observation_type_error (tests.test_agent_view_verification.AgentViewVerification.test_three_observable_scene_transitions_and_reordered_observation_type_error) ... FAIL
+test_ttl_boundary_plus_failure_cache_preserves_history_with_no_gone (tests.test_agent_view_verification.AgentViewVerification.test_ttl_boundary_plus_failure_cache_preserves_history_with_no_gone) ... ERROR
+test_unavailable_new_window_is_typed_not_an_invented_empty_scene (tests.test_agent_view_verification.AgentViewVerification.test_unavailable_new_window_is_typed_not_an_invented_empty_scene) ... ERROR
+test_untrusted_unknown_prediction_inferred_and_proved_never_promoted (tests.test_agent_view_verification.AgentViewVerification.test_untrusted_unknown_prediction_inferred_and_proved_never_promoted) ... ERROR
+
+======================================================================
+ERROR: test_png_1280_720_real_deflate_bytes_and_crcs_with_temp_write (tests.test_agent_view_verification.AgentViewVerification.test_png_1280_720_real_deflate_bytes_and_crcs_with_temp_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 498, in test_png_1280_720_real_deflate_bytes_and_crcs_with_temp_write
+    self.assertEqual((len(raw), DISPLAY), (1280 * 720 * 3, DISPLAY))
+                      ~~~^^^^^
+TypeError: object of type 'int' has no len()
+
+======================================================================
+ERROR: test_sample_is_explicit_synthetic_schema_with_two_windows_twenty_nodes_three_deltas_one_unknown (tests.test_agent_view_verification.AgentViewVerification.test_sample_is_explicit_synthetic_schema_with_two_windows_twenty_nodes_three_deltas_one_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 324, in test_sample_is_explicit_synthetic_schema_with_two_windows_twenty_nodes_three_deltas_one_unknown
+    ReferenceView.validate(s_copy)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 106, in validate
+    raise TypedFailure("SCHEMA_INVALID")
+tests.test_agent_view_verification.TypedFailure: SCHEMA_INVALID
+
+======================================================================
+ERROR: test_ttl_boundary_plus_failure_cache_preserves_history_with_no_gone (tests.test_agent_view_verification.AgentViewVerification.test_ttl_boundary_plus_failure_cache_preserves_history_with_no_gone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 407, in test_ttl_boundary_plus_failure_cache_preserves_history_with_no_gone
+    fresh = provider.snapshot(None, self.window, previous=self.prev)
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 231, in snapshot
+    self.validate(snap)
+    ~~~~~~~~~~~~~^^^^^^
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 135, in validate
+    raise TypedFailure("SCHEMA_INVALID")
+tests.test_agent_view_verification.TypedFailure: SCHEMA_INVALID
+
+======================================================================
+ERROR: test_unavailable_new_window_is_typed_not_an_invented_empty_scene (tests.test_agent_view_verification.AgentViewVerification.test_unavailable_new_window_is_typed_not_an_invented_empty_scene)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 427, in test_unavailable_new_window_is_typed_not_an_invented_empty_scene
+    self.assertEqual(len(fixture.read(self.raw)["scene"]["nodes"]), 4)
+                         ~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 39, in read
+    return v.make(raw, {"hwnd": 31001, "pid": 102, "title": "Synthetic fixture", "rect": [10, 20, 960, 640]})
+           ^^^^^^
+AttributeError: 'ReferenceView' object has no attribute 'make'
+
+======================================================================
+ERROR: test_untrusted_unknown_prediction_inferred_and_proved_never_promoted (tests.test_agent_view_verification.AgentViewVerification.test_untrusted_unknown_prediction_inferred_and_proved_never_promoted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 452, in test_untrusted_unknown_prediction_inferred_and_proved_never_promoted
+    ReferenceView.validate(proven)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 135, in validate
+    raise TypedFailure("SCHEMA_INVALID")
+tests.test_agent_view_verification.TypedFailure: SCHEMA_INVALID
+
+======================================================================
+FAIL: test_empty_tree_and_missing_bounds_do_not_make_fabricated_nodes (tests.test_agent_view_verification.AgentViewVerification.test_empty_tree_and_missing_bounds_do_not_make_fabricated_nodes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 431, in test_empty_tree_and_missing_bounds_do_not_make_fabricated_nodes
+    with self.assertRaises(TypedFailure) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: TypedFailure not raised
+
+======================================================================
+FAIL: test_password_hidden_nested_and_empty_fields_never_leak_or_reparent_normally (tests.test_agent_view_verification.AgentViewVerification.test_password_hidden_nested_and_empty_fields_never_leak_or_reparent_normally)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 365, in test_password_hidden_nested_and_empty_fields_never_leak_or_reparent_normally
+    self.assertEqual({d["type"] for d in transition(self.prev, snap)["deltas"]}, {"appeared"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'appeared'
+
+======================================================================
+FAIL: test_removed_node_without_event_produces_gone_not_silent (tests.test_agent_view_verification.AgentViewVerification.test_removed_node_without_event_produces_gone_not_silent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 385, in test_removed_node_without_event_produces_gone_not_silent
+    self.assertEqual([(d["type"], d["node_id"]) for d in diff["deltas"]], [("gone", self.by_name["Save"])])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('gone', 'n2210e12d0003ba3a')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('gone', 'n2210e12d0003ba3a')
+
+- []
++ [('gone', 'n2210e12d0003ba3a')]
+
+======================================================================
+FAIL: test_three_observable_scene_transitions_and_reordered_observation_type_error (tests.test_agent_view_verification.AgentViewVerification.test_three_observable_scene_transitions_and_reordered_observation_type_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_agent_view_verification.py", line 477, in test_three_observable_scene_transitions_and_reordered_observation_type_error
+    self.assertEqual({d["type"] for d in transition(self.prev, next_v)["deltas"]}, {"moved", "enabled_changed"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'gone'
+Items in the second set but not the first:
+'enabled_changed'
+'moved'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.071s
+
+FAILED (failures=4, errors=5)

@@ -1,0 +1,11 @@
+test_design_rules_and_non_runtime_claims_in_prose (tests.test_agent_view_v2_draft.DraftStructureOnly.test_design_rules_and_non_runtime_claims_in_prose) ... ok
+test_entity_fields_capabilities_provenance_and_unknown_probes (tests.test_agent_view_v2_draft.DraftStructureOnly.test_entity_fields_capabilities_provenance_and_unknown_probes) ... ok
+test_incomplete_coverage_permits_maybe_gone_but_not_gone (tests.test_agent_view_v2_draft.DraftStructureOnly.test_incomplete_coverage_permits_maybe_gone_but_not_gone) ... ok
+test_marked_draft_schema_and_references_not_a_product (tests.test_agent_view_v2_draft.DraftStructureOnly.test_marked_draft_schema_and_references_not_a_product) ... ok
+test_physical_frames_and_coverage_codec_are_explicit (tests.test_agent_view_v2_draft.DraftStructureOnly.test_physical_frames_and_coverage_codec_are_explicit) ... ok
+test_value_policy_and_no_secret_uses_canary_and_unknown_pattern (tests.test_agent_view_v2_draft.DraftStructureOnly.test_value_policy_and_no_secret_uses_canary_and_unknown_pattern) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Design document and synthetic example only; no UI/runtime changes.",
+  "agent_impact": "yes",
+  "agent_note": "Proposed Agent-View v2 unexecuted draft vocabulary extends no live or implemented agent surface; all sample capabilities remain not_granted.",
+  "agent_evidence": [
+    "contract: docs/nexus/AGENT-VIEW-V2-DRAFT.md proposes draft schema and explicit v1 compatibility boundary",
+    "positive: tests/test_agent_view_v2_draft.py 6/6 OK rc0 validates synthetic fields, local-pixel scale, coverage/codec, provenance witnesses, unknown probes",
+    "negative: incomplete coverage example uses maybe_gone not gone; masked field has null value_present and unknown actions disabled; no value/canary keys; provenance provides no authorization",
+    "schema: draft herness.agent-view.v2.draft only; frozen schema/AV-0.2 not implemented or claimed"
+  ],
+  "reason": "Delivered bounded v2 draft with minimal additive frame/coverage/codec/entity/capability/provenance/unknown fields aligned to owner audit and fabric documents. Six offline checks validate the synthetic sample and design invariants; no model codec, live benchmark or v1 behavior changed.",
+  "limitations": "Design-only, original AUDIT-02 §4 not locally present, synthetic id_conf and timings unmeasured. Not an accepted final schema or AV-0.2 implementation; protected store and policy filters described, not exercised. No live data/network/desktop/secrets.",
+  "evidence": [
+    {"kind":"test","ref":"lab/tasks/T-563-v2-unit.log","rc":0,"sha256":"446518d9fb0345ce47d5e0175922751f8076d8af6d95a917637aa742d4b2958e"},
+    {"kind":"file","ref":"docs/nexus/AGENT-VIEW-V2-DRAFT.md","sha256":"bedaaeaf0d90c82e8bc8d715351cfd3793a9004cb788743f9e1d4f14d95677ba"},
+    {"kind":"file","ref":"docs/nexus/agent-view-v2-example.json","sha256":"6ba46d942897d01942959bbdbee54a55629d4b7484383d5e13fb2dc7e1e78af4"},
+    {"kind":"file","ref":"tests/test_agent_view_v2_draft.py","sha256":"051979afb42c58a2c60b7d2e65c7c998bfce4e33863a0ca18447489efda5727c"},
+    {"kind":"report","ref":"lab/reports/T-563-agent-view-v2-draft.md","sha256":"cd974ca09c6de1b38bcb9b172beece6c3c1c77bd35c99c8d56a934911b746e0a"}
+  ]
+}

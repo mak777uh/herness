@@ -1,0 +1,19 @@
+{
+  "verdict": "PARTIAL",
+  "ui_impact": "no",
+  "ui_note": "Research reference fixtures and documentation; no UI/runtime changes.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: design-only offline reference oracle, test additions and design prose; no runtime implementation or product defaults modified.",
+  "reason": "Added AV-4 verification protocol, synthetic two-window sample with primary scene 20 nodes/3 deltas/1 unknown, and independent in-test reference controls. Author AV-0 became available during slice; its 35 baseline tests pass, but early actual-core probes record acceptance concerns for 0x0 windows, stale observed nodes, and hidden descendant filtering. Independent suite is red/incomplete (15 ran, 7 failures/6 errors), so no implementation or live AV-1 PASS claimed.",
+  "limitations": "No AV-1/CLI p95/UIA measurement, real captures, screenshots, tokenizers, clicks or network. The synthetic PNG and mock timings do not establish performance. The oracle must be repaired before use; the actual-core probes are preliminary and tested hash pinned in the report. No AV-0 code fixed or overwritten and QF gates untouched.",
+  "evidence": [
+    {"kind":"test","ref":"lab/tasks/T-562-evidence/unittest.log","rc":1,"sha256":"5dd0a75226236a4c9d6e9f88c15722bcfc99eeebe66f29512a15d608c66f660d"},
+    {"kind":"command","ref":"lab/tasks/T-562-evidence/av0-baseline.log","rc":0,"sha256":"aa7fe013e6addb00a7861434b7c728038af4e3d984f1ea4f0e28b9a7c9f6df40"},
+    {"kind":"command","ref":"lab/tasks/T-562-evidence/av0-probes.log","rc":0,"sha256":"f00e92110eb2f0e6cec85ecbbe5ac1e07c6d3d3468e41b648da2363835150562"},
+    {"kind":"file","ref":"tests/test_agent_view_verification.py","sha256":"e5a50cfd8bae92b9395428de6f9c41bf96ce456163e1329ee2d610b70e5a7ed4"},
+    {"kind":"file","ref":"docs/nexus/agent-view-sample.json","sha256":"1d0d1f476abd3cfe566d07383bf8cb1afd0a9a9b6cc85bf67f022b10573ca946"},
+    {"kind":"file","ref":"docs/nexus/AGENT-VIEW-VERIFICATION-R0.md","sha256":"0375bae2bc902fcad26a36426a4e49240c624b18bb7183f26e0f7fb6b28ff511"},
+    {"kind":"file","ref":"lab/reports/T-562-agent-view-verification.md","sha256":"92118dc4afdd4039db0e28e5c2ada166d44456f620b676435e3b599bce68b91b"},
+    {"kind":"file","ref":"lab/tasks/T-562-evidence/summary.json","sha256":"34074e9389ba4aa914ff9de3d83631db613f641210da4aee139fdd635197af89"}
+  ]
+}
