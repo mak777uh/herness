@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T02:45:28Z",
+"updated_at": "2026-12-20T02:51:07Z",
 "tasks": [
 {
 "id": "T-566",
@@ -16817,26 +16817,84 @@
 "kind": "research",
 "goal": "From T-596 PASS (PrintWindow own Tk PNG 640x204 -> Tesseract reads Label/Button; median ~164ms; BitBlt black excluded) and T-593/T-594/T-597: build tools/av_ocr_e2e.py that launches its own temp Tk window with known labels, captures via PrintWindow in a child process, runs portable Tesseract (reuse tools/av_ocr_env.py temp env / T-592 env), emits structured agent-view-like JSON {window_title, ocr_text_blocks, word_recall, raw_cer, ms, source_layer:\"ocr\", degraded flag, evidence}. Supports --out transcript.json + saves PNG. Verification step checks expected substrings present (Post) and returns rc0 only when both Label & Button text matched. Tests pure (artifact-based) plus optional live if env present. Doc docs/nexus/AV-OCR-E2E-R0.md. No external window/input; mark real UIA unavailable.",
 "acceptance": "tools + tests rc0 with retained artifacts or honest PARTIAL if env unavailable; report/evidence/result; commit+push after green; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1040,
 "created_at": "2026-12-20T02:44:34Z",
 "claimed_at": "2026-12-20T02:44:35Z",
-"finished_at": null,
+"finished_at": "2026-12-20T02:46:38Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-599-evidence/unittest.log",
+"rc": 0,
+"sha256": "8d92574adc1911adcfb4ba0da345304ffb2fe662ebd5ae46156c90978598d377"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-599-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "cb38e0619c782e8bddff7a35546322c58c02a0cade43ec62d84e0de94d8700f8"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-599-evidence/dry_run.json",
+"rc": 0,
+"sha256": "9f1779b460d1d11110b72148dfec76a88ae5f7c42a0a36befb9e88c5a88d9d86"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-599-evidence/live-run.log",
+"rc": 0,
+"sha256": "170a8630b8216f956ee847882c2498036059a8d126eb7e4cd8baf4373f66ee91"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-599-evidence/live/transcript.json",
+"rc": 0,
+"sha256": "170a8630b8216f956ee847882c2498036059a8d126eb7e4cd8baf4373f66ee91"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-599-evidence/live/ui.png",
+"sha256": "694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1"
+},
+{
+"kind": "file",
+"ref": "tools/av_ocr_e2e.py",
+"sha256": "1baf4764a1d1c8631f0e40db609680e2596c7d734049e02e17912181eccbd744"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_ocr_e2e.py",
+"sha256": "b29d92e4c024cc1120742122dea51c974634bb16e309e5c9ba56db0141615c12"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-E2E-R0.md",
+"sha256": "cdbdd034488ebd36a2e9b5542d70043f580a87febe00c8ff88dedc3e06f2bd4f"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-599-av-ocr-e2e.md",
+"sha256": "55268fccf52720aca9e8acdd0dc7dfe6cdc810d0e7e40ce3633398c85e894f8d"
+}
+],
+"limitations": "Windows-only live pass (PrintWindow/Tk); OCR is degraded pixel evidence not UIA; window title not in client capture (informational); strict word-boundary matching; single-run timings; Tesseract/Pillow payload remains in temp env outside repo.",
+"reason": "tools/av_ocr_e2e.py one reproducible pass: own temp Tk window (title AV OCR e2e, Label 'Export saved. Invoice 2026.', Button 'Save', no input simulated) in a child process; PrintWindow(PW_RENDERFULLCONTENT) capture of own client area -> ui.png; portable Tesseract v5.4.0 (T-594 temp env) OCR; verification requires Label and Button as word-bounded token sequences; transcript agentview.ocr-e2e.v1 with window_title, ocr_text_blocks, word_recall, raw_cer, ms, source_layer=ocr, degraded=true, degraded_reason UIA_UNAVAILABLE, evidence; --out/--transcript keep transcript.json+PNG; rc0 only when both match. Measured live rc0 PASS: OCR text 'Export saved. Invoice 2026.\\r\\n\\r\\nSave\\r\\n', blocks 2, matched label+button True, raw_cer 0.0, ms total 854.5 (capture 497.7, OCR 164.3), uniform_capture False, child rc0. Retained artifacts live/transcript.json, live/ui.png (7426 B), live-run.log. 14 offline tests OK x2 (optional live ran here).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first OCR channel helper; no UI runtime changes",
-"revision": 1,
+"agent_impact": "no",
+"agent_note": "Офлайн-инструмент сквозного OCR-прохода для собственного окна; на поведение агента не влияет.",
+"revision": 2,
 "auto": true
 },
 {
@@ -16901,13 +16959,78 @@
 "kind": "research",
 "goal": "From lead_cycle: ui-deploy STALE (HEAD 0a771cf vs exe 03:28) because C:\\111\\herness-ui-rs\\src\\room.rs has uncommitted T-552 lossy/sanitize decode work (T-552 was PARTIAL: lib tests t549_decode_output_bytes_tests 4/4 OK on dirty tree incl t552_captured_hybrid_bytes_decode_readable; old lib-final.log was rc101 before fix). Task: inspect current dirty room.rs diff vs HEAD (git diff -- src/room.rs), run cargo +stable-x86_64-pc-windows-gnu test --release --lib (all tests, ensure rc0), run release build --bin herness-ui, capture evidence logs/hashes; if all green and diff is coherent minimal T-552 fix (decode UTF-8+mixed/UTF-16LE lossy-safety), commit it in herness-ui-rs (only src/room.rs and test changes), update herness main copy if needed only touched files; then report ready for deploy with exact test/build rc. Do NOT deploy canonical exe yourself unless you have green tests and follow bin/deploy_ui_owner.ps1; owner mandate says auto-deploy after green tests — if you deploy, report sha256+backup. If diff has issues, mark PARTIAL and report. Also verify T-549/T-548/T-547 tests pass. Commit+push herness and UI repo accordingly.",
 "acceptance": "cargo test --release --lib rc0 + build rc0 with logs; commit/push UI repo if green + evidence; report/result; honest PASS/PARTIAL; deploy only if full green.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 1030,
 "created_at": "2026-12-20T02:45:27Z",
 "claimed_at": "2026-12-20T02:45:28Z",
+"finished_at": "2026-12-20T02:50:45Z",
+"prereg": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "report",
+"ref": "lab/reports/T-602-UI-CERT.md",
+"sha256": "cf752a3c6d601f2035e1c6941761247d5f13c62323f1b8c47ddba120f7d18204"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-602-evidence/cert-facts.json",
+"sha256": "90e4dd81894f947babc6c0feaaaaa96063da47b53222ea5f70dab39999ed58cc"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-602-evidence/cargo-test-release-lib.out.log",
+"rc": 0,
+"sha256": "c6131f1722b59cf1e9abe97a456e4171160b47219e53a338129cf0a75194c70c"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-602-evidence/cargo-build-wip.log",
+"rc": 0,
+"sha256": "3af2b2f2c6b1a3932c56036ab7ce5f62e7bb6c2908145bfe8a6d063b7f4d4680"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-602-evidence/repro-decode-final.log",
+"rc": 0,
+"sha256": "a0e6abd042c9f2d98585649816e8c09e1006800c13295d0d6581336461dcd112"
+},
+{
+"kind": "file",
+"ref": "C:/111/herness-ui-rs/tests/room-t552-child.stdout.bin",
+"sha256": "fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66"
+}
+],
+"limitations": "239 cargo tests and build success are WIP-only; captured actual fixture read produces printable URL but non-newline U/D controls and replacement prefix; not certified, no deploy/restart/backup/replacement of canonical exe. Encoding heuristic needs correction and honest tests; UIA/live UI not tested.",
+"reason": "T-602 WIP UI validation: full GNU release library tests 239/239 rc0, WIP release bin build rc0. Existing actual 488-byte T-552 fixture decoded by verbatim WIP function contains 4 U+0A0D/U+D00/U+01A/U+004 controls (hybrid sanitization branch skipped), while unit test substitutes synthetic UTF16 tail and cannot certify this output. No reliable discrimination spec for ambiguous UTF16 vs valid UTF8 with NUL; no deployment or WIP source commit. UI gate remains STALE. Evidence/report committed and pushed in herness.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first probes / UI cert; no unrelated UI runtime changes",
+"ui_evidence": "UI deployment held, no new live GUI/UIA screenshots. Canonical exe SHA-256 unchanged 095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c; WIP target-t435 executable hash 8c1d84a7124fa29f038636fc8656f34e49f1ec034cf90a3e01f611250d49f916 not deployed.",
+"agent_impact": "no",
+"agent_note": "не влияет: изменения в продуктовый код/GUI не закоммичены и не установлены; только отчёт и доказательства.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-603",
+"title": "T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate",
+"kind": "fix",
+"goal": "From T-602 PARTIAL (d4a80120) and T-552 PARTIAL: WIP in C:\\111\\herness-ui-rs\\src\\room.rs (50+0 diff sha f466ced0…) passes 239/239 lib tests but verbatim decode of real 488B fixture (tests/room-t552-child.stdout.bin, sha fd3e18f8…) yields U+0A0D x4 + U+D00 + U+01A + U+004 unreadable tail; test T-552 synthesises a string instead of using fixture; hybrid branch triggers on any NUL, breaking valid UTF-8 with \\0. Task: fix decoder honestly: (1) test MUST read the actual fixture bytes (hash assert fd3e18f8…) and assert decoded text is readable / control chars sanitized without falsifying prefix; if exact full recovery is not possible from corrupt mixed stream, define a deterministic best-effort policy (e.g., strict UTF-8 prefix then decode UTF-16LE tail from correct boundary, replace invalid codepoints with U+FFFD only, strip C0 controls incl. 0x0A0D etc.) and assert its outputs; (2) ensure valid UTF-8 strings containing NUL (e.g., \"abc\\0def\") are preserved or at minimum not mis-decoded as UTF-16LE (test t549_valid_utf8 with NUL must pass); (3) update docs lab/reports/T-552-… honest limitations; run full cargo +stable-x86_64-pc-windows-gnu test --release --lib (GNU, target-t435, PATH mingw) rc0 and build --release --bin herness-ui; commit herness-ui-rs src/room.rs + herness main mirror herness-ui/src/room.rs only if needed; (4) if all green+coherent: per owner mandate auto-deploy canonical exe via pwsh -NoProfile -File bin\\deploy_ui_owner.ps1 -SkipBuild -Binary C:\\111\\herness-ui-rs\\target-t435\\release\\herness-ui.exe and report new sha256+backup; if still not provable, PARTIAL with exact failure and no deploy. Do not weaken any other tests. Work bounded.",
+"acceptance": "real-fixture tests present and rc0; full lib tests rc0; build rc0; commit/push; deploy only if coherent green with sha evidence; report/evidence/result honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1020,
+"created_at": "2026-12-20T02:51:07Z",
+"claimed_at": "2026-12-20T02:51:07Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -16918,8 +17041,8 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Outcome-first probes / UI cert; no unrelated UI runtime changes",
+"ui_impact": "yes",
+"ui_note": "Fixes UI room.rs WSL/hybrid decoder; deploy canonical exe only after readme/UI tests green per mandate",
 "revision": 1,
 "auto": true
 }

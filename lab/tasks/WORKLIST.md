@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:45:28Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:51:07Z`.
 
 ## Сводка
-- всего задач: 296
-- open: 0; active: 5; blocked: 63; done: 228
+- всего задач: 297
+- open: 0; active: 4; blocked: 63; done: 230
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,10 +19,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-599` — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests · owner: executor-code · status: claimed
 - `T-600` — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env · owner: executor-research · status: claimed
 - `T-601` — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?) · owner: executor-research · status: claimed
-- `T-602` — AV-UI-CERT (P1 ui): address lead_cycle STALE — validate dirty room.rs T-552 decode_readable build/test through UI tests and, if green, commit needed UI source fix (certify T-552) so auto-deploy gate can pass; check T-538..T-549 regressions · owner: executor-ui · status: claimed
+- `T-603` — T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +154,8 @@
 
 ## Закрытые (последние)
 
+- `T-602` — PARTIAL · 2026-12-20T02:50:45Z — AV-UI-CERT (P1 ui): address lead_cycle STALE — validate dirty room.rs T-552 decode_readable build/test through UI tests and, if green, commit needed UI source fix (certify T-552) so auto-deploy gate can pass; check T-538..T-549 regressions
+- `T-599` — PASS · 2026-12-20T02:46:38Z — AV-OCR-E2E (P1 code): one reproducible read→OCR→verify pass via CLI on own temp Tk window — PrintWindow+Tesseract text, snapshot JSON, deterministic commands & tests
 - `T-596` — PASS · 2026-12-20T02:44:06Z — AV-OCR-UI (P1 research): OCR of OUR temp Tk window rendered to bitmap — real screenshot-based agent-view text probe (PrintWindow/BitBlt) with portable Tesseract env; measure ms/CER vs known labels; honest limits
 - `T-598` — PASS · 2026-12-20T02:42:16Z — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries
 - `T-597` — PASS · 2026-12-20T02:42:07Z — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0
@@ -173,8 +174,6 @@
 - `T-580` — PARTIAL · 2026-12-20T02:18:30Z — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER
 - `T-585` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md — read, triage, tasks
 - `T-584` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md — read, triage, tasks
-- `T-583` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md — read, triage, tasks
-- `T-582` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md — read, triage, tasks
 
 ## Stuck-guard
 
