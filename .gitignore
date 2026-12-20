@@ -118,3 +118,9 @@ tests-test_*/
 lab/tasks/T-470-evidence/raw/tree.json
 lab/tasks/T-603-evidence/probe_*.exe
 lab/tasks/T-608-evidence/*.zip
+
+# T-428 early duplicate kept on disk only (buggy, superseded by workspace_write)
+core/file_write.py
+# demo artifacts >1MiB (gate: большие файлы)
+lab/demo/cdp_*_final.png
+lab/demo/ref_horse.jpg
