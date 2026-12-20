@@ -1,14 +1,17 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:10:40Z`; задач: 333; open: 0; active: 1; blocked: 63; done: 269; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:11:35Z`; задач: 336; open: 1; active: 3; blocked: 63; done: 269; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-642` — P2 code: tools/av_shell_pilot.py negative tile coordinates quirk for tuples — T-639 dropped wholly-outside negative tuple rather than clipping; add safe _clip for tuple path equivalent to dict path if visible extent exists, or document rationale; add tests; no live capture
+- acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
+- `T-641` — P2 code: wire live legacy path of tools/av_shell_action.py to new run_action_loop with default PilotAdapters (real capture/click/ocr/clock/window adapters) — keep old legacy fallback flag; require explicit opt-in env HARNESS_AV_ACTION_LOOP=1; offline fake tests only, no live OS input by executor; honest PARTIAL if untestable (owner: executor-code)
+- `T-643` — P2 research: tools/av_shell_attention.py target_score punctuation quirk — normalize dictionary entries punctuation too or document; tests + docs; no live runs (owner: executor-research)
 
 ## Вопросы, требующие ответа
 
