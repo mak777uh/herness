@@ -182,6 +182,20 @@ UIA-путём = ~6.7 с/итерацию (R2-2) — CDP в ~33× быстрее
   живёт в pid из `hd_cdp_info.json` — close по чужому pid убьёт
   тестовый стенд.
 
+## R2-6: карта совместимости приложений (hidden desktop `herness`)
+
+| Приложение | UIA tree | UIA patterns | CDP | posted-msg | shot | Итог |
+|---|---|---|---|---|---|---|
+| Chrome + webapp (pid 32916) | ✅ ~0.3–1 с | ✅ но ~2 с/действие | ✅ ~70 мс сценарий, trusted click | n/a | ✅ 234 мс | **рабочий, CDP — основной** |
+| Notepad Win11 (Document) | ✅ 31 эл. | ✅ SetValue ~2.1 с, read-back честный | n/a | ❓ WM_SETTEXT не проверен на Win11-notepad | ✅ | рабочий, медленный тир |
+| Calculator (UWP/packaged) | ❌ окна нет | ❌ | n/a | n/a | n/a | **FAIL: UWP не создаёт окно на hidden desktop** |
+| own-Tk task_app | ✅ (hd_worker R0) | ❓ | n/a | ✅ WM_SETTEXT roundtrip (hd_worker) | ✅ | рабочий |
+
+Честные пробелы: Electron/Win32-dialog/классические Win32 app не измерены;
+posted-msg на современном notepad не проверен; UWP — подтверждённый
+fail (возможно ApplicationFrameHost-обход — не исследовано).
+fail (возможно ApplicationFrameHost-обход — не исследовано).
+
 ## Файлы
 
 `lab/demo/hd_agent.py`, `hd_agent_ctl.py`, `hd_cdp_launch.py`,
