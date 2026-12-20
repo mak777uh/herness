@@ -1,8 +1,8 @@
 {
  "verdict": "PASS",
- "draw_ms": 6055.6,
+ "draw_ms": 5957.4,
  "moves": 249,
- "ink": 8583,
+ "ink": 478641,
  "window": "Без имени - Paint",
  "rect": [
   -7,

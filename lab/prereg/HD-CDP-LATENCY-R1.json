@@ -1,0 +1,36 @@
+{
+ "id": "HD-CDP-LATENCY-R1",
+ "title": "HD-CDP-LATENCY-R1: формальный замер латентности CDP-исполнителя на hidden desktop (fill/click/verify per-step ms, p50/p95) — до этого был только разведочный прогон без порога",
+ "date": "2026-12-20",
+ "baseline_commit": "838bd488",
+ "schema": 1,
+ "closed": true,
+ "conclusion": "PASS (2026-12-20): bench --n 20, confirmed 20/20, verdict PASS. fill_p50=83.0ms (≤120), click_p50=69.7ms (≤120), verify_p50=47.9ms, total_p50=495.2ms (≤700), total_p95=551.6ms, total_max=551.6ms. Артефакт: lab/demo/hd_bench_cdp_result.json. Попутно исправлено: _cdp_pick при match без совпадения падал молча на первый target — теперь RuntimeError; добавлен op cdp_open (новая вкладка через /json/new).",
+ "question": "Какова фактическая латентность операций CDP-исполнителя (Input.dispatchMouseEvent / Runtime.evaluate через hd_agent на hidden desktop herness) на теплом Chrome: per-step p50/p95 для fill, click, verify и полного цикла fill+click+verify? Разведочный прогон hd_bench_cdp.py (n=20, 20/20 confirmed) дал total_p50=500.8ms без зарегистрированного критерия — наблюдение, не acceptance.",
+ "hypothesis": "Тёплый CDP round-trip на hidden desktop: fill p50 ≤ 120ms, click p50 ≤ 120ms, verify p50 ≤ 120ms, полный цикл p50 ≤ 700ms; все n итераций подтверждены (verdict PASS).",
+ "criterion": "PASS: bench rc=0, confirmed == n, total_p50 ≤ 700ms, каждый per-step p50 ≤ 120ms. FAIL: любое превышение или confirmed < n. Промежуточное: превышение только p95 при p50 в норме — фиксируется как observation с пометкой, не PASS.",
+ "arms": [
+  "baseline (разведка, без порога): hd_bench_cdp_result.json от прошлого прогона — fill_p50 77.7ms, click_p50 68.8ms, verify_p50 53.5ms, total_p50 500.8ms, total_p95 535.7ms, 20/20 confirmed",
+  "R1 (этот замер): тот же прибор hd_bench_cdp.py --n 20 на скрытом десктопе herness, тёплый Chrome (webapp уже открыт через auto_spawn); метрики per-step и total, p50/p95/max"
+ ],
+ "sensitivity": "Один хост, один прогон n=20; hidden desktop отваливается/перезапускается между сессиями — cold-start не измеряется (первый вызов после auto_spawn может содержать спавн). Шум ОС и Defender могут раздуть p95. Порог p50 выбран с запасом ~1.5-2x к разведочным числам; p95 не гейтится — только наблюдается.",
+ "unit_of_analysis": "одна итерация fill+click+verify на webapp-странице hidden desktop (уникальный username на итерацию, верификация через DOM-таблицу)",
+ "primary_metric": "per-step и total latency ms: fill_p50/p95, click_p50/p95, verify_p50, total_p50/p95/max; confirmed count",
+ "test": "python -B lab/demo/hd_bench_cdp.py --n 20 → lab/demo/hd_bench_cdp_result.json; verdict PASS при confirmed==n",
+ "stopping_rule": "Замер завершается после одного прогона n=20. PASS по критерию выше; результат записывается в hd_bench_cdp_result.json и отчёт HD-EXECUTORS-R0.",
+ "predecessor": "разведочный прогон без prereg (note в hd_bench_cdp_result.json: «prereg-порог для CDP-пути не объявлялся»)",
+ "refs_search": [
+  "lab/demo/hd_bench_cdp.py",
+  "lab/demo/hd_bench_cdp_result.json",
+  "lab/reports/HD-EXECUTORS-R0.md"
+ ],
+ "known_limits": [
+  "не измеряет cold-start спавна hidden desktop/Chrome — только тёплый путь",
+  "не сравнивает с human baseline напрямую — human baseline (~200-400ms/действие) литературное наблюдение, не наш замер",
+  "n=20 мало для хвостов распределения; p95/p99 — наблюдение"
+ ],
+ "negative_controls": [
+  "confirm проверяется через DOM (users-таблица), не self-report — несовпадение username в таблице = итерация не подтверждена",
+  "verify-шаг читает реальный DOM через Runtime.evaluate, а не локальный кэш"
+ ]
+}

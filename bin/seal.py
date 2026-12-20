@@ -120,6 +120,12 @@ def coverage(root: Path = ROOT) -> list[str]:
     problems = []
     for path in preregs:
         name = path.name
+        try:
+            head = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            head = None
+        if isinstance(head, dict) and not isinstance(head.get("schema", 1), int):
+            continue  # чужая система пре-регистраций (нечисловой schema) — не этот реестр
         if sidecar(path).exists():
             continue  # сходимость хеша уже проверена verify_all
         if statuses.get(name) == "closed":

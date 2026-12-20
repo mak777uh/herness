@@ -56,7 +56,8 @@ def main():
     out = {
         "schema": "hd-bench-cdp.v1", "n": a.n, "confirmed": ok_count,
         "verdict": "PASS" if ok_count == a.n else "FAIL",
-        "note": "разведочный замер; prereg-порог для CDP-пути не объявлялся",
+        "note": "прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json "
+                "(порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)",
         "fill_p50": round(pct(fills, .5), 1), "fill_p95": round(pct(fills, .95), 1),
         "click_p50": round(pct(clicks, .5), 1), "click_p95": round(pct(clicks, .95), 1),
         "verify_p50": round(pct(verifies, .5), 1),

@@ -95,10 +95,13 @@ def entries(prereg_dir: Path = PREREG, root: Path = ROOT) -> tuple[list[dict], l
         if not isinstance(data, dict):
             problems.append(f"{path.name}: не объект")
             continue
+        if not isinstance(data.get("schema", 1), int):
+            continue  # чужая система пре-регистраций (нечисловой schema) — не этот реестр
         data, overlay_problems = inherit_overlay(data, root)
         problems.extend(f"{path.name}: {problem}" for problem in overlay_problems)
         required = list(REQUIRED)
-        if data.get("schema", 1) >= 2:
+        schema = data.get("schema", 1)
+        if schema >= 2:
             required += list(REQUIRED_V2)
         missing = [field for field in required if not data.get(field)]
         if missing:

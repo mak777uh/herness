@@ -29,6 +29,7 @@ import ctypes.wintypes as wt
 import json
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -162,6 +163,8 @@ def _cdp_pick(match):
         for t in targets:
             if m in (t.get("url") or "").lower() or m in (t.get("title") or "").lower():
                 return t
+        raise RuntimeError(f"no CDP page target matching {match!r} "
+                           f"(pages: {[t.get('url') for t in targets]})")
     return targets[0] if targets else None
 
 def _cdp_connect(match):
@@ -272,6 +275,21 @@ def _cdp_ops(cmd):
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"x": round(x,1), "y": round(y,1), "rect": geo}}
+        if op == "cdp_open":
+            url = cmd.get("url", "")
+            if not url:
+                return {"ok": False, "verdict": "FAIL", "error": "no url"}
+            endpoint = f"http://127.0.0.1:{_state['cdp']['port']}/json/new?{urllib.parse.quote(url, safe='')}"
+            req = urllib.request.Request(endpoint, method="PUT")
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    t = json.loads(r.read())
+            except Exception:
+                req = urllib.request.Request(endpoint)  # старый Chrome: GET
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    t = json.loads(r.read())
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"id": t.get("id"), "url": t.get("url")}}
         if op == "cdp_targets":
             ts = _cdp_targets(_state["cdp"]["port"])
             pages = [{"title": t.get("title"), "url": t.get("url")}
@@ -460,6 +478,13 @@ def handle(cmd):
             r = el.CurrentBoundingRectangle
             info = {"name": el.CurrentName, "ct": el.CurrentControlType,
                     "rect": [round(r.left), round(r.top), round(r.right), round(r.bottom)]}
+            # value read-back — независимая проверка содержимого
+            try:
+                vp = _pattern(el, 10002, "IUIAutomationValuePattern")
+                if vp is not None:
+                    info["value"] = vp.CurrentValue
+            except Exception:
+                pass
             if op == "uia_find":
                 return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1), "data": info}
             if op == "invoke":
@@ -493,6 +518,52 @@ def handle(cmd):
                 return {"ok": True, "verdict": "EXECUTED",
                         "ms": round((time.perf_counter()-t0)*1000,1),
                         "data": {**info, "before": before, "after": after}}
+        if op == "focus":
+            el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                          name=cmd.get("name"))
+            if el is None:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "element not found",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            try:
+                el.SetFocus()
+            except Exception as e:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": f"SetFocus: {e}",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"name": el.CurrentName}}
+        if op == "type":
+            # SendInput на hidden desktop невозможен (input desktop —
+            # пользовательский). Печатаем posted WM_CHAR в нативное окно
+            # элемента (или верхнего окна). Работает для Tk/Win32 edit.
+            text = str(cmd.get("text", ""))
+            target = int(w["hwnd"])
+            el = None
+            if cmd.get("aid") or cmd.get("name"):
+                el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                              name=cmd.get("name"))
+                if el is None:
+                    return {"ok": False, "verdict": "UNKNOWN",
+                            "error": "element not found",
+                            "ms": round((time.perf_counter()-t0)*1000,1)}
+                try:
+                    nh = int(el.CurrentNativeWindowHandle)
+                    if nh:
+                        target = nh
+                except Exception:
+                    pass
+            cps = float(cmd.get("cps", 40))
+            for ch in text:
+                u32.PostMessageW(target, 0x0102, ord(ch), 0)  # WM_CHAR
+                time.sleep(1.0 / cps)
+            if cmd.get("enter"):
+                u32.PostMessageW(target, 0x0100, 0x0D, 0)  # WM_KEYDOWN VK_RETURN
+                u32.PostMessageW(target, 0x0101, 0x0D, 0)  # WM_KEYUP
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"typed": len(text), "target": target}}
         return {"ok": False, "verdict": "UNKNOWN", "error": f"unknown op {op}"}
     except Exception as e:
         return {"ok": False, "verdict": "UNKNOWN",

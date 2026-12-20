@@ -109,12 +109,16 @@ class CDP:
             after = self._region_pixels(rx0, ry0, rw, rh)
             if after is None:
                 continue
+            after_b = after > 0
             new_ink = (after.astype(int) - before.astype(int)) > 100
             hit = int((new_ink & exp).sum())
             recall = hit / max(int(exp.sum()), 1)
-            if recall > 0.35 and hit > 3:
-                return True, recall
-        return False, recall
+            # cover-метрика: exp уже покрыт ink (включая ранее нарисованное) —
+            # для контуров, перекрывающих dense-области, где diff слепнет
+            cover = int((after_b & exp).sum()) / max(int(exp.sum()), 1)
+            if (recall > 0.35 and hit > 3) or cover > 0.55:
+                return True, max(recall, cover)
+        return False, max(recall, cover)
 
     def _region_pixels(self, x, y, w, h):
         """Бинарная карта ink региона (h,w) uint8 через inkBitmap."""
@@ -135,6 +139,9 @@ def main():
     ap.add_argument("--fy", type=float, default=0.05)
     ap.add_argument("--fw", type=float, default=0.55)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--color", default=None, help="#rrggbb")
+    ap.add_argument("--detail", action="store_true",
+                    help="второй проход по fail-штрихам")
     a = ap.parse_args()
 
     mask = ad.lineart_mask(ad.PHOTO)
@@ -144,6 +151,9 @@ def main():
         return 0
 
     c = CDP()
+    if a.color:
+        c.ev(f"window.setColor('{a.color}')")
+        print("color:", a.ev("window.getColor()"))
     cw, ch = c.size
     # прямоугольник портрета с сохранением аспекта 960x1280
     pw = int(cw * a.fw)
@@ -161,6 +171,7 @@ def main():
         x0, y0, pw_, ph_, mw, mh = box
         return (x0 + pt[0] / mw * pw_, y0 + pt[1] / mh * ph_)
 
+    failed = []
     for idx, (pts, seglen) in enumerate(strokes[: a.max_strokes]):
         scr = [to_screen(tuple(p)) for p in pts]
         ok, recall = c.stroke(scr)
@@ -168,10 +179,23 @@ def main():
         stats["ok" if ok else "fail"] += 1
         if not ok:
             stats["retry"] += 1
+            failed.append(scr)
         if idx % 25 == 0:
             print(f"[{idx}/{len(strokes)}] ok={stats['ok']} "
                   f"fail={stats['fail']} {time.perf_counter()-t0:.0f}s",
                   flush=True)
+
+    # detail-pass: повтор по неудачным (cover-метрика уже мягче)
+    if a.detail and failed:
+        ok2 = 0
+        for scr in failed:
+            ok, _ = c.stroke(scr)
+            if ok:
+                ok2 += 1
+        stats["detail_ok"] = ok2
+        stats["ok"] += ok2
+        stats["fail"] -= ok2
+        print(f"detail pass: {ok2}/{len(failed)} recovered", flush=True)
 
     el = time.perf_counter() - t0
     ink = c.ink()

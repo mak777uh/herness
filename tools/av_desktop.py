@@ -195,6 +195,19 @@ class HiddenDesktop:
     def toggle(self, aid=None, name=None, match=None, hwnd=None) -> dict:
         return self.cmd("toggle", aid=aid, name=name, match=match, hwnd=hwnd)
 
+    def focus(self, aid=None, name=None, match=None, hwnd=None) -> dict:
+        """UIA SetFocus на элементе — нужен перед печатью в Tk/некоторые
+        контролы (клик != keyboard-focus, урок из visible-дemos)."""
+        return self.cmd("focus", aid=aid, name=name, match=match, hwnd=hwnd)
+
+    def type(self, text: str, aid=None, name=None, match=None,
+             hwnd=None, enter: bool = False, cps: float = 40) -> dict:
+        """Posted WM_CHAR в нативное окно элемента/окна. SendInput на
+        hidden desktop невозможен — это единственный 'клавиатурный'
+        канал. Для Unicode и Edit-контролов Tk/Win32."""
+        return self.cmd("type", aid=aid, name=name, match=match, hwnd=hwnd,
+                        text=text, enter=enter, cps=cps)
+
     def shot(self, out: str | Path, match: str | None = None,
              hwnd: int | None = None) -> dict:
         return self.cmd("shot", match=match, hwnd=hwnd, out=str(out))
@@ -233,6 +246,10 @@ class HiddenDesktop:
 
     def cdp_click(self, sel: str, match: str | None = None) -> dict:
         return self.cmd("cdp_click", sel=sel, match=match)
+
+    def cdp_open(self, url: str) -> dict:
+        """Открыть url в новой вкладке CDP-Chrome на hidden desktop."""
+        return self.cmd("cdp_open", url=url)
 
     # ---------- bench (R2-4) ----------
     def bench(self, n: int = 20, match: str | None = None,
@@ -321,11 +338,13 @@ def main(argv=None) -> int:
     p.add_argument("--aid"); p.add_argument("--name")
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
-    for op in ("invoke", "setvalue", "toggle"):
+    for op in ("invoke", "setvalue", "toggle", "focus", "type"):
         p = sub.add_parser(op)
         p.add_argument("--aid"); p.add_argument("--name")
         p.add_argument("--match"); p.add_argument("--hwnd", type=int)
         p.add_argument("--text")
+        p.add_argument("--enter", action="store_true")
+        p.add_argument("--cps", type=float, default=40)
         p.add_argument("--json", action="store_true")
     p = sub.add_parser("shot")
     p.add_argument("--out", required=True)
@@ -395,11 +414,16 @@ def main(argv=None) -> int:
     if c == "find":
         return _print(hd.find(aid=a.aid, name=a.name, match=a.match,
                               hwnd=a.hwnd), js)
-    if c in ("invoke", "setvalue", "toggle"):
-        kw = dict(aid=a.aid, name=a.name, match=a.match, hwnd=a.hwnd)
-        if c == "setvalue":
-            kw["text"] = a.text or ""
-        return _print(getattr(hd, c)(**kw), js)
+    if c == "setvalue":
+        return _print(hd.setvalue(a.text or "", aid=a.aid, name=a.name,
+                                  match=a.match, hwnd=a.hwnd), js)
+    if c in ("invoke", "toggle", "focus"):
+        return _print(getattr(hd, c)(aid=a.aid, name=a.name, match=a.match,
+                                     hwnd=a.hwnd), js)
+    if c == "type":
+        return _print(hd.type(a.text or "", aid=a.aid, name=a.name,
+                              match=a.match, hwnd=a.hwnd,
+                              enter=a.enter, cps=a.cps), js)
     if c == "shot":
         return _print(hd.shot(a.out, match=a.match, hwnd=a.hwnd), js)
     if c == "atpoint":

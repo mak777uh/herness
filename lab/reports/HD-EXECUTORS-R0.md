@@ -237,3 +237,76 @@ Fail'ы — в основном мелкие контуры в конце (recal
 
 Файлы: `lab/demo/painter.html`, `cdp_draw.py`, `agent_draw.py`,
 `cdp_draw_result.json`, `cdp_draw_final.png`, `lineart_dario.png`.
+
+## R2-8: CDP-латентность под prereg + hardening match (20.12.2026)
+
+Прогон `hd_bench_cdp.py --n 20` (fill+click+verify на webapp, тёплый
+Chrome :9333, hidden desktop `herness`). Критерий зафиксирован ДО
+замера: `lab/prereg/HD-CDP-LATENCY-R1.json` (schema 1, запечатан
+`bin/seal.py`, закрыт conclusion'ом).
+
+Результат: **PASS** — confirmed 20/20; fill_p50=83.0ms,
+click_p50=69.7ms, verify_p50=47.9ms, total_p50=495.2ms,
+total_p95=551.6ms, total_max=551.6ms. Пороги (per-step p50≤120ms,
+total_p50≤700ms) выполнены с запасом ~1.4–1.5×.
+
+Два дефекта найдено и исправлено по ходу:
+
+1. **Silent wrong-page**: `_cdp_pick(match)` при отсутствии
+   совпадения падал на `targets[0]` — первый прогон bench отработал
+   20 итераций за ~500 мс каждая, но против `painter.html` вместо
+   `webapp.html` → confirmed=0/20 (FAIL по prereg-критерию, честно).
+   Теперь match без совпадения = `RuntimeError` → op возвращает
+   UNKNOWN. Добавлен op `cdp_open` (новая вкладка через
+   `PUT /json/new?url=`, fallback GET для старого Chrome) +
+   `HiddenDesktop.cdp_open()`.
+2. **Чужой prereg-формат**: `lab/prereg/T-429-network-search-r0.json`
+   имеет `schema: "herness.prereg.v1"` (система задач, не этот
+   реестр) — ронял `bin/prereg.py` TypeError'ом и требовал disposition
+   у `seal.coverage`. Теперь оба инструмента пропускают файлы с
+   нечисловым `schema` (чужая система пре-регистраций). Попутно:
+   `docs/nexus/av.schema.v2.sha256` был misnamed (sidecar без `.json`
+   в имени цели) → переименован в `av.schema.v2.json.sha256`,
+   verify-all: 357 печатей, 0 проблем.
+
+Граница честности: замер только тёплого пути (spawn/first-connect не
+входит); human baseline — литературное наблюдение, не наш замер;
+n=20 — хвосты p95 наблюдение, не гейт.
+
+## R2-9: инцидент — hidden-desktop Chrome захватил профиль пользователя (20.12.2026)
+
+Симптом у владельца: «браузер не открывается». Диагноз: chrome.exe
+пользователя абортировался с `ProcessSingleton: Lock file can not be
+created (0x20)` — `User Data\lockfile` был занят.
+
+Причина: на hidden desktop был запущен второй Chrome (pid 34584,
+15:24) с **битым** `--user-data-dir=C:I\herness\lab\demo\
+hd_chrome_profile` (опечатка в пути, не из репо-скриптов — ad-hoc
+запуск). Chrome не смог создать каталог («Не удалось создать
+каталог данных») и откатился на **профиль пользователя** →
+painter.html открылся в пользовательском профиле → lockfile занят →
+все запуски Chrome владельца падали. Порт :9333 при этом держал
+легитимный инстанс pid 32916 (temp-профиль `hd-cdp-t4yaths_`,
+hd_cdp_launch.py) — CDK-канал не пострадал.
+
+Лечение: kill pid 34584 + 7 детей + 43 осиротевших chrome-children
+пользовательского профиля (родитель умер, дети держали хэндлы) →
+lockfile освобождён → Chrome владельца запустился (pid 21688,
+окно about:blank видимо на рабочем столе).
+
+Уроки (правила для пайплайна):
+- **Никогда не запускать Chrome на hidden desktop с user-data-dir
+  вне temp-каталога и без валидации пути** — fallback на дефолтный
+  профиль = захват lockfile пользователя. Пути только абсолютные,
+  существующие; лучше tempfile.mkdtemp как в hd_cdp_launch.py.
+- **Два Chrome на один порт :9333** — второй молча не биндит
+  DevTools, но окно/профиль создаёт. Перед запуском проверять
+  `netstat -ano | findstr :9333` и pid владельца.
+- **Осиротевшие chrome-children держат локи профиля** — при
+  «браузер не открывается» искать ProcessSingleton-ошибку в
+  chrome_debug.log и убивать сирот (`--type=` без browser-parent).
+
+Инвентарь hidden desktop после чистки: Chrome pid 32916
+(webapp+painter, :9333), 3 тестовых Notepad (pid 30396),
+worker hd_agent. Ошибочный диалог и translate-popup закрыты
+через `close` op (R2-7 механизм).
