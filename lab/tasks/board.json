@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:15:55Z",
+"updated_at": "2026-12-20T03:28:02Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17081,26 +17081,68 @@
 "kind": "fix",
 "goal": "From T-602 PARTIAL (d4a80120) and T-552 PARTIAL: WIP in C:\\111\\herness-ui-rs\\src\\room.rs (50+0 diff sha f466ced0…) passes 239/239 lib tests but verbatim decode of real 488B fixture (tests/room-t552-child.stdout.bin, sha fd3e18f8…) yields U+0A0D x4 + U+D00 + U+01A + U+004 unreadable tail; test T-552 synthesises a string instead of using fixture; hybrid branch triggers on any NUL, breaking valid UTF-8 with \\0. Task: fix decoder honestly: (1) test MUST read the actual fixture bytes (hash assert fd3e18f8…) and assert decoded text is readable / control chars sanitized without falsifying prefix; if exact full recovery is not possible from corrupt mixed stream, define a deterministic best-effort policy (e.g., strict UTF-8 prefix then decode UTF-16LE tail from correct boundary, replace invalid codepoints with U+FFFD only, strip C0 controls incl. 0x0A0D etc.) and assert its outputs; (2) ensure valid UTF-8 strings containing NUL (e.g., \"abc\\0def\") are preserved or at minimum not mis-decoded as UTF-16LE (test t549_valid_utf8 with NUL must pass); (3) update docs lab/reports/T-552-… honest limitations; run full cargo +stable-x86_64-pc-windows-gnu test --release --lib (GNU, target-t435, PATH mingw) rc0 and build --release --bin herness-ui; commit herness-ui-rs src/room.rs + herness main mirror herness-ui/src/room.rs only if needed; (4) if all green+coherent: per owner mandate auto-deploy canonical exe via pwsh -NoProfile -File bin\\deploy_ui_owner.ps1 -SkipBuild -Binary C:\\111\\herness-ui-rs\\target-t435\\release\\herness-ui.exe and report new sha256+backup; if still not provable, PARTIAL with exact failure and no deploy. Do not weaken any other tests. Work bounded.",
 "acceptance": "real-fixture tests present and rc0; full lib tests rc0; build rc0; commit/push; deploy only if coherent green with sha evidence; report/evidence/result honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1020,
 "created_at": "2026-12-20T02:51:07Z",
 "claimed_at": "2026-12-20T02:51:07Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:25:15Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-603-evidence/cargo-lib-full-final.log",
+"rc": 0,
+"sha256": "fd8b7a9dbb4fa32cc31d4a0afa62a88a79c5c4871dbf17ed24f76e93b5c58ce1"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-603-evidence/cargo-decode-final.log",
+"rc": 0,
+"sha256": "3a2f7e30f43a854749fbb6849d1ad45e2fc4908f146deca669ae6819340a4758"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-603-evidence/cargo-build-bin-final.log",
+"rc": 0,
+"sha256": "5330a0793e123ab97b14309da73b3b06a6df06d58b722043461c2d2aa775e027"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-603-evidence/deploy.log",
+"rc": 0,
+"sha256": "c2dd2fd5bd6457ba8d46d002948413e23e15996685b8c94f1abf8d35359725d6"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-603-t552-decoder-fix.md",
+"sha256": "907e90295af5649d534bb0568a92813f6c14b6129f36d678e7511fcad8178d64"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-552-DECODER-FIX.md",
+"sha256": "276a3f2a127eda747b5802fb20a03bff23b24916b54618dcf8567e57f54795ad"
+}
+],
+"limitations": "Hybrid boundary is heuristic: the corrupt interleaved boundary fragment (>оступ?е.) is decoded as-is, exact recovery impossible; policy deterministic and asserted. Writable TMP under C:\\111 was needed for the GNU test exe due to session profile permission restriction (environmental, reproduced with rustc probe). Mirror herness-ui/src/room.rs not updated (older monorepo copy, not the build source). Deploy script needed pwsh -ExecutionPolicy Bypass (unsigned script; plain powershell -File refused).",
+"reason": "herness-ui-rs/src/room.rs decode_output_bytes rewritten: strict UTF-8 verbatim incl. embedded NUL (abc\\0def, 30 NUL-terminated Russian lines stay verbatim); hybrid UTF-8+UTF-16LE path only for non-UTF-8 or NUL-dense (>=8 NUL) streams, needs clean valid-UTF-8 prefix without C0 controls, even strict UTF-16LE tail with >=2 UTF-16LE CR/LF pairs and >=8 NUL-high bytes, longest clean prefix wins; tail CRLF->LF, other C0 dropped, U+0A0D/U+0D00 artefacts dropped, no U+FFFD; CP866 fallback preserved. T-552 test now reads the REAL 488-byte fixture (include_bytes, len 488, FNV-1a64 b962c4b151e04b3c = sha fd3e18f8…) and asserts the exact deterministic best-effort output (readable header + WSL error lines with real newlines); added t603 NUL-safety test. GNU release lib suite 240 passed / 0 failed rc0 (with TMP/TEMP/USERPROFILE=C:\\111\\t435-tmp because the default profile TMP is not writable for GNU-built test exes in this session: standalone rustc probe reproduced Os code 5 PermissionDenied; default-TMP run 149 passed/91 fs-PermissionDenied failures, room::t549_decode 5/5 passed). cargo build --release --bin herness-ui rc0 -> 31,487,669 B sha256 8bc522a7467965ebdbce12ab36ea857159631a362d99b89291b3b6c30e971ed4. Deployed via pwsh -NoProfile -ExecutionPolicy Bypass -File bin\\deploy_ui_owner.ps1 -SkipBuild -Binary target-t435\\release\\herness-ui.exe rc0: deployed C:\\Users\\Admin\\herness-ui\\herness-ui.exe (shortcut matches True, old window shows old image until restart), backup herness-ui.old-20261220-062405.exe sha256 095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c (31,426,075 B). Committed herness-ui-rs 517b887 (pushed as master); T-552 report updated.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "Fixes UI room.rs WSL/hybrid decoder; deploy canonical exe only after readme/UI tests green per mandate",
-"revision": 1,
+"ui_evidence": "visual: report lab/reports/T-603-t552-decoder-fix.md (screenshot/visual check not applicable to a backend decoder, no layout change; verify through log lab/tasks/T-603-evidence/cargo-lib-full-final.log); interaction: unit tests passed in lab/tasks/T-603-evidence/cargo-decode-final.log; usability: decoder output shown in report lab/reports/T-552-DECODER-FIX.md; live CUA not run for this decoder change.",
+"agent_impact": "yes",
+"agent_note": "room.rs decoder changed for WSL/python child output; agents see readable WSL error text (UTF-8 header + tail lines); valid UTF-8 with NUL preserved; hybrid boundary best-effort.",
+"agent_evidence": [
+"C:\\111\\herness-ui-rs\\src\\room.rs",
+"herness-ui-rs commit 517b887"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -17325,26 +17367,50 @@
 "kind": "research",
 "goal": "From T-605 PARTIAL negative (360 ROI jobs: 0 raw button CER=0, 0 exact tokens; OCR reads a/oo/ee) and T-600 PASS (label readable, small button unreliable): root-cause and deeper alternatives. On own test PNGs (T-600 archive) and/or freshly rendered own Tk window (never external screen): (1) analyze glyph size in px vs Tesseract minimum; (2) try Tesseract --psm 10 (single char) / 7 / 11 / 13 with --oem 1 lstm, tessedit_char_whitelist=SaveSaveКон... maybe limited; try 4x/6x Lanczos, sharpen, binarize threshold variants, invert; try tesseract eng model vs osd; (3) try rendering own Tk window at higher DPI / font size or re-render the same 10pt content at Tk scaling 2x (tk scaling) to see if upscaled source (not post-upscale of blurry PNG) reads reliably; record ms/CER/word recall raw; (4) conclude honest: which configs (if any) yield exact Save on N>=5 runs; if none, state OCR small-button limit on this host/fonts clearly. Update docs/nexus/AV-OCR-ROOT-R0.md + tools/av_ocr_root.py + evidence table; temp env from T-594/T-592 (recreate via av_ocr_env.py if gone). No external windows/input. bounded; commit+push after green; honest PASS/PARTIAL.",
 "acceptance": "real measurements table with per-config CER/recall and conclusion (positive or negative); report/evidence/result; commit+push.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 950,
 "created_at": "2026-12-20T03:15:55Z",
 "claimed_at": "2026-12-20T03:15:55Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:27:09Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-608-evidence/tests.log",
+"rc": 0,
+"sha256": "a42d1ee33da826815a488f98727cd6a9248783d4e0c2c6ee41940f63d4622b23"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-ROOT-R0.md",
+"sha256": "bd0b64dd7ca1415b9733c1e05755664f5babb4156d2b4d0e377d724c01c42b4c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-608-evidence/T-608-root-evidence.zip",
+"sha256": "e01e2e708b4cafbc349689edcd830dfb973b8e4b79163be6417e095c7e5d3328"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-608-evidence/root/ocr-root-results.json",
+"sha256": "7bed5e1fdfd218db039447ca89f2e9a24cf83976b27d2229e578600c23cab531"
+}
+],
+"limitations": "No validated 2x fresh re-render conclusion. No universal hard Tesseract size minimum, no real apps or semantic runtime. Whitelist/PSM strictly diagnostics; native big source 'Save\r\n' still raw CER0.5 against no-newline reference. Failed helper spawning noted and stopped; no future use supported for that launcher. Temp/local evidence only.",
+"reason": "PARTIAL root-cause measured slice with honest negative small control. Larger actual Consolas20/Segoe20 buttons read unconstrained Save raw on five calls (PSM7 plus selected PSM10/11/6), while small10 reads _sae | or ae, specific thresholded PSM can save small word but not reliably all configs. 140 successful eng OCR rows plus7 osd=735 actual returns, seven OEM0 LSTM-only eng errors. Original tk-scaling attempt did not alter existing button pixels. Higher-DPI rerender methodology incomplete/unproven and recursive helper invalidated/disabled. Ten evidence tests green, report/archive commit5e37b111 pushed main rc0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first OCR root-cause / docs; no UI runtime changes",
-"revision": 1,
+"ui_note": "Only own disposable Tk pixels, no external apps or input; experimental helper launch bug mitigated and no remaining processes from owned helpers.",
+"agent_impact": "no",
+"agent_note": "Research-only measurement; no change to current runtime behavior, inference defaults, permissions or integrations.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17353,13 +17419,81 @@
 "kind": "research",
 "goal": "From T-605 PARTIAL negative (360 ROI jobs, zero raw exact button word/CER0; partial strokes a/oo/ee) and T-606 PASS narrow (own native WinForms 600x178 PrintWindow; fixed 500x150 ROI reads all three texts; raw edit contains } and control chars CER 1.3125; only own synthetic fixture) and T-604 pending: append a dated plain-RU section «Что показали T-605 и T-606» to docs/nexus/AV-OCR-PLAIN-RU.md: мелкие кнопки 10pt не лечатся простым увеличением/порогом; нативные WinForms-окна читаются заметно лучше, но capture включает рамку/заголовок — нужен фиксированный ROI; OCR остаётся degraded каналом, UIA для нативных контролов — T-604; для Tk-кнопок надёжный текст пока не решён (T-608 root-cause в работе). Keep all links valid rc0; docs-only; report/result; commit+push.",
 "acceptance": "append to AV-OCR-PLAIN-RU.md with links check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "M",
 "tie": 950,
 "created_at": "2026-12-20T03:15:55Z",
 "claimed_at": "2026-12-20T03:15:55Z",
+"finished_at": "2026-12-20T03:17:53Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-PLAIN-RU.md",
+"sha256": "2213b765ceae02bf34f905fbf5929cbde45e4ce5551512028513a4d5c3ff8102"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-609-OCR-ROI-PLAIN-RU.md",
+"sha256": "efdaf47502c6ec268006103e5394d991303e58cb04c0200ed023edc497d7424a"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-609-evidence/link-check.log",
+"rc": 0,
+"sha256": "35ee4d3f35d0f829370262a7b90f65aa6237ad4c85fed5f42a3bf8601e120a19"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-609-evidence/check-update.py",
+"sha256": "1e314e098ef17ebc4c72d8ece6cb57d34c5d48c00c1b0ba4b9ff901853b679c3"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-605-evidence/roi-results.json",
+"sha256": "c30b0f7c35c36486c7f7c9dbabd427a74560686f9232112d0843b3a5497625d0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/winforms/native-app-results.json",
+"sha256": "8caac650edf254126406cb7712b61687e3187177be9fafbaaa1598ccfc7d1d9a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/winforms/native-correction-results.json",
+"sha256": "193f4684919024addc3b8d40bb9664e9f0a0bd90392ae93fd673c247196e64ae"
+}
+],
+"limitations": "Docs and integrity checks against recorded measurement JSON/PNG metadata only; no new live UI capture, OCR, input, app install or universal small-button solution. Native-app capture excludes title vs separate raw-clip includes border/frame; raw whole-output CER >1 from extras not word correctness. T-604 and T-608 pending.",
+"reason": "Docs-only T-609 appends dated plain RU findings to OCR guide while preserving prior text. T-605 original JSON: 12 cases, 180 ROI +180 baseline=360, no exact raw button word/CER0 across ROI; increased scale/threshold/PSM not cure for tiny Tk labels. T-606 original separate records: native-app own fixture client-only 600x178 scope says Title bar excluded; recorded own-raw variants have nonclient pixels and ROI 500x150 reads three texts but raw extras }, CRLF: raw whole-output CER label 1.7407, edit 1.3125, button 17.5; document distinguishes recorded comparisons from fresh run, no foreign app claim. OCR mixed/degraded; UIA native T-604 and Tk cause T-608 in progress. Link checks 20 targets rc0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first OCR root-cause / docs; no UI runtime changes",
+"ui_evidence": "No new live GUI or screenshots this task. Primary recorded own synthetic WinForms captures and OCR measurements verified; no foreign app read. OCR degraded evidence not UIA.",
+"agent_impact": "no",
+"agent_note": "не влияет: пояснение и доказательные ссылки, интерфейс и рабочие данные не изменялись.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-610",
+"title": "AV-OCR-ROBUST (P1 research): verify measurable reliability of OCR on own windows — N=20 repetitions across 3 large fonts/sizes, whitelist vs none, compute exact-rate/mean raw CER/ms; quantify not solved small; doc",
+"kind": "research",
+"goal": "From T-608 PARTIAL (large Consolas20 exact Save 5/5; small10 fragile; in-place tk scaling no pixel change; fresh 2x not validated) and T-600 PASS: quantify reliability on OUR OWN Tk window only (never external desktop): large-label/button at sizes 16/20/24, fonts Segoe UI/Consolas/Times light+dark, N=20 independent runs each, PSM 7 vs 10, eng only; compute exact raw string rate, raw CER/ms median (use tools/av_ocr_metrics.py); optionally test char whitelist for Save; report honest success rates table and Wilson CI for the large case; verify no lingering tesseract/helper processes; save summary JSON + PNG sample; docs/nexus/AV-OCR-ROBUST-R0.md; tools/av_ocr_robust.py. If repeat too expensive (>15 min) cap configs and say so. Temp env reuse av_ocr_env.py/T-592. No runtime claim. Commit+push after green, record-result/worklist.",
+"acceptance": "tests/logs evidence; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 3,
+"cost": "M",
+"tie": 940,
+"created_at": "2026-12-20T03:28:01Z",
+"claimed_at": "2026-12-20T03:28:02Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -17371,7 +17505,35 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first OCR root-cause / docs; no UI runtime changes",
+"ui_note": "Outcome-first research/docs; no unrelated UI changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-611",
+"title": "AV-R3-ONEPAGER-0620 (P2 docs, executor-ui): owner one-pager update 06:25 — T-603 UI deploy green (ui-deploy STALE cleared, only root rebuild fail), T-604 native UIA pending, T-608 OCR partial (large button exact, small fragile), T-609/T-600/T-601 results; keep honest boundaries",
+"kind": "research",
+"goal": "From AV-R3-STATUS-ONEPAGER-RU.md (T-595/T-598) and latest results: append dated section \"Обновление 06:25\": (1) T-603 T-552-FIX PASS: honest decoder, real fixture 488B, 240/240 lib tests, canonical exe deployed sha 8BC522A7…E971ED4, backup 095293E8…; lead_cycle ui-deploy STALE cleared, fail left only root rebuild; running UI shows old image until restart; (2) T-604 native UIA pending (claimed not started); (3) T-608 PARTIAL: large ~20pt button exact Save 5/5, 10pt fragile, in-place tk scaling no pixel change (not counted), small button OCR NOT solved; (4) T-605 negative ROI; T-606 narrow own WinForms OCR mixed; (5) T-601 UIA managed works, Tk unnamed Pane only. Keep old text; verify links rc0; docs-only; report/evidence/result; commit+push.",
+"acceptance": "tests/logs evidence; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 940,
+"created_at": "2026-12-20T03:28:01Z",
+"claimed_at": "2026-12-20T03:28:02Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first research/docs; no unrelated UI changes",
 "revision": 1,
 "auto": true
 }

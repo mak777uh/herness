@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T03:15:55Z`; задач: 303; open: 0; active: 5; blocked: 63; done: 235; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:28:02Z`; задач: 305; open: 0; active: 4; blocked: 63; done: 238; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,10 +9,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-603` — T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate (owner: executor-code)
 - `T-604` — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc (owner: executor-code)
-- `T-608` — AV-OCR-ROOT (P1 research): why small-button OCR fails — systematic root-cause study on T-600 PNGs/T-605 negative: font metrics, threshold, Tesseract whitelist/psm 10 + char whitelist, scale 4x-6x, DPI-aware re-render of own Tk 2x; test on own window only; report what actually works (owner: executor-research)
-- `T-609` — AV-PLAIN-ROI (P2 docs, executor-ui): plain-RU explainer for T-605/T-606 results for owner — why small buttons remain unreadable after ROI/preprocessing, what WinForms native OCR showed, what it means for the roadmap; append to AV-OCR-PLAIN-RU.md (owner: executor-ui)
+- `T-610` — AV-OCR-ROBUST (P1 research): verify measurable reliability of OCR on own windows — N=20 repetitions across 3 large fonts/sizes, whitelist vs none, compute exact-rate/mean raw CER/ms; quantify not solved small; doc (owner: executor-research)
+- `T-611` — AV-R3-ONEPAGER-0620 (P2 docs, executor-ui): owner one-pager update 06:25 — T-603 UI deploy green (ui-deploy STALE cleared, only root rebuild fail), T-604 native UIA pending, T-608 OCR partial (large button exact, small fragile), T-609/T-600/T-601 results; keep honest boundaries (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
