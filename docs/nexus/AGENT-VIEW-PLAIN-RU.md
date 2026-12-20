@@ -114,4 +114,4 @@
 
 - [Task Contract, Task State Ledger, Finish Gate и AgentView](AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md) — как устроено управление результатом.
 - [Направление R3 простыми словами](AGENT-VIEW-R3-PLAIN-RU.md) — архитектурный обзор R3.
-- [Отчёт T-569](T-569-PLAIN-RU.md)
+- [Отчёт T-569](../../lab/reports/T-569-PLAIN-RU.md)
