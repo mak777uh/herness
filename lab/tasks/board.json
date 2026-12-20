@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T08:24:25Z",
+"updated_at": "2026-12-20T08:27:16Z",
 "tasks": [
 {
 "id": "T-566",
@@ -21169,6 +21169,115 @@
 "honest negatives: run-final3/run-final4/run-stealth-inject reports show UNKNOWN/MISMATCH under interference, click_sent flags accurate",
 "tests rc0: python -B -m unittest tests.test_av_shell_sequence_state -> Ran 16 tests OK",
 "dead ends measured: run-pm/run-tk reports tk_state all-zero for WM_LBUTTON*/BM_CLICK/event_generate"
+],
+"revision": 2
+},
+{
+"id": "T-665",
+"title": "OCR-ROI-BATCH (P2, research): attack inventory gap 5 OCR bottleneck — warm changed-frame path ~200ms OCR + ~200ms frame latency, cold scans 650-1550ms on own fixture",
+"kind": "research",
+"goal": "Experiment on own Tk fixture evidence or synthetic crops: (a) batch multiple changed ROIs into ONE tesseract invocation (grid-composite PNG with separators vs N calls) measure wall-time vs per-ROI; (b) psm 6 vs 11 vs 7 on the same ROIs; (c) 2x vs 3x upscale cost/accuracy on title+caption crops; (d) warm-start/tessdata reuse if applicable. Doc docs/nexus/AV-OCR-ROI-BATCH-R0.md; evidence lab/tasks/T-665-evidence; no claims beyond measured. Do NOT touch board.json — lead runs claim/finish.",
+"acceptance": "measure, don't assume: same inputs through each variant, >=3 reps, record ms + exact-match rate; negative control = OCR on blank frame must not match; pick a recommendation only if a variant wins on BOTH axes or state honestly it doesn't; doc + evidence + result draft; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 1050,
+"created_at": "2026-12-20T08:25:44Z",
+"claimed_at": "2026-12-20T08:25:45Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Agent-View/Shell lane task; result updates the agent-facing toolchain contract (verdicts/evidence honesty).",
+"revision": 1
+},
+{
+"id": "T-666",
+"title": "SMOKE-EXTEND (P2, fix): extend tools/av_shell_smoke.py coverage to the post-T-661 toolchain",
+"kind": "fix",
+"goal": "Add the new pure-test modules (test_av_click_state, test_av_click_text_v2, test_av_checkbox_r0, test_av_ocr_topo, test_av_shell_sequence_state, test_av_shell_view, test_av_screen_terminal, test_av_foreign_probe if it has pure tests) to the runner's module list and add evidence-contract checks for T-662/T-663/T-664 report.json schemas where cheap (schema id + verdict field presence, not full re-validation); rerun smoke until green or honest typed residual; tests for the runner itself; doc AV-SHELL-INVENTORY-R0 cheap-repro list updated; evidence lab/tasks/T-666-evidence; honest verdict. Do NOT touch board.json — lead runs claim/finish.",
+"acceptance": "smoke runner green rc0 with extended coverage or honest PARTIAL naming residuals; runner's own tests rc0; negatives intact (missing evidence/module still rc1); doc updated; result draft",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "S",
+"tie": 900,
+"created_at": "2026-12-20T08:25:44Z",
+"claimed_at": "2026-12-20T08:25:45Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Agent-View/Shell lane task; result updates the agent-facing toolchain contract (verdicts/evidence honesty).",
+"revision": 1
+},
+{
+"id": "T-667",
+"title": "DWM-ROOTCAUSE (P2, research): investigate inventory gap 4 — T-627 documented DWM/composition quirk affecting capture timing on this host, carried as caveat since T-631",
+"kind": "research",
+"goal": "Root-cause attempt: reproduce the quirk (read T-627/T-631 evidence in lab/tasks/), measure DXGI frame latency vs DWM composition state (hardware-accelerated vs software, fullscreen optimizations, second monitor), form a typed conclusion: explained-with-evidence / narrowed-to-X / remains-unknown with next experiment; doc docs/nexus/AV-DWM-QUIRK-R0.md; evidence lab/tasks/T-667-evidence; honest UNKNOWN allowed — do NOT fake a root cause. Do NOT touch board.json — lead runs claim/finish.",
+"acceptance": "typed conclusion with measured evidence or honest UNKNOWN + concrete next experiment; doc; evidence; result draft",
+"status": "done",
+"owner": "devin",
+"impact": 4,
+"cost": "M",
+"tie": 1000,
+"created_at": "2026-12-20T08:25:44Z",
+"claimed_at": "2026-12-20T08:25:45Z",
+"finished_at": "2026-12-20T08:27:16Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-667-evidence/dwm_probe_report.json",
+"rc": 0,
+"sha256": "721af2c376c7117e21b5b0f0cd12ec72560a12793fb6138b2a797e12255f45df"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-667-evidence/dwm_probe.py",
+"sha256": "34535e0d4ef6f931611852ba7afdbb77e5f4776ff92e17f205942c9f4adb8ec8"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-DWM-QUIRK-R0.md",
+"sha256": "824c3947755802baadbacac20a1940357c0540b619eb6d2836f49808181293c1"
+}
+],
+"limitations": "One host, one day, n=5/scenario — host-specific numbers, not portable claims. MPO mechanism inferred from behaviour, not directly observed (no MPO query run; OverlayTestMode experiment needs reboot+owner approval, not done). Which GPU owns the desktop UNKNOWN. Foreign-window freshness not tested here (T-663 covered capture correctness).",
+"reason": "T-667 root-cause attempt on inventory gap 4: reproduced and quantified the T-627 DWM quirk with a dedicated probe (own Tk 400x200 colour block, DXGI region grabs, pure pixel diff, rotated scenarios). plain non-topmost: mutation invisible to DXGI >2.5s in 4/5 reps (one at 836ms); topmost: 31-72ms every rep; DwmFlush unreliable (31.9-1141.8ms + 1 timeout). Host confirmed hybrid-GPU (Intel UHD 630 + RTX 3070 Laptop, Optimus-class). Typed conclusion NARROWED high-confidence: consistent with MPO/overlay promotion bypassing DWM composition; -topmost forces composition (load-bearing, keep it); DwmFlush not a substitute; PrintWindow clip unaffected (no DWM path). Next experiment documented: OverlayTestMode=5 needs reboot+approval. Doc docs/nexus/AV-DWM-QUIRK-R0.md.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "offline/lab task",
+"agent_impact": "yes",
+"agent_note": "Agent-View/Shell lane: the capture-freshness caveat that forced -topmost on every fixture since T-631 is now measured, not folklore — plain windows can go >2.5s without a composited frame on this Optimus host. Toolchain guidance encoded: freshness must be verified per-read (_wait_change pattern), and PrintWindow clip is the DWM-independent path.",
+"agent_evidence": [
+"measured table: lab/tasks/T-667-evidence/dwm_probe_report.json summary {plain: 4/5 timeouts, topmost: median 49.7ms 0 timeouts, dwmflush: 1 timeout + 1141.8ms max}",
+"GPU facts in same report: Intel UHD 630 + RTX 3070 Laptop hybrid",
+"doc docs/nexus/AV-DWM-QUIRK-R0.md with typed conclusion narrowed-not-proven + next experiment"
 ],
 "revision": 2
 }

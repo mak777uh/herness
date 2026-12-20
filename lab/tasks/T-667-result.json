@@ -1,0 +1,30 @@
+{
+ "verdict": "PASS",
+ "evidence": [
+  {
+   "kind": "test",
+   "ref": "lab/tasks/T-667-evidence/dwm_probe_report.json",
+   "rc": 0,
+   "sha256": "721af2c376c7117e21b5b0f0cd12ec72560a12793fb6138b2a797e12255f45df"
+  },
+  {
+   "kind": "file",
+   "ref": "lab/tasks/T-667-evidence/dwm_probe.py",
+   "sha256": "34535e0d4ef6f931611852ba7afdbb77e5f4776ff92e17f205942c9f4adb8ec8"
+  },
+  {
+   "kind": "file",
+   "ref": "docs/nexus/AV-DWM-QUIRK-R0.md",
+   "sha256": "824c3947755802baadbacac20a1940357c0540b619eb6d2836f49808181293c1"
+  }
+ ],
+ "limitations": "One host, one day, n=5/scenario — host-specific numbers, not portable claims. MPO mechanism inferred from behaviour, not directly observed (no MPO query run; OverlayTestMode experiment needs reboot+owner approval, not done). Which GPU owns the desktop UNKNOWN. Foreign-window freshness not tested here (T-663 covered capture correctness).",
+ "reason": "T-667 root-cause attempt on inventory gap 4: reproduced and quantified the T-627 DWM quirk with a dedicated probe (own Tk 400x200 colour block, DXGI region grabs, pure pixel diff, rotated scenarios). plain non-topmost: mutation invisible to DXGI >2.5s in 4/5 reps (one at 836ms); topmost: 31-72ms every rep; DwmFlush unreliable (31.9-1141.8ms + 1 timeout). Host confirmed hybrid-GPU (Intel UHD 630 + RTX 3070 Laptop, Optimus-class). Typed conclusion NARROWED high-confidence: consistent with MPO/overlay promotion bypassing DWM composition; -topmost forces composition (load-bearing, keep it); DwmFlush not a substitute; PrintWindow clip unaffected (no DWM path). Next experiment documented: OverlayTestMode=5 needs reboot+approval. Doc docs/nexus/AV-DWM-QUIRK-R0.md.",
+ "agent_note": "Agent-View/Shell lane: the capture-freshness caveat that forced -topmost on every fixture since T-631 is now measured, not folklore — plain windows can go >2.5s without a composited frame on this Optimus host. Toolchain guidance encoded: freshness must be verified per-read (_wait_change pattern), and PrintWindow clip is the DWM-independent path.",
+ "agent_impact": "yes",
+ "agent_evidence": [
+  "measured table: lab/tasks/T-667-evidence/dwm_probe_report.json summary {plain: 4/5 timeouts, topmost: median 49.7ms 0 timeouts, dwmflush: 1 timeout + 1141.8ms max}",
+  "GPU facts in same report: Intel UHD 630 + RTX 3070 Laptop hybrid",
+  "doc docs/nexus/AV-DWM-QUIRK-R0.md with typed conclusion narrowed-not-proven + next experiment"
+ ]
+}

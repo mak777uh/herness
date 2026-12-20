@@ -1,0 +1,146 @@
+{
+ "schema": "agentview.dwm-quirk-probe.v1",
+ "gpu": [
+  {
+   "Name": "Intel(R) UHD Graphics 630",
+   "AdapterRAM": 1073741824,
+   "DriverVersion": "31.0.101.2140"
+  },
+  {
+   "Name": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "AdapterRAM": 4293918720,
+   "DriverVersion": "32.0.16.2114"
+  }
+ ],
+ "dwm_flush_available": true,
+ "poll_timeout_s": 2.5,
+ "window": {
+  "xywh": [
+   129,
+   158,
+   400,
+   200
+  ]
+ },
+ "roi_window": [
+  40,
+  60,
+  360,
+  120
+ ],
+ "results": [
+  {
+   "tag": "plain",
+   "latency_ms": null,
+   "timed_out": true,
+   "rep": 0
+  },
+  {
+   "tag": "topmost",
+   "latency_ms": 43.5,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "dwmflush",
+   "latency_ms": 94.4,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "topmost",
+   "latency_ms": 49.7,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "dwmflush",
+   "latency_ms": 1141.8,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "plain",
+   "latency_ms": null,
+   "timed_out": true,
+   "rep": 0
+  },
+  {
+   "tag": "dwmflush",
+   "latency_ms": null,
+   "timed_out": true,
+   "rep": 0
+  },
+  {
+   "tag": "plain",
+   "latency_ms": null,
+   "timed_out": true,
+   "rep": 0
+  },
+  {
+   "tag": "topmost",
+   "latency_ms": 72.2,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "plain",
+   "latency_ms": 836.1,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "topmost",
+   "latency_ms": 67.9,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "dwmflush",
+   "latency_ms": 31.9,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "topmost",
+   "latency_ms": 31.2,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "dwmflush",
+   "latency_ms": 67.1,
+   "timed_out": false,
+   "rep": 0
+  },
+  {
+   "tag": "plain",
+   "latency_ms": null,
+   "timed_out": true,
+   "rep": 0
+  }
+ ],
+ "summary": {
+  "plain": {
+   "n": 1,
+   "timeouts": 4,
+   "min_ms": 836.1,
+   "median_ms": 836.1,
+   "max_ms": 836.1
+  },
+  "topmost": {
+   "n": 5,
+   "timeouts": 0,
+   "min_ms": 31.2,
+   "median_ms": 49.7,
+   "max_ms": 72.2
+  },
+  "dwmflush": {
+   "n": 4,
+   "timeouts": 1,
+   "min_ms": 31.9,
+   "median_ms": 94.4,
+   "max_ms": 1141.8
+  }
+ }
+}
