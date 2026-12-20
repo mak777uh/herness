@@ -1,0 +1,43 @@
+test_containment_direct_child_lock_symlink_and_journal_equality (tests.test_journal_witness_store.StoreTests.test_containment_direct_child_lock_symlink_and_journal_equality) ... skipped 'cannot create symlink on this environment'
+test_journal_truncation_and_full_rehash_fail_until_explicit_republish (tests.test_journal_witness_store.StoreTests.test_journal_truncation_and_full_rehash_fail_until_explicit_republish) ... FAIL
+test_only_append_no_overwrite_against_lost_witness_not_claimed (tests.test_journal_witness_store.StoreTests.test_only_append_no_overwrite_against_lost_witness_not_claimed) ... ok
+test_publish_external_chain_and_verify_exact_head (tests.test_journal_witness_store.StoreTests.test_publish_external_chain_and_verify_exact_head) ... ok
+test_verify_wrong_journal_path_or_empty (tests.test_journal_witness_store.StoreTests.test_verify_wrong_journal_path_or_empty) ... ok
+test_witness_chain_tamper_truncation_reorder_gap_and_replay (tests.test_journal_witness_store.StoreTests.test_witness_chain_tamper_truncation_reorder_gap_and_replay) ... 
+  test_witness_chain_tamper_truncation_reorder_gap_and_replay (tests.test_journal_witness_store.StoreTests.test_witness_chain_tamper_truncation_reorder_gap_and_replay) (label='delete-head') ... FAIL
+test_witness_chain_tamper_truncation_reorder_gap_and_replay (tests.test_journal_witness_store.StoreTests.test_witness_chain_tamper_truncation_reorder_gap_and_replay) ... FAIL
+
+======================================================================
+FAIL: test_journal_truncation_and_full_rehash_fail_until_explicit_republish (tests.test_journal_witness_store.StoreTests.test_journal_truncation_and_full_rehash_fail_until_explicit_republish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_journal_witness_store.py", line 62, in test_journal_truncation_and_full_rehash_fail_until_explicit_republish
+    self.assertTrue(verify_against_witness(self.log, self.store)["ok"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_witness_chain_tamper_truncation_reorder_gap_and_replay (tests.test_journal_witness_store.StoreTests.test_witness_chain_tamper_truncation_reorder_gap_and_replay) (label='delete-head')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_journal_witness_store.py", line 71, in test_witness_chain_tamper_truncation_reorder_gap_and_replay
+    r = verify_against_witness(self.log, self.store); self.assertFalse(r["ok"]); self.assertEqual(r["code"], "invalid-or-unreadable-input")
+                                                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'journal-ahead-of-witness' != 'invalid-or-unreadable-input'
+- journal-ahead-of-witness
++ invalid-or-unreadable-input
+
+
+======================================================================
+FAIL: test_witness_chain_tamper_truncation_reorder_gap_and_replay (tests.test_journal_witness_store.StoreTests.test_witness_chain_tamper_truncation_reorder_gap_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_journal_witness_store.py", line 78, in test_witness_chain_tamper_truncation_reorder_gap_and_replay
+    with self.assertRaises(WitnessStoreError): self.store.publish("b"*64, 9)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: WitnessStoreError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.444s
+
+FAILED (failures=3, skipped=1)

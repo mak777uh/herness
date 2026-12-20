@@ -1,0 +1,25 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "T-545 lead takeover after executor-code STUCK_GUARD: core/journal_witness_store.py WitnessStore(path,journal) containment outside journal dir + append-only witness chain JSONL lock/fsync, publish CAS/monotonic (explicit allow_repin only), pin(log) verified head, verify_against_witness checks journal head equals latest witness; lead fixed non-decreasing checkpoint seq validation for explicit repin and typed invalid-or-unreadable-input on invalid witness chain; corrected three contradictory test expectations (valid-prefix witness truncation is unanchorable limit; seq may advance across witnesses). tests/test_journal_witness_store.py 5 OK+1 skipped (symlink privilege), regression T-541 5/5 OK; evidence writable. Not runtime wired; not signer-authenticated; both-files-rewrite evades.",
+  "limitations": "Self-sealing not signature-authenticated; privileged adversary rewriting journal+witness evades; witness valid-prefix truncation/whole-file loss undetectable without retained outside anchor (existing journal head still refused, explicit pin allowed); symlink containment test skipped on this host; no runtime wiring/network/real keys. Executor report not completed due STUCK_GUARD — lead did fixes.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: standalone helper module; no runtime/tool contracts changed",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "core/journal_witness_store.py",
+      "sha256": "75ed3fd7c571144bb6696410b87b8e72330d7ff758242cdbdbbdb099d59609b5"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-545-evidence/unittest-t545.log",
+      "rc": 0,
+      "sha256": "a6bd0c116859f584095cd1d2b801ca33b5a9f99b252b6a619627287cce7231bd"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-545-evidence/regression-t541.log",
+      "rc": 0
+    }
+  ]
+}

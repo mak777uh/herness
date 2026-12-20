@@ -1,0 +1,289 @@
+warning: unused imports: `QueueTask` and `self`
+  --> src\assignments.rs:11:24
+   |
+11 | use crate::taskqueue::{self, QueueTask, TaskQueueFile, TaskState};
+   |                        ^^^^  ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src\a11y.rs:135:47
+    |
+135 |     let help_area = egui::Area::new(egui::Id::new("herness-shortcuts-help"))
+    |                                               ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: value assigned to `handle` is never read
+   --> src\board.rs:167:22
+    |
+167 |     let mut handle = 0usize;
+    |                      ^^^^^^ this value is reassigned later and never used
+...
+172 |         handle = h as usize;
+    |         ------------------- `handle` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `index`
+   --> src\gtd.rs:712:10
+    |
+712 |     for (index, item) in file.items.iter().enumerate() {
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_index`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_archive_once` is never used
+   --> src\board.rs:355:4
+    |
+355 | fn append_archive_once(path: &Path, op_id: &str, task: &serde_json::Value, entry: &serde_json::Value) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `append_line` is never used
+   --> src\taskhistory.rs:325:8
+    |
+223 | impl TaskHistoryStore {
+    | --------------------- method in this implementation
+...
+325 |     fn append_line(&self, mut file: TaskHistoryFile) -> Result<TaskHistoryFile, TaskHistoryError> {
+    |        ^^^^^^^^^^^
+
+warning: `herness-ui` (lib) generated 6 warnings (run `cargo fix --lib -p herness-ui` to apply 2 suggestions)
+   Compiling herness-ui v0.1.0 (C:\111\herness-ui-rs)
+warning: unused import: `FontId`
+ --> src\app\titlebar.rs:8:35
+  |
+8 | use eframe::egui::{self, Color32, FontId, Layout, Margin, RichText};
+  |                                   ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated type alias `egui::WidgetType`: Renamed to `egui::Role` (a re-export of `accesskit::Role`). Note that some variants were renamed too, e.g. `WidgetType::TextEdit` is now `Role::TextInput`.
+     --> src\app.rs:14994:61
+      |
+14994 |         resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &label));
+      |                                                             ^^^^^^^^^^
+      |
+      = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4473:51
+     |
+4473 |         let response = egui::Modal::new(egui::Id::new("t376-entity-inspector"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4514:51
+     |
+4514 |         let response = egui::Modal::new(egui::Id::new("automation-timers-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4635:27
+     |
+4635 |             .id(egui::Id::new("readiness-details-window"))
+     |                           ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4704:47
+     |
+4704 |         let sheet = egui::Area::new(egui::Id::new("t356-notes-modal"))
+     |                                               ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4787:66
+     |
+4787 | ...   let xrsp = ui.interact(xr, egui::Id::new(("notes-edge-unlink", edge.0.x.to_bits(), edge.0.y.to_bits(), edge.1.x.to_bits(), e...
+     |                                            ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:4825:65
+     |
+4825 | ...   let resp = ui.interact(r, egui::Id::new(("notes-graph-node", &nd.id)), if is_note { egui::Sense::click_and_drag() } else { e...
+     |                                           ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5072:51
+     |
+5072 |         let response = egui::Modal::new(egui::Id::new("t391-board-recovery"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5189:51
+     |
+5189 |         let response = egui::Modal::new(egui::Id::new("dense-tasks-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:5517:43
+     |
+5517 |         let _ = egui::Area::new(egui::Id::new("goal-map-modal"))
+     |                                           ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:6463:51
+     |
+6463 |         let response = egui::Modal::new(egui::Id::new("assignment-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:6616:51
+     |
+6616 |         let response = egui::Modal::new(egui::Id::new("task-comments-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:6779:51
+     |
+6779 |         let response = egui::Modal::new(egui::Id::new("t385-pending-confirm"))
+     |                                                   ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:6941:51
+     |
+6941 |         let response = egui::Modal::new(egui::Id::new("gtd-inbox-modal"))
+     |                                                   ^^^
+
+warning: use of deprecated method `egui::Panel::show_inside`: Renamed to `show`
+    --> src\app.rs:8763:26
+     |
+8763 |                         .show_inside(ui, |ui| {
+     |                          ^^^^^^^^^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:9116:46
+     |
+9116 |         let area = egui::Area::new(egui::Id::new("herness-plus-menu"))
+     |                                              ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+    --> src\app.rs:9215:55
+     |
+9215 | ...                   .id(egui::Id::new("plus-goal-input"))
+     |                                     ^^^
+
+warning: use of deprecated associated function `egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+     --> src\app.rs:10217:34
+      |
+10217 |         let input_id = egui::Id::new(("herness-input", cell_id.clone()));
+      |                                  ^^^
+
+warning: use of deprecated method `egui::ColorImage::size`: Renamed 'resolution'
+     --> src\app.rs:15336:33
+      |
+15336 |     let [width, height] = image.size();
+      |                                 ^^^^
+
+warning: unused variable: `bar`
+  --> src\app\titlebar.rs:60:13
+   |
+60 |         let bar = egui::Panel::top("herness-titlebar")
+   |             ^^^ help: if this is intentional, prefix it with an underscore: `_bar`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> src\app.rs:1844:13
+     |
+1844 |         let mut report = self.rows_report_with_telemetry(&path);
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `project_name`
+    --> src\app.rs:3951:13
+     |
+3951 |         let project_name = self
+     |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_project_name`
+
+warning: unused variable: `sheet`
+    --> src\app.rs:4704:13
+     |
+4704 |         let sheet = egui::Area::new(egui::Id::new("t356-notes-modal"))
+     |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_sheet`
+
+warning: value assigned to `batch.submitting` is never read
+     --> src\app.rs:10634:33
+      |
+10634 | ...                   batch.submitting = true;
+      |                       ^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+10635 | ...                   let result = ask_batch_confirm(cards);
+10636 | ...                   batch.submitting = false;
+      |                       ------------------------ `batch.submitting` is overwritten here before the previous value is read
+      |
+      = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> src\app.rs:11036:9
+      |
+11036 |     let mut switch_request: Option<usize> = None;
+      |         ----^^^^^^^^^^^^^^
+      |         |
+      |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> src\app.rs:11039:9
+      |
+11039 |     let mut delete_request: Option<String> = None;
+      |         ----^^^^^^^^^^^^^^
+      |         |
+      |         help: remove this `mut`
+
+warning: fields `board_initialized` and `schedule_edit_id` are never read
+    --> src\app.rs:1154:5
+     |
+ 963 | pub struct HerenessApp {
+     |            ----------- fields in this struct
+...
+1154 |     board_initialized: bool,
+     |     ^^^^^^^^^^^^^^^^^
+...
+1178 |     schedule_edit_id: Option<String>,
+     |     ^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `stop_goal` and `open_comments` are never used
+    --> src\app.rs:2536:8
+     |
+1181 | impl HerenessApp {
+     | ---------------- methods in this implementation
+...
+2536 |     fn stop_goal(&mut self) {
+     |        ^^^^^^^^^
+...
+6581 |     fn open_comments(&mut self, task_id: &str) {
+     |        ^^^^^^^^^^^^^
+
+warning: function `goal_tree_row_ui` is never used
+     --> src\app.rs:11273:4
+      |
+11273 | fn goal_tree_row_ui(
+      |    ^^^^^^^^^^^^^^^^
+
+warning: function `goal_graph_control_ui` is never used
+     --> src\app.rs:13755:4
+      |
+13755 | fn goal_graph_control_ui(
+      |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `maximize_label` is never used
+  --> src\app\titlebar.rs:36:8
+   |
+36 | pub fn maximize_label(maximized: bool) -> &'static str {
+   |        ^^^^^^^^^^^^^^
+
+warning: associated function `new` is never used
+  --> src\app\titlebar.rs:46:12
+   |
+45 | impl RoomTitleBar {
+   | ----------------- associated function in this implementation
+46 |     pub fn new() -> Self { Self::default() }
+   |            ^^^
+
+warning: `herness-ui` (bin "herness-ui") generated 33 warnings (run `cargo fix --bin "herness-ui" -p herness-ui` to apply 7 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.35s

@@ -1,0 +1,37 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Narrow readiness affordance: top status chip is clickable when room known not-ready and opens readiness_details_ui window with red title, problems/hints, Проверить снова and Закрыть (Esc closes); wide sidebar unaffected; guard test t547 1/1 + regressions t538/t534 rc0; fresh offscreen 1024x768 CSS frame confirms sidebar hidden and chip visible. Interactive verification headless egui (not live CUA).",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-547-evidence/shot-1024x768-narrow-after.png",
+      "sha256": "7557650b8d695ce9fa3e61e3ac760d503792e8de65f72df3f7edca66e394c0ea"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-547-evidence/bin-t547.log",
+      "rc": 0,
+      "sha256": "4146b2335b872257fbffa7541dfc0b720eae8f96187d99094c4c0c85189b736e"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-539-FIX.md",
+      "sha256": "b4e00a43af62818da24609d34abcd74d2c9ab20e36d64ad1d96b572c1f1c44eb"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-547-evidence/build-gnu.log",
+      "rc": 0,
+      "sha256": "1e46179c6546644f759a30f08695fef33cbfdf46570f95cba7228e2d92d2911b"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness-ui-rs\\src\\app.rs",
+      "sha256": "152c2ada8ad6b45491927e5fbc94edcc0bb473291127627267c727c1e4d95f0a"
+    }
+  ],
+  "limitations": "Static offscreen frame shows closed state (no click); window open/content verified by headless harness only, not live CUA/OS click; recheck click inside window not executed in test (only presence/code path); unknown/checking state does not open details.",
+  "ui_evidence": "Visual: PASSED one offscreen frame shot-1024x768-narrow-after.png (1280x960, CSS 1024x768): sidebar hidden (as before), top chip «комната: временно не готова» visible and now clickable (cursor/hover hint), composer cue visible; details window itself not on static frame. Interaction: PASSED headless egui harness bin-t547.log rc0 (chip click wiring asserted, window renders problems/hints/recheck/red title); not live CUA. Usability: not run; live CUA not run — limitation. Report lab/reports/T-539-FIX.md; source herness-ui-rs/src/app.rs.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: локальная UI-доступность (кликабельный чип + окно деталей); контракты и предупреждения не менялись"
+}
