@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:03:06Z",
+"updated_at": "2026-12-20T03:15:55Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17137,26 +17137,55 @@
 "kind": "research",
 "goal": "From T-600 PASS (36-render matrix: label sentences read in all 36, small button size-10 fragile: con |, so, =, blanks; raw CER>1). Task: tools/av_ocr_roi.py — deterministic image pre-processing using temp Pillow/Tesseract (reuse tools/av_ocr_env.py temp env or T-592 env); read retained T-600 PNG archive (lab/tasks/T-600-evidence) and raw outputs; for the size-10 cases (and a couple controls size 14/20) try: (a) 2x/3x Lanczos upscale of whole image or lower-half crop (button region); (b) grayscale + contrast/threshold/binarize; (c) tesseract --psm 6 / 7 / 11 / 12 single-line; compare against original baseline using tools/av_ocr_metrics.py CER + word recall on button tokens only (raw, no normalization masking); output table JSON/markdown with exact configs/commands and whether button became reliably readable; save processed PNGs evidence; update docs/nexus/AV-OCR-ROI-R0.md; no external window capture, only retained PNGs. If temp env gone recreate via av_ocr_env.py (network/temp allowed). Tests optional/deterministic config builder. Honest PASS/PARTIAL: improvements only if measured; document failures.",
 "acceptance": "doc table of baseline vs preprocessing CER/word recall on T-600 images; report/evidence/result; commit+push after green; honest PASS/PARTIAL. No claim beyond tested configs.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 980,
 "created_at": "2026-12-20T03:02:21Z",
 "claimed_at": "2026-12-20T03:02:22Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:12:29Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-605-evidence/tests.log",
+"rc": 0,
+"sha256": "20725b9085c850dbf7f0b6b0e7bc31c5fafdac71ed323bec3f55c4dcc7b31a94"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-ROI-R0.md",
+"sha256": "283c41ea551fdec385ed77109bd50d5ddb6d81a88ee68149056b5dccfa4408e5"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-605-evidence/T-605-roi-evidence.zip",
+"sha256": "ba8b2caf78748720f6a1dfb1ba8563bfdc8660c9c44a75ab1442bbf6f837e7fc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-605-evidence/roi-results.json",
+"sha256": "c30b0f7c35c36486c7f7c9dbabd427a74560686f9232112d0843b3a5497625d0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-605-evidence/baseline-vs-roi.md",
+"sha256": "4fabacfca4747f4159c4e61510b0cd64553f074e229ef0daee300abef6a51221"
+}
+],
+"limitations": "Fixed ROI y>=90 only on size10 English/Russian original synthetic fixtures; no new OCR model, retries/recommendation of safe failure fallback. 36 retained transform PNGs (some dedupe by pixel/hash across context changes), 180 ROI jobs plus 180 comparison rows. No reliability confirmed. Actual raw output, not invented text.",
+"reason": "PARTIAL real negative result. 180 ROI invocations across 6 transforms x5 PSM on 180 whole-image English/Russian baseline rows from six saved size10 captures. All actual runs emitted stdout; no job yielded exact button word or raw button CER0. Raw failures preserved, including empty, misrecognized punctuation, a/NO/EE. Fixed ROI above removed labels and is not equivalent whole-window crop; no reliable fix. Doc/table/PNG/code/7 real artifact tests passed. Commit261f1a5d pushed main rc0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first OCR measurement research; no UI runtime changes",
-"revision": 1,
+"ui_note": "Only retained static Tk PNG processing; no capture, input, screen or profile changes.",
+"agent_impact": "no",
+"agent_note": "Research only; no change to current agent behavior, permissions, defaults or inference tools.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17165,26 +17194,60 @@
 "kind": "research",
 "goal": "From T-604 (pending native WinForms UIA/window) and T-599/T-600: OCR of our own Tk window works. Task: take 2-3 OTHER real windows that are NOT ours: e.g., own native WinForms window (coordinate with executor-code T-604 if available, reuse its exe/script or create a separate native WinForms test window), optionally a standard notepad.exe or explorer window created by our own test (launch notepad.exe with a known text file in temp — own process), or the taskbar-free dialog. Capture via PrintWindow(PW_RENDERFULLCONTENT) into PNG, run portable Tesseract, measure text recall vs known ground truth (e.g. notepad text content), record ms/CER/UI type; NEVER capture unrelated user windows with private content, never take screenshots of other apps containing personal data; clearly bounded. Docs docs/nexus/AV-OCR-REALAPPS-R0.md + tools/av_ocr_realapp_probe.py + PNG evidence; honest PARTIAL if tools unavailable. Owner mandate allows; privacy: only own-launched windows. Commit+push.",
 "acceptance": "doc with real OCR results for own-launched native app windows or honest PARTIAL; report/evidence/result; commit+push.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 3,
 "cost": "M",
 "tie": 980,
 "created_at": "2026-12-20T03:02:21Z",
 "claimed_at": "2026-12-20T03:02:22Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:12:54Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-REALAPPS-R0.md",
+"sha256": "2c6a3aad3601acc607795e4751117d0a20ac0002f6f9fb7cbe7364d58400a7ce"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-606-evidence/winforms/native-app-results.json",
+"rc": 0,
+"sha256": "8caac650edf254126406cb7712b61687e3187177be9fafbaaa1598ccfc7d1d9a"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/winforms/native-correction-results.json",
+"sha256": "193f4684919024addc3b8d40bb9664e9f0a0bd90392ae93fd673c247196e64ae"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/T-606-native-evidence.zip",
+"sha256": "56a387f65996e433de067f253cd1a1b10b359e921210bf6b63a6969cc3fbe673"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/winforms/own-winforms.png",
+"sha256": "bab16d66a8762f016bd8bbf42e3aae5f43d1cf90a60bdb1ca633821440c48493"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-606-evidence/winforms/own-content-clip.png",
+"sha256": "a509cba4b9f5121e8a5a8798814b0285ea8015ec4350ac4d8a9b18e369b99021"
+}
+],
+"limitations": "Only our own fresh native controls (3 capture sessions), not Notepad/other real independent apps. Full frame title/offset means whole-window scoring inflated; raw edit includes trailing }, no normalized zero. Screen crop works for this fixture only and removes other possible content. Three samples per case only native CLI timing excluding rendering/capture. Scripts are research fixtures, not general capture tool. No automated tests added; actual raw evidence and replay not claimed as full green coverage.",
+"reason": "PASS narrow own-launched synthetic WinForms capture slice, not third-party app survey. Actual PrintWindow 600x178 gives nonuniform pixels containing label/edit/button (plus nonclient frame title/offset); native Tesseract produces invoice words including body strings and Save. Fixed declared pre-OCR ROI 500x150 removes title; normal and borderless forms return same actual stdout, raw metrics include extras. Three calls each config identical output; fixed crop median217.6586ms, borderless207.4679ms. Commit8fefda20 pushed main rc0. Temp Python clr unavailable, STA PowerShell actual code succeeded; no private app. No exact punctuation claim or OS success verification.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first OCR measurement research; no UI runtime changes",
-"revision": 1,
+"ui_note": "Only own-launched disposable native WinForms controls, closed with normal exit; no foreign windows, input, user files or persistent settings changed.",
+"agent_impact": "no",
+"agent_note": "Research-only native screenshot results; no change to current agent execution, permissions or default readers.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17193,13 +17256,82 @@
 "kind": "research",
 "goal": "From T-596/T-599/T-600 PASS and T-601 PARTIAL: write plain Russian explainer docs/nexus/AV-OCR-PLAIN-RU.md (simple, non-jargon) for the owner: (1) что работает: собственное окно Tk → PrintWindow → Tesseract: T-596 640x204 PNG, 5 одинаковых raw, медиана ~164 мс, CER raw 10/27 из-за переносов, word recall 1.0; T-599 av_ocr_e2e.py: одна команда `python -B tools/av_ocr_e2e.py --out <dir>` → ui.png + transcript.json, rc0 PASS при совпадении Label&Button, rc1 при пропуске, rc2 UNAVAILABLE, --dry-run rc0; (2) что НЕ работает/ограничено: мелкие кнопки 10pt хрупки (T-600: 36/36 читают Label, кнопки con |/so/=/пропуски), UIA на Tk даёт только безымянные Pane (T-601), нативные контролы через UIA ещё в T-604, BitBlt чёрный, только своё окно; (3) команды для проверки на своей машине (--dry-run и --out), (4) как это встраивается в Outcome-First: OCR — degraded pixel evidence, не UIA-доказательство; AgentView вспомогательный. (5) ссылки на документы (AV-OCR-UI-PROBE-R0.md, AV-OCR-E2E-R0.md, AV-OCR-SCALE-R0.md, AV-UIA-DIAGNOSTICS-R0.md, AV-R3-STATUS-ONEPAGER-RU.md). Проверь все относительные ссылки и существование команд (dry-run rc0); docs-only; README не трогать; report/result; commit+push.",
 "acceptance": "plain-RU OCR explainer with links check rc0 and dry-run verified; report/evidence/result; commit+push; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 3,
 "cost": "S",
 "tie": 970,
 "created_at": "2026-12-20T03:03:05Z",
 "claimed_at": "2026-12-20T03:03:06Z",
+"finished_at": "2026-12-20T03:05:31Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "docs/nexus/AV-OCR-PLAIN-RU.md",
+"sha256": "65a57cf1bf2914630d664a75dcc37bcb5e58e302800c0187a7c14c2e1600a60a"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-607-OCR-PLAIN-RU.md",
+"sha256": "00cc56f193537e95eb0355263e09e6e3b50c5119fe0aa0cb281a522840be3753"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-607-evidence/dry-run.out",
+"rc": 0,
+"sha256": "00625ffa3b4ea12a81c7eba0c1490185e23f17ab284022cf68c53666c180fe93"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-607-evidence/check-explainer.py",
+"sha256": "4110310d5e8b0b478193681451c63a05b1d49d5fbf4332b0db8c107248436327"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-607-evidence/check-explainer.out",
+"rc": 0,
+"sha256": "95b440e1dd80174f16ba17997db301a76a21d9b0d9cce83cf3696bbacc30e1c0"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-596-evidence/ui-ocr-measurement.json",
+"sha256": "3792fe9375f88e0b5fcf3740ca4ba2cfbd741a3ac23ab303842b3df2fb0f4953"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-599-evidence/live/transcript.json",
+"sha256": "170a8630b8216f956ee847882c2498036059a8d126eb7e4cd8baf4373f66ee91"
+}
+],
+"limitations": "Docs/link validation and offline dry-run only. OCR claims are accepted bounded synthetic/own-window prior measurements, no new live window capture or named native UIA claim; UIA managed client sees Pane-only Tk, native T-604 still in progress. Button recognition brittle at 10pt; BitBlt black is an earlier bounded experiment.",
+"reason": "T-607 docs-only: simple Russian owner explainer states own Tk PrintWindow Tesseract synthetic evidence, actual OCR E2E exit codes/artifacts, separately defined raw CER 10/27 vs normalized E2E score, small 10pt buttons unreliable even labels mostly readable. Managed UIA tiny Tk unnamed Pane; T-604 pending. OCR degraded evidence not UIA, Outcome-First and auxiliary AgentView. Offline actual dry-run rc0; 13 relative links and two command blocks checked; no README/runtime/UI edit or new live capture.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Docs-only owner explainer; no UI changes",
+"ui_evidence": "No new live GUI or screenshots. Existing saved T-596/T-599 synthetic screenshots verified as linked; OCR degraded not UIA; dry-run output only and no ui.png or transcript.json generated.",
+"agent_impact": "no",
+"agent_note": "не влияет: пояснительный документ/ссылки, код и UI в этом срезе не изменялись.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-608",
+"title": "AV-OCR-ROOT (P1 research): why small-button OCR fails — systematic root-cause study on T-600 PNGs/T-605 negative: font metrics, threshold, Tesseract whitelist/psm 10 + char whitelist, scale 4x-6x, DPI-aware re-render of own Tk 2x; test on own window only; report what actually works",
+"kind": "research",
+"goal": "From T-605 PARTIAL negative (360 ROI jobs: 0 raw button CER=0, 0 exact tokens; OCR reads a/oo/ee) and T-600 PASS (label readable, small button unreliable): root-cause and deeper alternatives. On own test PNGs (T-600 archive) and/or freshly rendered own Tk window (never external screen): (1) analyze glyph size in px vs Tesseract minimum; (2) try Tesseract --psm 10 (single char) / 7 / 11 / 13 with --oem 1 lstm, tessedit_char_whitelist=SaveSaveКон... maybe limited; try 4x/6x Lanczos, sharpen, binarize threshold variants, invert; try tesseract eng model vs osd; (3) try rendering own Tk window at higher DPI / font size or re-render the same 10pt content at Tk scaling 2x (tk scaling) to see if upscaled source (not post-upscale of blurry PNG) reads reliably; record ms/CER/word recall raw; (4) conclude honest: which configs (if any) yield exact Save on N>=5 runs; if none, state OCR small-button limit on this host/fonts clearly. Update docs/nexus/AV-OCR-ROOT-R0.md + tools/av_ocr_root.py + evidence table; temp env from T-594/T-592 (recreate via av_ocr_env.py if gone). No external windows/input. bounded; commit+push after green; honest PASS/PARTIAL.",
+"acceptance": "real measurements table with per-config CER/recall and conclusion (positive or negative); report/evidence/result; commit+push.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 3,
+"cost": "M",
+"tie": 950,
+"created_at": "2026-12-20T03:15:55Z",
+"claimed_at": "2026-12-20T03:15:55Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -17211,7 +17343,35 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Docs-only owner explainer; no UI changes",
+"ui_note": "Outcome-first OCR root-cause / docs; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-609",
+"title": "AV-PLAIN-ROI (P2 docs, executor-ui): plain-RU explainer for T-605/T-606 results for owner — why small buttons remain unreadable after ROI/preprocessing, what WinForms native OCR showed, what it means for the roadmap; append to AV-OCR-PLAIN-RU.md",
+"kind": "research",
+"goal": "From T-605 PARTIAL negative (360 ROI jobs, zero raw exact button word/CER0; partial strokes a/oo/ee) and T-606 PASS narrow (own native WinForms 600x178 PrintWindow; fixed 500x150 ROI reads all three texts; raw edit contains } and control chars CER 1.3125; only own synthetic fixture) and T-604 pending: append a dated plain-RU section «Что показали T-605 и T-606» to docs/nexus/AV-OCR-PLAIN-RU.md: мелкие кнопки 10pt не лечатся простым увеличением/порогом; нативные WinForms-окна читаются заметно лучше, но capture включает рамку/заголовок — нужен фиксированный ROI; OCR остаётся degraded каналом, UIA для нативных контролов — T-604; для Tk-кнопок надёжный текст пока не решён (T-608 root-cause в работе). Keep all links valid rc0; docs-only; report/result; commit+push.",
+"acceptance": "append to AV-OCR-PLAIN-RU.md with links check rc0; report/evidence/result; commit+push; honest PASS/PARTIAL.",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 3,
+"cost": "M",
+"tie": 950,
+"created_at": "2026-12-20T03:15:55Z",
+"claimed_at": "2026-12-20T03:15:55Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first OCR root-cause / docs; no UI runtime changes",
 "revision": 1,
 "auto": true
 }

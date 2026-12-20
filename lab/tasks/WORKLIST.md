@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:03:06Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:15:55Z`.
 
 ## Сводка
-- всего задач: 301
-- open: 0; active: 6; blocked: 63; done: 232
+- всего задач: 303
+- open: 0; active: 5; blocked: 63; done: 235
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,9 +21,8 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-603` — T-552-FIX (P1 code): honest WSL hybrid decode fix — real 488B fixture raw bytes (tests/room-t552-child.stdout.bin sha fd3e18f8…), valid UTF-8 with NUL-safe, no fake synthetic fixture; herness-ui-rs room.rs tests + full lib then certify/deploy gate · owner: executor-code · status: claimed
 - `T-604` — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc · owner: executor-code · status: claimed
-- `T-605` — AV-OCR-ROI (P1 code): ROI/upscale pre-processing for small buttons — honest attempt to fix T-600 size-10 button fragility (crop region, 2x/3x upscale, threshold, PSM 6/7); measure on saved T-600 PNGs/raw, keep raw CER honest, doc what helps/does not · owner: executor-research · status: claimed
-- `T-606` — AV-UI-CAPTURE-ROI (P2 research): survey OCR of other REAL app windows on this host (e.g. own native WinForms window from T-604, DSH UI, Explorer) — bounded read-only PrintWindow probe of 2-3 visible windows with known titles, measure text recall/CER, document privacy boundary · owner: executor-research · status: claimed
-- `T-607` — AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md · owner: executor-ui · status: claimed
+- `T-608` — AV-OCR-ROOT (P1 research): why small-button OCR fails — systematic root-cause study on T-600 PNGs/T-605 negative: font metrics, threshold, Tesseract whitelist/psm 10 + char whitelist, scale 4x-6x, DPI-aware re-render of own Tk 2x; test on own window only; report what actually works · owner: executor-research · status: claimed
+- `T-609` — AV-PLAIN-ROI (P2 docs, executor-ui): plain-RU explainer for T-605/T-606 results for owner — why small buttons remain unreadable after ROI/preprocessing, what WinForms native OCR showed, what it means for the roadmap; append to AV-OCR-PLAIN-RU.md · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -156,6 +155,9 @@
 
 ## Закрытые (последние)
 
+- `T-606` — PASS · 2026-12-20T03:12:54Z — AV-UI-CAPTURE-ROI (P2 research): survey OCR of other REAL app windows on this host (e.g. own native WinForms window from T-604, DSH UI, Explorer) — bounded read-only PrintWindow probe of 2-3 visible windows with known titles, measure text recall/CER, document privacy boundary
+- `T-605` — PARTIAL · 2026-12-20T03:12:29Z — AV-OCR-ROI (P1 code): ROI/upscale pre-processing for small buttons — honest attempt to fix T-600 size-10 button fragility (crop region, 2x/3x upscale, threshold, PSM 6/7); measure on saved T-600 PNGs/raw, keep raw CER honest, doc what helps/does not
+- `T-607` — PASS · 2026-12-20T03:05:31Z — AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md
 - `T-601` — PARTIAL · 2026-12-20T02:54:45Z — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?)
 - `T-600` — PASS · 2026-12-20T02:53:08Z — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env
 - `T-602` — PARTIAL · 2026-12-20T02:50:45Z — AV-UI-CERT (P1 ui): address lead_cycle STALE — validate dirty room.rs T-552 decode_readable build/test through UI tests and, if green, commit needed UI source fix (certify T-552) so auto-deploy gate can pass; check T-538..T-549 regressions
@@ -173,9 +175,6 @@
 - `T-587` — PARTIAL · 2026-12-20T02:26:51Z — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API
 - `T-588` — PASS · 2026-12-20T02:23:55Z — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md
 - `T-586` — PASS · 2026-12-20T02:21:18Z — AV-GATEFAST-V2 (P1 code): update tools/av_gate_fast.py schema drift check to v2 core (REQUIRED_TOP/entity/cap vs av.schema.v2), add negative tests; run gate_fast + audit
-- `T-578` — PASS · 2026-12-20T02:20:38Z — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL
-- `T-581` — PARTIAL · 2026-12-20T02:18:51Z — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md
-- `T-580` — PARTIAL · 2026-12-20T02:18:30Z — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER
 
 ## Stuck-guard
 
