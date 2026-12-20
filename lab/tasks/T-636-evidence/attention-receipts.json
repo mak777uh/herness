@@ -1,0 +1,212 @@
+{
+  "schema": "herness.attention.audit.r0",
+  "receipts": {
+    "raw_exact": 16,
+    "period_extension": 0,
+    "n": 16,
+    "samples": [
+      {
+        "i": 1,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 209.3496
+      },
+      {
+        "i": 2,
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 227.7568
+      },
+      {
+        "i": 3,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 187.3797
+      },
+      {
+        "i": 4,
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 190.5221
+      },
+      {
+        "i": 5,
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 185.7173
+      },
+      {
+        "i": 7,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 206.6499
+      },
+      {
+        "i": 8,
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 307.9484
+      },
+      {
+        "i": 9,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 245.2113
+      },
+      {
+        "i": 10,
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 305.7691
+      },
+      {
+        "i": 11,
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 285.1432
+      },
+      {
+        "i": 13,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 295.346
+      },
+      {
+        "i": 14,
+        "text": "Export 2027.",
+        "expected": "Export 2027.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 289.8908
+      },
+      {
+        "i": 15,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 306.8225
+      },
+      {
+        "i": 16,
+        "text": "Waiting for export.",
+        "expected": "Waiting for export.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 282.7843
+      },
+      {
+        "i": 17,
+        "text": "Export saved.",
+        "expected": "Export saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 341.1138
+      },
+      {
+        "i": 19,
+        "text": "File saved.",
+        "expected": "File saved.",
+        "exact": true,
+        "period_extension_only": false,
+        "ms": 357.9904
+      }
+    ]
+  },
+  "proxy_A_background": [
+    {
+      "i": 6,
+      "text": "Export saved.",
+      "expected": "Export saved.",
+      "exact": true,
+      "ms": 204.7695
+    },
+    {
+      "i": 12,
+      "text": "Export saved.",
+      "expected": "Export saved.",
+      "exact": true,
+      "ms": 302.8285
+    },
+    {
+      "i": 18,
+      "text": "Export saved.",
+      "expected": "Export saved.",
+      "exact": true,
+      "ms": 314.0751
+    }
+  ],
+  "measured_summary": {
+    "returned": 20,
+    "pairs": 19,
+    "clock_ticks_total": 83,
+    "observed_clock_tick_pairs": 19,
+    "full_target_change_events": 16,
+    "full_outer_nonempty": 19,
+    "B_outer_nonempty": 16,
+    "B_diff_miss": 0,
+    "C_background_routed": 0,
+    "C_unknown_tiles": 1016,
+    "full_ms": {
+      "n": 19,
+      "p50_ms": 28.4832,
+      "p95_ms": 66.9122,
+      "min_ms": 24.1414,
+      "max_ms": 66.9122
+    },
+    "local_ms": {
+      "n": 19,
+      "p50_ms": 1.3169,
+      "p95_ms": 1.7854,
+      "min_ms": 1.1781,
+      "max_ms": 1.7854
+    },
+    "capture_ms": {
+      "n": 20,
+      "p50_ms": 5.6844,
+      "p95_ms": 16.332,
+      "min_ms": 4.3055,
+      "max_ms": 24.2807
+    },
+    "OCR_B_or_C_target_ms": {
+      "n": 16,
+      "p50_ms": 282.7843,
+      "p95_ms": 357.9904,
+      "min_ms": 185.7173,
+      "max_ms": 357.9904
+    },
+    "OCR_A_target_proxy_ms": {
+      "n": 3,
+      "p50_ms": 302.8285,
+      "p95_ms": 314.0751,
+      "min_ms": 204.7695,
+      "max_ms": 314.0751
+    },
+    "B_C_ocr_invocations": 16,
+    "A_proxy_ocr_invocations": 19
+  },
+  "box_geometry_caveat": "Measured local_bbox_rel in raw rows remain correct observed boundary from buggy shape argument clipped to224 width and96 height. Raw local_tile counts for mask unaffected; do not invent corrected per-row rectangle or retime. Used for downstream cropped own window pixels containing text.",
+  "background_unknown": 1016
+}

@@ -123,7 +123,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export 2027."
     },
@@ -189,7 +192,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "File saved."
     },
@@ -255,7 +261,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Waiting for export."
     },
@@ -321,7 +330,10 @@
           62,
           321,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -387,7 +399,10 @@
           94,
           321,
           126
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -498,7 +513,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export 2027."
     },
@@ -564,7 +582,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "File saved."
     },
@@ -630,7 +651,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Waiting for export."
     },
@@ -696,7 +720,10 @@
           62,
           321,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -762,7 +789,10 @@
           94,
           321,
           126
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -873,7 +903,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export 2027."
     },
@@ -939,7 +972,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "File saved."
     },
@@ -1005,7 +1041,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Waiting for export."
     },
@@ -1071,7 +1110,10 @@
           62,
           321,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -1137,7 +1179,10 @@
           94,
           321,
           126
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export saved."
     },
@@ -1248,7 +1293,10 @@
           62,
           257,
           158
-        ]
+        ],
+        "punctuation_trim_exact_is_invalid_as_written": true,
+        "raw_exact_match": true,
+        "raw_only_trailing_period_extra": false
       },
       "next_phase_text": "Export 2027."
     }

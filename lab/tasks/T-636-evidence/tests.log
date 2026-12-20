@@ -1,0 +1,14 @@
+test_bogus_region_and_tile_invalid (tests.test_av_shell_attention_r0.AttentionPolicy.test_bogus_region_and_tile_invalid) ... ok
+test_full_scope_keeps_clock_and_unknown_cells (tests.test_av_shell_attention_r0.AttentionPolicy.test_full_scope_keeps_clock_and_unknown_cells) ... ok
+test_mask_large_bg_canvas_marks_unknown_not_bg (tests.test_av_shell_attention_r0.AttentionPolicy.test_mask_large_bg_canvas_marks_unknown_not_bg) ... ok
+test_mask_overlap_target_bg_is_unknown_not_winner (tests.test_av_shell_attention_r0.AttentionPolicy.test_mask_overlap_target_bg_is_unknown_not_winner) ... ok
+test_measured_diagnostics_invariants_and_unaltered_ocr_raw (tests.test_av_shell_attention_r0.AttentionPolicy.test_measured_diagnostics_invariants_and_unaltered_ocr_raw) ... ok
+test_outer_box_not_pixelmask_and_edge_clipping (tests.test_av_shell_attention_r0.AttentionPolicy.test_outer_box_not_pixelmask_and_edge_clipping) ... ok
+test_quantiles_small_actual_counts_and_no_empty_fabrication (tests.test_av_shell_attention_r0.AttentionPolicy.test_quantiles_small_actual_counts_and_no_empty_fabrication) ... ok
+test_tile_must_fit_wholly_inside_for_B (tests.test_av_shell_attention_r0.AttentionPolicy.test_tile_must_fit_wholly_inside_for_B) ... ok
+test_window_roi_excludes_ticking_clock_entirely (tests.test_av_shell_attention_r0.AttentionPolicy.test_window_roi_excludes_ticking_clock_entirely) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
