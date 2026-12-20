@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>painter</title>
+<style>html,body{margin:0;padding:0;background:#fff;overflow:hidden}
+canvas{display:block;cursor:crosshair}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d');
+function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+fit(); addEventListener('resize', fit);
+cx.lineWidth = 2; cx.lineCap = 'round'; cx.strokeStyle = '#111';
+let drawing = false, last = null;
+cv.addEventListener('mousedown', e => {
+  drawing = true; last = [e.clientX, e.clientY];
+  cx.beginPath(); cx.moveTo(last[0], last[1]); cx.lineTo(last[0]+0.1, last[1]+0.1); cx.stroke();
+});
+addEventListener('mousemove', e => {
+  if (!drawing) return;
+  cx.lineTo(e.clientX, e.clientY); cx.stroke();
+  last = [e.clientX, e.clientY];
+});
+addEventListener('mouseup', () => { drawing = false; });
+// верификация: число тёмных пикселей в прямоугольнике (или на всём канвасе)
+window.inkRect = (x0,y0,x1,y1) => {
+  x0|=0; y0|=0; x1|=0; y1|=0;
+  if (x1<=x0) x1=cv.width; if (y1<=y0) y1=cv.height;
+  const d = cx.getImageData(x0,y0,x1-x0,y1-y0).data;
+  let n=0; for (let i=0;i<d.length;i+=4){ if(d[i]<100&&d[i+1]<100&&d[i+2]<100) n++; }
+  return n;
+};
+window.inkAll = () => inkRect(0,0,cv.width,cv.height);
+// бинарная карта тёмных пикселей региона -> base64 (для recall-верификации)
+window.inkBitmap = (x0,y0,w,h) => {
+  const d = cx.getImageData(x0|0,y0|0,w|0,h|0).data;
+  const u = new Uint8Array(w*h);
+  for (let i=0,j=0;i<d.length;i+=4,j++)
+    u[j]=(d[i]<100&&d[i+1]<100&&d[i+2]<100)?255:0;
+  let bin='';
+  for (let k=0;k<u.length;k+=8192)
+    bin+=String.fromCharCode.apply(null,u.subarray(k,k+8192));
+  return btoa(bin);
+};
+window.clearAll = () => { cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); };
+window.size = () => [cv.width, cv.height];
+</script></body></html>

@@ -201,3 +201,39 @@ fail (возможно ApplicationFrameHost-обход — не исследов
 `lab/demo/hd_agent.py`, `hd_agent_ctl.py`, `hd_cdp_launch.py`,
 `cdp_test.py`, `hd_uia_act.py`, `hd_cdp_info.json`,
 `hd_uia_act_result.json`, `hd_webapp.png`.
+
+## R2-7: живой контур рисования на hidden desktop (CDP canvas) — 20.12.2026
+
+Замкнутый цикл perceive->act->verify на реальном UI, без участия
+пользователя. Цель — портрет Дарио Амодеи из фото (Wikimedia CC-BY,
+`lab/demo/ref_dario.jpg`).
+
+Пайплайн:
+1. `model_lineart.onnx` (informative-drawings, HF `rocca/...`, 17 МБ,
+   не коммитится — URL в истории) -> маска линий 960x1280.
+2. `cv2.findContours` + `approxPolyDP` -> 322 полилинии.
+3. `painter.html` — fullscreen canvas на hidden-desktop Chrome (:9333),
+   рисует по mousedown/mousemove (trusted события CDP).
+4. `cdp_draw.py` — на каждый штрих: `inkBitmap` региона (JS getImageData
+   -> base64 -> numpy) ДО и ПОСЛЕ, растеризованное ожидание (PIL),
+   recall = hit/expected > 0.35 -> PASS, иначе retry (max 2).
+
+Результат прогона: **322 штриха, ok=270, fail=52, 49.4 с,
+ink_all=8003, verdict PASS**. Скриншот `cdp_draw_final.png`.
+Fail'ы — в основном мелкие контуры в конце (recall-порог), честные.
+
+Отличие от видимого Paint-контура (`agent_draw.py`):
+- CDP `Input.dispatchMouseEvent` — trusted, ~2 мс/событие, без
+  SetCursorPos-телепортов и без борьбы за foreground (hidden desktop
+  ни с кем не конкурирует).
+- Верификация попиксельная (recall по маске), а не 'появились ли
+  тёмные пиксели'.
+- Видимый Paint-путь задокументирован как fragile: foreground-lock,
+  WindowFromPoint показал Chrome поверх холста, SetCapture-риск при
+  kill посреди-штриха (инцидент 20.12 — мышь пользователя была
+  захвачена, лечится кликом/kill окна-владельца). Для демо на
+  видимом экране `agent_draw.py` имеет Panic (rolling-пауза 1 с при
+  реальном вводе, Enter/F9 -> 60 с).
+
+Файлы: `lab/demo/painter.html`, `cdp_draw.py`, `agent_draw.py`,
+`cdp_draw_result.json`, `cdp_draw_final.png`, `lineart_dario.png`.

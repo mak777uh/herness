@@ -1,0 +1,12 @@
+{
+ "verdict": "PASS",
+ "stats": {
+  "strokes": 322,
+  "ok": 270,
+  "fail": 52,
+  "retry": 52
+ },
+ "elapsed_s": 49.4,
+ "ink_all": 8003,
+ "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\cdp_draw_final.png"
+}

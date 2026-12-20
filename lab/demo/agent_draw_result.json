@@ -1,0 +1,16 @@
+{
+ "verdict": "FAIL",
+ "stats": {
+  "strokes": 1,
+  "ok": 0,
+  "retry": 1,
+  "fail": 1
+ },
+ "elapsed_s": 3.7,
+ "box": [
+  332,
+  259,
+  366,
+  489
+ ]
+}
