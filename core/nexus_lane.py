@@ -539,8 +539,8 @@ def synthetic_fixture() -> dict[str, Any]:
         ``fs.delete``, fresh verification, requires ``observed`` evidence.
     Returns {"schema", "now", "capabilities", "state", "contracts", "events"}.
     """
-    now = "2026-12-20T04:00:00Z"
-    verified = "2026-12-20T03:00:00Z"
+    now = "2026-12-20T03:59:59Z"
+    verified = "2026-12-20T03:45:00Z"
     digest_state = hashlib.sha256(b"doc:report in folder A; folder B exists").hexdigest()
     pres_rename = (
         Precondition(id="write permission on folder A", requirement="any", subject="write_permission_a",

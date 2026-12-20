@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "reason": "Pure core/nexus_lane.py NEXUS-01 scaffold (S0 design-only): Event/Precondition/ActionContract dataclasses with fail-closed validators, deterministic validate_lane with typed refusals (stale/expired verification -> tier unknown fail-closed; inferred/predicted rejected where observed/proved required esp. irreversible; capability_missing; unknown_evidence_class), synthetic 2-contract document-move fixture (reversible rename vs irreversible delete, default irreversible), core/hypothesis_card bridge, offline temp tests 16/16 rc0 x3; no runtime wiring, QF-hold untouched.",
+  "limitations": "S0 design-only validator over caller-supplied synthetic data: executes no action, verifies no real postconditions, not wired into runtime/tool router, not a causal model or certificate; caller-declared pre/post/TTL assumed; clock skew beyond future-dated refusal not modelled; 16 test methods slightly above requested 10-15; POSIX-specific behaviour not exercised beyond pure helpers; no live network/active root.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-554-evidence/final-tests.log",
+      "rc": 0,
+      "sha256": "8c03e2cc433e4e494f6542cba4015f388a45265a4b9f19f883b40cbfaa7b201e"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-554-evidence/determinism-run2.log",
+      "rc": 0,
+      "sha256": "5f29df6c61668c7ef6ddb59b6aedec94f97436595aa86915db31b45d64d4fe82"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-554-evidence/determinism-run3.log",
+      "rc": 0,
+      "sha256": "f7b548557f630d3b41d7a02f7c0564990459b0691a76042db73f1b563fbc4115"
+    },
+    {
+      "kind": "file",
+      "ref": "core/nexus_lane.py",
+      "sha256": "b18bde3be88c6790e4196b93e4e1f6cb47672b8832ad36a24f63063da305d026"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_nexus_lane.py",
+      "sha256": "6586cbc09f707a7ed8b660d81c553e9d383cf79e04abb8332957e3349005d434"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/NEXUS-LANE-R0.md",
+      "sha256": "6ff8d869819bf397bf078019f6b6fc4980867e26aa20c9e585c34a3b5c693ce2"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-554-evidence/diff.patch",
+      "sha256": "95e4461b801fa5cf260a86011a93d3860c9705fcc14276c28f30e2fab4e228f7"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-554-nexus-lane.md",
+      "sha256": "9e5ba5f7faebec152a08288635583527dc048c03b04c2105281a1853d96bf39c"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing NEXUS lane scaffold docs/nexus/NEXUS-LANE-R0.md; no runtime or behavior changes.",
+  "agent_evidence": [
+    "contract: Event/Precondition/ActionContract validators; validate_lane typed failures; validate_hypothesis_card via core/hypothesis_card.py",
+    "positive: python -B -m unittest tests.test_nexus_lane -v -> Ran 16 tests OK rc0, repeated 3x (final-tests.log, determinism-run2/3.log)",
+    "negative: inferred/predicted evidence where observed|proved required -> evidence_insufficient; stale/expired/future verification_at -> tier unknown; missing capability -> capability_missing; unknown evidence_class refused; torn check_post postcondition refused",
+    "schema: frozen dataclasses, JSON-serialisable LaneReport, temp dirs only, no journal/network/runtime wiring; QF-hold untouched; docs state S0 design-only and non-claims"
+  ]
+}
