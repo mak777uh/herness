@@ -1,0 +1,10 @@
+{
+  "wip_src_sha256": "f466ced0433d8a3577ae24d48817a7a3829d548b560fdba1fc6b94cbad920226",
+  "fixture_sha256": "fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66",
+  "wip_test_rc": 0,
+  "wip_tests_passed": 239,
+  "wip_build_rc": 0,
+  "wip_exe_sha256": "8c1d84a7124fa29f038636fc8656f34e49f1ec034cf90a3e01f611250d49f916",
+  "canonical_exe_sha256": "095293e8a065688ef9165869d7583724d72c4bfcbebe27397c781d9b651fcc8c",
+  "deploy_performed": false
+}

@@ -1,0 +1,8 @@
+real bytes 488 sha fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66 byte45 0xd0
+compile_rc 0 
+run_rc 0
+valid_utf8_nul equal=true output="normal UTF-8 text \0 more text\n"
+real_decode chars=247 ascii_controls=0 u0a0d=4 fffd=0 suffix_closes=true
+real_decoded_sample="образ не смонтировался или хеши не снялись:оступе. \u{a0d}\u{d00}\nКод ошибки: Wsl/E_ACCESSDENIED\u{a0d}\u{d00}\nЕсли эта ошибка была непредвиденной, попробуйте найти существующие проблемы или соо"
+
+
