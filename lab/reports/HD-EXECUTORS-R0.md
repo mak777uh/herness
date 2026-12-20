@@ -460,3 +460,25 @@ rect, содержащим screen-точку; ops `invoke/setvalue/toggle/focus`
 Invoke/Toggle — для Tk-контролов нужен реальный mouse-ввод
 (невозможен на hidden desktop) или Tk-специфичный доступ.
 КлассApps-ограничение зафиксировано.
+
+## Текущее состояние / handoff (20.12.2026, коммит 208e32c8)
+
+**Работает:**
+- TCP-сокет транспорт (~0.5 мс ping RTT), файлы cmd/resp/done — fallback.
+- CDP-контур: cdp_draw 317/322, cdp_mandala 75/75, bench HD-CDP-LATENCY-R1 PASS.
+- `cdp_launch` — безопасный запуск Chrome (валидация user-data-dir, урок R2-9).
+- `hd_gc` — классификация/уборка окон hidden desktop.
+- UIA ops с point-адресацией (x/y): элемент находится, паттерны честно
+  отчитываются (TogglePattern отсутствует → FAIL, не молчит).
+
+**Известные границы (не баги — свойства платформы):**
+- Tk Checkbutton: Invoke выполняется, состояние не меняется; TogglePattern
+  нет → на hidden desktop Tk-контролы без CDP/нативного пути недоступны.
+- UWP/WinUI окна не создаются на hidden desktop.
+- Posted WM_* мышь не доходит до Tk/WinUI (draw op бесполезен там).
+
+**Следующие кандидаты:**
+- E2E-сценарий на webapp.html через av_desktop API (fill+click+verify).
+- UIA point-ops на native-приложении (calc) — позитивный контроль x/y.
+- Перенос paint-сценариев (смiley/heart/landscape/mandala/nature) на
+  hidden desktop через CDP-canvas для сравнения «видно/невидно».
