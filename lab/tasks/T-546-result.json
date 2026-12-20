@@ -50,5 +50,6 @@
       "ref": "lab/reports/T-546-journal-api-contract.md",
       "sha256": "df70c1e4d6a78359bda88879d907e61779fc54505f5e8d8e332d278ba92ac508"
     }
-  ]
+  ],
+  "lead_note": "Lead fixed test_documented_example_and_cli_commands calling run_cli(action, *args) (missing subcommand caused rc2 bad-input); reran 11/11 OK. Verdict remains PARTIAL (offline smoke, not host-journal integration)."
 }
