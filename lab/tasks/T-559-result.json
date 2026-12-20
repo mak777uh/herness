@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Docs-only slice accepted as PARTIAL (no live CUA): plain-Russian summary appended to docs/UI-READINESS-WARNINGS-R0.md covering wide sidebar red notice, narrow clickable chip + details window, composer cue, placeholder contrast 2.65→8.54:1, honest open UTF-8/UTF-16LE mojibake issue, links to cited reports; link test 1/1 rc0. No code/room.rs/deploy changes.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-559-evidence/unittest-t559.log",
+      "rc": 0,
+      "sha256": "bfba73989fd3fece7e0741ef122837d2409ae3b532dbdea952da25c88e1d4e1f"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\docs\\UI-READINESS-WARNINGS-R0.md",
+      "sha256": "fb95d45c644f140d60af8f9636537cc7de9a90657a8f36ee7578467e74b5f195"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-559-EXECUTOR.md",
+      "sha256": "717af1d7bd23cb73f899ba728b989d4215760284b9a9043e17ddc6974ba514bf"
+    }
+  ],
+  "limitations": "Docs-only; mojibake still open; no live CUA re-run.",
+  "ui_evidence": "Docs-only convention note (no UI rendering change in this slice): Visual: not re-evaluated live — relies on prior offscreen frames in T-524-VISUAL-R2/T-539-VISUAL-FINAL (not new); Interaction: not run; Usability: not run; live CUA not run — limitation. unittest-t559.log 1/1 rc0; docs/UI-READINESS-WARNINGS-R0.md; report lab/reports/T-559-EXECUTOR.md.",
+  "commit": "038285c6",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только документация UI-конвенции и ссылки на отчёты"
+}
