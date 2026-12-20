@@ -1,0 +1,13 @@
+{
+  "task": "T-633",
+  "date": "2026-12-20",
+  "tests": "15/15 OK",
+  "regression_t627": "OK",
+  "synthetic_only": true,
+  "sha256": {
+    "tests/test_av_shell_pilot_contract.py": "8373b381859a4eaf7d35ad5921db6142b47aa8c07346dcfc1c42e86867a3a656",
+    "lab/tasks/T-633-evidence/unittest-t633.log": "d98666751c9645a59ccd721d8bc39a0560093b640bfdb93fcbf4aa435d07bf27",
+    "lab/tasks/T-633-evidence/reg-t627.log": "0a817606520f17871679ad6a4835ad64bb7388a0a66617d9e40156fb3178661f",
+    "lab/reports/T-633-EXECUTOR.md": "09bfeea68f59bc9a57497652c305250a1a6557233f78463d95394af30c7674d9"
+  }
+}

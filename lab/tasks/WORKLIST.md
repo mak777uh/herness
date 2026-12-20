@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:04:08Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:04:47Z`.
 
 ## Сводка
 - всего задач: 330
-- open: 0; active: 5; blocked: 63; done: 262
+- open: 0; active: 4; blocked: 63; done: 263
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,7 +19,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-634` — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code · owner: executor-ui · status: claimed
 - `T-635` — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency). · owner: executor-code · status: claimed
 - `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. · owner: executor-research · status: claimed
 - `T-637` — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager. · owner: executor-ui · status: claimed
@@ -155,6 +154,7 @@
 
 ## Закрытые (последние)
 
+- `T-634` — PARTIAL · 2026-12-20T05:04:47Z — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code
 - `T-633` — PASS · 2026-12-20T05:04:08Z — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs
 - `T-632` — PARTIAL · 2026-12-20T05:03:30Z — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note
 - `T-631` — PASS · 2026-12-20T04:59:33Z — PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only.
@@ -174,7 +174,6 @@
 - `T-616` — PASS · 2026-12-20T04:00:22Z — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green
 - `T-617` — PASS · 2026-12-20T03:56:58Z — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update
 - `T-613` — PARTIAL · 2026-12-20T03:49:32Z — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample
-- `T-614` — PARTIAL · 2026-12-20T03:46:51Z — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only
 
 ## Stuck-guard
 

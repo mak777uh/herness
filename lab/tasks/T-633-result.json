@@ -1,0 +1,48 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Offline tests only; no UI change.",
+  "agent_impact": "no",
+  "agent_note": "no agent-contract change: offline deterministic tests for tools/av_shell_pilot.py pure helpers only; no runtime/behavior change.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_av_shell_pilot_contract.py: 15/15 OK (synthetic pixel frames; tile_diff single-pixel tile + incomplete edge tile; crop invalid/truncated; deterministic hashes; ROI/merge invariants; event_line/summary_metrics; merge_observation_state; render_state deterministic; measure_text)",
+      "rc": 0,
+      "sha256": "d98666751c9645a59ccd721d8bc39a0560093b640bfdb93fcbf4aa435d07bf27"
+    },
+    {
+      "kind": "test",
+      "ref": "regression tests/test_av_shell_pilot.py (T-627) — OK",
+      "rc": 0,
+      "sha256": "0a817606520f17871679ad6a4835ad64bb7388a0a66617d9e40156fb3178661f"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_pilot_contract.py",
+      "sha256": "8373b381859a4eaf7d35ad5921db6142b47aa8c07346dcfc1c42e86867a3a656"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-633-evidence/unittest-t633.log",
+      "sha256": "d98666751c9645a59ccd721d8bc39a0560093b640bfdb93fcbf4aa435d07bf27"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-633-evidence/reg-t627.log",
+      "sha256": "0a817606520f17871679ad6a4835ad64bb7388a0a66617d9e40156fb3178661f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-633-EXECUTOR.md",
+      "sha256": "09bfeea68f59bc9a57497652c305250a1a6557233f78463d95394af30c7674d9"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-633-evidence/summary.json",
+      "sha256": "3429aeb5bbeb936ff4ee66769836389488ac6df3bd2cab0d768712d89f2a1374"
+    }
+  ],
+  "limitations": "Pure-helper tests only (no live DXGI/PrintWindow/Tesseract/Tk); synthetic in-memory pixel frames; two implementation quirks observed and documented rather than fixed (tile_rects negative coords clamp without shrinking size; merge_observation_state eid index collision for single new non-overlapping ROI); tools/av_shell_pilot.py itself was not modified; no network/capture/desktop.",
+  "reason": "Added tests/test_av_shell_pilot_contract.py: 15 offline deterministic contract tests for PILOT-SENSOR pure helpers on synthetic packed RGB24 frames — pack_rgb24, tile diff single-tile/incomplete-edge, roi/clip invariants, empty/invalid crops, truncated frame refusal, hash determinism, merge semantics, event/summary metrics, observation state overlap stability, render determinism, OCR text measure; 15/15 OK, T-627 regression OK; no capture/live."
+}

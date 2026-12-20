@@ -1,0 +1,20 @@
+test_event_line_and_summary_metrics_synthetic (__main__.PipelineInvariants.test_event_line_and_summary_metrics_synthetic) ... ok
+test_measure_text_and_ocr_match (__main__.PipelineInvariants.test_measure_text_and_ocr_match) ... ok
+test_merge_neighbor_rois_gap_exactness (__main__.PipelineInvariants.test_merge_neighbor_rois_gap_exactness) ... ok
+test_merge_observation_state_overlap_and_stable_ids (__main__.PipelineInvariants.test_merge_observation_state_overlap_and_stable_ids) ... ok
+test_render_state_offline_terminal_projection (__main__.PipelineInvariants.test_render_state_offline_terminal_projection) ... ok
+test_tile_rects_dict_and_tuple_forms_clip (__main__.PipelineInvariants.test_tile_rects_dict_and_tuple_forms_clip) ... ok
+test_determinism_and_hash_stability_across_repeats (__main__.SyntheticFrames.test_determinism_and_hash_stability_across_repeats) ... ok
+test_empty_roi_and_invalid_crops (__main__.SyntheticFrames.test_empty_roi_and_invalid_crops) ... ok
+test_frame_edge_and_incomplete_tile_clipped (__main__.SyntheticFrames.test_frame_edge_and_incomplete_tile_clipped) ... ok
+test_identical_frames_have_no_changed_tiles_or_rois (__main__.SyntheticFrames.test_identical_frames_have_no_changed_tiles_or_rois) ... ok
+test_incomplete_frame_diff_and_capture_validation (__main__.SyntheticFrames.test_incomplete_frame_diff_and_capture_validation) ... ok
+test_merge_symmetry_and_sort (__main__.SyntheticFrames.test_merge_symmetry_and_sort) ... ok
+test_pack_rgb24_bytes_and_rows_are_identical (__main__.SyntheticFrames.test_pack_rgb24_bytes_and_rows_are_identical) ... ok
+test_rois_merge_and_clipping_invariants (__main__.SyntheticFrames.test_rois_merge_and_clipping_invariants) ... ok
+test_single_tile_change_boundary_math (__main__.SyntheticFrames.test_single_tile_change_boundary_math) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.352s
+
+OK
