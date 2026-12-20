@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:22:04Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:24:04Z`.
 
 ## Сводка
 - всего задач: 258
-- open: 1; active: 6; blocked: 63; done: 188
+- open: 1; active: 5; blocked: 63; done: 189
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -26,7 +26,6 @@
 - `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) · owner: executor-code · status: claimed
 - `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) · owner: executor-code · status: claimed
 - `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist · owner: executor-research · status: claimed
-- `T-564` — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -159,6 +158,7 @@
 
 ## Закрытые (последние)
 
+- `T-564` — PARTIAL · 2026-12-20T01:24:04Z — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code
 - `T-559` — PARTIAL · 2026-12-20T01:21:20Z — P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy
 - `T-558` — PASS · 2026-12-20T01:20:21Z — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution
 - `T-556` — PASS · 2026-12-20T01:19:02Z — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns
@@ -178,7 +178,6 @@
 - `T-539` — PARTIAL · 2026-12-20T00:44:41Z — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test
 - `T-544` — PASS · 2026-12-20T00:41:32Z — P2 code: add checkpoint log command CLI bin/journal_checkpoint_cli.py — verify/append/head for local journal_checkpoint files with explicit --file; prints JSON, refuses non-monotonic; stub tests no secrets
 - `T-542` — PASS · 2026-12-20T00:40:01Z — P1 code: checkpoint witness/tail-recall helper core/journal_anchor.py — external expected_root/seq pin (published witness file, re-read) verification against CheckpointLog; verify detects truncation/reorder vs pinned head; tests
-- `T-530` — PARTIAL · 2026-12-20T00:39:54Z — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
 
 ## Stuck-guard
 

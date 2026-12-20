@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T01:22:04Z`; задач: 258; open: 1; active: 6; blocked: 63; done: 188; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T01:24:04Z`; задач: 258; open: 1; active: 5; blocked: 63; done: 189; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - `T-563` — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
@@ -14,7 +14,6 @@
 - `T-560` — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32) (owner: executor-code)
 - `T-561` — AGENT-VIEW AV-1 (P1 code): Windows UIA collector + CLI snapshot/diff/metrics for a temp test window (read-only, secret masking, limits) (owner: executor-code)
 - `T-562` — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist (owner: executor-research)
-- `T-564` — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
