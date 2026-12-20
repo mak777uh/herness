@@ -1,0 +1,57 @@
+{
+  "raw_bytes": {
+    "events.jsonl": 846,
+    "task-report.json": 7401
+  },
+  "raw_report_json_strip_bytes": 7401,
+  "kept_separate_scope": true,
+  "actual_T635_trace_records": 2,
+  "rows": [
+    {
+      "rev": 1,
+      "see_utf8": 312,
+      "plain_utf8": 256,
+      "terminal_parse_fields_match": true,
+      "brief_utf8": 100,
+      "projection_json_utf8": 464,
+      "observed_elements_json_utf8": 335,
+      "events_only_json_utf8": 269,
+      "see_tokens_est": 76,
+      "brief_tokens_est": 25,
+      "projection_json_tokens_est": 116
+    },
+    {
+      "rev": 2,
+      "see_utf8": 325,
+      "plain_utf8": 269,
+      "terminal_parse_fields_match": true,
+      "brief_utf8": 113,
+      "projection_json_utf8": 477,
+      "observed_elements_json_utf8": 348,
+      "events_only_json_utf8": 197,
+      "see_tokens_est": 80,
+      "brief_tokens_est": 29,
+      "projection_json_tokens_est": 120
+    }
+  ],
+  "all_see_text_and_source_fields_roundtrip": true,
+  "brief_byte_max": 113,
+  "projected_delta_render_utf8": 143,
+  "projected_delta_tokens_est": 36,
+  "projected_delta_text": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n~set el-1 [el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n",
+  "replay_exact": false,
+  "replay_error": "TerminalInput: invalid terminal header",
+  "replay_development_error_plain_header": "TerminalInput: invalid terminal header (before unified addition of BANNER to replay input)",
+  "projected_delta_replay_with_plain_terminal_body": true,
+  "delta_only_changed_rows": [
+    "~set"
+  ],
+  "has_unchanged_el2_delta": true,
+  "has_unchanged_el3_delta": true,
+  "source_T635_hashes": {
+    "events.jsonl": "3994ec2545069010a0660059c5370afa8af7638deffcc3c21851fc6eed8f44c5",
+    "task-report.json": "e734e05481c3b91514bf4319fddff7cf1358213fedf830c60e04815fddc900d6"
+  },
+  "final_test_count": 14,
+  "tests_rc": null
+}

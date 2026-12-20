@@ -1,0 +1,1 @@
+view r2 3 bands: el-1=Export saved. Invoice 2026. ; el-2=Save Clear ; el-3=T Auto-export | not an action receipt
