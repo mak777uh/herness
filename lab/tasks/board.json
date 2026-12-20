@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T04:40:50Z",
+"updated_at": "2026-12-20T04:45:34Z",
 "tasks": [
 {
 "id": "T-566",
@@ -18619,26 +18619,86 @@
 "kind": "research",
 "goal": "Goal round 49 integration pilot (\"собрать из проверенного\"). Components available: tools/av_dxgi_*? (T-619/T-624: dxcam/DXGI via temp venv, p50~4.8ms p95~9.3ms, 135 non-null of 250 idle grabs; no pixels persisted previously), tools/av_shell_capture.py (T-614 PrintWindow own-window tile diff -> ROI OCR -> JSONL), tools/av_ocr_env.py / temp env dsh-t592-ocr portable Tesseract (exists in %TEMP%\\dsh-t592-ocr\\portable\\tesseract.exe), tools/av_screen_terminal.py (render_screen/render_delta/replay_delta), tools/av_oracle_exam.py, tools/av_shell_uia_merge.py. Task T-627 PILOT-SENSOR (P0): build tools/av_shell_pilot.py — one runnable pipeline on OWN test window only (never user content): (a) create own temp Tk window (e.g. 520x160 with Label \"Export saved. Invoice 2026.\" + Button \"Save\"), position at known screen coordinates (e.g. top-left +10,+10) OR use PrintWindow capture fallback if DXGI unavailable; (b) acquire frames: prefer DXGI via temp venv (reuse/work from T-624 docs; if dxcam not importable, use PrintWindow own-hwnd as clearly labelled fallback); (c) tile diff (reuse av_shell_capture.tile_diff/coalesce_tiles) on captured client/full-screen frames, crop changed ROI with margin; (d) OCR changed ROI only with portable Tesseract (from temp env; locate via TESSDATA/--engine path or env var; do not bundle); (e) emit incremental events JSONL {ts, frame, changed_tiles, rois:{rect, ocr_text, ms}, no full frame saves}; (f) render terminal text via tools/av_screen_terminal.py from events/state; (g) optional: change label text at frame N (own widget programmatically \"Export saved. Invoice 2027.\"), record whether changed ROI OCR reflects the new text, and latency timings capture_ms/ocr_ms/event_latency; (h) save only small cropped ROI PNGs? (allowed: own synthetic window; keep repo small) + summary.json + transcript; (i) tests pure stdlib for pipeline helpers/state merging (>=10) with synthetic data; docs docs/nexus/AV-SHELL-PILOT-R0.md with real measured numbers and honest limitations (DXGI full screen includes desktop background -> privacy: process in memory only, never persist full frames; OCR small buttons may fail; single own window). Timebox ~20 min; commit+push after green, record-result/worklist. This is the first end-to-end sensor->color-diff->ROI OCR->terminal view experiment on this project.",
 "acceptance": "runnable demo with evidence JSON/logs; tests rc0; report/result; commit+push after green; honest PASS/PARTIAL with measured limits",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 5,
 "cost": "M",
 "tie": 1700,
 "created_at": "2026-12-20T04:29:57Z",
 "claimed_at": "2026-12-20T04:29:57Z",
-"finished_at": null,
+"finished_at": "2026-12-20T04:42:20Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-627-evidence/unittest.log",
+"rc": 0,
+"sha256": "37a7af2553948fbf1804ccb0c4b3659314c70702b4a24176822385f6cc56fa90"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-627-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "ab334587f5969fbd7ab292b175f05c70c6710d52e62b3040375c97422a5243c4"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-627-evidence/pilot-run.log",
+"rc": 0,
+"sha256": "91062d0017b96030ccd42bb6599c8956e426169498a749a2d7dc7aa6801d5da9"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-627-evidence/run3/pilot-report.json",
+"sha256": "e75a4bc51209e5a4152d2ca903e9a173093b1b00944073e48242649797e44a9c"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-627-evidence/run3/events.jsonl",
+"sha256": "f8e6c0170b73c2d6b3d7e60f905d9b670b2f1fdb1630c05b84de051718c9888d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-627-evidence/run3/roi_f9_0.png",
+"sha256": "1966cc8ffd0951e83cefba209d1650ae0a06f439515dafc75310084b4793f3c3"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_pilot.py",
+"sha256": "0dd48fbd3d670d710fec13377acbd8e17b9571638baf94aeaf6d3901cc64d8e5"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_pilot.py",
+"sha256": "0af4c823ed4639aa835378486b7d73825a29ea01aab121068ced14d43afd2006"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-PILOT-R0.md",
+"sha256": "8a6b38bf5d8e9d6f60674f6540da9233b64866e5956ab83490248f92e1d93c50"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-627-av-shell-pilot.md",
+"sha256": "ed61e4d8406d686848d1947d59814ae1c9239781e5e2c4bffc8222be2a117820"
+}
+],
+"limitations": "DWM/Desktop-Duplication quirk on this hybrid-GPU host (first frames uncomposited; topmost toggle on own window forces compositing; composited old-text baseline then mutate); DXGI region may contain desktop content, kept in memory only; OCR only on changed ROIs (button not OCR-ed here); tiny digit change needs full-width line-band ROI (partial ROIs gave 'Expt'/'Export'); Tesseract cold-start dominates latency; own window only; temp dxcam venv is a T-624 artifact.",
+"reason": "T-627 PILOT-SENSOR end-to-end on own temp Tk window (520x160, Label 'Export saved. Invoice 2026.' + flat 'Save', Segoe UI 11): DXGI dxcam capture (temp T-624 venv, numpy backend; full frames in memory only, never saved) → tools.av_shell_capture.tile_diff/coalesce_tiles (tile 16, gap 1) → changed ROI + margin (thin text tile → full-width line band) → portable Tesseract v5.4.0 --psm 6 on changed ROI only → events.jsonl {ts, frame, changed_tiles, rois[{rect, ocr_text, ms}]} → av_screen_terminal.render_screen/render_delta. Programmatic label mutation at frame N to 'Export saved. Invoice 2027.': changed frame detected (tile {x:11,y:1,w:33,h:33}) and ROI OCR returned 'Export saved. Invoice 2027.' (new_text_seen True); capture mean ~10 ms, diff ~9 ms, OCR ~1.7 s cold start (warm 0.25–0.5 s earlier), total/frame ~144 ms, event_ms max ~2.7 s dominated by Tesseract cold start. PrintWindow(PW_RENDERFULLCONTENT) fallback implemented and flagged. 13 pure helper/state tests OK x2; docs AV-SHELL-PILOT-R0.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first integration pilot; no UI runtime changes",
-"revision": 1,
+"agent_impact": "yes",
+"agent_note": "End-to-end sensor pilot: DXGI capture → tile diff → changed-ROI OCR → events JSONL on own Tk window (T-627 PILOT-SENSOR).",
+"agent_evidence": [
+"tools/av_shell_pilot.py",
+"lab/tasks/T-627-evidence/run3/events.jsonl"
+],
+"revision": 2,
 "auto": true
 },
 {
@@ -18746,6 +18806,34 @@
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Outcome-first research; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-631",
+"title": "PILOT-ACTION (P0): real click on own window Save button (OS input) → button toggles Label → fresh DXGI capture + tile diff + OCR changed ROI → terminal event + outcome verdict CONFIRMED/UNKNOWN; measure action→observation latency; own allowlist only.",
+"kind": "research",
+"goal": "From T-627 PASS (tools/av_shell_pilot.py: own Tk window → DXGI dxcam capture → tile diff → changed ROI → Tesseract only ROI → JSONL → terminal text; frame9 mutation detected, OCR read \"Export saved. Invoice 2027.\"; capture mean 9.86ms, diff 8.85ms, OCR cold-start mean 1719ms (warm 0.25–0.5s), total/frame 143.7ms). Task T-631 PILOT-ACTION (P0): extend the pilot from observation to a real verified action loop, on OUR OWN temp Tk window ONLY, allowlist = our own pid/hwnd: (1) after detecting initial state (Label \"Export saved. Invoice 2026.\", Button \"Save\"), perform a REAL OS click on the Save button (use ctypes SendInput/SetCursorPos left-click at button screen coordinates derived from our window geometry; or Windows input via user32) — guard: only click if target window still exists/alive and rect matches expected; our own process only; (2) the Button command (lambda) toggles the window state programmatically: changes Label to \"Export saved. Invoice 2027.\" and/or status label \"Saved\" appears (make state observable); (3) after click, capture fresh frames (DXGI dxcam), tile-diff, OCR changed ROI, emit event JSONL + terminal render — so the loop is action→real change→observation→event; (4) record latencies: action_dispatch_ms, time_to_first_changed_frame_ms (capture after click), OCR ms warm, total verdict; (5) implement an explicit outcome verdict using TaskContract-like check: expected new label/list; before==after -> UNKNOWN/refuted; after observed contains expected new text -> CONFIRMED; DO NOT claim confirmation if OCR text does not match — report mismatch honestly; (6) also verify preconditions: click NOT performed if window hwnd gone or target not visible. Tests pure stdlib for precondition/verdict logic (>=10) using synthetic traces; live demo own window only. (7) docs docs/nexus/AV-SHELL-ACTION-R0.md with real measured numbers + limits (OCR small button fragile → click coordinate relies on known own-window geometry rather than OCR in this experiment; DWM topmost quirk from T-627; no external desktop interaction; no private content saved). Timebox ~20 min; commit+push after green, record-result/worklist.",
+"acceptance": "runnable demo with real evidence numbers (or honest typed failure); tests rc0; report/result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 5,
+"cost": "M",
+"tie": 1750,
+"created_at": "2026-12-20T04:45:34Z",
+"claimed_at": "2026-12-20T04:45:34Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first pilot integration; no UI runtime changes",
 "revision": 1,
 "auto": true
 }
