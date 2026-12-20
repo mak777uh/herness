@@ -133,6 +133,42 @@ prereg ✓); CDP eval round-trip **p50=48 мс p95=110 мс**.
 R2-4 🟡 (read+CDP измерены, action-mix нет), R2-5 ⬜ (human-контур),
 R2-6 🟡 (calc/notepad/chrome измерены — таблица в R2 выше).
 
+## R4 (20.12): ladder-дополнения R2-6 + worker `launch`
+
+- `hd_agent.py` op `launch {exe,args}` — subprocess на hidden desktop
+  (наследует lpDesktop); `av_desktop.py launch` в API/CLI.
+- **UWP/packaged apps на hidden desktop: FAIL-UNKNOWN.** `calc.exe`
+  запустился (CalculatorApp.exe pid жив), но окна в EnumWindows
+  hidden desktop нет — UWP не создаёт видимое окно на неинтерактивном
+  desktop. Честный пробел карты совместимости.
+- **Modern Notepad (Win11, Document ct=50030)**: `ValuePattern.
+  SetValue` работает, read-back честный (`bench probe 123` подтверждён
+  повторным find) — **но ~2.1 с стабильно** (3 прогона 2084–2511 мс).
+  Вывод для матрицы: медленный паттерн — не только Chromium;
+  Document/RichEdit-провайдеры тоже ~2 с. Invoke на простых
+  кнопках (calc 10–26 мс) остаётся быстрым тиром.
+- Матрица уточняется: скорость UIA-action зависит от
+  провайдера×контрола, не от приложения целиком.
+
+## R5 (20.12): R2-4 action-mix — CDP-путь измерен
+
+`lab/demo/hd_bench_cdp.py` → `hd_bench_cdp_result.json`: 20 итераций
+fill+click+verify на webapp, **20/20 CONFIRMED**.
+
+| Шаг | p50 | p95 |
+|---|---|---|
+| cdp_fill ×2 | 77.7 мс | 100.7 мс |
+| cdp_click (trusted) | 68.8 мс | 88.8 мс |
+| cdp_verify | 53.5 мс | — |
+| **agent-side сумма** | **~200 мс** | ~240 мс |
+| wall total (вкл. settle 300 мс) | 500.8 мс | 535.7 мс |
+
+Статус: **разведочный замер** — prereg-порог для CDP-пути не
+объявлялся (в R2-4 объявлены только reads+posted p50<300 и
+UIA-actions p95<2 с). Для принятия «быстрее человека» нужен
+prereg под CDP-путь. Противопоставление: тот же сценарий чистым
+UIA-путём = ~6.7 с/итерацию (R2-2) — CDP в ~33× быстрее.
+
 ## Файлы
 
 `lab/demo/hd_agent.py`, `hd_agent_ctl.py`, `hd_cdp_launch.py`,

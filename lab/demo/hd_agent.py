@@ -292,6 +292,19 @@ def handle(cmd):
     try:
         if op == "ping":
             return {"ok": True, "ms": 0, "data": {"uptime": round(time.perf_counter()-T0,1)}}
+        if op == "launch":
+            import subprocess
+            exe = cmd.get("exe", "")
+            args = cmd.get("args") or []
+            if not exe:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "launch needs exe",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            p = subprocess.Popen([exe] + list(args))
+            time.sleep(0.8)
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"pid": p.pid}}
         if op == "windows":
             ws = _windows()
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
