@@ -1,0 +1,17 @@
+........F....
+======================================================================
+FAIL: test_injected_mismatch (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_v1.py", line 138, in test_injected_mismatch
+    self.assertEqual(loop["verdict"], "MISMATCH"); self.assertFalse(loop["confirmed"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNKNOWN' != 'MISMATCH'
+- UNKNOWN
++ MISMATCH
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.492s
+
+FAILED (failures=1)

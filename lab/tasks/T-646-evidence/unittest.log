@@ -1,0 +1,18 @@
+test_build_parser_defaults_and_flags (tests.test_av_shell_v1.CliTests.test_build_parser_defaults_and_flags) ... ok
+test_cli_dry_run_stdout_brief_and_json (tests.test_av_shell_v1.CliTests.test_cli_dry_run_stdout_brief_and_json) ... ok
+test_dry_run_reaches_confirmed_via_injected_loop (tests.test_av_shell_v1.CliTests.test_dry_run_reaches_confirmed_via_injected_loop) ... ok
+test_dry_run_writes_out_files (tests.test_av_shell_v1.CliTests.test_dry_run_writes_out_files) ... ok
+test_injected_adapters_confirmed (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_adapters_confirmed) ... ok
+test_injected_adapters_no_effect_unknown (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_adapters_no_effect_unknown) ... ok
+test_injected_adapters_refused_not_alive_no_click (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_adapters_refused_not_alive_no_click) ... ok
+test_injected_adapters_stale_capture_unknown (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_adapters_stale_capture_unknown) ... ok
+test_injected_mismatch (tests.test_av_shell_v1.LoopIntegrationTests.test_injected_mismatch) ... ok
+test_apply_track_identity_and_deltas (tests.test_av_shell_v1.ViewTests.test_apply_track_identity_and_deltas) ... ok
+test_apply_track_new_and_gone (tests.test_av_shell_v1.ViewTests.test_apply_track_new_and_gone) ... ok
+test_brief_lines_format (tests.test_av_shell_v1.ViewTests.test_brief_lines_format) ... ok
+test_screen_projection_and_events_view (tests.test_av_shell_v1.ViewTests.test_screen_projection_and_events_view) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.524s
+
+OK

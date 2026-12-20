@@ -1,0 +1,447 @@
+{
+ "schema": "agentview.shell-v1.v1",
+ "mode": "live",
+ "title": "AV shell task",
+ "hwnd": 327034310,
+ "top_hwnd": 39661292,
+ "pid": 34288,
+ "region_roi_only": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "win": [
+  560,
+  220
+ ],
+ "allowlist": {
+  "hwnd": 39661292,
+  "pid": 34288
+ },
+ "full_frames_saved": false,
+ "trace": [
+  {
+   "phase": "initial",
+   "frame": 0,
+   "events": [
+    {
+     "type": "appeared",
+     "eid": "el-1",
+     "rect": [
+      0,
+      0,
+      560,
+      52
+     ],
+     "text": "Invoice export"
+    },
+    {
+     "type": "appeared",
+     "eid": "el-2",
+     "rect": [
+      0,
+      52,
+      560,
+      48
+     ],
+     "text": "Save Clear"
+    },
+    {
+     "type": "appeared",
+     "eid": "el-3",
+     "rect": [
+      0,
+      100,
+      560,
+      44
+     ],
+     "text": "T Auto-export"
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      52
+     ],
+     "ocr_text": "Invoice export",
+     "ms": 187.72
+    },
+    {
+     "rect": [
+      0,
+      52,
+      560,
+      48
+     ],
+     "ocr_text": "Save Clear",
+     "ms": 147.03
+    },
+    {
+     "rect": [
+      0,
+      100,
+      560,
+      44
+     ],
+     "ocr_text": "T Auto-export",
+     "ms": 142.82
+    }
+   ]
+  },
+  {
+   "phase": "after",
+   "frame": 1,
+   "events": [
+    {
+     "type": "moved",
+     "eid": "el-1",
+     "from": [
+      0,
+      0,
+      560,
+      52
+     ],
+     "to": [
+      0,
+      0,
+      560,
+      55
+     ]
+    },
+    {
+     "type": "changed",
+     "eid": "el-1",
+     "from": "Invoice export",
+     "to": "Export saved. Invoice 2026."
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 230.14
+    }
+   ],
+   "delta": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n~set el-1 [el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n"
+  }
+ ],
+ "ocr_pngs": [
+  "lab\\tasks\\T-646-evidence\\run\\roi_initial_0.png",
+  "lab\\tasks\\T-646-evidence\\run\\roi_initial_1.png",
+  "lab\\tasks\\T-646-evidence\\run\\roi_initial_2.png",
+  "lab\\tasks\\T-646-evidence\\run\\roi_pre-0-141716875331800_0.png",
+  "lab\\tasks\\T-646-evidence\\run\\roi_pre-1-141717348853400_0.png",
+  "lab\\tasks\\T-646-evidence\\run\\roi_after_1_0.png"
+ ],
+ "initial": {
+  "scan_ms": 677.62,
+  "rois": [
+   {
+    "rect": [
+     0,
+     0,
+     560,
+     52
+    ],
+    "ocr_text": "Invoice export",
+    "ms": 187.72
+   },
+   {
+    "rect": [
+     0,
+     52,
+     560,
+     48
+    ],
+    "ocr_text": "Save Clear",
+    "ms": 147.03
+   },
+   {
+    "rect": [
+     0,
+     100,
+     560,
+     44
+    ],
+    "ocr_text": "T Auto-export",
+    "ms": 142.82
+   }
+  ]
+ },
+ "initial_text": "Invoice export Save Clear T Auto-export",
+ "action_loop": {
+  "verdict": "CONFIRMED",
+  "confirmed": true,
+  "reason": "after observation contains expected new text",
+  "phase": "verified",
+  "op_id": "shell-v1-1797743826017430100",
+  "attempts": 1,
+  "captures": 2,
+  "click_calls": 1,
+  "ocr_calls": 2
+ },
+ "click_calls": [
+  {
+   "activation_ms": 38.241,
+   "dispatch_ms": 43.634,
+   "xy": [
+    141,
+    189
+   ],
+   "cursor": [
+    141,
+    189
+   ],
+   "swapped": true
+  }
+ ],
+ "dispatch_ms": 43.634,
+ "action_to_done_ms": 686.3,
+ "window_precondition": {
+  "expected": {
+   "hwnd": 39661292,
+   "pid": 34288,
+   "x": 80,
+   "y": 80,
+   "w": 578,
+   "h": 267,
+   "title": "AV shell task"
+  },
+  "observed": {
+   "hwnd": 39661292,
+   "pid": 34288,
+   "x": 80,
+   "y": 80,
+   "w": 578,
+   "h": 267,
+   "visible": true,
+   "alive": true,
+   "sampled_ms": null,
+   "max_age_ms": 8000,
+   "title": "AV shell task"
+  }
+ },
+ "frames": [
+  {
+   "frame": 1,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 1,
+     "w": 66,
+     "h": 44
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 230.14
+    }
+   ],
+   "frame_latency_ms": 249.82
+  },
+  {
+   "frame": 2,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": [],
+   "frame_latency_ms": 11.12
+  },
+  {
+   "frame": 3,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": [],
+   "frame_latency_ms": 11.62
+  },
+  {
+   "frame": 4,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": [],
+   "frame_latency_ms": 11.3
+  }
+ ],
+ "after_rois": [
+  {
+   "frame": 1,
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 230.14
+    }
+   ]
+  }
+ ],
+ "after_text": "Export saved. Invoice 2026.",
+ "t_first_changed_frame_ms": 841.22,
+ "watch_deltas": [],
+ "tk_state": {
+  "save": 1,
+  "clear": 0,
+  "hits": 1
+ },
+ "widget_after": {
+  "label": "Export saved. Invoice 2026.",
+  "status": "Saved"
+ },
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "confirmed": true,
+  "reason": "after observation contains expected new text",
+  "phase": "verified",
+  "op_id": "shell-v1-1797743826017430100",
+  "attempts": 1,
+  "captures": 2,
+  "click_calls": 1,
+  "ocr_calls": 2
+ },
+ "final_state": {
+  "seq": 2,
+  "elements": {
+   "el-1": {
+    "eid": "el-1",
+    "role": "text",
+    "rect_px": [
+     0,
+     0,
+     560,
+     55
+    ],
+    "text": "Export saved. Invoice 2026.",
+    "source": "ocr",
+    "conf": 1.0
+   },
+   "el-2": {
+    "eid": "el-2",
+    "role": "text",
+    "rect_px": [
+     0,
+     52,
+     560,
+     48
+    ],
+    "text": "Save Clear",
+    "source": "ocr",
+    "conf": 1.0
+   },
+   "el-3": {
+    "eid": "el-3",
+    "role": "text",
+    "rect_px": [
+     0,
+     100,
+     560,
+     44
+    ],
+    "text": "T Auto-export",
+    "source": "ocr",
+    "conf": 1.0
+   }
+  },
+  "next_id": 4
+ },
+ "events": [
+  {
+   "type": "appeared",
+   "eid": "el-1",
+   "rect": [
+    0,
+    0,
+    560,
+    52
+   ],
+   "text": "Invoice export",
+   "frame": 0,
+   "phase": "initial"
+  },
+  {
+   "type": "appeared",
+   "eid": "el-2",
+   "rect": [
+    0,
+    52,
+    560,
+    48
+   ],
+   "text": "Save Clear",
+   "frame": 0,
+   "phase": "initial"
+  },
+  {
+   "type": "appeared",
+   "eid": "el-3",
+   "rect": [
+    0,
+    100,
+    560,
+    44
+   ],
+   "text": "T Auto-export",
+   "frame": 0,
+   "phase": "initial"
+  },
+  {
+   "type": "moved",
+   "eid": "el-1",
+   "from": [
+    0,
+    0,
+    560,
+    52
+   ],
+   "to": [
+    0,
+    0,
+    560,
+    55
+   ],
+   "frame": 1,
+   "phase": "after"
+  },
+  {
+   "type": "changed",
+   "eid": "el-1",
+   "from": "Invoice export",
+   "to": "Export saved. Invoice 2026.",
+   "frame": 1,
+   "phase": "after"
+  }
+ ],
+ "terminal_screen": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n[el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n[el-2] @(0,52) text — Save Clear | 560x48 ocr_simulated c=1.000\n[el-3] @(0,100) text — T Auto-export | 560x44 ocr_simulated c=1.000\n",
+ "timings_ms": {
+  "initial_scan": 677.62,
+  "dispatch": 43.634,
+  "t_first_changed_frame": 841.22,
+  "changed_frame_latency": 249.82,
+  "ocr_ms": [
+   187.72,
+   147.03,
+   142.82,
+   230.14
+  ],
+  "total_after_action": 3188.22
+ }
+}

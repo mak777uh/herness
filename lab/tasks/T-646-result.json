@@ -1,0 +1,82 @@
+{
+  "verdict": "PASS",
+  "reason": "T-646 SHELL-V1 tools/av_shell_v1.py coherent own-window CLI demo: own 560x220 Tk window (title Label, real Buttons Save/Clear, Checkbutton) → DXGI dxcam capture of own window rect only (policy B ROI-only diff) → tile diff 16px/coalesce → changed ROI+margin (full-width line bands) → Tesseract psm 6 changed ROIs only → persistent eids (T-635 reducer) → av_screen_terminal render/delta → guarded real click on Save via injectable av_shell_action.run_action_loop (T-638 ActionContract/PilotAdapters/ActionBudget with live window_fn/capture_fn/ocr_fn/click_fn/clock_fn; activation click + SM_SWAPBUTTON RIGHTDOWN/RIGHTUP) → fresh capture → OCR → CONFIRMED. AGENT VIEW primary outputs: --brief (eid|text|rect|enabled|source), --json, --watch-seconds N live deltas, --out files report.json/events.jsonl/screen.txt/brief.txt/delta.txt; --dry-run pure offline demo CONFIRMED via injected adapters. LIVE: verdict CONFIRMED, initial scan 656 ms (OCR 161/147/146 ms), dispatch 36.8 ms, action→first changed frame 821.5 ms, changed-frame latency 218.4 ms, OCR warm 200.8 ms, events 3 appeared + moved el-1 + changed el-1 'Invoice export'→'Export saved. Invoice 2026.' same eid, gone 0. 13 tests OK x2; docs AV-SHELL-V1-R0.",
+  "limitations": "Single own window only; tiny-button/checkbox OCR weak ('Save Clear','T Auto-export') → click target from known geometry; elements are OCR line-band texts (one eid per band); status 'Saved' verified in Tk widget state; first Save press yields 2026 (2027 covered by tests/identity logic); DWM topmost quirk T-627; SM_SWAPBUTTON + activation click T-631; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-646-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "dedd36ffabdfb5f84fb82ac6c75955013efac14abac25aabfbf372606ef3fa8c"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-646-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "c71f51d783728bd8032b0e0c081177783fa2dcc0f26300357ad76824cd6f560d"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-646-evidence/run.log",
+      "rc": 0,
+      "sha256": "3b05a7d40a5c8762b6758d1f0a4251dc91b82eccb3eacb7af7841f11b8850997"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-646-evidence/dry-run.log",
+      "rc": 0,
+      "sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-646-evidence/run/report.json",
+      "sha256": "0ca496518f7e27b033a6588f9272692f63f8619463fa13b7f8a89dc21964b9d4"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-646-evidence/run/events.jsonl",
+      "sha256": "69bc70dad5a61d8009bdf0953141efcf0b1bb27fdfcb94a08933c7550f40a99f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-646-evidence/run/brief.txt",
+      "sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-646-evidence/run/screen.txt",
+      "sha256": "c9917c51de9b8b5789c4aa4e11880b14836c4801a5217b394b98ea0a614ed2d0"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-646-evidence/dry/report.json",
+      "sha256": "bc3461ac1aadc0a6290edbfe19df5cf0f6a4c33f233556dae487213ea5ffa872"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_v1.py",
+      "sha256": "d6399ff28916b9c676bed32ebfd0e7dfabdd48cc3e88a91124c263d9cafc8746"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_v1.py",
+      "sha256": "3ab5c7badc9e1bbbbb478930589a9e0d27406874ccf8680fcc87c560ef205d4b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-V1-R0.md",
+      "sha256": "0485613fb0e875bfcc159e66cc9cd38534846f4a72e8ea868a7fecbd34769ae5"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-646-av-shell-v1.md",
+      "sha256": "dcb773b2ea04dafbf4ead6568ea10dfd985f97945ada18c23f5199979a291856"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Unified own-window shell CLI: AGENT VIEW brief/json/watch with stable eids and guarded action→observation loop (T-646 SHELL-V1).",
+  "agent_evidence": [
+    "tools/av_shell_v1.py",
+    "lab/tasks/T-646-evidence/run/report.json"
+  ]
+}

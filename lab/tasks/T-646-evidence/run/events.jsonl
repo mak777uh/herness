@@ -1,0 +1,5 @@
+{"type": "appeared", "eid": "el-1", "rect": [0, 0, 560, 52], "text": "Invoice export", "frame": 0, "phase": "initial"}
+{"type": "appeared", "eid": "el-2", "rect": [0, 52, 560, 48], "text": "Save Clear", "frame": 0, "phase": "initial"}
+{"type": "appeared", "eid": "el-3", "rect": [0, 100, 560, 44], "text": "T Auto-export", "frame": 0, "phase": "initial"}
+{"type": "moved", "eid": "el-1", "from": [0, 0, 560, 52], "to": [0, 0, 560, 55], "frame": 1, "phase": "after"}
+{"type": "changed", "eid": "el-1", "from": "Invoice export", "to": "Export saved. Invoice 2026.", "frame": 1, "phase": "after"}
