@@ -1,0 +1,20 @@
+{
+ "verdict": "PASS",
+ "reason": "T-665 measured the OCR bottleneck (inventory gap 5) on committed fixture crops with known expected text: 1002 timed tesseract calls, 3 reps per variant per crop, plus negative controls. Two variants win BOTH axes. (B) Batched composite — all 4 ROIs of a frame stacked on white into ONE PNG -> ONE tesseract call (psm 6, TSV word boxes -> per-cell text by y-centre): 227.6 ms mean per 4-ROI frame vs 1237.7 ms for 4 separate psm-6 calls = 5.4x faster, with IDENTICAL exact-match on every readable cell (title/save/clear 45/45 both ways; known-hard Auto-export check cell 0/15 in both, per T-652/T-658). (C) psm 11 on single-line ROIs fixes a real accuracy defect: T-664 title crops 54/54 exact vs 48/54 at psm 6/7 (stray leading quote artifact removed) at ~equal ms (~335 vs ~315); psm 12 rejected (same accuracy, ~1.7x slower ~555 ms). (D) Upscaling is a no-free-lunch: 2x neutral (93/147 exact, same ms), 3x actively harmful — t652 Save/Clear read as 'Save |'/'Clear |', exact drops to 63/147. Negative control: blank white/gray PNGs produced empty output, 0 expected-string hits. Doc docs/nexus/AV-OCR-ROI-BATCH-R0.md.",
+ "limitations": "Fixture crops only (own Tk renders); absolute ms differ on live captures but the 1-call-vs-k-calls ratio is structural. Batch measured on ONE layout (4 vertically stacked single-line ROIs of similar height); wider grids, two-line cells, per-cell preprocessing differences untested; cell splitting requires TSV word boxes (plain text has no boundaries — verified failure mode). Auto-export caption/check exact-match is 0/N under every variant by design (indicator glyph; live path uses T-658 fuzzy/ink rules). Timing excludes PNG encode/PIL. t664 crops have no frame grouping so variant B was not measured there. No runtime wiring — measurement only, recommendation not yet integrated into av_shell_v1/av_click_text.",
+ "evidence": [
+  {"kind": "test", "ref": "lab/tasks/T-665-evidence/ocr-batch-results.json", "rc": 0, "sha256": "128bb18f9bd6b7f6f028181c0da39090fee44085e4f3988983fd12b17c779a86"},
+  {"kind": "file", "ref": "tools/av_ocr_batch_probe.py", "sha256": "120cfdf30ec4add5bd14663b5fef7be1212a1ef25f98d0406defd2866155d2f3"},
+  {"kind": "file", "ref": "docs/nexus/AV-OCR-ROI-BATCH-R0.md", "sha256": "08fb3c2d17cf0c42023fb087f9e1db854a7ddc46925e2e156676a8d5149ef69e"},
+  {"kind": "file", "ref": "lab/tasks/T-665-evidence/composites/frame0.png", "sha256": "f7194da1ac7d212d79a09c734ed75c5167e80c03b9c02a3d5e26915642a47203"},
+  {"kind": "file", "ref": "lab/tasks/T-665-evidence/composites/frame0_psm6.tsv", "sha256": "894d1982a2eced13e58721681542603c707a4755f809169516ecabd187b0867f"}
+ ],
+ "agent_impact": "yes",
+ "agent_note": "OCR bottleneck has a measured fix: batch a frame's ROIs into one composite PNG -> one tesseract call (~228 ms vs ~1238 ms per 4-ROI frame, 5.4x) with identical exact-match; use psm 11 for single-line text crops (fixes stray-quote artifact, 54/54 vs 48/54 titles); avoid 3x upscale on small controls ('Save |' artifact). Batch needs TSV word boxes for cell split — plain-text output cannot be split. Known-hard Auto-export cells unchanged (need T-658 geometry/fuzzy path, not OCR config).",
+ "agent_evidence": [
+  "measured table: lab/tasks/T-665-evidence/ocr-batch-results.json summary — B_batch_psm6 227.6 ms/call vs A_psm6 per-frame total 1237.7 ms; exact 45/45 readable cells both; C_psm11 99/147 vs A 93/147 exact; D_up3x 63/147",
+  "negative control: negctl blank_white/blank_gray -> empty stdout, expected_hits=[] x4",
+  "repro: python -B tools/av_ocr_batch_probe.py --out lab/tasks/T-665-evidence --reps 3 (rc0, ~1000 calls); --only batch for variant B rerun",
+  "doc: docs/nexus/AV-OCR-ROI-BATCH-R0.md (tables + limitations + repro)"
+ ]
+}

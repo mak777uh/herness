@@ -1,0 +1,16 @@
+CHECK                      STATUS DETAIL
+test_av_shell_v1           PASS   
+test_av_shell_v1_hardening PASS   
+test_av_shell_task         PASS   
+test_av_shell_action       PASS   
+test_t636_attention_policy PASS   
+test_av_screen_terminal    PASS   
+test_av_oracle_exam        PASS   
+T-631-action               PASS   verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2
+T-635-task                 PASS   verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5
+T-646-shell                PASS   verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2
+T-651-shell-warm           FAIL   CheckFailed: agent events changed/moved replay count
+T-635-events               FAIL   CheckFailed: expected events/list
+T-651-agent-events         FAIL   CheckFailed: expected events/list
+T-636-attention-schema     PASS   rows=20 errors=0 summary_keys=17
+TOTAL 11/14 checks PASS (7 test modules, evidence+keys); NO LIVE RUN

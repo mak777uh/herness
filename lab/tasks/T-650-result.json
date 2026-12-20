@@ -1,0 +1,15 @@
+{
+  "verdict":"PARTIAL",
+  "ui_impact":"no",
+  "agent_impact":"no",
+  "ui_note":"Own local static HTML data-URL page rendered in headless child Edge --screenshot; own generated images only, no user browser profile, foreign desktop capture or UIA.",
+  "agent_note":"Research-only: no change to DSH runtime, APIs, or production capture backend.",
+  "reason":"Bounded headless Canvas text positive: actual JS Canvas2D fillText Export Saved Invoice 2026 bold38px on own static local page; Edge159 headless PNG measured exactly1040x420. OCR Tesseract temp PSM6 independently re-read own saved pixels unquoted exact output and CER0/edit0 on five nonwarmup Canvas images, five nonwarmup CSS same text CER0/edit0, one PIL bold reference CER0. Recheck real own hashes and original timing matrices. Original Edge fresh launch+profile+screenshot median Canvas1009.2063ms CSS1575.06ms; original OCR median Canvas183.7003ms CSS320.7264ms; single PIL365.2126ms. Native recheck PNG OCR median Canvas205.5813ms CSS465.0307ms incl process startup; timing variation, no definitive cross-engine speed rank. six stdlib tests green. PARTIAL: only one static text/font/own headless case, no actual headed live/DXGI, no control-name/UIA, no small/cursive/multilingual stress. Chrome159 binary exists but both Chrome records aborted before launch on colliding own Edge warmup paths, no measured Chrome evidence, not Chrome unsupported. Raw logged hash fields have extra apostrophes; actual file hashes independently match stripped values; OCR originally exact plain fields and audit rechecked raw pixels. Commit9f4869a4 pushed origin/main.",
+  "limitations":"Bounded own static local rendering; no external sites, user data, no real-screen/live incremental behavior/UIA proof. Primary executable Edge only, installed Chrome not successfully measured. Initial plain-text misrender and no-file screenshot probe correctly excluded. Tiny fixture is reused deterministic bitmap per mode, not5 independent design samples; no general reliability or performance guarantees. Browser times vary and setup included; not per-frame cost. Raw numeric schema/literal validation was imperfect; independently re-OCR disk PNGs and hashes checked. No full pipeline speed/action guarantee. ",
+  "evidence":[
+    {"kind":"test","ref":"lab/tasks/T-650-evidence/tests.log","rc":0,"sha256":"7df88df4bb91e76849a9bbc841bbb8674cf3d256398365818deaae688efb4ae0"},
+    {"kind":"file","ref":"docs/nexus/AV-CANVAS-BROWSER-R0.md","sha256":"f366488c39b646c687ab95bd43017e4fdd9eb9523356498ad3ccb46e265cf975"},
+    {"kind":"file","ref":"lab/tasks/T-650-evidence/own-image-check.json","sha256":"45fbb8b829264d476652a62a333e14e783108fe9c153a92f6946d7c6e74ac638"},
+    {"kind":"file","ref":"lab/tasks/T-650-evidence/measured/canvas-38-1.png","sha256":"faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f"}
+  ]
+}

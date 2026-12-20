@@ -1,0 +1,43 @@
+CHECK                      STATUS DETAIL
+test_av_shell_v1           PASS   
+test_av_shell_v1_hardening PASS   
+test_av_shell_task         PASS   
+test_av_shell_action       PASS   
+test_t636_attention_policy PASS   
+test_av_screen_terminal    PASS   
+test_av_oracle_exam        PASS   
+test_av_click_state        PASS   
+test_av_click_text_v2      PASS   
+test_av_checkbox_r0        PASS   
+test_av_ocr_topo           PASS   
+test_av_shell_sequence_sta PASS   
+test_av_shell_view         PASS   
+T-631-action               PASS   verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2
+T-635-task                 PASS   verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5
+T-646-shell                PASS   verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2
+T-651-shell-warm           PASS   verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2
+T-635-events               PASS   2 event records; agrees with original report
+T-651-agent-events         PASS   2 event records; agrees with original report
+T-651-events               PASS   5 event records; agrees with original report
+T-662-cli-delta            PASS   screen rev= header + single ~set el-1 (Export saved. Invoice 2026.)
+T-662-tests-after          PASS   Ran 36 tests ... OK (view+terminal post-fix log)
+T-663-foreign-run1         PASS   schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3
+T-663-foreign-run2         PASS   schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3
+T-663-foreign-run3         PASS   schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3
+T-664-run-clean            PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-clean2           PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-final            PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-final2           PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-final3           PASS   schema=sequence-state.v1 steps=5 top=MISMATCH
+T-664-run-final4           PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-inject           PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-inject2          PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-inject3          PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-inject4          PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-pm               PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-stealth          PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-stealth-inject   PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-664-run-stealth-inject2  PASS   schema=sequence-state.v1 steps=5 top=CONFIRMED
+T-664-run-tk               PASS   schema=sequence-state.v1 steps=5 top=UNKNOWN
+T-636-attention-schema     PASS   PARTIAL rows=20 pairs=19 B_changed=16 B_miss=0 C_unknown_tiles=1016 errors=0
+TOTAL 41/41 checks PASS (13 test modules, evidence+keys); NO LIVE RUN

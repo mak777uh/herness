@@ -1,0 +1,12 @@
+canvas 38 0 rc 0 png True t 979.8 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+canvas 38 1 rc 0 png True t 958.4 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+canvas 38 2 rc 0 png True t 1018.1 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+canvas 38 3 rc 0 png True t 1009.2 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+canvas 38 4 rc 0 png True t 992.2 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+canvas 38 5 rc 0 png True t 1026.0 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 0 rc 0 png True t 1142.2 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 1 rc 0 png True t 1412.8 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 2 rc 0 png True t 1538.4 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 3 rc 0 png True t 1677.3 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 4 rc 0 png True t 1621.2 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}
+css 38 5 rc 0 png True t 1575.1 ocr {'exact_normalized': True, 'edit_distance': 0, 'CER': 0.0, 'WER_words': 0.0, 'expected': 'Export Saved Invoice 2026', 'ocr': 'Export Saved Invoice 2026'}

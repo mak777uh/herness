@@ -1,0 +1,21 @@
+action rejected 0 CheckFailed confirmed missing or disagrees with verdict
+action rejected 1 CheckFailed confirmed missing or disagrees with verdict
+action mutation 2 verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2
+action rejected 3 CheckFailed action verdict invalid
+FAILtotal run ok? ['----------------------------------------------------------------------', 'Ran 10 tests in 0.195s', '', 'FAILED (failures=2)']
+t635 first verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5
+t635 second FAIL CheckFailed task frame counts
+Traceback (most recent call last):
+  File "C:\111\herness\lab\tasks\T-653-evidence\diagnose-last-helper.py", line 20, in <module>
+    print('result lines',unittest.TextTestRunner(verbosity=2).run(suite).testsRun)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\unittest\runner.py", line 240, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\unittest\suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\unittest\suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+TypeError: 'NoneType' object is not callable

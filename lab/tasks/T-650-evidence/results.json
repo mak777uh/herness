@@ -1,0 +1,231 @@
+{
+  "schema": "herness.canvas.browser.r0",
+  "own_text": "Export Saved Invoice 2026",
+  "scope": "Own static HTML data URL screenshots via installed browser binaries headless=new; no network/external content; own pixels only. Native OCR temp Tesseract. Browser timing includes fresh launch/profile/screenshot; not hardware or production reliability.",
+  "browser_candidates_install_presence": {
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe": true,
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe": true
+  },
+  "runs": [
+    {
+      "i": 1,
+      "kind": "canvas",
+      "png": "canvas-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1008.9556,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 2,
+      "kind": "canvas",
+      "png": "canvas-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1065.8232,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 3,
+      "kind": "canvas",
+      "png": "canvas-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1030.131,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 4,
+      "kind": "canvas",
+      "png": "canvas-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1016.8245,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 5,
+      "kind": "canvas",
+      "png": "canvas-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 962.9506,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 1,
+      "kind": "css",
+      "png": "css-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1089.0762,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 2,
+      "kind": "css",
+      "png": "css-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1066.8977,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 3,
+      "kind": "css",
+      "png": "css-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1146.8623,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 4,
+      "kind": "css",
+      "png": "css-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1060.6465,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 5,
+      "kind": "css",
+      "png": "css-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1044.2384,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 1,
+      "kind": "canvas",
+      "png": "canvas-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 684.0815,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 2,
+      "kind": "canvas",
+      "png": "canvas-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 809.3224,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 3,
+      "kind": "canvas",
+      "png": "canvas-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 660.3238,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 4,
+      "kind": "canvas",
+      "png": "canvas-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 635.7149,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 5,
+      "kind": "canvas",
+      "png": "canvas-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 625.31,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 1,
+      "kind": "css",
+      "png": "css-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 631.0427,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 2,
+      "kind": "css",
+      "png": "css-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 571.0449,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 3,
+      "kind": "css",
+      "png": "css-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 782.9932,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 4,
+      "kind": "css",
+      "png": "css-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 626.172,
+      "png_exists": false,
+      "warmup": false
+    },
+    {
+      "i": 5,
+      "kind": "css",
+      "png": "css-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 610.5724,
+      "png_exists": false,
+      "warmup": false
+    }
+  ],
+  "PIL_references": [
+    {
+      "size": 38,
+      "result": {
+        "png": "pil-38.png",
+        "png_sha256": "43a368e4d8afaf9ede5bf06f2c2554b31b3eb9f9152f9f907920f42906b6600b",
+        "ocr": {
+          "text": "Export Saved Invoice 2026",
+          "rc": 0,
+          "ms": 167.1041
+        },
+        "score": {
+          "exact_normalized": true,
+          "edit_distance": 0,
+          "CER": 0.0,
+          "WER_words": 0.0,
+          "expected": "Export Saved Invoice 2026",
+          "ocr": "Export Saved Invoice 2026"
+        },
+        "text_bbox": [
+          0,
+          8,
+          479,
+          43
+        ],
+        "font": "C:\\WINDOWS\\fonts\\arialbd.ttf",
+        "ocr_args_psm6": [
+          "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+          "lab\\tasks\\T-650-evidence\\pil-38.png",
+          "stdout",
+          "--psm",
+          "6",
+          "--dpi",
+          "96",
+          "-l",
+          "eng"
+        ]
+      }
+    }
+  ]
+}

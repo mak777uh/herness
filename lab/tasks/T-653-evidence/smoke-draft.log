@@ -1,0 +1,4 @@
+  File "C:\111\herness\tools\av_shell_smoke.py", line 189
+    assert [(e.get('type'),e.get('eid')) for e in data]==[(e.get('type'),e.get('eid')) for t in expected for e in t['events']],'stable IDs/order not matched
+                                                                                                                               ^
+SyntaxError: unterminated string literal (detected at line 189)

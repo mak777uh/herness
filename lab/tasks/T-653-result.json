@@ -1,0 +1,43 @@
+{
+  "verdict": "PARTIAL",
+  "commit": "ebdbbc0b",
+  "reason": "T-653 bounded read-only smoke prototype delivered, not accepted green console. Actual selected offline unittests in seven modules:13+10+17+16+11+15+16=98 executed OK with rc0,subprocess no skips. Runner aggregates final rc1 5/15; helper tests6 OK2 FAIL2ERROR. Own parse_unittest wrongly rejects OK(skipped=0), evidence T-635 frame range assumed0-based instead original1..5, T-636 checks/count-validation inadequately resolved. Source modules 7 green does not equal smoke acceptance. No live capture/steps, original tests/evidence unchanged.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_smoke.py",
+      "sha256": "e283805cbb0db480353fd3fc7075ec206ca784412dcf811ac18d079878a5cf81"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-653-evidence/smoke.log",
+      "sha256": "c5f8bc065c66c50329ac088579968a736ef43599781a97337f3fa80871823d7a",
+      "rc": 1
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-653-evidence/helper-tests.log",
+      "sha256": "256067a2c40c8cc48daa18e63be31abb9a129766f3ff83c5fef2c1d53313f729",
+      "rc": 1
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-653-evidence/final-audit.json",
+      "sha256": "829b8f65ebfbad793181352ffdfa140ade4a5314fb60ce9fb598535bce276652"
+    },
+    {
+      "kind": "report",
+      "ref": "docs/nexus/AV-SHELL-SMOKE-R0.md",
+      "sha256": "6ba5038af376f6220b929bbe3609ec0fd8307b67234e75df3d8fb66134795d31"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-653-shell-smoke.md",
+      "sha256": "fac21c563841ffcb2077ff72cca67daf920f23ad0c8a121043c3281fd65847f2"
+    }
+  ],
+  "limitations": "PARTIAL. Real green tests 98 in seven modules, but smoke table5/15 and helper tests red; no PASS for aggregate runner. Own validator/parsing must be fixed and tested without loosening. Existing artifacts read-only, some original evidence is PARTIAL. Static artifact checks prove no real capture or universal shell correctness; T-649 viewer delta not covered.",
+  "agent_impact": "no",
+  "agent_note": "не влияет: только офлайн smoke и чтение существующего evidence; GUI, права и системные настройки не изменялись.",
+  "ui_evidence": "No live GUI evidence. Seven selected offline test modules and saved evidence schema checks; whole runner not accepted as green."
+}

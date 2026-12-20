@@ -1,0 +1,15 @@
+canvas 1 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 171.9
+canvas 2 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 192.7
+canvas 3 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 211.4
+canvas 4 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 214.6
+canvas 5 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 216.0
+css 1 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 224.0
+css 2 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 215.3
+css 3 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 212.8
+css 4 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 191.8
+css 5 rc 0 text Export Saved Invoice 2026 CER 0.0 ms 180.5
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_canvas_recheck.py", line 18, in <module>
+    assert len(children)==12 and sum(not r['warmup'] for r in children)==10
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

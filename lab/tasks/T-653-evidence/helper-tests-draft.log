@@ -1,0 +1,58 @@
+test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed (tests.test_av_shell_smoke.SmokeContract.test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed) ... FAIL
+test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected (tests.test_av_shell_smoke.SmokeContract.test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected) ... FAIL
+test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors (tests.test_av_shell_smoke.SmokeContract.test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors) ... ERROR
+test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy (tests.test_av_shell_smoke.SmokeContract.test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy) ... FAIL
+test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red (tests.test_av_shell_smoke.SmokeContract.test_05_unittest_ok_no_skip_only_actual_parsed_end_and_failed_is_red) ... ok
+test_06_internal_time_budget_missing_module_or_subprocess_error_cannot_be_green (tests.test_av_shell_smoke.SmokeContract.test_06_internal_time_budget_missing_module_or_subprocess_error_cannot_be_green) ... ok
+test_07_xmlrpc_or_variant_external_loader_refused_not_silently_skipped (tests.test_av_shell_smoke.SmokeContract.test_07_xmlrpc_or_variant_external_loader_refused_not_silently_skipped) ... ok
+test_08_failed_module_or_failed_evidence_changes_aggregate_status_and_return_nonzero (tests.test_av_shell_smoke.SmokeContract.test_08_failed_module_or_failed_evidence_changes_aggregate_status_and_return_nonzero) ... ok
+test_09_helper_writes_only_output_paths_and_real_repository_tests_are_unmodified (tests.test_av_shell_smoke.SmokeContract.test_09_helper_writes_only_output_paths_and_real_repository_tests_are_unmodified) ... ok
+test_10_table_contains_module_count_and_corrupt_evidence_schema_is_fail_not_crash (tests.test_av_shell_smoke.SmokeContract.test_10_table_contains_module_count_and_corrupt_evidence_schema_is_fail_not_crash) ... ok
+
+======================================================================
+ERROR: test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors (tests.test_av_shell_smoke.SmokeContract.test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 41, in test_03_v1_live_versus_warm_agent_format_counts_and_extra_structure_errors
+    raw=json.loads((ROOT/'lab/tasks/T-651-evidence/run/report.json').read_text(encoding='utf8'));self.assertIn('agent_events=2',s.validate_contract(raw,'shell_warm'))
+                                                                                                                                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_smoke.py", line 80, in validate_contract
+    if sorted(tally,key=str)!=sorted(compact,key=str) or any(counts.get(k,0)<sum(z['op']==k for z in objs) for k in ('changed','moved')):raise CheckFailed('agent event counts mismatch')
+                                                                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools.av_shell_smoke.CheckFailed: agent event counts mismatch
+
+======================================================================
+FAIL: test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed (tests.test_av_shell_smoke.SmokeContract.test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 33, in test_01_real_saved_action_confirmed_has_required_counts_failed_verdict_never_confirmed
+    with self.assertRaises(s.CheckFailed):s.validate_contract(q,'action')
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: CheckFailed not raised
+
+======================================================================
+FAIL: test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected (tests.test_av_shell_smoke.SmokeContract.test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 38, in test_02_t635_counts_and_missing_id_or_extra_changed_are_rejected
+    q=copy.deepcopy(raw);q['frames'][1]['changed']=False;self.assertRaises(s.CheckFailed,s.validate_contract,q,'task')
+                                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CheckFailed not raised by validate_contract
+
+======================================================================
+FAIL: test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy (tests.test_av_shell_smoke.SmokeContract.test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\111\herness\tests\test_av_shell_smoke.py", line 50, in test_04_attention_checked_as_bounded_partial_not_as_all_passed_accuracy
+    q=copy.deepcopy(raw);q['rows'][0]['i']=99;self.assertEqual(s.validate_attention(q)[0]['status'],'FAIL')
+                                                               ~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Admin\Documents\Qoder\2026-11-23\59e41fc7\herness\tools\av_shell_smoke.py", line 218, in validate_attention
+    ix=[r.get('i') for r in rows];assert ix==list(range(len(rows))),'row sequence IDs must be contiguous'
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: row sequence IDs must be contiguous
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.272s
+
+FAILED (failures=3, errors=1)
+<MagicMock name='run_smoke().__getitem__()' id='2069289011584'>

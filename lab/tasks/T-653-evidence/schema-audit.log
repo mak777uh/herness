@@ -1,0 +1,10 @@
+T-635-evidence/run/events.jsonl [(0, None, ['phase', 'frame', 'events', 'rois'], [{'type': 'appeared', 'eid': 'el-1', 'rect': [0, 0, 560, 52], 'text': 'Invoice export'}]), (1, None, ['phase', 'frame', 'events', 'rois'], [{'type': 'moved', 'eid': 'el-1', 'from': [0, 0, 560, 52], 'to': [0, 0, 560, 55]}])]
+length 2
+T-651-evidence/run/events.jsonl [(0, None, ['type', 'eid', 'rect', 'text', 'frame', 'phase'], []), (0, None, ['type', 'eid', 'rect', 'text', 'frame', 'phase'], []), (0, None, ['type', 'eid', 'rect', 'text', 'frame', 'phase'], []), (1, None, ['type', 'eid', 'from', 'to', 'frame', 'phase'], []), (1, None, ['type', 'eid', 'from', 'to', 'frame', 'phase'], [])]
+length 5
+T-651-evidence/run/events.agent.jsonl [(None, None, ['rev', 'op', 'eid', 'text', 'rect'], []), (None, None, ['rev', 'op', 'eid', 'text', 'rect'], [])]
+length 2
+attention [{'check': 'T-636-attention-schema', 'status': 'PASS', 'detail': 'PARTIAL rows=20 pairs=19 B_changed=16 B_miss=0 C_unknown_tiles=1016 errors=0'}]
+pairs metrics [('full_outer', 19, None), ('B_outer', 16, None), ('C_background_tiles', 0, None), ('C_unknown_tiles', 19, 1016), ('global_tiles', 19, None), ('B_tiles', 16, None), ('local_tiles', 16, None)]
+returned arrays []
+schema results {'631': 'verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2', '635': 'verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5', '646': 'verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2', '651': 'verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2'}

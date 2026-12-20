@@ -1,0 +1,274 @@
+{
+  "root": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness",
+  "checks": [
+    {
+      "check": "test_av_shell_v1",
+      "status": "PASS",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 1.765,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_v1.log"
+    },
+    {
+      "check": "test_av_shell_v1_hardening",
+      "status": "PASS",
+      "tests": 10,
+      "skipped": 0,
+      "seconds": 0.659,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_v1_hardening.log"
+    },
+    {
+      "check": "test_av_shell_task",
+      "status": "PASS",
+      "tests": 17,
+      "skipped": 0,
+      "seconds": 0.376,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_task.log"
+    },
+    {
+      "check": "test_av_shell_action",
+      "status": "PASS",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 0.414,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_action.log"
+    },
+    {
+      "check": "test_t636_attention_policy",
+      "status": "PASS",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 1.684,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_t636_attention_policy.log"
+    },
+    {
+      "check": "test_av_screen_terminal",
+      "status": "PASS",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 0.424,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_screen_terminal.log"
+    },
+    {
+      "check": "test_av_oracle_exam",
+      "status": "PASS",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 0.405,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_oracle_exam.log"
+    },
+    {
+      "check": "test_av_click_state",
+      "status": "PASS",
+      "tests": 20,
+      "skipped": 0,
+      "seconds": 0.505,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_click_state.log"
+    },
+    {
+      "check": "test_av_click_text_v2",
+      "status": "PASS",
+      "tests": 17,
+      "skipped": 0,
+      "seconds": 0.495,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_click_text_v2.log"
+    },
+    {
+      "check": "test_av_checkbox_r0",
+      "status": "PASS",
+      "tests": 10,
+      "skipped": 0,
+      "seconds": 0.234,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_checkbox_r0.log"
+    },
+    {
+      "check": "test_av_ocr_topo",
+      "status": "PASS",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 0.367,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_ocr_topo.log"
+    },
+    {
+      "check": "test_av_shell_sequence_state",
+      "status": "PASS",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 0.454,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_sequence_state.log"
+    },
+    {
+      "check": "test_av_shell_view",
+      "status": "PASS",
+      "tests": 21,
+      "skipped": 0,
+      "seconds": 1.347,
+      "log": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-shell-smoke-2ovah9vl\\test_av_shell_view.log"
+    },
+    {
+      "check": "T-631-action",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED frames=7 changed_frames=1 ocr_calls=2",
+      "sha256": "ba611b8457e45f25c2159379fcb753d3a0dd113cb3422941f6c1dc732561a3fd"
+    },
+    {
+      "check": "T-635-task",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED final_eids=3 appeared=3 changed=1 moved=1 gone=0 frames=5",
+      "sha256": "e734e05481c3b91514bf4319fddff7cf1358213fedf830c60e04815fddc900d6"
+    },
+    {
+      "check": "T-646-shell",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED schema=v1.1 final_eids=3 action_attempts=1 clicks=1 trace_frames=2",
+      "sha256": "0ca496518f7e27b033a6588f9272692f63f8619463fa13b7f8a89dc21964b9d4"
+    },
+    {
+      "check": "T-651-shell-warm",
+      "status": "PASS",
+      "detail": "verdict=CONFIRMED warmed schema=v1.1 final_eids=3 action_attempts=1 agent_events=2",
+      "sha256": "6436e1cc1e2a012c2bfde37076be2b44363f9385d8fb599f2a503e97edfe1ce1"
+    },
+    {
+      "check": "T-635-events",
+      "status": "PASS",
+      "detail": "2 event records; agrees with original report"
+    },
+    {
+      "check": "T-651-agent-events",
+      "status": "PASS",
+      "detail": "2 event records; agrees with original report"
+    },
+    {
+      "check": "T-651-events",
+      "status": "PASS",
+      "detail": "5 event records; agrees with original report"
+    },
+    {
+      "check": "T-662-cli-delta",
+      "status": "PASS",
+      "detail": "screen rev= header + single ~set el-1 (Export saved. Invoice 2026.)"
+    },
+    {
+      "check": "T-662-tests-after",
+      "status": "PASS",
+      "detail": "Ran 36 tests ... OK (view+terminal post-fix log)"
+    },
+    {
+      "check": "T-663-foreign-run1",
+      "status": "PASS",
+      "detail": "schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3",
+      "sha256": "3f7469cd065f5173b8f25b9640a2ef6d06c4074cfed862a65c83ecd1ad52e38c"
+    },
+    {
+      "check": "T-663-foreign-run2",
+      "status": "PASS",
+      "detail": "schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3",
+      "sha256": "211e03a3e996387804555d48013ea9e4474a4cfd5a62929e0a5de7d5e7d0e3d8"
+    },
+    {
+      "check": "T-663-foreign-run3",
+      "status": "PASS",
+      "detail": "schema=foreign-capture-probe.v1 runs=3/3 neg=empty+no-match paths=3",
+      "sha256": "1eb1659e1c753438141245ad168d0615aae15aedf8604620cf356287533a7fa2"
+    },
+    {
+      "check": "T-664-run-clean",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "69478c5fab20bb6f79bda450b04c7b68d1d53de04d6e89909d01df2bdd4180c5"
+    },
+    {
+      "check": "T-664-run-clean2",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "f26420380f59b04fc49aa76ed0b1478488384bd7e903ef90221a67c3741a42b4"
+    },
+    {
+      "check": "T-664-run-final",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "a98db06331e09474e7bb20f546fd4735545507fa1e40b8895983067dd32896bd"
+    },
+    {
+      "check": "T-664-run-final2",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "2679dc78aa6ebc8784b6a7a6e4f8e983d76eb0c42e16c9ca1cd01c05040c8893"
+    },
+    {
+      "check": "T-664-run-final3",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=MISMATCH",
+      "sha256": "f0fbee0fbf80e1038fbdc7fb7449cea3f77ab496e9711650a409466540584c0f"
+    },
+    {
+      "check": "T-664-run-final4",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "2d27916a119434cd7a0d50d2c27a92433444b4138ec45e493c0bade423e04c1e"
+    },
+    {
+      "check": "T-664-run-inject",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "7bb989971f3f8e33ed98d4332dd5b156f7596e9517abc1ea50a5f8570de89d3c"
+    },
+    {
+      "check": "T-664-run-inject2",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "0cd2c53aed5faeb1b09a18036303e6aa3c9140fc550ecd0f32f860f1f661b167"
+    },
+    {
+      "check": "T-664-run-inject3",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "077b31bb1e22215eee739bcf75cd2a919e76572d80c59a358862cb59c6dc0183"
+    },
+    {
+      "check": "T-664-run-inject4",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "62cb7344a8a7d08d882e9164c94f75c1d5461ee0020264d91cf4680179272aeb"
+    },
+    {
+      "check": "T-664-run-pm",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "90ca87e72f8e7423787017d34bcb903ec7528e844c157a9e2e3d64b95113a9fd"
+    },
+    {
+      "check": "T-664-run-stealth",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "849fd100d02fb64280718d0a252dfb3edd45dd4c9134533e08e52197aae62eeb"
+    },
+    {
+      "check": "T-664-run-stealth-inject",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "563034abe74189f7f25e549a144c4825e20f79a55f2ef61cfe7d641c00f346f9"
+    },
+    {
+      "check": "T-664-run-stealth-inject2",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=CONFIRMED",
+      "sha256": "f1c8e7e162967e4113a87fc5e5f7fb53263247927c20bfae8b45952ba60044bf"
+    },
+    {
+      "check": "T-664-run-tk",
+      "status": "PASS",
+      "detail": "schema=sequence-state.v1 steps=5 top=UNKNOWN",
+      "sha256": "907ac3f8212c5dcf473f5f5c2ae30992cff1b61da8ff7103798ca861f4ea5d56"
+    },
+    {
+      "check": "T-636-attention-schema",
+      "status": "PASS",
+      "detail": "PARTIAL rows=20 pairs=19 B_changed=16 B_miss=0 C_unknown_tiles=1016 errors=0"
+    }
+  ],
+  "passed": 41,
+  "total": 41,
+  "live_actions": false
+}

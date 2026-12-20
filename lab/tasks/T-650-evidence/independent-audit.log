@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_canvas_clean_audit.py", line 10, in <module>
+    ap=ast.literal_eval(r['png_sha256']);tx=ast.literal_eval(r['ocr']['text']);ex=ast.literal_eval(r['score']['expected']);assert tx==ex==expected and tx.isprintable() and isinstance(ap,str) and len(ap)==64
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 110, in literal_eval
+    return _convert(node_or_string)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 109, in _convert
+    return _convert_signed_num(node)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 83, in _convert_signed_num
+    return _convert_num(node)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 74, in _convert_num
+    _raise_malformed_node(node)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python313\Lib\ast.py", line 71, in _raise_malformed_node
+    raise ValueError(msg + f': {node!r}')
+ValueError: malformed node or string on line 1: <ast.Name object at 0x0000022009B5C4D0>

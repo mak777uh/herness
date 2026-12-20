@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\111\herness\tools\av_canvas_audit.py", line 10, in <module>
+    actual=(D/r['png']).read_bytes();w,h=struct.unpack('>II',actual[16:24]);expected="Export Saved Invoice 2026";assert (w,h)==(1040,420) and hashlib.sha256(actual).hexdigest()==r['png_sha256'] and r['ocr']['text']==expected and 1<=i<=5 and r['kind']==('css' if 'CSS'in label else 'canvas')
+                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
