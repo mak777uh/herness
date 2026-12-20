@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing trusted-head verification API in witness helper; additive, no runtime wiring/defaults.",
+  "agent_evidence": [
+    "contract: docs/JOURNAL-WITNESS-STORE-R0.md T-551 expected-head API and trust boundary",
+    "positive: 5 tests, unchanged exact anchored match ok; legitimate growth requires anchor advancement",
+    "negative: consistently rewritten journal+witness new root refused; rollback prefix and tampered anchor digest rejected",
+    "schema: additive trusted-anchor-v1 self-digest JSON; existing witness/checkpoint entry formats unchanged"
+  ],
+  "reason": "verify_against_trusted_anchor requires checked journal+witness chain AND caller-held expected_root/expected_seq, rejects consistently forged pair and rollback; optional anchor read/write self-digest helpers. Five controls and 21 combined tests pass offline (one existing skip).",
+  "limitations": "Anchor file self-digest is not signer authentication; attacker who can rewrite trusted anchor too can substitute expected values. External retention and advance policy are caller duties; no runtime/network/real keys.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-551-evidence/unittest.log",
+      "sha256": "7598fcb6d2eac7e738f1b2edc16d216ff6569490d4c49a0255bafd35edf025d6",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-551-evidence/regressions.log",
+      "sha256": "36596abf21da2e61724250591c61318d9821f291981694e73120d0e641e56bcf",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "core/journal_witness_store.py",
+      "sha256": "b40086126ec1aaddf328570d49d5e0d2d232e79089b17e6b2cd52249df02f32b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_journal_trusted_anchor.py",
+      "sha256": "32065406746c53da1f474789e3b1af47057eca6e46af6b71629ef21a50cc93f7"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/JOURNAL-WITNESS-STORE-R0.md",
+      "sha256": "e325de2376f5d3d5af2194a22df295e34ba4661322034a2113dcb746d783befa"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-551-EXECUTOR.md",
+      "sha256": "fc343bfcbad3f7e717914a12993683e01fd7dcee405b2c8f08d0f1135a0eff24"
+    }
+  ]
+}

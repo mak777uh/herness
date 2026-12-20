@@ -1,0 +1,10 @@
+test_bad_witness_or_missing_journal_returns_typed_not_ok (tests.test_journal_trusted_anchor.TrustedAnchorTests.test_bad_witness_or_missing_journal_returns_typed_not_ok) ... ok
+test_consistent_journal_and_witness_rewrite_refused_against_anchor (tests.test_journal_trusted_anchor.TrustedAnchorTests.test_consistent_journal_and_witness_rewrite_refused_against_anchor) ... ok
+test_legitimate_growth_requires_advancing_trusted_anchor_and_rollback_fails (tests.test_journal_trusted_anchor.TrustedAnchorTests.test_legitimate_growth_requires_advancing_trusted_anchor_and_rollback_fails) ... ok
+test_unchanged_pass_and_anchor_persists_roundtrip (tests.test_journal_trusted_anchor.TrustedAnchorTests.test_unchanged_pass_and_anchor_persists_roundtrip) ... ok
+test_wrong_anchor_validates_and_tamper_anchor_refused_on_load (tests.test_journal_trusted_anchor.TrustedAnchorTests.test_wrong_anchor_validates_and_tamper_anchor_refused_on_load) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.263s
+
+OK

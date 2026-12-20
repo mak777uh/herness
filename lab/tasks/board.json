@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:56:33Z",
+"updated_at": "2026-12-20T00:57:59Z",
 "tasks": [
 {
 "id": "T-201",
@@ -13335,26 +13335,72 @@
 "kind": "fix",
 "goal": "From T-541/T-542/T-544: add tests/test_journal_api_contract.py covering public API contract: CheckpointLog.append rejects non-contiguous seq/torn tail without mutating file; verify ok/fail cases; Checkpoint.witness pin and verify_against_pinned; CLI exit codes via subprocess; docs examples in JOURNAL-CHECKPOINT-R0.md; no runtime changes.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 820,
 "created_at": "2026-12-20T00:42:14Z",
 "claimed_at": "2026-12-20T00:45:42Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:57:34Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-546-evidence/contract.log",
+"rc": 1,
+"sha256": "4a782e369aa57604f16251060d20017d691db7e2599d15880da6f6822c4fba7e"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-546-evidence/unittest.log",
+"rc": 1,
+"sha256": "8e3f6ed55186cfb5a2674adc75276367f7f06c85f7f9ac2c96b4545d3cbb4647"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-546-evidence/summary.json",
+"sha256": "244f7a152b894a96979567124f5bd74ec1d4ed947695810f479319e72a4faaf2"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_api_contract.py",
+"sha256": "354260c8e637242ae21843a496136b44d6d03a9e786849b8dcf6c93acb1e14bd"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-CHECKPOINT-R0.md",
+"sha256": "a03a82229d3233c26650cc5fcb2ad831f49b14166bbb8f73b07943beda5fd319"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-CHECKPOINT-CLI.md",
+"sha256": "eb0a8fd11c793a5954da7b6533be8eb45f713ac5d93149237abe1cded71b2b0e"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-546-journal-api-contract.md",
+"sha256": "df70c1e4d6a78359bda88879d907e61779fc54505f5e8d8e332d278ba92ac508"
+}
+],
+"limitations": "Offline temp-file smoke, not host-journal integration. The local self-sealing witness does not protect against replacing both log and all trusted copies; unkeyed verification cannot detect a valid rolled-back prefix without expected head. Runtime APIs/CLI were not edited; tests handle only known public limitations. STUCK_GUARD curtailed additional diagnostics. Docs example/CLI smoke does not claim a closed TemporaryDirectory is retained for another process; a separate explicit fixture is prepared for CLI tests.",
+"reason": "Added tests/test_journal_api_contract.py for append immutability, chain verify, witness pin/rollback and CLI exit codes. On the final run 10/11 new tests and all 14/14 existing T-541/T-542/T-544 tests passed. The single remaining docs/CLI adapter test gets rc2 bad-input while separately exercising positive API and CLI smoke paths. The docs example now runs pin/witness inside its actual temp scope. Closing PARTIAL per bounded task with follow-up on the adapter; no runtime changes.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI",
-"revision": 1
+"ui_note": "Local checkpoint contract tests and docs; no UI changes.",
+"agent_impact": "yes",
+"agent_note": "Adds offline public API/CLI verification and practitioner examples for the local checkpoint log and witness helper tooling; no host-root, permission, runtime HTTP schema or activation changes.",
+"agent_evidence": [
+"contract: core/journal_checkpoint.py CheckpointLog.append/verify, core/journal_anchor.py pin/Witness/verify_against_pinned, bin/journal_checkpoint_cli.py actions",
+"positive: independent API/temp-file byte checks, rc0 CLI append/verify/head roundtrip, keyed synthetic mode; 10/11 new tests and 14/14 prior T-541/T-542/T-544 tests green",
+"negative: non-contiguous seq, valid-row or partial JSON torn tail, replay, corrupt chain, rollback against witness, wrong key and rc1/rc2 CLI refusals; valid prefix passes unkeyed verify without external head",
+"schema: no runtime schema changed; herness.journal-checkpoint.v1 and herness.journal-checkpoint.witness.v1 unchanged; docs plus tests only"
+],
+"revision": 2
 },
 {
 "id": "T-547",
@@ -13477,26 +13523,57 @@
 "kind": "fix",
 "goal": "From T-548 real frame: problem details window shows «Подробности готовности комнаты» with mojibake: WSL stderr from python bin/build_room.py --check in cp866 is decoded via String::from_utf8_lossy in herness-ui-rs/src/room.rs (check_room line ~355 stderr, ~779 stderr, other output decoders 442/489). Fix decoding: (a) cmd.env(\"PYTHONIOENCODING\",\"utf-8\") + PYTHONUTF8=1 for the python check_room child; and/or (b) decode bytes: try UTF-8 strict then cp866 (OEM_866) / CP437 fallback; add unit test decoding sample cp866 bytes of Russian WSL error produces readable text (no U+FFFD), and UTF-8 still passes. Build gnu, offscreen frame CSS 1024x768 HERNESS_UI_READINESS_DETAILS=1, read-only inspect readable error, report lab/reports/T-548-MOJIBAKE-FIX.md, ui_evidence, guard tests; no deploy/active GUI; honest PARTIAL if cannot reproduce.",
 "acceptance": "ui_evidence required (frame readable error + sha256); gnu tests rc0; honest PARTIAL; no deploy/active GUI.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 4,
 "cost": "M",
 "tie": 860,
 "created_at": "2026-12-20T00:54:59Z",
 "claimed_at": "2026-12-20T00:54:59Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:57:59Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-549-evidence/lib-t549.log",
+"rc": 0,
+"sha256": "541b3dabc7e347280f2c037657d9571f970a0cbb0e9a2bdf7935aed53461e169"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-549-evidence/shot-1024x768-mojibake-fixed.png",
+"sha256": "8886eea88a64c4a4a2e1a9c740ceb5eddc7dd9ad3ebd24371409313ce364a4ae"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-548-MOJIBAKE-FIX.md",
+"sha256": "65003df4d7d399c0d57df5dc6f9abce4edc3f22d9d6d5c6c6f837d8012e26608"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-549-evidence/build-gnu.log",
+"rc": 0,
+"sha256": "5a3e42cb391dc81c50b0f708ff707e5b27a0d789bc9f83241a7fa2e6cb56c07f"
+},
+{
+"kind": "file",
+"ref": "C:\\111\\herness-ui-rs\\src\\room.rs",
+"sha256": "3d8caf4998183b95b8d1c711489771b15dd3a566f1a164427a14d6f0855a6e9a"
+}
+],
+"limitations": "Real frame mojibake persists (not cp866; likely UTF-16LE from WSL/PowerShell); CP866 fallback verified only by unit test; no live CUA; one offscreen frame.",
+"reason": "decode_output_bytes strict UTF-8 → CP866 OEM Russian fallback wired into check_room + accept-run stdout/stderr; PYTHONIOENCODING=utf-8/PYTHONUTF8=1 for python child; unit tests 3/3 rc0 (CP866 russian text readable, no U+FFFD, UTF-8 preserved, wiring). BUT fresh offscreen frame still shows mojibake (identical to pre-fix), so real WSL stderr bytes are not cp866 (likely UTF-16LE/other) — live-frame fix not confirmed.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "yes",
 "ui_note": "UI readiness details text decoding fix — no deploy",
-"revision": 1
+"ui_evidence": "Visual: PARTIAL — fresh offscreen frame shot-1024x768-mojibake-fixed.png (1280x960 png, CSS 1024x768) still shows unreadable mojibake problem text (identical sha 8886eea8… to T-548), window/chrome/buttons/placeholder fine; capture hook HERNESS_UI_READINESS_DETAILS=1, gnu build rc0. Unit: lib-t549.log 3/3 rc0 (CP866 decoded readable, UTF-8 kept). Interaction: not run; Usability: not run; live CUA not run — limitation. Report lab/reports/T-548-MOJIBAKE-FIX.md; source herness-ui-rs/src/room.rs (decode_output_bytes).",
+"agent_impact": "no",
+"agent_note": "не влияет: только декодирование вывода дочерних процессов WSL/python в room.rs; внешние контракты не менялись",
+"revision": 2
 },
 {
 "id": "T-550",
@@ -13567,26 +13644,67 @@
 "kind": "fix",
 "goal": "From T-542/T-545 limits: if attacker rewrites both journal and witness store, self-sealing is bypassable; require a root/seq anchor remembered outside the store. Add pure function to core/journal_witness_store.py verify_against_trusted_anchor(journal, store, expected_root, expected_seq) that: validates store/journey chain as today AND requires journal head root==expected_root and seq==expected_seq (authoritative trusted value held elsewhere); returns ok only all match; detects full rewrite (root differs), rollback prefix (seq<expected). Deterministic temp tests incl attacker rewriting journal+witness consistently to new root → refused vs expected_root; valid unchanged passes; optional helper write_trusted_anchor(path, obj)/read with digest self-check; no runtime wiring/network/real secrets. Update docs JOURNAL-WITNESS-STORE-R0.md.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 820,
 "created_at": "2026-12-20T00:56:32Z",
 "claimed_at": "2026-12-20T00:56:33Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:57:27Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-551-evidence/unittest.log",
+"rc": 0,
+"sha256": "7598fcb6d2eac7e738f1b2edc16d216ff6569490d4c49a0255bafd35edf025d6"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-551-evidence/regressions.log",
+"rc": 0,
+"sha256": "36596abf21da2e61724250591c61318d9821f291981694e73120d0e641e56bcf"
+},
+{
+"kind": "file",
+"ref": "core/journal_witness_store.py",
+"sha256": "b40086126ec1aaddf328570d49d5e0d2d232e79089b17e6b2cd52249df02f32b"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_trusted_anchor.py",
+"sha256": "32065406746c53da1f474789e3b1af47057eca6e46af6b71629ef21a50cc93f7"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-WITNESS-STORE-R0.md",
+"sha256": "e325de2376f5d3d5af2194a22df295e34ba4661322034a2113dcb746d783befa"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-551-EXECUTOR.md",
+"sha256": "fc343bfcbad3f7e717914a12993683e01fd7dcee405b2c8f08d0f1135a0eff24"
+}
+],
+"limitations": "Anchor file self-digest is not signer authentication; attacker who can rewrite trusted anchor too can substitute expected values. External retention and advance policy are caller duties; no runtime/network/real keys.",
+"reason": "verify_against_trusted_anchor requires checked journal+witness chain AND caller-held expected_root/expected_seq, rejects consistently forged pair and rollback; optional anchor read/write self-digest helpers. Five controls and 21 combined tests pass offline (one existing skip).",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Agent-facing trusted-head verification API in witness helper; additive, no runtime wiring/defaults.",
+"agent_evidence": [
+"contract: docs/JOURNAL-WITNESS-STORE-R0.md T-551 expected-head API and trust boundary",
+"positive: 5 tests, unchanged exact anchored match ok; legitimate growth requires anchor advancement",
+"negative: consistently rewritten journal+witness new root refused; rollback prefix and tampered anchor digest rejected",
+"schema: additive trusted-anchor-v1 self-digest JSON; existing witness/checkpoint entry formats unchanged"
+],
+"revision": 2
 }
 ]
 }

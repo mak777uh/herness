@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:56:33Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:57:59Z`.
 
 ## Сводка
 - всего задач: 245
-- open: 0; active: 4; blocked: 63; done: 178
+- open: 0; active: 1; blocked: 63; done: 181
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,9 +19,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples · owner: executor-research · status: claimed
-- `T-549` — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame · owner: executor-ui · status: claimed
-- `T-551` — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -154,6 +151,9 @@
 
 ## Закрытые (последние)
 
+- `T-549` — PARTIAL · 2026-12-20T00:57:59Z — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame
+- `T-546` — PARTIAL · 2026-12-20T00:57:34Z — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
+- `T-551` — PASS · 2026-12-20T00:57:27Z — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime
 - `T-550` — PASS · 2026-12-20T00:56:09Z — P1 code: journal witness store API contract tests + docs — pin/verify codes, containment outside journal dir, allow_repin explicit only, invalid witness chain typed dict; offline only
 - `T-548` — PARTIAL · 2026-12-20T00:53:57Z — P2 ui: offscreen visual evidence of T-547 readiness details window — click top chip (or auto-open via harness capture) show "Подробности готовности комнаты" window in actual frame 1024x768; read-only review + report
 - `T-543` — PASS · 2026-12-20T00:51:30Z — P2 code: helper core/jsonl_atomic.py — generic atomic append with lock, fsync, torn-tail refusal/detect & recovery policy, used by logs; tests (may reuse web_cache pattern)
@@ -171,9 +171,6 @@
 - `T-537` — PASS · 2026-12-20T00:30:30Z — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes
 - `T-535` — PASS · 2026-12-20T00:29:22Z — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network
 - `T-536` — PASS · 2026-12-20T00:27:48Z — P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?
-- `T-533` — PASS · 2026-12-20T00:26:12Z — P1 code test: end-to-end bridge combination use_facade + lease adapter with FakeFetchBackend (allowed/denied/replay)
-- `T-532` — PARTIAL · 2026-12-20T00:25:52Z — P2 UI follow-up T-524 UI live render check: offscreen screenshot of new readiness warnings after T-524 (gnu build), review sidebar/chip/composer wording and placeholder contrast visually, report findings; no deploy
-- `T-531` — PASS · 2026-12-20T00:24:30Z — P2 bridge: write minimal adapter test that passes core/bridge_capability.make_capability_check (once T-526 done) into NetworkBridge.capability_check with FakeFetchBackend — offline allowed/denied scenarios; if T-526 not done, write adapter locally against interface stub and mark PARTIAL
 
 ## Stuck-guard
 
