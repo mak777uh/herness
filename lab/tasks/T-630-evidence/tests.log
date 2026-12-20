@@ -1,0 +1,10 @@
+test_measured_evidence_ranges_not_percent_fps_or_bytes (tests.test_av_nontransformer_probe_r0.ProbeContract.test_measured_evidence_ranges_not_percent_fps_or_bytes) ... ok
+test_random_labels_do_not_change_input_series (tests.test_av_nontransformer_probe_r0.ProbeContract.test_random_labels_do_not_change_input_series) ... ok
+test_real_prediction_shape_and_validation_accuracy_fields (tests.test_av_nontransformer_probe_r0.ProbeContract.test_real_prediction_shape_and_validation_accuracy_fields) ... ok
+test_scope_truthful_no_snn_hardware_benchmark (tests.test_av_nontransformer_probe_r0.ProbeContract.test_scope_truthful_no_snn_hardware_benchmark) ... ok
+test_synthetic_history_depends_on_order_not_just_mean (tests.test_av_nontransformer_probe_r0.ProbeContract.test_synthetic_history_depends_on_order_not_just_mean) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.145s
+
+OK
