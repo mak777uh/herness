@@ -1,0 +1,120 @@
+records ['Q01', 'Q01', 'Q01', 'Q02', 'Q02', 'Q02']
+{
+  "partial": true,
+  "completed_formal_rows": 6,
+  "expected_formal_rows": 84,
+  "missing_formal_rows": 78,
+  "per_view_counts": {
+    "compact_json": 2,
+    "terminal": 2,
+    "verbose_jsonl": 2
+  },
+  "probes_for_these_ids": true,
+  "do_not_pool_partial_and_probe_as_one_matrix": true,
+  "by_view_observed_only": {
+    "compact_json": {
+      "n_generated": 2,
+      "correct": 0,
+      "mean_output_tokens": 3.5,
+      "batch_wall_least_wall_seconds": 252.934158,
+      "records": [
+        {
+          "id": "Q01",
+          "expected": "agree",
+          "answer_normalized_first_line": "Agree: unchecked",
+          "exact_correct": false,
+          "input_tokens": 281,
+          "output_tokens": 5
+        },
+        {
+          "id": "Q02",
+          "expected": "no",
+          "answer_normalized_first_line": "yes",
+          "exact_correct": false,
+          "input_tokens": 280,
+          "output_tokens": 2
+        }
+      ]
+    },
+    "terminal": {
+      "n_generated": 2,
+      "correct": 0,
+      "mean_output_tokens": 12.5,
+      "batch_wall_least_wall_seconds": 252.934158,
+      "records": [
+        {
+          "id": "Q01",
+          "expected": "agree",
+          "answer_normalized_first_line": "The element id that changes when the checkbox for agreement is clicked is 208x32",
+          "exact_correct": false,
+          "input_tokens": 222,
+          "output_tokens": 23
+        },
+        {
+          "id": "Q02",
+          "expected": "no",
+          "answer_normalized_first_line": "yes",
+          "exact_correct": false,
+          "input_tokens": 221,
+          "output_tokens": 2
+        }
+      ]
+    },
+    "verbose_jsonl": {
+      "n_generated": 2,
+      "correct": 1,
+      "mean_output_tokens": 2.5,
+      "batch_wall_least_wall_seconds": 252.934158,
+      "records": [
+        {
+          "id": "Q01",
+          "expected": "agree",
+          "answer_normalized_first_line": "agree",
+          "exact_correct": true,
+          "input_tokens": 374,
+          "output_tokens": 3
+        },
+        {
+          "id": "Q02",
+          "expected": "no",
+          "answer_normalized_first_line": "yes",
+          "exact_correct": false,
+          "input_tokens": 373,
+          "output_tokens": 2
+        }
+      ]
+    }
+  },
+  "probes_Q01": [
+    {
+      "id": "Q01",
+      "view": "compact_json",
+      "expected": "agree",
+      "score": false,
+      "output_tokens": 5,
+      "input_tokens": 281,
+      "raw": "Agree: unchecked",
+      "seconds": 50.004973
+    },
+    {
+      "id": "Q01",
+      "view": "terminal",
+      "expected": "agree",
+      "score": false,
+      "output_tokens": 23,
+      "input_tokens": 222,
+      "raw": "The element id that changes when the checkbox for agreement is clicked is 208x32.",
+      "seconds": 59.351851
+    },
+    {
+      "id": "Q01",
+      "view": "verbose_jsonl",
+      "expected": "agree",
+      "score": true,
+      "output_tokens": 3,
+      "input_tokens": 374,
+      "raw": "agree",
+      "seconds": 46.209519
+    }
+  ]
+}

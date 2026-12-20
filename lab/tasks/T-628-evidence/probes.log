@@ -1,0 +1,16 @@
+load
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 12/290 [00:00<00:02, 119.98it/s]
+Loading weights:   8%|▊         | 24/290 [00:00<00:02, 89.90it/s] 
+Loading weights:  17%|█▋        | 48/290 [00:00<00:01, 131.86it/s]
+Loading weights:  23%|██▎       | 68/290 [00:00<00:01, 151.52it/s]
+Loading weights:  29%|██▉       | 84/290 [00:00<00:01, 146.03it/s]
+Loading weights:  40%|███▉      | 115/290 [00:00<00:00, 185.50it/s]
+Loading weights:  46%|████▌     | 134/290 [00:00<00:01, 131.04it/s]
+Loading weights:  52%|█████▏    | 150/290 [00:01<00:01, 113.96it/s]
+Loading weights:  56%|█████▌    | 163/290 [00:01<00:01, 114.94it/s]
+Loading weights: 100%|██████████| 290/290 [00:01<00:00, 223.11it/s]
+{'id': 'Q01', 'view': 'compact_json', 'expected': 'agree', 'score': False, 'output_tokens': 5, 'input_tokens': 281, 'raw': 'Agree: unchecked', 'seconds': 50.004973}
+{'id': 'Q01', 'view': 'terminal', 'expected': 'agree', 'score': False, 'output_tokens': 23, 'input_tokens': 222, 'raw': 'The element id that changes when the checkbox for agreement is clicked is 208x32.', 'seconds': 59.351851}
+{'id': 'Q01', 'view': 'verbose_jsonl', 'expected': 'agree', 'score': True, 'output_tokens': 3, 'input_tokens': 374, 'raw': 'agree', 'seconds': 46.209519}

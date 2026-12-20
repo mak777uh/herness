@@ -1,0 +1,6 @@
+{
+  "utc_observed": "2026-12-20T04:40:02.657804+00:00",
+  "machine_cpus": 16,
+  "active_processes_on_host": "unrelated other agent workloads running; do not terminate",
+  "protocol_and_model": "SmolLM2-360M-Instruct loaded in CPU Torch 2.16.0+cpu; 4 threads, batch six\u00d732-token upper bound, no remote fallback"
+}

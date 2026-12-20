@@ -1,0 +1,6 @@
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 45/290 [00:00<00:00, 427.04it/s]
+Loading weights:  30%|███       | 88/290 [00:00<00:00, 328.72it/s]
+Loading weights:  42%|████▏     | 123/290 [00:00<00:00, 318.00it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 747.89it/s]

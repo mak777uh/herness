@@ -1,0 +1,15 @@
+test_01_twenty_eight_fixed_questions_unique_ids_and_twelve_templates (tests.test_av_terminal_llm_eval.EvalProtocol.test_01_twenty_eight_fixed_questions_unique_ids_and_twelve_templates) ... ok
+test_02_ground_truth_contains_mirror_transition_and_mask_provenance (tests.test_av_terminal_llm_eval.EvalProtocol.test_02_ground_truth_contains_mirror_transition_and_mask_provenance) ... ok
+test_03_three_views_same_information_and_rev_isolated_no_future_leak (tests.test_av_terminal_llm_eval.EvalProtocol.test_03_three_views_same_information_and_rev_isolated_no_future_leak) ... ok
+test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix (tests.test_av_terminal_llm_eval.EvalProtocol.test_04_closed_scoring_boolean_id_comma_and_prose_not_truncated_to_lucky_prefix) ... ok
+test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected (tests.test_av_terminal_llm_eval.EvalProtocol.test_05_text_trim_case_quotes_only_missing_word_or_explanation_rejected) ... ok
+test_06_source_classification_does_not_equate_simulated_with_real_ocr (tests.test_av_terminal_llm_eval.EvalProtocol.test_06_source_classification_does_not_equate_simulated_with_real_ocr) ... ok
+test_07_prompt_contains_exact_view_and_question_but_not_answer_in_framing (tests.test_av_terminal_llm_eval.EvalProtocol.test_07_prompt_contains_exact_view_and_question_but_not_answer_in_framing) ... ok
+test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair (tests.test_av_terminal_llm_eval.EvalProtocol.test_08_prompt_dataset_is_same_for_every_representation_pair_by_pair) ... ok
+test_09_blank_answers_score_false_no_exception_and_empty_summary_accuracy_null (tests.test_av_terminal_llm_eval.EvalProtocol.test_09_blank_answers_score_false_no_exception_and_empty_summary_accuracy_null) ... ok
+test_10_inference_module_is_opt_in_and_offline_inputs_read_only (tests.test_av_terminal_llm_eval.EvalProtocol.test_10_inference_module_is_opt_in_and_offline_inputs_read_only) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.146s
+
+OK

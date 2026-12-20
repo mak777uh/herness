@@ -1,0 +1,10 @@
+{
+  "resumed_from": 504365056,
+  "expected": 723674912,
+  "now": 723674912,
+  "status_attempts": 1,
+  "range_resume_verified": true,
+  "elapsed_seconds": 99.332,
+  "completed": true,
+  "complete_path_exists": true
+}

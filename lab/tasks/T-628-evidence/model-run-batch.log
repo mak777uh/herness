@@ -1,0 +1,10 @@
+loading local model
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  11%|█         | 32/290 [00:00<00:00, 292.90it/s]
+Loading weights:  21%|██▏       | 62/290 [00:00<00:00, 265.99it/s]
+Loading weights:  31%|███       | 89/290 [00:00<00:00, 223.12it/s]
+Loading weights:  40%|███▉      | 115/290 [00:00<00:00, 228.68it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 548.21it/s]
+loaded 6.039947
+done 6 batch sec 252.934158 elapsed 265.61

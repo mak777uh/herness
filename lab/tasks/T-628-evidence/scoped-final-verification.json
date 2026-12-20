@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-20T04:46:55.706749+00:00",
+  "formal_completed": 6,
+  "formal_expected": 84,
+  "independent_probes": 3,
+  "local_model": "SmolLM2-360M-Instruct",
+  "weights_sha256": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e",
+  "model_weights_bytes": 723674912,
+  "protocol_tests_rc": 0,
+  "protocol_tests_passed": 10,
+  "report_links_ok": true,
+  "completed_weights_exist_during_measurement": true,
+  "not_committed": "model weights, temporary venv, raw large caches"
+}

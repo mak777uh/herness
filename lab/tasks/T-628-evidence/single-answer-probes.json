@@ -1,0 +1,37 @@
+{
+  "live_benchmark_workloads_other_agents": "we did not pause other agents; CPU only",
+  "max_new_tokens": 32,
+  "temperature": 0,
+  "results": [
+    {
+      "id": "Q01",
+      "view": "compact_json",
+      "expected": "agree",
+      "score": false,
+      "output_tokens": 5,
+      "input_tokens": 281,
+      "raw": "Agree: unchecked",
+      "seconds": 50.004973
+    },
+    {
+      "id": "Q01",
+      "view": "terminal",
+      "expected": "agree",
+      "score": false,
+      "output_tokens": 23,
+      "input_tokens": 222,
+      "raw": "The element id that changes when the checkbox for agreement is clicked is 208x32.",
+      "seconds": 59.351851
+    },
+    {
+      "id": "Q01",
+      "view": "verbose_jsonl",
+      "expected": "agree",
+      "score": true,
+      "output_tokens": 3,
+      "input_tokens": 374,
+      "raw": "agree",
+      "seconds": 46.209519
+    }
+  ]
+}

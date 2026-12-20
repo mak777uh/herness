@@ -1,0 +1,22 @@
+{
+  "stage": "done",
+  "max_new_tokens": 32,
+  "model": "C:\\111\\herness\\lab\\tasks\\T-626-evidence\\model-snapshot",
+  "threads": 4,
+  "load_seconds": 4.24811,
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1"
+  },
+  "rows": [
+    {
+      "raw": "yes",
+      "input_tokens": 221,
+      "output_tokens": 2
+    }
+  ],
+  "seconds": 8.473085,
+  "expected": "no",
+  "score": false,
+  "elapsed_seconds": 18.864
+}

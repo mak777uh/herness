@@ -1,0 +1,7 @@
+{
+  "input_tokens": 222,
+  "raw": "The element id that changes when the checkbox for agreement is clicked is 208x32.",
+  "output_tokens": 23,
+  "seconds": 17.138082,
+  "meaning": "Diagnostic only, not included in formal matrix; model may hit 32-token cap; do not hide cap."
+}

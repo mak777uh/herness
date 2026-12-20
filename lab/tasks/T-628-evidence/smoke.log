@@ -1,0 +1,9 @@
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/290 [00:00<00:00, 393.06it/s]
+Loading weights:  29%|██▉       | 85/290 [00:00<00:00, 381.12it/s]
+Loading weights:  43%|████▎     | 124/290 [00:00<00:00, 250.32it/s]
+Loading weights:  53%|█████▎    | 153/290 [00:00<00:00, 259.18it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 517.88it/s]
+loaded 4.24811
+{'stage': 'done', 'max_new_tokens': 32, 'model': 'C:\\111\\herness\\lab\\tasks\\T-626-evidence\\model-snapshot', 'threads': 4, 'load_seconds': 4.24811, 'versions': {'torch': '2.16.0+cpu', 'transformers': '5.27.1'}, 'rows': [{'raw': 'yes', 'input_tokens': 221, 'output_tokens': 2}], 'seconds': 8.473085, 'expected': 'no', 'score': False}
