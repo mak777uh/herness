@@ -142,10 +142,56 @@ class HiddenDesktop:
                 "state_dir": str(self.state_dir)}
 
     # ---------- transport ----------
+    def _sock_cmd(self, payload: dict, cid: str,
+                  timeout: float) -> dict | None:
+        """TCP JSON-line транспорт к hd_agent (127.0.0.1:47831).
+        Один conn на команду; None = сокет недоступен (fallback на файлы)."""
+        import socket as _sk
+        try:
+            s = _sk.create_connection(("127.0.0.1", 47831),
+                                      timeout=min(1.0, timeout))
+        except OSError:
+            return None
+        try:
+            s.settimeout(timeout)
+            s.sendall(json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                      + b"\n")
+            buf = b""
+            t0 = time.perf_counter()
+            while time.perf_counter() - t0 < timeout:
+                chunk = s.recv(262144)
+                if not chunk:
+                    break
+                buf += chunk
+                while b"\n" in buf:
+                    raw, buf = buf.split(b"\n", 1)
+                    try:
+                        r = json.loads(raw)
+                    except Exception:
+                        continue
+                    if r.get("id") == cid:
+                        r["rtt_ms"] = round(
+                            (time.perf_counter() - t0) * 1000, 1)
+                        return r
+            return {"ok": False, "verdict": "UNKNOWN",
+                    "error": "socket timeout", "op": payload.get("op")}
+        except OSError:
+            return {"ok": False, "verdict": "UNKNOWN",
+                    "error": "socket error", "op": payload.get("op")}
+        finally:
+            try:
+                s.close()
+            except Exception:
+                pass
+
     def cmd(self, op: str, timeout: float | None = None, **fields) -> dict:
         payload = {"op": op, **{k: v for k, v in fields.items() if v is not None}}
         cid = uuid.uuid4().hex[:8]
         payload["id"] = cid
+        limit = timeout or self.timeout
+        r = self._sock_cmd(payload, cid, min(limit, 30.0))
+        if r is not None:
+            return r
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self._p["cmd"].touch(exist_ok=True)
         pos = self._p["resp"].stat().st_size if self._p["resp"].exists() else 0

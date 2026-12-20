@@ -4,12 +4,12 @@
  "confirmed": 20,
  "verdict": "PASS",
  "note": "прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json (порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)",
- "fill_p50": 134.5,
- "fill_p95": 331.0,
- "click_p50": 109.4,
- "click_p95": 207.6,
- "verify_p50": 76.3,
- "total_p50": 619.7,
- "total_p95": 939.0,
- "total_max": 939.0
+ "fill_p50": 32.5,
+ "fill_p95": 252.4,
+ "click_p50": 55.9,
+ "click_p95": 105.8,
+ "verify_p50": 11.5,
+ "total_p50": 403.7,
+ "total_p95": 622.8,
+ "total_max": 622.8
 }

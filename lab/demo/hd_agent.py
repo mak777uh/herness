@@ -29,6 +29,9 @@ import ctypes.wintypes as wt
 import json
 import sys
 import time
+import os
+import select
+import socket
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -37,6 +40,7 @@ HERE = Path(__file__).resolve().parent
 CMD_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "hd_cmd.jsonl"
 RESP_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "hd_resp.jsonl"
 DONE_FILE = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / "hd_agent_done"
+SRV_PORT = int(os.environ.get("HD_AGENT_PORT", "47831"))
 
 u32 = ctypes.windll.user32
 g32 = ctypes.windll.gdi32
@@ -629,9 +633,48 @@ def handle(cmd):
                 "error": f"{type(e).__name__}: {e}",
                 "ms": round((time.perf_counter()-t0)*1000,1)}
 
+def _serve_conn(conn):
+    """Один JSON-вызов на строку; keep-alive, несколько команд на conn."""
+    buf = b""
+    try:
+        conn.settimeout(120)
+        while True:
+            data = conn.recv(262144)
+            if not data:
+                return
+            buf += data
+            while b"\n" in buf:
+                raw, buf = buf.split(b"\n", 1)
+                line = raw.decode("utf-8", errors="replace").strip()
+                if not line:
+                    continue
+                try:
+                    cmd = json.loads(line)
+                except Exception:
+                    continue
+                resp = {"id": cmd.get("id"), **handle(cmd)}
+                conn.sendall(
+                    json.dumps(resp, ensure_ascii=False).encode("utf-8") + b"\n")
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
 def main():
     RESP_FILE.touch(exist_ok=True)
     _uia()  # прогрев COM/UIA до цикла
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        srv.bind(("127.0.0.1", SRV_PORT))
+        srv.listen(8)
+        srv.setblocking(False)
+    except OSError:
+        srv = None  # сокет недоступен — работаем только по файлам
     mark_t = time.perf_counter()
     while not DONE_FILE.exists():
         try:
@@ -661,7 +704,16 @@ def main():
             with RESP_FILE.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"ok": False, "verdict": "UNKNOWN",
                                     "error": f"loop: {e}"}, ensure_ascii=False) + "\n")
-        time.sleep(0.005)
+        if srv is not None:
+            try:
+                r, _, _ = select.select([srv], [], [], 0.005)
+                if r:
+                    conn, _ = srv.accept()
+                    _serve_conn(conn)
+            except Exception:
+                pass
+        else:
+            time.sleep(0.005)
     # shutdown marker
     with RESP_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps({"op": "bye", "ok": True}) + "\n")

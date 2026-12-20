@@ -387,3 +387,26 @@ Chrome не виноват; латентность bench = файловый IPC 
 на текущем стенде выполняется маргинально (fill 134.5) — зафиксировано
 как observation; для формального гейта на новом стеке нужен
 prereg R2 с учётом IPC-overhead или переход на сокет-транспорт.
+
+## R2-13: сокет-транспорт worker — латентность /20 (20.12.2026)
+
+Файловый IPC (cmd/resp jsonl + poll) давал floor ~50–150 мс на op —
+это и была вся «латентность CDP» в bench. Добавлен TCP JSON-line
+канал: hd_agent слушает 127.0.0.1:47831 (SO_REUSEADDR, неблокирующий
+accept в главном цикле, keep-alive conn, один вызов на строку);
+`HiddenDesktop.cmd` пробует сокет первым (~1 с connect-timeout),
+файловый транспорт остаётся fallback — обратная совместимость.
+
+Замер (n=20, confirmed 20/20, hidden desktop herness):
+
+| метрика | файлы (R2-12) | сокет (R2-13) |
+|---|---|---|
+| ping rtt | ~35–50 мс | **0.4–0.7 мс** |
+| fill_p50 | 134.5 | **32.5** |
+| click_p50 | 109.4 | **55.9** |
+| verify_p50 | 76.3 | **11.5** |
+| total_p50 | 619.7 | **403.7** |
+
+Порог prereg HD-CDP-LATENCY-R1 (per-step p50 ≤120, total ≤700)
+выполняется с запасом ~2–4×. Остаток click_p50=55.9 — это
+Page.bringToFront + 2×dispatchMouseEvent, честная цена trusted input.
