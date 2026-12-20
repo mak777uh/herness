@@ -1,24 +1,30 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:57:59Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T01:15:41Z`.
 
 ## Сводка
-- всего задач: 245
-- open: 0; active: 1; blocked: 63; done: 181
+- всего задач: 251
+- open: 1; active: 4; blocked: 63; done: 183
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-557` — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs
+  - goal: From repeated archive/result issues (missing rc integers, agent_note with suspect words, agent_evidence list, owner mismatch): implement pure core/task_result_verifier.py validating result dicts: verdict in PASS/PARTIAL, reason nonempty, limitations nonempty, evidence list of dicts each ref nonempty and int rc for test/command/ci kinds; if task declares no interface impact and agent_impact=no require agent_note containing Russian no-impact phrase or English plain no-change phrase without suspect words (agent-surface/api changed/schema/cli/exit code/context pack/protocol/contracts); if agent_impact=yes require nonempty agent_evidence list of path strings; if visual impact flag is set require nonempty visual evidence string. Returns typed errors list. Deterministic tests incl good sample and bad cases; docs; NOT wired to task_protocol (no runtime changes).
+  - acceptance: Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-557` · impact 3 · M · tie 820 — P2 code: pure result.json verifier core/task_result_verifier.py — validate evidence refs/rc integers, verdict PASS/PARTIAL, nonempty limitations, agent impact/note heuristic; tests + docs
+  - acceptance: Offline deterministic tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
+- `T-554` — NEXUS-01 lane scaffold (P2 code): machine-readable lane registry + synthetic fixture validator for contracts/events/evidence classes · owner: executor-code · status: claimed
+- `T-555` — P1 research follow-up NEXUS-01-A0A1 prereg quality review: verify seeded synthetic fixtures independent checksum/no answer leakage, describe A0 screenshot vs A1 UIA first experiment execution plan safely without live desktop · owner: executor-research · status: claimed
+- `T-556` — P2 research: NEXUS lane literature/provenance research brief — compare A0 screenshot-CUA vs A1 accessibility tree evidence classes (observed/inferred/proved/predicted) and stale verification fail-closed; cite local docs/nexus/AUDIT-01.md + external references (market/OSS/science metadata-only), honest unknowns · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -151,6 +157,8 @@
 
 ## Закрытые (последние)
 
+- `T-552` — PARTIAL · 2026-12-20T01:14:13Z — P1 ui: diagnose real encoding of WSL check_room stderr — T-549 CP866 fallback did not change frame (byte-identical); capture raw bytes via temporary debug file, detect UTF-8-with-invalid/UTF-16/CP1251/CP437/BAT OEM 866 by content; fix correct decoder or sanitize non-decodable output; verify readable frame
+- `T-553` — PASS · 2026-12-20T01:11:32Z — NEXUS-01 discrepancy benchmark design (P1 research): preregistered planted-perturbation protocol for A0 screenshot-CUA vs A1 UIA-tree
 - `T-549` — PARTIAL · 2026-12-20T00:57:59Z — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame
 - `T-546` — PARTIAL · 2026-12-20T00:57:34Z — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples
 - `T-551` — PASS · 2026-12-20T00:57:27Z — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime
@@ -169,8 +177,6 @@
 - `T-540` — PASS · 2026-12-20T00:32:53Z — P1 code: docs index — link offline bridge checks runner and web helper status guide in README or NETWORK-SEARCH-R0
 - `T-534` — PARTIAL · 2026-12-20T00:30:41Z — P2 UI follow-up: offscreen capture interactive interactions on T-524 UI — open Подробности/Проверить снова and Подробности metrics, check readiness update and placeholder pixel contrast (executor-ui, no deploy/active GUI)
 - `T-537` — PASS · 2026-12-20T00:30:30Z — P1 code: integrate bridge checks runner regression guard — tests/test_t535_runner_contract.py asserts runner reports suite count and fails on bad module; plus docs index for offline bridge verification entrypoint. No runtime changes
-- `T-535` — PASS · 2026-12-20T00:29:22Z — P1 code: add reproducibility runner bin/run_bridge_checks.py — one entry runs bridge/facade/lease/egress unit tests offline with summary counts + evidence log; no network
-- `T-536` — PASS · 2026-12-20T00:27:48Z — P1 code: egress strictness — check NetPolicy/webfetch+NetworkBridge integration gaps per T-520 (allowed URL with IP literal private should be refused); add regression tests to NetworkBridge itself?
 
 ## Stuck-guard
 
