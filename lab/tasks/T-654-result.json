@@ -1,0 +1,100 @@
+{
+  "verdict": "PASS",
+  "reason": "T-654 CLICK-BY-OCR-TEXT: tools/av_click_text.py chooses the click target from OCR of the own window's buttons-band crop (psm6 TSV word boxes): 'Save' → bbox [34,66,36,13] anchor [52,72]; 'Clear' → [112,65,39,14] anchor [131,72]; guarded real SendInput click at the OCR anchor (activation click on own title text + SM_SWAPBUTTON RIGHTDOWN/RIGHTUP) → fresh DXGI frames → tile diff → changed-ROI OCR → verdict CONFIRMED only if expected new text appears. LIVE: 3/3 Save runs CONFIRMED (tk save=1, after OCR 'Export saved. Invoice 2026.', status 'Saved'; action→first changed 195.8/206.7/203.7 ms; dispatch 36.5/47.3/38.9 ms; after OCR 192–243 ms); Clear CONFIRMED (anchor [131,72], tk clear=1, after OCR 'Invoice export'); negative 'Delete' refused with no click (UNKNOWN, ocr_hit null, no action; band words ['Save','Clear']). Accuracy 4/4 addressed + 1/1 refusal. 11 pure-stdlib tests OK x2; docs AV-SHELL-CLICKTEXT-R0.",
+  "limitations": "Own Tk plain-text buttons only (canvas/other toolkits untested; Checkbutton captions polluted by indicator glyph per T-652); buttons-band/title-band sub-regions are known layout (WHERE from layout, WHICH button/click point from read text); fragile outside controlled own render; full-width changed band OCR can include an overlapping other window (observed in later frames of run_save3; verdict from frame 1); DWM topmost + SM_SWAPBUTTON/activation-click quirks; per-call Tesseract process timing; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-654-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "08edab3e6ad0e39651b0710d2c4795974834dbb4dae6188bc9d787c9daea7288"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-654-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "de7cf41533322159a110c0eabe321a729cfb5a20bc59bb777829f1bcfcb3cea5"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-654-evidence/run_save.log",
+      "rc": 0,
+      "sha256": "ef74c8558d3d7e29431c48a42da2bb80a28311736770abb077a7ed9f72468759"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-654-evidence/run_save2.log",
+      "rc": 0,
+      "sha256": "a01104feebdc549d353ed95d42f5e0deda1b96151cf1a6800a22415e66889f7e"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-654-evidence/run_save3.log",
+      "rc": 0,
+      "sha256": "5e6157c4acf4c3c41c262a86fef64525d107eb2fe31388fc99c8fbc3c42397e9"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-654-evidence/run_clear.log",
+      "rc": 0,
+      "sha256": "bf2692dbf751244958b1b9eed25973bb892049fa20967d05628a09f231d86794"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-654-evidence/run_delete.log",
+      "rc": 0,
+      "sha256": "2c45a3af5b170a1471cdf7dc5093b15f03c97b8d0a65301104ec6d81a8899f48"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-654-evidence/run_save/report.json",
+      "sha256": "94d0339149deca30f477c048239ef39abcbfbf92f57a4ee12bbc438e348b6b62"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-654-evidence/run_save2/report.json",
+      "sha256": "8c33be5c8f055bcdf0c2c807da923d023c199298d11598645f058ea61de32c8d"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-654-evidence/run_save3/report.json",
+      "sha256": "578874f51b719d475de4dd4c17e160c4d744f80bb6abedd55265d7c3f9392a1a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-654-evidence/run_clear/report.json",
+      "sha256": "52cf2245fcdab6ee80c1fae5e97ed199180ca14471776f73245bd2bce52eefdd"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-654-evidence/run_delete/report.json",
+      "sha256": "0e834b29125aeb0c8a58c0bafa2c316c7228527afbb270ebabed655ed7074445"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_click_text.py",
+      "sha256": "7254868c7f1b8e87a9a60cfe25bde2c414da2750353ed36de02fa88d601a3f36"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_click_text.py",
+      "sha256": "94075c9595b03032ace3fe8fe815b94ca1ed4ca5b0b9cb886743351e9aecae9c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-CLICKTEXT-R0.md",
+      "sha256": "ba2d526c930006e02bc1395b02373be8136372c8d838e360f7cd1249133c8ed6"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-654-av-click-text.md",
+      "sha256": "f56e1ea735adb44c800ecbdc9f45af8b7188fc1af1e8d2c717041f3af57c7b0b"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "Click-by-OCR-text pilot: guarded click on the own Tk button whose OCR'd text matches the request (Save ×3, Clear ×1 CONFIRMED, Delete refused), T-654 CLICK-BY-OCR-TEXT.",
+  "agent_evidence": [
+    "tools/av_click_text.py",
+    "lab/tasks/T-654-evidence/run_save/report.json"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+ "schema": "agentview.click-text.v1",
+ "requested_text": "Clear",
+ "expected": "Invoice export",
+ "title": "AV shell task",
+ "hwnd": 890506874,
+ "top_hwnd": 36187988,
+ "pid": 20248,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "full_frames_saved": false,
+ "frames": [
+  {
+   "frame": 1,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 13,
+     "w": 32,
+     "h": 32
+    },
+    {
+     "x": 34,
+     "y": 13,
+     "w": 32,
+     "h": 32
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      3,
+      560,
+      52
+     ],
+     "ocr_text": "Invoice export",
+     "ms": 225.41
+    }
+   ]
+  },
+  {
+   "frame": 2,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  },
+  {
+   "frame": 3,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  },
+  {
+   "frame": 4,
+   "changed": false,
+   "changed_tiles": [],
+   "rois": []
+  }
+ ],
+ "initial": {
+  "title_text": "Invoice export",
+  "title_ms": 174.25,
+  "buttons_ms": 151.09,
+  "words": [
+   {
+    "text": "Save",
+    "left": 34,
+    "top": 20,
+    "width": 36,
+    "height": 13,
+    "conf": 96.921455
+   },
+   {
+    "text": "Clear",
+    "left": 112,
+    "top": 19,
+    "width": 39,
+    "height": 14,
+    "conf": 95.625275
+   }
+  ],
+  "scan_ms": 325.35
+ },
+ "ocr_hit": {
+  "rect": [
+   112,
+   65,
+   39,
+   14
+  ],
+  "anchor": [
+   131,
+   72
+  ],
+  "conf": 95.625275,
+  "found": 1
+ },
+ "guard": {
+  "ok": true,
+  "reasons": [],
+  "anchor_in_window": true
+ },
+ "click_target": {
+  "window_xy": [
+   131,
+   72
+  ],
+  "screen_xy": [
+   220,
+   190
+  ],
+  "rect_window": [
+   112,
+   65,
+   39,
+   14
+  ]
+ },
+ "action": {
+  "type": "system_click_at_ocr_bbox_centroid",
+  "activation_ms": 36.002,
+  "dispatch_ms": 35.161,
+  "cursor": [
+   220,
+   190
+  ],
+  "sent_down": 1,
+  "sent_up": 1,
+  "swapped": true
+ },
+ "after_rois": [
+  {
+   "frame": 1,
+   "rois": [
+    {
+     "rect": [
+      0,
+      3,
+      560,
+      52
+     ],
+     "ocr_text": "Invoice export",
+     "ms": 225.41
+    }
+   ]
+  }
+ ],
+ "after_text": "Invoice export",
+ "t_first_changed_frame_ms": 194.32,
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "reason": "after observation contains expected text",
+  "confirmed": true
+ },
+ "tk_state": {
+  "save": 0,
+  "clear": 1,
+  "hits": 1
+ },
+ "widget_after": {
+  "label": "Invoice export",
+  "status": ""
+ },
+ "timings_ms": {
+  "initial_scan": 325.35,
+  "initial_title_ocr": 174.25,
+  "initial_buttons_tsv_ocr": 151.09,
+  "action_dispatch": 35.161,
+  "t_first_changed_frame": 194.32,
+  "after_ocr_ms": [
+   225.41
+  ]
+ }
+}

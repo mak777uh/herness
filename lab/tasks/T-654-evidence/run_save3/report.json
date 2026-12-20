@@ -1,0 +1,282 @@
+{
+ "schema": "agentview.click-text.v1",
+ "requested_text": "Save",
+ "expected": "Export saved. Invoice 2026.",
+ "title": "AV shell task",
+ "hwnd": 1126318,
+ "top_hwnd": 449648304,
+ "pid": 28576,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "full_frames_saved": false,
+ "frames": [
+  {
+   "frame": 1,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 1,
+     "w": 66,
+     "h": 44
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 192.45
+    }
+   ]
+  },
+  {
+   "frame": 2,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 13,
+     "w": 32,
+     "h": 32
+    },
+    {
+     "x": 34,
+     "y": 13,
+     "w": 32,
+     "h": 32
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      3,
+      560,
+      52
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 214.69
+    }
+   ]
+  },
+  {
+   "frame": 3,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 66,
+     "h": 45
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "‘gg;\r\n\\S4_/ Data Secrets [CHAT], ITDog Chat, Heuectusbim HeT nokos, e/a",
+     "ms": 243.15
+    }
+   ]
+  },
+  {
+   "frame": 4,
+   "changed": true,
+   "changed_tiles": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 66,
+     "h": 35
+    }
+   ],
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      45
+     ],
+     "ocr_text": "ie +\r\n\\\\™* / pata Secrets [CHAT], ITDog Chat, Hevectusbim Her nokos, e/a",
+     "ms": 264.23
+    }
+   ]
+  }
+ ],
+ "initial": {
+  "title_text": "Invoice export",
+  "title_ms": 201.23,
+  "buttons_ms": 162.4,
+  "words": [
+   {
+    "text": "Save",
+    "left": 34,
+    "top": 20,
+    "width": 36,
+    "height": 13,
+    "conf": 96.921455
+   },
+   {
+    "text": "Clear",
+    "left": 112,
+    "top": 19,
+    "width": 39,
+    "height": 14,
+    "conf": 95.625275
+   }
+  ],
+  "scan_ms": 363.65
+ },
+ "ocr_hit": {
+  "rect": [
+   34,
+   66,
+   36,
+   13
+  ],
+  "anchor": [
+   52,
+   72
+  ],
+  "conf": 96.921455,
+  "found": 1
+ },
+ "guard": {
+  "ok": true,
+  "reasons": [],
+  "anchor_in_window": true
+ },
+ "click_target": {
+  "window_xy": [
+   52,
+   72
+  ],
+  "screen_xy": [
+   141,
+   190
+  ],
+  "rect_window": [
+   34,
+   66,
+   36,
+   13
+  ]
+ },
+ "action": {
+  "type": "system_click_at_ocr_bbox_centroid",
+  "activation_ms": 37.394,
+  "dispatch_ms": 38.857,
+  "cursor": [
+   141,
+   190
+  ],
+  "sent_down": 1,
+  "sent_up": 1,
+  "swapped": true
+ },
+ "after_rois": [
+  {
+   "frame": 1,
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 192.45
+    }
+   ]
+  },
+  {
+   "frame": 2,
+   "rois": [
+    {
+     "rect": [
+      0,
+      3,
+      560,
+      52
+     ],
+     "ocr_text": "Export saved. Invoice 2026.",
+     "ms": 214.69
+    }
+   ]
+  },
+  {
+   "frame": 3,
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      55
+     ],
+     "ocr_text": "‘gg;\r\n\\S4_/ Data Secrets [CHAT], ITDog Chat, Heuectusbim HeT nokos, e/a",
+     "ms": 243.15
+    }
+   ]
+  },
+  {
+   "frame": 4,
+   "rois": [
+    {
+     "rect": [
+      0,
+      0,
+      560,
+      45
+     ],
+     "ocr_text": "ie +\r\n\\\\™* / pata Secrets [CHAT], ITDog Chat, Hevectusbim Her nokos, e/a",
+     "ms": 264.23
+    }
+   ]
+  }
+ ],
+ "after_text": "Export saved. Invoice 2026. Export saved. Invoice 2026. ‘gg;\r\n\\S4_/ Data Secrets [CHAT], ITDog Chat, Heuectusbim HeT nokos, e/a ie +\r\n\\\\™* / pata Secrets [CHAT], ITDog Chat, Hevectusbim Her nokos, e/a",
+ "t_first_changed_frame_ms": 203.7,
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "reason": "after observation contains expected text",
+  "confirmed": true
+ },
+ "tk_state": {
+  "save": 1,
+  "clear": 0,
+  "hits": 1
+ },
+ "widget_after": {
+  "label": "Export saved. Invoice 2026.",
+  "status": "Saved"
+ },
+ "timings_ms": {
+  "initial_scan": 363.65,
+  "initial_title_ocr": 201.23,
+  "initial_buttons_tsv_ocr": 162.4,
+  "action_dispatch": 38.857,
+  "t_first_changed_frame": 203.7,
+  "after_ocr_ms": [
+   192.45,
+   214.69,
+   243.15,
+   264.23
+  ]
+ }
+}

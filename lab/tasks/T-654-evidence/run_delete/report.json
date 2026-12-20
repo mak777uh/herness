@@ -1,0 +1,52 @@
+{
+ "schema": "agentview.click-text.v1",
+ "requested_text": "Delete",
+ "expected": "Export saved. Invoice 2026.",
+ "title": "AV shell task",
+ "hwnd": 223750892,
+ "top_hwnd": 136851208,
+ "pid": 29016,
+ "region": [
+  89,
+  118,
+  649,
+  338
+ ],
+ "full_frames_saved": false,
+ "frames": [],
+ "initial": {
+  "title_text": "Invoice export",
+  "title_ms": 166.95,
+  "buttons_ms": 146.92,
+  "words": [
+   {
+    "text": "Save",
+    "left": 34,
+    "top": 20,
+    "width": 36,
+    "height": 13,
+    "conf": 96.921455
+   },
+   {
+    "text": "Clear",
+    "left": 112,
+    "top": 19,
+    "width": 39,
+    "height": 14,
+    "conf": 95.625275
+   }
+  ],
+  "scan_ms": 313.88
+ },
+ "ocr_hit": null,
+ "guard": {
+  "ok": true,
+  "reasons": [],
+  "anchor_in_window": false
+ },
+ "verdict": {
+  "verdict": "UNKNOWN",
+  "reason": "refused: text 'Delete' not found by OCR",
+  "confirmed": false
+ }
+}

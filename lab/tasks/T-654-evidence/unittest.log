@@ -1,0 +1,16 @@
+test_anchor_in_window (tests.test_av_click_text.TokenTests.test_anchor_in_window) ... ok
+test_find_token_absent_or_garbled (tests.test_av_click_text.TokenTests.test_find_token_absent_or_garbled) ... ok
+test_find_token_exact_case_insensitive (tests.test_av_click_text.TokenTests.test_find_token_exact_case_insensitive) ... ok
+test_map_bbox_and_anchor (tests.test_av_click_text.TokenTests.test_map_bbox_and_anchor) ... ok
+test_multiword_run_same_line (tests.test_av_click_text.TokenTests.test_multiword_run_same_line) ... ok
+test_parse_tsv_words (tests.test_av_click_text.TokenTests.test_parse_tsv_words) ... ok
+test_pick_action_found_absent_case (tests.test_av_click_text.TokenTests.test_pick_action_found_absent_case) ... ok
+test_refuse_reason (tests.test_av_click_text.TokenTests.test_refuse_reason) ... ok
+test_retained_live_artifacts_if_present (tests.test_av_click_text.TokenTests.test_retained_live_artifacts_if_present) ... ok
+test_confirmed_requires_expected_text_and_click (tests.test_av_click_text.VerdictTests.test_confirmed_requires_expected_text_and_click) ... ok
+test_refuted_unchanged_and_mismatch (tests.test_av_click_text.VerdictTests.test_refuted_unchanged_and_mismatch) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.003s
+
+OK
