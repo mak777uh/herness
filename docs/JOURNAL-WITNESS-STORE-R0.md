@@ -12,3 +12,21 @@
 
 ## Honest limits
 - Self-sealing chain, NOT signer-authenticated; privileged adversary rewriting BOTH journal and witness keeps them consistent; lost/truncated witness valid prefix can be re-pinned without a retained outside anchor (by design limitation, not silent pass of existing head). Placement refusal is filesystem path containment only (no ACLs). No runtime wiring/network/real keys. Pure helper slice PARTIAL.
+
+## API examples and T-550 contract
+
+```python
+from pathlib import Path
+from core.journal_checkpoint import CheckpointLog
+from core.journal_witness_store import WitnessStore, verify_against_witness
+log = CheckpointLog(folder / "j" / "journal.jsonl")
+store = WitnessStore(folder / "outside" / "witness.jsonl", log.path)  # outside jdir
+# log.append(digest, seq=n, at="..."); store.pin(log); store.pin(log, allow_repin=True)
+result = verify_against_witness(log, store)  # {"ok": True, "code": "ok", ...} only exact verified head
+```
+
+`WitnessStore(journal_file)` / path inside journal directory raises `WitnessStoreError`; existing symlinks resolve against this check. `publish` refuses equal/lower checkpoint seq unless explicit `allow_repin=True` (priority overrides default guard; it is an operator action, not auto blessing); a repin appends a new `witness_seq`, preserves the old line and chain link. `verify_against_witness` returns typed dictionary `ok:false` with codes `no-witness`, `invalid-or-empty-journal`, `truncated-or-rollback`, `journal-ahead-of-witness`, `root-mismatch`, and `invalid-or-unreadable-input` for malformed or tampered witness/journal rather than raising. `pin` on missing journal raises underlying `CheckpointError`; it publishes only checked nonempty log head. Docs examples are schematic only.
+
+**Limit:** self-sealing, not signer-authenticated. An attacker who can rewrite BOTH files (journal and witness) can produce consistent forgeries. Rolling witness back to a valid prefix can also evade the current-latest comparison and be re-pinned without a retained external anchor. Path discipline is not an ACL/permissions guarantee. No runtime/network/real keys.
+
+T-550 contract evidence: `tests/test_journal_witness_api_contract.py` 5 tests; combined T-541+T-545+T-550 regression **15 tests OK, 1 skipped** (existing symlink test where privilege unavailable), see `lab/tasks/T-550-evidence/`.

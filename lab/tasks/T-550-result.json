@@ -1,0 +1,42 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Contract guard and docs examples for agent-facing journal witness API; no runtime or behavioral changes.",
+  "agent_evidence": [
+    "contract: tests/test_journal_witness_api_contract.py and docs/JOURNAL-WITNESS-STORE-R0.md API examples/limits",
+    "positive: 5 witness API controls, combined 16 tests incl T-541/T-545 regressions OK (1 preexisting skip)",
+    "negative: inside journal dir raised; seq<=last refusal default; tampered witness chain typed dict invalid-or-unreadable-input",
+    "schema: existing witness entry fields/API unchanged; docs/tests only"
+  ],
+  "reason": "Contract tests pin placement refusal, explicit allow_repin witness_seq append, verify typed codes and exact latest match, malformed witness chain returns typed dict; regressions pass. Docs API examples and honest bypass limits added.",
+  "limitations": "Tests/docs only; self-sealing not signer-authenticated; both-file rewrite or valid-prefix witness truncation can evade and may be re-pinned. One existing T-545 symlink test skipped due host privilege; offline fixtures only.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-550-evidence/unittest.log",
+      "sha256": "db57fbd65422fcdcfb483ae83e622337256faa21c7ae27b8461e2b2a166056f2",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-550-evidence/regressions.log",
+      "sha256": "b1b2512eda5eb2ee5b99c19c53d36856b03b3099f17d283e817cebac321d635a",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_journal_witness_api_contract.py",
+      "sha256": "2ed840793fdb1839069991fe7e4728d717ae831dcb1ec81c384282c2f871c144"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/JOURNAL-WITNESS-STORE-R0.md",
+      "sha256": "c69723924d9a8ebab43d0ca862f6b8bcca5ce878e7ad423dfd713434cb80fbce"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-550-EXECUTOR.md",
+      "sha256": "72ede71279a35c62827d4d3aaacae1fb06a30ed2861237f1d797e28ff727903a"
+    }
+  ]
+}

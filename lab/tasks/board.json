@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:55:13Z",
+"updated_at": "2026-12-20T00:56:09Z",
 "tasks": [
 {
 "id": "T-201",
@@ -13504,26 +13504,62 @@
 "kind": "fix",
 "goal": "From T-545 lead fixes (core/journal_witness_store.py): add tests/test_journal_witness_api_contract.py that pins contract: WitnessStore inside journal dir or equal journal raises WitnessStoreError; publish rejects seq<=last unless allow_repin; verify codes no-witness/invalid-or-empty-journal/invalid-or-unreadable-input/truncated-or-rollback/journal-ahead-of-witness/root-mismatch, ok only when head equals latest witness; tampered witness digest/chain → invalid-or-unreadable-input typed dict not exception; allow_repin adds witness_seq but equal seq; T-541 regression included. Docs brief JOURNAL-WITNESS-STORE-R0.md update with API examples and honest limits (not signer-authenticated; both rewrite; valid-prefix truncation). Offline temp tests; no runtime/network.",
 "acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no runtime wiring/network.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "S",
 "tie": 830,
 "created_at": "2026-12-20T00:55:12Z",
 "claimed_at": "2026-12-20T00:55:13Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:56:09Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-550-evidence/unittest.log",
+"rc": 0,
+"sha256": "db57fbd65422fcdcfb483ae83e622337256faa21c7ae27b8461e2b2a166056f2"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-550-evidence/regressions.log",
+"rc": 0,
+"sha256": "b1b2512eda5eb2ee5b99c19c53d36856b03b3099f17d283e817cebac321d635a"
+},
+{
+"kind": "file",
+"ref": "tests/test_journal_witness_api_contract.py",
+"sha256": "2ed840793fdb1839069991fe7e4728d717ae831dcb1ec81c384282c2f871c144"
+},
+{
+"kind": "file",
+"ref": "docs/JOURNAL-WITNESS-STORE-R0.md",
+"sha256": "c69723924d9a8ebab43d0ca862f6b8bcca5ce878e7ad423dfd713434cb80fbce"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-550-EXECUTOR.md",
+"sha256": "72ede71279a35c62827d4d3aaacae1fb06a30ed2861237f1d797e28ff727903a"
+}
+],
+"limitations": "Tests/docs only; self-sealing not signer-authenticated; both-file rewrite or valid-prefix witness truncation can evade and may be re-pinned. One existing T-545 symlink test skipped due host privilege; offline fixtures only.",
+"reason": "Contract tests pin placement refusal, explicit allow_repin witness_seq append, verify typed codes and exact latest match, malformed witness chain returns typed dict; regressions pass. Docs API examples and honest bypass limits added.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend tests docs; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Contract guard and docs examples for agent-facing journal witness API; no runtime or behavioral changes.",
+"agent_evidence": [
+"contract: tests/test_journal_witness_api_contract.py and docs/JOURNAL-WITNESS-STORE-R0.md API examples/limits",
+"positive: 5 witness API controls, combined 16 tests incl T-541/T-545 regressions OK (1 preexisting skip)",
+"negative: inside journal dir raised; seq<=last refusal default; tampered witness chain typed dict invalid-or-unreadable-input",
+"schema: existing witness entry fields/API unchanged; docs/tests only"
+],
+"revision": 2
 }
 ]
 }

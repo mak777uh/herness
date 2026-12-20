@@ -1,0 +1,10 @@
+test_all_verify_codes_and_exact_latest_match (tests.test_journal_witness_api_contract.WitnessApiContract.test_all_verify_codes_and_exact_latest_match) ... ok
+test_invalid_journal_returns_typed_and_chain_store_is_typed (tests.test_journal_witness_api_contract.WitnessApiContract.test_invalid_journal_returns_typed_and_chain_store_is_typed) ... ok
+test_pin_requires_verified_nonempty_checkpoint (tests.test_journal_witness_api_contract.WitnessApiContract.test_pin_requires_verified_nonempty_checkpoint) ... ok
+test_placement_inside_and_equal_raised (tests.test_journal_witness_api_contract.WitnessApiContract.test_placement_inside_and_equal_raised) ... ok
+test_publish_monotonic_and_explicit_repin (tests.test_journal_witness_api_contract.WitnessApiContract.test_publish_monotonic_and_explicit_repin) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.256s
+
+OK
