@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:56:09Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:56:33Z`.
 
 ## Сводка
-- всего задач: 244
-- open: 0; active: 3; blocked: 63; done: 178
+- всего задач: 245
+- open: 0; active: 4; blocked: 63; done: 178
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -21,6 +21,7 @@
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples · owner: executor-research · status: claimed
 - `T-549` — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame · owner: executor-ui · status: claimed
+- `T-551` — P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 

@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:56:09Z",
+"updated_at": "2026-12-20T00:56:33Z",
 "tasks": [
 {
 "id": "T-201",
@@ -13560,6 +13560,33 @@
 "schema: existing witness entry fields/API unchanged; docs/tests only"
 ],
 "revision": 2
+},
+{
+"id": "T-551",
+"title": "P1 code: external witness pinning design+helper core/journal_witness_store.py extension — verify_against_trusted_anchor(log, trusted_head {root,seq}) independent of witness file tampering; helper verify_with_trusted(store, log, expected_root, expected_seq) returning ok only head matches trusted anchor; tests; no runtime",
+"kind": "fix",
+"goal": "From T-542/T-545 limits: if attacker rewrites both journal and witness store, self-sealing is bypassable; require a root/seq anchor remembered outside the store. Add pure function to core/journal_witness_store.py verify_against_trusted_anchor(journal, store, expected_root, expected_seq) that: validates store/journey chain as today AND requires journal head root==expected_root and seq==expected_seq (authoritative trusted value held elsewhere); returns ok only all match; detects full rewrite (root differs), rollback prefix (seq<expected). Deterministic temp tests incl attacker rewriting journal+witness consistently to new root → refused vs expected_root; valid unchanged passes; optional helper write_trusted_anchor(path, obj)/read with digest self-check; no runtime wiring/network/real secrets. Update docs JOURNAL-WITNESS-STORE-R0.md.",
+"acceptance": "Offline deterministic temp tests/evidence/report; honest PASS/PARTIAL; no live network/active root; no runtime wiring.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 820,
+"created_at": "2026-12-20T00:56:32Z",
+"claimed_at": "2026-12-20T00:56:33Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"revision": 1
 }
 ]
 }
