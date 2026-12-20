@@ -1,7 +1,7 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-19T21:37:23Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:02:04Z`.
 
 ## Сводка
 - всего задач: 213
@@ -19,8 +19,8 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-ui · status: claimed
-- `T-498` — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests · owner: executor-research · status: claimed
+- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
+- `T-498` — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests · owner: lead · status: claimed
 - `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
