@@ -32,10 +32,15 @@ class CDP:
     def __init__(self, port=PORT):
         tabs = json.load(urllib.request.urlopen(
             f"http://127.0.0.1:{port}/json", timeout=5))
-        page = [t for t in tabs if t["type"] == "page"][0]
+        pages = [t for t in tabs if t["type"] == "page"]
+        page = next((t for t in pages if "painter" in t.get("url", "")),
+                    pages[0])
         self.ws = websocket.create_connection(
             page["webSocketDebuggerUrl"], timeout=15)
         self._id = 0
+        # фоновой вкладке Chrome троттлит mouse input (~5 с/событие) —
+        # активируем painter перед рисованием
+        self.cmd("Page.bringToFront")
         self.size = self.ev("window.size()")
         print("canvas size:", self.size)
 

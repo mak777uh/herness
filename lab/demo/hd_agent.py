@@ -265,6 +265,9 @@ def _cdp_ops(cmd):
                         "error": (geo or {}).get("error", "no geometry"),
                         "ms": round((time.perf_counter()-t0)*1000,1), "data": geo}
             ws = _cdp_ensure(match)
+            # фоновая вкладка: mouse input троттлится ~5 с/событие
+            # (visibilityState=hidden) — активируем перед dispatch
+            _cdp_send(ws, "Page.bringToFront")
             x, y = geo["x"], geo["y"]
             for evt, btn in (("mousePressed", "left"), ("mouseReleased", "left")):
                 _cdp_send(ws, "Input.dispatchMouseEvent", {
@@ -275,6 +278,62 @@ def _cdp_ops(cmd):
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"x": round(x,1), "y": round(y,1), "rect": geo}}
+        if op == "cdp_launch":
+            # Безопасный запуск CDP-Chrome на hidden desktop (урок R2-9):
+            # user-data-dir ТОЛЬКО свежий mkdtemp — никогда дефолтный
+            # профиль пользователя (fallback Chrome на него = захват
+            # User Data\lockfile и «браузер не открывается» у владельца).
+            import subprocess
+            import tempfile
+            port = int(cmd.get("port") or _state["cdp"]["port"])
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/json/version", timeout=2) as r:
+                    info = json.loads(r.read())
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {"already_running": True, "port": port,
+                                 "version": info.get("Browser")}}
+            except Exception:
+                pass  # порт свободен — запускаем
+            exe = cmd.get("exe") or r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+            prof = tempfile.mkdtemp(prefix="hd-cdp-")
+            url = cmd.get("url") or "about:blank"
+            p = subprocess.Popen([
+                exe, "--force-renderer-accessibility",
+                f"--remote-debugging-port={port}",
+                "--user-data-dir=" + prof,
+                "--no-first-run", "--no-default-browser-check",
+                # anti-throttle: hidden desktop = окно «не видно» для DWM,
+                # без этих флагов Chrome уходит в occlusion-throttle и
+                # Input.dispatchMouseEvent деградирует до ~5 с/событие
+                "--disable-backgrounding-occluded-windows",
+                "--disable-renderer-backgrounding",
+                "--disable-background-timer-throttling",
+                "--disable-features=CalculateNativeWinOcclusion",
+                "--window-size=1000,750", url])
+            _state["cdp"]["port"] = port
+            _state["cdp"]["ws"] = None
+            deadline = time.perf_counter() + 20
+            info = None
+            while time.perf_counter() < deadline:
+                try:
+                    with urllib.request.urlopen(
+                            f"http://127.0.0.1:{port}/json/version",
+                            timeout=1) as r:
+                        info = json.loads(r.read())
+                    break
+                except Exception:
+                    time.sleep(0.3)
+            if info is None:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": f"CDP не поднялся за 20с (pid {p.pid})",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"pid": p.pid, "port": port, "profile": prof,
+                             "version": info.get("Browser"),
+                             "webSocketDebuggerUrl": info.get("webSocketDebuggerUrl")}}
         if op == "cdp_open":
             url = cmd.get("url", "")
             if not url:

@@ -251,6 +251,12 @@ class HiddenDesktop:
         """Открыть url в новой вкладке CDP-Chrome на hidden desktop."""
         return self.cmd("cdp_open", url=url)
 
+    def cdp_launch(self, url: str = "about:blank", port: int = 9333,
+                   exe: str | None = None) -> dict:
+        """Запустить CDP-Chrome на hidden desktop (свежий temp-профиль,
+        порт проверяется — уже живой инстанс не дублируется)."""
+        return self.cmd("cdp_launch", url=url, port=port, exe=exe)
+
     # ---------- bench (R2-4) ----------
     def bench(self, n: int = 20, match: str | None = None,
               aid: str | None = None, cdp: bool = False,
@@ -376,6 +382,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("cdp-click")
     p.add_argument("sel"); p.add_argument("--match")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("cdp-launch")
+    p.add_argument("--url", default="about:blank")
+    p.add_argument("--port", type=int, default=9333)
+    p.add_argument("--exe")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("bench")
     p.add_argument("--n", type=int, default=20)
     p.add_argument("--match"); p.add_argument("--aid")
@@ -445,6 +456,8 @@ def main(argv=None) -> int:
         return _print(hd.cdp_fill(a.sel, a.value, match=a.match), js)
     if c == "cdp-click":
         return _print(hd.cdp_click(a.sel, match=a.match), js)
+    if c == "cdp-launch":
+        return _print(hd.cdp_launch(url=a.url, port=a.port, exe=a.exe), js)
     if c == "bench":
         return _print(hd.bench(n=a.n, match=a.match, aid=a.aid,
                                cdp=a.cdp, cdp_expr=a.cdp_expr), js)

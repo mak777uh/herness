@@ -310,3 +310,44 @@ lockfile освобождён → Chrome владельца запустился
 (webapp+painter, :9333), 3 тестовых Notepad (pid 30396),
 worker hd_agent. Ошибочный диалог и translate-popup закрыты
 через `close` op (R2-7 механизм).
+
+## R2-10: скрытая вкладка убивает mouse input + cdp_launch op (20.12.2026)
+
+Симптом: cdp_draw «завис» — первый штрих 95 с, дальше тишина.
+Диагноз по слоям:
+
+- `Input.dispatchMouseEvent` = **~5 с/событие**, `Runtime.evaluate` = 3 мс,
+  `Input.insertText` = 3 мс, `requestAnimationFrame` жив (10 мс/3 кадра),
+  `Page.captureScreenshot` — timeout >15 с.
+- `document.visibilityState` на painter = **hidden** (активной была
+  вкладка webapp, открытая для bench). Chrome троттлит input до
+  фоновых страниц: события ждут кадра, которых у hidden-страницы нет.
+- Воспроизведено детерминированно: `Page.bringToFront` →
+  10 mouseMoved = **82 мс** (было 50 с).
+
+Исправления:
+- `cdp_draw.py`: выбор page target по `painter` в URL (раньше брал
+  `pages[0]` — после появления webapp-вкладки молча уходил не туда,
+  `window.size()` → None → TypeError) + `Page.bringToFront` после
+  connect.
+- `hd_agent.py` `cdp_click`: `Page.bringToFront` перед
+  `Input.dispatchMouseEvent` — любой клик по фоновой вкладке
+  активирует её сначала.
+- `hd_agent.py` `cdp_launch` (новый op + `av_desktop.cdp_launch` +
+  CLI `cdp-launch`): безопасный запуск CDP-Chrome — порт проверяется
+  (живой инстанс не дублируется, `already_running`), user-data-dir
+  ТОЛЬКО `tempfile.mkdtemp` (урок R2-9), anti-throttle флаги
+  (`--disable-backgrounding-occluded-windows`,
+  `--disable-renderer-backgrounding`,
+  `--disable-background-timer-throttling`,
+  `--disable-features=CalculateNativeWinOcclusion`).
+  Проверено: 9333 → already_running; 9334 → spawn pid 23368 за 2.5 с,
+  webapp открылся, убит после теста.
+
+Верификация воспроизводимости: чистый canvas → cdp_draw →
+**ok=317 fail=5, 36.1 с, ink_all=9571 — в точности как прогон v2**
+(E2: независимый повтор, совпадение метрик до пикселя ink).
+
+Урок: **любая trusted-операция мыши требует видимой вкладки** —
+`visibilityState=hidden` = input-throttle ~5 с/событие. Проверять
+`Page.bringToFront` в каждом пути, использующем dispatchMouseEvent.
