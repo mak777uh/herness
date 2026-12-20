@@ -1,0 +1,371 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "herness.agent-view.v2",
+ "title": "Agent-View v2 (L0_full / lossless store). Lossy levels L1..L4 validated by core validator with per-level required sets.",
+ "type": "object",
+ "required": [
+  "schema",
+  "view_id",
+  "generation",
+  "seq",
+  "clock",
+  "frame",
+  "window",
+  "coverage",
+  "codec",
+  "entities",
+  "capabilities",
+  "deltas",
+  "unknowns",
+  "provenance",
+  "limits"
+ ],
+ "definitions": {
+  "rect": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 4,
+   "maxItems": 4
+  },
+  "ev": {
+   "enum": [
+    "observed",
+    "inferred",
+    "predicted",
+    "proved",
+    "unknown"
+   ]
+  },
+  "entity_full": {
+   "type": "object",
+   "required": [
+    "eid",
+    "id_conf",
+    "kind",
+    "role_id",
+    "name",
+    "name_norm",
+    "rect",
+    "state",
+    "value",
+    "value_policy",
+    "caps",
+    "src",
+    "ev",
+    "conf",
+    "first_seq",
+    "last_seq",
+    "ttl_ms",
+    "sig",
+    "parent"
+   ],
+   "properties": {
+    "eid": {
+     "type": "string"
+    },
+    "id_conf": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "kind": {
+     "type": "string"
+    },
+    "role_id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "name_norm": {
+     "type": "string"
+    },
+    "rect": {
+     "$ref": "#/definitions/rect"
+    },
+    "state": {
+     "type": "object",
+     "required": [
+      "enabled",
+      "visible",
+      "focused",
+      "offscreen",
+      "checked",
+      "expanded"
+     ]
+    },
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "value_policy": {
+     "enum": [
+      "provided",
+      "redacted:password",
+      "omitted:offscreen",
+      "omitted:empty",
+      "redacted:policy"
+     ]
+    },
+    "caps": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "src": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "ev": {
+     "$ref": "#/definitions/ev"
+    },
+    "conf": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "parent": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ttl_ms": {
+     "type": "integer"
+    },
+    "sig": {
+     "type": "object"
+    }
+   }
+  },
+  "capability_full": {
+   "type": "object",
+   "required": [
+    "cid",
+    "eid",
+    "verb",
+    "pre",
+    "args_schema",
+    "effect",
+    "effect_ev",
+    "effect_conf",
+    "support",
+    "verify",
+    "authority",
+    "risk",
+    "cost_ms_est"
+   ],
+   "properties": {
+    "verb": {
+     "enum": [
+      "invoke",
+      "toggle",
+      "expand",
+      "collapse",
+      "set_text",
+      "set_value",
+      "select",
+      "scroll",
+      "read_text"
+     ]
+    },
+    "effect_ev": {
+     "$ref": "#/definitions/ev"
+    },
+    "risk": {
+     "enum": [
+      "read",
+      "write",
+      "action",
+      "navigate"
+     ]
+    },
+    "authority": {
+     "enum": [
+      "any",
+      "owner"
+     ]
+    },
+    "status": {
+     "enum": [
+      "not_executable_in_R0"
+     ]
+    }
+   }
+  },
+  "delta": {
+   "type": "object",
+   "required": [
+    "seq",
+    "at",
+    "type",
+    "eid",
+    "ev"
+   ],
+   "properties": {
+    "type": {
+     "enum": [
+      "appeared",
+      "gone",
+      "maybe_gone",
+      "moved",
+      "resized",
+      "renamed",
+      "value_changed",
+      "focus",
+      "enabled_changed",
+      "checked_changed",
+      "expanded_changed",
+      "offscreen_changed",
+      "reparented",
+      "frame_changed",
+      "identity_split",
+      "identity_merge",
+      "unknown_gap"
+     ]
+    },
+    "eid": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ev": {
+     "$ref": "#/definitions/ev"
+    }
+   }
+  }
+ },
+ "properties": {
+  "schema": {
+   "const": "herness.agent-view.v2"
+  },
+  "view_id": {
+   "type": "string",
+   "pattern": "^av2-[0-9a-f]{12}$"
+  },
+  "generation": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "seq": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "clock": {
+   "type": "object",
+   "required": [
+    "mono_ms",
+    "wall_iso"
+   ]
+  },
+  "frame": {
+   "type": "object",
+   "required": [
+    "origin",
+    "units",
+    "dpi",
+    "window_rect_screen",
+    "client_rect_screen",
+    "to_dip"
+   ],
+   "properties": {
+    "origin": {
+     "const": "client"
+    },
+    "units": {
+     "const": "phys_px"
+    },
+    "dpi": {
+     "type": "integer",
+     "minimum": 48
+    }
+   }
+  },
+  "window": {
+   "type": "object",
+   "required": [
+    "hwnd",
+    "pid",
+    "class",
+    "title"
+   ]
+  },
+  "coverage": {
+   "type": "object",
+   "required": [
+    "scope",
+    "provider",
+    "complete",
+    "truncated_by",
+    "unobserved_areas",
+    "stale",
+    "age_ms",
+    "side_effects"
+   ]
+  },
+  "codec": {
+   "type": "object",
+   "required": [
+    "level",
+    "lossy",
+    "dropped",
+    "recoverable_by"
+   ],
+   "properties": {
+    "level": {
+     "enum": [
+      "L0_full",
+      "L1_interactive",
+      "L2_task",
+      "L3_delta",
+      "L4_handle"
+     ]
+    }
+   }
+  },
+  "entities": {
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/entity_full"
+   }
+  },
+  "capabilities": {
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/capability_full"
+   }
+  },
+  "deltas": {
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/delta"
+   }
+  },
+  "unknowns": {
+   "type": "array"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "detail",
+    "reads"
+   ]
+  },
+  "limits": {
+   "type": "object",
+   "required": [
+    "max_nodes",
+    "max_bytes",
+    "hit"
+   ]
+  }
+ }
+}

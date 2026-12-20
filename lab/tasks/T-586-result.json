@@ -1,0 +1,59 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_gate_fast.py verified against v2 core: pure schema_drift (top/entity/cap/schema_id/structure), new SCHEMA_PIN_SHA256 check vs av.schema.v2.sha256, build_checks with _mono monotonic helper, --schema override and optional --verify-results via core.task_result_verifier; default gate rc0 PARTIAL (only WINDOWS_COLLECTOR SKIP, all others PASS); tampered schema copy -> rc1 FAIL SCHEMA_DRIFT ['cap']; 14 offline tests OK x2.",
+  "limitations": "WINDOWS_COLLECTOR SKIP (real UIA/PrintWindow/OCR unmeasured); recall exam scope PIPELINE_RECALL only; --verify-results is an optional gate check not wired into runtime/archive; no network/GUI used.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-586-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "db18d8f2eb4da8c27325dfeb8b9a097ac31e32683e1f0935525bd41e45a8654e"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-586-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "ebf291bebc19c179c52db3099380a28eb633e7f271a8ccdb33a98dbf13a3a24f"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-586-evidence/gate_fast.log",
+      "rc": 0,
+      "sha256": "8008c03e994d5532d1ddc377083046dfe53aaddfc5f4ba35099c5f94fe07b956"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-586-evidence/gate_fast-tampered.log",
+      "rc": 1,
+      "sha256": "47a13c588b7fff5de5b9e431a508363b6c5103f9e6c54ff87f4859a72a19c310"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-586-evidence/gate_fast-verify-results.log",
+      "rc": 0,
+      "sha256": "70956a5b0d7c59799a700e81bcda2b09dae56022bcc1939877bc4ed8969d568f"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_gate_fast.py",
+      "sha256": "650bfb7ba64fbead7b6f24c7a66dc4b30cec77269286c8868c58228fde7a0b0b"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_gate_fast_v2.py",
+      "sha256": "a9cf648e06d66b3bc93a7c5db022b6bc3cffdd364fefc69abf848ed147e08a0e"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-GATEFAST-V2-R0.md",
+      "sha256": "665b39f114f7e8b074edb3a47948d6191638c3b0c64e324e7bcaae308ca0ced4"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-586-av-gate-fast-v2.md",
+      "sha256": "9cd876d528b543637fe0b6e3d95403f243eeb3f8394140866f7599c45441c965"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-гейт инструмента для разработки; на поведение агента не влияет."
+}

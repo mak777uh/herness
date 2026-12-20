@@ -1,0 +1,69 @@
+{
+ "tool": "av_gate_fast",
+ "schema": "herness.av-gate.v1",
+ "checks": [
+  {
+   "id": "AST_READONLY_NO_NETWORK",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "SCHEMA_DRIFT",
+   "status": "FAIL",
+   "detail": {
+    "drift": [
+     "cap"
+    ],
+    "schema_path": "C:\\111\\herness\\lab\\tasks\\T-586-evidence\\tampered-av.schema.v2.json"
+   }
+  },
+  {
+   "id": "DETERMINISM_100",
+   "status": "PASS",
+   "detail": {
+    "distinct_view_ids": 1
+   }
+  },
+  {
+   "id": "DELTA_COMPLETENESS_EXAM",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "CODEC_MONOTONIC",
+   "status": "PASS",
+   "detail": {
+    "L0_full": 18413,
+    "L1_interactive": 12276,
+    "L2_task": 7992,
+    "L3_delta": 1861,
+    "L4_handle": 3637
+   }
+  },
+  {
+   "id": "RECALL_EXAM_SENSITIVITY",
+   "status": "PASS",
+   "detail": {
+    "clean": 1.0,
+    "planted": 0.9286,
+    "scope": "PIPELINE_RECALL only"
+   }
+  },
+  {
+   "id": "PASSWORD_CANARY",
+   "status": "PASS",
+   "detail": {
+    "leak": false
+   }
+  },
+  {
+   "id": "WINDOWS_COLLECTOR",
+   "status": "SKIP",
+   "detail": "R0.3 not delivered; UIA/PrintWindow/OCR unmeasured"
+  }
+ ],
+ "status": "FAIL",
+ "artifacts": {
+  "C:\\111\\herness\\lab\\tasks\\T-586-evidence\\tampered-av.schema.v2.json": "022373ee91c39a78cf3712de8affa27ce254ac2c88d79308617522a2bba3e406"
+ }
+}

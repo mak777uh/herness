@@ -1,0 +1,19 @@
+test_ast_audit_flags_forbidden_calls_and_network_import (tests.test_av_gate_fast_v2.GateCliTests.test_ast_audit_flags_forbidden_calls_and_network_import) ... ok
+test_ast_only_mode (tests.test_av_gate_fast_v2.GateCliTests.test_ast_only_mode) ... ok
+test_codec_monotonic_helper (tests.test_av_gate_fast_v2.GateCliTests.test_codec_monotonic_helper) ... ok
+test_default_gate_runs_partial_rc0_with_v2_core_and_pin (tests.test_av_gate_fast_v2.GateCliTests.test_default_gate_runs_partial_rc0_with_v2_core_and_pin) ... ok
+test_report_file_written_and_deterministic (tests.test_av_gate_fast_v2.GateCliTests.test_report_file_written_and_deterministic) ... ok
+test_tampered_schema_copy_detects_drift_fails_rc1 (tests.test_av_gate_fast_v2.GateCliTests.test_tampered_schema_copy_detects_drift_fails_rc1) ... ok
+test_tampered_top_level_required_fails (tests.test_av_gate_fast_v2.GateCliTests.test_tampered_top_level_required_fails) ... ok
+test_verify_results_optional_t557_integration (tests.test_av_gate_fast_v2.GateCliTests.test_verify_results_optional_t557_integration) ... ok
+test_drift_top_entity_cap_each_detected (tests.test_av_gate_fast_v2.SchemaDriftTests.test_drift_top_entity_cap_each_detected) ... ok
+test_malformed_schema_is_structure_drift_not_crash (tests.test_av_gate_fast_v2.SchemaDriftTests.test_malformed_schema_is_structure_drift_not_crash) ... ok
+test_pin_file_matches_schema_sha (tests.test_av_gate_fast_v2.SchemaDriftTests.test_pin_file_matches_schema_sha) ... ok
+test_pin_mismatch_detected_on_temp_copy (tests.test_av_gate_fast_v2.SchemaDriftTests.test_pin_mismatch_detected_on_temp_copy) ... ok
+test_schema_id_mismatch_detected (tests.test_av_gate_fast_v2.SchemaDriftTests.test_schema_id_mismatch_detected) ... ok
+test_shipped_schema_matches_v2_core (tests.test_av_gate_fast_v2.SchemaDriftTests.test_shipped_schema_matches_v2_core) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.763s
+
+OK

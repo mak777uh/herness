@@ -1,0 +1,72 @@
+{
+ "tool": "av_gate_fast",
+ "schema": "herness.av-gate.v1",
+ "checks": [
+  {
+   "id": "AST_READONLY_NO_NETWORK",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "SCHEMA_DRIFT",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "SCHEMA_PIN_SHA256",
+   "status": "PASS",
+   "detail": {
+    "actual": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6",
+    "expected": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6"
+   }
+  },
+  {
+   "id": "DETERMINISM_100",
+   "status": "PASS",
+   "detail": {
+    "distinct_view_ids": 1
+   }
+  },
+  {
+   "id": "DELTA_COMPLETENESS_EXAM",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "id": "CODEC_MONOTONIC",
+   "status": "PASS",
+   "detail": {
+    "L0_full": 18413,
+    "L1_interactive": 12276,
+    "L2_task": 7992,
+    "L3_delta": 1861,
+    "L4_handle": 3637
+   }
+  },
+  {
+   "id": "RECALL_EXAM_SENSITIVITY",
+   "status": "PASS",
+   "detail": {
+    "clean": 1.0,
+    "planted": 0.9286,
+    "scope": "PIPELINE_RECALL only"
+   }
+  },
+  {
+   "id": "PASSWORD_CANARY",
+   "status": "PASS",
+   "detail": {
+    "leak": false
+   }
+  },
+  {
+   "id": "WINDOWS_COLLECTOR",
+   "status": "SKIP",
+   "detail": "R0.3 not delivered; UIA/PrintWindow/OCR unmeasured"
+  }
+ ],
+ "status": "PARTIAL",
+ "artifacts": {
+  "docs\\nexus\\av.schema.v2.json": "d83abf3e28721d33118524f8bc1fe17d263cb7341d19eadcd95887209101cda6"
+ }
+}
