@@ -1,0 +1,5 @@
+AGENT VIEW rev=2 elements=3
+el-1 | Export saved. Invoice 2026. | (0,0,560x55) | enabled=True | source=ocr
+el-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr
+el-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr
+{"verdict": "CONFIRMED", "confirmed": true, "dispatch_ms": 37.306, "t_first_changed_frame_ms": 821.94, "scan_ms": 671.34, "ocr_ms": [180.36, 148.61, 152.89, 187.82], "tk_state": {"save": 1, "clear": 0, "hits": 1}}

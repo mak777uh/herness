@@ -81,3 +81,31 @@ screen projection + events view; apply_track identity (changed keeps eid, no gon
 + gone; injected adapters CONFIRMED; refused (not alive) → no click UNKNOWN; no-effect → UNKNOWN refuted,
 one click; stale capture → UNKNOWN after_click; MISMATCH; replay of same op_id refused.  Run:
 `python -B -m unittest tests.test_av_shell_v1 -v`.
+
+
+## T-651 SHELL-ENGINE-HARDENING — warm-up, compact agent events, edge cases
+
+### OCR warm-up before timing (default `--warmup`; disable with `--no-warmup`)
+`av_shell_v1.py` now runs Tesseract once on a tiny synthetic ROI PNG (`roi_warmup.png`, 64x24 light image, not a screen capture) before any measured timing; `report["ocr_warmup_ms"]` records it.  The retained warm run: warm-up 156.46 ms; then the measured initial scan / OCR-warm numbers below.  (The earlier T-646 numbers 656 ms scan / 201 ms warm OCR are superseded by the warm run: the Tesseract process pool was already hot.)
+
+### Warm timings (lab/tasks/T-651-evidence/run/report.json, run.log; dxcam venv python; --frames 4 --watch-seconds 1.0 --brief)
+- action_loop verdict CONFIRMED (phase verified, attempts 1, captures 2, click_calls 1, ocr_calls 2).
+- OCR warm-up 156.46 ms; **initial scan 671.34 ms** (capture + 3 band OCRs 180.36 / 148.61 / 152.89 ms);
+  action dispatch 37.306 ms; **action→first changed frame 821.94 ms**; **changed-frame latency 204.01 ms**;
+  **OCR warm (changed ROI) 187.82 ms**; total after action 2640.19 ms (includes the 1 s watch window); unchanged frames 2..4 ≈ 10.56 ms each.
+- events: 3 appeared (el-1/el-2/el-3), moved el-1 [0,0,560,52]→[0,0,560,55], changed el-1 `Invoice export` → `Export saved. Invoice 2026.` (same eid), gone 0; tk state {'save': 1, 'clear': 0, 'hits': 1}; widget after {'label': 'Export saved. Invoice 2026.', 'status': 'Saved'}.
+
+### Compact agent events (`events.agent.jsonl`, one line per delta event)
+Shape per line: `{"rev": <state seq>, "op": "appeared|changed|moved|gone", "eid": ..., "text": <current element text>, "rect": [x,y,w,h]}` — 5 keys only, written next to the terminal text (`screen.txt`, `delta.txt`).  Retained run:
+```
+{"rev": 2, "op": "moved", "eid": "el-1", "text": "Export saved. Invoice 2026.", "rect": [0, 0, 560, 55]}
+{"rev": 2, "op": "changed", "eid": "el-1", "text": "Export saved. Invoice 2026.", "rect": [0, 0, 560, 55]}
+```
+Initial `appeared` observations are in `events.jsonl` (full trace); the compact agent stream starts at the first delta (rev 2).
+
+### Edge-case tests (new file `tests/test_av_shell_v1_hardening.py`, 10 methods OK twice)
+- **No change:** identical frames → `update_state` yields no events and identical elements; `av_shell_capture.tile_diff` on identical bytes → `[]`; a no-change delta text contains only the rev header (no `~set/~add/~del`), `agent_events([]) == []`.
+- **Fast double change:** 2026→2027→2028 keeps eid `el-1` with two `changed` events (and two deltas); 2026→2027→2026 returns to the original text with the same eid; final state has one element.
+- **Empty / garbled OCR never confirms:** injected `run_action_loop` adapters returning `""`, `"Expt ~~ ##"`, `"??????????"`, `"Export saved. Invoice 2025."` → `MISMATCH` (not confirmed); the unchanged `"Invoice export"` case → `UNKNOWN/refuted`; `choose_verdict` with empty or garbled after text → not confirmed.
+- **Warm-up / agent events:** `--no-warmup` parser flag; `agent_events` compact shape `rev/op/eid/text/rect` for moved/changed; retained warm artifact shape (warmup ms > 0, events.agent.jsonl lines have exactly those 5 keys, a changed line for el-1 with 2026, roi_warmup.png exists).
+Combined run: `tests.test_av_shell_v1_hardening tests.test_av_shell_v1 tests.test_av_shell_task` → 40 tests OK twice (lab/tasks/T-651-evidence/unittest.log, unittest-run2.log).

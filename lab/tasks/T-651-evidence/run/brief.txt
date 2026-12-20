@@ -1,0 +1,4 @@
+AGENT VIEW rev=2 elements=3
+el-1 | Export saved. Invoice 2026. | (0,0,560x55) | enabled=True | source=ocr
+el-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr
+el-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr

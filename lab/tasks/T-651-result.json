@@ -1,0 +1,76 @@
+{
+  "verdict": "PASS",
+  "reason": "T-651 SHELL-ENGINE-HARDENING: (a) OCR warm-up before timings (one tiny synthetic ROI PNG roi_warmup.png through Tesseract first; report ocr_warmup_ms 156.46; --no-warmup to disable); warm run verdict CONFIRMED via run_action_loop (attempts 1, captures 2, click_calls 1, ocr_calls 2) with timings: ocr_warmup 156.46 ms, initial scan 671.34 ms (OCR 180.36/148.61/152.89 ms), dispatch 37.31 ms, action→first changed frame 821.94 ms, changed-frame latency 204.01 ms, OCR warm (changed ROI) 187.82 ms, unchanged frames ~10.9 ms; events 3 appeared + moved el-1 + changed el-1 'Invoice export'→'Export saved. Invoice 2026.' same eid, gone 0. (b) compact agent events JSONL events.agent.jsonl: one line per delta event {rev, op, eid, text, rect} (moved + changed lines for el-1 rev 2) next to terminal screen.txt/delta.txt. (c) docs AV-SHELL-V1-R0.md updated with T-651 section and warm numbers; 10 new hardening tests in tests/test_av_shell_v1_hardening.py (no-change → no events/empty agent events/no ~set; fast double change keeps eid el-1 with two changed events; 2026→2027→2026 keeps eid; empty and garbled OCR after click → MISMATCH never confirmed; unchanged 'Invoice export' → UNKNOWN/refuted; --no-warmup parser; agent_events shape; retained warm artifact shape); combined 40 tests OK x2.",
+  "limitations": "Single own window only; guards via injectable loop; tiny-button OCR weak → geometry click; status Saved verified in Tk state; DWM/SM_SWAPBUTTON quirks; timings vary with Tesseract warm state; warm-up uses a synthetic ROI not a screen capture; no runtime wiring.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-651-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "7318459e0fbc262d20a4fc403d061edafc1f55daa8065fdf6319677b0c499256"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-651-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "f0843604d57f87e1a7dfecddc6595379a19bf6bfdaf55cd5518cccd909c88424"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-651-evidence/run.log",
+      "rc": 0,
+      "sha256": "f1b2383808e553db33b8685620de215ecd88c4afa5df72fc0dca7a85a7c80993"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-651-evidence/run/report.json",
+      "sha256": "6436e1cc1e2a012c2bfde37076be2b44363f9385d8fb599f2a503e97edfe1ce1"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-651-evidence/run/events.agent.jsonl",
+      "sha256": "130bd929ef1d26118b7c78878be17c8b383f3bdba79b8fe4b61421f52c171e2c"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-651-evidence/run/events.jsonl",
+      "sha256": "69bc70dad5a61d8009bdf0953141efcf0b1bb27fdfcb94a08933c7550f40a99f"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-651-evidence/run/brief.txt",
+      "sha256": "be3bfde966b18de78bd66d8389434d80b1b6827777d0e7b3bc0af8b99183504e"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-651-evidence/run/roi_warmup.png",
+      "sha256": "ec3b722205dbbb71f1cd294fccf0dae2f112fd441bbf7358110126433872a273"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_v1.py",
+      "sha256": "d6699bae894ef3e5546e10814b702053f0d607af4df7315e683e1a57724061e9"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_v1_hardening.py",
+      "sha256": "1aea3c719dab281556ec015af6f853c1f8c68dec18c5190c0fed417fe85e031b"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-SHELL-V1-R0.md",
+      "sha256": "1f4b61160667cc06b4f6ee573a29f019ecc07f43296e93083a0f8512ee8a77ac"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-651-shell-engine-hardening.md",
+      "sha256": "c353436640738e7f0fd9a27667652ea7a3540dfe1a81724d8fb9974d86b16a78"
+    }
+  ],
+  "agent_impact": "yes",
+  "agent_note": "SHELL-V1 hardening: OCR warm-up before timing, compact agent events JSONL {rev,op,eid,text,rect}, edge-case tests (no-change, fast double change, empty/garbled OCR never CONFIRMED) (T-651).",
+  "agent_evidence": [
+    "tools/av_shell_v1.py",
+    "lab/tasks/T-651-evidence/run/report.json"
+  ]
+}

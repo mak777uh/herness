@@ -73,6 +73,33 @@ def events_view(events: list[dict[str, Any]]) -> str:
     return "\n".join(json.dumps(e, ensure_ascii=False) for e in events)
 
 
+def agent_events(delta_events: list[dict[str, Any]], *, rev: int, state: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Compact 'agent events' for one delta: one line per event {rev, op, eid, text, rect} (JSONL-ready).
+    op is appeared/changed/gone/moved; text = the element's current (new) text; rect = its current rect.
+    gone events carry text/rect as known from the removed element (text is provided in the event)."""
+    els = (state or {}).get("elements", {})
+    out = []
+    for e in delta_events:
+        eid = e.get("eid"); op = e.get("type")
+        el = els.get(eid, {})
+        if op == "appeared":
+            text = e.get("text", el.get("text", "")); rect = e.get("rect", el.get("rect_px"))
+        elif op == "changed":
+            text = e.get("to", el.get("text", "")); rect = el.get("rect_px")
+        elif op == "moved":
+            text = el.get("text", ""); rect = e.get("to", e.get("rect", el.get("rect_px")))
+        elif op == "gone":
+            text = e.get("text", ""); rect = e.get("rect")
+        else:
+            text = el.get("text", ""); rect = el.get("rect_px")
+        out.append({"rev": rev, "op": op, "eid": eid, "text": text, "rect": rect})
+    return out
+
+
+def agent_events_view(lines: list[dict[str, Any]]) -> str:
+    return "\n".join(json.dumps(x, ensure_ascii=False) for x in lines)
+
+
 def apply_track(observations_by_frame: list[list[dict[str, Any]]], *, observed_rects_by_frame: list[list[list[int]]] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
     """Pure reducer over a track: frames of observations -> (final_state, all events with frame, delta texts).
     Reuses av_shell_task.update_state (same identity thresholds)."""
@@ -103,6 +130,8 @@ def build_parser(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--margin", type=int, default=10)
     ap.add_argument("--ocr-psm", default="6")
     ap.add_argument("--tesseract", default=None)
+    ap.add_argument("--warmup", action="store_true", default=True, help="warm Tesseract on a tiny synthetic ROI before timing (default)")
+    ap.add_argument("--no-warmup", dest="warmup", action="store_false")
     ap.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     return ap.parse_args(argv)
 
@@ -219,6 +248,13 @@ def run_live(args: argparse.Namespace) -> int:
             ms = (time.perf_counter_ns() - t) / 1e6
             outr.append({"rect": list(rect), "ocr_text": proc.strip(), "ms": round(ms, 2)})
         return outr
+    # ---- warm-up: one tiny synthetic ROI (empty-ish light PNG) through Tesseract before any measured timing
+    warm_ms = None
+    if getattr(args, "warmup", True):
+        wimg = Image.new("RGB", (64, 24), (245, 245, 245))
+        wpath = str(out_dir / "roi_warmup.png"); wimg.save(wpath)
+        tw = time.perf_counter_ns(); subprocess_run_tess(tess, wpath, env_tess, args.ocr_psm); warm_ms = round((time.perf_counter_ns() - tw) / 1e6, 2)
+    report["ocr_warmup_ms"] = warm_ms
     # ---- phase 1: initial scan (capture + 3 line-band OCRs)
     t_scan = time.perf_counter_ns()
     present()
@@ -310,7 +346,7 @@ def run_live(args: argparse.Namespace) -> int:
             after_rois.append({"frame": i, "rois": rois})
             prev_state = state
             state, evs2 = st.update_state(state, rois, frame=i, observed_rects=rects)
-            report["trace"].append({"phase": "after", "frame": i, "events": evs2, "rois": rois, "delta": st.render_delta(prev_state, state)})
+            report["trace"].append({"phase": "after", "frame": i, "events": evs2, "rois": rois, "delta": st.render_delta(prev_state, state), "rev": state.get("seq", 1), "prev_elements": {k: dict(v) for k, v in prev_state.get("elements", {}).items()}})
         prev_rgb = fr
         frame_times.append(ts)
         per_frame.append({"frame": i, "changed": bool(changed), "changed_tiles": cd, "rois": rois, "frame_latency_ms": round((time.perf_counter_ns() - t_frame0) / 1e6, 2)})
@@ -332,7 +368,7 @@ def run_live(args: argparse.Namespace) -> int:
         prev_state = state
         state, evs3 = st.update_state(state, rois, frame=max(int(state.get("seq", 0)) + 1, 1), observed_rects=rects)
         delta = st.render_delta(prev_state, state)
-        watch_deltas.append({"frame": wi, "ts": ts, "rois": rois, "events": evs3, "delta": delta})
+        watch_deltas.append({"frame": wi, "ts": ts, "rois": rois, "events": evs3, "delta": delta, "rev": state.get("seq", 1), "prev_elements": {k: dict(v) for k, v in prev_state.get("elements", {}).items()}})
         print(delta, end="" if delta.endswith("\n") else "\n", flush=True)
         prev_rgb = fr
     after_text = " ".join(r["ocr_text"] for fr in after_rois for r in fr["rois"]) if after_rois else ""
@@ -347,7 +383,7 @@ def run_live(args: argparse.Namespace) -> int:
     report["final_state"] = state
     report["events"] = [dict(e, frame=tr["frame"], phase=tr["phase"]) for tr in report["trace"] for e in tr.get("events", [])]
     report["terminal_screen"] = screen_projection(state)
-    report["timings_ms"] = {"initial_scan": scan_ms, "dispatch": report["dispatch_ms"], "t_first_changed_frame": first_change,
+    report["timings_ms"] = {"ocr_warmup": warm_ms, "initial_scan": scan_ms, "dispatch": report["dispatch_ms"], "t_first_changed_frame": first_change,
                             "changed_frame_latency": per_frame[0].get("frame_latency_ms") if per_frame else None,
                             "ocr_ms": [r["ms"] for r in init_rois] + [r["ms"] for fr in after_rois for r in fr["rois"]],
                             "total_after_action": round((time.perf_counter() * 1000.0) - t_act, 2)}
@@ -356,6 +392,22 @@ def run_live(args: argparse.Namespace) -> int:
     with open(out_dir / "events.jsonl", "w", encoding="utf-8", newline="\n") as fh:
         for e in report["events"]:
             fh.write(json.dumps(e, ensure_ascii=False) + "\n")
+    # compact agent events: one line per delta event {rev, op, eid, text, rect}, from the delta records
+    agent_lines: list[dict[str, Any]] = []
+    for record in [tr for tr in report["trace"] if tr["phase"] != "initial"] + watch_deltas:
+        if record.get("events"):
+            prev_els = record.get("prev_elements", {})
+            # gone elements are no longer in final state: use their previous snapshot text/rect
+            evs_for = []
+            for e in record["events"]:
+                if e.get("type") == "gone":
+                    pe = prev_els.get(e.get("eid"), {})
+                    e = dict(e, text=e.get("text", pe.get("text", "")), rect=pe.get("rect_px"))
+                evs_for.append(e)
+            agent_lines.extend(agent_events(evs_for, rev=int(record.get("rev", 1)), state=state))
+    report["agent_events"] = agent_lines
+    (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    (out_dir / "events.agent.jsonl").write_text(agent_events_view(agent_lines) + ("\n" if agent_lines else ""), encoding="utf-8", newline="\n")
     (out_dir / "screen.txt").write_text(report["terminal_screen"], encoding="utf-8", newline="\n")
     (out_dir / "brief.txt").write_text(brief_text(state), encoding="utf-8", newline="\n")
     delta_all = "\n".join([tr.get("delta", "") for tr in report["trace"] if tr.get("delta")] + [w["delta"] for w in watch_deltas if w.get("delta")])
