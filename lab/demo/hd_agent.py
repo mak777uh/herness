@@ -357,6 +357,86 @@ def handle(cmd):
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"path": str(out), "w": ww, "h": hh,
                              "mean": round(float(arr.mean()), 1)}}
+        if op == "atpoint":
+            # deepest-элемент под точкой (screen coords этого desktop) +
+            # состояния паттернов. Верификационный примитив.
+            sx, sy = float(cmd.get("x", -1)), float(cmd.get("y", -1))
+            items, _ = _tree(uia, G, w["hwnd"])
+            best = None
+            for it in items:
+                r = it["rect"]
+                if r[0] <= sx <= r[2] and r[1] <= sy <= r[3]:
+                    area = (r[2]-r[0])*(r[3]-r[1])
+                    if best is None or area < best[0]:
+                        best = (area, it)
+            if not best:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "no element at point",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            it = best[1]
+            # живой элемент для паттернов: FindFirst по строке rect нельзя —
+            # идём по дереву FindAll (live) и матчим центр rect
+            cx, cy = (it["rect"][0]+it["rect"][2])/2, (it["rect"][1]+it["rect"][3])/2
+            live = None
+            elw = uia.ElementFromHandle(int(w["hwnd"]))
+            arr = elw.FindAll(G.TreeScope.TreeScope_Descendants,
+                              uia.CreateTrueCondition())
+            for i in range(arr.Length):
+                e = arr.GetElement(i)
+                try:
+                    r = e.CurrentBoundingRectangle
+                    if abs((r.left+r.right)/2 - cx) < 2 and \
+                       abs((r.top+r.bottom)/2 - cy) < 2:
+                        live = e; break
+                except Exception:
+                    pass
+            out = {"ct": it["ct"], "name": it["name"], "rect": it["rect"]}
+            if live is not None:
+                for pid, key, iface in ((10015, "toggle", "IUIAutomationTogglePattern"),
+                                        (10002, "value", "IUIAutomationValuePattern")):
+                    try:
+                        p = _pattern(live, pid, iface)
+                        if p is not None:
+                            out[key] = (p.CurrentToggleState if key == "toggle"
+                                        else p.CurrentValue)
+                    except Exception:
+                        pass
+            return {"ok": True, "verdict": "PASS",
+                    "ms": round((time.perf_counter()-t0)*1000,1), "data": out}
+        if op == "children":
+            kids = []
+            KC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+            def _kcb(ch, _):
+                cn = ctypes.create_unicode_buffer(64)
+                u32.GetClassNameW(ch, cn, 64)
+                r = wt.RECT(); u32.GetWindowRect(ch, ctypes.byref(r))
+                kids.append({"hwnd": int(ch), "cls": cn.value,
+                             "rect": [r.left, r.top, r.right, r.bottom]})
+                return True
+            u32.EnumChildWindows(int(w["hwnd"]), KC(_kcb), 0)
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"children": kids[:60]}}
+        if op == "draw":
+            # posted-mouse штрих: WM_LBUTTONDOWN/MOUSEMOVE/LBUTTONUP в client-координаты hwnd.
+            # SendInput на hidden desktop не достаёт — это tier-B-замена через очередь сообщений.
+            pts = cmd.get("points") or []
+            if len(pts) < 2 or not w:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "draw needs >=2 points",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            hwnd = int(w["hwnd"])
+            LP = lambda x, y: ((int(y) & 0xFFFF) << 16) | (int(x) & 0xFFFF)
+            n = 0
+            u32.PostMessageW(hwnd, 0x0201, 1, LP(*pts[0]))  # WM_LBUTTONDOWN
+            for p in pts[1:]:
+                u32.PostMessageW(hwnd, 0x0200, 0, LP(*p))   # WM_MOUSEMOVE
+                n += 1
+                if n % 8 == 0:
+                    time.sleep(0.01)
+            u32.PostMessageW(hwnd, 0x0202, 0, LP(*pts[-1]))  # WM_LBUTTONUP
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"moves": n, "hwnd": hwnd}}
         if op == "close":
             u32.PostMessageW(int(w["hwnd"]), 0x0010, 0, 0)  # WM_CLOSE
             time.sleep(0.4)

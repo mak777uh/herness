@@ -12,7 +12,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import paint_draw as pd  # noqa: E402
+import av_perception  # noqa: E402
 
 
 def line(x0, y0, x1, y1, n=2):
@@ -40,10 +42,37 @@ def main():
     down, up = pd._button_flags()
 
     x0, y0, x1, y1 = w["rect"]
-    W, H = x1 - x0, y1 - y0
-    # канвас: ниже ленты (~15% высоты), с полями
-    def X(f): return x0 + int(W * f)
-    def Y(f): return y0 + int(H * (0.18 + 0.80 * f))
+    # реальный холст — Group 'Использование инструмента ... на холст'
+    # (без него линии уезжают на ленту/поля — замерено)
+    canvas = None
+    try:
+        items = pd.av_perception.subtree(w["hwnd"], max_elems=800)
+        best = None
+        for it in items:
+            if it["ct"] == "Group" and "холст" in (it.get("name") or ""):
+                canvas = it["rect"]
+                break
+            r = it["rect"]
+            area = (r[2] - r[0]) * (r[3] - r[1])
+            if it["ct"] in ("Group", "Pane", "Custom") and area > 200000:
+                if best is None or area > best[0]:
+                    best = (area, r)
+        if canvas is None and best:
+            canvas = best[1]
+    except Exception:
+        canvas = None
+    if canvas:
+        cx0, cy0, cx1, cy1 = canvas
+        # небольшие поля от краёв холста
+        mx, my = int((cx1 - cx0) * 0.03), int((cy1 - cy0) * 0.04)
+        VA = (cx0 + mx, cy0 + my, cx1 - mx, cy1 - my)
+    else:
+        VA = (x0 + int((x1 - x0) * 0.2), y0 + int((y1 - y0) * 0.25),
+              x1 - int((x1 - x0) * 0.05), y1 - int((y1 - y0) * 0.05))
+    VW, VH = VA[2] - VA[0], VA[3] - VA[1]
+
+    def X(f): return VA[0] + int(VW * f)
+    def Y(f): return VA[1] + int(VH * f)
 
     # клик по канвасу — фокус/инструмент
     pd._send(down); time.sleep(0.05); pd._send(up); time.sleep(0.3)
@@ -52,7 +81,7 @@ def main():
     moves = 0
 
     # --- солнце: круг + 8 лучей ---
-    sx, sy, sr = X(0.72), Y(0.16), int(W * 0.045)
+    sx, sy, sr = X(0.72), Y(0.16), int(VW * 0.045)
     moves += pd.stroke(pd.arc(sx, sy, sr, sr, 0, 360, n=56), down, up)
     for k in range(8):
         a = math.radians(k * 45)
@@ -81,9 +110,9 @@ def main():
 
     # --- дерево: ствол + крона ---
     tx, ty = X(0.16), Y(0.78)
-    moves += pd.stroke(line(tx, ty, tx, ty - int(H * 0.16)), down, up)
-    moves += pd.stroke(pd.arc(tx, ty - int(H * 0.22), int(W * 0.055),
-                               int(H * 0.07), 0, 360, n=48), down, up)
+    moves += pd.stroke(line(tx, ty, tx, ty - int(VH * 0.16)), down, up)
+    moves += pd.stroke(pd.arc(tx, ty - int(VH * 0.22), int(VW * 0.055),
+                               int(VH * 0.07), 0, 360, n=48), down, up)
 
     # --- земля ---
     moves += pd.stroke(line(X(0.02), Y(0.80), X(0.98), Y(0.80), n=60),
@@ -97,7 +126,7 @@ def main():
     draw_ms = round((time.perf_counter() - t0) * 1000, 1)
 
     time.sleep(0.6)
-    region = (x0 + 40, y0 + int(H * 0.15), x1 - 40, y1 - 40)
+    region = (VA[0] - 10, VA[1] - 10, VA[2] + 10, VA[3] + 10)
     after = pd.grab(region)
     ink = pd.ink_count(after) if after is not None else -1
     out = {"verdict": "PASS" if ink > 1500 else "UNKNOWN",

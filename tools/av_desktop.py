@@ -202,6 +202,20 @@ class HiddenDesktop:
     def launch(self, exe: str, args: list | None = None) -> dict:
         return self.cmd("launch", exe=exe, args=args)
 
+    def atpoint(self, x: float, y: float, match: str | None = None,
+                hwnd: int | None = None) -> dict:
+        """Deepest-элемент под screen-точкой + toggle/value состояния."""
+        return self.cmd("atpoint", x=x, y=y, match=match, hwnd=hwnd)
+
+    def children(self, match: str | None = None, hwnd: int | None = None) -> dict:
+        return self.cmd("children", match=match, hwnd=hwnd)
+
+    def draw(self, points: list, match: str | None = None,
+             hwnd: int | None = None) -> dict:
+        """Posted-mouse полилиния (WM_LBUTTON*) в client-координаты окна.
+        Tier-B для приложений, принимающих posted mouse (проверять!)."""
+        return self.cmd("draw", points=points, match=match, hwnd=hwnd)
+
     def close(self, match: str | None = None, hwnd: int | None = None) -> dict:
         return self.cmd("close", match=match, hwnd=hwnd)
 
@@ -317,6 +331,17 @@ def main(argv=None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("atpoint")
+    p.add_argument("x", type=float); p.add_argument("y", type=float)
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("children")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("draw")
+    p.add_argument("points", help="JSON [[x,y],...]")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("close")
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
@@ -377,6 +402,13 @@ def main(argv=None) -> int:
         return _print(getattr(hd, c)(**kw), js)
     if c == "shot":
         return _print(hd.shot(a.out, match=a.match, hwnd=a.hwnd), js)
+    if c == "atpoint":
+        return _print(hd.atpoint(a.x, a.y, match=a.match, hwnd=a.hwnd), js)
+    if c == "children":
+        return _print(hd.children(match=a.match, hwnd=a.hwnd), js)
+    if c == "draw":
+        pts = json.loads(a.points)
+        return _print(hd.draw(pts, match=a.match, hwnd=a.hwnd), js)
     if c == "close":
         return _print(hd.close(match=a.match, hwnd=a.hwnd), js)
     if c == "launch":
