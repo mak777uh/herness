@@ -503,3 +503,19 @@ modern Notepad (ct 50033/50000 без Value/Toggle) — паттерны
 Попутно: `calc.exe` на hidden desktop окна не создаёт (UWP/
 packaged — подтверждение границы R2-6); `write.exe` отсутствует
 в системе (Win11 без WordPad).
+
+## R2-19: E2E-сценарий «создать пользователя» через av_desktop API (20.12.2026)
+
+`lab/demo/hd_e2e_scenario.py` — один агентский сценарий на hidden
+desktop: восприятие (status/windows) → CDP fill×2 → CDP trusted click →
+независимый DOM-read → shot-свидетельство. Не bench: verdict по
+подтверждению в таблице #users.
+
+Прогон `--user e2e_demo_01`: **PASS, 447 мс** total, все шаги ok.
+DOM innerText содержит username+email. Скриншот
+`lab/demo/e2e_webapp_final.png` (PrintWindow, 1001×750).
+
+Честная оговорка: shot по `--match "painter"` дал UNKNOWN «window not
+found» — title окна Chrome следует за title страницы и меняется;
+стабильный match — "Chrome" или hwnd. Зафиксировано комментарием в
+скрипте.
