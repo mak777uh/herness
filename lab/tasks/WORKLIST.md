@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:00:47Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:01:42Z`.
 
 ## Сводка
-- всего задач: 327
-- open: 0; active: 4; blocked: 63; done: 260
+- всего задач: 330
+- open: 0; active: 7; blocked: 63; done: 260
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -22,6 +22,9 @@
 - `T-632` — P2 code: add offline regression test for tools/av_shell_action.py PILOT-ACTION closed-loop contract — fake DXGI/OCR adapters reproduce save-toggle sequence; no real OS input; docs note · owner: executor-code · status: claimed
 - `T-633` — P2 code: add tests for tools/av_shell_pilot.py PILOT-SENSOR tile diff + OCR region pipeline with deterministic synthetic frames (draw rectangles via pure PIL if available or simple bytes); ensure stable outputs/hashes; docs · owner: executor-research · status: claimed
 - `T-634` — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code · owner: executor-ui · status: claimed
+- `T-635` — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency). · owner: executor-code · status: claimed
+- `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. · owner: executor-research · status: claimed
+- `T-637` — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager. · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
