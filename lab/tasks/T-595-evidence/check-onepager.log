@@ -1,0 +1,42 @@
+{
+  "doc": "docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md",
+  "relative_link_targets": [
+    "AGENT-VIEW-R3-TASK-CONTRACT-R0.md",
+    "AV-R3-PASS-R0.md",
+    "AV-R3-QUICKSTART-RU.md",
+    "AGENT-VIEW-GRID-R0.md",
+    "AGENT-VIEW-LEDGER-R0.md",
+    "TASK-RESULT-VERIFIER-R0.md",
+    "AGENT-VIEW-IDENTITY-R0.md",
+    "AV-E2E-TEMP-R0.md",
+    "AV-WIN-FALLBACK-R0.md",
+    "AV-OCR-PROBE-R0.md",
+    "AV-R3-EVENT-INVALIDATION-R0.md",
+    "AV-TOKEN-ECONOMICS-R0.md",
+    "AV-R3-QUICKSTART-RU.md",
+    "../../lab/tasks/T-595-evidence/green-replay-summary.json",
+    "../../lab/tasks/T-595-evidence/r3pass.stdout.log",
+    "../../lab/tasks/T-595-evidence/ledger.stdout.log",
+    "../../lab/tasks/T-595-evidence/event.stdout.log"
+  ],
+  "exactly_six_commands": [
+    "python -B -m unittest tests.test_agent_view_identity",
+    "python -B -m unittest tests.test_agent_view_grid",
+    "python -B -m unittest tests.test_agent_view_ledger",
+    "python -B tools/av_r3_pass.py",
+    "python -B tools/av_ledger_demo.py",
+    "python -B tools/av_event_invalidation_demo.py"
+  ],
+  "links_exist": true,
+  "command_results": {
+    "identity-14": 0,
+    "grid-13": 0,
+    "ledger-17": 0,
+    "r3pass": 0,
+    "ledger": 0,
+    "event": 0,
+    "task-23": 0,
+    "r3pass-10": 0
+  },
+  "scope": "docs/link/command output checks and existing-unit replay only, not a live UIA benchmark"
+}
