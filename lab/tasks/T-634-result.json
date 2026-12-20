@@ -1,0 +1,27 @@
+{
+  "verdict": "PARTIAL",
+  "reason": "Docs-only threat model written in plain Russian: what live screen mirror sees, threat table, minimization/redaction (excluded regions/apps, opt-in, local storage, kill-switch, audit), what own-window T-612/T-614/T-627 tests do not prove, live requires owner gate + QF-hold, non-legal/non-guarantee limits; link test 1/1 rc0. No code/capture/deploy.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-634-evidence/unittest-t634.log",
+      "rc": 0,
+      "sha256": "b461c422e8e621d71764991aae6a2d4cb00ec5cf1b33ae2e00201d2aa72da4ae"
+    },
+    {
+      "kind": "file",
+      "ref": "C:\\111\\herness\\docs\\nexus\\AV-SHELL-SAFETY-R0.md",
+      "sha256": "111c25bdbdbd017944dec9099bf73f5df215d303005e2d70df4f18447a8b9133"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-634-EXECUTOR.md",
+      "sha256": "d4a2537b747523a7c5de1482fd063489193a914637bac2d82903ee4a5069a5b9"
+    }
+  ],
+  "limitations": "Docs-only; T-377 gate -> PARTIAL (no live CUA/runtime); no legal certification or security guarantee; no live capture performed.",
+  "ui_evidence": "Docs-only threat model (no UI rendering change): Visual not evaluated live (no screenshot); Interaction not run; Usability not run; live CUA not run — limitation. unittest-t634.log 1/1 rc0; docs/nexus/AV-SHELL-SAFETY-R0.md; report lab/reports/T-634-EXECUTOR.md.",
+  "commit": "ecbb5001",
+  "agent_impact": "no",
+  "agent_note": "не влияет: docs-only threat model; контракты/код не менялись"
+}

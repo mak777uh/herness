@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:04:47Z`; задач: 330; open: 0; active: 4; blocked: 63; done: 263; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:04:53Z`; задач: 330; open: 0; active: 3; blocked: 63; done: 264; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,7 +9,6 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-635` — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency). (owner: executor-code)
 - `T-636` — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell. (owner: executor-research)
 - `T-637` — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager. (owner: executor-ui)
 
