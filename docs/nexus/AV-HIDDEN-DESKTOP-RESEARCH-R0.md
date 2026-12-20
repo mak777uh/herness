@@ -112,6 +112,12 @@ fail-closed, Synapse ADR, AutoIt-практика, MS docs). Значит:
 
 ## 5. Обновлённая очередь (вместо R1-1…R1-9)
 
+> **Статус 20.12 (вечер):** R2-1 ✅, R2-2 ✅ (5/5 CONFIRMED,
+> user_screen_touched=0 — `lab/demo/hd_scenario_uia_result.json`),
+> R2-3 ✅ (`tools/av_desktop.py` + 5 тестов), R2-4 🟡 (read p50=125мс,
+> CDP p50=48мс; action-mix pending), R2-5 ⬜, R2-6 🟡.
+> Детали — `lab/reports/HD-EXECUTORS-R0.md` R1–R3.
+
 | # | Задача | Вопрос | Порог до прогона |
 |---|--------|--------|-------------------|
 | **R2-1** | **Hidden-desktop PoC**: CreateDesktop("herness") + launch temp-Chrome с `lpDesktop` + PrintWindow-скрин + UIA Invoke на кнопке webapp | Существует ли контур вообще на этом хосте | prereg: `desktop_created`, `chrome_launched`, `invoke_ok`, `screenshot_nonblank`, latency каждого шага; negative control: то же на Default desktop должно отличаться |

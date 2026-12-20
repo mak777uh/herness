@@ -1,0 +1,117 @@
+{
+ "schema": "hd-scenario-uia.v1",
+ "iters": 5,
+ "confirmed": 5,
+ "verdict": "PASS",
+ "user_screen_touched": 0,
+ "foreground_before": [
+  36577706,
+  "Studio — Wanaka - Google Chrome"
+ ],
+ "foreground_after": [
+  36577706,
+  "Studio — Wanaka - Google Chrome"
+ ],
+ "results": [
+  {
+   "user": "uia0f3f75c",
+   "ok": true,
+   "total_ms": 6673.6,
+   "steps": {
+    "set_uname": {
+     "ms": 2023.2,
+     "ok": true
+    },
+    "set_email": {
+     "ms": 2034.8,
+     "ok": true
+    },
+    "invoke": {
+     "ms": 2027.3,
+     "ok": true,
+     "verdict": "EXECUTED"
+    }
+   }
+  },
+  {
+   "user": "uia17d4aaa",
+   "ok": true,
+   "total_ms": 6638.8,
+   "steps": {
+    "set_uname": {
+     "ms": 2031.4,
+     "ok": true
+    },
+    "set_email": {
+     "ms": 2027.3,
+     "ok": true
+    },
+    "invoke": {
+     "ms": 2027.9,
+     "ok": true,
+     "verdict": "EXECUTED"
+    }
+   }
+  },
+  {
+   "user": "uia223759a",
+   "ok": true,
+   "total_ms": 8489.4,
+   "steps": {
+    "set_uname": {
+     "ms": 2030.9,
+     "ok": true
+    },
+    "set_email": {
+     "ms": 3849.9,
+     "ok": true
+    },
+    "invoke": {
+     "ms": 2036.2,
+     "ok": true,
+     "verdict": "EXECUTED"
+    }
+   }
+  },
+  {
+   "user": "uia34d8a86",
+   "ok": true,
+   "total_ms": 6669.8,
+   "steps": {
+    "set_uname": {
+     "ms": 2033.9,
+     "ok": true
+    },
+    "set_email": {
+     "ms": 2023.1,
+     "ok": true
+    },
+    "invoke": {
+     "ms": 2031.8,
+     "ok": true,
+     "verdict": "EXECUTED"
+    }
+   }
+  },
+  {
+   "user": "uia45a7b45",
+   "ok": true,
+   "total_ms": 6651.3,
+   "steps": {
+    "set_uname": {
+     "ms": 2025.7,
+     "ok": true
+    },
+    "set_email": {
+     "ms": 2028.2,
+     "ok": true
+    },
+    "invoke": {
+     "ms": 2034.1,
+     "ok": true,
+     "verdict": "EXECUTED"
+    }
+   }
+  }
+ ]
+}

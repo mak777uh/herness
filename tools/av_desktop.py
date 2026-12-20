@@ -1,0 +1,383 @@
+#!/usr/bin/env python
+"""av_desktop — контур управления скрытым Win32 desktop (hidden-desktop agent, tier-A/B/C).
+
+R2-3 из docs/nexus/AV-HIDDEN-DESKTOP-RESEARCH-R0.md: единственный рабочий
+«невидимый» контур на этом хосте — CreateDesktop("herness") + процессы с
+lpDesktop. Действия: UIA-паттерны (native ~10-26 мс), CDP (web ~2-70 мс,
+trusted Input.dispatchMouseEvent), PrintWindow->PNG как пиксель-верификация.
+SendInput на hidden desktop не достаёт — tier-B там недоступен by design.
+
+Воркер — lab/demo/hd_agent.py (тёплый персистентный процесс на hidden
+desktop, JSONL-протокол cmd/resp). Этот модуль — клиент/контроллер:
+поднимает desktop+worker при необходимости и даёт типизированные вызовы.
+
+CLI:
+    python -B tools/av_desktop.py status
+    python -B tools/av_desktop.py spawn
+    python -B tools/av_desktop.py stop
+    python -B tools/av_desktop.py ping
+    python -B tools/av_desktop.py windows [--json]
+    python -B tools/av_desktop.py tree --match X | --hwnd N [--json]
+    python -B tools/av_desktop.py find --aid ID | --name TEXT [--match X|--hwnd N]
+    python -B tools/av_desktop.py invoke|setvalue|toggle ... (как find + поля)
+    python -B tools/av_desktop.py shot --match X --out PATH
+    python -B tools/av_desktop.py cdp-targets|cdp-eval|cdp-fill|cdp-click|cdp-verify
+    python -B tools/av_desktop.py bench [--n 20] [--match X --aid ID]
+
+Ответ воркера: {ok, verdict: PASS|FAIL|UNKNOWN|EXECUTED, ms, data|error}.
+EXECUTED ≠ PASS: действие запрошено, вердикт даёт независимый read-back
+(cdpreverify/DOM, повторный tree, shot+OCR) — обязанность вызывающего.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import ctypes.wintypes as wt
+import json
+import statistics
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+AGENT = ROOT / "lab" / "demo" / "hd_agent.py"
+STATE_DIR = ROOT / "lab" / "demo"  # рядом с hd_agent.py; runtime-файлы в .gitignore
+DESKTOP = "herness"
+GENERIC_ALL = 0x10000000
+
+u32 = ctypes.windll.user32
+k32 = ctypes.windll.kernel32
+
+
+class SI(ctypes.Structure):
+    _fields_ = [("cb", wt.DWORD), ("lpReserved", wt.LPWSTR),
+                ("lpDesktop", wt.LPWSTR), ("lpTitle", wt.LPWSTR),
+                ("dwX", wt.DWORD), ("dwY", wt.DWORD),
+                ("dwXSize", wt.DWORD), ("dwYSize", wt.DWORD),
+                ("dwXCountChars", wt.DWORD), ("dwYCountChars", wt.DWORD),
+                ("dwFillAttribute", wt.DWORD), ("dwFlags", wt.DWORD),
+                ("wShowWindow", wt.WORD), ("cbReserved2", wt.WORD),
+                ("lpReserved2", ctypes.c_void_p), ("hStdInput", wt.HANDLE),
+                ("hStdOutput", wt.HANDLE), ("hStdError", wt.HANDLE)]
+
+
+class PI(ctypes.Structure):
+    _fields_ = [("hProcess", wt.HANDLE), ("hThread", wt.HANDLE),
+                ("dwProcessId", wt.DWORD), ("dwThreadId", wt.DWORD)]
+
+
+def _paths(state_dir: Path) -> dict:
+    return {"cmd": state_dir / "cmd.jsonl",
+            "resp": state_dir / "resp.jsonl",
+            "done": state_dir / "done"}
+
+
+def desktop_open(name: str = DESKTOP) -> int:
+    """Создать или открыть скрытый desktop. Возвращает HANDLE или 0."""
+    h = u32.CreateDesktopW(name, None, None, 0, GENERIC_ALL, None)
+    if not h:
+        h = u32.OpenDesktopW(name, 0, False, GENERIC_ALL)
+    return int(h) if h else 0
+
+
+def spawn_worker(state_dir: Path | None = None,
+                 agent: Path | None = None) -> dict:
+    """Запустить hd_agent.py на hidden desktop (detached)."""
+    state_dir = state_dir or STATE_DIR
+    agent = agent or AGENT
+    state_dir.mkdir(parents=True, exist_ok=True)
+    p = _paths(state_dir)
+    for f in (p["cmd"], p["resp"], p["done"]):
+        if f.exists():
+            f.unlink()
+    hdesk = desktop_open()
+    if not hdesk:
+        return {"ok": False, "verdict": "FAIL", "error": "no desktop handle"}
+    si = SI()
+    si.cb = ctypes.sizeof(SI)
+    si.lpDesktop = f"WinSta0\\{DESKTOP}"
+    pi = PI()
+    cmdline = (f'"{sys.executable}" -B "{agent}" '
+               f'"{p["cmd"]}" "{p["resp"]}" "{p["done"]}"')
+    ok = k32.CreateProcessW(None, cmdline, None, None, False, 0, None,
+                            None, ctypes.byref(si), ctypes.byref(pi))
+    return {"ok": bool(ok), "verdict": "PASS" if ok else "FAIL",
+            "pid": int(pi.dwProcessId) if ok else 0,
+            "desktop": DESKTOP}
+
+
+class HiddenDesktop:
+    """Клиент тёплого воркера. Один экземпляр = одна сессия команд."""
+
+    def __init__(self, state_dir: Path | None = None,
+                 agent: Path | None = None, desktop: str = DESKTOP,
+                 auto_spawn: bool = True, timeout: float = 30.0):
+        self.state_dir = state_dir or STATE_DIR
+        self.agent = agent or AGENT
+        self.desktop = desktop
+        self.timeout = timeout
+        self._p = _paths(self.state_dir)
+        if auto_spawn:
+            self.ensure()
+
+    # ---------- lifecycle ----------
+    def ensure(self) -> dict:
+        r = self.ping(timeout=5)
+        if r.get("ok"):
+            return {"ok": True, "verdict": "PASS", "data": {"uptime": r["data"].get("uptime")}}
+        return spawn_worker(self.state_dir, self.agent)
+
+    def stop(self) -> dict:
+        self._p["done"].touch(exist_ok=True)
+        return {"ok": True, "verdict": "EXECUTED"}
+
+    def status(self) -> dict:
+        return {"desktop_handle": desktop_open(self.desktop),
+                "cmd_exists": self._p["cmd"].exists(),
+                "resp_exists": self._p["resp"].exists(),
+                "done": self._p["done"].exists(),
+                "agent": str(self.agent),
+                "state_dir": str(self.state_dir)}
+
+    # ---------- transport ----------
+    def cmd(self, op: str, timeout: float | None = None, **fields) -> dict:
+        payload = {"op": op, **{k: v for k, v in fields.items() if v is not None}}
+        cid = uuid.uuid4().hex[:8]
+        payload["id"] = cid
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        self._p["cmd"].touch(exist_ok=True)
+        pos = self._p["resp"].stat().st_size if self._p["resp"].exists() else 0
+        with self._p["cmd"].open("a", encoding="utf-8") as f:
+            f.write(json.dumps(payload, ensure_ascii=False) + "\n")
+        t0 = time.perf_counter()
+        limit = timeout or self.timeout
+        while time.perf_counter() - t0 < limit:
+            time.sleep(0.02)
+            if self._p["resp"].exists() and self._p["resp"].stat().st_size > pos:
+                with self._p["resp"].open(encoding="utf-8",
+                                          errors="replace") as f:
+                    f.seek(pos)
+                    for line in f:
+                        try:
+                            r = json.loads(line)
+                        except Exception:
+                            continue
+                        if r.get("id") == cid:
+                            r["rtt_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+                            return r
+        return {"ok": False, "verdict": "UNKNOWN", "error": "timeout",
+                "op": op}
+
+    # ---------- typed ops ----------
+    def ping(self, timeout: float = 5) -> dict:
+        return self.cmd("ping", timeout=timeout)
+
+    def windows(self) -> dict:
+        return self.cmd("windows")
+
+    def tree(self, match: str | None = None, hwnd: int | None = None) -> dict:
+        return self.cmd("uia_tree", match=match, hwnd=hwnd)
+
+    def find(self, aid: str | None = None, name: str | None = None,
+             match: str | None = None, hwnd: int | None = None) -> dict:
+        return self.cmd("uia_find", aid=aid, name=name, match=match, hwnd=hwnd)
+
+    def invoke(self, aid=None, name=None, match=None, hwnd=None) -> dict:
+        return self.cmd("invoke", aid=aid, name=name, match=match, hwnd=hwnd)
+
+    def setvalue(self, text: str, aid=None, name=None, match=None,
+                 hwnd=None) -> dict:
+        return self.cmd("setvalue", aid=aid, name=name, match=match,
+                        hwnd=hwnd, text=text)
+
+    def toggle(self, aid=None, name=None, match=None, hwnd=None) -> dict:
+        return self.cmd("toggle", aid=aid, name=name, match=match, hwnd=hwnd)
+
+    def shot(self, out: str | Path, match: str | None = None,
+             hwnd: int | None = None) -> dict:
+        return self.cmd("shot", match=match, hwnd=hwnd, out=str(out))
+
+    def cdp_targets(self) -> dict:
+        return self.cmd("cdp_targets")
+
+    def cdp_eval(self, expr: str, match: str | None = None) -> dict:
+        return self.cmd("cdp_eval", expr=expr, match=match)
+
+    def cdp_verify(self, expr: str, match: str | None = None) -> dict:
+        return self.cmd("cdp_verify", expr=expr, match=match)
+
+    def cdp_fill(self, sel: str, value: str, match: str | None = None) -> dict:
+        return self.cmd("cdp_fill", sel=sel, value=value, match=match)
+
+    def cdp_click(self, sel: str, match: str | None = None) -> dict:
+        return self.cmd("cdp_click", sel=sel, match=match)
+
+    # ---------- bench (R2-4) ----------
+    def bench(self, n: int = 20, match: str | None = None,
+              aid: str | None = None, cdp: bool = False,
+              cdp_expr: str = "1+1") -> dict:
+        """p50/p95 latency смешанного read-цикла: ping+windows+find.
+
+        Честно меряет только то, что передано: без match/aid find
+        пропускается (UNKNOWN-строки не считаются). cdp=True добавляет
+        Runtime.evaluate round-trip к page target (web-канал)."""
+        rows = []
+        cdp_rows = []
+        for _ in range(n):
+            t0 = time.perf_counter()
+            self.ping(timeout=5)
+            self.windows()
+            if match or aid:
+                self.find(aid=aid, match=match)
+            rows.append((time.perf_counter() - t0) * 1000)
+            if cdp:
+                t1 = time.perf_counter()
+                self.cdp_eval(cdp_expr)
+                cdp_rows.append((time.perf_counter() - t1) * 1000)
+        rows.sort()
+        p50 = rows[len(rows) // 2]
+        p95 = rows[min(len(rows) - 1, int(len(rows) * 0.95))]
+        out = {"n": n, "p50_ms": round(p50, 1),
+               "p95_ms": round(p95, 1),
+               "min_ms": round(rows[0], 1),
+               "max_ms": round(rows[-1], 1)}
+        if cdp_rows:
+            cdp_rows.sort()
+            out["cdp"] = {"n": len(cdp_rows),
+                          "p50_ms": round(cdp_rows[len(cdp_rows) // 2], 1),
+                          "p95_ms": round(
+                              cdp_rows[min(len(cdp_rows) - 1,
+                                           int(len(cdp_rows) * 0.95))], 1)}
+        return {"ok": True, "verdict": "PASS", "data": out}
+
+
+def _print(r: dict, as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(r, ensure_ascii=False))
+    else:
+        verdict = r.get("verdict", "?")
+        ms = r.get("ms", r.get("rtt_ms", "-"))
+        err = r.get("error")
+        print(f"[{verdict}] ms={ms}" + (f" error={err}" if err else ""))
+        d = r.get("data")
+        if isinstance(d, dict):
+            slim = {k: v for k, v in d.items()
+                    if k in ("count", "elements", "window", "hwnd", "name",
+                             "ct", "rect", "value", "pages", "uptime",
+                             "p50_ms", "p95_ms", "pid", "path", "mean")}
+            if slim:
+                print(json.dumps(slim, ensure_ascii=False))
+            if "windows" in d:
+                for w in d["windows"][:15]:
+                    print(f"  {w['hwnd']:>12} {w['name'][:60]}")
+            if "items" in d:
+                for it in d["items"][:20]:
+                    print(f"  ct={it.get('ct')} '{(it.get('name') or '')[:50]}'"
+                          f" aid={it.get('aid','')} rect={it.get('rect')}")
+            if "pages" in d:
+                for pg in d["pages"]:
+                    print(f"  page: {pg.get('title','')[:50]} {pg.get('url','')[:70]}")
+    return 0 if r.get("ok") else 2
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--state-dir", default=str(STATE_DIR))
+    ap.add_argument("--agent", default=str(AGENT))
+    ap.add_argument("--desktop", default=DESKTOP)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status")
+    sub.add_parser("spawn")
+    sub.add_parser("stop")
+    sub.add_parser("ping")
+    p = sub.add_parser("windows"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("tree")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("find")
+    p.add_argument("--aid"); p.add_argument("--name")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    for op in ("invoke", "setvalue", "toggle"):
+        p = sub.add_parser(op)
+        p.add_argument("--aid"); p.add_argument("--name")
+        p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+        p.add_argument("--text")
+        p.add_argument("--json", action="store_true")
+    p = sub.add_parser("shot")
+    p.add_argument("--out", required=True)
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    sub.add_parser("cdp-targets")
+    p = sub.add_parser("cdp-eval"); p.add_argument("expr")
+    p.add_argument("--match"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("cdp-fill")
+    p.add_argument("sel"); p.add_argument("value")
+    p.add_argument("--match"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("cdp-click")
+    p.add_argument("sel"); p.add_argument("--match")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("bench")
+    p.add_argument("--n", type=int, default=20)
+    p.add_argument("--match"); p.add_argument("--aid")
+    p.add_argument("--cdp", action="store_true",
+                   help="добавить cdp_eval round-trip в цикл")
+    p.add_argument("--cdp-expr", default="1+1")
+    p.add_argument("--json", action="store_true")
+
+    a = ap.parse_args(argv)
+    sd = Path(a.state_dir)
+
+    if a.cmd == "status":
+        d = desktop_open(a.desktop)
+        print(json.dumps({"desktop": a.desktop, "handle": d,
+                          "state_dir": str(sd), "agent": str(Path(a.agent)),
+                          "agent_exists": Path(a.agent).exists()},
+                         ensure_ascii=False, indent=1))
+        return 0 if d else 2
+    if a.cmd == "spawn":
+        return _print(spawn_worker(sd, Path(a.agent)), True)
+    if a.cmd == "stop":
+        p = _paths(sd); p["done"].touch(exist_ok=True)
+        print(json.dumps({"ok": True, "verdict": "EXECUTED"}))
+        return 0
+
+    hd = HiddenDesktop(state_dir=sd, agent=Path(a.agent),
+                       desktop=a.desktop, auto_spawn=True)
+    js = getattr(a, "json", False)
+    c = a.cmd
+    if c == "ping":
+        return _print(hd.ping(), js)
+    if c == "windows":
+        return _print(hd.windows(), js)
+    if c == "tree":
+        return _print(hd.tree(match=a.match, hwnd=a.hwnd), js)
+    if c == "find":
+        return _print(hd.find(aid=a.aid, name=a.name, match=a.match,
+                              hwnd=a.hwnd), js)
+    if c in ("invoke", "setvalue", "toggle"):
+        kw = dict(aid=a.aid, name=a.name, match=a.match, hwnd=a.hwnd)
+        if c == "setvalue":
+            kw["text"] = a.text or ""
+        return _print(getattr(hd, c)(**kw), js)
+    if c == "shot":
+        return _print(hd.shot(a.out, match=a.match, hwnd=a.hwnd), js)
+    if c == "cdp-targets":
+        return _print(hd.cdp_targets(), js)
+    if c == "cdp-eval":
+        return _print(hd.cdp_eval(a.expr, match=a.match), js)
+    if c == "cdp-fill":
+        return _print(hd.cdp_fill(a.sel, a.value, match=a.match), js)
+    if c == "cdp-click":
+        return _print(hd.cdp_click(a.sel, match=a.match), js)
+    if c == "bench":
+        return _print(hd.bench(n=a.n, match=a.match, aid=a.aid,
+                               cdp=a.cdp, cdp_expr=a.cdp_expr), js)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

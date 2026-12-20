@@ -111,6 +111,28 @@ translate-popups от прошлых прогонов — нужен cleanup/lea
 (102 уровня серого, std 25.4) — пригоден для OCR/verification
 там, где DOM нет.
 
+## R3 (20.12): tools/av_desktop.py + R2-2/R2-4 закрыты
+
+**`tools/av_desktop.py`** — production-клиент скрытого контура
+(R2-3): `HiddenDesktop` API (ping/windows/tree/find/invoke/setvalue/
+toggle/shot/cdp-*) + CLI + `bench` (p50/p95) + fail-closed транспорт
+(UNKNOWN timeout без воркера). Тесты `tests/test_av_desktop.py` — 5/5 OK.
+
+**R2-2 ЗАКРЫТ — 5/5 CONFIRMED чистым UIA-путём** (`lab/demo/
+hd_scenario_uia.py` → `hd_scenario_uia_result.json`):
+setvalue×2 + invoke #create + CDP-verify, ~6.7 с/итерацию
+(3×~2 с Chromium-provider latency — честная цена tier-A на web),
+`user_screen_touched=0` (foreground до/после идентичен).
+
+**R2-4 частично**: `av_desktop.py bench --n 20 --cdp` →
+read-цикл (ping+windows+find) **p50=125 мс p95=167 мс** (<300 мс
+prereg ✓); CDP eval round-trip **p50=48 мс p95=110 мс**.
+Полный 20-действный mixed-сценарий с assert_bound — отдельный прогон.
+
+Статус очереди R2: R2-1 ✅, R2-2 ✅, R2-3 ✅ (инструмент),
+R2-4 🟡 (read+CDP измерены, action-mix нет), R2-5 ⬜ (human-контур),
+R2-6 🟡 (calc/notepad/chrome измерены — таблица в R2 выше).
+
 ## Файлы
 
 `lab/demo/hd_agent.py`, `hd_agent_ctl.py`, `hd_cdp_launch.py`,
