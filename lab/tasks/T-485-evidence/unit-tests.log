@@ -1,0 +1,20 @@
+test_frozen_types_and_scopes (tests.test_t485_browser_owner_adapter.ContractTests.test_frozen_types_and_scopes) ... ok
+test_source_pure_table_and_imports (tests.test_t485_browser_owner_adapter.ContractTests.test_source_pure_table_and_imports) ... ok
+test_fake_records_only_after_reservation_and_failure_does_not_release (tests.test_t485_browser_owner_adapter.FakeTests.test_fake_records_only_after_reservation_and_failure_does_not_release) ... ok
+test_no_actual_socket_or_process_and_temp_fixture (tests.test_t485_browser_owner_adapter.FakeTests.test_no_actual_socket_or_process_and_temp_fixture) ... ok
+test_no_reservation_policy_blocks_even_approved_goto_before_sending (tests.test_t485_browser_owner_adapter.FakeTests.test_no_reservation_policy_blocks_even_approved_goto_before_sending) ... ok
+test_on_call_counts_post_policy_failure_and_receipts_bound (tests.test_t485_browser_owner_adapter.FakeTests.test_on_call_counts_post_policy_failure_and_receipts_bound) ... ok
+test_all_six_observe_and_mutation_preconditions (tests.test_t485_browser_owner_adapter.PolicyTests.test_all_six_observe_and_mutation_preconditions) ... ok
+test_all_ten_state_changes_require_literal_true_approval_for_interact_and_goto (tests.test_t485_browser_owner_adapter.PolicyTests.test_all_ten_state_changes_require_literal_true_approval_for_interact_and_goto) ... ok
+test_caller_mismatch_types_and_clock (tests.test_t485_browser_owner_adapter.PolicyTests.test_caller_mismatch_types_and_clock) ... ok
+test_capability_never_inherits_and_denial_makes_no_reservation_or_send (tests.test_t485_browser_owner_adapter.PolicyTests.test_capability_never_inherits_and_denial_makes_no_reservation_or_send) ... ok
+test_forbidden_categories_all_denied_even_with_approval (tests.test_t485_browser_owner_adapter.PolicyTests.test_forbidden_categories_all_denied_even_with_approval) ... ok
+test_node_syntax_and_target_required_only_where_defined (tests.test_t485_browser_owner_adapter.PolicyTests.test_node_syntax_and_target_required_only_where_defined) ... ok
+test_non_strings_and_unknown_ops_are_typed_refusals (tests.test_t485_browser_owner_adapter.PolicyTests.test_non_strings_and_unknown_ops_are_typed_refusals) ... ok
+test_allow_host_subdomains_and_ports_but_not_sensitive_query (tests.test_t485_browser_owner_adapter.UrlTests.test_allow_host_subdomains_and_ports_but_not_sensitive_query) ... ok
+test_hostile_or_malformed_addresses (tests.test_t485_browser_owner_adapter.UrlTests.test_hostile_or_malformed_addresses) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.594s
+
+OK

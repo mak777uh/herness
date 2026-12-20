@@ -1,0 +1,1 @@
+T-485 executor-research stopped at bounded PARTIAL slice: pure request gate, fake tool transport and policy tests pass. No live browser/MCP/install, no owned quota or real owner approval mechanism; back and queries denied. Tests were adapted during debugging; only final green run recorded here. Commit follows. Not a security boundary.
