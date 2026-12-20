@@ -1,0 +1,21 @@
+test_event_line_and_summary_metrics_synthetic (tests.test_av_shell_pilot_contract.PipelineInvariants.test_event_line_and_summary_metrics_synthetic) ... ok
+test_measure_text_and_ocr_match (tests.test_av_shell_pilot_contract.PipelineInvariants.test_measure_text_and_ocr_match) ... ok
+test_merge_neighbor_rois_gap_exactness (tests.test_av_shell_pilot_contract.PipelineInvariants.test_merge_neighbor_rois_gap_exactness) ... ok
+test_merge_observation_state_overlap_and_stable_ids (tests.test_av_shell_pilot_contract.PipelineInvariants.test_merge_observation_state_overlap_and_stable_ids) ... ok
+test_render_state_offline_terminal_projection (tests.test_av_shell_pilot_contract.PipelineInvariants.test_render_state_offline_terminal_projection) ... ok
+test_tile_rects_dict_and_tuple_forms_clip (tests.test_av_shell_pilot_contract.PipelineInvariants.test_tile_rects_dict_and_tuple_forms_clip) ... ok
+test_determinism_and_hash_stability_across_repeats (tests.test_av_shell_pilot_contract.SyntheticFrames.test_determinism_and_hash_stability_across_repeats) ... ok
+test_empty_roi_and_invalid_crops (tests.test_av_shell_pilot_contract.SyntheticFrames.test_empty_roi_and_invalid_crops) ... ok
+test_frame_edge_and_incomplete_tile_clipped (tests.test_av_shell_pilot_contract.SyntheticFrames.test_frame_edge_and_incomplete_tile_clipped) ... ok
+test_identical_frames_have_no_changed_tiles_or_rois (tests.test_av_shell_pilot_contract.SyntheticFrames.test_identical_frames_have_no_changed_tiles_or_rois) ... ok
+test_incomplete_frame_diff_and_capture_validation (tests.test_av_shell_pilot_contract.SyntheticFrames.test_incomplete_frame_diff_and_capture_validation) ... ok
+test_merge_symmetry_and_sort (tests.test_av_shell_pilot_contract.SyntheticFrames.test_merge_symmetry_and_sort) ... ok
+test_negative_origin_clips_to_real_extent_for_tuples_and_dicts (tests.test_av_shell_pilot_contract.SyntheticFrames.test_negative_origin_clips_to_real_extent_for_tuples_and_dicts) ... ok
+test_pack_rgb24_bytes_and_rows_are_identical (tests.test_av_shell_pilot_contract.SyntheticFrames.test_pack_rgb24_bytes_and_rows_are_identical) ... ok
+test_rois_merge_and_clipping_invariants (tests.test_av_shell_pilot_contract.SyntheticFrames.test_rois_merge_and_clipping_invariants) ... ok
+test_single_tile_change_boundary_math (tests.test_av_shell_pilot_contract.SyntheticFrames.test_single_tile_change_boundary_math) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.243s
+
+OK

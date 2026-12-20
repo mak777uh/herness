@@ -99,8 +99,24 @@ class SyntheticFrames(unittest.TestCase):
             self.assertGreater(rw, 0); self.assertGreater(rh, 0)
         # coordinates outside frame are dropped entirely
         self.assertEqual(p.tile_rects([(99, 99)], t, w, h), [])
-        self.assertEqual(p.tile_rects([(-1, -1)], t, w, h), [[0, 0, t, t]])  # negative coords clamp to origin (not dropped)
+        self.assertEqual(p.tile_rects([(-1, -1)], t, w, h), [])  # fully outside negative tile dropped (T-639)
+        self.assertEqual(p.tile_rects([(-1, 0)], t, w, h), [])  # below frame dropped
+        self.assertEqual(p.tile_rects([(-1, 3)], t, w, h), [[0, 48, 0, -1]][:0])  # tuple origin clamps to frame; bottom exceeds h → must drop
         self.assertEqual(p.expand_rect([48, 32, 2, 15], 6, w, h), [42, 26, 8, 21])
+
+    def test_negative_origin_clips_to_real_extent_for_tuples_and_dicts(self):
+        # T-639: negative origins clamp to zero but width/height shrink to the
+        # part actually inside frame, never keep full tile/dict extent.
+        self.assertEqual(p.tile_rects([(-1, 2)], 16, 50, 47), [])  # negative tuple index wholly outside the frame
+        self.assertEqual(p.tile_rects([{"x": -4, "y": 4, "w": 16, "h": 16}], 16, 50, 47), [[0, 4, 12, 16]])
+        self.assertEqual(p.tile_rects([(-1, -1)], 16, 50, 47), [])
+        self.assertEqual(p.tile_rects([(-1, 3)], 16, 50, 47), [])
+        self.assertEqual(p.tile_rects([(-1, 4)], 16, 50, 47), [])
+        self.assertEqual(p.tile_rects([{"x": -12, "y": -8, "w": 20, "h": 20}], 16, 50, 47), [[0, 0, 8, 12]])
+        self.assertEqual(p.tile_rects([{"x": -12, "y": 4, "w": 20, "h": 20}], 16, 50, 47), [[0, 4, 8, 20]])
+        for changed in ([(-1, -1)], [{"x": -12, "y": 4, "w": 20, "h": 20}], [(3, 2)], [(10, 5)]):
+            for x, y, rw, rh in p.tile_rects(changed, 16, 50, 47):
+                self.assertTrue(0 <= x and 0 <= y and rw >= 0 and rh >= 0 and x + rw <= 50 and y + rh <= 47, (changed, (x, y, rw, rh)))
 
     def test_empty_roi_and_invalid_crops(self):
         w, h = 8, 6; f = solid(w, h)
@@ -226,7 +242,7 @@ class PipelineInvariants(unittest.TestCase):
     def test_tile_rects_dict_and_tuple_forms_clip(self):
         self.assertEqual(p.tile_rects([{"x": 10, "y": 10, "w": 100, "h": 100}], 16, 96, 48), [[10, 10, 86, 38]])
         self.assertEqual(p.tile_rects([(6, 5)], 16, 96, 48), [])  # beyond frame
-        self.assertEqual(p.tile_rects([{"x": -5, "y": -5, "w": 10, "h": 10}], 16, 96, 48), [[0, 0, 10, 10]])  # x,y clamped to 0; w not shrunk — documented quirk
+        self.assertEqual(p.tile_rects([{"x": -5, "y": -5, "w": 10, "h": 10}], 16, 96, 48), [[0, 0, 5, 5]])  # T-639: clipped origin also shortens width/height
 
     def test_merge_neighbor_rois_gap_exactness(self):
         a = [0, 0, 10, 10]

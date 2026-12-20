@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Pure pilot rectangle helper output used in agent capture analysis; changes clipped geometry only, no live controls.",
+  "agent_evidence": [
+    "contract: docs/AV-SHELL-PILOT-TILE-CLIPPING-T639.md negative tile origin must yield clipped frame extent",
+    "positive: 16/16 pilot contract tests OK including existing positive tiles",
+    "negative: negative dict rectangle gives shrunk extent, fully outside negative tuple dropped; frame bounds invariants",
+    "schema: function signature/return format unchanged; no runtime integration change"
+  ],
+  "reason": "Fixed negative origin tile rectangle bug: intersection with frame updates x,y,w,h; add regression tests negative tuple/dict and existing 15 tests remain OK (16 total).",
+  "limitations": "Pure helper only; no live capture/Tk run. Negative tuple index is dropped because extent lies outside; not recovered as a partial visible tile.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-639-evidence/unittest.log",
+      "sha256": "afe5b04aa67b144fad22c023846e3b46cec41d21f8b5b508a7afc00789d65e8c",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-639-evidence/baseline.log",
+      "sha256": "38675d1ab8f61a7fcc6e7bb5d327ac6e93e6d40d7ef36eecdc89cf4ddc1c6596",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_pilot.py",
+      "sha256": "e6bb126511291c8b8bcba6cb77af6ab9e36154fcc67acaf586e8ebc8eb7a9abc"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_pilot_contract.py",
+      "sha256": "e09e06631b285ccae538544421a566ceb51b728459c19d98a44621239266b212"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AV-SHELL-PILOT-TILE-CLIPPING-T639.md",
+      "sha256": "bdfb3ed0190c16eb5feabbd0019a72bb0f42a4dfb1a18ff2fa415b9c448b6654"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-639-EXECUTOR.md",
+      "sha256": "ce6ad479a2078cf528f8251a603d4bed71b9d92bed5fd272b4d97128b63af1fe"
+    }
+  ]
+}

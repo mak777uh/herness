@@ -94,10 +94,14 @@ def tile_rects(changed: list[Any], tile: int, width: int, height: int) -> list[l
             x, y, w, h = int(c.get("x", 0)), int(c.get("y", 0)), int(c.get("w", tile)), int(c.get("h", tile))
         else:
             tx, ty = int(c[0]), int(c[1]); x, y, w, h = tx * tile, ty * tile, tile, tile
-        x = max(0, min(width, x)); y = max(0, min(height, y))
-        w = max(0, min(width - x, w)); h = max(0, min(height - y, h))
-        if w > 0 and h > 0:
-            rects.append([x, y, w, h])
+        # Explicit intersection with frame rectangle, including negative
+        # widths (empty) and origins beyond the lower/right edge (T-639).
+        if tile <= 0 or width <= 0 or height <= 0:
+            continue
+        x0 = max(0, x); y0 = max(0, y)
+        x1 = min(width, x + w); y1 = min(height, y + h)
+        if x1 > x0 and y1 > y0:
+            rects.append([x0, y0, x1 - x0, y1 - y0])
     return rects
 
 

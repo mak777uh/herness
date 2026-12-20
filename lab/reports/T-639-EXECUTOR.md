@@ -1,0 +1,5 @@
+# T-639 — negative-origin clipping fix for pilot tile rects
+
+**Verdict: PASS for bounded pure-helper slice.** Fixed tools/av_shell_pilot.py tile_rects to intersect [x,x+w) × [y,y+h) with the frame, hence adjusted origin AND width/height on negative origin, while dropping wholly outside rectangles. Dict negative coordinate now uses true visible extent; fractional/off-frame positive tiles unchanged. Regression test in tests/test_av_shell_pilot_contract.py covers tuple/dict negative origins and updated prior quirk expectation. No live window/capture/input or runtime wiring.
+
+Evidence: baseline `lab/tasks/T-639-evidence/baseline.log` ran 15 tests OK; updated contract `python -m unittest tests.test_av_shell_pilot_contract -v` → **16 tests OK rc0**, `unittest.log`. Earlier wrong test assumptions (negative tuple (-1,2) actually below frame height, prior quirk assertion left stale) were corrected, not masked. Docs docs/AV-SHELL-PILOT-TILE-CLIPPING-T639.md. Limits: only pure rectangle math / contract tests, not live pilot; invalid tile dimensions skip; diff/ROI other functions not changed.
