@@ -667,14 +667,28 @@ def _serve_conn(conn):
 def main():
     RESP_FILE.touch(exist_ok=True)
     _uia()  # прогрев COM/UIA до цикла
-    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    try:
-        srv.bind(("127.0.0.1", SRV_PORT))
-        srv.listen(8)
-        srv.setblocking(False)
-    except OSError:
-        srv = None  # сокет недоступен — работаем только по файлам
+    srv = None
+    bound_port = None
+    for try_port in range(SRV_PORT, SRV_PORT + 10):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("127.0.0.1", try_port))
+            s.listen(8)
+            s.setblocking(False)
+            srv = s
+            bound_port = try_port
+            break
+        except OSError:
+            s.close()
+    if srv is not None:
+        # порт пишем рядом с cmd-файлами — клиент читает его из
+        # своего state_dir, сокет не пересекает границы десктопов
+        try:
+            Path(CMD_FILE).with_name("hd_agent_port").write_text(
+                str(bound_port))
+        except OSError:
+            pass
     mark_t = time.perf_counter()
     while not DONE_FILE.exists():
         try:

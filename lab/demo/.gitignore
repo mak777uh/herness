@@ -9,3 +9,4 @@ task_app_state.tmp
 cmd.jsonl
 resp.jsonl
 done
+hd_agent_port

@@ -89,7 +89,8 @@ def spawn_worker(state_dir: Path | None = None,
     agent = agent or AGENT
     state_dir.mkdir(parents=True, exist_ok=True)
     p = _paths(state_dir)
-    for f in (p["cmd"], p["resp"], p["done"]):
+    for f in (p["cmd"], p["resp"], p["done"],
+              state_dir / "hd_agent_port"):
         if f.exists():
             f.unlink()
     hdesk = desktop_open()
@@ -147,8 +148,13 @@ class HiddenDesktop:
         """TCP JSON-line транспорт к hd_agent (127.0.0.1:47831).
         Один conn на команду; None = сокет недоступен (fallback на файлы)."""
         import socket as _sk
+        port_file = self.state_dir / "hd_agent_port"
         try:
-            s = _sk.create_connection(("127.0.0.1", 47831),
+            port = int(port_file.read_text().strip())
+        except (OSError, ValueError):
+            return None  # этот worker сокета не слушает — файловый путь
+        try:
+            s = _sk.create_connection(("127.0.0.1", port),
                                       timeout=min(1.0, timeout))
         except OSError:
             return None
