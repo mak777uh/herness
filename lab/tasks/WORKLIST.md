@@ -1,26 +1,30 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T04:09:35Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T04:15:39Z`.
 
 ## Сводка
-- всего задач: 316
-- open: 0; active: 3; blocked: 63; done: 250
+- всего задач: 319
+- open: 1; active: 4; blocked: 63; done: 251
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-624` — EXP-DXGI2 (P0): robust DXGI Desktop Duplication capture timing — fix AcquireNextFrame crash via managed wrapper/C# interop or known-good temp pip package (dxcam/bettercam/mss fallback); real p50/p95 ms + dirty rects
+  - goal: From T-619 PARTIAL (92136603): real DXGI trace got S_OK for D3D11CreateDevice/CreateDXGIFactory1/EnumAdapter0/EnumOutput0/IDXGIOutput1.DuplicateOutput, but AcquireNextFrame through hand-written vtable delegate crashed 0xC0000005 — need reliable ABI/wrapper. Task: implement a robust managed DXGI Desktop Duplication probe in C# (or C++ if compiler available) compiled via Add-Type or csc.exe / cl? — prefer C# with COM interop via a known-good managed wrapper if present, OR P/Invoke to dxgi.dll/d3d11.dll with explicit COM vtable layout checked carefully (vtable slot indices for IDXGIOutput1::DuplicateOutput=20? verify from dxgi.h; IDXGIOutputDuplication::AcquireNextFrame, GetFrameDirtyRects, GetFrameMoveRects, ReleaseFrame, Release). Add timeouts (e.g. AcquireNextFrame 0ms poll loop), STATUS_TIMEOUT (0x887A0027) handled without crash; run 200-500 short polls, print JSON {ok, frames, frame_size, p50_ms, p95_ms, dirty_rects_count, dirty_rects_area, move_rects_count, timings, error}; if any HRESULT failure, report exact HRESULT names. No saving full-screen pixels; no private content (optionally read zero-update metadata only: we just need timings and dirty rect counts). If reliable exec cannot be achieved with available toolchain, use a known-good library: check if Python packages `dxcam`, `bettercam`, `mss` are installable into temp venv (network allowed by owner mandate); mss uses BitBlt/GDI (not DXGI) — fine as fallback comparison if clearly labelled; dxcam uses DXGI Duplication with compiled backend maybe wheels available for Python 3.13? try pip install dxcam in temp venv; if no wheel, try bettercam/mss; record which API each uses and timings. Output docs/nexus/AV-DXGI-PROBE2-R0.md + tools/av_dxgi_probe2.* + evidence. This is key sensor-loop measurement. Honest PASS/PARTIAL.
+  - acceptance: tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-624` · impact 5 · M · tie 1640 — EXP-DXGI2 (P0): robust DXGI Desktop Duplication capture timing — fix AcquireNextFrame crash via managed wrapper/C# interop or known-good temp pip package (dxcam/bettercam/mss fallback); real p50/p95 ms + dirty rects
+  - acceptance: tests/measurements evidence with real numbers or honest typed failure; report/result; commit+push after green; honest PASS/PARTIAL
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-619` — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers · owner: executor-research · status: claimed
 - `T-622` — EXP-DISPLAY-HW (P1 research): can we read the monitor pixel stream directly from hardware? Feasibility survey + on-host probe of GPU/compositor-path capture (DXGI/D3D11/WGC), HDMI/DP capture-card path limits (HDCP/encryption), linux DRM/KMS claims vs Windows reality · owner: executor-research · status: claimed
+- `T-625` — EXP-GLYPH-TK (P1): glyph atlas on real Tk-rendered pixels — build atlas from Tk-rendered glyphs / compare PIL atlas, PrintWindow capture, hit-rate/CER vs Tesseract; can it fix 10pt button? · owner: executor-code · status: claimed
+- `T-626` — EXP-TERMINAL-LLM (P1): text-only agent comprehension/token comparison — JSON vs terminal vs dump on synthetic Q&A; tiny local LLM if available, else objective coverage/token check; honest limits · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -153,6 +157,7 @@
 
 ## Закрытые (последние)
 
+- `T-619` — PARTIAL · 2026-12-20T04:10:24Z — EXP-DXGI (P0 experiment): real DXGI Desktop Duplication probe on this Windows host — can we capture full monitor frames, dirty rects, timing p50/p95; fallback WGC; honest numbers
 - `T-620` — PASS · 2026-12-20T04:06:07Z — EXP-TERMINAL (P1 experiment): virtual terminal renderer over T-613/T-617 events — screen.txt as tmux-like grid + diff redraw; measure token savings vs JSON dump
 - `T-621` — PASS · 2026-12-20T04:05:15Z — AV-ORACLE (P0 research): instrumented oracle + planted-defect exam design — own toolkit screens (Tk/WinForms/Canvas) know ground-truth tree & seed changes/decoy noise, mirror sees only pixels; prereg metrics recall/precision/CER/latency/ID churn/false-change; implement synthetic exam harness pure offline first
 - `T-618` — PASS · 2026-12-20T04:02:05Z — EXP-GLYPH (P0 experiment): glyph atlas + render-and-verify on own Tk 10pt — proof-of-concept library + test on known font strings, hit-rate/CER/time vs OCR
@@ -172,7 +177,6 @@
 - `T-605` — PARTIAL · 2026-12-20T03:12:29Z — AV-OCR-ROI (P1 code): ROI/upscale pre-processing for small buttons — honest attempt to fix T-600 size-10 button fragility (crop region, 2x/3x upscale, threshold, PSM 6/7); measure on saved T-600 PNGs/raw, keep raw CER honest, doc what helps/does not
 - `T-607` — PASS · 2026-12-20T03:05:31Z — AV-OCR-PLAIN-RU (P2 docs, executor-ui): plain-Russian explainer of OCR channel state — what works / limits (small buttons, Tk vs native UIA), how to run av_ocr_e2e.py, privacy boundary; docs/nexus/AV-OCR-PLAIN-RU.md
 - `T-601` — PARTIAL · 2026-12-20T02:54:45Z — AV-UIA-PROBE2 (P1 research): investigate why Windows UIA COM client is unregistered (REGDB_E_CLASSNOTREG) and whether it can be enabled without breaking OS — read-only registry / DLL presence diagnostics + attempt non-admin fix in temp/alternate activation (UIAutomationClient.dll API set, regsvr32 not allowed?)
-- `T-600` — PASS · 2026-12-20T02:53:08Z — AV-OCR-SCALE (P1 research): OCR robustness on our own window — fonts (Segoe UI, Consolas, Times), sizes (10/14/20), DPI/scale, light/dark backgrounds, non-ASCII Russian labels; metrics CER/recall + ms with portable Tesseract from temp env
 
 ## Stuck-guard
 
