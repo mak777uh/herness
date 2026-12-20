@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:18:05Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:22:25Z`.
 
 ## Сводка
-- всего задач: 282
-- open: 0; active: 7; blocked: 63; done: 212
+- всего задач: 284
+- open: 0; active: 5; blocked: 63; done: 216
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,12 +19,10 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-578` — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL · owner: executor-ui · status: claimed
-- `T-580` — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER · owner: executor-research · status: claimed
-- `T-581` — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md · owner: executor-research · status: claimed
-- `T-586` — AV-GATEFAST-V2 (P1 code): update tools/av_gate_fast.py schema drift check to v2 core (REQUIRED_TOP/entity/cap vs av.schema.v2), add negative tests; run gate_fast + audit · owner: executor-code · status: claimed
 - `T-587` — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API · owner: executor-research · status: claimed
 - `T-588` — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md · owner: executor-ui · status: claimed
+- `T-589` — AV-GRID (P1 code): packed occupancy-grid encoder/decoder — palette+uint8 idx b64 + edge bitmask for 64x36 <=4KB, pure stdlib tests; from AUDIT-02 packed-grid claim · owner: executor-code · status: claimed
+- `T-590` — AV-CODEBOOK (P1 research): effect-contract ledger R2 design + synthetic Beta calibrator/ECE tool (ghost transitions from tools/av_fixture_app.ghost_transitions) · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -157,6 +155,10 @@
 
 ## Закрытые (последние)
 
+- `T-586` — PASS · 2026-12-20T02:21:18Z — AV-GATEFAST-V2 (P1 code): update tools/av_gate_fast.py schema drift check to v2 core (REQUIRED_TOP/entity/cap vs av.schema.v2), add negative tests; run gate_fast + audit
+- `T-578` — PASS · 2026-12-20T02:20:38Z — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL
+- `T-581` — PARTIAL · 2026-12-20T02:18:51Z — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md
+- `T-580` — PARTIAL · 2026-12-20T02:18:30Z — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER
 - `T-585` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md — read, triage, tasks
 - `T-584` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md — read, triage, tasks
 - `T-583` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md — read, triage, tasks
@@ -173,10 +175,6 @@
 - `T-567` — PASS · 2026-12-20T01:52:45Z — AV-4B (P1 research): lit_verify primary-source audit of AGENT-VIEW-SPEC-0.2 §A (AUDIT-02-VERIFIED.md) — finish & close
 - `T-571` — PARTIAL · 2026-12-20T01:52:29Z — AV-R3-DOCS (P2 docs, executor-ui): plain-RU explainer discoverability—link Task Contract & R3 docs from README/AGENT-VIEW index; finish current turn
 - `T-570` — PARTIAL · 2026-12-20T01:49:00Z — P2 ui: AV-R3 plain-Russian README-style cheat sheet for task contracts + Finish Gate in docs/nexus/AGENT-VIEW-TASK-CONTRACT-PLAIN-RU.md — owner wants novice clarity; docs-only no deploy
-- `T-568` — PARTIAL · 2026-12-20T01:42:01Z — AV-0.2 (P1 code): AGENT-VIEW v2 draft fields implementation plan/core extension — phys_px+dpi frame, coverage{complete,truncated_by,unobserved_areas,stale,side_effects}, codec{level,dropped,recoverable_by}, entities eid/id_conf, capabilities[], provenance.reads, unknowns.suggested_probe; compatibility with v1 + packed grid roundtrip + 40+ unit
-- `T-561` — PARTIAL · 2026-12-20T01:34:01Z — AV-1 (P1 Windows adapter): real UIA capture on temp fixture window — CacheRequest+FindAll via vtable, verify control_type IDs against SDK; complete from PARTIAL
-- `T-563` — PASS · 2026-12-20T01:33:09Z — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
-- `T-569` — PASS · 2026-12-20T01:31:26Z — AV-R3-PLAIN-RU (P2 docs, executor-ui): plain Russian update for outcome-first direction (AGENT-VIEW-R3-PLAIN-RU.md)
 
 ## Stuck-guard
 
