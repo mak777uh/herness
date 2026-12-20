@@ -1,0 +1,29 @@
+{
+  "doc": "docs/nexus/AV-R3-QUICKSTART-RU.md",
+  "links": [
+    "AV-R3-PASS-R0.md",
+    "AV-R3-FIXTURE-R0.md",
+    "AGENT-VIEW-R3-PLAIN-RU.md",
+    "AV-R3-PASS-R0.md",
+    "AGENTVIEW-FABRIC-SPEC-R0.md",
+    "AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md",
+    "AGENT-VIEW-R3-SYNTHESIS-LEAD.md"
+  ],
+  "commands": 3,
+  "physical_path_example": {
+    "positive": "PASS",
+    "formula": "CONTRADICTED",
+    "source": "CONTRADICTED"
+  },
+  "failed_checks": [
+    [],
+    [
+      "g_product"
+    ],
+    [
+      "i_source_unchanged"
+    ]
+  ],
+  "readme_untouched": true,
+  "runtime_test": "existing positive/negative claim independently replayed with physical TEMP, not rerun source suite"
+}
