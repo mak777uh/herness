@@ -71,7 +71,9 @@ def _windows():
         buf = ctypes.create_unicode_buffer(n + 1)
         u32.GetWindowTextW(hwnd, buf, n + 1)
         r = wt.RECT(); u32.GetWindowRect(hwnd, ctypes.byref(r))
-        out.append({"hwnd": int(hwnd), "name": buf.value,
+        pid = wt.DWORD()
+        u32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        out.append({"hwnd": int(hwnd), "pid": int(pid.value), "name": buf.value,
                     "rect": [r.left, r.top, r.right, r.bottom]})
         return True
     u32.EnumWindows(WNDENUM(cb), 0)
@@ -355,6 +357,13 @@ def handle(cmd):
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"path": str(out), "w": ww, "h": hh,
                              "mean": round(float(arr.mean()), 1)}}
+        if op == "close":
+            u32.PostMessageW(int(w["hwnd"]), 0x0010, 0, 0)  # WM_CLOSE
+            time.sleep(0.4)
+            alive = u32.IsWindow(int(w["hwnd"]))
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"hwnd": w["hwnd"], "window_still_alive": bool(alive)}}
         if op == "uia_tree":
             items, _ = _tree(uia, G, w["hwnd"])
             vis = [i for i in items if not i["off"]]

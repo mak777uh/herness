@@ -202,6 +202,9 @@ class HiddenDesktop:
     def launch(self, exe: str, args: list | None = None) -> dict:
         return self.cmd("launch", exe=exe, args=args)
 
+    def close(self, match: str | None = None, hwnd: int | None = None) -> dict:
+        return self.cmd("close", match=match, hwnd=hwnd)
+
     def cdp_targets(self) -> dict:
         return self.cmd("cdp_targets")
 
@@ -314,6 +317,9 @@ def main(argv=None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("close")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("launch")
     p.add_argument("exe"); p.add_argument("args", nargs="*")
     p.add_argument("--json", action="store_true")
@@ -371,6 +377,8 @@ def main(argv=None) -> int:
         return _print(getattr(hd, c)(**kw), js)
     if c == "shot":
         return _print(hd.shot(a.out, match=a.match, hwnd=a.hwnd), js)
+    if c == "close":
+        return _print(hd.close(match=a.match, hwnd=a.hwnd), js)
     if c == "launch":
         return _print(hd.launch(a.exe, a.args), js)
     if c == "cdp-targets":

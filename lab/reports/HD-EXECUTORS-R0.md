@@ -169,6 +169,19 @@ UIA-actions p95<2 с). Для принятия «быстрее человека
 prereg под CDP-путь. Противопоставление: тот же сценарий чистым
 UIA-путём = ~6.7 с/итерацию (R2-2) — CDP в ~33× быстрее.
 
+## R6 (20.12): lease/cleanup — close op + pid в windows
+
+- `hd_agent.py`: op `close` (WM_CLOSE + IsWindow verify),
+  `windows` теперь возвращает `pid` (GetWindowThreadProcessId).
+- `av_desktop.py close --hwnd|--match`.
+- **Desktop почищен**: 11 окон → 4 (1× CDP-Chrome pid 32916 +
+  notepad-процесс с 3 окнами). Закрыты 3 stale Chrome-инстанса
+  (pid 15896/26764/30080 — окна умерли, процессы завершились сами)
+  и translate-popups. Сиротских chrome-процессов не осталось.
+- Правило на будущее: окна адресуются по (hwnd,pid); CDP-страница
+  живёт в pid из `hd_cdp_info.json` — close по чужому pid убьёт
+  тестовый стенд.
+
 ## Файлы
 
 `lab/demo/hd_agent.py`, `hd_agent_ctl.py`, `hd_cdp_launch.py`,
