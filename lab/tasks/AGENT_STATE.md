@@ -1,10 +1,11 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:20:00Z`; задач: 218; open: 0; active: 1; blocked: 63; done: 154; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:20:00Z`; задач: 222; open: 4; active: 1; blocked: 63; done: 154; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- готовых open-задач нет; см. вопросы и blocked.
+- `T-525` — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
+- acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 
 ## Активные
 

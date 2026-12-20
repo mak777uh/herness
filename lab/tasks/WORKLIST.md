@@ -4,17 +4,26 @@
 Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:20:00Z`.
 
 ## Сводка
-- всего задач: 218
-- open: 0; active: 1; blocked: 63; done: 154
+- всего задач: 222
+- open: 4; active: 1; blocked: 63; done: 154
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-525` — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
+  - goal: From T-520/T-484: add opt-in parameter to core/network_bridge.py NetworkBridge.handle: if request.op=="fetch" and getattr(self,"facade",False) or env? No — explicit construction NetworkBridge(..., use_facade=True) then route allowed fetch through core.web_search_facade.search_or_fetch with same bridge/capability check? Must avoid recursion (facade calls bridge). Better: facade already accepts bridge. Integration: create constructors or helper default_secure_bridge(allowlist, backend, capability_check) returning facade? Simpler: add docs/tests showing ToolRouter-like caller uses facade; but code: add NetworkBridge.handle_request(...) using web_search_facade when self.use_facade and passing internal bridge=_RawBridge (no recursion) — design carefully, tests with FakeFetchBackend, default no change. Honest PARTIAL if recursion.
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-525` · impact 4 · M · tie 910 — P1 network bridge integration: wire web_search_facade (T-520) into NetworkBridge opt-in path only with tests (default behavior unchanged; facade opt-in flag use_facade=False)
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
+- `T-526` · impact 4 · M · tie 910 — P1 network bridge integration: capability_check adapter combining T-461 LeaseTable/web_tool_lease + T-483 ConsentStore as bridge capability_check for agent/task; deterministic tests
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
+- `T-527` · impact 4 · M · tie 910 — P2 boundary docs: matrix of trust boundaries (agent room keys vs untrusted tool cells web/browser/code) with verification status, evidence links, unknown items — docs/TRUST-BOUNDARY-MATRIX-20261220.md
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
+- `T-528` · impact 4 · M · tie 910 — P2 web_search docs: update docs/NETWORK-SEARCH-R0.md / OPEN-QUESTIONS with status of helper modules (T-449..T-523) and next integration steps — practitioner guide
+  - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; no default behavior change without tests.
 
 ## Активные
 
