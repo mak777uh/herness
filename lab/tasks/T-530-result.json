@@ -1,0 +1,19 @@
+{
+  "verdict": "PARTIAL",
+  "agent_impact": "no",
+  "agent_note": "docs-only appendix; не влияет на runtime, поведение агентов и API — только навигационная статус-карта",
+  "reason": "Добавлен раздел E к docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md — таблица статусов вопросов 1-20 (прототип/частично/UNKNOWN с задачами и модулями), вопросы 21-25 явно UNKNOWN, поскольку в исходном файле они не пронумерованы. Ссылки на docs/WEB-SEARCH-HELPERS-STATUS-20261220.md и результаты T-449..T-528.",
+  "limitations": "Статусы консервативные: ни один helper не заявлен как подключённый к runtime; вопросы 21-25 не сформулированы в исходном файле; численные тесты взяты из result-логов, не перепроверялись в этом слайсе.",
+  "evidence": [
+    {
+      "kind": "file",
+      "ref": "docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md",
+      "sha256": "1e1dee1f6a2f36a5240e08da5488942426ab207a1418dee8747a2cec70871388"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/tasks/T-530-evidence/commit-shortstat.txt",
+      "sha256": "accd9e2857c4476f5ee4e682bba60c7601ff1b9fc7d8150d00d409cdbe7913ef"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+b9617eb7 T-530 PASS lead (in parallel with 3 subagents): status map appendix for 1-25 questions in OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md — 20 numbered questions mapped to prototypes/partial/UNKNOWN, 21-25 explicit UNKNOWN not in source; links T-449..T-528 results and helper status guide
+ docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md | 34 ++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
