@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:30:41Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:32:01Z`.
 
 ## Сводка
-- всего задач: 231
-- open: 1; active: 2; blocked: 63; done: 165
+- всего задач: 234
+- open: 2; active: 4; blocked: 63; done: 165
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -18,11 +18,15 @@
 
 - `T-530` · impact 3 · M · tie 900 — P2 docs: update docs/OPEN-QUESTIONS-NETWORK-SEARCH-20261219.md with answered/partially answered status map linking T-449..T-528 results (which external-audit question got a pure prototype, which still open) — read-only status appendix
   - acceptance: Tests/docs/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root.
+- `T-539` · impact 3 · M · tie 860 — P2 ui: narrow window hides sidebar readiness warning — when sidebar collapsed/offscreen at narrow width (~1024 CSS), ensure warning still visible via top chip + composer line (already «ввод недоступен»?) review and document; maybe add short cause tooltip or Details button near top chip; guard test
+  - acceptance: ui tests/visual evidence required; honest PARTIAL; no deploy/active GUI; temp home only.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-529` — P2 gate hygiene: add executable unittest discovery wrapper tests/run_web_helpers_unittest.py (python -m unittest) for T-449..T-523 pure helpers, recording pass/fail counts; no behavior change · owner: executor-research · status: claimed
+- `T-538` — P1 ui: fix placeholder hint readability — real pixel contrast 2.65:1 below AA (TEXT3 #ADB2B8 on BG but rendered pixels 90,90,93 on 21,21,23); brighten placeholder hint text token/color in herness-ui-rs so rendered contrast >= 4.5:1, pixel-check via screenshot, keep theme palette semantics; add test + frame evidence; no deploy/active GUI · owner: executor-ui · status: claimed
+- `T-540` — P1 code: docs index — link offline bridge checks runner and web helper status guide in README or NETWORK-SEARCH-R0 · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
