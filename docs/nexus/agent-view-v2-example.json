@@ -1,0 +1,46 @@
+{
+  "draft_fixture_only": true,
+  "note": "Synthetic v2 shape illustration for T-563; no OS capture, model result or implemented codec. Not an AV-0/AV-1 output.",
+  "schema": "herness.agent-view.v2.draft",
+  "seq": 24,
+  "generation": 3,
+  "view_id": "synthetic-v2-view-0001",
+  "at_monotonic_ms": 12000,
+  "ttl_ms": 1200,
+  "frame": {"window_id": "synthetic-editor-0001", "rect": [100, 100, 900, 750], "units": "phys_px", "dpi": {"x": 144, "y": 144}, "dip_per_px": {"x": 1.5, "y": 1.5}, "space": "window_top_left", "client_offset_px": [0, 0]},
+  "coverage": {"complete": false, "truncated_by": ["budget", "policy_hidden"], "unobserved_areas": [{"area": [610, 100, 290, 500], "reason": "task view omits decorative panel; lossless capture available with authorization"}, {"area": [24, 330, 450, 130], "reason": "busy region; tree fragment not claimed exhaustively read"}], "stale": false, "freshness_basis": "ttl_or_source", "side_effects": [{"kind": "a11y_activation", "declared": "possible", "measured": "not_measured"}]},
+  "codec": {"level": "L2", "dropped": [{"class": "decorative_geometry", "count": 3, "reason": "task projection"}, {"class": "hidden_nodes_by_policy", "count": 2, "reason": "not represented in view"}], "recoverable_by": ["lossless_capture.region_read"], "irrecoverable": []},
+  "provenance": {
+    "view_build": "hand-authored synthetic example",
+    "reads": [
+      {"read_id": "read-tree-1", "kind": "fixture", "seq": 23, "provider": "synthetic-provider", "provider_version": "draft-1", "scope": "editor.top-level", "observed_monotonic_ms": 11700, "ttl_ms": 2000, "usable_by_view": true},
+      {"read_id": "read-pixel-1", "kind": "fixture", "seq": 23, "provider": "synthetic-render", "provider_version": "draft-1", "scope": "window-client-all", "observed_monotonic_ms": 11710, "ttl_ms": 2000, "usable_by_view": true},
+      {"read_id": "read-menu-hint", "kind": "fixture", "seq": 23, "provider": "synthetic-inference", "provider_version": "draft-1", "scope": "editor.menu-model", "observed_monotonic_ms": 11720, "ttl_ms": 1200, "usable_by_view": false}
+    ]
+  },
+  "entities": [
+    {"eid": "ent-editor", "id_conf": 1.0, "kind": "window", "role_raw_uia": "Window", "name_norm": "synthetic invoice editor", "name_source": "uia", "name_confidence": "high", "value_policy": "absent", "first_seq": 19, "last_seq": 24, "bounds_local": [0, 0, 900, 750], "state": {"enabled": true, "offscreen": false}, "state_unknown": ["expanded"], "actions_present": [], "capabilities": ["c-editor"], "seen_in_scope": true, "freshness": {"observed_at_monotonic_ms": 11700, "ttl_ms": 2000, "read_ids": ["read-tree-1"]}, "evidence_class": "observed", "provenance": {"read_ids": ["read-tree-1"], "name_method": "ui-name"}},
+    {"eid": "ent-save", "id_conf": 0.98, "kind": "button", "role_raw_uia": "Button", "name_norm": "save", "name_source": "label", "name_confidence": "high", "value_policy": "absent", "first_seq": 20, "last_seq": 24, "bounds_local": [730, 12, 120, 42], "state": {"enabled": true, "offscreen": false, "focus": false}, "actions_present": ["invoke"], "capabilities": ["c-save"], "seen_in_scope": true, "freshness": {"observed_at_monotonic_ms": 11700, "ttl_ms": 2000, "read_ids": ["read-tree-1"]}, "evidence_class": "observed", "provenance": {"read_ids": ["read-tree-1"], "hypothesis": "matches previous Save button by geometry and identity"}},
+    {"eid": "ent-name", "id_conf": 0.97, "kind": "text_field", "role_raw_uia": "Edit", "name_norm": "client name", "name_source": "labeled_by", "name_confidence": "medium", "value_policy": "available", "first_seq": 20, "last_seq": 24, "bounds_local": [24, 144, 300, 42], "state": {"enabled": true, "offscreen": false, "value_present": true}, "actions_present": ["value_set"], "capabilities": [], "seen_in_scope": true, "freshness": {"observed_at_monotonic_ms": 11700, "ttl_ms": 2000, "read_ids": ["read-tree-1"]}, "evidence_class": "observed", "provenance": {"read_ids": ["read-tree-1"], "omission": "value display not in this draft example"}},
+    {"eid": "ent-code", "id_conf": 0.92, "kind": "password_field", "role_raw_uia": "Edit", "name_norm": "receipt access code", "name_source": "uia", "name_confidence": "medium", "value_policy": "masked", "first_seq": 21, "last_seq": 24, "bounds_local": [354, 144, 300, 42], "state": {"enabled": true, "offscreen": false}, "state_unknown": ["value_present", "selected"], "actions_present": [], "capabilities": [], "seen_in_scope": true, "freshness": {"observed_at_monotonic_ms": 11700, "ttl_ms": 2000, "read_ids": ["read-tree-1"]}, "evidence_class": "observed", "provenance": {"read_ids": ["read-tree-1"], "redaction": "value policy applied before view"}},
+    {"eid": "ent-preview", "id_conf": 0.69, "kind": "button", "role_raw_uia": "Button", "name_norm": "preview", "name_source": "label", "name_confidence": "medium", "value_policy": "absent", "first_seq": 22, "last_seq": 24, "bounds_local": [510, 212, 140, 44], "state": {"enabled": null, "offscreen": false}, "state_unknown": ["enabled", "toggle_state"], "actions_present": ["invoke"], "capabilities": ["c-preview"], "seen_in_scope": true, "freshness": {"observed_at_monotonic_ms": 11700, "ttl_ms": 2000, "read_ids": ["read-tree-1"]}, "evidence_class": "observed", "provenance": {"read_ids": ["read-tree-1"], "hypothesis": "probable re-render match; provisional id_conf"}}
+  ],
+  "capabilities": [
+    {"id": "c-editor", "owner_eid": "ent-editor", "action": "read", "availability": "observed", "source": "uia-fragment", "supported_scope": "editor.top-level", "authorization": "not_granted"},
+    {"id": "c-save", "owner_eid": "ent-save", "action": "invoke", "availability": "observed", "source": "uia-pattern", "supported_scope": "editor-window-synthetic", "authorization": "not_granted"},
+    {"id": "c-preview", "owner_eid": "ent-preview", "action": "invoke", "availability": "unknown", "source": "role-only-observation", "supported_scope": "editor-window-synthetic", "authorization": "not_granted"},
+    {"id": "c-export-unknown", "owner_eid": "ent-editor", "action": "invoke", "availability": "unknown", "source": "inference-only", "supported_scope": "editor-window-synthetic", "authorization": "not_granted"}
+  ],
+  "deltas": [
+    {"seq": 24, "base_view_id": "synthetic-v2-view-0000", "type": "moved", "eid": "ent-save", "before": [730, 8, 120, 42], "after": [730, 12, 120, 42], "evidence_class": "observed", "stale": false},
+    {"seq": 24, "base_view_id": "synthetic-v2-view-0000", "type": "value_changed", "eid": "ent-code", "before": "present", "after": "masked", "evidence_class": "unknown", "stale": false},
+    {"seq": 24, "base_view_id": "synthetic-v2-view-0000", "type": "maybe_gone", "eid": "ent-old-menu", "reason": "omitted by bounded task projection, not full observation", "evidence_class": "unknown", "stale": false}
+  ],
+  "unknowns": [
+    {"id": "u1", "node_or_area": "ent-code", "what": "Masked field value and selection state are not observed in the view.", "evidence_class": "unknown", "reason": "password or hidden value cannot be collected for this use", "freshness": {"at_monotonic_ms": 12000, "ttl_ms": 1200}, "suggested_probe": {"kind": "non_value_state_inspection", "scope": "ent-code.state.selected", "expected_information": "May distinguish selection if exposed by permitted metadata; does not read a value.", "estimated_cost": "unmeasured"}},
+    {"id": "u2", "node_or_area": "ent-preview", "what": "Whether the control is enabled or supports invocation reliably.", "evidence_class": "unknown", "reason": "Pattern and enabled property not obtained.", "freshness": {"at_monotonic_ms": 12000, "ttl_ms": 1200}, "suggested_probe": {"kind": "fresh_authorized_read", "scope": "editor-tree.enabled-and-patterns", "expected_information": "Separates unavailable metadata from disabled control.", "estimated_cost": "unmeasured"}},
+    {"id": "u3", "node_or_area": "region[24,330,450,130]", "what": "Inner status/result content was not fully enumerated.", "evidence_class": "unknown", "reason": "Coverage truncated by budget.", "freshness": {"at_monotonic_ms": 12000, "ttl_ms": 1200}, "suggested_probe": {"kind": "store.region_read", "scope": "frame[24,330,450,130]", "expected_information": "May resolve content included in authorized lossless capture, subject to current-source freshness and retention.", "estimated_cost": "unmeasured"}},
+    {"id": "u4", "node_or_area": "editor.export_ready", "what": "Whether the synthetic document is saved and ready for export.", "evidence_class": "inferred", "reason": "Foreground tree/projection and inferred model cannot replace independent Post.", "freshness": {"at_monotonic_ms": 12000, "ttl_ms": 1200}, "suggested_probe": {"kind": "local_read_only_postcheck", "scope": "owned synthetic document fixture only", "expected_information": "Distinguishes stored ready state from stale or incomplete view.", "estimated_cost": "unmeasured"}}
+  ],
+  "example_review_notes": ["Masked value intent shown via value_changed presence-state only, not actual text.", "Freshness timestamps are deliberate mock numbers.", "Seen_in_scope is presentation metadata, not evidence of an irreversibly settled identity."]
+}
