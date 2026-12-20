@@ -1,0 +1,20 @@
+{
+  "links": {
+    "AV-SCREEN-SHELL-SPEC-R0.md": true,
+    "../../lab/tasks/T-613-evidence/sample.jsonl": true,
+    "../../lab/tasks/T-613-evidence/screen.md": true,
+    "../../lab/tasks/T-613-evidence/demo.log": true,
+    "../../lab/tasks/T-613-evidence/state.png": true,
+    "../../../herness-lab/ops/OWNER-SCREEN-SHELL.md": true,
+    "../../lab/tasks/T-613-evidence/test-bounded.log": true
+  },
+  "tests": "12 pass, 2 explicit skips; mock mirror only",
+  "files": {
+    "tools/av_screen_shell_mock.py": "1f1339b6b1d8819dad3796b04e8103cb9a5c50935bcf6ef0e5804ca0255d4c23",
+    "tests/test_av_screen_shell_mock.py": "fed1c28b2c669ebf62bc1f491efdbd30fd186dfe62caee708e21cbd7518c8a2b",
+    "lab/tasks/T-613-evidence/sample.jsonl": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b",
+    "lab/tasks/T-613-evidence/screen.md": "f6575293e5d072cfbbd4011429846604853b5bdd8529dcf278a8efbc45b083d4",
+    "lab/tasks/T-613-evidence/state.png": "09a95ae3352615b62d7afe3533782cdc666b91122e061f421bfee273b7f22883"
+  },
+  "verdict": "PARTIAL"
+}
