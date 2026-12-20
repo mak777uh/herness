@@ -1,0 +1,15 @@
+{
+  "task": "T-520",
+  "date": "2026-12-20",
+  "tests": "10/10 OK",
+  "allowed_ok": true,
+  "host_not_allowed_code": "host-not-allowed",
+  "capability_denied_code": "capability-denied",
+  "injection_unsafe": true,
+  "sha256": {
+    "core/web_search_facade.py": "4a068856f84d16588c12a3aee83d8aaae639103de6098a1e09a63e787765c62c",
+    "tests/test_t520_web_search_facade.py": "fb3c8699f08aece72bfb5868664e9741f4e355655a3c2eb3f90c276ee711e624",
+    "lab/tasks/T-520-evidence/unittest-t520.log": "432ebec6fdb37cc06de2aa0073c60be753b113fba8263a798866b3502d82f606",
+    "lab/tasks/T-520-evidence/sample-facade.json": "fdcf791d035965c398f6f7084b819433f975811382ed41a9bbdcda5311e82b65"
+  }
+}

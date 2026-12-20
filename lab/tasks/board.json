@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:16:19Z",
+"updated_at": "2026-12-20T00:17:40Z",
 "tasks": [
 {
 "id": "T-201",
@@ -11722,26 +11722,76 @@
 "kind": "fix",
 "goal": "From T-487..T-491 PARTIAL slices: create pure integration facade in core/web_search_facade.py: search_or_fetch(url, agent_id, task_id, capability=\"network.fetch\", backend=fake/HttpFetchBackend) applying NetworkBridge(policy allowlist+capability_check), web_privacy.scrub_query, web_result_normalize.normalize_results, web_content_extract.extract, web_egress_policy check_url_hop; deterministic fake tests covering allowed fetch/blocked/disallowed host/injection data_only; no live network/secrets; do not change ToolRouter/runtime defaults.",
 "acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 4,
 "cost": "M",
 "tie": 930,
 "created_at": "2026-12-20T00:15:25Z",
 "claimed_at": "2026-12-20T00:15:26Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:17:40Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "tests/test_t520_web_search_facade.py: 10/10 OK (allowed fetch ok + extract + normalize; disallowed host refused before backend; default empty allowlist refused; capability network.write/capability_check denied; scheme/credentials refused typed; private IP literal blocked-ip even if allowlisted; privacy percent-encoded scrub before backend; injection data_only unsafe+injection_hits+email masked; backend-error/not_found; bad-url; reused bridge)",
+"rc": 0,
+"sha256": "432ebec6fdb37cc06de2aa0073c60be753b113fba8263a798866b3502d82f606"
+},
+{
+"kind": "command",
+"ref": "sample facade: allowed ok=True backend=fake; host_not_allowed; capability_denied; injection unsafe true data_only",
+"rc": 0,
+"sha256": "fdcf791d035965c398f6f7084b819433f975811382ed41a9bbdcda5311e82b65"
+},
+{
+"kind": "file",
+"ref": "core/web_search_facade.py",
+"sha256": "4a068856f84d16588c12a3aee83d8aaae639103de6098a1e09a63e787765c62c"
+},
+{
+"kind": "file",
+"ref": "tests/test_t520_web_search_facade.py",
+"sha256": "fb3c8699f08aece72bfb5868664e9741f4e355655a3c2eb3f90c276ee711e624"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-520-evidence/unittest-t520.log",
+"sha256": "432ebec6fdb37cc06de2aa0073c60be753b113fba8263a798866b3502d82f606"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-520-evidence/sample-facade.json",
+"sha256": "fdcf791d035965c398f6f7084b819433f975811382ed41a9bbdcda5311e82b65"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-520-evidence/summary.json",
+"sha256": "0b749757bcf289db1a260c30be62b0ef5e7c6a69c59cac8ff91dd19255aeef3a"
+},
+{
+"kind": "file",
+"ref": "lab/reports/T-520-EXECUTOR.md",
+"sha256": "37375bfb8e4f5c6caf4183557b935deb974b580e8fc97ee8ac7fe975524a374f"
+}
+],
+"limitations": "Read-only facade not wired into ToolRouter/runtime defaults; default backend is offline FakeFetchBackend (no network); HttpFetchBackend only if caller passes explicitly; content_type/redirects not modeled (html assumed); private IP literal check lives in facade because web_egress_policy check_ip is not applied by check_url_hop when allowlisted; no live network/secrets.",
+"reason": "Implemented core/web_search_facade.py search_or_fetch: privacy scrub (incl percent-encoded query, credentials preserved for egress refusal) -> egress check_url_hop -> NetworkBridge allowlist+capability_check -> injected backend -> web_content_extract extract -> privacy scrub text/title -> sanitize snippet/injection metadata/normalize_results; data_only typed dict; 10/10 offline fake-backend tests.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Backend helper; no UI",
-"revision": 1
+"ui_note": "Pure Python facade only; no UI change.",
+"agent_impact": "yes",
+"agent_note": "Agent-facing web-search facade contract (herness.web-search-facade.v1): search_or_fetch url -> privacy scrub -> egress policy -> NetworkBridge allowlist+capability_check -> injected backend -> extract/normalize/injection metadata, data_only typed result; offline fake backend; not wired to ToolRouter.",
+"agent_evidence": [
+"core/web_search_facade.py search_or_fetch/FakeFetchBackend",
+"tests/test_t520_web_search_facade.py 10/10: allowed fetch+extract+normalize; blocked host/scheme/credentials/blocked-ip/capability denied before backend; injection data_only unsafe + email masked",
+"lab/tasks/T-520-evidence/sample-facade.json"
+],
+"revision": 2
 },
 {
 "id": "T-521",
@@ -11749,13 +11799,87 @@
 "kind": "fix",
 "goal": "From T-484 PARTIAL: add opt-in CLI bin/network_bridge_cli.py wrapping core/network_bridge.py with explicit --allow-host exact hosts, --url, --agent-id, --task-id, --capability network.fetch, --max-bytes, default refuse network unless --allow-live AND HERNESS_WEB_SMOKE=1; --json; deterministic tests (in-process fake fetcher via env? use --stub-json input file) and no socket attempt in tests; docs; no runtime wiring.",
 "acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 930,
 "created_at": "2026-12-20T00:15:25Z",
 "claimed_at": "2026-12-20T00:15:26Z",
+"finished_at": "2026-12-20T00:17:22Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-521-evidence/unittest.log",
+"rc": 0,
+"sha256": "61ab5bc0426ab585cc7a6af13f76caa5cbc95d1022a827587a4744dbe9bf84f1"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-521-evidence/bridge-regression.log",
+"rc": 0,
+"sha256": "d1dbdfaea6ed7dad0132e293731930330c0675fcf5d08f13714c1345e2771213"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-521-evidence/default-refusal.log",
+"rc": 2,
+"sha256": "acaa1002b72a6a57a386d6a3de7f9f868c4641d8eaf3bb762331fffefb6731a9"
+},
+{
+"kind": "file",
+"ref": "bin/network_bridge_cli.py",
+"sha256": "adb4ce19c43e60976a8118dba8c0e92e92b13122bd81cae947b035d5589795a2"
+},
+{
+"kind": "file",
+"ref": "tests/test_network_bridge_cli.py",
+"sha256": "8044c56f77231cedcd3e0c9332993904af4acb6630c8c18636ae658eca44709d"
+},
+{
+"kind": "file",
+"ref": "docs/NETWORK-BRIDGE-CLI.md",
+"sha256": "4d346c658251f8d614624253cf68d14632309337a3b9554388eefb3c95ce2bd4"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-521-EXECUTOR.md",
+"sha256": "e24588edf6601cfa7c07ed5658c78eee942d2b4b8f109689990ed71efc29c335"
+}
+],
+"limitations": "No live network attempted, no runtime wiring, no OPAQUE fixture credential auth, no LeaseTable capability checker, no retry or egress modifications.",
+"reason": "Bounded explicit CLI wrapper: default live refusal before bridge construction; both allow-live and HERNESS_WEB_SMOKE required; stub adapter offline and fail closed; real bridge policy retained. 7/7 new CLI tests + 9/9 core bridge regressions pass.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"agent_impact": "yes",
+"agent_note": "CLI surface for agent tooling: opt-in network fetch bridge; no change to permission or live default.",
+"agent_evidence": [
+"contract/docs NETWORK-BRIDGE-CLI.md: explicit flags, JSON, default denial",
+"positive: tests.test_network_bridge_cli 7/7 PASS; bridge regression 9/9 PASS",
+"negative: default/one-gate-refused rc2 no bridge; bad fixture/backend/http-patch negative tests",
+"schema: unchanged core network bridge schema; CLI JSON only"
+],
+"revision": 2
+},
+{
+"id": "T-522",
+"title": "P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests",
+"kind": "fix",
+"goal": "From T-485/T-474: pure session state machine over core/browser_owner/adapter semantics: states idle/observing/navigating/awaiting_owner/interacting/revoked/exhausted; requires capability lease per action, records audit events (action, agent, op_id, digest), refuses eval/upload/network capture/cookie access, TTL/revoke transitions; deterministic temp tests; no real browser.",
+"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 930,
+"created_at": "2026-12-20T00:15:25Z",
+"claimed_at": "2026-12-20T00:17:23Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -11769,32 +11893,6 @@
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
 "revision": 1
-},
-{
-"id": "T-522",
-"title": "P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests",
-"kind": "fix",
-"goal": "From T-485/T-474: pure session state machine over core/browser_owner/adapter semantics: states idle/observing/navigating/awaiting_owner/interacting/revoked/exhausted; requires capability lease per action, records audit events (action, agent, op_id, digest), refuses eval/upload/network capture/cookie access, TTL/revoke transitions; deterministic temp tests; no real browser.",
-"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
-"status": "open",
-"owner": null,
-"impact": 4,
-"cost": "M",
-"tie": 930,
-"created_at": "2026-12-20T00:15:25Z",
-"claimed_at": null,
-"finished_at": null,
-"prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
-"question": null,
-"controls": null,
-"trace_id": null,
-"blocked_by": [],
-"ui_impact": "no",
-"ui_note": "Backend helper; no UI"
 },
 {
 "id": "T-523",

@@ -1,0 +1,12 @@
+test_allow_live_env_gate_hits_only_injected_backend (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_allow_live_env_gate_hits_only_injected_backend) ... ok
+test_bad_stub_missing_url_truncated_error (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_bad_stub_missing_url_truncated_error) ... ok
+test_capability_identity_and_url_fail_closed (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_capability_identity_and_url_fail_closed) ... ok
+test_defaults_refused_before_bridge (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_defaults_refused_before_bridge) ... ok
+test_fixture_offline_exact_host_and_no_network (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_fixture_offline_exact_host_and_no_network) ... ok
+test_machine_readable_stdout_and_refusal_stderr (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_machine_readable_stdout_and_refusal_stderr) ... ok
+test_real_module_only_with_fake_fetcher_patch (tests.test_network_bridge_cli.NetworkBridgeCliTests.test_real_module_only_with_fake_fetcher_patch) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.097s
+
+OK

@@ -1,0 +1,14 @@
+test_allowed_fetch_returns_data_only (tests.test_t484_network_bridge.T484Tests.test_allowed_fetch_returns_data_only) ... ok
+test_backend_error_typed (tests.test_t484_network_bridge.T484Tests.test_backend_error_typed) ... ok
+test_capability_checker_denies (tests.test_t484_network_bridge.T484Tests.test_capability_checker_denies) ... ok
+test_capability_required (tests.test_t484_network_bridge.T484Tests.test_capability_required) ... ok
+test_checker_exception_fails_closed (tests.test_t484_network_bridge.T484Tests.test_checker_exception_fails_closed) ... ok
+test_credentials_and_non_http_refused (tests.test_t484_network_bridge.T484Tests.test_credentials_and_non_http_refused) ... ok
+test_refuses_by_default (tests.test_t484_network_bridge.T484Tests.test_refuses_by_default) ... ok
+test_request_dict_and_max_bytes_clamped (tests.test_t484_network_bridge.T484Tests.test_request_dict_and_max_bytes_clamped) ... ok
+test_status_op_and_unknown_op (tests.test_t484_network_bridge.T484Tests.test_status_op_and_unknown_op) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.067s
+
+OK

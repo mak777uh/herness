@@ -1,0 +1,1 @@
+{"backend": "live-disabled", "data_only": true, "error": "live fetch requires --allow-live AND HERNESS_WEB_SMOKE=1", "error_kind": "live-disabled", "kind": "refused", "ok": false}

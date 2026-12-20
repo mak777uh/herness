@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "ui_impact": "no",
+  "ui_note": "Pure Python facade only; no UI change.",
+  "agent_impact": "yes",
+  "agent_note": "Agent-facing web-search facade contract (herness.web-search-facade.v1): search_or_fetch url -> privacy scrub -> egress policy -> NetworkBridge allowlist+capability_check -> injected backend -> extract/normalize/injection metadata, data_only typed result; offline fake backend; not wired to ToolRouter.",
+  "agent_evidence": [
+    "core/web_search_facade.py search_or_fetch/FakeFetchBackend",
+    "tests/test_t520_web_search_facade.py 10/10: allowed fetch+extract+normalize; blocked host/scheme/credentials/blocked-ip/capability denied before backend; injection data_only unsafe + email masked",
+    "lab/tasks/T-520-evidence/sample-facade.json"
+  ],
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_t520_web_search_facade.py: 10/10 OK (allowed fetch ok + extract + normalize; disallowed host refused before backend; default empty allowlist refused; capability network.write/capability_check denied; scheme/credentials refused typed; private IP literal blocked-ip even if allowlisted; privacy percent-encoded scrub before backend; injection data_only unsafe+injection_hits+email masked; backend-error/not_found; bad-url; reused bridge)",
+      "rc": 0,
+      "sha256": "432ebec6fdb37cc06de2aa0073c60be753b113fba8263a798866b3502d82f606"
+    },
+    {
+      "kind": "command",
+      "ref": "sample facade: allowed ok=True backend=fake; host_not_allowed; capability_denied; injection unsafe true data_only",
+      "rc": 0,
+      "sha256": "fdcf791d035965c398f6f7084b819433f975811382ed41a9bbdcda5311e82b65"
+    },
+    {
+      "kind": "file",
+      "ref": "core/web_search_facade.py",
+      "sha256": "4a068856f84d16588c12a3aee83d8aaae639103de6098a1e09a63e787765c62c"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_t520_web_search_facade.py",
+      "sha256": "fb3c8699f08aece72bfb5868664e9741f4e355655a3c2eb3f90c276ee711e624"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-520-evidence/unittest-t520.log",
+      "sha256": "432ebec6fdb37cc06de2aa0073c60be753b113fba8263a798866b3502d82f606"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-520-evidence/sample-facade.json",
+      "sha256": "fdcf791d035965c398f6f7084b819433f975811382ed41a9bbdcda5311e82b65"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-520-evidence/summary.json",
+      "sha256": "0b749757bcf289db1a260c30be62b0ef5e7c6a69c59cac8ff91dd19255aeef3a"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/reports/T-520-EXECUTOR.md",
+      "sha256": "37375bfb8e4f5c6caf4183557b935deb974b580e8fc97ee8ac7fe975524a374f"
+    }
+  ],
+  "limitations": "Read-only facade not wired into ToolRouter/runtime defaults; default backend is offline FakeFetchBackend (no network); HttpFetchBackend only if caller passes explicitly; content_type/redirects not modeled (html assumed); private IP literal check lives in facade because web_egress_policy check_ip is not applied by check_url_hop when allowlisted; no live network/secrets.",
+  "reason": "Implemented core/web_search_facade.py search_or_fetch: privacy scrub (incl percent-encoded query, credentials preserved for egress refusal) -> egress check_url_hop -> NetworkBridge allowlist+capability_check -> injected backend -> web_content_extract extract -> privacy scrub text/title -> sanitize snippet/injection metadata/normalize_results; data_only typed dict; 10/10 offline fake-backend tests."
+}

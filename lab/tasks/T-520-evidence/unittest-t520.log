@@ -1,0 +1,15 @@
+test_allowed_fetch_ok_and_extract (__main__.FacadeTests.test_allowed_fetch_ok_and_extract) ... ok
+test_backend_error_typed (__main__.FacadeTests.test_backend_error_typed) ... ok
+test_bad_input (__main__.FacadeTests.test_bad_input) ... ok
+test_blocked_scheme_and_credentials (__main__.FacadeTests.test_blocked_scheme_and_credentials) ... ok
+test_capability_check_denied_and_other_capability (__main__.FacadeTests.test_capability_check_denied_and_other_capability) ... ok
+test_disallowed_host_refused_before_backend (__main__.FacadeTests.test_disallowed_host_refused_before_backend) ... ok
+test_existing_bridge_reused (__main__.FacadeTests.test_existing_bridge_reused) ... ok
+test_host_not_allowed_default_empty (__main__.FacadeTests.test_host_not_allowed_default_empty) ... ok
+test_injection_text_data_only (__main__.FacadeTests.test_injection_text_data_only) ... ok
+test_privacy_scrubbed_before_backend (__main__.FacadeTests.test_privacy_scrubbed_before_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.121s
+
+OK
