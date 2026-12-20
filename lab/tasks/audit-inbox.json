@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T13:15:33Z",
+  "generated_at": "2026-12-20T02:15:56Z",
   "files": [
     {
       "id": "EXT-052179376e94",
@@ -7,6 +7,34 @@
       "name": "AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
       "bytes": 946279,
       "sha256": "052179376e94f680a9012cb83884c465232b5a21a9248d74fb740ea5dfb6e448"
+    },
+    {
+      "id": "EXT-1edbe32b0841",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md",
+      "name": "AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md",
+      "bytes": 107368,
+      "sha256": "1edbe32b0841acf9b789b2fab6fc4c08960f10a69bd709ded6920d0ebca8eb8c"
+    },
+    {
+      "id": "EXT-f3ec573568b5",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md",
+      "name": "AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md",
+      "bytes": 29685,
+      "sha256": "f3ec573568b56aa028b6f3b252182c86f5b37127c5552918f1a4eeb0330cc86b"
+    },
+    {
+      "id": "EXT-b0dfecc74712",
+      "ref": "docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md",
+      "name": "HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md",
+      "bytes": 85369,
+      "sha256": "b0dfecc7471288262e5abbcf9bb1f6c3364257cb749874abaa32a6db023b177d"
+    },
+    {
+      "id": "EXT-5f3f3ac75c63",
+      "ref": "docs/external-audits/HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md",
+      "name": "HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md",
+      "bytes": 114980,
+      "sha256": "5f3f3ac75c63a685ddc33e016fbb15eedcc6abf902d2a4f6be2be363a427c925"
     },
     {
       "id": "EXT-60bef4d1e7c8",
@@ -18,12 +46,36 @@
   ],
   "added": [
     {
-      "task_id": "T-437",
-      "id": "EXT-052179376e94",
-      "ref": "docs/external-audits/AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
-      "name": "AUDIT-FUTURE-PLANS-2026-12-19-HERNESS.md",
-      "bytes": 946279,
-      "sha256": "052179376e94f680a9012cb83884c465232b5a21a9248d74fb740ea5dfb6e448"
+      "task_id": "T-582",
+      "id": "EXT-1edbe32b0841",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md",
+      "name": "AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md",
+      "bytes": 107368,
+      "sha256": "1edbe32b0841acf9b789b2fab6fc4c08960f10a69bd709ded6920d0ebca8eb8c"
+    },
+    {
+      "task_id": "T-583",
+      "id": "EXT-f3ec573568b5",
+      "ref": "docs/external-audits/AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md",
+      "name": "AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md",
+      "bytes": 29685,
+      "sha256": "f3ec573568b56aa028b6f3b252182c86f5b37127c5552918f1a4eeb0330cc86b"
+    },
+    {
+      "task_id": "T-584",
+      "id": "EXT-b0dfecc74712",
+      "ref": "docs/external-audits/HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md",
+      "name": "HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md",
+      "bytes": 85369,
+      "sha256": "b0dfecc7471288262e5abbcf9bb1f6c3364257cb749874abaa32a6db023b177d"
+    },
+    {
+      "task_id": "T-585",
+      "id": "EXT-5f3f3ac75c63",
+      "ref": "docs/external-audits/HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md",
+      "name": "HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md",
+      "bytes": 114980,
+      "sha256": "5f3f3ac75c63a685ddc33e016fbb15eedcc6abf902d2a4f6be2be363a427c925"
     }
   ],
   "errors": []

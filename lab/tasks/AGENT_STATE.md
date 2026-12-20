@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T02:11:53Z`; задач: 271; open: 0; active: 2; blocked: 63; done: 206; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T02:17:20Z`; задач: 279; open: 0; active: 4; blocked: 63; done: 212; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -9,7 +9,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
-- `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged (owner: executor-code)
+- `T-578` — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL (owner: executor-ui)
+- `T-580` — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER (owner: executor-research)
+- `T-581` — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md (owner: executor-research)
 
 ## Вопросы, требующие ответа
 

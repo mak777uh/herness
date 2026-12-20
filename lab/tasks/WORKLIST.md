@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:11:53Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T02:17:20Z`.
 
 ## Сводка
-- всего задач: 271
-- open: 0; active: 2; blocked: 63; done: 206
+- всего задач: 279
+- open: 0; active: 4; blocked: 63; done: 212
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -19,7 +19,9 @@
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-557` — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged · owner: executor-code · status: claimed
+- `T-578` — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL · owner: executor-ui · status: claimed
+- `T-580` — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER · owner: executor-research · status: claimed
+- `T-581` — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md · owner: executor-research · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -152,6 +154,12 @@
 
 ## Закрытые (последние)
 
+- `T-585` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-NETWORK-SEARCH-EXTERNAL-AUDIT-2026-12-19.md — read, triage, tasks
+- `T-584` — N-A · 2026-12-20T02:17:20Z — External audit intake: HERNESS-EONP-ARCHITECTURE-AUDIT-2026-12-19.md — read, triage, tasks
+- `T-583` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-TOOL-ARCHITECTURE-20261220.md — read, triage, tasks
+- `T-582` — N-A · 2026-12-20T02:17:20Z — External audit intake: AUDIT-NETWORK-SEARCH-OPEN-QUESTIONS-20261220.md — read, triage, tasks
+- `T-557` — PASS · 2026-12-20T02:16:19Z — CODE-QUALITY (P2): pure result.json verifier core/task_result_verifier.py — evidence/sha/rc/verdict checks; tie 820 unchanged
+- `T-579` — PASS · 2026-12-20T02:14:29Z — AV-FINISH-GATE (P1 code): integrated R3 pass CLI — CSV->XLSX temp fixture through Independent Finish Gate receipts + negative tamper controls
 - `T-577` — PARTIAL · 2026-12-20T02:11:53Z — AV-E2E (P2 code): end-to-end reproducible read→act→verify pass in temp (UIA or fallback) — single scenario with screenshot/json evidence and honest limits
 - `T-574` — PARTIAL · 2026-12-20T02:11:22Z — AV-IDENTITY (P1 code): harden identity tracking — fix greedy/twins swap and add IDF1/ID-switch planted metrics (H-AV2), from AV-0 v2 baseline
 - `T-575` — PASS · 2026-12-20T01:59:20Z — AV-VOI (P1 code): epistemic receipt + static VOI probe planner over unknown areas — suggest_probe priced (uia_refresh/grid/ocr/vision) with expected_gain heuristic; tests
@@ -166,12 +174,6 @@
 - `T-561` — PARTIAL · 2026-12-20T01:34:01Z — AV-1 (P1 Windows adapter): real UIA capture on temp fixture window — CacheRequest+FindAll via vtable, verify control_type IDs against SDK; complete from PARTIAL
 - `T-563` — PASS · 2026-12-20T01:33:09Z — P2 research: NEXUS agent-view v2 mock-first contract review — docs/nexus/AGENT-VIEW-V2-DRAFT.md minimal fields from NEXUS-02 sketch (role_raw_uia/name_source+confidence/state_unknown/bounds_space/freshness/provenance/UnknownItem) + synthetic JSON examples; no live runtime changes
 - `T-569` — PASS · 2026-12-20T01:31:26Z — AV-R3-PLAIN-RU (P2 docs, executor-ui): plain Russian update for outcome-first direction (AGENT-VIEW-R3-PLAIN-RU.md)
-- `T-562` — PARTIAL · 2026-12-20T01:31:04Z — AGENT-VIEW AV-4 (P1 research): independent negative controls + payload/speed measurement vs PNG on temp window + acceptance checklist
-- `T-565` — PASS · 2026-12-20T01:29:55Z — P2 docs: Russian AGENT-VIEW README pointer — short plain-language section in docs/nexus/AGENT-VIEW-PLAIN-RU.md index and README link candidate check; verify links and readme guards; docs only no code
-- `T-560` — PASS · 2026-12-20T01:28:12Z — AGENT-VIEW AV-0 (P1 code): herness.agent-view.v1 schema + canonical JSON + stable node ids + diff + query + fixtures (pure stdlib, no Win32)
-- `T-564` — PARTIAL · 2026-12-20T01:24:04Z — P2 docs: plain-language AGENT-VIEW developer explainer (docs/nexus/AGENT-VIEW-PLAIN-RU.md) — owner request for novices; synthetic JSON example; how to read fields; no UI code
-- `T-559` — PARTIAL · 2026-12-20T01:21:20Z — P2 ui: docs-only UI convention note — readiness details panel + narrow top chip affordance summary for designers/novice (herness-ui-rs/src/app.rs existing text); link T-547/T-548/T-549 evidence; no code change/deploy
-- `T-558` — PASS · 2026-12-20T01:20:21Z — P2 research: NEXUS-02 design-only sketch — next-step UIA-first scene uncertainty protocol and open questions; docs/nexus/NEXUS-02-SKETCH.md; no live execution
 
 ## Stuck-guard
 
