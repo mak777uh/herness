@@ -1,0 +1,15 @@
+{
+  "links": 20,
+  "all_relative_links_exist": true,
+  "history_preserved": true,
+  "T605": "12 cases, 180 ROI + 180 baseline, 30 ROI jobs/case; recorded RAW JSON",
+  "T606": "own synthetic native WinForms 3 OCR each, recorded summary 2x2 variants + client capture; raw-clip includes title/frame vs native-app scope excludes",
+  "T606_600x178_total_OCR": 9,
+  "T606_ROI_500x150_total_OCR": 12,
+  "T606_ROI_CER_raw_whole_output": {
+    "label": 1.7407407407407407,
+    "edit": 1.3125,
+    "button": 17.5
+  },
+  "no_new_capture_or_OCR": true
+}
