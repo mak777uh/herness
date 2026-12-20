@@ -442,3 +442,21 @@ keep-infra (CDP-Chrome)/stale (тестовые Блокноты и пр.)/unkno
 только stale. Первый прогон: 5 окон → unknown=1 (task_app текущей
 сессии), keep-infra=1, stale=3 → закрыто 3/3. Десктоп теперь:
 Chrome (webapp+painter) + task_app + worker.
+
+## R2-17: point-адресация UIA-операций (x/y) (20.12.2026)
+
+Безымянные виджеты (Tk и пр.) раньше были недостижимы: find требует
+aid/name. Добавлен `_el_at_point` — живой элемент с наименьшим
+rect, содержащим screen-точку; ops `invoke/setvalue/toggle/focus`
+принимают `--x/--y` (fallback после aid/name). av_desktop API+CLI
+расширены.
+
+Проверка на task_app (Backup Settings): элемент под точкой
+(286,287) найден честно (rect [161,274,411,300], ct=50000 Button),
+`toggle` → FAIL «no TogglePattern» (у Tk Checkbutton его нет),
+`invoke` → EXECUTED но состояние чекбокса не изменилось
+(state-файл read-back: все False). Вывод: point-адресация работает
+механически, но Tk Checkbutton не отображает семантику в
+Invoke/Toggle — для Tk-контролов нужен реальный mouse-ввод
+(невозможен на hidden desktop) или Tk-специфичный доступ.
+КлассApps-ограничение зафиксировано.

@@ -236,21 +236,28 @@ class HiddenDesktop:
              match: str | None = None, hwnd: int | None = None) -> dict:
         return self.cmd("uia_find", aid=aid, name=name, match=match, hwnd=hwnd)
 
-    def invoke(self, aid=None, name=None, match=None, hwnd=None) -> dict:
-        return self.cmd("invoke", aid=aid, name=name, match=match, hwnd=hwnd)
+    def invoke(self, aid=None, name=None, match=None, hwnd=None,
+               x=None, y=None) -> dict:
+        return self.cmd("invoke", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y)
 
     def setvalue(self, text: str, aid=None, name=None, match=None,
-                 hwnd=None) -> dict:
+                 hwnd=None, x=None, y=None) -> dict:
         return self.cmd("setvalue", aid=aid, name=name, match=match,
-                        hwnd=hwnd, text=text)
+                        hwnd=hwnd, text=text, x=x, y=y)
 
-    def toggle(self, aid=None, name=None, match=None, hwnd=None) -> dict:
-        return self.cmd("toggle", aid=aid, name=name, match=match, hwnd=hwnd)
+    def toggle(self, aid=None, name=None, match=None, hwnd=None,
+               x=None, y=None) -> dict:
+        return self.cmd("toggle", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y)
 
-    def focus(self, aid=None, name=None, match=None, hwnd=None) -> dict:
+    def focus(self, aid=None, name=None, match=None, hwnd=None,
+              x=None, y=None) -> dict:
         """UIA SetFocus на элементе — нужен перед печатью в Tk/некоторые
-        контролы (клик != keyboard-focus, урок из visible-дemos)."""
-        return self.cmd("focus", aid=aid, name=name, match=match, hwnd=hwnd)
+        контролы (клик != keyboard-focus, урок из visible-дemos).
+        x/y — screen-точка для безымянных виджетов."""
+        return self.cmd("focus", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y)
 
     def type(self, text: str, aid=None, name=None, match=None,
              hwnd=None, enter: bool = False, cps: float = 40) -> dict:
@@ -400,6 +407,7 @@ def main(argv=None) -> int:
         p = sub.add_parser(op)
         p.add_argument("--aid"); p.add_argument("--name")
         p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+        p.add_argument("--x", type=float); p.add_argument("--y", type=float)
         p.add_argument("--text")
         p.add_argument("--enter", action="store_true")
         p.add_argument("--cps", type=float, default=40)
@@ -479,10 +487,11 @@ def main(argv=None) -> int:
                               hwnd=a.hwnd), js)
     if c == "setvalue":
         return _print(hd.setvalue(a.text or "", aid=a.aid, name=a.name,
-                                  match=a.match, hwnd=a.hwnd), js)
+                                  match=a.match, hwnd=a.hwnd,
+                                  x=a.x, y=a.y), js)
     if c in ("invoke", "toggle", "focus"):
         return _print(getattr(hd, c)(aid=a.aid, name=a.name, match=a.match,
-                                     hwnd=a.hwnd), js)
+                                     hwnd=a.hwnd, x=a.x, y=a.y), js)
     if c == "type":
         return _print(hd.type(a.text or "", aid=a.aid, name=a.name,
                               match=a.match, hwnd=a.hwnd,

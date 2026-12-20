@@ -143,6 +143,25 @@ def _find_el(items_root, uia, G, hwnd, aid=None, name=None):
                 pass
     return None
 
+def _el_at_point(uia, G, elw, sx, sy):
+    """Живой UIA-элемент под screen-точкой: наименьший прямоугольник,
+    содержащий точку. Для безымянных виджетов (Tk и пр.)."""
+    best = None
+    arr = elw.FindAll(G.TreeScope.TreeScope_Descendants,
+                      uia.CreateTrueCondition())
+    for i in range(arr.Length):
+        e = arr.GetElement(i)
+        try:
+            r = e.CurrentBoundingRectangle
+        except Exception:
+            continue
+        if r.left <= sx <= r.right and r.top <= sy <= r.bottom:
+            area = (r.right - r.left) * (r.bottom - r.top)
+            if best is None or area < best[0]:
+                best = (area, e)
+    return best[1] if best else None
+
+
 def _pattern(el, pid, iface):
     try:
         unk = el.GetCurrentPattern(pid)
@@ -534,6 +553,11 @@ def handle(cmd):
         if op in ("invoke", "setvalue", "toggle", "uia_find"):
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
                           name=cmd.get("name"))
+            if el is None and cmd.get("x") is not None \
+                    and cmd.get("y") is not None:
+                elw = uia.ElementFromHandle(int(w["hwnd"]))
+                el = _el_at_point(uia, G, elw,
+                                  float(cmd["x"]), float(cmd["y"]))
             if el is None:
                 return {"ok": False, "verdict": "UNKNOWN",
                         "error": "element not found",
@@ -584,6 +608,11 @@ def handle(cmd):
         if op == "focus":
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
                           name=cmd.get("name"))
+            if el is None and cmd.get("x") is not None \
+                    and cmd.get("y") is not None:
+                elw = uia.ElementFromHandle(int(w["hwnd"]))
+                el = _el_at_point(uia, G, elw,
+                                  float(cmd["x"]), float(cmd["y"]))
             if el is None:
                 return {"ok": False, "verdict": "UNKNOWN",
                         "error": "element not found",
