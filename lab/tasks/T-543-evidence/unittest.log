@@ -1,0 +1,27 @@
+test_append_creates_parent_and_roundtrips_records (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_creates_parent_and_roundtrips_records) ... ok
+test_append_refuses_crlf_suffix_without_newline_lf (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_crlf_suffix_without_newline_lf) ... ok
+test_append_refuses_torn_tail_without_rewriting (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_torn_tail_without_rewriting) ... ok
+test_append_refuses_unterminated_valid_json_and_single_torn_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_unterminated_valid_json_and_single_torn_file) ... ok
+test_directory_and_invalid_constructor_refused (tests.test_jsonl_atomic.AtomicJsonlTests.test_directory_and_invalid_constructor_refused) ... ok
+test_empty_existing_file_accepts_append (tests.test_jsonl_atomic.AtomicJsonlTests.test_empty_existing_file_accepts_append) ... ok
+test_invalid_values_refused_file_not_created (tests.test_jsonl_atomic.AtomicJsonlTests.test_invalid_values_refused_file_not_created) ... ok
+test_lock_file_persists_and_nonempty (tests.test_jsonl_atomic.AtomicJsonlTests.test_lock_file_persists_and_nonempty) ... ok
+test_lock_serializes_critical_section_between_threads (tests.test_jsonl_atomic.AtomicJsonlTests.test_lock_serializes_critical_section_between_threads) ... ok
+test_max_line_bytes_enforced (tests.test_jsonl_atomic.AtomicJsonlTests.test_max_line_bytes_enforced) ... ok
+test_missing_file_reads_empty_without_creating (tests.test_jsonl_atomic.AtomicJsonlTests.test_missing_file_reads_empty_without_creating) ... ok
+test_newline_embedded_in_string_is_escaped_not_split (tests.test_jsonl_atomic.AtomicJsonlTests.test_newline_embedded_in_string_is_escaped_not_split) ... ok
+test_processes_appends_are_whole_lines_and_lossless (tests.test_jsonl_atomic.AtomicJsonlTests.test_processes_appends_are_whole_lines_and_lossless) ... ok
+test_read_skips_invalid_complete_lines_and_blank_lines (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_invalid_complete_lines_and_blank_lines) ... ok
+test_read_skips_torn_last_line_and_keeps_prior_records (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_last_line_and_keeps_prior_records) ... ok
+test_read_skips_torn_mid_utf8_char_tail (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_mid_utf8_char_tail) ... ok
+test_read_skips_torn_tail_even_when_huge (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_tail_even_when_huge) ... ok
+test_read_skips_unterminated_but_otherwise_valid_json_tail (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_unterminated_but_otherwise_valid_json_tail) ... ok
+test_threads_appends_are_whole_lines_and_lossless (tests.test_jsonl_atomic.AtomicJsonlTests.test_threads_appends_are_whole_lines_and_lossless) ... ok
+test_truncate_torn_tail_explicit_recovery_then_append_works (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_explicit_recovery_then_append_works) ... ok
+test_truncate_torn_tail_is_noop_on_clean_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_is_noop_on_clean_file) ... ok
+test_truncate_torn_tail_on_whole_unterminated_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_on_whole_unterminated_file) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 14.066s
+
+OK

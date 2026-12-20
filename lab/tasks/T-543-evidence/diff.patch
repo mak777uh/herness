@@ -1,0 +1,745 @@
+diff --git a/core/jsonl_atomic.py b/core/jsonl_atomic.py
+new file mode 100644
+index 00000000..f98a9342
+--- /dev/null
++++ b/core/jsonl_atomic.py
+@@ -0,0 +1,317 @@
++"""T-543: generic atomic JSONL append for logs with lock, fsync and torn-tail policy.
++
++Pure helper (stdlib only), no network, no runtime wiring. Pattern reused from
++core/web_cache.append: one serialized line per call, appended with O_APPEND under an
++OS-visible advisory lock held on ``<path>.lock`` while the target tail is checked,
++the line is written in one ``os.write`` and ``os.fsync`` is called on the target.
++
++Torn-tail policy:
++  * ``read_valid_lines`` reads existing records and *skips* an unterminated last
++    line (a torn tail) or the whole file if it ends mid-character; complete prior
++    lines are still returned. It is read-only and never repairs.
++  * ``append_line`` REFUSES (``TornTailError``) when an existing file does not end
++    with ``\\n``; anything non-newline-terminated is an ambiguous tail that must be
++    recovered explicitly so that a later append cannot fuse two records into one.
++  * ``truncate_torn_tail`` is the explicit opt-in recovery: under the same lock
++    it cuts the file back to the last ``\\n`` and fsyncs; returns removed byte
++    count. Never called implicitly; an unreadable target raises ``JsonlError``.
++
++Not a replacement for a journal hash chain or for fsyncing the parent directory:
++rename/create metadata durability is the filesystem's business. Advisory locks
++are mandatory across all writers of the same log; a writer that bypasses the lock
++is outside this helper's guarantee.
++"""
++from __future__ import annotations
++
++import contextlib
++import json
++import os
++from pathlib import Path
++import stat
++from typing import Any
++
++__all__ = [
++    "AtomicJsonl",
++    "JsonlError",
++    "TornTailError",
++    "DEFAULT_MAX_LINE_BYTES",
++]
++
++
++class JsonlError(ValueError):
++    """Invalid JSONL helper input or log state."""
++
++
++class TornTailError(JsonlError):
++    """Append refused: the existing file has an unterminated tail (torn write?)."""
++
++
++DEFAULT_MAX_LINE_BYTES = 1024 * 1024
++# On Windows this Python gives os.open fds text-mode newline translation unless
++# O_BINARY is set explicitly (a raw b"\n" becomes b"\r\n" on disk). All
++# file I/O here is byte-exact JSONL, so every os.open passes O_BINARY.
++O_BINARY = getattr(os, "O_BINARY", 0)
++
++
++def _ensure_parent(path: Path) -> None:
++    try:
++        path.parent.mkdir(parents=True, exist_ok=True)
++    except OSError as exc:
++        raise JsonlError(f"cannot create parent directory: {exc}") from exc
++
++
++
++def _read_exact(path: Path) -> bytes:
++    """Read raw bytes without newline translation; raise FileNotFoundError if absent."""
++    fd = os.open(str(path), os.O_RDONLY | O_BINARY)
++    try:
++        chunks = []
++        while True:
++            chunk = os.read(fd, 1 << 20)
++            if not chunk:
++                break
++            chunks.append(chunk)
++        return b"".join(chunks)
++    finally:
++        os.close(fd)
++
++
++def _ensure_binary(fd: int) -> None:
++    """Force byte-exact I/O on Windows CRT descriptors (O_BINARY is not always honoured)."""
++    if os.name == "nt":
++        import msvcrt
++        if hasattr(msvcrt, "setmode"):
++            msvcrt.setmode(fd, os.O_BINARY)
++
++
++@contextlib.contextmanager
++def _locked(path: Path):
++    """Advisory OS lock held on a sibling ``.lock`` file (never the log itself).
++
++    Windows: ``msvcrt.locking`` on one byte at offset 0 of a non-empty lock file;
++    POSIX: ``fcntl.flock`` exclusive. The lock file is created once, made
++    non-empty once, and never unlinked (unlinking would race with waiting
++    writers holding the old inode).
++    """
++    lock_path = path.with_name(path.name + ".lock")
++    _ensure_parent(lock_path)
++    try:
++        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR | O_BINARY, 0o600)
++    except OSError as exc:
++        raise JsonlError(f"cannot open lock file: {exc}") from exc
++    locked = False
++    try:
++        _ensure_binary(fd)
++        if os.name == "nt":
++            import msvcrt
++            if os.fstat(fd).st_size == 0:
++                os.write(fd, b"\0")
++            os.lseek(fd, 0, os.SEEK_SET)
++            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
++        else:
++            import fcntl
++            fcntl.flock(fd, fcntl.LOCK_EX)
++        locked = True
++        yield
++    finally:
++        try:
++            if locked:
++                if os.name == "nt":
++                    import msvcrt
++                    os.lseek(fd, 0, os.SEEK_SET)
++                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
++                else:
++                    import fcntl
++                    fcntl.flock(fd, fcntl.LOCK_UN)
++        finally:
++            os.close(fd)
++
++
++class AtomicJsonl:
++    """One JSON-object-per-line log with locked, fsynced, torn-tail-safe appends."""
++
++    def __init__(self, base: str | Path, *, max_line_bytes: int = DEFAULT_MAX_LINE_BYTES,
++                 encoding: str = "utf-8"):
++        if not isinstance(base, (str, Path)) or not str(base):
++            raise JsonlError("base must be a nonempty filesystem path")
++        if type(max_line_bytes) is not int or max_line_bytes < 1:
++            raise JsonlError("max_line_bytes must be a positive integer")
++        if not isinstance(encoding, str) or not encoding:
++            raise JsonlError("encoding must be a nonempty string")
++        self.base = Path(base)
++        self.max_line_bytes = max_line_bytes
++        self.encoding = encoding
++
++    # ---- path helpers -------------------------------------------------
++    @property
++    def lock_path(self) -> Path:
++        return self.base.with_name(self.base.name + ".lock")
++
++    def exists(self) -> bool:
++        return self.base.exists()
++
++    def _reject_non_regular(self) -> None:
++        if os.path.lexists(self.base) and (self.base.is_dir() or self.base.is_symlink()):
++            raise JsonlError("target must be a regular file")
++        if not self.base.exists():
++            return
++        try:
++            st = os.stat(self.base, follow_symlinks=False)
++        except OSError as exc:
++            raise JsonlError(f"cannot stat target: {exc}") from exc
++        if not stat.S_ISREG(st.st_mode):
++            raise JsonlError("target must be a regular file")
++
++    # ---- encoding -----------------------------------------------------
++    def encode(self, obj: Any) -> bytes:
++        """Canonical single-line JSON bytes with trailing newline; rejects non-JSON."""
++        try:
++            text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"),
++                              allow_nan=False, check_circular=True)
++        except (ValueError, TypeError, RecursionError) as exc:
++            raise JsonlError(f"value is not JSON-serializable: {exc}") from exc
++        if "\n" in text or "\r" in text:
++            # json.dumps escapes control characters in strings, so this is
++            # defensive only (e.g. a future indent/separator change).
++            raise JsonlError("serialized JSON must be a single line")
++        try:
++            data = (text + "\n").encode(self.encoding)
++        except UnicodeError as exc:
++            raise JsonlError(f"cannot encode as {self.encoding}: {exc}") from exc
++        if len(data) > self.max_line_bytes:
++            raise JsonlError("serialized line exceeds max_line_bytes")
++        return data
++
++    # ---- append -------------------------------------------------------
++    @staticmethod
++    def _tail_state(target: Path) -> str:
++        """Return 'missing' | 'empty' | 'ok' | 'torn' for the target's last byte."""
++        try:
++            with target.open("rb") as fh:
++                fh.seek(0, os.SEEK_END)
++                size = fh.tell()
++                if size == 0:
++                    return "empty"
++                fh.seek(-1, os.SEEK_END)
++                return "ok" if fh.read(1) == b"\n" else "torn"
++        except FileNotFoundError:
++            return "missing"
++        except OSError as exc:
++            raise JsonlError(f"cannot inspect target tail: {exc}") from exc
++
++    def append_line(self, obj: Any) -> Any:
++        """Append one JSON value as a line; returns ``obj`` like web_cache.append.
++
++        Raises TornTailError (without touching the file) if the existing file does
++        not end with a newline. Raises JsonlError for invalid input; the file is
++        not created when ``obj`` cannot be serialized.
++        """
++        line = self.encode(obj)
++        self._reject_non_regular()
++        with _locked(self.base):
++            self._reject_non_regular()
++            if self._tail_state(self.base) == "torn":
++                raise TornTailError("unterminated JSONL tail; refusing append (no rewrite)")
++            try:
++                fd = os.open(str(self.base), os.O_WRONLY | os.O_CREAT | os.O_APPEND | O_BINARY, 0o600)
++            except OSError as exc:
++                raise JsonlError(f"cannot open target for append: {exc}") from exc
++            try:
++                _ensure_binary(fd)
++                written = os.write(fd, line)
++                if written != len(line):
++                    raise OSError("short locked append write")
++                os.fsync(fd)
++            except OSError as exc:
++                raise JsonlError(f"append write/fsync failed: {exc}") from exc
++            finally:
++                os.close(fd)
++        return obj
++
++    # ---- read ---------------------------------------------------------
++    def read_valid_lines(self) -> list[Any]:
++        """Return JSON values of complete valid lines; skip torn tail/incomplete lines.
++
++        A line is complete only if it ends in ``\\n``. The unterminated tail is
++        never parsed (even if it happens to be valid JSON without a newline).
++        Invalid UTF-8 or invalid JSON complete lines inside the file are skipped
++        too, because a log may already contain foreign/corrupt lines; use
++        ``scan`` for accounting.
++        """
++        return self.scan()["records"]
++
++    def scan(self) -> dict:
++        """Read-only report: records, complete/invalid/torn accounting.
++
++        Keys: records (list of parsed JSON values), ok (count of parsed complete
++        lines), invalid (complete lines that were not valid JSON), torn_tail
++        (bool: file non-empty and not newline-terminated), torn_tail_bytes,
++        size, exists.
++        """
++        report = {"records": [], "ok": 0, "invalid": 0, "torn_tail": False,
++                  "torn_tail_bytes": 0, "size": 0, "exists": self.base.exists()}
++        if not report["exists"]:
++            return report
++        self._reject_non_regular()
++        try:
++            raw = _read_exact(self.base)
++        except OSError as exc:
++            raise JsonlError(f"cannot read target: {exc}") from exc
++        report["size"] = len(raw)
++        if raw and not raw.endswith(b"\n"):
++            report["torn_tail"] = True
++            report["torn_tail_bytes"] = len(raw) - (raw.rfind(b"\n") + 1)
++            raw = raw[: raw.rfind(b"\n") + 1]
++        for chunk in raw.split(b"\n"):
++            if not chunk.strip():
++                continue
++            try:
++                value = json.loads(chunk.decode(self.encoding))
++            except (UnicodeError, ValueError):
++                report["invalid"] += 1
++                continue
++            report["ok"] += 1
++            report["records"].append(value)
++        return report
++
++    # ---- explicit recovery -------------------------------------------
++    def truncate_torn_tail(self) -> int:
++        """Recovery: drop bytes after the last newline (or whole unterminated file).
++
++        Explicit opt-in only; returns the number of bytes removed (0 if the file
++        is missing/empty or already newline-terminated: no-op, no rewrite). Must
++        only be used when no other writer can be mid-append outside the lock;
++        with well-behaved writers the lock serializes this with appends.
++        """
++        self._reject_non_regular()
++        with _locked(self.base):
++            self._reject_non_regular()
++            state = self._tail_state(self.base)
++            if state in ("missing", "empty", "ok"):
++                return 0
++            try:
++                fd = os.open(str(self.base), os.O_RDWR | O_BINARY)
++            except OSError as exc:
++                raise JsonlError(f"cannot open target for recovery: {exc}") from exc
++            try:
++                _ensure_binary(fd)
++                size = os.lseek(fd, 0, os.SEEK_END)
++                pos = size
++                last_nl = -1
++                while pos > 0:
++                    step = min(65536, pos)
++                    pos -= step
++                    os.lseek(fd, pos, os.SEEK_SET)
++                    chunk = os.read(fd, step)
++                    idx = chunk.rfind(b"\n")
++                    if idx != -1:
++                        last_nl = pos + idx
++                        break
++                cut = last_nl + 1
++                os.ftruncate(fd, cut)
++                os.fsync(fd)
++            except OSError as exc:
++                raise JsonlError(f"torn-tail recovery failed: {exc}") from exc
++            finally:
++                os.close(fd)
++            return size - cut
+diff --git a/docs/JSONL-ATOMIC-R0.md b/docs/JSONL-ATOMIC-R0.md
+new file mode 100644
+index 00000000..67956187
+--- /dev/null
++++ b/docs/JSONL-ATOMIC-R0.md
+@@ -0,0 +1,72 @@
++# JSONL-ATOMIC-R0 — generic atomic JSONL append helper (T-543)
++
++`core/jsonl_atomic.py` is a pure stdlib helper for append-only JSONL logs. It is the
++generic twin of the `core/web_cache.append` / `read` pattern (lock → tail check →
++single `O_APPEND` write → `fsync`), without cache schema or TTL. No runtime wiring,
++no network, no wall-clock defaults.
++
++## API
++
++| Call | Behaviour |
++| --- | --- |
++| `AtomicJsonl(base)` | Target path `base`; optional `max_line_bytes` (default 1 MiB) and `encoding` (default utf-8). Constructor accepts str/Path only. |
++| `append_line(obj)` | Serializes one compact JSON line (ensure_ascii=False, NaN/Inf refused), takes the advisory lock on `<base>.lock`, refuses a non-newline-terminated tail, appends the line, fsyncs the file; returns `obj`. Parent directory created on first append. |
++| `read_valid_lines()` | Read-only: parses complete newline-terminated lines, returns valid JSON values; skips an unterminated last line (torn tail, even if parseable or ending mid-UTF-8), blank lines and invalid complete lines. Missing file → `[]` (no file created). |
++| `scan()` | `{records, ok, invalid, torn_tail, torn_tail_bytes, size, exists}` accounting. |
++| `truncate_torn_tail()` | Explicit opt-in recovery: under the same lock cuts back to the last `\n` (whole file if none), fsyncs, returns removed byte count; no-op returning 0 on missing/empty/clean files. Never called implicitly. |
++
++Errors: `JsonlError(ValueError)` for bad input/log state; `TornTailError(JsonlError)`
++when append is refused because the tail is unterminated. Invalid `obj` never creates
++or touches the file (serialization happens before the lock).
++
++## Torn-tail policy
++
++- A line is committed only when it ends with a newline. A writer that died mid-line
++  leaves an unterminated tail; `append_line` then refuses with `TornTailError` and does
++  not rewrite or truncate anything, because appending after a torn fragment would fuse
++  the fragment and the new record into one unparseable line.
++- `read_valid_lines` still returns the complete lines before the torn tail, so readers
++  do not lose history to one interrupted write.
++- Recovery is explicit: inspect `scan()["torn_tail"]`, call `truncate_torn_tail()` (a
++  no-op on a clean file) only after deciding the tail is garbage, then append again.
++- A torn *middle* line followed by a later writer's newline cannot be distinguished
++  from ordinary corruption by this helper; it is reported in `invalid` and skipped,
++  not repaired.
++
++## Locking and durability facts
++
++- Advisory lock: `msvcrt.locking(LK_LOCK)` on one byte of `<base>.lock` on Windows,
++  `fcntl.flock(LOCK_EX)` on POSIX. The lock file is created once and never unlinked
++  (no inode race); it persists next to the log.
++- On Windows this Python (3.13, Windows 11) was observed returning descriptors with
++  newline translation unless `O_BINARY`/`msvcrt.setmode(fd, O_BINARY)` is applied: a
++  raw `os.write(fd, b"a\n")` landed as `a\r\n` on disk. The helper therefore opens
++  every descriptor with `O_BINARY` **and** calls `setmode(fd, O_BINARY)` on
++  Windows, and reads bytes back with `os.read` rather than translated paths, so files
++  always end with a single `\n` byte.
++- `os.fsync` is called on the target fd after the write (and after an ftruncate in
++  recovery). Parent-directory fsync (directory entry durability) is not performed;
++  that matters for new-file creation crash semantics on some POSIX filesystems.
++- Writers that bypass the lock are outside the guarantee; the byte-level atomicity of
++  a single `O_APPEND` write on a local filesystem is assumed (true for local NTFS/ext4
++  appends within a lock, not for NFS).
++- `json.dumps` coerces non-string dict keys to strings (`{1: x}` → `{"1": x}`); the
++  helper does not reject that, callers needing strict keys validate before calling.
++- This is not a tamper-evident journal: an arbitrary rewrite passes. For that use
++  `core/journal_checkpoint.py` / `core/journal_anchor.py`.
++
++## Tests (offline, temp dirs only)
++
++`python -B -m unittest tests.test_jsonl_atomic -v` — 22 tests, rc0 (see
++`lab/tasks/T-543-evidence/unittest.log`): round-trip, missing/empty files, invalid
++values, size cap, embedded newlines, torn tails (fragment, parseable JSON without
++newline, mid-UTF-8, huge), refusal without rewrite, explicit recovery, 8 threads × 40
++records and 4 spawned processes × 30 records whole-line/lossless checks, lock
++serialization, lock-file persistence.
++
++## Limits
++
++Pure helper only: no runtime log is wired to it, no network or active root touched.
++Crash-durability semantics depend on the OS/filesystem flush behaviour; concurrency
++tests run on local temp storage only. POSIX `fcntl` branch is written per the
++`web_cache` pattern but not executed on this Windows host.
+diff --git a/lab/tasks/T-543-evidence/determinism.log b/lab/tasks/T-543-evidence/determinism.log
+new file mode 100644
+index 00000000..e44d486d
+--- /dev/null
++++ b/lab/tasks/T-543-evidence/determinism.log
+@@ -0,0 +1,20 @@
++[
++ {
++  "run": 1,
++  "rc": 0,
++  "tail": "OK",
++  "ran": "Ran 22 tests in 17.855s"
++ },
++ {
++  "run": 2,
++  "rc": 0,
++  "tail": "OK",
++  "ran": "Ran 22 tests in 17.799s"
++ },
++ {
++  "run": 3,
++  "rc": 0,
++  "tail": "OK",
++  "ran": "Ran 22 tests in 13.792s"
++ }
++]
+diff --git a/lab/tasks/T-543-evidence/unittest.log b/lab/tasks/T-543-evidence/unittest.log
+new file mode 100644
+index 00000000..bd4e01b4
+--- /dev/null
++++ b/lab/tasks/T-543-evidence/unittest.log
+@@ -0,0 +1,27 @@
++test_append_creates_parent_and_roundtrips_records (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_creates_parent_and_roundtrips_records) ... ok
++test_append_refuses_crlf_suffix_without_newline_lf (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_crlf_suffix_without_newline_lf) ... ok
++test_append_refuses_torn_tail_without_rewriting (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_torn_tail_without_rewriting) ... ok
++test_append_refuses_unterminated_valid_json_and_single_torn_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_append_refuses_unterminated_valid_json_and_single_torn_file) ... ok
++test_directory_and_invalid_constructor_refused (tests.test_jsonl_atomic.AtomicJsonlTests.test_directory_and_invalid_constructor_refused) ... ok
++test_empty_existing_file_accepts_append (tests.test_jsonl_atomic.AtomicJsonlTests.test_empty_existing_file_accepts_append) ... ok
++test_invalid_values_refused_file_not_created (tests.test_jsonl_atomic.AtomicJsonlTests.test_invalid_values_refused_file_not_created) ... ok
++test_lock_file_persists_and_nonempty (tests.test_jsonl_atomic.AtomicJsonlTests.test_lock_file_persists_and_nonempty) ... ok
++test_lock_serializes_critical_section_between_threads (tests.test_jsonl_atomic.AtomicJsonlTests.test_lock_serializes_critical_section_between_threads) ... ok
++test_max_line_bytes_enforced (tests.test_jsonl_atomic.AtomicJsonlTests.test_max_line_bytes_enforced) ... ok
++test_missing_file_reads_empty_without_creating (tests.test_jsonl_atomic.AtomicJsonlTests.test_missing_file_reads_empty_without_creating) ... ok
++test_newline_embedded_in_string_is_escaped_not_split (tests.test_jsonl_atomic.AtomicJsonlTests.test_newline_embedded_in_string_is_escaped_not_split) ... ok
++test_processes_appends_are_whole_lines_and_lossless (tests.test_jsonl_atomic.AtomicJsonlTests.test_processes_appends_are_whole_lines_and_lossless) ... ok
++test_read_skips_invalid_complete_lines_and_blank_lines (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_invalid_complete_lines_and_blank_lines) ... ok
++test_read_skips_torn_last_line_and_keeps_prior_records (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_last_line_and_keeps_prior_records) ... ok
++test_read_skips_torn_mid_utf8_char_tail (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_mid_utf8_char_tail) ... ok
++test_read_skips_torn_tail_even_when_huge (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_torn_tail_even_when_huge) ... ok
++test_read_skips_unterminated_but_otherwise_valid_json_tail (tests.test_jsonl_atomic.AtomicJsonlTests.test_read_skips_unterminated_but_otherwise_valid_json_tail) ... ok
++test_threads_appends_are_whole_lines_and_lossless (tests.test_jsonl_atomic.AtomicJsonlTests.test_threads_appends_are_whole_lines_and_lossless) ... ok
++test_truncate_torn_tail_explicit_recovery_then_append_works (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_explicit_recovery_then_append_works) ... ok
++test_truncate_torn_tail_is_noop_on_clean_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_is_noop_on_clean_file) ... ok
++test_truncate_torn_tail_on_whole_unterminated_file (tests.test_jsonl_atomic.AtomicJsonlTests.test_truncate_torn_tail_on_whole_unterminated_file) ... ok
++
++----------------------------------------------------------------------
++Ran 22 tests in 14.066s
++
++OK
+diff --git a/tests/test_jsonl_atomic.py b/tests/test_jsonl_atomic.py
+new file mode 100644
+index 00000000..b1e8afe0
+--- /dev/null
++++ b/tests/test_jsonl_atomic.py
+@@ -0,0 +1,279 @@
++"""T-543 deterministic tests for core.jsonl_atomic: temp dirs only, no network.
++
++Run:  python -B -m unittest tests.test_jsonl_atomic -v
++"""
++from __future__ import annotations
++
++import json
++import multiprocessing as mp
++import os
++import tempfile
++import threading
++import time
++import unittest
++from pathlib import Path
++
++from core import jsonl_atomic as ja
++from core.jsonl_atomic import AtomicJsonl, JsonlError, TornTailError
++
++
++def _proc_worker(path: str, worker_id: int, count: int) -> None:
++    log = AtomicJsonl(path)
++    for n in range(count):
++        log.append_line({"pid": os.getpid(), "w": worker_id, "n": n, "text": "x" * 200})
++
++
++class AtomicJsonlTests(unittest.TestCase):
++    def setUp(self):
++        self.td = tempfile.TemporaryDirectory(prefix="t543-")
++        self.addCleanup(self.td.cleanup)
++        self.root = Path(self.td.name)
++        self.path = self.root / "nested" / "log.jsonl"
++        self.log = AtomicJsonl(self.path)
++
++    # ---- basic append/read -------------------------------------------
++    def test_append_creates_parent_and_roundtrips_records(self):
++        self.assertFalse(self.path.exists())
++        ret = self.log.append_line({"a": 1, "ru": "привет", "nested": [True, None, 2.5]})
++        self.assertEqual(ret, {"a": 1, "ru": "привет", "nested": [True, None, 2.5]})
++        self.log.append_line([1, 2, 3])
++        self.log.append_line("plain string")
++        self.log.append_line(42)
++        raw = self.path.read_bytes()
++        self.assertTrue(raw.endswith(b"\n"))
++        self.assertEqual(raw.count(b"\n"), 4)
++        self.assertTrue(self.log.lock_path.exists())
++        self.assertEqual(self.log.read_valid_lines(),
++                         [{"a": 1, "ru": "привет", "nested": [True, None, 2.5]}, [1, 2, 3], "plain string", 42])
++        rep = self.log.scan()
++        self.assertEqual((rep["ok"], rep["invalid"], rep["torn_tail"], rep["torn_tail_bytes"]), (4, 0, False, 0))
++
++    def test_missing_file_reads_empty_without_creating(self):
++        self.assertEqual(self.log.read_valid_lines(), [])
++        rep = self.log.scan()
++        self.assertEqual((rep["records"], rep["exists"], rep["torn_tail"]), ([], False, False))
++        self.assertFalse(self.path.exists())
++        self.assertEqual(self.log.truncate_torn_tail(), 0)
++        self.assertFalse(self.path.exists())
++
++    def test_empty_existing_file_accepts_append(self):
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b"")
++        self.log.append_line({"first": True})
++        self.assertEqual(self.log.read_valid_lines(), [{"first": True}])
++
++    # ---- validation ---------------------------------------------------
++    def test_invalid_values_refused_file_not_created(self):
++        cyclic: list = []
++        cyclic.append(cyclic)
++        for bad in (float("nan"), float("inf"), float("-inf"), object(), b"bytes", {object(): 1}, cyclic):
++            with self.assertRaises(JsonlError):
++                self.log.append_line(bad)
++        self.assertFalse(self.path.exists())
++        # json.dumps coerces non-string keys; the helper only promises JSON values.
++        self.log.append_line({1: "int key"})
++        self.assertEqual(self.log.read_valid_lines(), [{"1": "int key"}])
++
++    def test_max_line_bytes_enforced(self):
++        small = AtomicJsonl(self.path, max_line_bytes=64)
++        with self.assertRaises(JsonlError):
++            small.append_line({"x": "y" * 100})
++        self.assertFalse(self.path.exists())
++        small.append_line({"x": "ok"})
++        self.assertEqual(small.read_valid_lines(), [{"x": "ok"}])
++
++    def test_newline_embedded_in_string_is_escaped_not_split(self):
++        self.log.append_line({"s": "line1\nline2\r\nline3"})
++        self.assertEqual(self.path.read_bytes().count(b"\n"), 1)
++        self.assertEqual(self.log.read_valid_lines(), [{"s": "line1\nline2\r\nline3"}])
++
++    def test_directory_and_invalid_constructor_refused(self):
++        self.path.mkdir(parents=True)
++        with self.assertRaises(JsonlError):
++            self.log.append_line({"a": 1})
++        with self.assertRaises(JsonlError):
++            self.log.read_valid_lines()
++        for base in ("", None, 5):
++            with self.assertRaises(JsonlError):
++                AtomicJsonl(base)
++        for bad in (0, -1, True, 1.5, "10"):
++            with self.assertRaises(JsonlError):
++                AtomicJsonl(self.root / "x.jsonl", max_line_bytes=bad)
++
++    # ---- torn tail: read skips, append refuses, recovery explicit ------
++    def test_read_skips_torn_last_line_and_keeps_prior_records(self):
++        self.log.append_line({"n": 1})
++        self.log.append_line({"n": 2})
++        good = self.path.read_bytes()
++        self.path.write_bytes(good + b'{"n": 3, "tru')
++        self.assertEqual(self.log.read_valid_lines(), [{"n": 1}, {"n": 2}])
++        rep = self.log.scan()
++        self.assertTrue(rep["torn_tail"])
++        self.assertEqual(rep["torn_tail_bytes"], len(b'{"n": 3, "tru'))
++        self.assertEqual((rep["ok"], rep["invalid"]), (2, 0))
++
++    def test_read_skips_unterminated_but_otherwise_valid_json_tail(self):
++        # A line without newline is never trusted as committed, even if parseable.
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b'{"a":1}\n{"b":2}')
++        self.assertEqual(self.log.read_valid_lines(), [{"a": 1}])
++        self.assertTrue(self.log.scan()["torn_tail"])
++
++    def test_read_skips_torn_mid_utf8_char_tail(self):
++        self.log.append_line({"ru": "ок"})
++        self.path.write_bytes(self.path.read_bytes() + b'{"ru":"\xd0')
++        self.assertEqual(self.log.read_valid_lines(), [{"ru": "ок"}])
++
++    def test_read_skips_torn_tail_even_when_huge(self):
++        self.log.append_line({"n": 1})
++        self.path.write_bytes(self.path.read_bytes() + b"{" + b"x" * 200_000)
++        rep = self.log.scan()
++        self.assertEqual(rep["records"], [{"n": 1}])
++        self.assertEqual(rep["torn_tail_bytes"], 200_001)
++
++    def test_read_skips_invalid_complete_lines_and_blank_lines(self):
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b'{"a":1}\nnot json\n\n   \n{"b":2}\n\xff\xfe\n{"c":3}\n{"d":4}\n\n')
++        self.assertEqual(self.log.read_valid_lines(), [{"a": 1}, {"b": 2}, {"c": 3}, {"d": 4}])
++        rep = self.log.scan()
++        self.assertEqual((rep["ok"], rep["invalid"], rep["torn_tail"]), (4, 2, False))
++
++    def test_append_refuses_torn_tail_without_rewriting(self):
++        self.log.append_line({"n": 1})
++        torn = self.path.read_bytes() + b'{"n": 2, "par'
++        self.path.write_bytes(torn)
++        with self.assertRaises(TornTailError):
++            self.log.append_line({"n": 3})
++        self.assertEqual(self.path.read_bytes(), torn)  # no rewrite, no append
++        # Refusal is idempotent and does not silently repair.
++        with self.assertRaises(TornTailError):
++            self.log.append_line({"n": 4})
++        self.assertEqual(self.path.read_bytes(), torn)
++
++    def test_append_refuses_unterminated_valid_json_and_single_torn_file(self):
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b'{"n": 1}')
++        with self.assertRaises(TornTailError):
++            self.log.append_line({"n": 2})
++        self.assertEqual(self.path.read_bytes(), b'{"n": 1}')
++        self.assertEqual(self.log.read_valid_lines(), [])
++
++    def test_append_refuses_crlf_suffix_without_newline_lf(self):
++        # Ends with \r only: not a newline-terminated JSONL line.
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b'{"n": 1}\r')
++        with self.assertRaises(TornTailError):
++            self.log.append_line({"n": 2})
++        self.assertEqual(self.path.read_bytes(), b'{"n": 1}\r')
++
++    def test_truncate_torn_tail_explicit_recovery_then_append_works(self):
++        self.log.append_line({"n": 1})
++        self.log.append_line({"n": 2})
++        good_len = len(self.path.read_bytes())
++        self.path.write_bytes(self.path.read_bytes() + b'{"torn": "tail')
++        removed = self.log.truncate_torn_tail()
++        self.assertEqual(removed, len(b'{"torn": "tail'))
++        self.assertEqual(len(self.path.read_bytes()), good_len)
++        self.assertFalse(self.log.scan()["torn_tail"])
++        self.log.append_line({"n": 3})
++        self.assertEqual(self.log.read_valid_lines(), [{"n": 1}, {"n": 2}, {"n": 3}])
++
++    def test_truncate_torn_tail_on_whole_unterminated_file(self):
++        self.path.parent.mkdir(parents=True)
++        self.path.write_bytes(b'{"only": "torn')
++        self.assertEqual(self.log.truncate_torn_tail(), 14)
++        self.assertEqual(self.path.read_bytes(), b"")
++        self.assertEqual(self.log.truncate_torn_tail(), 0)  # now empty: no-op
++        self.log.append_line({"ok": 1})
++        self.assertEqual(self.log.read_valid_lines(), [{"ok": 1}])
++
++    def test_truncate_torn_tail_is_noop_on_clean_file(self):
++        self.log.append_line({"n": 1})
++        before = self.path.read_bytes()
++        self.assertEqual(self.log.truncate_torn_tail(), 0)
++        self.assertEqual(self.path.read_bytes(), before)
++
++    # ---- determinism and serialization under concurrency ---------------
++    def test_threads_appends_are_whole_lines_and_lossless(self):
++        threads = 8
++        per = 40
++        errors: list[BaseException] = []
++
++        def run(tid: int):
++            try:
++                log = AtomicJsonl(self.path)
++                for n in range(per):
++                    log.append_line({"t": tid, "n": n, "pad": "я" * 50})
++            except BaseException as exc:  # noqa: BLE001
++                errors.append(exc)
++
++        ts = [threading.Thread(target=run, args=(i,)) for i in range(threads)]
++        for t in ts:
++            t.start()
++        for t in ts:
++            t.join(30)
++            self.assertFalse(t.is_alive())
++        self.assertEqual(errors, [])
++        raw = self.path.read_bytes()
++        self.assertTrue(raw.endswith(b"\n"))
++        # Every physical line is a complete valid JSON object (no interleaving).
++        lines = raw.split(b"\n")[:-1]
++        self.assertEqual(len(lines), threads * per)
++        records = [json.loads(line.decode("utf-8")) for line in lines]
++        self.assertEqual(len({(r["t"], r["n"]) for r in records}), threads * per)
++        self.assertEqual(self.log.scan()["invalid"], 0)
++
++    def test_processes_appends_are_whole_lines_and_lossless(self):
++        ctx = mp.get_context("spawn")
++        workers, per = 4, 30
++        ps = [ctx.Process(target=_proc_worker, args=(str(self.path), i, per)) for i in range(workers)]
++        for p in ps:
++            p.start()
++        try:
++            for p in ps:
++                p.join(90)
++                self.assertEqual(p.exitcode, 0)
++        finally:
++            for p in ps:
++                if p.is_alive():
++                    p.kill()
++                    p.join(5)
++        raw = self.path.read_bytes()
++        lines = raw.split(b"\n")[:-1]
++        records = [json.loads(line.decode("utf-8")) for line in lines]
++        self.assertEqual(len(records), workers * per)
++        self.assertEqual({r["pid"] for r in records}, {p.pid for p in ps})
++        self.assertEqual(len({(r["w"], r["n"]) for r in records}), workers * per)
++        self.assertEqual(self.log.scan()["invalid"], 0)
++
++    def test_lock_serializes_critical_section_between_threads(self):
++        log_a = AtomicJsonl(self.path)
++        log_b = AtomicJsonl(self.path)
++        order: list[str] = []
++        with ja._locked(log_a.base):
++            started = threading.Event()
++
++            def other():
++                started.set()
++                with ja._locked(log_b.base):
++                    order.append("second")
++
++            t = threading.Thread(target=other, daemon=True)
++            t.start()
++            started.wait(5)
++            time.sleep(0.2)
++            order.append("first")
++        t.join(10)
++        self.assertFalse(t.is_alive())
++        self.assertEqual(order, ["first", "second"])
++
++    # ---- lock file handling -------------------------------------------
++    def test_lock_file_persists_and_nonempty(self):
++        self.log.append_line({"a": 1})
++        self.assertTrue(self.log.lock_path.exists())
++        self.assertGreater(self.log.lock_path.stat().st_size, 0)
++        self.assertEqual(self.path.read_bytes(), b'{"a":1}\n')
++
++
++if __name__ == "__main__":
++    unittest.main()
