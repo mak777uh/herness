@@ -1,0 +1,20 @@
+{
+ "schema": "agentview.ocr-e2e.v1",
+ "dry_run": true,
+ "title": "AV OCR e2e",
+ "label": "Export saved. Invoice 2026.",
+ "button": "Save",
+ "window": [
+  640,
+  204
+ ],
+ "expected_substrings": [
+  "Export saved. Invoice 2026.",
+  "Save"
+ ],
+ "tesseract": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-9d9mdsmp\\tesseract\\tesseract.exe",
+ "tesseract_available": true,
+ "out_dir": null,
+ "uia_available": false,
+ "note": "live run launches its own temp Tk window in a child process; PrintWindow(PW_RENDERFULLCONTENT) → PNG → portable Tesseract; rc0 only when Label, Button and window title match"
+}

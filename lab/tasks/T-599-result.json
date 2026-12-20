@@ -1,0 +1,64 @@
+{
+  "verdict": "PASS",
+  "reason": "tools/av_ocr_e2e.py one reproducible pass: own temp Tk window (title AV OCR e2e, Label 'Export saved. Invoice 2026.', Button 'Save', no input simulated) in a child process; PrintWindow(PW_RENDERFULLCONTENT) capture of own client area -> ui.png; portable Tesseract v5.4.0 (T-594 temp env) OCR; verification requires Label and Button as word-bounded token sequences; transcript agentview.ocr-e2e.v1 with window_title, ocr_text_blocks, word_recall, raw_cer, ms, source_layer=ocr, degraded=true, degraded_reason UIA_UNAVAILABLE, evidence; --out/--transcript keep transcript.json+PNG; rc0 only when both match. Measured live rc0 PASS: OCR text 'Export saved. Invoice 2026.\\r\\n\\r\\nSave\\r\\n', blocks 2, matched label+button True, raw_cer 0.0, ms total 854.5 (capture 497.7, OCR 164.3), uniform_capture False, child rc0. Retained artifacts live/transcript.json, live/ui.png (7426 B), live-run.log. 14 offline tests OK x2 (optional live ran here).",
+  "limitations": "Windows-only live pass (PrintWindow/Tk); OCR is degraded pixel evidence not UIA; window title not in client capture (informational); strict word-boundary matching; single-run timings; Tesseract/Pillow payload remains in temp env outside repo.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-599-evidence/unittest.log",
+      "rc": 0,
+      "sha256": "8d92574adc1911adcfb4ba0da345304ffb2fe662ebd5ae46156c90978598d377"
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-599-evidence/unittest-run2.log",
+      "rc": 0,
+      "sha256": "cb38e0619c782e8bddff7a35546322c58c02a0cade43ec62d84e0de94d8700f8"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-599-evidence/dry_run.json",
+      "rc": 0,
+      "sha256": "9f1779b460d1d11110b72148dfec76a88ae5f7c42a0a36befb9e88c5a88d9d86"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-599-evidence/live-run.log",
+      "rc": 0,
+      "sha256": "170a8630b8216f956ee847882c2498036059a8d126eb7e4cd8baf4373f66ee91"
+    },
+    {
+      "kind": "command",
+      "ref": "lab/tasks/T-599-evidence/live/transcript.json",
+      "rc": 0,
+      "sha256": "170a8630b8216f956ee847882c2498036059a8d126eb7e4cd8baf4373f66ee91"
+    },
+    {
+      "kind": "file",
+      "ref": "lab/tasks/T-599-evidence/live/ui.png",
+      "sha256": "694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1"
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_ocr_e2e.py",
+      "sha256": "1baf4764a1d1c8631f0e40db609680e2596c7d734049e02e17912181eccbd744"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_ocr_e2e.py",
+      "sha256": "b29d92e4c024cc1120742122dea51c974634bb16e309e5c9ba56db0141615c12"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/nexus/AV-OCR-E2E-R0.md",
+      "sha256": "cdbdd034488ebd36a2e9b5542d70043f580a87febe00c8ff88dedc3e06f2bd4f"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-599-av-ocr-e2e.md",
+      "sha256": "55268fccf52720aca9e8acdd0dc7dfe6cdc810d0e7e40ce3633398c85e894f8d"
+    }
+  ],
+  "agent_impact": "no",
+  "agent_note": "Офлайн-инструмент сквозного OCR-прохода для собственного окна; на поведение агента не влияет."
+}

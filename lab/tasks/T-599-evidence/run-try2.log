@@ -1,0 +1,65 @@
+{
+ "schema": "agentview.ocr-e2e.v1",
+ "verdict": "PASS",
+ "source_layer": "ocr",
+ "degraded": true,
+ "evidence_class": "degraded",
+ "degraded_reason": "UIA_UNAVAILABLE: CUIAutomation not registered on this host; Win32 fallback cannot read Tk labels (T-597); OCR on rendered pixels is the read route",
+ "window_title": "AV OCR e2e",
+ "window_title_ocr_matched": false,
+ "ocr_text_blocks": [
+  {
+   "block_id": 0,
+   "kind": "text_line",
+   "text": "Export saved. Invoice 2026.",
+   "source_layer": "ocr",
+   "evidence_class": "degraded"
+  },
+  {
+   "block_id": 2,
+   "kind": "text_line",
+   "text": "Save",
+   "source_layer": "ocr",
+   "evidence_class": "degraded"
+  }
+ ],
+ "ocr_text": "Export saved. Invoice 2026.\r\n\r\nSave\r\n",
+ "word_recall": {
+  "label": 0.5,
+  "button": 1.0,
+  "all": 0.6
+ },
+ "raw_cer": 0.0,
+ "raw_cer_definition": "Levenshtein(reference, ocr_text)/len(reference) after whitespace canonicalisation; reference = '<label> <button>'",
+ "expected": {
+  "label": "Export saved. Invoice 2026.",
+  "button": "Save",
+  "title": "AV OCR e2e"
+ },
+ "matched": {
+  "label": true,
+  "button": true
+ },
+ "ms": {
+  "total": 978.675,
+  "capture": 540.875,
+  "ocr": 207.251
+ },
+ "evidence": {
+  "capture_method": "PrintWindow(PW_RENDERFULLCONTENT) on own Tk window in child process",
+  "child_pid": 33372,
+  "child_rc": 0,
+  "child_hwnd": 133371936,
+  "tk_version": "8.6.15",
+  "png": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-e2e-smoke2\\ui.png",
+  "png_sha256": "694ea668506a569164b7540ef8132ae295267bb96065a275ed39046a84fff1d1",
+  "uniform_capture": false,
+  "ocr_returned": 0,
+  "tesseract": "C:\\Users\\Admin\\AppData\\Local\\Temp\\av-ocr-env-9d9mdsmp\\tesseract\\tesseract.exe",
+  "tesseract_version": "tesseract v5.4.0.20240606",
+  "ocr_stderr": "Estimating resolution as 269\r\n",
+  "error": null,
+  "thread_of_evidence": "OCR text from own rendered Tk pixels; NOT UIA evidence; no external window, no input simulated"
+ },
+ "uia_available": false
+}

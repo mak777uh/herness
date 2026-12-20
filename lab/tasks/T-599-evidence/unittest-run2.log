@@ -1,0 +1,19 @@
+test_live_pass_if_temp_env_present (tests.test_av_ocr_e2e.OptionalLiveTests.test_live_pass_if_temp_env_present) ... ok
+test_canonical_and_cer (tests.test_av_ocr_e2e.PureHelperTests.test_canonical_and_cer) ... ok
+test_contains_expected_substring (tests.test_av_ocr_e2e.PureHelperTests.test_contains_expected_substring) ... ok
+test_expected_substrings_and_constants (tests.test_av_ocr_e2e.PureHelperTests.test_expected_substrings_and_constants) ... ok
+test_text_blocks (tests.test_av_ocr_e2e.PureHelperTests.test_text_blocks) ... ok
+test_verify_text_matches_label_and_button (tests.test_av_ocr_e2e.PureHelperTests.test_verify_text_matches_label_and_button) ... ok
+test_verify_text_rejects_missing_or_garbled_text (tests.test_av_ocr_e2e.PureHelperTests.test_verify_text_rejects_missing_or_garbled_text) ... ok
+test_verify_text_tolerates_ocr_spacing_noise (tests.test_av_ocr_e2e.PureHelperTests.test_verify_text_tolerates_ocr_spacing_noise) ... ok
+test_cli_dry_run_rc0_json (tests.test_av_ocr_e2e.TranscriptTests.test_cli_dry_run_rc0_json) ... ok
+test_plan_structure (tests.test_av_ocr_e2e.TranscriptTests.test_plan_structure) ... ok
+test_retained_artifact_verifies_offline (tests.test_av_ocr_e2e.TranscriptTests.test_retained_artifact_verifies_offline) ... ok
+test_transcript_builder_fail_when_button_missing (tests.test_av_ocr_e2e.TranscriptTests.test_transcript_builder_fail_when_button_missing) ... ok
+test_transcript_builder_pass_and_degraded_labels (tests.test_av_ocr_e2e.TranscriptTests.test_transcript_builder_pass_and_degraded_labels) ... ok
+test_transcript_builder_unavailable_without_child_or_ocr (tests.test_av_ocr_e2e.TranscriptTests.test_transcript_builder_unavailable_without_child_or_ocr) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.643s
+
+OK
