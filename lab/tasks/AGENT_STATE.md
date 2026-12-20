@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T02:17:20Z`; задач: 279; open: 0; active: 4; blocked: 63; done: 212; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T02:18:05Z`; задач: 282; open: 0; active: 7; blocked: 63; done: 212; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -12,6 +12,9 @@
 - `T-578` — AVR3-IDF (P1 code): identity quality metrics suite — IDF1-like/ID-switch/FGR on planted fixtures + fix test_12 expectation (13/14->pass); from T-574 PARTIAL (owner: executor-ui)
 - `T-580` — AV-PROBE (P1 research): OCR/vision probe feasibility without UIA — Windows.Media.Ocr / Tesseract / ONNX availability, temp venv install allowed; synthetic text screenshot ms/CER (owner: executor-research)
 - `T-581` — AV-LIT-LOCAL (P2 research): verify installed DSH computer-use guide locally (read-only) — file paths/hashes, running exe version, guide commands → AV-DSH-LOCAL-R0.md (owner: executor-research)
+- `T-586` — AV-GATEFAST-V2 (P1 code): update tools/av_gate_fast.py schema drift check to v2 core (REQUIRED_TOP/entity/cap vs av.schema.v2), add negative tests; run gate_fast + audit (owner: executor-code)
+- `T-587` — AV-R3-DEEP (P1 research): Outcome-First next slice design — Task State Ledger event invalidation + restart/compaction correctness + recovery journal (R3-08/R3-09) mock-first plan; link to T-566 API (owner: executor-research)
+- `T-588` — AV-R3-UI-PLAIN (P2 docs, executor-ui): A/B/C user-facing explainer + quickstart for one R3 pass in temp (commands tools/av_r3_pass.py positive/tamper, honest outcomes) — docs/nexus/AV-R3-QUICKSTART-RU.md (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
