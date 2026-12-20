@@ -325,6 +325,32 @@ pub fn check_room(root: &Path, runtime: &Path, deep: bool) -> RoomCheck {
     c
 }
 
+/// T-549: decode child-process output. Strict UTF-8 first; if the bytes are not valid UTF-8
+/// (OEM cp866 from WSL/PowerShell stderr) decode as CP866. No U+FFFD for Russian OEM text.
+pub fn decode_output_bytes(bytes: &[u8]) -> String {
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return s.to_string();
+    }
+    // IBM CP866 high half (0x80..0xFF): A-Z 0x80..0x9F, a-z 0xA0..0xAF, box drawing etc 0xB0..0xDF, more 0xE0..0xEF, ё/Ё.
+    fn cp866_hi(b: u8) -> char {
+        match b {
+            0x80..=0x9F => char::from_u32(0x0410 + (b as u32 - 0x80)).unwrap(), // А..Я (32 letters)
+            0xA0..=0xAF => char::from_u32(0x0430 + (b as u32 - 0xA0)).unwrap(), // а..п (16)
+            0xE0..=0xEF => char::from_u32(0x0440 + (b as u32 - 0xE0)).unwrap(), // р..я (16)
+            0xF0 => 'Ё', 0xF1 => 'ё',
+            0xB0 => '░', 0xB1 => '▒', 0xB2 => '▓', 0xB3 => '│', 0xB4 => '┤', 0xB5 => '╡', 0xB6 => '╢', 0xB7 => '╖',
+            0xB8 => '╕', 0xB9 => '╣', 0xBA => '║', 0xBB => '╗', 0xBC => '╝', 0xBD => '╜', 0xBE => '╛', 0xBF => '┐',
+            0xC0 => '└', 0xC1 => '┴', 0xC2 => '┬', 0xC3 => '├', 0xC4 => '─', 0xC5 => '┼', 0xC6 => '╞', 0xC7 => '╟',
+            0xC8 => '╚', 0xC9 => '╔', 0xCA => '╩', 0xCB => '╦', 0xCC => '╠', 0xCD => '═', 0xCE => '╬', 0xCF => '╧',
+            0xD0 => '╨', 0xD1 => '╤', 0xD2 => '╥', 0xD3 => '╙', 0xD4 => '╘', 0xD5 => '╒', 0xD6 => '╓', 0xD7 => '╫',
+            0xD8 => '╪', 0xD9 => '┘', 0xDA => '┌', 0xDB => '█', 0xDC => '▄', 0xDD => '▌', 0xDE => '▐', 0xDF => '▀',
+            0xF2 => 'Є', 0xF3 => 'є', 0xF4 => 'Ї', 0xF5 => 'ї', 0xF6 => 'Ў', 0xF7 => 'ў', 0xF8 => '°', 0xF9 => '∙', 0xFA => '·', 0xFB => '√', 0xFC => '№', 0xFD => '¤', 0xFE => '■', 0xFF => '\u{00A0}',
+            _ => char::from_u32(b as u32).unwrap_or('?'),
+        }
+    }
+    bytes.iter().map(|&b| if b < 0x80 { b as char } else { cp866_hi(b) }).collect()
+}
+
 /// `python bin/build_room.py --check` с PYTHONPATH=runtime (sitecustomize добавляет `wsl -u root`).
 /// Одна попытка: напрямую python.exe или через runtime-шим `python.cmd` (он сам ставит PYTHONPATH).
 fn manifest_check_attempt(root: &Path, runtime: &Path, use_cmd: bool) -> Result<String, String> {
@@ -349,11 +375,13 @@ fn manifest_check_attempt(root: &Path, runtime: &Path, use_cmd: bool) -> Result<
     if !use_cmd {
         cmd.env("PYTHONPATH", runtime);
     }
+    // T-549: WSL/PowerShell may emit stderr in OEM cp866; ask Python to write UTF-8 and use decoding fallback.
+    cmd.env("PYTHONIOENCODING", "utf-8").env("PYTHONUTF8", "1");
     let output = cmd
         .output()
         .map_err(|e| format!("не удалось запустить python: {e}"))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    let stdout = decode_output_bytes(&output.stdout);
+    let stderr = decode_output_bytes(&output.stderr);
     if output.status.success() && stdout.contains("образ совпадает с манифестом") {
         let line = stdout
             .lines()
@@ -775,8 +803,8 @@ pub fn run_task_ex_with_capture(
         .wait_with_output()
         .map_err(|e| format!("чтение вывода accept-run: {e}"))?;
     let seconds = (started.elapsed().as_secs_f64() * 10.0).round() / 10.0;
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    let stdout = decode_output_bytes(&output.stdout);
+    let stderr = decode_output_bytes(&output.stderr);
 
     let mut verdict = String::new();
     for line in stdout.lines() {
@@ -1319,5 +1347,40 @@ mod readiness_tests {
         }
         assert_eq!(readiness_fingerprint(&root), fp1);
         assert!(fast_readiness(&root, &data).is_some(), "тот же контент+mtime → снова fast");
+    }
+}
+
+#[cfg(test)]
+mod t549_decode_output_bytes_tests {
+    use super::*;
+    #[test]
+    fn t549_cp866_russian_error_decodes_readable_without_fffd() {
+        let text = "Ошибка: комната не готова";
+        let mut cp866 = Vec::new();
+        for c in text.chars() {
+            let code = c as u32;
+            if (0x410..=0x42F).contains(&code) { cp866.push((0x80 + (code - 0x410)) as u8); }
+            else if (0x430..=0x43F).contains(&code) { cp866.push((0xA0 + (code - 0x430)) as u8); }
+            else if (0x440..=0x44F).contains(&code) { cp866.push((0xE0 + (code - 0x440)) as u8); }
+            else if code == 0x401 { cp866.push(0xF0); } else if code == 0x451 { cp866.push(0xF1); }
+            else { cp866.push(c as u8); }
+        }
+        let decoded = decode_output_bytes(&cp866);
+        assert_eq!(decoded, text);
+        assert!(!decoded.contains('\u{FFFD}'));
+        assert!(decoded.contains("Ошибка"));
+        assert!(decoded.contains("комната не готова"));
+    }
+    #[test]
+    fn t549_valid_utf8_remains_utf8() {
+        let text = "Проверка комнаты: образ не совпадает с манифестом";
+        assert_eq!(decode_output_bytes(text.as_bytes()), text);
+    }
+    #[test]
+    fn t549_python_children_and_stderr_use_utf8_env_and_decoder() {
+        let src = include_str!("room.rs");
+        assert!(src.contains(".env(\"PYTHONIOENCODING\", \"utf-8\")"));
+        assert!(src.contains(".env(\"PYTHONUTF8\", \"1\")"));
+        assert!(src.matches("decode_output_bytes(&output.stderr)").count() >= 2);
     }
 }
