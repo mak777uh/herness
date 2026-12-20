@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T05:12:51Z",
+"updated_at": "2026-12-20T05:13:31Z",
 "tasks": [
 {
 "id": "T-566",
@@ -19673,26 +19673,61 @@
 "kind": "fix",
 "goal": "T-639 fixed negative-dict origin clipping ([0,4,8,20] for {-12,4,20,20}) but negative tuple wholly outside still dropped. Add support for clipping negative tuples with visible intersection union with frame (same logic as dict) and regression tests for tuple equal to dict for negative origin; preserve earlier valid/outside behaviors; pure helper only no live.",
 "acceptance": "offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "M",
 "tie": 840,
 "created_at": "2026-12-20T05:11:23Z",
 "claimed_at": "2026-12-20T05:12:51Z",
-"finished_at": null,
+"finished_at": "2026-12-20T05:13:31Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-642-evidence/unittest.log",
+"rc": 0,
+"sha256": "57e0799ba643b330b30b6b98be949538e4ab59e4120e5533725b93e7d255c856"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_pilot.py",
+"sha256": "13323ea0b1198d9731cac793c6d9a23e23513a53d98b61c57b07dd524ebd5654"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_pilot_contract.py",
+"sha256": "8848ec0ee6e1cfc872aa2cf1b64a9072be099e0ba4b32ac4a9c55d4237ed4e44"
+},
+{
+"kind": "file",
+"ref": "docs/AV-SHELL-PILOT-TILE-CLIPPING-T642.md",
+"sha256": "c0dc560c05c2252a3fc9dd9c04d7f03b268f3e908ae87c0d2069e7ce55427c02"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-642-EXECUTOR.md",
+"sha256": "7438fc9613fcddc28218097864ed06f66fcc3d505acd833ef03f2030764d0052"
+}
+],
+"limitations": "Rounded grid tuple wholly left of frame cannot have a visible rectangle, unlike an arbitrary positive-origin dict; shared geometry is tested, no live GUI/diff.",
+"reason": "Unified frame clipping via _clip_rect_to_frame for tuple and dict tile origins. Negative visible dictionary rectangles clip w/h, wholly outside tuple rectangles correctly dropped; 17 tests pass offline.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend/tests/docs; no UI",
-"revision": 1
+"agent_impact": "yes",
+"agent_note": "Pure tile geometry helper for agent capture analysis; shared clip helper bounded change, no live run.",
+"agent_evidence": [
+"contract: docs/AV-SHELL-PILOT-TILE-CLIPPING-T642.md _clip_rect_to_frame common path",
+"positive: 17/17 pilot contract tests OK incl negative/positive rectangles and invariants",
+"negative: wholly outside negative index and no-area regions dropped, previously stale clipping assertions updated",
+"schema: signature and rectangle format unchanged; pure helper only"
+],
+"revision": 2
 },
 {
 "id": "T-643",

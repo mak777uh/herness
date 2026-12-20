@@ -1,0 +1,47 @@
+{
+  "verdict": "PARTIAL",
+  "agent_impact": "yes",
+  "agent_note": "Experimental opt-in env gate for action module; exact flag retains no-live-resource refusal, legacy default preserved, no downstream activation.",
+  "agent_evidence": [
+    "contract: docs/AV-SHELL-ACTION-OPTIN-LOOP-T641.md explicit HARNESS_AV_ACTION_LOOP=1 guard and incomplete adapter wiring",
+    "positive: 5 gate tests, T-638 11 + T-632 6 + T-631 16 = 38 total OK no real live resources",
+    "negative: unset/other env legacy selection only; opt-in fake reports unknown unavailable provider, never OS input",
+    "schema: no change to live schemas/defaults; opt-in mode only action-report JSON"
+  ],
+  "reason": "Gate added, but live adapter provider to run_action_loop not implemented; opt-in child fails closed typed UNKNOWN with no Tk/DXGI/OS input, default legacy preserved. Five gate controls and 38 tests in combined suites pass mock/offline only.",
+  "limitations": "Live own-window wiring to run_action_loop not done; lazy adapter is no-resource placeholder and _live_adapters raises. Legacy two-click loop unchanged, no actual live-click/capture tests.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-641-evidence/unittest.log",
+      "sha256": "6d29774cf569c7378a5e8c9223b8f22656b8911d02eef0f0a0a4f3b7a51fdf25",
+      "rc": 0
+    },
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-641-evidence/regression.log",
+      "sha256": "1150118eae022ef83857d9ea7a381e253a0d99e7420dcd3c82d3545294eeee59",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_action.py",
+      "sha256": "058dc907c3ab6a5ddd3d424c8cc827f817a7095de685bbcd12f419e18e591f00"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_action_optin.py",
+      "sha256": "67017f46f7588d36c3fe1d938c6057f15256f08f39fb77d75097786c62ec3c0c"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AV-SHELL-ACTION-OPTIN-LOOP-T641.md",
+      "sha256": "3222586027555cc19492be3c6627d9431b886529c16cd30eac59f89f1d18b422"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-641-EXECUTOR.md",
+      "sha256": "ce338300cfa98bdc74fab46e57ac248bbf1318bb7d3099f2c340132fab9a1e8f"
+    }
+  ]
+}

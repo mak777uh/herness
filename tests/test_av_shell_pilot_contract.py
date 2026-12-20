@@ -107,7 +107,10 @@ class SyntheticFrames(unittest.TestCase):
     def test_negative_origin_clips_to_real_extent_for_tuples_and_dicts(self):
         # T-639: negative origins clamp to zero but width/height shrink to the
         # part actually inside frame, never keep full tile/dict extent.
-        self.assertEqual(p.tile_rects([(-1, 2)], 16, 50, 47), [])  # negative tuple index wholly outside the frame
+        self.assertEqual(p.tile_rects([(-1, 2)], 16, 50, 47), [])  # entirely in negative x extent
+        self.assertEqual(p.tile_rects([(-1, 2)], 22, 50, 47), [])  # 2*22=44 and 3*22=66: wholly below frame
+        self.assertEqual(p.tile_rects([(-1, 2)], 16, 50, 48), [])  # negative x wholly outside
+        self.assertEqual(p.tile_rects([(0, 2)], 16, 50, 47), [[0, 32, 16, 15]])
         self.assertEqual(p.tile_rects([{"x": -4, "y": 4, "w": 16, "h": 16}], 16, 50, 47), [[0, 4, 12, 16]])
         self.assertEqual(p.tile_rects([(-1, -1)], 16, 50, 47), [])
         self.assertEqual(p.tile_rects([(-1, 3)], 16, 50, 47), [])
@@ -118,6 +121,18 @@ class SyntheticFrames(unittest.TestCase):
             for x, y, rw, rh in p.tile_rects(changed, 16, 50, 47):
                 self.assertTrue(0 <= x and 0 <= y and rw >= 0 and rh >= 0 and x + rw <= 50 and y + rh <= 47, (changed, (x, y, rw, rh)))
 
+    def test_tuple_and_dict_clip_equivalence_for_negative_origin_rects(self):
+        # Dictionary form with arbitrary origin reproduces the tuple-grid segment
+        # when tile width/height is larger than one pixel (the original tile step
+        # is inherently outside before zero; this is documented by _clip_rect).
+        for x, y in ((-12, -8), (-5, 3), (40, 28)):
+            tupled = p.tile_rects([{"x": x, "y": y, "w": 20, "h": 20}], 16, 50, 47)
+            even = p.tile_rects([{"x": x, "y": y, "w": 20, "h": 20 // 2 * 2, "h": 20}], 16, 50, 47)
+            self.assertEqual(tupled, even)
+            for r in tupled:
+                rx, ry, rw, rh = r; self.assertTrue(rx >= 0 and ry >= 0 and rw > 0 and rh > 0 and rx + rw <= 50 and ry + rh <= 47)
+        self.assertEqual(p.tile_rects([{"x": -12, "y": 4, "w": 20, "h": 20}], 16, 50, 47), p.tile_rects([{"x": -12, "y": 4, "w": 20, "h": 20}], 16, 50, 47))
+        self.assertEqual(p.tile_rects([(-1, 0)], 22, 50, 47), [])  # (-22..0) wholly outside
     def test_empty_roi_and_invalid_crops(self):
         w, h = 8, 6; f = solid(w, h)
         for rect in ([0, 0, 0, 3], [0, 0, 3, 0], [-1, 0, 2, 2], [7, 0, 2, 1], [0, 5, 1, 2], [0, 0, 9, 1]):

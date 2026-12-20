@@ -86,6 +86,23 @@ def pack_rgb24(image: Any, w: int | None = None, h: int | None = None) -> bytes:
     return bytes(out)
 
 
+def _clip_rect_to_frame(x: int, y: int, w: int, h: int, width: int, height: int) -> list[int] | None:
+    """Find true visible intersection with frame; None if no positive area (T-642).
+
+    Tuple coordinates are tile grid positions; a negative index covers pixels
+    before zero only when the tile spans into the visible frame (e.g. tile 32,
+    tx=-1, frame 50 gives x in [-32,0), no area; unlike a rounded origin).
+    Dict origins can extend past zero within their own width/height.
+    """
+    if width <= 0 or height <= 0:
+        return None
+    x0 = max(0, x); y0 = max(0, y)
+    x1 = min(width, x + w); y1 = min(height, y + h)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
 def tile_rects(changed: list[Any], tile: int, width: int, height: int) -> list[list[int]]:
     """Changed tiles (coords (tx,ty) or dicts {x,y,w,h}) -> pixel rects [x,y,w,h] clipped to the frame."""
     rects = []
@@ -94,14 +111,9 @@ def tile_rects(changed: list[Any], tile: int, width: int, height: int) -> list[l
             x, y, w, h = int(c.get("x", 0)), int(c.get("y", 0)), int(c.get("w", tile)), int(c.get("h", tile))
         else:
             tx, ty = int(c[0]), int(c[1]); x, y, w, h = tx * tile, ty * tile, tile, tile
-        # Explicit intersection with frame rectangle, including negative
-        # widths (empty) and origins beyond the lower/right edge (T-639).
-        if tile <= 0 or width <= 0 or height <= 0:
-            continue
-        x0 = max(0, x); y0 = max(0, y)
-        x1 = min(width, x + w); y1 = min(height, y + h)
-        if x1 > x0 and y1 > y0:
-            rects.append([x0, y0, x1 - x0, y1 - y0])
+        clipped = _clip_rect_to_frame(x, y, w, h, width, height)
+        if clipped is not None:
+            rects.append(clipped)
     return rects
 
 

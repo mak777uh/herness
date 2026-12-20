@@ -1,11 +1,10 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T05:12:50Z`; задач: 336; open: 1; active: 1; blocked: 63; done: 271; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T05:13:31Z`; задач: 336; open: 0; active: 1; blocked: 63; done: 272; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
-- `T-642` — P2 code: tools/av_shell_pilot.py negative tile coordinates quirk for tuples — T-639 dropped wholly-outside negative tuple rather than clipping; add safe _clip for tuple path equivalent to dict path if visible extent exists, or document rationale; add tests; no live capture
-- acceptance: offline tests/docs; honest PASS/PARTIAL; no live/network/active root; evidence/report.
+- готовых open-задач нет; см. вопросы и blocked.
 
 ## Активные
 

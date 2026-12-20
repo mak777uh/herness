@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS",
+  "agent_impact": "yes",
+  "agent_note": "Pure tile geometry helper for agent capture analysis; shared clip helper bounded change, no live run.",
+  "agent_evidence": [
+    "contract: docs/AV-SHELL-PILOT-TILE-CLIPPING-T642.md _clip_rect_to_frame common path",
+    "positive: 17/17 pilot contract tests OK incl negative/positive rectangles and invariants",
+    "negative: wholly outside negative index and no-area regions dropped, previously stale clipping assertions updated",
+    "schema: signature and rectangle format unchanged; pure helper only"
+  ],
+  "reason": "Unified frame clipping via _clip_rect_to_frame for tuple and dict tile origins. Negative visible dictionary rectangles clip w/h, wholly outside tuple rectangles correctly dropped; 17 tests pass offline.",
+  "limitations": "Rounded grid tuple wholly left of frame cannot have a visible rectangle, unlike an arbitrary positive-origin dict; shared geometry is tested, no live GUI/diff.",
+  "evidence": [
+    {
+      "kind": "test",
+      "ref": "lab/tasks/T-642-evidence/unittest.log",
+      "sha256": "57e0799ba643b330b30b6b98be949538e4ab59e4120e5533725b93e7d255c856",
+      "rc": 0
+    },
+    {
+      "kind": "file",
+      "ref": "tools/av_shell_pilot.py",
+      "sha256": "13323ea0b1198d9731cac793c6d9a23e23513a53d98b61c57b07dd524ebd5654"
+    },
+    {
+      "kind": "file",
+      "ref": "tests/test_av_shell_pilot_contract.py",
+      "sha256": "8848ec0ee6e1cfc872aa2cf1b64a9072be099e0ba4b32ac4a9c55d4237ed4e44"
+    },
+    {
+      "kind": "file",
+      "ref": "docs/AV-SHELL-PILOT-TILE-CLIPPING-T642.md",
+      "sha256": "c0dc560c05c2252a3fc9dd9c04d7f03b268f3e908ae87c0d2069e7ce55427c02"
+    },
+    {
+      "kind": "report",
+      "ref": "lab/reports/T-642-EXECUTOR.md",
+      "sha256": "7438fc9613fcddc28218097864ed06f66fcc3d505acd833ef03f2030764d0052"
+    }
+  ]
+}

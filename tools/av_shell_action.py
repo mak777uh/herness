@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -414,8 +414,47 @@ def run_action_loop(contract: ActionContract, adapters: PilotAdapters, budget: A
         return result(verdict["verdict"], verdict["confirmed"], verdict["reason"], phase="verified")
     return result("UNKNOWN", False, "max attempts exhausted", phase="attempts")
 
+
+# =========================================================================== T-641 opt-in lazy live bridge
+LOOP_ENV = "HARNESS_AV_ACTION_LOOP"
+
+
+def loop_enabled(environ: Mapping[str, str] | None = None) -> bool:
+    """Only exact string "1" enables the experimental loop; unset/other stays legacy."""
+    env = os.environ if environ is None else environ
+    return env.get(LOOP_ENV) == "1"
+
+
+def _lazy_live_adapters():
+    """Placeholder returned by selector: NO imports, Tk, DXGI, OCR or input until needed.
+
+    Deliberately not a PilotAdapters instance: run_action_loop cannot accidentally
+    use a partially initialized live transport. Actual runtime factory below is
+    invoked only once an explicit experiment requests it.
+    """
+    return None
+
+
+def select_live_adapter_factory(environ: Mapping[str, str] | None = None):
+    """Choose by env; the legacy / unset case does not touch live resources."""
+    return _lazy_live_adapters if loop_enabled(environ) else None
+
+
+def _live_adapters(operation):
+    """Trusted callback boundary for an already-created own Tk test window.
+
+    ``operation`` is a provider supplied by the own-window harness. Default
+    ``_child`` returns opt-in through an internal helper and does not call this
+    unless the loop was explicitly requested. This function itself opens no
+    window and does not touch OS input until returned adapters are run.
+    """
+    raise RuntimeError("no live adapter provider supplied; use offline PilotAdapters")
+
 # =========================================================================== live child (own Tk window)
 def _child(args: argparse.Namespace) -> int:
+    # T-641: explicit experiment only. Unset env keeps original child byte-for-byte path.
+    if loop_enabled():
+        return _child_optin(args)
     import tkinter as tk
     import numpy as np  # type: ignore
     import dxcam  # type: ignore
@@ -588,6 +627,22 @@ def _child(args: argparse.Namespace) -> int:
     except Exception: pass
     return 0
 
+
+
+def _child_optin(args: argparse.Namespace) -> int:
+    """Explicit HARNESS_AV_ACTION_LOOP=1 routing boundary (not exercised live here).
+
+    The existing own-window callback graph has no externally validated PilotAdapters
+    provider yet. Fail closed without starting Tk/DXGI/OCR/input until an owned
+    opt-in provider is supplied by a separate approved integration. It must not
+    fall through to legacy or silently fake success when loop flag is on.
+    """
+    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    result = {"verdict": "UNKNOWN", "confirmed": False,
+              "reason": "opt-in action loop adapter provider unavailable; no live click/capture performed"}
+    (out / "action-report.json").write_text(json.dumps({"schema": SCHEMA, "mode": "opt-in-loop", "verdict": result}, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(result))
+    return 0
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="T-631 PILOT-ACTION: real click → window change → DXGI/OCR observation on own Tk window")

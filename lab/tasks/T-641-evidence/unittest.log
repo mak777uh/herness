@@ -1,0 +1,10 @@
+test_default_main_and_child_legacy_path_does_not_construct_live_adapters (tests.test_av_shell_action_optin.OptInGate.test_default_main_and_child_legacy_path_does_not_construct_live_adapters) ... ok
+test_environment_disabled_by_default_and_exact_one_only (tests.test_av_shell_action_optin.OptInGate.test_environment_disabled_by_default_and_exact_one_only) ... ok
+test_explicit_optin_child_stops_at_provider_boundary_no_live_resources (tests.test_av_shell_action_optin.OptInGate.test_explicit_optin_child_stops_at_provider_boundary_no_live_resources) ... ok
+test_offline_fake_loop_unaffected_by_env_gate (tests.test_av_shell_action_optin.OptInGate.test_offline_fake_loop_unaffected_by_env_gate) ... ok
+test_optin_main_spawn_cli_path_only_mocked_no_live_process (tests.test_av_shell_action_optin.OptInGate.test_optin_main_spawn_cli_path_only_mocked_no_live_process) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.023s
+
+OK
