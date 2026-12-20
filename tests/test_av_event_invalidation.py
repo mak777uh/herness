@@ -2,7 +2,7 @@
 import json,sys,tempfile
 from pathlib import Path
 from unittest import TestCase,main
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 import av_event_model_r0 as d
 
 

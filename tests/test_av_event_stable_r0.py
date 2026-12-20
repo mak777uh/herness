@@ -11,11 +11,12 @@ from tests.test_av_event_r0_controls import CoreBehavior,make,f,e,d,recorded,sta
 class StableBehavior(CoreBehavior):
     def test_02_same_value_recheck_does_not_change_plan(self):
         p=make()
-        p.ingest(e('e0','fact_observed',at=None) if False else e('e0','fact_observed',fact=f('old','a','r0')))
-        # If an earlier first observation already invalidated the plan, identical value is not a second invalidation.
-        before=state(p)
+        p.ingest(e('e0','fact_observed',fact=f('old','a','r0')))
+        # Plan state only: journal/watermark legitimately advance on any applied event.
+        before={'nodes':p.nodes,'dependencies':p.dependencies}
         r=p.ingest(e('e1','fact_observed',fact=f('new','a','r1')))
-        self.assertEqual(r['invalidated'],[]);self.assertEqual(r['reopened'],[]);self.assertEqual(state(p),before)
+        self.assertEqual(r['invalidated'],[]);self.assertEqual(r['reopened'],[])
+        self.assertEqual({'nodes':p.nodes,'dependencies':p.dependencies},before)
 
     def test_07_restart_preserves_provenance_and_invalidation(self):
         p=make();p.ledger.append(f('old','a','r0'))

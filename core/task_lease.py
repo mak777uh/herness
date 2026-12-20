@@ -262,8 +262,12 @@ def reap_expired(board_path: str | Path, task_id: str, actor: str,
         task = board.task(task_id)
         record = reap_task(task, actor, expected_generation, now=now_text, reason=reason)
         board.updated_at = now_text
-        board.save_locked(board_path)
+        # Audit-first: a requeue without its audit record is the forbidden
+        # partial state. If the board save fails after the audit append, the
+        # audit row records the attempted reap and a retry gets a fresh
+        # audit_id; the reverse order silently changed the board.
         append_audit(target, record)
+        board.save_locked(board_path)
     return record
 
 

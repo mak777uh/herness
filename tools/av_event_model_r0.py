@@ -114,7 +114,11 @@ class Projection:
         cp = snapshot["checkpoint"]
         try:
             ledger = TaskLedger.from_dict(snapshot["ledger"])
-            yes = (cp["digest"] == digest(_body(cp)) and cp["ledger"] == ledger.to_dict() and cp["journal_revision"] >= ledger.revision and cp["nodes"] == self.nodes and cp["dependencies"] == self.dependencies and self.last_checkpoint_digest == cp["digest"])
+            # Integrity = self-consistent digest + matching ledger substrate +
+            # caller's checkpoint selection. Node/plan state is ADOPTED from the
+            # checkpoint below — requiring it to already equal self.nodes would
+            # make recovery impossible on a fresh projection.
+            yes = (cp["digest"] == digest(_body(cp)) and cp["ledger"] == ledger.to_dict() and cp["journal_revision"] >= ledger.revision and self.last_checkpoint_digest == cp["digest"])
         except (KeyError, TypeError, TaskContractError):
             raise ProjectionError("CHECKPOINT_SCHEMA") from None
         if not yes:
@@ -127,8 +131,12 @@ class Projection:
             raise ProjectionError("RECOVERY_RECHECK_REQUIRED")
         if snapshot.get("unaccounted_tail") or (snapshot.get("uncertain_dispatch") and snapshot.get("reconciled") is not True):
             raise ProjectionError("RECOVERY_GATE_UNEXPECTED")
-        if cp.get("journal_revision") is not None and self.journal_revision != 0 and cp["journal_revision"] != self.journal_revision:
+        # Substrate with real prior history must match the checkpoint's; a
+        # fresh projection (journal_revision <= 1, init only) adopts it fully.
+        if cp.get("journal_revision") is not None and self.journal_revision > 1 and cp["journal_revision"] != self.journal_revision:
             raise ProjectionError("CHECKPOINT_SUBSTRATE_HISTORY_MISMATCH")
+        self.nodes = copy.deepcopy(cp["nodes"])
+        self.dependencies = copy.deepcopy(cp["dependencies"])
         self.watermark = cp["watermark"]
         self.ledger = ledger
         self.journal_revision = cp["journal_revision"]
@@ -155,7 +163,10 @@ class Projection:
                 fact = Fact.from_dict(event["fact"]); fkey = fact.subject + "." + fact.predicate
                 if fact.valid_until <= ts: raise ProjectionError("FACT_ALREADY_EXPIRED")
                 prev = self.ledger.latest(fact.subject, fact.predicate)
-                changed = prev is None or prev.value != fact.value or prev.evidence_ref != fact.evidence_ref
+                # T-591 semantics: first observation establishes divergence
+                # (prev None → changed); a same-value recheck with a new
+                # evidence ref confirms rather than invalidates.
+                changed = prev is None or prev.value != fact.value
                 before = len(self.ledger.conflicts); fact = self.ledger.append(fact)
                 conflict = self.ledger.conflicts[-1] if len(self.ledger.conflicts) > before else None
                 if changed or conflict:

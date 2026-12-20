@@ -24,12 +24,12 @@ addEventListener('mouseup', () => { drawing = false; });
 // верификация: число тёмных пикселей в прямоугольнике (или на всём канвасе)
 // ink = пиксель заметно темнее белого (r+g+b < 720): работает и для
 // цветных штрихов, не только чёрных
-const isInk = (r,g,b) => (r+g+b) < 720;
+const isInk = (r,g,b,a) => (a===undefined || a>128) && (r+g+b) < 720;
 window.inkRect = (x0,y0,x1,y1) => {
   x0|=0; y0|=0; x1|=0; y1|=0;
   if (x1<=x0) x1=cv.width; if (y1<=y0) y1=cv.height;
   const d = cx.getImageData(x0,y0,x1-x0,y1-y0).data;
-  let n=0; for (let i=0;i<d.length;i+=4){ if(isInk(d[i],d[i+1],d[i+2])) n++; }
+  let n=0; for (let i=0;i<d.length;i+=4){ if(isInk(d[i],d[i+1],d[i+2],d[i+3])) n++; }
   return n;
 };
 window.inkAll = () => inkRect(0,0,cv.width,cv.height);
@@ -38,7 +38,7 @@ window.inkBitmap = (x0,y0,w,h) => {
   const d = cx.getImageData(x0|0,y0|0,w|0,h|0).data;
   const u = new Uint8Array(w*h);
   for (let i=0,j=0;i<d.length;i+=4,j++)
-    u[j]=isInk(d[i],d[i+1],d[i+2])?255:0;
+    u[j]=isInk(d[i],d[i+1],d[i+2],d[i+3])?255:0;
   let bin='';
   for (let k=0;k<u.length;k+=8192)
     bin+=String.fromCharCode.apply(null,u.subarray(k,k+8192));

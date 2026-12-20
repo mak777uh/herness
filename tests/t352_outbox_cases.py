@@ -236,11 +236,20 @@ with tempfile.TemporaryDirectory(prefix="t352-") as td:
           gate_result["assignments"] == [] and TaskBoard.load(gate).task("T-040").status == "open"
           and TaskBoard.load(gate).task("T-041").status == "blocked")
     b = TaskBoard.load(bpath).task("T-001")
-    check("Task schema/fields unchanged by outbox (no new task keys)",
-          set(b.as_dict()) == {"id", "title", "kind", "goal", "acceptance", "status", "owner",
-                               "impact", "cost", "tie", "created_at", "claimed_at", "finished_at",
-                               "prereg", "verdict", "evidence", "limitations", "reason", "question",
-                               "trace_id", "blocked_by", "controls", "ui_impact", "ui_note"})
+    # Schema grew legitimately after T-352 (T-346 lease, T-347 staged, T-353
+    # lease fields, T-359 agent gate, T-417 revision/write_scopes). The outbox
+    # contract is: no keys OUTSIDE the known Task schema may appear.
+    allowed = {"id", "title", "kind", "goal", "acceptance", "status", "owner",
+               "impact", "cost", "tie", "created_at", "claimed_at", "finished_at",
+               "prereg", "verdict", "evidence", "limitations", "reason", "question",
+               "trace_id", "blocked_by", "controls", "ui_impact", "ui_note",
+               "ui_evidence", "agent_impact", "agent_note", "agent_evidence",
+               "submitted_at", "verification", "acceptance_record",
+               "acceptance_authority", "lease_owner", "lease_generation",
+               "lease_until", "heartbeat_at", "revision", "write_scopes", "auto",
+               "plan"}
+    check("Task schema/fields unchanged by outbox (no keys outside known schema)",
+          set(b.as_dict()) <= allowed)
 
 failed = sum(1 for _, ok in CASES if not ok)
 for name, ok in CASES:

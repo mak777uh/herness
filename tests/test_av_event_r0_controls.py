@@ -23,8 +23,15 @@ class CoreBehavior(TestCase):
         p=make();p.ledger.append(f('old','a','r0',ts='2026-12-20T09:59:00Z'));x=p.ingest(e('e1','fact_observed',fact=f('new','b','r1')))
         self.assertEqual(x['invalidated'],['root.export']);self.assertEqual(x['reopened'],['child.notify']);self.assertEqual(p.nodes['other.log']['state'],'verified')
     def test_02_same_value_recheck_does_not_change_plan(self):
-        p=make();p.ingest(e('e0','fact_observed',fact=f('old','a','r0')));x=p.ingest(e('e1','fact_observed',fact=f('new','a','r1')))
-        self.assertEqual(x['invalidated'],[]);self.assertEqual(x['reopened'],[]);self.assertEqual(p.nodes['root.export']['state'],'verified')
+        p=make()
+        # T-591 semantics: the FIRST observation invalidates dependents; a
+        # same-value recheck must not mutate plan state any further.
+        p.ingest(e('e0','fact_observed',fact=f('old','a','r0')))
+        self.assertEqual(p.nodes['root.export']['state'],'invalidated')
+        before={'nodes':p.nodes,'dependencies':p.dependencies}
+        x=p.ingest(e('e1','fact_observed',fact=f('new','a','r1')))
+        self.assertEqual(x['invalidated'],[]);self.assertEqual(x['reopened'],[])
+        self.assertEqual({'nodes':p.nodes,'dependencies':p.dependencies},before)
     def test_03_invalidation_blocks_stale_attempt(self):
         p=make();p.ledger.append(f('old','a','r0'));p.ingest(e('e1','invalidate_fact',fact_id='old'))
         with self.assertRaises(d.ProjectionError) as ex:p.ingest(e('dispatch','plan_attempt',node_id='root.export',child_node='child.notify'))
