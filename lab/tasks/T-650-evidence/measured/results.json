@@ -1,0 +1,413 @@
+{
+  "schema": "herness.canvas.browser.r0",
+  "own_text": "Export Saved Invoice 2026",
+  "scope": "Own static HTML data URL screenshots via installed browser binaries headless=new; no network/external content; own pixels only. Native OCR temp Tesseract. Browser timing includes fresh launch/profile/screenshot; not hardware or production reliability.",
+  "browser_candidates_install_presence": {
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe": true,
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe": true
+  },
+  "runs": [
+    {
+      "i": 1,
+      "kind": "canvas",
+      "png": "canvas-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 958.4233,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 12062,
+      "png_sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 198.4447
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\canvas-38-1.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 2,
+      "kind": "canvas",
+      "png": "canvas-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1018.1031,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 12062,
+      "png_sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 185.2503
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\canvas-38-2.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 3,
+      "kind": "canvas",
+      "png": "canvas-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1009.2063,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 12062,
+      "png_sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 175.3742
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\canvas-38-3.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 4,
+      "kind": "canvas",
+      "png": "canvas-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 992.2236,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 12062,
+      "png_sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 183.7003
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\canvas-38-4.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 5,
+      "kind": "canvas",
+      "png": "canvas-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1025.9624,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 12062,
+      "png_sha256": "faf72845d396959739cf1c7cb023cc06e315a81bbe59efd722c82bca6c62b98f",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 180.8192
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\canvas-38-5.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 1,
+      "kind": "css",
+      "png": "css-38-1.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1412.8058,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 10636,
+      "png_sha256": "ac89e925299f05a914590aa9184433f2578310847cd1998d220147170b65aa24",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 320.7264
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\css-38-1.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 2,
+      "kind": "css",
+      "png": "css-38-2.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1538.4419,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 10636,
+      "png_sha256": "ac89e925299f05a914590aa9184433f2578310847cd1998d220147170b65aa24",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 414.3385
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\css-38-2.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 3,
+      "kind": "css",
+      "png": "css-38-3.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1677.3257,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 10636,
+      "png_sha256": "ac89e925299f05a914590aa9184433f2578310847cd1998d220147170b65aa24",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 273.0877
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\css-38-3.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 4,
+      "kind": "css",
+      "png": "css-38-4.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1621.2213,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 10636,
+      "png_sha256": "ac89e925299f05a914590aa9184433f2578310847cd1998d220147170b65aa24",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 328.8688
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\css-38-4.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "i": 5,
+      "kind": "css",
+      "png": "css-38-5.png",
+      "browser_rc": 0,
+      "browser_ms_including_fresh_profile_launch": 1575.06,
+      "png_exists": true,
+      "warmup": false,
+      "png_bytes": 10636,
+      "png_sha256": "ac89e925299f05a914590aa9184433f2578310847cd1998d220147170b65aa24",
+      "ocr": {
+        "text": "Export Saved Invoice 2026",
+        "rc": 0,
+        "ms": 274.4336
+      },
+      "score": {
+        "exact_normalized": true,
+        "edit_distance": 0,
+        "CER": 0.0,
+        "WER_words": 0.0,
+        "expected": "Export Saved Invoice 2026",
+        "ocr": "Export Saved Invoice 2026"
+      },
+      "ocr_args_psm6": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+        "lab\\tasks\\T-650-evidence\\measured\\css-38-5.png",
+        "stdout",
+        "--psm",
+        "6",
+        "--dpi",
+        "96",
+        "-l",
+        "eng"
+      ]
+    },
+    {
+      "kind": "canvas",
+      "size": 38,
+      "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "error": "FileExistsError(WindowsPath('lab/tasks/T-650-evidence/measured/canvas-38-0.png'))"
+    },
+    {
+      "kind": "css",
+      "size": 38,
+      "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "error": "FileExistsError(WindowsPath('lab/tasks/T-650-evidence/measured/css-38-0.png'))"
+    }
+  ],
+  "PIL_references": [
+    {
+      "size": 38,
+      "result": {
+        "png": "pil-38.png",
+        "png_sha256": "43a368e4d8afaf9ede5bf06f2c2554b31b3eb9f9152f9f907920f42906b6600b",
+        "ocr": {
+          "text": "Export Saved Invoice 2026",
+          "rc": 0,
+          "ms": 365.2126
+        },
+        "score": {
+          "exact_normalized": true,
+          "edit_distance": 0,
+          "CER": 0.0,
+          "WER_words": 0.0,
+          "expected": "Export Saved Invoice 2026",
+          "ocr": "Export Saved Invoice 2026"
+        },
+        "text_bbox": [
+          0,
+          8,
+          479,
+          43
+        ],
+        "font": "C:\\WINDOWS\\fonts\\arialbd.ttf",
+        "ocr_args_psm6": [
+          "C:\\Users\\Admin\\AppData\\Local\\Temp\\dsh-t592-ocr\\portable\\tesseract.exe",
+          "lab\\tasks\\T-650-evidence\\measured\\pil-38.png",
+          "stdout",
+          "--psm",
+          "6",
+          "--dpi",
+          "96",
+          "-l",
+          "eng"
+        ]
+      }
+    }
+  ]
+}

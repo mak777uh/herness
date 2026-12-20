@@ -1,0 +1,11 @@
+test_actual_measured_five_per_edge_style_twenty_or_more_claims_rejected (tests.test_av_canvas_r0.CanvasOwnEvidence.test_actual_measured_five_per_edge_style_twenty_or_more_claims_rejected) ... ok
+test_html_escape_defeats_injected_markup (tests.test_av_canvas_r0.CanvasOwnEvidence.test_html_escape_defeats_injected_markup) ... ok
+test_no_external_url_in_own_html (tests.test_av_canvas_r0.CanvasOwnEvidence.test_no_external_url_in_own_html) ... ok
+test_own_canvas_js_is_paint_not_dom_text (tests.test_av_canvas_r0.CanvasOwnEvidence.test_own_canvas_js_is_paint_not_dom_text) ... ok
+test_scores_real_edit_distances_and_casefold_contract (tests.test_av_canvas_r0.CanvasOwnEvidence.test_scores_real_edit_distances_and_casefold_contract) ... ok
+test_separate_css_has_visible_text_node (tests.test_av_canvas_r0.CanvasOwnEvidence.test_separate_css_has_visible_text_node) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.014s
+
+OK
