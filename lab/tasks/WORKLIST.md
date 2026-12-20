@@ -1,11 +1,11 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:45:24Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T03:49:57Z`.
 
 ## Сводка
-- всего задач: 309
-- open: 0; active: 5; blocked: 63; done: 241
+- всего задач: 311
+- open: 0; active: 4; blocked: 63; done: 244
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
@@ -20,9 +20,8 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
 - `T-612` — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits · owner: executor-research · status: claimed
-- `T-613` — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample · owner: executor-ui · status: claimed
-- `T-614` — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only · owner: executor-research · status: claimed
-- `T-615` — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first · owner: executor-code · status: claimed
+- `T-616` — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green · owner: executor-research · status: claimed
+- `T-617` — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update · owner: executor-ui · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -155,6 +154,9 @@
 
 ## Закрытые (последние)
 
+- `T-613` — PARTIAL · 2026-12-20T03:49:32Z — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample
+- `T-614` — PARTIAL · 2026-12-20T03:46:51Z — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only
+- `T-615` — PASS · 2026-12-20T03:46:50Z — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first
 - `T-610` — PASS · 2026-12-20T03:37:43Z — AV-OCR-ROBUST (P1 research): verify measurable reliability of OCR on own windows — N=20 repetitions across 3 large fonts/sizes, whitelist vs none, compute exact-rate/mean raw CER/ms; quantify not solved small; doc
 - `T-604` — PASS · 2026-12-20T03:35:56Z — AV-UIA-WIN32 (P1 code): native Win32/WinForms probe under managed UIA (.NET STA UIAutomationClient) — own native window with Button/Label/Edit, read names/roles/patterns; prove UIA text path for native controls; JSON agent-view-like output + tests + doc
 - `T-611` — PASS · 2026-12-20T03:30:11Z — AV-R3-ONEPAGER-0620 (P2 docs, executor-ui): owner one-pager update 06:25 — T-603 UI deploy green (ui-deploy STALE cleared, only root rebuild fail), T-604 native UIA pending, T-608 OCR partial (large button exact, small fragile), T-609/T-600/T-601 results; keep honest boundaries
@@ -172,9 +174,6 @@
 - `T-598` — PASS · 2026-12-20T02:42:16Z — AV-R3-GUI-DEMO (P2 docs, executor-ui): plain-RU one-pager v2 — append newly achieved items (T-591 16/16 synthetic, T-592 OCR synthetic 2/27, T-593 Win32 fallback degraded, T-594 OCR env OCR_READY, T-595 one-pager) and next steps; keep honest boundaries
 - `T-597` — PASS · 2026-12-20T02:42:07Z — AV-UI-FALLBACK-FIX (P1 code): investigate Tk Win32 child text empty (GetWindowTextW/WM_GETTEXT 0) and add Widget-backend/OCR fallback plan; possibly read Tk window via UIA-less approach; document in AV-WIN-FALLBACK-R0
 - `T-594` — PASS · 2026-12-20T02:38:51Z — AV-PACK (P1 code): optional local wheel bundling/setup script for OCR experiments — temp venv + pytesseract/Pillow instructions & hash manifest; no global installs; docs
-- `T-592` — PASS · 2026-12-20T02:38:15Z — AV-PROBE-2 (P1 research): OCR follow-up — fix Windows.Media.Ocr WinRT async bridge or install Tesseract/ONNX into temp venv and measure synthetic PNG (ms/CER); fallback PowerShell Add-Type C# await helper
-- `T-595` — PASS · 2026-12-20T02:36:38Z — AV-R3-UI-PLAIN2 (P1 docs, executor-ui): update plain-RU quickstart with outcome-first next-step guide after T-578..590 PASSes — index to all current R3/AV docs and commands (verification one-pager for owner audit)
-- `T-591` — PASS · 2026-12-20T02:31:59Z — AV-INV-FIN (P1 code): finish/fix T-587 event-invalidation prototype — make 16/16 synthetic controls green, commit model+demo+tests under tools/ + docs update
 
 ## Stuck-guard
 

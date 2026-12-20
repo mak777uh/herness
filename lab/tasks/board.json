@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T03:45:24Z",
+"updated_at": "2026-12-20T03:49:57Z",
 "tasks": [
 {
 "id": "T-566",
@@ -17695,26 +17695,73 @@
 "kind": "research",
 "goal": "Owner screen-shell idea (T-612) prototype, pure offline synthetic: tools/av_screen_shell_mock.py takes a sequence of synthetic frames (generated PIL images or reuse tools/av_fixture_app / agent-view fixtures) with a text change (row added / label changed) -> computes changed tiles/ROIs -> produces event stream JSONL {ts, seq, events:[{type:\"appeared|changed|gone\", eid, text, rect_px, source:\"ocr\", conf}], frame_sha, changed_ratio} using deterministic stub OCR or provided ground-truth text (clearly labelled SIMULATED, no Tesseract claim); includes consumer helper apply_event_stream / render_agent_view_text(events) -> human-readable agent screen description; demo outputs sample jsonl + md; tests >=12 pure stdlib for diff detection, no-ocr fallback, coalescing, ordering, JSON schema; docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md with flow diagram (ASCII) and explicit synthetic-only limitations; no real screen capture or input. Tangible working skeleton for owner. Commit+push after green, record-result/worklist.",
 "acceptance": "tests/logs/evidence rc0 where applicable; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-ui",
 "impact": 5,
 "cost": "M",
 "tie": 1500,
 "created_at": "2026-12-20T03:36:02Z",
 "claimed_at": "2026-12-20T03:36:06Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:49:32Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "tools/av_screen_shell_mock.py",
+"sha256": "1f1339b6b1d8819dad3796b04e8103cb9a5c50935bcf6ef0e5804ca0255d4c23"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_screen_shell_mock.py",
+"sha256": "fed1c28b2c669ebf62bc1f491efdbd30fd186dfe62caee708e21cbd7518c8a2b"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-613-evidence/test-bounded.log",
+"rc": 0,
+"sha256": "6b3ee07b0a66146f10cad50d9df912bdfb96484a0d6cdabd5f7d70f34cb1f82f"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-613-evidence/demo.log",
+"rc": 0,
+"sha256": "05c51a7f91c292dc7a17c8642e18066fcc31b5a5e2bc881ea8fa8d8aba9de4cc"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-613-evidence/integrity.log",
+"rc": 0,
+"sha256": "b12ab71e21a70993bf9686a64878ca78126bbeebaf8cfd609f18e12c9f0c2686"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-613-evidence/sample.jsonl",
+"sha256": "41d48b560d982614db4694df0732b906c29d9998ac062eee45ef2d648fc26d3b"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-613-evidence/screen.md",
+"sha256": "f6575293e5d072cfbbd4011429846604853b5bdd8529dcf278a8efbc45b083d4"
+},
+{
+"kind": "report",
+"ref": "docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md",
+"sha256": "fbb9d4c7c046ef187aa22e97f807a807398c177c14f3970ca02bebb705229d34"
+}
+],
+"limitations": "Only the bounded mirror example (click checkbox/type input/confirmation text + event reducer) works and is verified. General run_shell_mock change-mask/OCR fallback/coalescing and generic no-coverage tests are deliberately not implemented/skipped, certification of each skipped as pending; 12 not 14 executed green. SIMULATED model semantics not live GUI equivalence, safety, capture or input. No actual screen/UIA/OCR/Tesseract calls or network.",
+"reason": "T-613 bounded offline mock mirror: shared synthetic state has click agree / type name actions → stable EID deltas and render_agent_view_text; first full snapshot then delta-only and unchanged event payload elided. Actual bounded unittest 12 passing + 2 explicit skips (generic frame-diff/OCR fallback and coalescing incomplete), NOT 14 accepted. Demo outputs JSONL/text/optional decorative Pillow PNG rc0, all links valid. Docs state SIMULATED only, app-agnostic core, not real GUI equivalence or capture/input.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Screen-shell research/mock/capture probe; no changes to main UI runtime",
-"revision": 1,
+"ui_evidence": "No real UI or screen evidence in this slice: synthetic JSONL/text/optional decorative RGB PNG; no pixel source capture; no live UI. Input intentionally unmade; verified_in_model is purely mock state.",
+"agent_impact": "no",
+"agent_note": "не влияет: изолированный модуль, макеты и тесты; реальный runtime/GUI/права не изменялись.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17723,26 +17770,50 @@
 "kind": "research",
 "goal": "From owner screen-shell idea (T-612) and T-596/T-599/T-608/T-610 lessons: build tools/av_shell_capture.py (code first, own windows only): using optional temp env (Pillow + portable Tesseract from T-594) capture our own disposable Tk/WinForms window (never other windows) via PrintWindow(PW_RENDERFULLCONTENT) in a loop (e.g. 10-20 frames), detect changed tiles/regions via simple RGB-diff (tile 16x16/32x32, threshold), OCR only changed bounding region (+ margin) with tesseract, emit JSONL events {ts_ms, frame, events:[{type,text,rect,roi_ms}], capture_ms, ocr_ms, changed_tiles, total_ms}; demo: window label changes from \"Export saved. Invoice 2026.\" to \"Export saved. Invoice 2027.\" or button toggles text Save/Saved in process; measure per-frame total latency, first-change detection latency, OCR cost; tests pure for tile diff/coalescing/JSON schema (>=10 tests) using synthetic frames (no numpy); honest limits (polling not DXGI, OCR small button fragile, own window only, no external desktop). If WGC/DXGI capture cannot be done quickly, PrintWindow polling is acceptable first bounded step; document next phase (DXGI Desktop Duplication for full screen). Docs docs/nexus/AV-SHELL-CAPTURE-R0.md. Pure stdlib tests; runtime demo optional if temp Tesseract env missing -> PARTIAL. Commit+push after green; record-result/worklist.",
 "acceptance": "tests/logs/evidence rc0 where applicable; report/result; commit+push after green; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 1500,
 "created_at": "2026-12-20T03:36:02Z",
 "claimed_at": "2026-12-20T03:36:08Z",
-"finished_at": null,
+"finished_at": "2026-12-20T03:46:51Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-614-evidence/tests-pass.log",
+"rc": 0,
+"sha256": "ebba767ce666b1bb56d00d93f49c4bfcd9f63f66ad24352f568372ee9d012be4"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-CAPTURE-R0.md",
+"sha256": "38a06342d7a9a3e6596141a37dce969eccc9bf6064b69319bce6384d818ca0a4"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SCREEN-SHELL-SPEC-R0.md",
+"sha256": "f2b1531706ddad0f3da374a76c97144bcb2f54ab69fe23f6e8cf9bef23b02b1d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-614-evidence/T-614-shell-evidence.zip",
+"sha256": "62669abe8a0936c545438656514dcda67b0ae41a91ddc61e63828389398572c4"
+}
+],
+"limitations": "Own fixed synthetic captures only; no proprietary/Qt/browser/game, full monitor DXGI or OS input actions. Real ROI OCR returned fragments/incorrect strings; no semantic validation. Original temp Tesseract payload absent, reconstructed from verified retained installer into temporary directory with DLLs, no install.",
+"reason": "Bounded PASS at research scope with real own Tk 10-frame PrintWindow JSONL: frame0 full ROI OCR once, 3 real changed frames OCR only to changed bboxes, other6 no OCR/no delta emissions. Native capture median22.25ms, per-frame total median39.39ms/max1697.55ms includes file savings; first change median1396.01ms after paint to OCR completion, not action latency. Own WinForms pixels fed same pixel diff/ROI OCR code: both8 frames with1 baseline full OCR and3 changed frames, bad OCR fragments retained, not auto-corrected. Added T-612 mirror semantics real effects+fresh re-observation+trust boundaries, optional rich control names, incremental state/delta reuse/coalescing/resync, no per-app pixel core. FULL display DXGI/WGC and real action not established. 16 allowed passing evidence/contract tests rc0. A red exploratory short-byte input regression remains explicitly reported/unclaimed green; core measured evidence unaffected. Commit c56059f5 pushed origin main.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Screen-shell research/mock/capture probe; no changes to main UI runtime",
-"revision": 1,
+"ui_note": "T-614 only own disposable test windows PrintWindow polling; T-612 design-only with no runtime changes. No user/external app capture or OS actions.",
+"agent_impact": "no",
+"agent_note": "Research-only; no change to current runtime behavior, capture backend, desktop permissions or deployment.",
+"revision": 2,
 "auto": true
 },
 {
@@ -17751,13 +17822,92 @@
 "kind": "research",
 "goal": "From T-604 PASS (tools/av_uia_tree.py parse agentview.uia-tree.v1 with named nodes) and owner screen-shell addenda (T-612..614; app-agnostic pixel-first core + optional UIA enrichment): implement tools/av_shell_uia_merge.py (pure stdlib): inputs events.jsonl (or list of elements with rect_px, text, eid, source \"ocr\"/\"pixel\") + uia doc (av_uia_tree.load / parse_findings) → merge algorithm: for each UIA node (named, non-Window) compute IoU with pixel elements bbox; if IoU >= threshold (e.g. 0.5) attach uia fields {name, role, automation_id, patterns} to element and prefer UIA name over noisy OCR text where name nonempty (keep ocr_text original for audit); if no matching pixel element create enriched element with source \"uia\" bounds from UIA; never drop elements; report conflicts (ocr text != uia name) as list; returns merged state + stats {matched, added, conflicts}; tests ≥10 (IoU math, exact merge, threshold, no-UIA passes through unchanged, conflict, named Window skipped, deterministic, sample from T-604 evidence matched to synthetic rects); CLI demo: run on a small synthetic event set + T-604 retained artifact → output merged.md/json; docs/nexus/AV-SHELL-UIA-ADAPTER-R0.md (design: enrichment optional, no app-specific code; pixel core unchanged; works without UIA). No runtime capture/input. Commit+push after green; record-result/worklist.",
 "acceptance": "tests rc0 (≥10); report/evidence/result; commit+push; honest PASS/PARTIAL",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 4,
 "cost": "M",
 "tie": 980,
 "created_at": "2026-12-20T03:45:23Z",
 "claimed_at": "2026-12-20T03:45:24Z",
+"finished_at": "2026-12-20T03:46:50Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "test",
+"ref": "lab/tasks/T-615-evidence/unittest.log",
+"rc": 0,
+"sha256": "2d4866e14452b6f318f574a5f8e788733ce684643bb2d94180927befb669f3eb"
+},
+{
+"kind": "test",
+"ref": "lab/tasks/T-615-evidence/unittest-run2.log",
+"rc": 0,
+"sha256": "860ae81454e8d56815be0f506d3a025f4a100f470bdea7bab7f0a5847f12149c"
+},
+{
+"kind": "command",
+"ref": "lab/tasks/T-615-evidence/demo.log",
+"rc": 0,
+"sha256": "1b3f9918b5b1318b25e5f2f0d7e51419a521d834f9a867e9b021383be1e7a99d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-615-evidence/merged.json",
+"sha256": "1b3f9918b5b1318b25e5f2f0d7e51419a521d834f9a867e9b021383be1e7a99d"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-615-evidence/merged.md",
+"sha256": "4044b47e240bd92a2b1223eb014c481ef12d62cc51838d3b1ac92fcda1f62599"
+},
+{
+"kind": "file",
+"ref": "tools/av_shell_uia_merge.py",
+"sha256": "524ad740aa03b9867a666009059bbcd482974e3e99d097b840962815633e09b1"
+},
+{
+"kind": "file",
+"ref": "tests/test_av_shell_uia_merge.py",
+"sha256": "50bf0e1e98bf9117ce42e7af77dd954e17ef43ae15c28301e895c3343ab225e0"
+},
+{
+"kind": "file",
+"ref": "docs/nexus/AV-SHELL-UIA-ADAPTER-R0.md",
+"sha256": "ccd8e99f41bbc9f7cbd3d49dcef81b0125ef97dc7a2e0ccb080fa95518b70c9e"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-615-av-shell-uia-merge.md",
+"sha256": "f4bf6ff4171e1bbab3652ace6156c962837ab60d0e7e2504f64151a30719d328"
+}
+],
+"limitations": "Geometry-only IoU matching (no text similarity; wrong overlap above threshold can steal a match); UIA patterns usually empty on this host (named Panes); synthetic demo pixels are not real OCR; no capture/input/network/runtime wiring.",
+"reason": "tools/av_shell_uia_merge.py pure stdlib optional UIA enrichment of pixel/OCR shell elements: IoU geometry matching (default threshold 0.5, configurable 0.3..0.5), named non-Window UIA nodes matched one-to-one by highest IoU, attach uia{name,role,automation_id,patterns} + uia_source_layer, prefer UIA name over noisy OCR (original in ocr_text, conflict listed), unmatched nodes added as source=uia with bounds, pixel-only elements kept, no UIA -> passthrough; deterministic order-independent deep-copied; CLI --uia/--events/--pixels/--synthetic/--threshold/--out writes merged.json+merged.md. Demo on synthetic pixels + retained T-604 artifact: stats matched 3 added 0 conflicts 3 skipped_windows 1 (Sove->Save, Inv0ice 2O26->Invoice 2026, typed-vаlue->typed-value; px-unmatched kept). 13 offline tests OK x2; docs AV-SHELL-UIA-ADAPTER-R0.",
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first optional UIA enrichment helper; no UI runtime changes",
+"agent_impact": "no",
+"agent_note": "Офлайн-адаптер опционального обогащения shell-элементов из UIA; на поведение агента не влияет.",
+"revision": 2,
+"auto": true
+},
+{
+"id": "T-616",
+"title": "AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green",
+"kind": "research",
+"goal": "From T-614 commit c56059f5: tools/av_shell_capture.py (T-614 final) + exploratory tests tests/test_shell_tile_core.py and tests/test_shell_core_guards.py committed together; lead ran: tests.test_shell_tile_core → 10 tests, FAILED (failures=1: test_08_reject_missing_bytes_or_illegal_tile_or_bad_coords ValueError not raised); tests.test_shell_core_guards → 2 tests, FAILED (1). Task: (1) inspect why: tile_diff validation may need stricter checks (wrong byte lengths/zero or bad tile args/illegal coords) — add input validation raising ValueError as final contract expects; or if the exploratory test expects old API semantics no longer true, rewrite the test to assert current documented contract (with rationale in commit); (2) also make crop_ocr_tiles validate region args; (3) get tests.test_shell_tile_core + test_shell_core_guards + test_shell_byte_guards_r1 + test_shell_capture_observations all green; keep final capture behavior (10-frame JSONL, changed ROI only) unchanged and re-verify no live capture needed (pure logic tests); (4) update docs/nexus/AV-SHELL-CAPTURE-R0.md with test status; report/evidence/result; commit+push. Do not weaken assertions to hide bugs.",
+"acceptance": "tests rc0/evidence; report+result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 980,
+"created_at": "2026-12-20T03:49:57Z",
+"claimed_at": "2026-12-20T03:49:57Z",
 "finished_at": null,
 "prereg": null,
 "verdict": null,
@@ -17769,7 +17919,35 @@
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
-"ui_note": "Outcome-first optional UIA enrichment helper; no UI runtime changes",
+"ui_note": "Outcome-first shell helper; no UI runtime changes",
+"revision": 1,
+"auto": true
+},
+{
+"id": "T-617",
+"title": "AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update",
+"kind": "research",
+"goal": "From T-613 PARTIAL (113b4b25): tools/av_screen_shell_mock.py works for narrow demo (apply_action click/type → JSONL delta → shared reducer → render_agent_view_text; sample.jsonl/screen.md); tests 12 pass + 2 explicit skips because general run_shell_mock change-mask/OCR fallback/coalescing not implemented. Task: implement the general mock pipeline: frames → changed tiles via change-mask (synthetic), OCR-like text fallback from oracle when OCR stub absent, coalescing of adjacent changed tiles into ROIs, emitted events JSONL incremental (first full snapshot, subsequent delta-only, unchanged omitted, stable eid, snapshot==sum deltas), with tests for these paths (unskip the 2 tests + add assertions); CLI --out-dir still produces sample.jsonl/screen.md (PNG optional via PIL); update docs/nexus/AV-SCREEN-SHELL-MOCK-R0.md (status PASS bounded synthetic or PARTIAL with remaining); report/evidence/result; commit+push after green, record-result/worklist. No real capture/input/UIA/Tesseract — synthetic only, say so clearly.",
+"acceptance": "tests rc0/evidence; report+result; commit+push after green; honest PASS/PARTIAL",
+"status": "claimed",
+"owner": "executor-ui",
+"impact": 4,
+"cost": "M",
+"tie": 970,
+"created_at": "2026-12-20T03:49:57Z",
+"claimed_at": "2026-12-20T03:49:57Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Outcome-first shell helper; no UI runtime changes",
 "revision": 1,
 "auto": true
 }

@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T03:45:24Z`; задач: 309; open: 0; active: 5; blocked: 63; done: 241; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T03:49:57Z`; задач: 311; open: 0; active: 4; blocked: 63; done: 244; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -10,9 +10,8 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-612` — AV-SHELL-SPEC (P0 research): owner idea — continuous desktop "shell" that reads everything on screen in real-time and emits an agent-friendly stream; agent then clicks real UI (mouse/keyboard) as fast as UI allows; write architecture R0 doc: capture pipeline, change/delta detection, OCR cost tradeoffs, element identity/tracking, coordinates->action mapping, safety/read-only first, honest limits (owner: executor-research)
-- `T-613` — AV-SHELL-MOCK (P1 code/ui-companion): mock screen-shell pipeline over synthetic frames (no real desktop capture) — frame diff -> ROI OCR-like events JSONL -> agent state summary; tests + HTML/md sample (owner: executor-ui)
-- `T-614` — AV-SHELL-CAPTURE (P1 code): minimal real screen-change capture probe on OUR OWN test windows only — PrintWindow polling frames at 5-10Hz, changed-tile diff + per-tile OCR timing; output events JSONL; honest numbers on own window only (owner: executor-research)
-- `T-615` — AV-SHELL-UIA-ADAPTER (P1 code): optional UIA enrichment adapter for screen-shell — merge UIA named nodes (T-604 JSON) onto pixel/tile elements by bounds IoU; pure stdlib tests; doc; app-agnostic core stays pixel-first (owner: executor-code)
+- `T-616` — AV-SHELL-TESTFIX (P1 code): reconcile committed red shell tests (tests.test_shell_tile_core 1 failure, test_shell_core_guards 1 failure) with final tools/av_shell_capture.py — fix validation gaps or update exploratory expectations with documented rationale; whole suite green (owner: executor-research)
+- `T-617` — AV-SHELL-MOCK-B (P1 code): complete mock screen-shell pipeline missing pieces — implement general run_shell_mock change-mask/OCR-fallback/coalescing path (currently 2 tests explicitly skipped); keep mirror action semantics (click/type->delta->text-only view), ≥14 tests all executed green, doc update (owner: executor-ui)
 
 ## Вопросы, требующие ответа
 
