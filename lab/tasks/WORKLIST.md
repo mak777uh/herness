@@ -1,26 +1,31 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:04:10Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T00:15:26Z`.
 
 ## Сводка
-- всего задач: 213
-- open: 0; active: 3; blocked: 63; done: 147
+- всего задач: 217
+- open: 2; active: 3; blocked: 63; done: 149
 - вопросов: 53 (open 53)
 - stuck-записей: 0
 
 ## Следующая задача (`next`)
-- нет готовых open-задач.
+- `T-522` — P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests
+  - goal: From T-485/T-474: pure session state machine over core/browser_owner/adapter semantics: states idle/observing/navigating/awaiting_owner/interacting/revoked/exhausted; requires capability lease per action, records audit events (action, agent, op_id, digest), refuses eval/upload/network capture/cookie access, TTL/revoke transitions; deterministic temp tests; no real browser.
+  - acceptance: Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.
 
 ## Готовые к взятию (порядок `next`)
 
-- —
+- `T-522` · impact 4 · M · tie 930 — P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests
+  - acceptance: Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.
+- `T-523` · impact 4 · M · tie 930 — P2 CACHE-CORE follow-up: deterministic purge_by_age/purge_by_predicate + stats over core/web_cache_core.py; tests
+  - acceptance: Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.
 
 ## Активные
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-485` — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents · owner: executor-research · status: claimed
-- `T-502` — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately · owner: executor-code · status: claimed
+- `T-520` — P1 NETWORK-SEARCH follow-up: wire pure helpers into a read-only facade core/web_search_facade.py (fetch backend + budget + normalize + egress policy + privacy scrub; typed refused errors) with offline fake-backend tests · owner: executor-research · status: claimed
+- `T-521` — P1 NETWORK-SEARCH follow-up: real CLI for core/network_bridge.py (bin/network_bridge_cli.py) — explicit --allow-host, --url, --agent-id/--task-id, default live disabled; JSON output; tests with fake fetcher · owner: executor-code · status: claimed
 
 ## Заблокированные и вопросы
 
@@ -153,6 +158,8 @@
 
 ## Закрытые (последние)
 
+- `T-485` — PARTIAL · 2026-12-20T00:08:05Z — P0 BROWSER-OWNER-ADAPTER-R0: capability adapter for OpenCode Browse MCP (already installed in owner Chrome) — policy filter & observe/navigate/interact lease, no direct unrestricted MCP to agents
+- `T-502` — PASS · 2026-12-20T00:04:51Z — T-450a cache core split: deterministic TTL/digest/roundtrip core (no scrub) after T-450 claimed stall; scrub PII/path separately
 - `T-498` — PARTIAL · 2026-12-20T00:04:10Z — P2 SUBAGENT-TREE-STEER-RESUME: pure subagent tree model per DSH subagent.md — lineage/root, continuable vs one-shot/external, send_message admission, running => steer, absent continuable => cold-resume, listDescendants/drain; fake transport tests
 - `T-515` — PARTIAL · 2026-12-19T21:37:23Z — executor liveness report CLI: claim != execution; read-only artifacts-based active/dead/idle report
 - `T-514` — PASS · 2026-12-19T21:25:27Z — executor_loop regression: stale-claim release auto-reassign bug + fake-pulse isolated loop test (no live board)
@@ -171,8 +178,6 @@
 - `T-488` — PARTIAL · 2026-12-19T19:16:26Z — P0 NETWORK-SEARCH: remove browser anti-bot bypass; challenge => typed refusal, no automatic browser fallback/personal profile without explicit owner consent
 - `T-499` — PARTIAL · 2026-12-19T19:15:35Z — P3 GOAL-EVENT-SOURCING-ACTIVATION: GoalRef {id,revision} CAS; durable phase separate from process-local activation/continuation consumer (DSH goal.md); tests
 - `T-496` — PARTIAL · 2026-12-19T19:14:50Z — P2 SCHEDULE-SEMANTICS: Herness timers -> DSH schedule.md semantics (durable delivery records/targets session|new_once|new, versioned storage compatibleVersions, fixed-rate anchor rules, downtime coalescing, kinds after/at/every/daily/weekly/cron/rrule)
-- `T-490` — PARTIAL · 2026-12-19T19:13:19Z — P0 NETWORK-SEARCH: capability lease/bridge — immutable lease + atomic check-and-consume in actuator, full-action binding (scope/TTL/budget/audience/nonce/revocation)
-- `T-497` — PASS · 2026-12-19T19:08:49Z — P2 TASKBOARD-REVISION-CAS: add revision/CAS + writeScopes advisory prefixes (+ optional event log/replay) to TaskBoard per DSH agent-team.md
 
 ## Stuck-guard
 

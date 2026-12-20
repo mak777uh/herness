@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T00:04:10Z",
+"updated_at": "2026-12-20T00:15:26Z",
 "tasks": [
 {
 "id": "T-201",
@@ -10490,26 +10490,64 @@
 "kind": "fix",
 "goal": "Owner 19.12 answers: OpenCode Browse extension already installed in owner personal Chrome, owner allows its use; one shared browser profile; hybrid: headless/fast for simple public research, Owner Chrome with window for challenge sites; primary concern is safe bridges. Implement pure core/browser_owner_adapter.py (frozen dataclasses): operation allowlist (observe: snapshot/page_text/screenshot/wait; navigate: goto/back; interact: click/fill/select/submit only with separate capability + approval for state-changing/dangerous), deny eval/WebMCP/free JS/cookies/storage read/network capture/upload/unrestricted tab control; capability lease {agent_id, task_id, capability in observe|navigate|interact, domains:[], max_pages/max_bytes/expires_at}; validate request(operation,url/node,lease,approved) -> Decision{allowed,reasons,min_capability_required}; typed refusals; denied operations never forwarded to MCP; fake MCP transport test double records forwarded calls only for allowed ones; unit tests for each allow/deny and approval gating, no real Chrome/MCP network/installs. Plus docs/bridges/BROWSER-OWNER-ADAPTER-R0.md explaining integration with OpenCode Browse local relay (wrap, not expose universal MCP to agents), egress caveats (subresources not net_security), untrusted content; report/evidence/commit; NOT live-wired.",
 "acceptance": "Unit tests rc0 temp/fake transport; evidence/report/commit; no live network/install; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-research",
 "impact": 5,
 "cost": "M",
 "tie": 999,
 "created_at": "2026-12-19T18:11:18Z",
 "claimed_at": "2026-12-19T23:53:20Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:08:05Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PARTIAL",
+"evidence": [
+{
+"kind": "file",
+"ref": "a5f32a41:core/browser_owner_adapter.py",
+"sha256": "cd2719f39f7d3f888c74e6e30086587484338af5237c5551686e1723b81d3b9c"
+},
+{
+"kind": "file",
+"ref": "a5f32a41:tests/test_t485_browser_owner_adapter.py",
+"sha256": "83c630a4be5933ee9062aed319d5a21ba75efcb28580369aa824c5474ebec88c"
+},
+{
+"kind": "file",
+"ref": "a5f32a41:docs/bridges/BROWSER-OWNER-ADAPTER-R0.md",
+"sha256": "9c394fbb6dbf604d15a2c892a11d1ee75816437a182ca042c5dff02eda6d82cd"
+},
+{
+"kind": "report",
+"ref": "a5f32a41:lab/reports/T-485-owner-adapter.md",
+"sha256": "e77b4f8d66e553bdefdc0caaa5a2e214d5c61f17a822b29f307c8b154ae7277e"
+},
+{
+"kind": "test",
+"ref": "a5f32a41:lab/tasks/T-485-evidence/unit-tests.log",
+"rc": 0,
+"sha256": "34c43dc270f947c3605c770fac24dbe1866faf3fe04f141ea89efb8a18b43871"
+},
+{
+"kind": "file",
+"ref": "a5f32a41:lab/tasks/T-485-evidence/summary.txt",
+"sha256": "ce74d7f46d73726a6a0ab72c957b9366a735d4a70a72d6919d7e4d1e1f7db716"
+}
+],
+"limitations": "Not live wired or a sandbox/egress proxy. The OpenCode Browse extension and relay were never contacted by this slice.; A literal approved=True is only a precondition trusting the caller; no owner-bound approval store, authenticated caller or replay/tab/payload binding is included; scope should be hardened in the host.; max_pages/max_bytes are validated statically but not consumed; transport only sends with an injected reservation callback (atomic enforcement and actual response/cancel byte accounting live in the host).; back denied when history target cannot be verified; query strings denied; wait only a logical op, no timing schema, node syntax is a forwardable identifier, not a selector or sandbox. Output sanitization, shared-profile isolation and subresource egress are outside net_security and not implemented.; Driver edits were repeatedly STUCK_GUARDed; repaired diagnostic runs led to final green run. Earlier failed runs are not acceptance evidence.",
+"reason": "Pure request gate plus fake tool transport: 15 unittest methods rc0 (0.594s); no browser, MCP process, real egress, install, live relay, or owned quotas. Approval identity and state-change binding, real payload/result contracts, revocation, queries and back remain unimplemented.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend bridge/adapter; no UI",
-"revision": 3,
+"agent_impact": "yes",
+"agent_note": "New opt-in Python module core/browser_owner_adapter.py changes the agent-surface contract with Lease, Decision, AdapterResult, typed BrokerRefusal and a browser tool-call protocol. It is not registered, invoked by agent hosts or wired to live relay; only owned tests import it. Host must enforce its preconditions.",
+"agent_evidence": [
+"core/browser_owner_adapter.py Lease/Decision signatures and typed request/result contract",
+"tests/test_t485_browser_owner_adapter.py frozen types, positive allow/fake record cases and negative denial/approval-boundary cases rc0 (PARTIAL)"
+],
+"revision": 4,
 "auto": true
 },
 {
@@ -11326,26 +11364,61 @@
 "kind": "fix",
 "goal": "From task audit: split T-450 web_cache into T-450 core cache (TTL/digest/roundtrip) and separate scrub/path task because 6 tests show 3 pass/2 fail/1 error. Implement core/web_cache.py clean core + tests; keep existing T-450 as parent. auto=True.",
 "acceptance": "Tests temp no network; report/evidence/commit; honest PASS/PARTIAL.",
-"status": "claimed",
+"status": "done",
 "owner": "executor-code",
 "impact": 3,
 "cost": "S",
 "tie": 985,
 "created_at": "2026-12-19T19:11:26Z",
 "claimed_at": "2026-12-19T23:53:20Z",
-"finished_at": null,
+"finished_at": "2026-12-20T00:04:51Z",
 "prereg": null,
-"verdict": null,
-"evidence": [],
-"limitations": null,
-"reason": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "core/web_cache_core.py",
+"sha256": "7007494a44088015b702c04ff9625764170b03579f4a2327592519e5307110cd"
+},
+{
+"kind": "file",
+"ref": "tests/test_t502_web_cache_core.py",
+"sha256": "a305376a806ef32032302b9c8c41b605cf7e6db793ff285fd4d4a81c3a9c50ac"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-502-evidence/test_t502_core.log",
+"rc": 0,
+"sha256": "6beafa1b579d6990629508463bebb8e2cfcce7fd65013cb69bb38faf306d6ab3"
+},
+{
+"kind": "report",
+"ref": "lab/tasks/T-502-evidence/test_t450_regression.log",
+"rc": 0,
+"sha256": "7185bc8890f344c791392cafc36293ec440128754aef7153187d8632e051b6c4"
+},
+{
+"kind": "report",
+"ref": "lab/reports/T-502-web-cache-core-split.md",
+"sha256": "4e4f1cd373e45fba9ce87908946965a5c8617bb3167792232e85bbd90e9f51bc"
+},
+{
+"kind": "file",
+"ref": "lab/tasks/T-502-evidence/commit.txt",
+"sha256": "e99ac48afeddc79ad0fa739ed5681cadc736a2cfbdcc3d7ec2b2fdcf8b9abfe9"
+}
+],
+"limitations": "Does not replace or rewrite T-450 core/web_cache.py; not wired into web_search_pipeline or runtime/CLI. Scrub/PII/path normalization is explicitly out of scope and remains T-450 heuristic; core requires already privacy-safe opaque keys and stores caller payloads as-is. Core schema herness.web-cache.core.v1 differs from T-450 herness.web-cache.v1 (cross-format records rejected). Advisory locks only, no lock timeout/daemon; unterminated JSONL tail blocks appends by design. No live network, no performance benchmark beyond 4x40 append test.",
+"reason": "T-450a core-cache slice: added core/web_cache_core.py (herness.web-cache.core.v1) implementing deterministic TTL/digest/roundtrip with opaque caller-supplied wc1-<64hex> keys, trusted UTC clock, freshness/validate, locked append/read and corrupt-line isolation; tests/test_t502_web_cache_core.py 10 test methods OK in temp dirs with no network. T-450 parent core/web_cache.py and its tests untouched (8/8 regression OK). Commit f4693c6a adds only the two new files.",
 "question": null,
 "controls": null,
 "trace_id": null,
 "blocked_by": [],
 "ui_impact": "no",
 "ui_note": "Backend helper; no UI",
-"revision": 3,
+"agent_impact": "no",
+"agent_note": "Не влияет: additive opt-in backend helper; существующие модули не менялись.",
+"revision": 4,
 "auto": true
 },
 {
@@ -11642,6 +11715,112 @@
 "agent_note": "не влияет: читаемый отчёт и тест; существующий helper не менялся, агентский контракт не затронут",
 "revision": 2,
 "auto": false
+},
+{
+"id": "T-520",
+"title": "P1 NETWORK-SEARCH follow-up: wire pure helpers into a read-only facade core/web_search_facade.py (fetch backend + budget + normalize + egress policy + privacy scrub; typed refused errors) with offline fake-backend tests",
+"kind": "fix",
+"goal": "From T-487..T-491 PARTIAL slices: create pure integration facade in core/web_search_facade.py: search_or_fetch(url, agent_id, task_id, capability=\"network.fetch\", backend=fake/HttpFetchBackend) applying NetworkBridge(policy allowlist+capability_check), web_privacy.scrub_query, web_result_normalize.normalize_results, web_content_extract.extract, web_egress_policy check_url_hop; deterministic fake tests covering allowed fetch/blocked/disallowed host/injection data_only; no live network/secrets; do not change ToolRouter/runtime defaults.",
+"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+"status": "claimed",
+"owner": "executor-research",
+"impact": 4,
+"cost": "M",
+"tie": 930,
+"created_at": "2026-12-20T00:15:25Z",
+"claimed_at": "2026-12-20T00:15:26Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"revision": 1
+},
+{
+"id": "T-521",
+"title": "P1 NETWORK-SEARCH follow-up: real CLI for core/network_bridge.py (bin/network_bridge_cli.py) — explicit --allow-host, --url, --agent-id/--task-id, default live disabled; JSON output; tests with fake fetcher",
+"kind": "fix",
+"goal": "From T-484 PARTIAL: add opt-in CLI bin/network_bridge_cli.py wrapping core/network_bridge.py with explicit --allow-host exact hosts, --url, --agent-id, --task-id, --capability network.fetch, --max-bytes, default refuse network unless --allow-live AND HERNESS_WEB_SMOKE=1; --json; deterministic tests (in-process fake fetcher via env? use --stub-json input file) and no socket attempt in tests; docs; no runtime wiring.",
+"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+"status": "claimed",
+"owner": "executor-code",
+"impact": 4,
+"cost": "M",
+"tie": 930,
+"created_at": "2026-12-20T00:15:25Z",
+"claimed_at": "2026-12-20T00:15:26Z",
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI",
+"revision": 1
+},
+{
+"id": "T-522",
+"title": "P2 BROWSER-OWNER-ADAPTER follow-up: Turn plan + observe/navigate/interact state machine pure helper core/browser_owner/session.py with lease TTL/revoke and audit log; tests",
+"kind": "fix",
+"goal": "From T-485/T-474: pure session state machine over core/browser_owner/adapter semantics: states idle/observing/navigating/awaiting_owner/interacting/revoked/exhausted; requires capability lease per action, records audit events (action, agent, op_id, digest), refuses eval/upload/network capture/cookie access, TTL/revoke transitions; deterministic temp tests; no real browser.",
+"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+"status": "open",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 930,
+"created_at": "2026-12-20T00:15:25Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI"
+},
+{
+"id": "T-523",
+"title": "P2 CACHE-CORE follow-up: deterministic purge_by_age/purge_by_predicate + stats over core/web_cache_core.py; tests",
+"kind": "fix",
+"goal": "From T-450a: pure cache retention helpers on core/web_cache_core.py: prune(entries, now, max_age_s, max_entries keeping newest per key/predicate off), stats(entries) counts/fresh/stale by age; deterministic tests; no runtime wiring/network; docs.",
+"acceptance": "Deterministic tests/evidence/report; honest PASS/PARTIAL; no live network/secrets/active root; do not change defaults/runtime contracts without explicit task.",
+"status": "open",
+"owner": null,
+"impact": 4,
+"cost": "M",
+"tie": 930,
+"created_at": "2026-12-20T00:15:25Z",
+"claimed_at": null,
+"finished_at": null,
+"prereg": null,
+"verdict": null,
+"evidence": [],
+"limitations": null,
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "Backend helper; no UI"
 }
 ]
 }
