@@ -1,0 +1,21 @@
+"""T-650 independent final check against original own PNG bytes with plain native OCR; no browser actions."""
+from pathlib import Path
+from collections import defaultdict
+import json,hashlib,struct,statistics,ast
+import av_canvas_probe as p
+E=Path(__file__).resolve().parents[1]/'lab/tasks/T-650-evidence';D=E/'measured';old=json.loads((D/'results.json').read_text(encoding='utf8'));expected=p.TEXT;children=[]
+for r in old['runs']:
+ if 'png' not in r:continue
+ assert type(r['ocr']['text']) is str and r['ocr']['text']==expected and r['score']['expected']==expected and type(r['png_sha256']) is str and len(r['png_sha256'])==64,(r['png'],r['ocr']['text'],r['score']['expected'],r['png_sha256'])
+ path=D/r['png'];b=path.read_bytes();digest=hashlib.sha256(b).hexdigest();assert digest==r['png_sha256'].strip("'") and struct.unpack('>II',b[16:24])==(1040,420)
+ live,args=p.ocr(path);score=p.score(live['text'],expected);assert live['rc']==0 and score['exact_normalized'] and score['CER']==0 and live['text']==expected, (r['png'],live)
+ children.append({'group':'Edge '+r['kind'],'warmup':r['warmup'],'i':r['i'],'png':path.name,'sha256':digest,'native_ocr_actual_text':live['text'],'OCR_timing_audit_ms':live['ms'],'CER':score['CER'],'edit_distance':score['edit_distance'],'WER_words':score['WER_words'],'pixel_dimensions':[1040,420]});print(r['kind'],r['i'],'rc',live['rc'],'text',live['text'],'CER',score['CER'],'ms',round(live['ms'],1),flush=True)
+vals=defaultdict(list);livegroup=defaultdict(list)
+for r in old['runs']:
+ if 'png' in r and not r['warmup']:vals['Edge '+r['kind']].append(r)
+for r in children:
+ if not r['warmup']:livegroup[r['group']].append(r)
+assert len(children)==12 and sum(not r['warmup'] for r in children)==10
+stats={k:{'sample_count':len(v),'fresh_edit_distance_zero':sum(r['CER']==0 for r in livegroup[k]),'warmup_included_direct_check':sum(c['group']==k and c['warmup'] for c in children),'Browser_ms_median':statistics.median(r['browser_ms_including_fresh_profile_launch']for r in v),'Browser_ms_range':[min(r['browser_ms_including_fresh_profile_launch']for r in v),max(r['browser_ms_including_fresh_profile_launch']for r in v)],'Original_OCR_ms_median':statistics.median(r['ocr']['ms']for r in v),'Original_OCR_ms_range':[min(r['ocr']['ms']for r in v),max(r['ocr']['ms']for r in v)],'Audit_OCR_ms_median':statistics.median(r['OCR_timing_audit_ms'] for r in livegroup[k]),'unique_sha_file_count':len({r['png_sha256']for r in v}),'raw_pixels_per_mode_repeated':True}for k,v in vals.items()}
+pl=old['PIL_references'][0]['result'];assert pl['ocr']['text']==expected and pl['ocr']['rc']==0 and pl['score']['CER']==0;pil='/'.join(pl['font'].replace('\\','/').split('/')[-2:]);imlap=p.ocr(D/pl['png']);assert imlap[0]['rc']==0 and imlap[0]['text']==expected;stats['PIL38_reference']={'samples':1,'runtime_ms':None,'orig_OCR_ms':pl['ocr']['ms'],'audit_OCR_ms':imlap[0]['ms'],'CER':0.0,'unique_image':True,'font':pil,'image_size':[1040,420],'note':'One own static bitmap; no browser runtime comparison.'}
+out={'scope':'T650 verified final screenshot pixels, independently OCR12 repeated Edge files incl2 warmup plus one PIL. Same pixels within each mode:6 canvas same hash,6 CSS same hash; independent native invocations are deterministic read checks, not12 distinct design samples. Reported5 nonwarmup per style, n=1 own PIL sample. Original JSON quotes artifact: the literal values of ocr.text, score.expected and png_sha256 include surrounding apostrophes. Original CER0 because both expected and OCR were quote-wrapped equally; independent rerun against raw saved pixels confirms unquoted native OCR actual text exact and real CER0. Browser times original numeric measurements; audit OCR timing new native timings. No claim original metric directly matches decoded output.','original_quote_artifact':'ocr.text is JSON string whose value includes leading/trailing ASCII apostrophes; normalized score.expected and png_sha256 same. Not actual GUI text nor model output. Do not print raw wrapper-marked strings as OCR evidence.','measured':stats,'direct_runs':children};(E/'independent-ocr.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf8');print('STATS',json.dumps(stats,ensure_ascii=False));print('AUDIT_SHA',hashlib.sha256((E/'independent-ocr.json').read_bytes()).hexdigest())

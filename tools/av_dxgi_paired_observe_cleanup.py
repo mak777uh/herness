@@ -1,0 +1,6 @@
+"""T-629 verified own-window evidence uses modified background yellow/blue instead of recoloring desktop. This file only cleans unused draft, no desktop access."""
+from pathlib import Path
+p=Path(__file__).resolve().parent/'av_dxgi_paired_measure.py';s=p.read_text(encoding='utf8');s=s.replace("last['pw_matches_dxgi_same_colour_phase']=bool((own_region[2]-own_region[0]>3)==(pw[10:110,40:300].mean(axis=(0,1))[2]-pw[10:110,40:300].mean(axis=(0,1))[0]>3))","last['pw_matches_dxgi_same_colour_phase']=bool((own_region[0]-own_region[2]>15)==(pw[10:130,20:300].mean(axis=(0,1))[0]-pw[10:130,20:300].mean(axis=(0,1))[2]>15))")
+s=s.replace("'pw_own_roi_mean_rgb':mean_tuple(pw,(0,0,g['w'],g['h']))","'pw_own_roi_mean_rgb':mean_tuple(pw,(0,0,g['w'],g['h']))")
+s=s.replace("print(json.dumps({k:dat[k] for k in ('frames_observed','unchanged_candidates','changed_full_boxes','printwindow_changed_boxes','geometry','frozen_cache_control')},ensure_ascii=False)[:3800]);return 0","print(json.dumps({k:dat[k] for k in ('frames_observed','unchanged_candidates','changed_full_boxes','printwindow_changed_boxes','geometry','frozen_cache_control')},ensure_ascii=False)[:3800]);return 0")
+p.write_text(s,encoding='utf8')

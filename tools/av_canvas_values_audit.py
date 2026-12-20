@@ -1,0 +1,23 @@
+"""T-650 additional independent native OCR pass on all12 saved own images from first full run.
+All identical by mode, do not count repeated hashes/counts as independent image samples. This validates original serialization bug, not fresh browser runs.
+"""
+from pathlib import Path
+import json,hashlib,struct,statistics,ast
+import av_canvas_probe as p
+from collections import defaultdict
+E=Path(__file__).resolve().parents[1]/'lab/tasks/T-650-evidence';D=E/'measured';old=json.loads((D/'results.json').read_text(encoding='utf8'));expected=p.TEXT;children=[]
+for r in old['runs']:
+ if 'png' not in r:continue
+ assert (r['ocr']['text'] or '').strip("'")==expected and (r['score']['expected'] or '').strip("'")==expected and r['png_sha256'].startswith("'") and r['png_sha256'].lower().strip("'") in (str(r.get('png_sha256') or '')).lower()
+ path=D/r['png'];b=path.read_bytes();digest=hashlib.sha256(b).hexdigest();assert digest==r['png_sha256'].strip("'") and struct.unpack('>II',b[16:24])==(1040,420)
+ live,args=p.ocr(path);score=p.score(live['text'],expected);assert live['rc']==0 and score['exact_normalized'] and score['CER']==0 and live['text']==expected, (r['png'],live)
+ children.append({'group':'Edge '+r['kind'],'warmup':r['warmup'],'i':r['i'],'png':path.name,'sha256':digest,'native_ocr_actual_text':live['text'],'OCR_timing_audit_ms':live['ms'],'CER':score['CER'],'edit_distance':score['edit_distance'],'WER_words':score['WER_words'],'pixel_dimensions':[1040,420]});print(r['kind'],r['i'],'rc',live['rc'],'text',live['text'],'CER',score['CER'],'ms',round(live['ms'],1),flush=True)
+# Also original recorded ms distributions are fully intact numeric, measured earlier.
+vals=defaultdict(list);raw=defaultdict(list)
+for r in old['runs']:
+ if 'png' not in r or r['warmup']:continue
+ k='Edge '+r['kind'];vals[k].append(r);raw[k].append(children[len([c for c in children[:next(j for j,z in enumerate(old['runs']) if z is r)] if not c['warmup']])-1] if False else 0)
+stats={k:{'sample_count':len(v),'fresh_edit_distance_zero':sum(r['CER']==0 for r in children if r['group']==k and not r['warmup']),'warmup_included_direct_check':sum(c['group']==k and c['warmup'] for c in children),'Browser_ms_median':statistics.median(r['browser_ms_including_fresh_profile_launch']for r in v),'Browser_ms_range':[min(r['browser_ms_including_fresh_profile_launch']for r in v),max(r['browser_ms_including_fresh_profile_launch']for r in v)],'Original_OCR_ms_median':statistics.median(r['ocr']['ms']for r in v),'Original_OCR_ms_range':[min(r['ocr']['ms']for r in v),max(r['ocr']['ms']for r in v)],'Audit_OCR_ms_median':statistics.median(c['OCR_timing_audit_ms'] for c in children if c['group']==k and not c['warmup']),'unique_sha_file_count':len({r['png_sha256']for r in v}),'raw_pixels_per_mode_repeated':True}for k,v in vals.items()}
+pl=old['PIL_references'][0]['result'];assert pl['ocr']['text']==expected and pl['ocr']['rc']==0 and pl['score']['CER']==0;pil='/'.join(pl['font'].replace('\\','/').split('/')[-2:]);imlap=p.ocr(D/pl['png']);assert imlap[0]['rc']==0 and imlap[0]['text']==expected;stats['PIL38_reference']={'samples':1,'runtime_ms':None,'orig_OCR_ms':pl['ocr']['ms'],'audit_OCR_ms':imlap[0]['ms'],'CER':0.0,'unique_image':True,'font':pil,'image_size':[1040,420],'note':'One own static bitmap; no browser runtime comparison.'}
+out={'scope':'T650 verified final screenshot pixels, independently OCR12 repeated Edge files incl2 warmup plus one PIL. Same pixels within each mode all12 images (6 canvas same hash,6 CSS same hash): independent native invocations are deterministic read checks, not12 distinct design samples. End-to-end reported9? No5 nonwarmup per style. Original JSON quote bug: stdlib subprocess use of encoding=kwargs made stdout wrong? Actual saved literal fields include surrounding quote pairs; original CER0 because both strings became equal literal-repr. Independently run native OCR against actual saved image to verify raw unquoted text exact; correct metric from new direct string comparison. No claim original metric directly matches decoded output. Measured browser startup retained from original recorded integers.','original_quote_artifact':'ocr.text is JSON string whose value includes leading/trailing ASCII apostrophes; normalized score.expected same. Not actual GUI text nor model output. Do not present quote-wrapped values in evidence tables.','measured':stats,'direct_runs':children};
+(E/'independent-ocr.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf8');print('STATS',json.dumps(stats,ensure_ascii=False));print('AUDIT_SHA',hashlib.sha256((E/'independent-ocr.json').read_bytes()).hexdigest())

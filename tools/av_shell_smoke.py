@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""T-653 read-only shell smoke: fixed offline stdlib tests plus saved evidence contract checks.
+"""T-653/T-666 read-only shell smoke: fixed offline stdlib tests plus saved evidence contract checks
+(T-631/T-635/T-636/T-646/T-651 plus T-662 CLI delta, T-663 foreign probe, T-664 sequence-state).
 PASS means these checks passed, not a real GUI/live shell run or certification of every T-649 path.
+tests.test_av_foreign_probe does not exist in this repo and is intentionally not in MODULES.
 """
 from __future__ import annotations
 import argparse,ast,hashlib,json,os,re,subprocess,sys,tempfile,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-MODULES=('tests.test_av_shell_v1','tests.test_av_shell_v1_hardening','tests.test_av_shell_task','tests.test_av_shell_action','tests.test_t636_attention_policy','tests.test_av_screen_terminal','tests.test_av_oracle_exam')
+MODULES=('tests.test_av_shell_v1','tests.test_av_shell_v1_hardening','tests.test_av_shell_task','tests.test_av_shell_action','tests.test_t636_attention_policy','tests.test_av_screen_terminal','tests.test_av_oracle_exam','tests.test_av_click_state','tests.test_av_click_text_v2','tests.test_av_checkbox_r0','tests.test_av_ocr_topo','tests.test_av_shell_sequence_state','tests.test_av_shell_view')
 UNITTEST_END=re.compile(r'^(?:Ran (\d+) tests? in [0-9.]+s|OK(?: \(skipped=(\d+)\))?|FAILED \(([^)]+)\))\s*$')
 
 class CheckFailed(ValueError):
@@ -98,6 +100,48 @@ def validate_attention(x):
         if z['A_proxy_ocr_invocations']!=proxy:raise CheckFailed('A proxy count mismatch or unsupported schema')
     except Exception as exc:return [{'check':'T-636-attention-schema','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:150]}]
     return [{'check':'T-636-attention-schema','status':'PASS','detail':f"PARTIAL rows={len(rows)} pairs={z['pairs']} B_changed={z['B_outer_nonempty']} B_miss={z['B_diff_miss']} C_unknown_tiles={z['C_unknown_tiles']} errors=0"}]
+
+
+def validate_foreign(x):
+    """T-663 saved foreign-capture probe contract (schema agentview.foreign-capture-probe.v1):
+    requested vs recorded frame runs, the three capture paths present per run and in summary,
+    and both negative controls recorded with their expected class and must_not_match=true.
+    This schema carries no verdict field by design; structure and controls are the contract.
+    """
+    if not _mapping(x):raise CheckFailed('T-663 malformed file')
+    if x.get('schema')!='agentview.foreign-capture-probe.v1':raise CheckFailed('wrong foreign probe schema')
+    fr=x.get('frames_requested');runs=x.get('runs')
+    if type(fr) is not int or fr<1 or not isinstance(runs,list) or len(runs)!=fr:raise CheckFailed('run/frame-requested count mismatch')
+    paths=('dxgi_region','pw_clientonly','pw_renderfullcontent')
+    if any(not _mapping(r) or type(r.get('frame'))is not int or not _mapping(r.get('paths')) or any(k not in r['paths'] for k in paths) for r in runs):raise CheckFailed('run entry missing capture paths')
+    summ=x.get('summary')
+    if not _mapping(summ) or any(not _mapping(summ.get(k)) for k in paths):raise CheckFailed('summary paths missing')
+    nc=x.get('negative_controls')
+    if not _mapping(nc):raise CheckFailed('negative controls missing')
+    for key,want in (('black_frame','empty'),('covered_frame','no-match')):
+        c=nc.get(key)
+        if not _mapping(c) or c.get('class')!=want or c.get('must_not_match')is not True:raise CheckFailed('negative control '+key+' class/flag mismatch')
+    return f'schema=foreign-capture-probe.v1 runs={len(runs)}/{fr} neg=empty+no-match paths=3'
+
+
+def validate_sequence(x):
+    """T-664 saved sequence-state contract (schema agentview.sequence-state.v1): top verdict and
+    every per-step verdict are typed CONFIRMED/UNKNOWN/MISMATCH with confirmed agreeing, and
+    steps follow the declared sequence order. Honest UNKNOWN/MISMATCH runs still satisfy it —
+    the contract is recorded typed verdicts, not a particular outcome.
+    """
+    if not _mapping(x):raise CheckFailed('T-664 malformed file')
+    if x.get('schema')!='agentview.sequence-state.v1':raise CheckFailed('wrong sequence schema')
+    seq=x.get('sequence');steps=x.get('steps')
+    if not isinstance(seq,list) or not seq or not all(isinstance(s,str) and s for s in seq) or not isinstance(steps,list) or len(steps)!=len(seq):raise CheckFailed('sequence/steps mismatch')
+    def _verdict(v,where):
+        if not _mapping(v) or v.get('verdict')not in ('CONFIRMED','UNKNOWN','MISMATCH'):raise CheckFailed(where+' verdict invalid')
+        if _require_bool(v,'confirmed')!=(v['verdict']=='CONFIRMED'):raise CheckFailed(where+' confirmed disagrees with verdict')
+    _verdict(x.get('verdict'),'top')
+    for s,expect in zip(steps,seq):
+        if not _mapping(s) or s.get('step')!=expect:raise CheckFailed('step order/name mismatch')
+        _verdict(s.get('verdict'),'step '+expect)
+    return 'schema=sequence-state.v1 steps='+str(len(steps))+' top='+x['verdict']['verdict']
 
 
 def audit_xmlrpc(text):
@@ -207,6 +251,37 @@ def run_smoke(root=ROOT,log_dir=None,temp_dir=None,timeout=60):
             elif not _matching_public_events(data,report,report.get('trace')):
                 raise CheckFailed('semantic view differs')
             rows.append({'check':label,'status':'PASS','detail':f'{len(data)} event records; agrees with original report'})
+        except Exception as exc:rows.append({'check':label,'status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
+    # T-662 viewer delta fix: saved CLI delta output contract + post-fix unittest log tail.
+    try:
+        lines=[l for l in (root/'lab/tasks/T-662-evidence/cli-delta-1-2.txt').read_text(encoding='utf8').splitlines() if l.strip()]
+        if len(lines)!=2 or not lines[0].startswith('screen rev=') or 'simulated=' not in lines[0] or not lines[1].startswith('~set el-1') or 'Export saved. Invoice 2026.' not in lines[1]:raise CheckFailed('cli delta output shape mismatch')
+        rows.append({'check':'T-662-cli-delta','status':'PASS','detail':'screen rev= header + single ~set el-1 (Export saved. Invoice 2026.)'})
+    except Exception as exc:rows.append({'check':'T-662-cli-delta','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
+    try:
+        log=(root/'lab/tasks/T-662-evidence/tests-after.log').read_text(encoding='utf8');tail=[l for l in log.splitlines() if l.strip()]
+        if not re.search(r'^Ran 36 tests in ',log,flags=re.M) or not tail or tail[-1]!='OK' or 'FAILED' in log:raise CheckFailed('post-fix unittest log lacks clean 36-test OK tail')
+        rows.append({'check':'T-662-tests-after','status':'PASS','detail':'Ran 36 tests ... OK (view+terminal post-fix log)'})
+    except Exception as exc:rows.append({'check':'T-662-tests-after','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
+    for run in ('run1','run2','run3'):
+        label='T-663-foreign-'+run;rel=f'lab/tasks/T-663-evidence/{run}/foreign-report.json'
+        try:
+            raw=(root/rel).read_bytes();x=json.loads(raw);rows.append({'check':label,'status':'PASS','detail':validate_foreign(x),'sha256':hashlib.sha256(raw).hexdigest()})
+        except Exception as exc:rows.append({'check':label,'status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
+    # T-664: every run-* evidence dir must carry a report.json; a missing one is a FAIL, not a skip.
+    dirs=[]
+    try:
+        base=root/'lab/tasks/T-664-evidence'
+        if base.is_dir():dirs=sorted(p for p in base.glob('run-*') if p.is_dir())
+        if not dirs:raise CheckFailed('no T-664 run-* evidence dirs')
+        missing=[d.name for d in dirs if not (d/'report.json').is_file()]
+        if missing:raise CheckFailed('run dirs missing report.json: '+','.join(missing))
+    except Exception as exc:
+        rows.append({'check':'T-664-sequence-report','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]});dirs=[]
+    for d in dirs:
+        label='T-664-'+d.name;rel='lab/tasks/T-664-evidence/'+d.name+'/report.json'
+        try:
+            raw=(root/rel).read_bytes();x=json.loads(raw);rows.append({'check':label,'status':'PASS','detail':validate_sequence(x),'sha256':hashlib.sha256(raw).hexdigest()})
         except Exception as exc:rows.append({'check':label,'status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
     try:rows.extend(validate_attention(json.loads((root/'lab/tasks/T-636-evidence/attention-live.json').read_text(encoding='utf8'))))
     except Exception as exc:rows.append({'check':'T-636-attention-schema','status':'FAIL','detail':type(exc).__name__+': '+str(exc)[:120]})
