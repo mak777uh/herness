@@ -1,7 +1,7 @@
 # AGENT_STATE — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска обновлена: `2026-12-20T00:53:57Z`; задач: 242; open: 0; active: 2; blocked: 63; done: 177; вопросов open: 53; stuck: 0.
+Доска обновлена: `2026-12-20T00:55:13Z`; задач: 244; open: 0; active: 4; blocked: 63; done: 177; вопросов open: 53; stuck: 0.
 
 ## Следующий шаг
 - готовых open-задач нет; см. вопросы и blocked.
@@ -10,6 +10,8 @@
 
 - `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) (owner: room-ui)
 - `T-546` — P2 code: host journal pre/post binding smoke — tests that CheckpointLog append/verify on temp dir leaves original file byte length/head unchanged on rejected append; docs API examples (owner: executor-research)
+- `T-549` — P1 ui: fix WSL check_room stderr mojibake in readiness details — Windows console codepage (cp866/cp437) must not be decoded as UTF-8-lossy; decode with CP866/GetOEMCP or force UTF-8 env PYTHONIOENCODING; unit tests + offscreen frame (owner: executor-ui)
+- `T-550` — P1 code: journal witness store API contract tests + docs — pin/verify codes, containment outside journal dir, allow_repin explicit only, invalid witness chain typed dict; offline only (owner: executor-code)
 
 ## Вопросы, требующие ответа
 
