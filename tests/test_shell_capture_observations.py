@@ -1,0 +1,22 @@
+"""T-614 read-only real capture/log and cross-toolkit support assertions. No capture/OCR/UI calls."""
+import hashlib,json,sys
+from pathlib import Path
+from unittest import TestCase,main
+ROOT=Path(__file__).resolve().parents[1];E=ROOT/'lab/tasks/T-614-evidence'
+def load(p):return json.loads(Path(p).read_text(encoding='utf-8'))
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+class ActualEvidence(TestCase):
+    def test_01_real_tk_final_ten_frames_and_no_extra_event_replays(self):
+        d=load(E/'final-tk/events.jsonl') if False else [json.loads(x) for x in (E/'final-tk/events.jsonl').read_text(encoding='utf-8').splitlines()];self.assertEqual([x['frame'] for x in d],list(range(10)));self.assertEqual([len(x['events']) for x in d],[1,0,0,1,0,1,0,2,0,0]);self.assertEqual([len(x['changed_tiles']) for x in d],[0,0,0,2,0,6,0,8,0,0]);self.assertTrue(all(x['ocr_ms']==0 and not x['events'] and all(not e['roi_ms'] for e in x['events']) for x in d if not x['changed_tiles'] and x['frame']!=0));self.assertEqual(d[0]['events'][0]['type'],'initial');self.assertTrue(all(e['type']=='changed' for q in d[1:] for e in q['events']));self.assertTrue(all(not x['complete'] for x in d))
+    def test_02_real_raw_ocr_fragments_and_failure_preserved(self):
+        d=[json.loads(x) for x in (E/'final-tk/events.jsonl').read_text(encoding='utf-8').splitlines()];self.assertEqual(d[0]['events'][0]['text'],'Export saved. Invoice 2026.\r\n');self.assertEqual([x['events'][0]['text'] for x in d if x['events']][1:],[ '7.\r\n',';\r\n','6.\r\n']);self.assertEqual(d[7]['events'][1]['text'],'');self.assertEqual(d[3]['events'][0]['rect'],[352,0,32,64]);self.assertEqual(d[5]['events'][0]['rect'],[96,64,64,96]);self.assertEqual([q['rect'] for q in d[7]['events']],[[352,0,32,64],[96,64,64,96]]);self.assertAlmostEqual(d[7]['ocr_ms'],d[7]['events'][0]['roi_ms']+d[7]['events'][1]['roi_ms'],places=4);self.assertNotEqual(d[7]['events'][0]['text'],d[7]['actual_generated_label'])
+    def test_03_real_record_measured_latency_and_exact_native_outputs(self):
+        s=load(E/'final-tk/summary.json');self.assertEqual(s['status'],'MEASURED_OWN_TK_POLL_CAPTURE');self.assertEqual(s['frames'],10);self.assertEqual(s['changed_frame_indices'],[3,5,7]);self.assertEqual(s['event_file_sha256'],sha(E/'final-tk/events.jsonl'));self.assertEqual(s['native_sha256'],'babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9');self.assertAlmostEqual(s['median_total_ms'],39.3942,places=4);self.assertGreater(max(s['latency_ms']),max(s['ocr_ms']));self.assertGreater(s['capture_ms'][0],0);self.assertTrue(s['first_change_latency_definition'].startswith('True state applied'))
+    def test_04_real_separate_owner_windows_provenance_for_shared_pipeline(self):
+        d=load(E/'two/shared-pixel-summary.json');self.assertEqual(d['status'],'MEASURED_SHARED_PIXEL_PIPELINE_FOR_OWN_TEST_WINDOWS');self.assertEqual([x['provider'] for x in d['results']],['own-Tk','own-WinForms']);self.assertEqual({x['measured_frames'] for x in d['results']},{8});self.assertEqual({x['full_window_OCR_frames'] for x in d['results']},{1});self.assertEqual([x['delta_frames'] for x in d['results']],[[1,3,6],[1,3,6]]);self.assertEqual([x['candidate_event_count'] for x in d['results']],[5,5]);self.assertEqual([x['ocr_failures'] for x in d['results']],[0,0]);
+        for k in d['results']:
+            for x in k['log']:
+                self.assertEqual(x['changed_tiles'],x['changed_pixel_rects']);self.assertEqual(len(x['events']),x['roi_request_count']);self.assertEqual(x['frame_size'],[680,220] if k['provider']=='own-Tk' else [696,284]);self.assertAlmostEqual(x['ocr_ms'],sum(e['roi_ms'] for e in x['events']),places=4);self.assertEqual(sha(E/'two'/f'{k["provider"]}-frame-{x["frame"]:02d}.png'),x['source_sha256'])
+    def test_05_genuine_cross_toolkit_errors_not_replaced_with_desired_strings(self):
+        d=load(E/'two/shared-pixel-summary.json');tk,wf=d['results'];self.assertEqual(tk['log'][0]['events'][0]['text'],'Export saved. Invoice 2026.\r\n');self.assertEqual([tk['log'][i]['events'][0]['text'] for i in (1,3)],[ '7.\r\n',';\r\n']);self.assertEqual([x['text'] for x in tk['log'][6]['events']],[ '6.\r\n','']);self.assertEqual(wf['log'][0]['events'][0]['text'],': Export saved. Invoice 2026.\r\n');self.assertEqual(wf['log'][1]['events'][0]['text'],'2/-\r\n');self.assertEqual(wf['log'][3]['events'][0]['text'],'Save\r\n');self.assertEqual([x['text'] for x in wf['log'][6]['events']],[ '26.\r\n','Saved\r\n'])
+if __name__=='__main__':main()

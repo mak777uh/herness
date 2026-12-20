@@ -1,94 +1,57 @@
-# AV Screen Shell R0 — continuous desktop view for an agent (owner idea, 2026-12-20)
+# AV Screen Shell R0 — universal display mirror for an agent (T-612, design-only)
 
-Status: **design/synthesis R0, no live capture yet**. Owner idea (2026-12-20 06:35): an overlay/shell that reads everything happening on the display and gives the agent a convenient real-time stream, so the agent orients itself and clicks the real interfaces with the mouse/keyboard — as fast as the interface allows. This is a product direction grounded in our measured results (T-561..T-611).
+**Status: design synthesis, PASS as a bounded plan, NOT implemented full-screen real-time control.** The product direction is the owner idea from 2026-12-20: an agent views a convenient real-time representation of the computer display, orients by it and asks for actions on **real interfaces and effects**, as quickly as those interfaces permit. The interface of the agent is not a separate toy application. **The mirror's value is showing what changes on the real display, while the system executes with integrity and verifies the real external effect.** This proposal is compatible with, not a substitute for, [the owner’s screen-shell direction](<../../../herness-lab/ops/OWNER-SCREEN-SHELL.md>) or existing Outcome-First/Agent-View contracts. No runtime capture/control changed by this document.
 
-## 1. Target loop
+## 1. Product contract and mirror semantics
 
-```
-display (DXGI Desktop Duplication / Windows Graphics Capture)
-   -> frame N (RGB + timestamp + DPI/scale + monitor geometry)
-   -> tile diff vs cached frame (32x32 tiles, changed mask, coalesce)
-   -> ROI text: UIA tree for native controls (cheap, exact names where provider gives them)
-                + OCR only changed regions (Windows.Media.Ocr or portable Tesseract temp)
-   -> normalized events JSONL:
-      {"ts":123,"seq":7,"event":"changed","elements":[{"eid":"e_ab12","role":"button",
-       "text":"Save","rect_px":[x,y,w,h],"conf":0.93,"source":"ocr"}],
-       "frame_sha":"...","changed_ratio":0.02,"stale_ms":15}
-   -> agent view: compact state (stable elements + recent events), never a full re-read per tick
-   -> agent action: click(rect center) / type / key through OS input, bound to pid/hwnd/topology
-   -> verification: TaskContract expected goal facts re-observed by the shell (Outcome-First Finish Gate)
+```text
+REAL OS/display → capture pixels → update screen model → event/state stream → agent decides intent
+        ↑                                                                          ↓
+        └─ fresh capture after execution ← authorized OS input ← validated bounded target
+                         ↓
+                 actual delta/outcome → TaskContract/FinishGate → done only when satisfied
 ```
 
-The shell is a **sensor + actuator adapter**, not a new brain: Contract (what outcome), Ledger/history (facts and staleness), Finish Gate (independent re-check) remain the core; Agent-View events are the channel they consume (see docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md, AGENT-VIEW-SPEC-0.2-DIGEST.md).
+- **Simulation means observation mirror of the actual screen, not mock-world side effects.** Choosing/clicking a mirrored Save must cause the same underlying real app operation as doing so directly, subject to normal app prompts. The agent does not get a second dataset, a spoofed state, or private “simulation-side” mutation. Re-display observed pixels and controls; action on a mirror is only an intent routed to a live adapter. After action, the agent’s next state/delta comes from a **new capture** of the real screen, not from assuming a desired post-state. A stale/occluded/mis-mapped mirror must return uncertainty rather than “confirmed”.
+- **Text-first/event-first for agents.** Every block can be described by role (only if actually inferred/reliable; otherwise `unknown`), exact/uncertain recognized text, bounds, state/change, source/coverage/staleness and color/background or other visible attributes. Color is metadata/visual evidence, never a substitute for missing readable text or a reason to force the whole stream as image tokens. **Text-only models need a complete honest text observation:** they see frame/delta summaries, unknown/illegible markers, raw pixel-change anchors and evidence references, and can ask for a targeted larger view/OCR or another semantic check. Existing real control names may be supplied by an explicitly enabled provider; OCR misreads are candidates, never silently promoted into true state just because the agent is text-only. No keyboard character stream or domain object list should be claimed if not observed.
+- **No universal simulation of application state at screenshot speed.** Frame-visible changes (cursor, scroll, spinner, animation, partial exposure) can produce a delta without a semantic world model knowing why. A static unchanged screenshot does not prove progress, permission acceptance, hidden side effects, or completion. The mirror does not invent an action result nor cache a “success” screenshot. Need freshness/deadline, gaps, frozen frames, unknown coverage, source confidence and app self-reporting distinctions.
 
-## 2. What we already measured (why the design is shaped this way)
+## 2. App-agnostic, pixel-first sensing
 
-- **OCR is usable on our own windows, but latency is per-call**: T-596 PrintWindow Tk PNG 640x204 -> Tesseract median ~164 ms (T-599 e2e total ~850 ms dominated by capture on first run; OCR portion ~164 ms). One full-screen OCR per frame is not real-time at 1080p/4K; cost scales with pixels and text.
-- **Small text is fragile**: T-600 36/36 renders read the Label but 10pt buttons misread (`con |`, `so`, `=`, blanks); T-605 360 ROI jobs gave 0 exact button matches; T-608 large ~20pt button gave exact "Save" 5/5, small 10pt did not; T-610 underway showing even 16pt can fail on dark background (20/20 with trailing `|`).
-- **Win32 fallback gives structure only for Tk** (T-593, T-597: Tk children return empty text; toplevel caption only); **managed .NET UIA works** (T-601) but Tk exposes only unnamed Pane nodes; native WinForms should give names (T-604 in progress).
-- **BitBlt of our own Tk returned all-black** while PrintWindow worked (T-596); DXGI/WGC capture is the next real step and must be validated on this host, not assumed.
+- **Core compatibility comes from the display, not per-app integration.** Same capture stream, tile/diff, model of regions, DOM/UIA-free baseline, same delta format and coordinate space across Tk, WinForms, Electron, Qt, canvas, terminals, browsers, games, RDP/local apps. **No toolkit/process hooks essential to observation.** PrintWindow polling of our explicitly created HWND is a validated bounded source (T-614 own Tk/WinForms), not general full-screen backend.
+- **Next sensor R1: real display duplication.** Prefer DXGI Desktop Duplication or Windows Graphics Capture on explicit authorized display, retaining dirty/move rect metadata if reliable but still recomputing against cached pixels when required. Need recover after mode/display authentication/access changes; no GPU/encrypted/hardware-protected screen guarantee. T-610 measured OCR costs do not prove DXGI latency or end-to-end performance. Need actual timing budgets under native hardware, real monitor coverage, capture failures and lock-screen behavior. Monitor coordinate mapping includes DPI, scaling, origin, rotated monitors; one window may cross monitors. Source IDs bind frames to topology/time and do not identify app identity.
+- **Privacy and boundary:** do not expose password/keyboard secrets via raw OCR or capture. App-agnostic sensing cannot infer secure regions from pixels alone; use explicit secure-surface policy, test canaries, known exclusions and redact/mask before storage/agent delivery. Screen capture is not authorization to collect unrelated sensitive content. Public diagnostics in this repo only use own synthetic fixtures; final shell starts read-only, owner-configured allowlist. Opaque region may be omitted/unobserved, not guessed.
 
-Therefore: **do not OCR the whole screen per frame**. OCR only changed ROIs; use UIA names when available; track identity across frames; fall back to pixel events for canvas/Tk/Qt/custom UIs.
+## 3. Incremental state and delta model
 
-## 3. Events, identity, noise
+1. **Capture complete frame**(or explicit damaged/stale partial with mask). Record `capture_id`, approximate sampling time, monitor/coordinate scale, sequence/revision, encoded or packed pixels, whether complete for applicable visible region. Missing capture is no evidence of unchanged state.
+2. **Compare against previous pixels:** tile grid 32 (or16 for small static targets, measured tradeoff), mask tile-aligned approximate changed regions; contiguous/near **coalesce with a declared kind** (`changed` plus separate `moved` contribution where dirty rect is known). Merge to conservative bounding boxes, add calibration margin only with cost analysis, do not accidentally miss antialiased edges. `changed_tiles` is candidates for parsing, not verified semantic elements. For a changed region on screen, OCR/UIA enrichment only there, not per-frame whole screen. A diff cannot tell appearance vs disappear until new observation, and hidden/blurred changes may lose evidence.
+3. **Maintain full current-screen state store separately from deltas.** Each element has stable `eid` where justified, `role/geometry`, spatial regions, text/attributes with evidence class and confidence, observation ref, validity, last_seen revision, current vs stale/unknown status. Blocks unaffected by delta are **reused** unless their TTL expired, their dependency scope was uncertain, or a global resync/transform requires remeasurement. **Do not re-OCR or re-send every unchanged element each frame.** An incremental parser must invalidate cached facts overlapping changed bounds and any explicitly scoped composite that truly depended on them. Fixed-sized scroll/full redraw may change large ROI: accept cost or alert rather than pretend per-glyph cheapness. Pixel equality supports unchanged visible pixels, not eternal semantic truth; TTL bounded to actual observation and policy.
+4. **Events and compaction.** Snapshot/resync allowed at start, explicit request, sequence/capture gap, resize/rotation/geometry unknown, transport reconnect, corrupt state, or TTL-driven lost sync. Normal frame uses `{type:"delta",seq,ts_ms,revision,source,frame_ref,event_ops:[...]}`. Suggested semantic ops: `appeared/changed/gone/uncertain`, each with eid and justified prior/current value/rect. Changed pixel/global summary (`changed_tiles`, changed_ratio) on envelope. Avoid repeated raw OCR text for each run unless it actually changes the interpretation; if repeated OCR text identical for same pixels, reuse cached typed observation rather than run it again. If movement/tooltip invalidates a region, report geometry edits, not reassign wrongly. **Do not silently hard delete** ambiguous elements: tentative disappearance/merge/split emits `uncertain/maybe_gone` conditioned on confidence/coverage. Reuse previous eid only on verified one-to-one matching, never duplicate identities because a punctuation/whitespace OCR artifact differs. No universal stable eid promise for indistinguishable copies; use scoped rect identity with generation/validity bounds.
+5. **Action intent → OS adapter → re-observation.** Agent requests action bound to observed eid/region/expected effect and known revision (e.g. `click(button Save)”` resolved to mapped center for authorized pid/hwnd/window/client-space). OS input must hit proper live target, account for monitors, client vs screen, DPI, transformations, modal/overlays, occlusion. Never send click using stale coordinates unless adapter freshly validates; blind `type`/key not inferred solely from screenshot. Keep separate `action_ms`: validation/queue + OS dispatch vs actual app reaction vs first capture of effect vs confidence update. Wall-clock delay includes sampling/polling interval; capture latency alone not “responsive”.
+6. **Verify actual effect via domain evidence.** Use pixel/text candidate for visible evidence, favor independent API/UIA/artifact/state checks for Important identities, permission decisions, values and finish status. Example Save changes icon/button text to Saved: may be heuristic progress indication, not confirmed file commit. FinishGate consumes independently observed contract facts, TTLs, task hints; absence of a button is not evidence of success. Failed/unknown events stop blind repeat per Outcome-First recovery. OCR candidate with `status unverified` must not be automatically set as a typed app-widget name, then retried until matching; that conditions on a weak classifier / creates false confirmation.
 
-- Element IDs must be stable across frames: reuse identity machinery (T-574/T-578): signature (text normalized + role + rect + automation id), one-to-one assignment, threshold for new vs moved; OCR-noise tolerance (spaces/punctuation) should not spawn new IDs; split/merge hypotheses emitted as `maybe_gone`/`split` rather than hard deletes.
-- Frame completeness: `complete: bool`, `stale_ms`, `unobserved_areas`, `side_effects`, matching Agent-View v2 coverage semantics (docs/nexus/av.schema.v2.json).
-- Deltas: appeared/changed/gone/moved/resized/renamed/value_changed/focus; unchanged regions keep previous facts with TTL, not re-OCR.
+## 4. Speed: measure incremental costs honestly
 
-## 4. Real-time budget (honest unknowns)
-
-| Stage | Expected single-call | Note |
+| Stage | Evidence now | Requirement before claiming useful real-time |
 |---|---|---|
-| DXGI duplication capture frame | ~1-10 ms (GPU copy, no teleport) | unmeasured here; TODO probe |
-| Tile diff 32x32 Python | few ms for ~8k tiles | pure stdlib/numpy-free path feasible |
-| OCR one ROI 200x40 | T-608/T-600 class ~100-250 ms | can read large text; small text unreliable |
-| OCR full 1920x1080 | likely seconds | must be avoided per tick; only on demand |
-| UIA tree query for focused native window | milliseconds | T-601 managed client; Tk gives no names |
-| Synthetic action dispatch (click/type) | ms | planned via SendInput/host tools, own test windows first |
+| Full-screen capture | None for DXGI/WGC; own PrintWindow client numbers bounded | Native capture time by display/resolution/load; recovery/access denied events |
+| Pixel diff/coalescence + persistence | Literal tile diff/coalescing tested; costs excluded from some old probes | Full-size CPU/memory/file persistence accounting, changed ratio, worst-case repaint |
+| Full-window OCR startup vs regional OCR | T-600/T-610/Pine? no, actual T-608: fixed controls raw OCR varied by capture & PSM. T-614 Tk changed crops expensive variable. | Per-frame all-in end-to-end breakdown, cache hit rates and actual misread risk |
+| UI/OS action dispatch | No OS action measured in T-614 | Own explicitly allowed test window before any input, dispatch to actual effect timestamps |
+| Perceive–decide–reflect | No real-time agent loop end-to-end measured | Include queue, model deliberation/tool calls, settle/verify in budget; optimize incremental content first |
 
-Throughput target is **event-driven**: an unchanged screen costs one capture + diff (ms); OCR is paid only for changed ROIs, with debounce/coalescing (e.g., wait 30-80 ms for burst settle). Latency is bounded by UI reaction, as owner said: "настолько быстро, насколько сам интерфейс позволяет".
+**Do not treat `changed_tiles`=0 as0ms including capture.** Zero OCR for identical cached tiles is one part. Need budgets `{capture_ms,diff_ms,ocr_ms,model_ms,input_ms,app_response_ms,verify_ms}` separately and total user-visible latency; no conflation with server/network overhead. Also show worst path after redraw/full-resync/backpressure. Frame coalescing can skip obsolete intermediate states if state store/delta order preserves all relevant transitions or explicitly records lost intermediates. Missing a transient dialog is a real risk. Do not drop pixels on a hope that final frame is enough for consent/permission impact. “As fast as app permits” is a target not guaranteed by this spec.
 
-## 5. Safety and privacy
+## 5. Safety and compatibility milestones
 
-- Start **read-only** (observe stream only); actions only on explicitly allowed own test windows/processes (pid/hwnd allowlist), with a visible stop switch; never inject into arbitrary user windows without opt-in.
-- Password fields/canaries: never emit values; mark `password_field`, mask; OCR skip for secure regions; clip policy like T-568 canary.
-- Coordinates: physical pixels + DPI + monitor topology; send click to the window-relative point after verifying the target window still exists and is not occluded (re-read before act).
-- The event log may contain screen text: store as evidence with retention policy, not in shared public logs.
+- **R0 observation proof**: own-disposable Tk and WinForms pixels→delta/ROI probe and an independently developed mock consumer; syntax/schema/log integrity tests; all limits explicit. No full-screen runtime or real mouse/keyboard yet. (See [T-614 baseline](AV-SHELL-CAPTURE-R0.md), not authority for general control.)
+- **R1 real display + read-only model:** authorized real monitor DXGI/WGC, monitor/DPI aware capture, cached full state and delta-only OCR. No app plugins needed. Evaluate on own windows first, then explicitly approved apps with anonymized assets; no entire desktop to shared logs. Measure UI/input-independent costs, false-negative/occlusion/sampling and exact delta replay with TTL/resync.
+- **R2 constrained action loop on own windows:** owner-approved target+window/hit testing; action outcome receipts from real effect and fresh capture; controlled typed input, no secrets logged. Scope dispatch to target, not arbitrary user windows. Stop on permission/auth/unknown state; no silent retries to force expected result. FinishGate chooses acceptance from approved direct evidence.
+- **R3 generalization:** broad app/toolkit coverage, multiple monitors, drag, scroll, games/video/dialog flapping, OCR confidence, UIA optional enrichment by overlapped geometry/source priority, race under rapid changes, recovery after replay/loss. One core model for all apps; a closed unlabeled icon is a pixel block with `unknown` meaning, not universal semantic plugin.
 
-## 6. Phases (measurable)
+## 6. Interfaces with Outcome-First and evidence limitations
 
-1. **R0 (now)**: mock event pipeline offline (T-613); capture probe on our own window with change -> event JSONL JSON/tests (T-614); native UIA names (T-604).
-2. **R1**: real DXGI/WGC capture on this host for the primary monitor; tile diff; OCR changed ROIs; measured frame latency baseline; then read-only events for our own test windows.
-3. **R2**: actions (click/type) on own test windows via OS input with precondition/postcheck driven by TaskContract + Finish Gate; event log + receipts.
-4. **R3**: generalization: multiple monitors/DPI, identity across scroll/animation, UIA+OCR fusion, cost control; explicit allowlist; benchmarks (live UI tasks with honest metrics).
+This R0 design takes [Agent-View v2 outcome-first](AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md) scope/coverage seriously: screen frames are bounded **visual observation**, OCR text is **observed/visual** candidate evidence, not direct app state or guaranteed identity. Facts contract tracks goal/invariant constraints and expiry across TaskLedger; missing observation versus negative observation must stay distinct. Optional UI Automation can enrich names when provider has them, but Tk classic may expose only unnamed Panes (T-601); WinForms can expose native names in other probes but OCR is still noisy. Stronger integration never undermines common pixel path. The owner’s demand for simulator dependence only on real screens does not make application actions safe by themselves; security/owners’ permission gates, observed scope, user consent, credentials and irreversible confirmations remain needed。 Simulated stream is merely what the agent perceives; no claim the screen itself can guarantee all user interfaces or instant runtime response. [T-605 negative ROI](AV-OCR-ROI-R0.md)/[T-610 reliability](AV-OCR-ROBUST-R0.md) block treating 20/20 on chosen captures as broad label certainty. Pixel path true power has precise cost and error disclosure, especially text-only unreported uncertainty. **No hidden promise of autonomous full desktop access; implementation begins with authorized capture.**
 
-## 7. Links
-
-- Agent-View v2 schema: docs/nexus/av.schema.v2.json
-- R3 Outcome-First: docs/nexus/AGENTVIEW-R3-OUTCOME-FIRST-SPEC.md
-- OCR evidence: docs/nexus/AV-OCR-UI-PROBE-R0.md, AV-OCR-E2E-R0.md, AV-OCR-SCALE-R0.md, AV-OCR-ROI-R0.md, AV-OCR-ROOT-R0.md
-- UIA evidence: docs/nexus/AV-UIA-DIAGNOSTICS-R0.md, AV-WIN-FALLBACK-R0.md
-- Owner one-pager: docs/nexus/AV-R3-STATUS-ONEPAGER-RU.md
-
-
-## 8. Owner addendum 06:37–06:39 (verbatim intent)
-
-1. **Точная симуляция-зеркало.** «Симуляция интерфейса должна абсолютно воспроизводить реальный интерфейс: нажимаешь кнопку или печатаешь — то же самое происходит у тебя и у агента. Он управляет реальной машиной, реальными интерфейсами, но видит симуляцию в удобной для него форме.» Meaning: the mirror/simulation is not a separate toy; it is the same state as the real desktop rendered in an agent-friendly form. Action semantics: agent intent in the mirror (click element eid, type text into eid) → resolve to real rect/pid/hwnd → precondition check → OS input on the real machine → re-capture/re-observe real screen → delta → verify expected change via TaskContract/FinishGate → receipt. If the mirror and reality diverge (occlusion, missed change), re-observe and resync; never claim mirror success without real observation.
-2. **Text-only agent is first-class.** The mirror must be consumable without seeing pictures: element list/state in text/JSON (button "Save" at [x,y], field value changed, new line appeared). Colour transitions/vision features may be attached as metadata for vision-capable agents, but text-only models must work from the event stream alone.
-3. **Incremental, not full regeneration.** «Не обязательно на каждом шаге перегенерировать полностью всю симуляцию интерфейса. Меняться могут только те части, которые реально меняются на экране.» State store holds full current state; each frame emits only deltas (appeared/changed/gone/moved/reparented) for changed regions; unchanged elements are reused with TTL/staleness and are not re-OCR'd or re-sent. Full snapshot/resync only on start, explicit request, or loss of sync (flagged). Events carry seq/ts/revision/eid; agent may request a full snapshot from the store when needed; text rendering updates incrementally.
-4. **Latency follows the interface.** Agent acts at the speed limited by UI reaction; no artificial fixed sleep beyond debounce for visual settling (e.g., 30–80 ms coalescing window); measures: capture ms, diff ms, OCR ROI ms, action dispatch ms, observe-after-action ms.
-
-This refines T-612 (spec), T-613 (mock state store + action→delta mirror + incremental events), T-614 (own-window capture probe emitting deltas only, measuring latency).
-
-
-## 9. Owner addendum 06:41 — app-agnostic universal screen layer
-
-«Экран симуляции агента не должен зависеть от того, какие приложения он запускает. Это просто экран, и он просто повторяет картинку с экрана реального пользователя. Это позволяет делать его совместимым вообще с любыми интерфейсами, которые видны на экране.»
-
-Design consequences:
-- **Pixel-first core, toolkit-agnostic.** The sensor is the display itself (DXGI Desktop Duplication / Windows Graphics Capture for the full monitor; PrintWindow polling only as a bounded fallback for our own test windows). No per-app plugins, no DOM/browser integration, no dependence on process names or UI toolkit in the base layer. Anything drawn on the screen — Win32/WinForms/Qt/Electron/Tk/browser/canvas/game/video/terminal — is in the stream by construction.
-- **UIA/accessibility names are an optional enrichment adapter**, merged by bounding rectangle when available (e.g. native WinForms T-604); the core event stream and actions work without them. Tk/Qt/games are first-class pixel-only consumers, not degraded mode.
-- **One element model for all apps**: eid, rect_px (physical), role(optional), text (OCR/UIA), value/state, ttl, source. Same action semantics for any UI: click at rect center / type / key via OS input; UIA patterns not required.
-- **Quality varies by pixels, not by app**: font size/dpi/contrast limit OCR (T-600/605/608/610); use ROI/focus crop and visual delta events (region changed/appeared/gone) for control and verification, not only OCR strings. But no application-specific code.
-- **Testing**: T-614 capture probe must run on our own disposable windows of at least two toolkits (Tk and WinForms) with the same pixel-diff/ROI/OCR path and show app-agnostic output; T-613 mock must not bake a toolkit; T-612 spec carries this section. Optional UIA adapter allowed but disabled by default for unknown apps.
+**References/research context:** [T-614 measured incrementality](AV-SHELL-CAPTURE-R0.md), T-613 semantic mock by executor-ui (separate), [T-596 capture limiting case](AV-OCR-UI-PROBE-R0.md), [T-606 own WinForms OCR](AV-OCR-REALAPPS-R0.md), [T-610 robustness](AV-OCR-ROBUST-R0.md). Owner’s newest clarifications include one pixel-first core independent of apps; complete state store updated only from recomputed changed ROIs with reuse/TTL; agent intents affect real apps and the assertion stream reflects fresh actual evidence. This design was written at host tick 06:43-ish from those directions; not a production implementation claim.
