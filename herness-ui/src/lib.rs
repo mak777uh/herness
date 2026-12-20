@@ -38,6 +38,8 @@ pub mod knowledge_refs;
 pub mod safety;
 pub mod attention;
 pub mod assignments;
+pub mod autopool;
+pub mod taskpassports;
 pub mod theme;
 pub mod typography;
 pub mod ui_modules;

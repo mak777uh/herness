@@ -33,6 +33,8 @@ use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
 use herness_ui::safety::{self, ConfirmDecision, ConfirmKey, ConfirmKind, PendingConfirm};
 use herness_ui::attention;
 use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
+use herness_ui::autopool::{self, AutopoolStore, AutopoolSync};
+use herness_ui::taskpassports::{self, TaskPassportsStore, PassportSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -1098,6 +1100,11 @@ pub struct HerenessApp {
     history_target_task: Option<String>,
     history_draft: String,
     history_notice: Option<(String, bool)>,
+    /// D-140/T-351 S1-S2: autopool settings + task passports (read-only
+    /// groundwork; no claim/lease/execution — owner-approved S3 only).
+    autopool: AutopoolStore,
+    task_passports: TaskPassportsStore,
+    autopool_notice: Option<(String, bool)>,
     /// T-360: task/goal ↔ knowledge refs (read boundary + explicit side index).
     knowledge_refs: KnowledgeRefsStore,
     knowledge_refs_path: std::path::PathBuf,
@@ -1209,6 +1216,8 @@ impl HerenessApp {
         let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
         let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
         let task_comments = TaskCommentsStore::load(data_dir.join(taskcomments::FILE_NAME));
+        let autopool = AutopoolStore::load(data_dir.join(autopool::FILE_NAME));
+        let task_passports = TaskPassportsStore::load(data_dir.join(taskpassports::FILE_NAME));
         let task_history = TaskHistoryStore::load(data_dir.join(taskhistory::FILE_NAME));
         let knowledge_refs_path = data_dir.join(knowledge_refs::REFS_FILE);
         let knowledge_refs = KnowledgeRefsStore::load(
@@ -1497,6 +1506,9 @@ impl HerenessApp {
         history_target_task: std::env::var("HERNESS_UI_HISTORY_TASK").ok().filter(|v| !v.trim().is_empty()),
         history_draft: std::env::var("HERNESS_UI_HISTORY_DRAFT").unwrap_or_default(),
         history_notice: None,
+        autopool,
+        task_passports,
+        autopool_notice: None,
         knowledge_refs,
         knowledge_refs_path,
         knowledge_notice: None,
@@ -5314,6 +5326,8 @@ impl HerenessApp {
         self.task_comments_sync();
         self.task_history_sync();
         self.assignments_sync();
+        self.autopool_sync();
+        self.task_passports_sync();
         if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
             self.queue_move(&task_id, to_index);
         }
@@ -6308,6 +6322,38 @@ impl HerenessApp {
             }
             TaskCommentsSync::Error(err) => {
                 self.comments_notice = Some((format!("Комментарии не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// D-140/T-351: re-read autopool.json + taskpassports.json by mtime+len.
+    /// Read-for-lead groundwork only; never claims, leases or launches work.
+    fn autopool_sync(&mut self) {
+        match self.autopool.sync_from_disk() {
+            AutopoolSync::Unchanged => {}
+            AutopoolSync::Reloaded { revision, rules, last_author } => {
+                self.autopool_notice = Some((
+                    format!("Автопул перечитан с диска: рев. {revision} · правил {rules} · автор — {}", last_author.label()),
+                    false,
+                ));
+            }
+            AutopoolSync::Error(err) => {
+                self.autopool_notice = Some((format!("Автопул не обновлён: {err}"), true));
+            }
+        }
+    }
+
+    fn task_passports_sync(&mut self) {
+        match self.task_passports.sync_from_disk() {
+            PassportSync::Unchanged => {}
+            PassportSync::Reloaded { revision, passports, last_author } => {
+                self.autopool_notice = Some((
+                    format!("Паспорта задач перечитаны: рев. {revision} · паспортов {passports} · автор — {}", last_author.label()),
+                    false,
+                ));
+            }
+            PassportSync::Error(err) => {
+                self.autopool_notice = Some((format!("Паспорта не обновлены: {err}"), true));
             }
         }
     }
