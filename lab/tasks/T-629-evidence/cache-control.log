@@ -1,0 +1,12 @@
+FILE C:\111\herness\tools\av_dxgi_diff_harness.py <class 'dxcam.core.dxgi_duplicator.DXGIDuplicator'> True
+POLL 0 type ndarray ms 27.79 ticks -1
+POLL 1 type ndarray ms 38.09 ticks -1
+POLL 2 type ndarray ms 24.92 ticks -1
+POLL 3 type ndarray ms 29.14 ticks -1
+POLL 4 type ndarray ms 15.08 ticks -1
+POLL 5 type ndarray ms 13.71 ticks -1
+POLL 6 type ndarray ms 19.95 ticks -1
+POLL 7 type ndarray ms 20.38 ticks -1
+POLL 8 type ndarray ms 25.88 ticks -1
+POLL 9 type ndarray ms 31.45 ticks -1
+DONE

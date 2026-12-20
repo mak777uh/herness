@@ -1,0 +1,15 @@
+test_no_return_never_certifies_match (test_av_dxgi_diff_r0.FailClosed.test_no_return_never_certifies_match) ... ok
+test_none_pixel_delta_recorded_is_honest (test_av_dxgi_diff_r0.FailClosed.test_none_pixel_delta_recorded_is_honest) ... ok
+test_two_uint8_arrays_symmetric_outer (test_av_dxgi_diff_r0.FailClosed.test_two_uint8_arrays_symmetric_outer) ... ok
+test_changed_fraction_conservative_full_union (test_av_dxgi_diff_r0.Tiles.test_changed_fraction_conservative_full_union) ... ok
+test_exact_single_channel_change (test_av_dxgi_diff_r0.Tiles.test_exact_single_channel_change) ... ok
+test_intersections_ignore_touching_edges (test_av_dxgi_diff_r0.Tiles.test_intersections_ignore_touching_edges) ... ok
+test_invalid_types_or_shape_rejected (test_av_dxgi_diff_r0.Tiles.test_invalid_types_or_shape_rejected) ... ok
+test_ragged_bottom_right_tile_bounds (test_av_dxgi_diff_r0.Tiles.test_ragged_bottom_right_tile_bounds) ... ok
+test_rgb_channel_min_difference_detects_second_cell (test_av_dxgi_diff_r0.Tiles.test_rgb_channel_min_difference_detects_second_cell) ... ok
+test_union_cover_is_conservative_not_pixel_mask (test_av_dxgi_diff_r0.Tiles.test_union_cover_is_conservative_not_pixel_mask) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.005s
+
+OK
