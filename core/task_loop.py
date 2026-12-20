@@ -35,6 +35,7 @@ from core.task_history import (
 from core.knowledge_refs import (
     KnowledgeCatalog, KnowledgeRefsError, KnowledgeRefsStore, explicit_refs, suggestions,
 )
+from core.task_lease import TaskLeaseError, heartbeat_and_save
 
 
 class LoopError(ValueError):
@@ -89,7 +90,7 @@ class LoopReport:
     def exit_code(self) -> int:
         if self.stop_reason == "stuck":
             return 3
-        if self.stop_reason in ("question", "attempt_budget"):
+        if self.stop_reason in ("question", "attempt_budget", "lease_expired"):
             return 2
         return 0
 
@@ -191,7 +192,8 @@ def _staged_acceptance(board: TaskBoard, board_path: Path, task_id: str,
 
 def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 1,
              max_attempts: int = 3, verifier: "Executor | None" = None,
-             verifier_actor: str = "verifier", auto_accept: bool = True) -> LoopReport:
+             verifier_actor: str = "verifier", auto_accept: bool = True,
+             lease_ttl: int | None = None) -> LoopReport:
     """Один ограниченный цикл: next → claim → executor → submit/verify/accept.
 
     Условия отказа: пустой owner, недопустимые бюджеты, занятый lock, уже есть
@@ -210,6 +212,9 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
         raise LoopError("max_tasks: целое 1..20")
     if not isinstance(max_attempts, int) or isinstance(max_attempts, bool) or not (1 <= max_attempts <= 10):
         raise LoopError("max_attempts: целое 1..10")
+    if lease_ttl is not None and (
+            isinstance(lease_ttl, bool) or not isinstance(lease_ttl, int) or lease_ttl <= 0):
+        raise LoopError("lease_ttl: целое число секунд > 0")
     lock_acquired = False
     try:
         if paths.lock is not None:
@@ -258,8 +263,9 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
             if task is None:
                 report.stop_reason = "no_ready_tasks"
                 break
-            board.claim(task.id, owner)
+            claimed = board.claim(task.id, owner, lease_ttl=lease_ttl)
             board.save(paths.board)
+            lease_generation = claimed.lease_generation
             report.cycles += 1
             report.tasks.append(task.id)
             task_finished = False
@@ -283,6 +289,25 @@ def run_loop(paths: LoopPaths, owner: str, executor: Executor, max_tasks: int = 
                 return False
 
             for attempt_no in range(1, max_attempts + 1):
+                if lease_ttl is not None:
+                    # T-353: heartbeat продлевает lease только текущим
+                    # owner+generation до дедлайна; истёкший lease не
+                    # воскрешается — задача остаётся claimed до явного reap.
+                    try:
+                        heartbeat_and_save(
+                            paths.board, task.id, owner, lease_generation, lease_ttl)
+                    except TaskLeaseError as error:
+                        report.attempts.append({
+                            "task": task.id, "attempt": attempt_no,
+                            "outcome": "lease_expired", "note": str(error)[:500],
+                        })
+                        report.stop_reason = "lease_expired"
+                        task_stopped = True
+                        break
+                    # heartbeat_and_save переписал файл доски — перечитываем,
+                    # иначе оптимистичный digest save() откажет (TaskBoardConflict).
+                    board = TaskBoard.load(paths.board)
+                    board.validate()
                 try:
                     comments_now = TaskCommentsStore.load(comments_path).comments_for(task.id)
                 except TaskCommentsError as error:

@@ -59,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verifier-name", default="verifier", help="actor-строка верификатора (≠ owner)")
     parser.add_argument("--no-auto-accept", action="store_true",
                         help="T-347: не accept'ить рутинные verified-задачи от lead (оставить verified)")
+    parser.add_argument("--lease-ttl", type=int, default=None,
+                        help="T-353: opt-in lease в секундах; heartbeat каждую попытку, "
+                             "истёкший lease останавливает цикл (reap — вручную lead/owner)")
     args = parser.parse_args(argv)
     if not args.executor:
         print("FAIL: executor не задан", file=sys.stderr)
@@ -87,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = run_loop(paths, args.owner, executor, args.max_tasks, args.max_attempts,
                           verifier=verifier, verifier_actor=args.verifier_name,
-                          auto_accept=not args.no_auto_accept)
+                          auto_accept=not args.no_auto_accept, lease_ttl=args.lease_ttl)
     except LoopError as error:
         print(f"STOP: {error}", file=sys.stderr)
         return error.exit_code

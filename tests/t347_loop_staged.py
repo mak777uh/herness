@@ -199,6 +199,57 @@ with tempfile.TemporaryDirectory() as td:
                                        "limitations": "fx"})
     check("legacy board.finish unchanged (done)", board.task("T-001").status == "done")
 
+# 13. T-353 opt-in lease: claim несёт lease-поля, heartbeat продлевает,
+#     задача проходит staged-контур до accepted.
+import time  # noqa: E402
+
+with tempfile.TemporaryDirectory() as td:
+    root, paths = fixture(td)
+    seen_lease = {}
+
+    def slow_executor(context):
+        if context.get("attempt") == 1:
+            return {"action": "attempt", "outcome": "FAIL",
+                    "measure": "wait", "note": "retry once"}
+        return EXECUTOR_PASS(context)
+
+    report = run_loop(paths, "worker-1", slow_executor, max_tasks=1,
+                      max_attempts=3, verifier=VERIFIER_PASS, lease_ttl=3600)
+    task = TaskBoard.load(root / "board.json").task("T-001")
+    check("lease_ttl: accepted + lease fields present (generation>=1)",
+          task.status == "accepted"
+          and (task.lease_generation or 0) >= 1
+          and task.lease_owner == "worker-1"
+          and task.lease_until and task.heartbeat_at)
+
+# 14. Истёкший lease останавливает цикл (stop_reason=lease_expired),
+#     задача остаётся claimed с просроченным lease для явного reap.
+with tempfile.TemporaryDirectory() as td:
+    root, paths = fixture(td)
+
+    def sleepy_executor(context):
+        time.sleep(1.2)
+        return {"action": "attempt", "outcome": "FAIL",
+                "measure": "slow", "note": "still working"}
+
+    report = run_loop(paths, "worker-1", sleepy_executor, max_tasks=1,
+                      max_attempts=3, lease_ttl=1)
+    task = TaskBoard.load(root / "board.json").task("T-001")
+    check("expired lease: stop_reason=lease_expired, task stays claimed",
+          report.stop_reason == "lease_expired"
+          and task.status == "claimed"
+          and task.lease_until is not None
+          and report.attempts[-1].get("outcome") == "lease_expired")
+
+# 15. Невалидный lease_ttl отклоняется до старта.
+with tempfile.TemporaryDirectory() as td:
+    root, paths = fixture(td)
+    try:
+        run_loop(paths, "worker-1", EXECUTOR_PASS, max_tasks=1, lease_ttl=0)
+        check("lease_ttl=0 refused", False)
+    except LoopError:
+        check("lease_ttl=0 refused", True)
+
 failed = sum(1 for _, ok in CASES if not ok)
 for name, ok in CASES:
     print(f"[{'ok' if ok else 'FAIL'}] {name}")
