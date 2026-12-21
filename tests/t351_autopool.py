@@ -327,6 +327,64 @@ def main() -> int:
               qmap["tq-r1"]["state"] == "done" and qmap["tq-r2"]["state"] == "blocked"
               and qmap["tq-r3"]["state"] == "running")
 
+    # --- expired lease: слот и задача освобождаются, run→expired (audit c7d04103)
+    with tempfile.TemporaryDirectory() as td3:
+        data = fixture_dir(Path(td3))
+        res = autopool.claim(data, "slot-1", lease_ttl=600,
+                             now="2026-12-20T10:00:00Z")
+        check("pre: claim ok", res.get("claimed"))
+        # lease истёк (10:10) → следующий claim в 10:11 должен пройти sweep
+        res2 = autopool.claim(data, "slot-1", lease_ttl=600,
+                              now="2026-12-20T10:11:00Z")
+        check("expired lease frees slot+task, re-claim ok", res2.get("claimed"))
+        runs = autopool.load_runs(data)
+        stages = sorted(r["stage"] for r in runs["runs"])
+        check("old run expired, new run claimed", stages == ["claimed", "expired"])
+        queue = json.loads((data / "taskqueue.json").read_text(encoding="utf-8"))
+        t1 = next(t for t in queue["tasks"] if t["id"] == "tq-1")
+        check("queue re-running after re-claim",
+              t1["state"] == "running" and t1["worker"] == "slot-1")
+
+        # slot_busy: живой lease блокирует, протухший — нет
+        runs2 = {"runs": [{"slot_id": "slot-2", "stage": "running",
+                           "lease_until": "2026-12-20T10:05:00Z"}]}
+        check("slot_busy live lease", autopool.slot_busy(runs2, "slot-2",
+              now="2026-12-20T10:04:00Z"))
+        check("slot_busy expired lease free", not autopool.slot_busy(
+              runs2, "slot-2", now="2026-12-20T10:06:00Z"))
+        runs3 = {"runs": [{"slot_id": "slot-2", "stage": "running"}]}
+        check("slot_busy no-lease fail-closed", autopool.slot_busy(
+              runs3, "slot-2", now="2026-12-20T10:06:00Z"))
+
+        # outbox rotation: файл > MAX → хвост сохраняется
+        repo = Path(td3) / "repo2"
+        (repo / "lab" / "tasks").mkdir(parents=True)
+        ob = repo / "lab" / "tasks" / "executor-autodispatch.jsonl"
+        ob.write_bytes(b'{"old":true}\n' + b"x" * (autopool.OUTBOX_MAX_BYTES))
+        n = autopool.append_jsonl_rotated(ob, [{"event": "new"}])
+        tail = ob.read_text(encoding="utf-8")
+        check("rotation appends", n == 1 and '"event": "new"' in tail)
+        check("rotation keeps bounded tail",
+              len(tail.encode("utf-8")) < autopool.OUTBOX_MAX_BYTES)
+
+        # queue revision mismatch → retry, затем успех (flaky load_json)
+        data4 = fixture_dir(Path(td3) / "d4")
+        orig_load = autopool.load_json
+        calls = {"n": 0}
+        def flaky(path):
+            out = orig_load(path)
+            if Path(path).name == "taskqueue.json":
+                calls["n"] += 1
+                if calls["n"] == 2 and isinstance(out, dict):
+                    out["revision"] = int(out.get("revision") or 0) + 50
+            return out
+        autopool.load_json = flaky
+        try:
+            res3 = autopool.claim(data4, "slot-1", now="2026-12-20T10:00:00Z")
+        finally:
+            autopool.load_json = orig_load
+        check("revision mismatch retried, claim ok", res3.get("claimed"))
+
     failed = [n for n, ok in CASES if not ok]
     for name, ok in CASES:
         print(("PASS " if ok else "FAIL ") + name)

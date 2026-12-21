@@ -334,9 +334,60 @@ def active_run_for(runs: dict, task_id: str):
     return None
 
 
-def slot_busy(runs: dict, slot_id: str) -> bool:
-    return any(r.get("slot_id") == slot_id and r.get("stage") in ("claimed", "running")
-               for r in runs.get("runs") or [])
+def slot_busy(runs: dict, slot_id: str, now: str | None = None) -> bool:
+    """Слот занят, только если активный run с НЕпротухшим lease.
+    Протухший lease (executor умер) слот не держит — иначе слот клинился бы
+    навсегда до ручного finish. Run без lease_until считается занятым
+    (fail-closed: неизвестное состояние не освобождаем)."""
+    stamp = utc_now() if now is None else now
+    for r in runs.get("runs") or []:
+        if r.get("slot_id") != slot_id or r.get("stage") not in ("claimed", "running"):
+            continue
+        lease = r.get("lease_until") or ""
+        if not lease or lease >= stamp:
+            return True
+    return False
+
+
+def sweep_expired(data_dir: Path, now: str | None = None) -> set:
+    """Протухшие lease → run stage=expired, queue-задача возвращается в queued.
+
+    Без этого упавший executor оставлял бы задачу в running навсегда: слот
+    освобождался (slot_busy), а задача — нет. Идемпотентно; вызывается в начале
+    claim. Run без lease_until не трогаем (fail-closed)."""
+    data_dir = Path(data_dir)
+    stamp = utc_now() if now is None else now
+    runs = load_runs(data_dir)
+    qpath = data_dir / QUEUE_FILE
+    queue = load_json(qpath)
+    expired_ids = set()
+    changed = False
+    for r in runs.get("runs") or []:
+        if r.get("stage") not in ("claimed", "running"):
+            continue
+        lease = r.get("lease_until") or ""
+        if lease and lease < stamp:
+            r["stage"] = "expired"
+            r["updated_at"] = stamp
+            expired_ids.add(r.get("task_id"))
+            changed = True
+    if expired_ids:
+        for t in queue.get("tasks") or []:
+            if t.get("id") in expired_ids and t.get("state") == "running":
+                t["state"] = "queued"
+                t["worker"] = None
+                t["updated_at"] = stamp
+                changed = True
+    if changed:
+        runs["revision"] = int(runs.get("revision") or 0) + 1
+        runs["updated_at"] = stamp
+        runs["updated_by"] = "agent"
+        atomic_write_json(_runs_path(data_dir), runs)
+        queue["revision"] = int(queue.get("revision") or 0) + 1
+        queue["updated_at"] = stamp
+        queue["updated_by"] = "agent"
+        atomic_write_json(qpath, queue)
+    return expired_ids
 
 
 def claim(data_dir: Path, slot_id: str, project: str = "main",
@@ -354,6 +405,7 @@ def claim(data_dir: Path, slot_id: str, project: str = "main",
         raise AutopoolError(f"неизвестный слот: {slot_id}")
     data_dir = Path(data_dir)
     stamp = utc_now() if now is None else now
+    sweep_expired(data_dir, stamp)
     last_err = None
     for _attempt in range(3):
         autopool, queue, passports, assignments, view = load_context(data_dir, project)
@@ -361,7 +413,7 @@ def claim(data_dir: Path, slot_id: str, project: str = "main",
         slot = next((s for s in autopool.get("slots") or [] if s.get("id") == slot_id), None)
         if slot is None:
             raise AutopoolError(f"слот {slot_id} отсутствует в autopool.json")
-        if slot_busy(runs, slot_id):
+        if slot_busy(runs, slot_id, stamp):
             raise AutopoolError(f"слот {slot_id} уже занят активным run")
         candidates = []
         for task in queue.get("tasks") or []:
@@ -380,16 +432,32 @@ def claim(data_dir: Path, slot_id: str, project: str = "main",
             if not candidates:
                 return {"claimed": False, "reason": "нет eligible задач"}
             chosen = candidates[0]  # queue order = priority order (owner reorder)
-        if active_run_for(runs, chosen["id"]):
+        def live_run(task_id: str):
+            """Активный run с непротухшим lease; протухший не блокирует re-claim."""
+            r = active_run_for(runs, task_id)
+            if r is None:
+                return None
+            lease = r.get("lease_until") or ""
+            if lease and lease < stamp:
+                return None
+            return r
+        if live_run(chosen["id"]):
             if task_id:
                 raise AutopoolError(f"{chosen['id']}: уже есть активный run")
             # skip tasks already claimed by the other slot
-            remaining = [t for t in candidates if not active_run_for(runs, t["id"])]
+            remaining = [t for t in candidates if not live_run(t["id"])]
             if not remaining:
                 return {"claimed": False, "reason": "все eligible уже заняты"}
             chosen = remaining[0]
         passport = current_passport(passports, chosen["id"]) or {}
         lease_until = _lease_deadline(stamp, lease_ttl)
+        # Lost-update guard ДО любых записей: queue могла измениться
+        # (owner reorder/state) между load_context и сейчас — тогда retry.
+        qpath = data_dir / QUEUE_FILE
+        queue2 = load_json(qpath)
+        if int(queue2.get("revision") or 0) != int(queue.get("revision") or 0):
+            last_err = "queue revision изменилась во время claim"
+            continue
         run = {
             "run_id": f"{chosen['id']}:{slot_id}:{stamp}",
             "task_id": chosen["id"],
@@ -407,8 +475,6 @@ def claim(data_dir: Path, slot_id: str, project: str = "main",
         runs["updated_by"] = "agent"
         atomic_write_json(_runs_path(data_dir), runs)
         # queue projection: running + worker
-        qpath = data_dir / QUEUE_FILE
-        queue2 = load_json(qpath)
         for t in queue2.get("tasks") or []:
             if t.get("id") == chosen["id"]:
                 t["state"] = "running"
@@ -499,12 +565,32 @@ def emit_claim_events(data_dir: Path, repo_root: Path, results: list[dict],
                     "(subagent_pulse/task_loop); паспорт — data/taskpassports.json",
         })
     if rows:
-        outbox.parent.mkdir(parents=True, exist_ok=True)
-        with outbox.open("a", encoding="utf-8") as fh:
-            for row in rows:
-                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-                written += 1
+        written = append_jsonl_rotated(outbox, rows)
     return written
+
+
+OUTBOX_MAX_BYTES = 512 * 1024
+OUTBOX_KEEP_BYTES = 256 * 1024
+
+
+def append_jsonl_rotated(path: Path, rows: list) -> int:
+    """Append JSONL-строк в outbox; при размере > OUTBOX_MAX_BYTES оставляет
+    хвост OUTBOX_KEEP_BYTES (по границе строки). Ротация до append — читатели
+    всегда видят целые строки."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        if path.exists() and path.stat().st_size > OUTBOX_MAX_BYTES:
+            data = path.read_bytes()
+            tail = data[-OUTBOX_KEEP_BYTES:]
+            nl = tail.find(b"\n")
+            path.write_bytes(tail[nl + 1:] if nl >= 0 else tail)
+    except OSError:
+        pass
+    with path.open("a", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return len(rows)
 
 
 def status(data_dir: Path) -> dict:

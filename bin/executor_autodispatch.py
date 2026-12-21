@@ -10,8 +10,12 @@ from __future__ import annotations
 import json, subprocess, sys, datetime
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PY = sys.executable
 OUTBOX = ROOT / "lab/tasks/executor-autodispatch.jsonl"
+
+from core.autopool import append_jsonl_rotated  # noqa: E402
 
 def run_pulse(args=("--all", "--json")):
     p = subprocess.run([PY, str(ROOT/"bin/subagent_pulse.py"), *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -58,8 +62,7 @@ def main():
             pending.append({"at": now, "event": "duplicate_busy", "executor": ex, "task_id": task})
         else:
             pending.append({"at": now, "event": row.get("reason", "busy_or_none"), "executor": ex, "task_id": task})
-    with OUTBOX.open("a", encoding="utf-8") as fh:
-        for r in pending: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    append_jsonl_rotated(OUTBOX, pending)
     assigned = [r for r in rows if r.get("assigned") and not r.get("duplicate")]
     print(json.dumps({"at": now, "autopool": autopool, "pulse": {k: result.get(k) for k in ("assigned","reason") if k in result}, "assigned": [{"executor": r.get("executor"), "task_id": r.get("task_id"), "assignment_id": r.get("assignment_id")} for r in assigned], "note": "lead must send_message(executor, prompt) for each assigned row; outbox appended"}, ensure_ascii=False))
     return 0
