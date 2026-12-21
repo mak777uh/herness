@@ -3,6 +3,7 @@
 
 mod titlebar;
 mod auto_triage;
+mod autopool_panel;
 
 use std::path::PathBuf;
 use std::collections::BTreeSet;
@@ -33,6 +34,8 @@ use herness_ui::knowledge_refs::{self, KnowledgeRefsStore};
 use herness_ui::safety::{self, ConfirmDecision, ConfirmKey, ConfirmKind, PendingConfirm};
 use herness_ui::attention;
 use herness_ui::assignments::{self, AssignmentsStore, AssignmentsSync};
+use herness_ui::autopool::{self, AutopoolStore, AutopoolSync};
+use herness_ui::taskpassports::{self, TaskPassportsStore, PassportSync};
 use herness_ui::human;
 use herness_ui::live;
 use herness_ui::stream;
@@ -794,6 +797,8 @@ enum RightPanel {
     Modules,
     Usage,
     Spawn,
+    Autopool,
+    Questions,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -990,6 +995,9 @@ pub struct HerenessApp {
     history_last_poll: Instant,
     /// T-161: poll owner answers from lab/ask-user/cards.jsonl (live/history refresh).
     ask_last_poll: Instant,
+    /// Owner inbox «Вопросы»: глобальная проекция cards.jsonl (карточки без live-run).
+    questions_cards: Vec<herness_ui::ask_user::AskCard>,
+    questions_last_poll: Instant,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -1098,6 +1106,13 @@ pub struct HerenessApp {
     history_target_task: Option<String>,
     history_draft: String,
     history_notice: Option<(String, bool)>,
+    /// D-140/T-351 S1-S2: autopool settings + task passports (read-only
+    /// groundwork; no claim/lease/execution — owner-approved S3 only).
+    autopool: AutopoolStore,
+    task_passports: TaskPassportsStore,
+    autopool_notice: Option<(String, bool)>,
+    /// T-351 S4-UI: edit-state паспорта в панели «Автопул» (между кадрами).
+    autopool_passport_edit: Option<autopool_panel::AutopoolPassportEdit>,
     /// T-360: task/goal ↔ knowledge refs (read boundary + explicit side index).
     knowledge_refs: KnowledgeRefsStore,
     knowledge_refs_path: std::path::PathBuf,
@@ -1210,6 +1225,8 @@ impl HerenessApp {
         let goal_map = GoalMapStore::load(data_dir.join(goal_map::FILE_NAME));
         let task_queue = TaskQueueStore::load(data_dir.join(taskqueue::FILE_NAME));
         let task_comments = TaskCommentsStore::load(data_dir.join(taskcomments::FILE_NAME));
+        let autopool = AutopoolStore::load(data_dir.join(autopool::FILE_NAME));
+        let task_passports = TaskPassportsStore::load(data_dir.join(taskpassports::FILE_NAME));
         let task_history = TaskHistoryStore::load(data_dir.join(taskhistory::FILE_NAME));
         let knowledge_refs_path = data_dir.join(knowledge_refs::REFS_FILE);
         let knowledge_refs = KnowledgeRefsStore::load(
@@ -1309,6 +1326,8 @@ impl HerenessApp {
                 "schedule" => Some(RightPanel::Schedule),
             "modules" => Some(RightPanel::Modules),
             "spawn" => Some(RightPanel::Spawn),
+            "autopool" => Some(RightPanel::Autopool),
+            "questions" => Some(RightPanel::Questions),
                 _ => {
                     if store.state.settings.usage == "detailed" {
                         Some(RightPanel::Usage)
@@ -1364,6 +1383,8 @@ impl HerenessApp {
     history_mtime: None,
             history_last_poll: Instant::now(),
             ask_last_poll: Instant::now(),
+            questions_cards: Vec::new(),
+            questions_last_poll: Instant::now(),
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -1498,6 +1519,10 @@ impl HerenessApp {
         history_target_task: std::env::var("HERNESS_UI_HISTORY_TASK").ok().filter(|v| !v.trim().is_empty()),
         history_draft: std::env::var("HERNESS_UI_HISTORY_DRAFT").unwrap_or_default(),
         history_notice: None,
+        autopool,
+        task_passports,
+        autopool_notice: None,
+        autopool_passport_edit: None,
         knowledge_refs,
         knowledge_refs_path,
         knowledge_notice: None,
@@ -5376,6 +5401,8 @@ impl HerenessApp {
         self.task_comments_sync();
         self.task_history_sync();
         self.assignments_sync();
+        self.autopool_sync();
+        self.task_passports_sync();
         if let Some((task_id, to_index)) = self.queue_autostart_move.take() {
             self.queue_move(&task_id, to_index);
         }
@@ -5432,6 +5459,7 @@ impl HerenessApp {
             },
             _ => (None, std::collections::BTreeMap::new(), QueueSummary::default()),
         };
+        self.autopool_ensure_passports(view.as_ref(), queue_file.as_ref());
         let mut comment_counts = self.task_comments.file.as_ref()
             .map(taskcomments::comment_counts).unwrap_or_default();
         for (object_id, count) in self.task_history.comment_counts() {
@@ -5922,6 +5950,8 @@ impl HerenessApp {
                                                                         &unread_counts,
                                                                         &mut queue_actions,
                                                                         assignments_file.as_ref(),
+                                                                        self.autopool.file.as_ref(),
+                                                                        self.task_passports.file.as_ref(),
                                                                     );
                                                                 });
                                                         }
@@ -6371,6 +6401,114 @@ impl HerenessApp {
             TaskCommentsSync::Error(err) => {
                 self.comments_notice = Some((format!("Комментарии не обновлены: {err}"), true));
             }
+        }
+    }
+
+    /// D-140/T-351: re-read autopool.json + taskpassports.json by mtime+len.
+    /// Read-for-lead groundwork only; never claims, leases or launches work.
+    fn autopool_sync(&mut self) {
+        match self.autopool.sync_from_disk() {
+            AutopoolSync::Unchanged => {}
+            AutopoolSync::Reloaded { revision, rules, last_author } => {
+                self.autopool_notice = Some((
+                    format!("Автопул перечитан с диска: рев. {revision} · правил {rules} · автор — {}", last_author.label()),
+                    false,
+                ));
+            }
+            AutopoolSync::Error(err) => {
+                self.autopool_notice = Some((format!("Автопул не обновлён: {err}"), true));
+            }
+        }
+    }
+
+    fn task_passports_sync(&mut self) {
+        match self.task_passports.sync_from_disk() {
+            PassportSync::Unchanged => {}
+            PassportSync::Reloaded { revision, passports, last_author } => {
+                self.autopool_notice = Some((
+                    format!("Паспорта задач перечитаны: рев. {revision} · паспортов {passports} · автор — {}", last_author.label()),
+                    false,
+                ));
+            }
+            PassportSync::Error(err) => {
+                self.autopool_notice = Some((format!("Паспорта не обновлены: {err}"), true));
+            }
+        }
+    }
+
+    /// Owner decision 2026-12-20: a passport must appear automatically when a
+    /// queue task is added, regardless of the write path (UI, agent, hand
+    /// edit of taskqueue.json). We append a skeleton revision 1
+    /// (author=agent). The skeleton is deliberately INCOMPLETE — summary,
+    /// role, deliverable, constraints, evidence_required and board_task_id
+    /// stay empty — so the task remains fail-closed not-eligible until
+    /// lead/owner fills the brief. No goal in view → no passport (honest
+    /// skip, retried next frame).
+    fn autopool_ensure_passports(
+        &mut self,
+        view: Option<&goal_map::GoalView>,
+        queue: Option<&taskqueue::TaskQueueFile>,
+    ) {
+        let (Some(view), Some(queue)) = (view, queue) else {
+            return;
+        };
+        let _ = self.task_passports.sync_from_disk();
+        let known: BTreeSet<String> = queue.tasks.iter().map(|task| task.id.clone()).collect();
+        let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
+        let mut created = 0usize;
+        for task in &queue.tasks {
+            let has = self
+                .task_passports
+                .file
+                .as_ref()
+                .and_then(|file| file.current(&task.id))
+                .is_some();
+            if has {
+                continue;
+            }
+            let Some(node) = view.nodes.get(&task.goal_id) else {
+                continue;
+            };
+            let rec = taskpassports::PassportRecord {
+                revision: 1,
+                task_id: task.id.clone(),
+                goal_id: task.goal_id.clone(),
+                goal_revision: node.current.revision,
+                board_task_id: String::new(),
+                role: String::new(),
+                title: task.title.clone(),
+                summary: String::new(),
+                why: String::new(),
+                context: Vec::new(),
+                deliverable: String::new(),
+                done_when: Vec::new(),
+                constraints: Vec::new(),
+                evidence_required: Vec::new(),
+                inputs: Vec::new(),
+                out_of_scope: Vec::new(),
+                open_questions: Vec::new(),
+                decision_scope: String::new(),
+                links: Vec::new(),
+                updated_by: Author::Agent,
+                updated_at: now.clone(),
+                why_changed: "автопаспорт при добавлении задачи в очередь".to_string(),
+            };
+            match self.task_passports.append_revision(rec, &known) {
+                Ok(_) => created += 1,
+                Err(err) => {
+                    self.autopool_notice =
+                        Some((format!("Автопаспорт не создан для {}: {err}", task.id), true));
+                    break;
+                }
+            }
+        }
+        if created > 0 {
+            self.autopool_notice = Some((
+                format!(
+                    "Автопаспорта созданы для {created} новых задач (черновики: заполните summary/role/deliverable/constraints/evidence/board_task_id — иначе задача не попадёт в автопул)"
+                ),
+                false,
+            ));
         }
     }
 
@@ -8461,6 +8599,10 @@ impl eframe::App for HerenessApp {
             self.ask_last_poll = Instant::now();
             self.refresh_ask_answers();
         }
+        if self.questions_last_poll.elapsed() >= Duration::from_millis(1500) {
+            self.questions_last_poll = Instant::now();
+            self.questions_cards = herness_ui::ask_user::store_cards(&self.root);
+        }
         if self.has_open_ask_cards() {
             ctx.request_repaint_after(Duration::from_millis(250));
         }
@@ -9026,6 +9168,8 @@ impl eframe::App for HerenessApp {
         RightPanel::Modules => self.ui_modules_panel(ui),
         RightPanel::Spawn => self.spawn_panel_ui(ui),
         RightPanel::Usage => self.ui_usage_panel(ui),
+        RightPanel::Autopool => self.ui_autopool_panel(ui),
+        RightPanel::Questions => self.ui_questions_panel(ui),
                         });
                 });
             zone_vline(ui, right_panel.response.rect, right_panel.response.rect.left() + 0.5, theme::BORDER_STRONG);
@@ -9445,6 +9589,41 @@ impl HerenessApp {
     }
 
     /// Панель «Расход» (task-26, METRICS.md): detailed-шкалы, контекст-бар 80/95, сумма сессии.
+    /// Owner inbox «Вопросы»: все открытые ask_user-карточки из
+    /// lab/ask-user/cards.jsonl, включая не привязанные к live-run.
+    /// Ответы — тот же owner-only контур (submit_answer → cards.jsonl).
+    fn ui_questions_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let open = self.questions_cards.iter().filter(|c| c.state == "open").count();
+            ui.label(
+                RichText::new(format!("Вопросы · открыто: {open}"))
+                    .size(herness_ui::typography::px(16.0))
+                    .strong(),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
+                    self.right_panel = None;
+                }
+            });
+        });
+        ui.separator();
+        let cards = self.questions_cards.clone();
+        if cards.iter().all(|c| c.state != "open") {
+            ui.label(
+                RichText::new("Открытых вопросов нет. Карточки сюда попадают из ask_user-вызовов агентов.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+            return;
+        }
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ask_cards_block(ui, &cards);
+            });
+    }
+
     fn ui_usage_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
@@ -9747,6 +9926,16 @@ impl HerenessApp {
                 }
                 if header_action_chip(ui, "Настройки", self.right_panel == Some(RightPanel::Settings)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Settings) { None } else { Some(RightPanel::Settings) };
+                }
+                if header_action_chip(ui, "Автопул", self.right_panel == Some(RightPanel::Autopool)).clicked() {
+                    self.right_panel = if self.right_panel == Some(RightPanel::Autopool) { None } else { Some(RightPanel::Autopool) };
+                }
+                {
+                    let open_q = self.questions_cards.iter().filter(|c| c.state == "open").count();
+                    let label = if open_q > 0 { format!("Вопросы ·{open_q}") } else { "Вопросы".to_string() };
+                    if header_action_chip(ui, &label, self.right_panel == Some(RightPanel::Questions)).clicked() {
+                        self.right_panel = if self.right_panel == Some(RightPanel::Questions) { None } else { Some(RightPanel::Questions) };
+                    }
                 }
             });
         });
@@ -11174,8 +11363,11 @@ fn status_color_for_board(status: &str) -> Color32 {
     match status {
         "pending" => DIM,
         "in_progress" => TEXT,
-        "completed" => OK,
-        "blocked" => WARN,
+        "completed" | "accepted" => OK,
+        "blocked" | "rejected" => WARN,
+        // T-347 staged: submitted/verified ждут проверку, needs_revision — доработка.
+        "submitted" | "verified" => ACCENT,
+        "needs_revision" => WARN,
         _ => DIM,
     }
 }
@@ -12006,6 +12198,67 @@ fn goal_queue_inspector_task_ui(
     }
 }
 
+/// D-140/T-351 S1: read-only «Авто» + passport badge on a queued card.
+/// Shows effective auto state (with inheritance source on hover) and passport
+/// readiness. Never claims, never launches — eligibility is display-only.
+fn queue_autopool_badge_ui(
+    ui: &mut egui::Ui,
+    task: &QueueTask,
+    view: &goal_map::GoalView,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
+) {
+    let (Some(ap), Some(pp)) = (autopool_file, passports_file) else {
+        return;
+    };
+    if task.state != TaskState::Queued {
+        return;
+    }
+    let auto = autopool::effective_auto_for_task(ap, view, &task.id, &task.goal_id);
+    let passport = taskpassports::passport_readiness(
+        pp.current(&task.id),
+        &task.goal_id,
+        view,
+    );
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        let (auto_text, auto_color) = match auto.value {
+            autopool::AutoValue::On => ("Авто ✓".to_string(), OK),
+            autopool::AutoValue::Off => ("Авто —".to_string(), DIM),
+            autopool::AutoValue::Inherit => ("Авто ◐".to_string(), DIM),
+        };
+        let auto_tip = auto
+            .source
+            .as_ref()
+            .map(|s| s.describe())
+            .unwrap_or_else(|| "по умолчанию выключено".to_string());
+        ui.label(
+            RichText::new(auto_text)
+                .color(auto_color)
+                .size(herness_ui::typography::px(10.0))
+                .strong(),
+        )
+        .on_hover_text(auto_tip);
+        match &passport {
+            Ok(_) => {
+                ui.label(
+                    RichText::new("паспорт ✓")
+                        .color(OK)
+                        .size(herness_ui::typography::px(10.0)),
+                );
+            }
+            Err(gap) => {
+                ui.label(
+                    RichText::new(format!("паспорт: {gap}"))
+                        .color(WARN)
+                        .size(herness_ui::typography::px(10.0)),
+                )
+                .on_hover_text("Задача не попадёт в автопул, пока паспорт не полный и не свежий");
+            }
+        }
+    });
+}
+
 fn goal_queue_card_ui(
     ui: &mut egui::Ui,
     task: &QueueTask,
@@ -12015,6 +12268,8 @@ fn goal_queue_card_ui(
     comment_count: usize,
     unread: usize,
     comments_request: &mut Option<String>,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
 ) -> bool {
     let color = goal_queue_state_color(task.state);
     let selected = selected_goal == Some(task.goal_id.as_str());
@@ -12092,6 +12347,7 @@ fn goal_queue_card_ui(
                 )
                 .truncate(),
             );
+            queue_autopool_badge_ui(ui, task, view, autopool_file, passports_file);
             if task.state == TaskState::WaitingOwner && !task.note.trim().is_empty() {
                 ui.add(
                     Label::new(
@@ -12144,6 +12400,8 @@ fn goal_queue_tab_ui(
     unread_counts: &std::collections::BTreeMap<String, usize>,
     actions: &mut Vec<QueueUiAction>,
     assignments_file: Option<&assignments::AssignmentsFile>,
+    autopool_file: Option<&autopool::AutopoolFile>,
+    passports_file: Option<&taskpassports::TaskPassportsFile>,
 ) {
     let Some(file) = file else {
         ui.label(
@@ -12217,6 +12475,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12238,6 +12497,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12466,6 +12726,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                autopool_file, passports_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12508,6 +12769,7 @@ fn goal_queue_tab_ui(
                 let clicked = goal_queue_card_ui(
                     ui, task, view, selected_goal, reduce_motion,
                     *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
+                    autopool_file, passports_file,
                 );
                 if let Some(task_id) = comment_request {
                     actions.push(QueueUiAction::OpenComments(task_id));

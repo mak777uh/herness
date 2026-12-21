@@ -484,6 +484,120 @@ pub fn compact_line(row: &MetricRow) -> String {
     format!("↑ {up} · ↓ {down} · кэш {cache} · ctx {ctx} · {tps}")
 }
 
+// ---------------------------------------------------------------------------
+// T-510: transcript-only per-message timing summary.
+// Pure display data: never sent to the model/context. First call of a session
+// is the cold start and is excluded from averages; errored/aborted rows are
+// skipped. See docs/TRANSCRIPT-TIMING-T510.md.
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default)]
+pub struct TranscriptTimingSummary {
+    /// Session rows seen (before exclusions).
+    pub calls: usize,
+    pub avg_ttft_ms: Option<f64>,
+    pub avg_wall_ms: Option<f64>,
+    pub avg_tps: Option<f64>,
+    /// 1 when the first session call was excluded as cold start.
+    pub excluded_cold_start: usize,
+    pub excluded_errored: usize,
+    /// Rows that survived exclusions and fed the averages.
+    pub timed: usize,
+}
+
+fn note_is_error(note: &Option<String>) -> bool {
+    let Some(note) = note else { return false };
+    let n = note.to_lowercase();
+    ["error", "abort", "fail", "ошибк"].iter().any(|k| n.contains(k))
+}
+
+/// Summarize timing for one session. Rows are expected in append order; the
+/// FIRST row of the session is treated as cold start and excluded.
+pub fn transcript_timing_summary(rows: &[MetricRow], session_id: &str) -> TranscriptTimingSummary {
+    let mut summary = TranscriptTimingSummary::default();
+    let mut ttft_sum = 0f64;
+    let mut ttft_n = 0usize;
+    let mut wall_sum = 0f64;
+    let mut wall_n = 0usize;
+    let mut tps_sum = 0f64;
+    let mut tps_n = 0usize;
+    let mut timed = 0usize;
+    for (index, row) in rows.iter().enumerate() {
+        if row.session_id != session_id {
+            continue;
+        }
+        // Only rows that carry timing data count as calls at all.
+        if row.wall_ms.is_none() && row.ttft_ms.is_none() && row.tokens_per_second.is_none() {
+            continue;
+        }
+        summary.calls += 1;
+        let is_first_of_session = rows[..index]
+            .iter()
+            .all(|r| r.session_id != session_id
+                || (r.wall_ms.is_none() && r.ttft_ms.is_none() && r.tokens_per_second.is_none()));
+        if is_first_of_session {
+            summary.excluded_cold_start += 1;
+            continue;
+        }
+        let wall = row.wall_ms.filter(|w| *w > 0);
+        let tps = row.tokens_per_second.filter(|t| t.is_finite() && *t > 0.0);
+        if note_is_error(&row.note) || (wall.is_none() && tps.is_none()) {
+            summary.excluded_errored += 1;
+            continue;
+        }
+        if let Some(w) = wall {
+            wall_sum += w as f64;
+            wall_n += 1;
+        }
+        if let Some(t) = row.ttft_ms.filter(|t| *t > 0) {
+            ttft_sum += t as f64;
+            ttft_n += 1;
+        }
+        if let Some(t) = tps {
+            tps_sum += t as f64;
+            tps_n += 1;
+        }
+        timed += 1;
+    }
+    summary.timed = timed;
+    if timed > 0 {
+        summary.avg_wall_ms = (wall_n > 0).then(|| wall_sum / wall_n as f64);
+        summary.avg_tps = (tps_n > 0).then(|| tps_sum / tps_n as f64);
+        summary.avg_ttft_ms = (ttft_n > 0).then(|| ttft_sum / ttft_n as f64);
+    }
+    summary
+}
+
+/// Plain one-line footer for the transcript UI (data-only, no markup).
+pub fn transcript_timing_line(s: &TranscriptTimingSummary) -> String {
+    if s.timed == 0 {
+        if s.excluded_cold_start > 0 {
+            return format!(
+                "тайминги: {} вызов(ов), холодный старт исключён, измеримых нет",
+                s.calls
+            );
+        }
+        return "тайминги: нет данных".to_string();
+    }
+    let mut parts = vec![format!("{} вызов(ов)", s.calls)];
+    if s.excluded_cold_start > 0 {
+        parts.push("холодный старт исключён".to_string());
+    }
+    if s.excluded_errored > 0 {
+        parts.push(format!("ошибочных пропущено: {}", s.excluded_errored));
+    }
+    if let Some(ttft) = s.avg_ttft_ms {
+        parts.push(format!("ttft ~{:.0} мс", ttft));
+    }
+    if let Some(wall) = s.avg_wall_ms {
+        parts.push(format!("wall ~{:.0} мс", wall));
+    }
+    if let Some(tps) = s.avg_tps {
+        parts.push(format!("~{:.1} tok/s", tps));
+    }
+    format!("тайминги: {}", parts.join(" · "))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -695,82 +809,73 @@ mod tests {
         assert!(no_wall.line.contains("↑ 100") && no_wall.line.contains("tok/s —"), "{}", no_wall.line);
     }
 
-}
+    mod t510_timing_tests {
+        use super::*;
 
-// T-510: transcript-only timing summary (pi-the-shop idea). Pure helper: takes rows of one
-// session and produces display counters that are NEVER sent to the LLM/context.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct TranscriptTimingSummary {
-    pub calls: usize,
-    pub avg_ttft_ms: Option<u64>,
-    pub avg_wall_ms: Option<u64>,
-    pub avg_tps: Option<f32>,
-    pub excluded_cold_start: usize,
-    pub excluded_errored: usize,
-}
-
-/// Summary for the transcript footer/ticker: excludes the first (cold-start) call of a
-/// session and any row marked with an error/aborted note or zero wall time, so averages
-/// are not skewed by warmup or broken streams.
-pub fn transcript_timing_summary(rows: &[MetricRow], session_id: &str) -> TranscriptTimingSummary {
-    let mut out = TranscriptTimingSummary::default();
-    let mut first = true;
-    let mut ttft_sum: u128 = 0;
-    let mut ttft_n: u64 = 0;
-    let mut wall_sum: u128 = 0;
-    let mut wall_n: u64 = 0;
-    let mut tps_sum: f64 = 0.0;
-    let mut tps_n: u64 = 0;
-    for row in rows.iter().filter(|r| r.session_id == session_id) {
-        if first { first = false; out.excluded_cold_start += 1; continue; }
-        let note = row.note.as_deref().unwrap_or("").to_ascii_lowercase();
-        if note.contains("error") || note.contains("abort") || note.contains("fail") || note.contains("ошибк") {
-            out.excluded_errored += 1;
-            continue;
+        fn row(session: &str, wall: Option<u64>, ttft: Option<u64>, tps: Option<f32>, note: Option<&str>) -> MetricRow {
+            MetricRow {
+                at: "2026-12-20T10:00:00".to_string(),
+                kind: "room".to_string(),
+                cell_id: String::new(),
+                session_id: session.to_string(),
+                model: None,
+                wall_ms: wall,
+                ttft_ms: ttft,
+                gen_ms: None,
+                usage: None,
+                context_window: None,
+                tokens_per_second: tps,
+                speed_estimated: false,
+                context_used_tokens: None,
+                context_used_pct: None,
+                note: note.map(|s| s.to_string()),
+            }
         }
-        out.calls += 1;
-        if let Some(v) = row.ttft_ms { ttft_sum += v as u128; ttft_n += 1; }
-        if let Some(v) = row.wall_ms { if v > 0 { wall_sum += v as u128; wall_n += 1; } }
-        if let Some(v) = row.tokens_per_second { if v.is_finite() && v > 0.0 { tps_sum += v as f64; tps_n += 1; } }
-    }
-    if ttft_n > 0 { out.avg_ttft_ms = Some((ttft_sum / ttft_n as u128) as u64); }
-    if wall_n > 0 { out.avg_wall_ms = Some((wall_sum / wall_n as u128) as u64); }
-    if tps_n > 0 { out.avg_tps = Some((tps_sum / tps_n as f64) as f32); }
-    out
-}
 
-/// One transcript footer line, data-only (no Markdown/HTML from notes).
-pub fn transcript_timing_line(s: &TranscriptTimingSummary) -> String {
-    let ttft = s.avg_ttft_ms.map(|v| format!("{v} ms")).unwrap_or_else(|| "—".into());
-    let wall = s.avg_wall_ms.map(|v| format!("{v} ms")).unwrap_or_else(|| "—".into());
-    let tps = s.avg_tps.map(|v| format!("{v:.1} tok/s")).unwrap_or_else(|| "—".into());
-    format!("среднее по {} ответам: TTFT {ttft} · {wall} · {tps} (холодный старт исключён: {})", s.calls, s.excluded_cold_start)
-}
+        #[test]
+        fn excludes_cold_start_and_errored_rows() {
+            let rows = vec![
+                row("s1", Some(60000), Some(5000), Some(10.0), None), // cold start
+                row("s1", Some(1000), Some(100), Some(20.0), None),
+                row("s1", Some(3000), Some(300), Some(30.0), Some("error: boom")),
+                row("s1", Some(2000), Some(200), Some(40.0), None),
+                row("s2", Some(9999), Some(999), Some(99.0), None), // other session
+            ];
+            let s = transcript_timing_summary(&rows, "s1");
+            assert_eq!(s.calls, 4);
+            assert_eq!(s.excluded_cold_start, 1);
+            assert_eq!(s.excluded_errored, 1);
+            assert_eq!(s.timed, 2);
+            assert_eq!(s.avg_wall_ms, Some(1500.0));
+            assert_eq!(s.avg_ttft_ms, Some(150.0));
+            assert_eq!(s.avg_tps, Some(30.0));
+        }
 
-#[cfg(test)]
-mod t510_timing_tests {
-    use super::*;
-    fn row(sid: &str, ttft: Option<u64>, wall: Option<u64>, tps: Option<f32>, note: Option<&str>) -> MetricRow {
-        MetricRow { at: "2026-12-19T00:00:00Z".into(), kind: "room".into(), cell_id: "c".into(), session_id: sid.into(), model: None, wall_ms: wall, ttft_ms: ttft, gen_ms: None, usage: None, context_window: None, tokens_per_second: tps, speed_estimated: false, context_used_tokens: None, context_used_pct: None, note: note.map(|s| s.to_string()) }
+        #[test]
+        fn empty_and_single_cold_start() {
+            assert_eq!(transcript_timing_summary(&[], "s").timed, 0);
+            let rows = vec![row("s", Some(1000), Some(100), Some(10.0), None)];
+            let s = transcript_timing_summary(&rows, "s");
+            assert_eq!(s.calls, 1);
+            assert_eq!(s.excluded_cold_start, 1);
+            assert_eq!(s.timed, 0);
+            assert_eq!(s.avg_wall_ms, None);
+        }
+
+        #[test]
+        fn line_is_plain_and_shows_exclusions() {
+            let rows = vec![
+                row("s", Some(60000), Some(5000), Some(10.0), None),
+                row("s", Some(1000), Some(100), Some(20.0), None),
+            ];
+            let s = transcript_timing_summary(&rows, "s");
+            let line = transcript_timing_line(&s);
+            assert!(line.contains("холодный старт исключён"), "{line}");
+            assert!(line.contains("wall ~1000 мс"), "{line}");
+            assert!(line.contains("~20.0 tok/s"), "{line}");
+            assert!(!line.contains('<') && !line.contains('>'), "{line}");
+            assert!(transcript_timing_line(&TranscriptTimingSummary::default()).contains("нет данных"));
+        }
     }
-    #[test]
-    fn excludes_cold_start_and_errors() {
-        let rows = vec![row("s", Some(9000), Some(9900), Some(5.0), None), row("s", Some(100), Some(1000), Some(10.0), None), row("s", Some(300), Some(3000), Some(20.0), None), row("s", Some(50), None, None, Some("aborted stream")), row("other", Some(1), Some(1), Some(1.0), None)];
-        let s = transcript_timing_summary(&rows, "s");
-        assert_eq!(s.calls, 2); assert_eq!(s.excluded_cold_start, 1); assert_eq!(s.excluded_errored, 1);
-        assert_eq!(s.avg_ttft_ms, Some(200)); assert_eq!(s.avg_wall_ms, Some(2000)); assert_eq!(s.avg_tps, Some(15.0));
-    }
-    #[test]
-    fn empty_and_single_cold_start_rows() {
-        assert_eq!(transcript_timing_summary(&[], "s").calls, 0);
-        let s = transcript_timing_summary(&[row("s", Some(5), Some(5), Some(1.0), None)], "s");
-        assert_eq!(s.calls, 0); assert_eq!(s.excluded_cold_start, 1); assert_eq!(s.avg_ttft_ms, None);
-        assert!(transcript_timing_line(&s).contains("—"));
-    }
-    #[test]
-    fn line_is_plain_russian_data_only() {
-        let rows = vec![row("s", Some(10), Some(20), Some(3.0), None), row("s", Some(20), Some(40), Some(5.0), None)];
-        let line = transcript_timing_line(&transcript_timing_summary(&rows, "s"));
-        assert!(line.contains("TTFT 20 ms")); assert!(!line.contains('<'));
-    }
+
 }

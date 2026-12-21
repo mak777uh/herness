@@ -23,9 +23,11 @@ pub enum StatusKind {
 /// Статус → вид значка/подписи. Неизвестные значения — нейтральные (pending).
 pub fn status_kind(status: &str) -> StatusKind {
     match status {
-        "in_progress" => StatusKind::Active,
-        "completed" => StatusKind::Done,
-        "blocked" => StatusKind::Blocked,
+        "in_progress" | "needs_revision" => StatusKind::Active,
+        "completed" | "accepted" => StatusKind::Done,
+        "blocked" | "rejected" => StatusKind::Blocked,
+        // T-347: submitted/verified — работа сдана, ждёт проверку/приёмку.
+        "submitted" | "verified" => StatusKind::Pending,
         _ => StatusKind::Pending,
     }
 }
@@ -37,6 +39,12 @@ pub fn status_caption(status: &str) -> &'static str {
         "completed" => "Готово",
         "blocked" => "Заблокировано",
         "pending" => "Ожидает",
+        // T-347 staged acceptance statuses.
+        "submitted" => "На проверке",
+        "verified" => "Проверено",
+        "accepted" => "Принято",
+        "rejected" => "Отклонено",
+        "needs_revision" => "На доработке",
         _ => "Ожидает",
     }
 }
