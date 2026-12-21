@@ -1,0 +1,19 @@
+{
+  "task": "questions panel + away digest screenshots",
+  "captured": "2026-12-21",
+  "method": "herNESS_UI_OPEN_PANEL=questions herness-ui --screenshot --size WxH delay 3000ms",
+  "files": {
+    "questions-away-1280x720.png": {
+      "size": 458373,
+      "sha256": "80b784b957322b265c79de95e362330e539ca641b6c5ab5a2088f5c275e2d327"
+    },
+    "questions-away-1477x1014.png": {
+      "size": 558949,
+      "sha256": "16d418f14d64dc4d68b7528f7397ced1f37b71567e29414d9eeec67ade475cb0"
+    },
+    "questions-away-900x700.png": {
+      "size": 330455,
+      "sha256": "c7bd3bc24120ab62cc0ee5d23e14920c75711f65681053079896ec8ade427394"
+    }
+  }
+}
