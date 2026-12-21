@@ -280,7 +280,7 @@ mod tests {
     ) -> (egui::FullOutput, ShortcutsKeyOutcome, Option<egui::Id>) {
         let mut outcome = ShortcutsKeyOutcome::None;
         let mut close_id = None;
-        let out = ctx.run_pass(raw, |ctx| {
+        let mut out = ctx.run_pass(raw, |ctx| {
             ctx.root_ui(|ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
                     let r = ui.button("Фон");
@@ -295,6 +295,10 @@ mod tests {
                 close_id = id;
             }
         });
+        // No painter consumes texture deltas in these headless passes; egui
+        // debug-asserts if a FullOutput carrying unapplied font-atlas deltas is
+        // dropped. Same convention as the app.rs test suite.
+        out.textures_delta.clear();
         (out, outcome, close_id)
     }
 
