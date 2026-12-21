@@ -77,10 +77,19 @@ pub struct AutoRule {
 pub enum SlotScopeKind {
     Global,
     Subtree,
+    /// Only tasks explicitly assigned to this slot (D-144 assignments.json).
+    Manual,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 /// One of exactly two logical slots. A slot has no permanent role; the task
 /// passport supplies `role`. Scope is a delivery filter, not a right.
+/// `include_self` applies to `subtree`: true = the named goal and all
+/// descendants, false = strict descendants only (owner decision 2026-12-20:
+/// both variants must be selectable).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Slot {
@@ -88,6 +97,8 @@ pub struct Slot {
     pub scope: SlotScopeKind,
     #[serde(default)]
     pub goal_id: Option<String>,
+    #[serde(default = "default_true")]
+    pub include_self: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -117,11 +128,13 @@ impl AutopoolFile {
                     id: "slot-1".to_string(),
                     scope: SlotScopeKind::Global,
                     goal_id: None,
+                    include_self: true,
                 },
                 Slot {
                     id: "slot-2".to_string(),
                     scope: SlotScopeKind::Global,
                     goal_id: None,
+                    include_self: true,
                 },
             ],
         }
@@ -182,9 +195,9 @@ pub fn validate_file(file: &AutopoolFile) -> Result<(), String> {
             return Err(format!("повторяется id слота: {}", slot.id));
         }
         match slot.scope {
-            SlotScopeKind::Global => {
+            SlotScopeKind::Global | SlotScopeKind::Manual => {
                 if slot.goal_id.is_some() {
-                    return Err(format!("слот {}: scope=global не принимает goal_id", slot.id));
+                    return Err(format!("слот {}: scope={:?} не принимает goal_id", slot.id, slot.scope));
                 }
             }
             SlotScopeKind::Subtree => {
@@ -352,17 +365,20 @@ pub fn effective_auto_for_task(
     effective_auto_for_goal(file, view, goal_id)
 }
 
-/// Does `slot.scope` cover `goal_id`? `subtree` includes the named goal itself
-/// plus all descendants (spec §3 proposed default; open question §10.1).
+/// Does `slot.scope` cover `goal_id`? `subtree` walks UP from `goal_id` to the
+/// slot root; `include_self == false` makes it strict-descendants only.
 pub fn scope_covers(slot: &Slot, view: &GoalView, goal_id: &str) -> bool {
     match slot.scope {
+        // Manual covers nothing by itself: only an explicit D-144 assignment
+        // to this slot grants the task (see `slot_may_take`).
+        SlotScopeKind::Manual => false,
         SlotScopeKind::Global => view.nodes.contains_key(goal_id),
         SlotScopeKind::Subtree => {
             let Some(root) = slot.goal_id.as_deref() else {
                 return false;
             };
             if goal_id == root {
-                return view.nodes.contains_key(goal_id);
+                return slot.include_self && view.nodes.contains_key(goal_id);
             }
             let mut cursor = view.nodes.get(goal_id).and_then(|n| n.current.parent_id.clone());
             let mut hops = 0usize;
@@ -379,6 +395,57 @@ pub fn scope_covers(slot: &Slot, view: &GoalView, goal_id: &str) -> bool {
             false
         }
     }
+}
+
+/// Agent that an ACTIVE D-144 assignment grants for this task, if any.
+/// Task-scoped assignments match the task id; goal-scoped assignments match
+/// when the task's goal sits inside the assigned subtree. Latest record wins
+/// (same rev-order semantics as `assignments::assignment_for_task`).
+/// `Paused`/`Done` assignments do NOT grant claims.
+pub fn assigned_agent(
+    assignments: &crate::assignments::AssignmentsFile,
+    view: &GoalView,
+    task_id: &str,
+    goal_id: &str,
+) -> Option<String> {
+    assignments
+        .assignments
+        .iter()
+        .rev()
+        .find(|a| {
+            a.state == crate::assignments::AssignmentState::Active
+                && match a.scope_kind {
+                    crate::assignments::ScopeKind::Task => {
+                        a.task_id.as_deref() == Some(task_id)
+                    }
+                    crate::assignments::ScopeKind::Goal => crate::assignments::goal_subtree_ids(
+                        view, &a.root_goal_id,
+                    )
+                    .contains(goal_id),
+                }
+        })
+        .map(|a| a.agent.clone())
+}
+
+/// May `slot` take `task_id`? Combines the slot scope filter with explicit
+/// per-task/goal assignments: an ACTIVE assignment to this slot grants the
+/// task even outside the slot's subtree scope (owner decision: any task can
+/// be assigned to any agent). `Manual` scope takes ONLY assigned tasks.
+pub fn slot_may_take(
+    slot: &Slot,
+    view: &GoalView,
+    task_id: &str,
+    goal_id: &str,
+    assignments: Option<&crate::assignments::AssignmentsFile>,
+) -> bool {
+    let assigned = assignments
+        .and_then(|file| assigned_agent(file, view, task_id, goal_id))
+        .map(|agent| agent == slot.id)
+        .unwrap_or(false);
+    if slot.scope == SlotScopeKind::Manual {
+        return assigned;
+    }
+    scope_covers(slot, view, goal_id) || assigned
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -555,6 +622,7 @@ impl AutopoolStore {
         slot_id: &str,
         scope: SlotScopeKind,
         goal_id: Option<String>,
+        include_self: bool,
         author: Author,
         at: &str,
         view: &GoalView,
@@ -588,6 +656,7 @@ impl AutopoolStore {
             } else {
                 None
             };
+            slot.include_self = include_self;
             file.revision = file.revision.saturating_add(1);
             file.updated_at = at.to_string();
             file.updated_by = author;
@@ -681,6 +750,7 @@ pub fn evaluate_task(
     autopool: &AutopoolFile,
     passports: &TaskPassportsFile,
     slot: Option<&Slot>,
+    assignments: Option<&crate::assignments::AssignmentsFile>,
 ) -> Eligibility {
     // 1. queue state
     if state == TaskState::Blocked || state == TaskState::WaitingOwner {
@@ -722,9 +792,9 @@ pub fn evaluate_task(
             passport: passport_check.map(|_| ()),
         };
     }
-    // 4. slot scope (only when evaluating for a specific slot)
+    // 4. slot scope + explicit assignment (only when evaluating for a slot)
     if let Some(slot) = slot {
-        if !scope_covers(slot, view, goal_id) {
+        if !slot_may_take(slot, view, task_id, goal_id, assignments) {
             return Eligibility {
                 eligible: false,
                 refusal: Some(Refusal::ScopeMismatch),
@@ -897,6 +967,7 @@ mod tests {
             id: "slot-2".to_string(),
             scope: SlotScopeKind::Subtree,
             goal_id: Some("g-child".to_string()),
+            include_self: true,
         };
         assert!(scope_covers(&slot, &v, "g-child"));
         assert!(scope_covers(&slot, &v, "g-leaf"));
@@ -905,6 +976,71 @@ mod tests {
         slot.goal_id = None;
         assert!(scope_covers(&slot, &v, "g-root"));
         assert!(!scope_covers(&slot, &v, "g-unknown"));
+    }
+
+    #[test]
+    fn subtree_strict_descendants_and_manual_scope() {
+        let v = view();
+        let mut slot = Slot {
+            id: "slot-2".to_string(),
+            scope: SlotScopeKind::Subtree,
+            goal_id: Some("g-child".to_string()),
+            include_self: false,
+        };
+        // strict: named goal itself excluded, descendants kept
+        assert!(!scope_covers(&slot, &v, "g-child"));
+        assert!(scope_covers(&slot, &v, "g-leaf"));
+        assert!(!scope_covers(&slot, &v, "g-root"));
+        // manual scope covers nothing without an assignment
+        slot.scope = SlotScopeKind::Manual;
+        slot.goal_id = None;
+        assert!(!scope_covers(&slot, &v, "g-leaf"));
+        // validation: manual rejects goal_id like global
+        let mut bad = AutopoolFile::empty();
+        bad.slots[0].scope = SlotScopeKind::Manual;
+        bad.slots[0].goal_id = Some("g-root".to_string());
+        assert!(validate_file(&bad).is_err());
+    }
+
+    #[test]
+    fn assignment_grants_task_to_slot() {
+        use crate::assignments::{Assignment, AssignmentState, AssignmentsFile, ScopeKind};
+        let v = view();
+        let mut af = AssignmentsFile::empty();
+        af.assignments.push(Assignment {
+            id: "as-1".to_string(),
+            scope_kind: ScopeKind::Task,
+            root_goal_id: "g-leaf".to_string(),
+            task_id: Some("tq-9".to_string()),
+            include_self: true,
+            agent: "slot-2".to_string(),
+            state: AssignmentState::Active,
+            created_by: Author::Owner,
+            created_at: "2026-12-20T00:00:00Z".to_string(),
+            updated_at: "2026-12-20T00:00:00Z".to_string(),
+            revision: 1,
+        });
+        // slot-2 is subtree(g-child) — tq-9 lives under g-leaf anyway; use a
+        // task outside the subtree to prove the override: pretend goal g-root.
+        let slot2 = Slot {
+            id: "slot-2".to_string(),
+            scope: SlotScopeKind::Subtree,
+            goal_id: Some("g-child".to_string()),
+            include_self: true,
+        };
+        assert!(slot_may_take(&slot2, &v, "tq-9", "g-root", Some(&af)));
+        assert!(!slot_may_take(&slot2, &v, "tq-9", "g-root", None));
+        // manual slot takes only its assigned task
+        let manual = Slot {
+            id: "slot-1".to_string(),
+            scope: SlotScopeKind::Manual,
+            goal_id: None,
+            include_self: true,
+        };
+        assert!(!slot_may_take(&manual, &v, "tq-9", "g-leaf", Some(&af)));
+        // paused assignment does not grant
+        af.assignments[0].state = AssignmentState::Paused;
+        assert!(!slot_may_take(&slot2, &v, "tq-9", "g-root", Some(&af)));
     }
 
     #[test]
@@ -935,13 +1071,14 @@ mod tests {
             .is_err());
         // subtree scope to unknown goal rejected
         assert!(store
-            .set_slot_scope("slot-1", SlotScopeKind::Subtree, Some("g-nope".into()), Author::Owner, "2026-12-20T02:00:00Z", &v, &known)
+            .set_slot_scope("slot-1", SlotScopeKind::Subtree, Some("g-nope".into()), true, Author::Owner, "2026-12-20T02:00:00Z", &v, &known)
             .is_err());
         store
-            .set_slot_scope("slot-1", SlotScopeKind::Subtree, Some("g-child".into()), Author::Agent, "2026-12-20T02:00:00Z", &v, &known)
+            .set_slot_scope("slot-1", SlotScopeKind::Subtree, Some("g-child".into()), false, Author::Agent, "2026-12-20T02:00:00Z", &v, &known)
             .unwrap();
         let mut disk = AutopoolStore::load(&path);
         assert_eq!(disk.file.as_ref().unwrap().slots[0].scope, SlotScopeKind::Subtree);
+        assert!(!disk.file.as_ref().unwrap().slots[0].include_self);
         assert_eq!(disk.sync_from_disk(), AutopoolSync::Unchanged);
         let _ = fs::remove_dir_all(&dir);
     }

@@ -5384,6 +5384,7 @@ impl HerenessApp {
             },
             _ => (None, std::collections::BTreeMap::new(), QueueSummary::default()),
         };
+        self.autopool_ensure_passports(view.as_ref(), queue_file.as_ref());
         let mut comment_counts = self.task_comments.file.as_ref()
             .map(taskcomments::comment_counts).unwrap_or_default();
         for (object_id, count) in self.task_history.comment_counts() {
@@ -6357,6 +6358,82 @@ impl HerenessApp {
             PassportSync::Error(err) => {
                 self.autopool_notice = Some((format!("Паспорта не обновлены: {err}"), true));
             }
+        }
+    }
+
+    /// Owner decision 2026-12-20: a passport must appear automatically when a
+    /// queue task is added, regardless of the write path (UI, agent, hand
+    /// edit of taskqueue.json). We append a skeleton revision 1
+    /// (author=agent). The skeleton is deliberately INCOMPLETE — summary,
+    /// role, deliverable, constraints, evidence_required and board_task_id
+    /// stay empty — so the task remains fail-closed not-eligible until
+    /// lead/owner fills the brief. No goal in view → no passport (honest
+    /// skip, retried next frame).
+    fn autopool_ensure_passports(
+        &mut self,
+        view: Option<&goal_map::GoalView>,
+        queue: Option<&taskqueue::TaskQueueFile>,
+    ) {
+        let (Some(view), Some(queue)) = (view, queue) else {
+            return;
+        };
+        let _ = self.task_passports.sync_from_disk();
+        let known: BTreeSet<String> = queue.tasks.iter().map(|task| task.id.clone()).collect();
+        let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
+        let mut created = 0usize;
+        for task in &queue.tasks {
+            let has = self
+                .task_passports
+                .file
+                .as_ref()
+                .and_then(|file| file.current(&task.id))
+                .is_some();
+            if has {
+                continue;
+            }
+            let Some(node) = view.nodes.get(&task.goal_id) else {
+                continue;
+            };
+            let rec = taskpassports::PassportRecord {
+                revision: 1,
+                task_id: task.id.clone(),
+                goal_id: task.goal_id.clone(),
+                goal_revision: node.current.revision,
+                board_task_id: String::new(),
+                role: String::new(),
+                title: task.title.clone(),
+                summary: String::new(),
+                why: String::new(),
+                context: Vec::new(),
+                deliverable: String::new(),
+                done_when: Vec::new(),
+                constraints: Vec::new(),
+                evidence_required: Vec::new(),
+                inputs: Vec::new(),
+                out_of_scope: Vec::new(),
+                open_questions: Vec::new(),
+                decision_scope: String::new(),
+                links: Vec::new(),
+                updated_by: Author::Agent,
+                updated_at: now.clone(),
+                why_changed: "автопаспорт при добавлении задачи в очередь".to_string(),
+            };
+            match self.task_passports.append_revision(rec, &known) {
+                Ok(_) => created += 1,
+                Err(err) => {
+                    self.autopool_notice =
+                        Some((format!("Автопаспорт не создан для {}: {err}", task.id), true));
+                    break;
+                }
+            }
+        }
+        if created > 0 {
+            self.autopool_notice = Some((
+                format!(
+                    "Автопаспорта созданы для {created} новых задач (черновики: заполните summary/role/deliverable/constraints/evidence/board_task_id — иначе задача не попадёт в автопул)"
+                ),
+                false,
+            ));
         }
     }
 
