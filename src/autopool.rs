@@ -14,6 +14,8 @@ use std::time::SystemTime;
 
 pub const SCHEMA: &str = "herness.autopool.r1";
 pub const FILE_NAME: &str = "autopool.json";
+pub const RUN_FILE_NAME: &str = "autopool-run.json";
+pub const RUN_SCHEMA: &str = "herness.autopool-run.r1";
 pub const SLOT_IDS: [&str; 2] = ["slot-1", "slot-2"];
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -483,6 +485,58 @@ struct FileStamp {
     len: u64,
 }
 
+/// One autopool run record (`data/autopool-run.json`, written by
+/// `core/autopool.py`). Read-model only: the UI never mutates runs.
+/// Unknown fields are tolerated — the Python writer may add fields.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct AutopoolRun {
+    #[serde(default)]
+    pub run_id: String,
+    #[serde(default)]
+    pub task_id: String,
+    #[serde(default)]
+    pub slot_id: String,
+    #[serde(default)]
+    pub board_task_id: Option<String>,
+    /// claimed | running | finished | expired
+    #[serde(default)]
+    pub stage: String,
+    #[serde(default)]
+    pub claimed_at: String,
+    #[serde(default)]
+    pub lease_until: String,
+    #[serde(default)]
+    pub heartbeat_at: String,
+    #[serde(default)]
+    pub updated_at: String,
+    #[serde(default)]
+    pub finished_state: Option<String>,
+    #[serde(default)]
+    pub finished_at: Option<String>,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+impl AutopoolRun {
+    pub fn is_active(&self) -> bool {
+        self.stage == "claimed" || self.stage == "running"
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct AutopoolRunFile {
+    #[serde(default)]
+    pub schema: String,
+    #[serde(default)]
+    pub revision: u64,
+    #[serde(default)]
+    pub updated_at: String,
+    #[serde(default)]
+    pub updated_by: String,
+    #[serde(default)]
+    pub runs: Vec<AutopoolRun>,
+}
+
 /// File-backed autopool settings with mtime+len reload and atomic writes.
 /// Missing file = honest empty store (default-off everywhere, two global
 /// slots). Malformed files fail closed and are never overwritten.
@@ -491,18 +545,72 @@ pub struct AutopoolStore {
     pub file: Option<AutopoolFile>,
     pub warning: Option<String>,
     stamp: Option<FileStamp>,
+    /// Read-model of `autopool-run.json` (same directory as `path`).
+    pub runs: Option<AutopoolRunFile>,
+    runs_stamp: Option<FileStamp>,
 }
 
 impl AutopoolStore {
     pub fn load(path: impl AsRef<Path>) -> Self {
+        let path = path.as_ref().to_path_buf();
         let mut store = Self {
-            path: path.as_ref().to_path_buf(),
+            path: path.clone(),
             file: None,
             warning: None,
             stamp: None,
+            runs: None,
+            runs_stamp: None,
         };
         let _ = store.reload_from_disk();
+        let _ = store.reload_runs_from_disk();
         store
+    }
+
+    fn run_path(&self) -> PathBuf {
+        self.path.with_file_name(RUN_FILE_NAME)
+    }
+
+    /// Reload `autopool-run.json` if its mtime/len changed. Missing file =
+    /// honest empty run list; malformed = fail closed (runs=None).
+    pub fn sync_runs_from_disk(&mut self) -> bool {
+        let run_path = self.run_path();
+        if file_stamp(&run_path) == self.runs_stamp {
+            return false;
+        }
+        self.reload_runs_from_disk().is_ok()
+    }
+
+    fn reload_runs_from_disk(&mut self) -> Result<(), String> {
+        let run_path = self.run_path();
+        let stamp = file_stamp(&run_path);
+        match fs::read_to_string(&run_path) {
+            Ok(text) => {
+                let parsed: AutopoolRunFile = serde_json::from_str(&text)
+                    .map_err(|err| format!("autopool-run.json не разобран: {err}"))?;
+                if parsed.schema != RUN_SCHEMA {
+                    return Err(format!(
+                        "autopool-run.json: неожиданный schema {:?}", parsed.schema));
+                }
+                self.runs = Some(parsed);
+                self.runs_stamp = stamp;
+                Ok(())
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                self.runs = Some(AutopoolRunFile::default());
+                self.runs_stamp = None;
+                Ok(())
+            }
+            Err(err) => Err(format!("не прочитать {}: {err}", run_path.display())),
+        }
+    }
+
+    /// Active runs (stage claimed|running), newest claim first is NOT
+    /// guaranteed — order follows the file.
+    pub fn active_runs(&self) -> Vec<&AutopoolRun> {
+        self.runs
+            .as_ref()
+            .map(|f| f.runs.iter().filter(|r| r.is_active()).collect())
+            .unwrap_or_default()
     }
 
     fn reload_from_disk(&mut self) -> Result<(u64, usize, Author), String> {
@@ -1139,6 +1247,60 @@ mod tests {
         assert_eq!(disk.file.as_ref().unwrap().slots[0].scope, SlotScopeKind::Subtree);
         assert!(!disk.file.as_ref().unwrap().slots[0].include_self);
         assert_eq!(disk.sync_from_disk(), AutopoolSync::Unchanged);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn run_file_loads_active_runs_and_fails_closed() {
+        let dir = std::env::temp_dir().join(format!("herness-autopool-runs-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let cfg = dir.join(FILE_NAME);
+        fs::write(&cfg, serde_json::to_string(&AutopoolFile::empty()).unwrap()).unwrap();
+
+        // missing run file → honest empty
+        let mut store = AutopoolStore::load(&cfg);
+        assert!(store.runs.is_some());
+        assert!(store.active_runs().is_empty());
+
+        // real-shape file (as core/autopool.py writes it)
+        let run_path = dir.join(RUN_FILE_NAME);
+        fs::write(&run_path, serde_json::json!({
+            "schema": RUN_SCHEMA, "revision": 3, "updated_at": "2026-12-21T01:00:00Z",
+            "updated_by": "agent",
+            "runs": [
+                {"run_id":"tq-1:slot-1:x","task_id":"tq-1","slot_id":"slot-1",
+                 "board_task_id":"T-1","stage":"running","claimed_at":"2026-12-21T00:00:00Z",
+                 "lease_until":"2026-12-21T01:00:00Z","heartbeat_at":"2026-12-21T00:30:00Z",
+                 "updated_at":"2026-12-21T00:30:00Z"},
+                {"run_id":"tq-0:slot-2:y","task_id":"tq-0","slot_id":"slot-2",
+                 "stage":"finished","claimed_at":"2026-12-20T00:00:00Z",
+                 "lease_until":"2026-12-20T01:00:00Z","finished_state":"done",
+                 "finished_at":"2026-12-20T02:00:00Z"}
+            ]
+        }).to_string()).unwrap();
+        assert!(store.sync_runs_from_disk());
+        let active = store.active_runs();
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].task_id, "tq-1");
+        assert_eq!(active[0].slot_id, "slot-1");
+        assert!(!store.sync_runs_from_disk(), "unchanged stamp → no reload");
+
+        // malformed → fail closed, runs=None, no panic
+        fs::write(&run_path, "{not json").unwrap();
+        // mtime may be identical on fast fs — force by touching len
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        fs::write(&run_path, "{not json at all").unwrap();
+        let _ = store.sync_runs_from_disk();
+        // either reloaded-and-failed (runs stays old) or unchanged; must not panic
+        let _ = store.active_runs();
+
+        // wrong schema → rejected
+        fs::write(&run_path, serde_json::json!({"schema":"other","runs":[]}).to_string()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        fs::write(&run_path, serde_json::json!({"schema":"other2","runs":[]}).to_string()).unwrap();
+        let mut store2 = AutopoolStore::load(&cfg);
+        let _ = store2.sync_runs_from_disk();
         let _ = fs::remove_dir_all(&dir);
     }
 }

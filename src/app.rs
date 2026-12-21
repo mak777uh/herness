@@ -936,6 +936,7 @@ enum QueueUiAction {
     Move { task_id: String, to_index: usize },
     OpenComments(String),
     AssignTask(String),
+    AddTask(String),
 }
 
 #[derive(Clone, Debug)]
@@ -1100,6 +1101,9 @@ pub struct HerenessApp {
     queue_notice: Option<(String, bool)>,
     queue_done_open: bool,
     queue_drag: Option<QueueDragUi>,
+    /// Owner task creation row in the queue tab («+ Задача»).
+    queue_add_open: bool,
+    queue_add_input: String,
     queue_autostart_move: Option<(String, usize)>,
     /// D-139/T-350: append-only per-task comments + chat-like owner modal.
     task_comments: TaskCommentsStore,
@@ -1518,6 +1522,8 @@ impl HerenessApp {
         queue_notice: None,
         queue_done_open: std::env::var("HERNESS_UI_QUEUE_DONE_OPEN").ok().as_deref() == Some("1"),
         queue_drag: None,
+        queue_add_open: false,
+        queue_add_input: String::new(),
         queue_autostart_move: std::env::var("HERNESS_UI_QUEUE_MOVE")
             .ok()
             .and_then(|raw| parse_queue_move_env(&raw)),
@@ -5541,6 +5547,8 @@ impl HerenessApp {
         let mut graph_last_canvas = self.goal_graph_last_canvas;
         let mut queue_done_open = self.queue_done_open;
         let mut queue_drag = self.queue_drag.clone();
+        let mut queue_add_open = self.queue_add_open;
+        let mut queue_add_input = std::mem::take(&mut self.queue_add_input);
         let mut queue_actions: Vec<QueueUiAction> = Vec::new();
         let mut clear_queue_notice = false;
         let mut open_comments_request: Option<String> = None;
@@ -5962,6 +5970,9 @@ impl HerenessApp {
                                                                         assignments_file.as_ref(),
                                                                         self.autopool.file.as_ref(),
                                                                         self.task_passports.file.as_ref(),
+                                                                        self.autopool.runs.as_ref(),
+                                                                        &mut queue_add_open,
+                                                                        &mut queue_add_input,
                                                                     );
                                                                 });
                                                         }
@@ -6026,6 +6037,7 @@ impl HerenessApp {
                                                             &mut history_clear_notice,
                                                             view,
                                                             assignments_file.as_ref(),
+                                                            self.autopool.runs.as_ref(),
                                                             &mut assign_request,
                                                             &mut knowledge_snapshot,
                                                             knowledge_notice.as_ref(),
@@ -6182,6 +6194,8 @@ impl HerenessApp {
         self.goal_graph_last_canvas = graph_last_canvas;
         self.queue_done_open = queue_done_open;
         self.queue_drag = queue_drag;
+        self.queue_add_open = queue_add_open;
+        self.queue_add_input = queue_add_input;
         if clear_queue_notice {
             self.queue_notice = None;
         }
@@ -6202,6 +6216,7 @@ impl HerenessApp {
                         assign_request = Some(AssignTargetUi::task(&task.goal_id, &task.id));
                     }
                 }
+                QueueUiAction::AddTask(title) => self.queue_add_task(&title),
             }
         }
         if let Some(id) = select_after {
@@ -6386,6 +6401,45 @@ impl HerenessApp {
         }
     }
 
+    /// Owner task creation: the new queued task is attached to the selected
+    /// goal when it exists in the current view, else the root goal, else the
+    /// first node — `validate_goal_refs` rejects unknown goals on render.
+    fn queue_add_task(&mut self, title: &str) {
+        let title = title.trim();
+        if title.is_empty() {
+            return;
+        }
+        let project_id = self.current_main_id();
+        let goal_id = match self.goal_map.view(&project_id) {
+            Ok(view) => self
+                .goal_selected
+                .as_deref()
+                .filter(|id| view.nodes.contains_key(*id))
+                .or(view.root_id.as_deref())
+                .or_else(|| view.nodes.keys().next().map(String::as_str))
+                .map(str::to_string),
+            Err(err) => {
+                self.queue_notice = Some((format!("Задача не добавлена: карта целей: {err}"), true));
+                return;
+            }
+        };
+        let Some(goal_id) = goal_id else {
+            self.queue_notice = Some(("Задача не добавлена: в карте целей нет ни одной цели.".to_string(), true));
+            return;
+        };
+        match self.task_queue.add_task(&goal_id, title) {
+            Ok(task_id) => {
+                self.queue_notice = Some((
+                    format!("Задача добавлена: {title} ({task_id} · {goal_id})"),
+                    false,
+                ));
+            }
+            Err(err) => {
+                self.queue_notice = Some((format!("Задача не добавлена: {err}"), true));
+            }
+        }
+    }
+
     /// D-139/T-350 helpers: known ids from the UI task queue and board.
     fn known_task_ids(&self) -> BTreeSet<String> {
         let mut known = BTreeSet::new();
@@ -6429,6 +6483,9 @@ impl HerenessApp {
                 self.autopool_notice = Some((format!("Автопул не обновлён: {err}"), true));
             }
         }
+        // run-файл читается тем же mtime+len контуром; ошибка не шумит —
+        // runs просто остаются None/прежними (fail-closed read-model).
+        let _ = self.autopool.sync_runs_from_disk();
     }
 
     fn task_passports_sync(&mut self) {
@@ -12210,6 +12267,15 @@ fn goal_queue_summary_strip_ui(
     }
 }
 
+/// HH:MM момента claim активного autopool-run'а для queue-задачи.
+fn queue_run_since(runs_file: Option<&autopool::AutopoolRunFile>, task_id: &str) -> Option<String> {
+    runs_file?
+        .runs
+        .iter()
+        .find(|r| r.task_id == task_id && r.is_active())
+        .and_then(|r| r.claimed_at.get(11..16).map(str::to_string))
+}
+
 fn goal_queue_inspector_task_ui(
     ui: &mut egui::Ui,
     task: &QueueTask,
@@ -12219,6 +12285,7 @@ fn goal_queue_inspector_task_ui(
     comments_request: &mut Option<String>,
     assignment: Option<(&assignments::Assignment, usize)>,
     assign_request: &mut Option<AssignTargetUi>,
+    runs_file: Option<&autopool::AutopoolRunFile>,
 ) {
     let color = goal_queue_state_color(task.state);
     ui.add_space(3.0);
@@ -12268,7 +12335,11 @@ fn goal_queue_inspector_task_ui(
         ));
     }
     if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
-        meta.push(format!("worker: {worker}"));
+        let mut w = format!("worker: {worker}");
+        if let Some(since) = queue_run_since(runs_file, &task.id) {
+            w.push_str(&format!(" · с {since}"));
+        }
+        meta.push(w);
     }
     if !task.note.trim().is_empty() {
         meta.push(task.note.trim().to_string());
@@ -12361,6 +12432,7 @@ fn goal_queue_card_ui(
     comments_request: &mut Option<String>,
     autopool_file: Option<&autopool::AutopoolFile>,
     passports_file: Option<&taskpassports::TaskPassportsFile>,
+    runs_file: Option<&autopool::AutopoolRunFile>,
 ) -> bool {
     let color = goal_queue_state_color(task.state);
     let selected = selected_goal == Some(task.goal_id.as_str());
@@ -12429,6 +12501,9 @@ fn goal_queue_card_ui(
             if let Some(worker) = task.worker.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
                 meta.push_str(" · worker: ");
                 meta.push_str(worker);
+                if let Some(since) = queue_run_since(runs_file, &task.id) {
+                    meta.push_str(&format!(" · с {since}"));
+                }
             }
             ui.add(
                 Label::new(
@@ -12493,6 +12568,9 @@ fn goal_queue_tab_ui(
     assignments_file: Option<&assignments::AssignmentsFile>,
     autopool_file: Option<&autopool::AutopoolFile>,
     passports_file: Option<&taskpassports::TaskPassportsFile>,
+    runs_file: Option<&autopool::AutopoolRunFile>,
+    add_open: &mut bool,
+    add_input: &mut String,
 ) {
     let Some(file) = file else {
         ui.label(
@@ -12518,6 +12596,12 @@ fn goal_queue_tab_ui(
                     .color(DIM)
                     .size(herness_ui::typography::px(10.0)),
             );
+            if small_btn(ui, "+ Задача")
+                .on_hover_text("Добавить задачу в очередь (для выбранной цели)")
+                .clicked()
+            {
+                *add_open = !*add_open;
+            }
         });
     });
     let mut summary = format!(
@@ -12535,6 +12619,31 @@ fn goal_queue_tab_ui(
         )
         .wrap(),
     );
+    if *add_open {
+        ui.horizontal(|ui| {
+            let resp = ui.add(
+                TextEdit::singleline(add_input)
+                    .id(egui::Id::new("queue-add-task-input"))
+                    .hint_text("Название задачи…")
+                    .min_size(egui::vec2(220.0, theme::TARGET_MIN))
+                    .desired_width(280.0),
+            );
+            let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let submit = primary_btn(ui, "Добавить", !add_input.trim().is_empty()).clicked() || enter;
+            if submit {
+                let title = add_input.trim().to_string();
+                if !title.is_empty() {
+                    add_input.clear();
+                    *add_open = false;
+                    actions.push(QueueUiAction::AddTask(title));
+                }
+            }
+            if small_btn(ui, "Отмена").clicked() {
+                add_input.clear();
+                *add_open = false;
+            }
+        });
+    }
     if file.tasks.is_empty() {
         ui.add_space(18.0);
         ui.label(
@@ -12566,7 +12675,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
-                autopool_file, passports_file,
+                autopool_file, passports_file, runs_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12588,7 +12697,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
-                autopool_file, passports_file,
+                autopool_file, passports_file, runs_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12817,7 +12926,7 @@ fn goal_queue_tab_ui(
             let clicked = goal_queue_card_ui(
                 ui, task, view, selected_goal, reduce_motion,
                 *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
-                autopool_file, passports_file,
+                autopool_file, passports_file, runs_file,
             );
             if let Some(task_id) = comment_request {
                 actions.push(QueueUiAction::OpenComments(task_id));
@@ -12860,7 +12969,7 @@ fn goal_queue_tab_ui(
                 let clicked = goal_queue_card_ui(
                     ui, task, view, selected_goal, reduce_motion,
                     *comment_counts.get(task.id.as_str()).unwrap_or(&0), *unread_counts.get(task.id.as_str()).unwrap_or(&0), &mut comment_request,
-                    autopool_file, passports_file,
+                    autopool_file, passports_file, runs_file,
                 );
                 if let Some(task_id) = comment_request {
                     actions.push(QueueUiAction::OpenComments(task_id));
@@ -12931,6 +13040,7 @@ fn goal_inspector_ui(
     history_clear_notice: &mut bool,
     view: &goal_map::GoalView,
     assignments_file: Option<&assignments::AssignmentsFile>,
+    runs_file: Option<&autopool::AutopoolRunFile>,
     assign_request: &mut Option<AssignTargetUi>,
     knowledge: &mut KnowledgeRefsStore,
     knowledge_notice: Option<&(String, bool)>,
@@ -13107,7 +13217,7 @@ fn goal_inspector_ui(
                     });
                     goal_queue_inspector_task_ui(
                         ui, task, reduce_motion, count, unread, comments_request,
-                        task_assignment, assign_request,
+                        task_assignment, assign_request, runs_file,
                     );
                 }
             }

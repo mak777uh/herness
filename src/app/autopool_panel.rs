@@ -556,5 +556,54 @@ impl HerenessApp {
                 self.autopool_passport_save(&view);
             }
         }
+
+        // --- Активные запуски (read-only, data/autopool-run.json) ---
+        ui.add_space(10.0);
+        ui.separator();
+        ui.label(
+            RichText::new("Активные запуски")
+                .size(herness_ui::typography::px(herness_ui::typography::SECTION))
+                .strong(),
+        );
+        let active: Vec<&herness_ui::autopool::AutopoolRun> =
+            self.autopool.active_runs();
+        if active.is_empty() {
+            ui.label(
+                RichText::new("Нет активных запусков.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(herness_ui::typography::META)),
+            );
+        } else {
+            for run in active {
+                let title = self
+                    .task_queue
+                    .file
+                    .as_ref()
+                    .and_then(|f| f.tasks.iter().find(|t| t.id == run.task_id))
+                    .map(|t| {
+                        t.title.chars().take(40).collect::<String>()
+                    })
+                    .unwrap_or_else(|| run.task_id.clone());
+                let mut line = format!("{} · {}", run.slot_id, title);
+                if let Some(since) = run.claimed_at.get(11..16) {
+                    line.push_str(&format!(" · с {since}"));
+                }
+                if let Some(until) = run.lease_until.get(11..16) {
+                    line.push_str(&format!(" · lease до {until}"));
+                }
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(&run.slot_id)
+                            .size(herness_ui::typography::px(12.0))
+                            .strong(),
+                    );
+                    ui.label(
+                        RichText::new(line)
+                            .color(TEXT)
+                            .size(herness_ui::typography::px(herness_ui::typography::META)),
+                    );
+                });
+            }
+        }
     }
 }
