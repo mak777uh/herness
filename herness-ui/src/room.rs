@@ -325,6 +325,139 @@ pub fn check_room(root: &Path, runtime: &Path, deep: bool) -> RoomCheck {
     c
 }
 
+/// T-549/T-552: decode child-process output.
+///
+/// Policy (deterministic best effort — the stream is already corrupt, exact recovery is not possible):
+/// 1. Valid UTF-8 is returned verbatim, including embedded NUL: `"abc\0def"` stays `"abc\0def"`.
+///    A NUL byte is never a reason to treat well-formed UTF-8 as UTF-16LE (T-603).
+/// 2. Otherwise (NOT valid UTF-8, e.g. a Russian UTF-8 header followed by a UTF-16LE WSL error tail):
+///    try a hybrid split at a byte offset `start`. The prefix bytes[..start] must be valid UTF-8
+///    and contain no C0 control bytes (a trailing newline/tab is allowed), so the kept prefix is
+///    clean text. The tail must be an even-length UTF-16LE sequence that decodes strictly (no
+///    unpaired surrogates) with at least two UTF-16LE line breaks and >=8 NUL high bytes. Among
+///    clean candidates the LONGEST prefix wins (latest start; ties keep the earliest), so the
+///    complete readable header stays and the UTF-16LE tail starts where the readable run begins.
+///    The boundary is heuristic: the first bytes of the tail may come from the corrupt interchange
+///    (">оступ?е.") and are decoded as-is (no guessing, no invented text).
+/// 3. Sanitisation of the decoded tail: CRLF/CR become LF, LF stays LF, TAB stays TAB; every other
+///    C0 control is dropped; the two byte-mix artefacts U+0A0D and U+0D00 are dropped. Everything
+///    else is kept verbatim — no U+FFFD is inserted for the tail. The prefix is the strict UTF-8
+///    bytes before the split, right-trimmed; it is never reinterpreted or rewritten.
+/// 4. If no hybrid split exists, the raw bytes are interpreted as CP866 (Windows OEM Russian), the
+///    T-549 rule: strict UTF-8 was already rejected in step 1, so these are OEM bytes.
+pub fn decode_output_bytes(bytes: &[u8]) -> String {
+    // T-603: a NUL alone is never a reason to switch to UTF-16LE. A hybrid split is considered only when
+    // the stream is NOT valid UTF-8, or when it is valid UTF-8 yet carries the characteristic NUL-dense
+    // pattern of a mixed UTF-8+UTF-16LE capture (>= 8 NUL bytes: every ASCII UTF-16LE unit has a high NUL).
+    let utf8_ok = std::str::from_utf8(bytes).is_ok();
+    let nuls = bytes.iter().filter(|&&b| b == 0).count();
+    if utf8_ok && nuls < 8 {
+        // fast path: valid UTF-8 ("abc\0def" included) stays verbatim, never CP866 or UTF-16LE
+        return std::str::from_utf8(bytes).unwrap().to_string();
+    }
+    // T-552 hybrid: invalid UTF-8 stream that still contains a clean UTF-16LE tail with line breaks.
+    // Candidate split points: tail is even-length, decodes strictly as UTF-16LE from its start, and
+    // carries at least one UTF-16LE line break (0D 00 / 0A 00) and a real tail shape (NUL high bytes).
+    // Among candidates the LONGEST strict-UTF-8 prefix wins (tail start latest); the boundary is
+    // heuristic, so the first bytes of the UTF-16LE tail may come from an interleaved ASCII fragment
+    // and are decoded as-is. Nothing is invented; no U+FFFD is inserted for the tail.
+    let mut best: Option<usize> = None;
+    if bytes.len() >= 8 {
+        for start in 4..=(bytes.len() - 4) {
+            let tail = &bytes[start..];
+            if tail.len() % 2 != 0 {
+                continue;
+            }
+            let prefix = match std::str::from_utf8(&bytes[..start]) {
+                Ok(p) => p,
+                Err(_) => continue,
+            };
+            // T-603: the prefix is kept verbatim, so a real split point must be TEXT: no C0 controls
+            // other than a trailing line break / tab (the corrupt byte-mix between the UTF-8 header and
+            // the UTF-16LE tail has NUL/control bytes and must stay on the tail side of the split).
+            if prefix.chars().any(|c| (c as u32) < 0x20 && c != '\n' && c != '\r' && c != '\t') {
+                continue;
+            }
+            let raw_units: Vec<u16> = tail.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+            let eol_pairs = raw_units.iter().filter(|u| **u == 0x000D || **u == 0x000A).count();
+            let nul_high = tail.chunks_exact(2).filter(|c| c[1] == 0).count();
+            if eol_pairs < 2 || nul_high < 8 {
+                continue;
+            }
+            if String::from_utf16(&raw_units).is_err() {
+                continue;
+            }
+            // among clean-prefix candidates prefer the LONGEST prefix (latest start); ties keep the earliest
+            if best.map(|b| start > b).unwrap_or(true) {
+                best = Some(start);
+            }
+        }
+    }
+    if best.is_none() && utf8_ok {
+        // valid UTF-8 with plenty of NULs but no real UTF-16LE tail: keep verbatim
+        return std::str::from_utf8(bytes).unwrap().to_string();
+    }
+    if let Some(start) = best {
+        let units: Vec<u16> = bytes[start..].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let tail_s = String::from_utf16_lossy(&units);
+        let prefix = std::str::from_utf8(&bytes[..start]).unwrap_or("");
+        let mut out = String::with_capacity(prefix.trim_end().len() + tail_s.len());
+        out.push_str(prefix.trim_end());
+        let mut prev_cr = false;
+        for c in tail_s.chars() {
+            match c {
+                '\r' => {
+                    if !prev_cr {
+                        out.push('\n');
+                    }
+                    prev_cr = true;
+                }
+                '\n' => {
+                    if !prev_cr {
+                        out.push('\n');
+                    }
+                    prev_cr = false;
+                }
+                '\t' => {
+                    out.push('\t');
+                    prev_cr = false;
+                }
+                // T-552 byte-mix artefacts: an U+0A0D (a CR swallowed into a wide char) and U+0D00.
+                '\u{0A0D}' | '\u{0D00}' => {
+                    prev_cr = false;
+                }
+                c if (c as u32) < 0x20 => {
+                    // other C0 controls: drop
+                    prev_cr = false;
+                }
+                c => {
+                    out.push(c);
+                    prev_cr = false;
+                }
+            }
+        }
+        return out;
+    }
+    // IBM CP866 high half (0x80..0xFF): A-Z 0x80..0x9F, a-z 0xA0..0xAF, box drawing etc 0xB0..0xDF, more 0xE0..0xEF, ё/Ё.
+    fn cp866_hi(b: u8) -> char {
+        match b {
+            0x80..=0x9F => char::from_u32(0x0410 + (b as u32 - 0x80)).unwrap(), // А..Я (32 letters)
+            0xA0..=0xAF => char::from_u32(0x0430 + (b as u32 - 0xA0)).unwrap(), // а..п (16)
+            0xE0..=0xEF => char::from_u32(0x0440 + (b as u32 - 0xE0)).unwrap(), // р..я (16)
+            0xF0 => 'Ё', 0xF1 => 'ё',
+            0xB0 => '░', 0xB1 => '▒', 0xB2 => '▓', 0xB3 => '│', 0xB4 => '┤', 0xB5 => '╡', 0xB6 => '╢', 0xB7 => '╖',
+            0xB8 => '╕', 0xB9 => '╣', 0xBA => '║', 0xBB => '╗', 0xBC => '╝', 0xBD => '╜', 0xBE => '╛', 0xBF => '┐',
+            0xC0 => '└', 0xC1 => '┴', 0xC2 => '┬', 0xC3 => '├', 0xC4 => '─', 0xC5 => '┼', 0xC6 => '╞', 0xC7 => '╟',
+            0xC8 => '╚', 0xC9 => '╔', 0xCA => '╩', 0xCB => '╦', 0xCC => '╠', 0xCD => '═', 0xCE => '╬', 0xCF => '╧',
+            0xD0 => '╨', 0xD1 => '╤', 0xD2 => '╥', 0xD3 => '╙', 0xD4 => '╘', 0xD5 => '╒', 0xD6 => '╓', 0xD7 => '╫',
+            0xD8 => '╪', 0xD9 => '┘', 0xDA => '┌', 0xDB => '█', 0xDC => '▄', 0xDD => '▌', 0xDE => '▐', 0xDF => '▀',
+            0xF2 => 'Є', 0xF3 => 'є', 0xF4 => 'Ї', 0xF5 => 'ї', 0xF6 => 'Ў', 0xF7 => 'ў', 0xF8 => '°', 0xF9 => '∙', 0xFA => '·', 0xFB => '√', 0xFC => '№', 0xFD => '¤', 0xFE => '■',
+            _ => char::from_u32(b as u32).unwrap_or('?'),
+        }
+    }
+    bytes.iter().map(|&b| if b < 0x80 { b as char } else { cp866_hi(b) }).collect()
+}
+
 /// `python bin/build_room.py --check` с PYTHONPATH=runtime (sitecustomize добавляет `wsl -u root`).
 /// Одна попытка: напрямую python.exe или через runtime-шим `python.cmd` (он сам ставит PYTHONPATH).
 fn manifest_check_attempt(root: &Path, runtime: &Path, use_cmd: bool) -> Result<String, String> {
@@ -349,11 +482,21 @@ fn manifest_check_attempt(root: &Path, runtime: &Path, use_cmd: bool) -> Result<
     if !use_cmd {
         cmd.env("PYTHONPATH", runtime);
     }
+    // T-549: WSL/PowerShell may emit stderr in OEM cp866; ask Python to write UTF-8 and use decoding fallback.
+    cmd.env("PYTHONIOENCODING", "utf-8").env("PYTHONUTF8", "1");
     let output = cmd
         .output()
         .map_err(|e| format!("не удалось запустить python: {e}"))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    // T-552 dev-only diagnostics: dump raw child bytes to files when env is set (temp-home only).
+    if let Ok(dbg) = std::env::var("HERNESS_UI_DEBUG_STDERR") {
+        if !dbg.trim().is_empty() {
+            let _ = std::fs::write(format!("{}.stdout.bin", dbg.trim()), &output.stdout);
+            let _ = std::fs::write(format!("{}.stderr.bin", dbg.trim()), &output.stderr);
+            let _ = std::fs::write(format!("{}.meta.txt", dbg.trim()), format!("status={:?}\nuse_cmd={}\nstdout_len={}\nstderr_len={}\n", output.status, use_cmd, output.stdout.len(), output.stderr.len()));
+        }
+    }
+    let stdout = decode_output_bytes(&output.stdout);
+    let stderr = decode_output_bytes(&output.stderr);
     if output.status.success() && stdout.contains("образ совпадает с манифестом") {
         let line = stdout
             .lines()
@@ -775,8 +918,8 @@ pub fn run_task_ex_with_capture(
         .wait_with_output()
         .map_err(|e| format!("чтение вывода accept-run: {e}"))?;
     let seconds = (started.elapsed().as_secs_f64() * 10.0).round() / 10.0;
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    let stdout = decode_output_bytes(&output.stdout);
+    let stderr = decode_output_bytes(&output.stderr);
 
     let mut verdict = String::new();
     for line in stdout.lines() {
@@ -1319,5 +1462,98 @@ mod readiness_tests {
         }
         assert_eq!(readiness_fingerprint(&root), fp1);
         assert!(fast_readiness(&root, &data).is_some(), "тот же контент+mtime → снова fast");
+    }
+}
+
+#[cfg(test)]
+mod t549_decode_output_bytes_tests {
+    use super::*;
+    #[test]
+    fn t549_cp866_russian_error_decodes_readable_without_fffd() {
+        let text = "Ошибка: комната не готова";
+        let mut cp866 = Vec::new();
+        for c in text.chars() {
+            let code = c as u32;
+            if (0x410..=0x42F).contains(&code) { cp866.push((0x80 + (code - 0x410)) as u8); }
+            else if (0x430..=0x43F).contains(&code) { cp866.push((0xA0 + (code - 0x430)) as u8); }
+            else if (0x440..=0x44F).contains(&code) { cp866.push((0xE0 + (code - 0x440)) as u8); }
+            else if code == 0x401 { cp866.push(0xF0); } else if code == 0x451 { cp866.push(0xF1); }
+            else { cp866.push(c as u8); }
+        }
+        let decoded = decode_output_bytes(&cp866);
+        assert_eq!(decoded, text);
+        assert!(!decoded.contains('\u{FFFD}'));
+        assert!(decoded.contains("Ошибка"));
+        assert!(decoded.contains("комната не готова"));
+    }
+    #[test]
+    fn t552_real_fixture_bytes_decode_best_effort() {
+        // T-603: THE REAL 488-byte captured stream (UTF-8 header + UTF-16LE WSL error tail, with the
+        // corrupt interleaved bytes at the boundary). The artifact is pinned by its FNV-1a-64
+        // (out-of-band sha256 fd3e18f851adcc4cd857e8d1da81003e39109a1e7474d66515d0dfa137b55a66).
+        let bytes: &[u8] = include_bytes!("../tests/room-t552-child.stdout.bin");
+        assert_eq!(bytes.len(), 488);
+        assert_eq!(t552_fixture_fnv1a64(), "b962c4b151e04b3c", "fixture bytes changed (sha fd3e18f8… expected)");
+        // The fixture is (surprisingly) valid UTF-8 — NUL and C0 bytes are legal UTF-8 — but it is a
+        // corrupt hybrid: 86 NUL bytes and UTF-16LE line-break pairs; valid-UTF-8-with-NUL alone ("abc\0def")
+        // does not enter the hybrid path (see t603_valid_utf8_with_nul_is_not_utf16).
+        assert!(bytes.iter().filter(|&&b| b == 0).count() >= 8);
+        eprintln!("DBG utf8_ok={} nuls={}", std::str::from_utf8(bytes).is_ok(), bytes.iter().filter(|&&b| b == 0).count());
+        let d = decode_output_bytes(bytes);
+        eprintln!("DBG decoded starts: {:?}", &d.chars().take(60).collect::<String>());
+        // Best-effort policy for this fixture (longest strict-UTF-8 prefix whose UTF-16LE tail is strict):
+        // prefix is the whole readable UTF-8 header; tail starts where a clean UTF-16LE run begins
+        // (the interleaved fragment ">оступ?е." is decoded as-is), CRLF normalised, U+0A0D/U+0D00 dropped.
+        assert!(d.starts_with("образ не смонтировался или хеши не снялись:"), "{d}");
+        assert!(d.contains("оступе."), "{d}");
+        assert!(!d.contains('\u{0A0D}') && !d.contains('\u{0D00}') && !d.contains('\u{FFFD}'), "{d}");
+        // readable tail lines with real newlines
+        assert!(d.contains("\nКод ошибки: Wsl/E_ACCESSDENIED\n"), "{d}");
+        assert!(d.contains("Если эта ошибка была непредвиденной, попробуйте найти существующие проблемы или сообщить о новой проблеме по адресу https://github.com/microsoft/WSL/issues."), "{d}");
+        // no C0 controls left except the real line breaks
+        assert_eq!(d.chars().filter(|c| c.is_control() && *c != '\n' && *c != '\t').count(), 0, "{d}");
+        // exact deterministic best-effort output for this fixture (boundary bytes kept as decoded)
+        let expected = "образ не смонтировался или хеши не снялись:оступе. \nКод ошибки: Wsl/E_ACCESSDENIED\nЕсли эта ошибка была непредвиденной, попробуйте найти существующие проблемы или сообщить о новой проблеме по адресу https://github.com/microsoft/WSL/issues.\n";
+        assert_eq!(d, expected);
+        assert_eq!(decode_output_bytes(bytes), d);
+    }
+
+    #[test]
+    fn t603_valid_utf8_with_nul_is_not_utf16() {
+        // valid UTF-8 containing NUL must stay verbatim (regression: NUL-triggered hybrid branch)
+        assert_eq!(decode_output_bytes(b"abc\0def"), "abc\u{0}def");
+        let s = "Проверка комнаты: abc\0def";
+        assert_eq!(decode_output_bytes(s.as_bytes()), s);
+        // NUL + Cyrillic UTF-8 with many NUL bytes still stays UTF-8, not mojibake
+        let mut v = Vec::new();
+        for _ in 0..30 { v.extend_from_slice("Ошибка: комната не готова\0".as_bytes()); }
+        let expect = String::from_utf8(v.clone()).unwrap();
+        assert_eq!(decode_output_bytes(&v), expect);
+        // invalid UTF-8 (OEM CP866 for "Ошибка") without a UTF-16LE tail -> CP866 fallback, readable, no U+FFFD
+        let cp866 = b"\x8e\xe8\xe1\xea\xe0: \xaa\xae\xac\xad\xa0\xe2\xa0 \xad\xa5 \xa3\xae\xe2\xae\xa2\xa0";
+        let cp = decode_output_bytes(cp866);
+        assert!(cp.contains("комната не готова"), "{cp}");
+        assert!(!cp.contains('\u{FFFD}'));
+    }
+
+    /// FNV-1a 64 of the pinned fixture (SHA-256 is checked out-of-band; see the T-603 evidence log for fd3e18f8…).
+    fn t552_fixture_fnv1a64() -> String {
+        let bytes: &[u8] = include_bytes!("../tests/room-t552-child.stdout.bin");
+        let mut h: u64 = 0xcbf29ce484222325;
+        for b in bytes { h ^= *b as u64; h = h.wrapping_mul(0x100000001b3); }
+        format!("{:016x}", h)
+    }
+
+    #[test]
+    fn t549_valid_utf8_remains_utf8() {
+        let text = "Проверка комнаты: образ не совпадает с манифестом";
+        assert_eq!(decode_output_bytes(text.as_bytes()), text);
+    }
+    #[test]
+    fn t549_python_children_and_stderr_use_utf8_env_and_decoder() {
+        let src = include_str!("room.rs");
+        assert!(src.contains(".env(\"PYTHONIOENCODING\", \"utf-8\")"));
+        assert!(src.contains(".env(\"PYTHONUTF8\", \"1\")"));
+        assert!(src.matches("decode_output_bytes(&output.stderr)").count() >= 2);
     }
 }

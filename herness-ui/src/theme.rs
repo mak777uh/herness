@@ -226,6 +226,12 @@ mod tests {
     }
 }
 
+/// T-524: placeholder/hint text contrast helper over the composer input background (BG, opaque)
+/// using existing blend_over-safe tokens. The hint is painted with TEXT3 (DIM is not used for hint_text).
+pub fn placeholder_hint_contrast(bg: Color32) -> f64 {
+    contrast_ratio(TEXT3, bg)
+}
+
 #[cfg(test)]
 mod t378_blended_tint_contrast_tests {
     use super::*;
@@ -288,5 +294,23 @@ mod t378_blended_tint_contrast_tests {
         let non_focus = contrast_ratio(blend_over(BORDER, BG), BG);
         let focus = contrast_ratio(blend_over(FOCUS_NEUTRAL, BG), BG);
         assert!(focus > non_focus, "focus border must be stronger than idle border: {focus:.3} > {non_focus:.3}");
+    }
+}
+
+#[cfg(test)]
+mod t524_placeholder_contrast_tests {
+    use super::*;
+    #[test]
+    fn placeholder_contrast_over_bg_meets_4_5() {
+        // T-524: placeholder hint «Напиши сообщение…» uses TEXT3 on BG (composer input fill);
+        // audit feared dim look: measure token contrast rather than change palette.
+        let r = placeholder_hint_contrast(BG);
+        assert!(r >= 4.5, "placeholder TEXT3 on BG contrast {r:.3} below 4.5");
+        // hint on S1 (panels) also must hold for hint tokens used in dialogs
+        assert!(contrast_ratio(TEXT3, S1) >= 4.5);
+        // TEXT_CAPTION intentionally not used as placeholder on BG? it passes BG, fails S3
+        assert!(contrast_ratio(TEXT3, S3) >= 4.5, "TEXT3 is the hint token on S3 too");
+        // the same helper must agree with generic contrast_ratio (no double standard)
+        assert!((r - contrast_ratio(TEXT3, BG)).abs() < 1e-12);
     }
 }

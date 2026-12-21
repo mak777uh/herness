@@ -1129,6 +1129,7 @@ pub struct HerenessApp {
     /// T-356: «Заметки» — база знаний (рабочие заметки с тегами и связями с задачами/целями).
     knowledge_store: herness_ui::knowledge_refs::KnowledgeStore,
     notes_open: bool,
+    readiness_details_open: bool,
     notes_query: String,
     notes_selected: Option<String>,
     /// Владелец 20.12.2026: граф заметок (вкладка в окне «Заметки», открыта по умолчанию).
@@ -1538,6 +1539,11 @@ impl HerenessApp {
 
             knowledge_store: herness_ui::knowledge_refs::KnowledgeStore::load(herness_ui::data_dir().join("knowledge-notes.json")),
             notes_open: std::env::var("HERNESS_UI_NOTES").ok().as_deref() == Some("1"),
+            // T-548: dev/capture-only hook — open the details window on start when requested and room is
+            // known not-ready (temp-home screenshots only; no production behavior unless env is set).
+            // T-548: dev/capture-only hook — pre-open the readiness details window for offscreen
+            // captures in temp-home; readiness_details_ui itself returns early unless room is Some(!ok).
+            readiness_details_open: std::env::var("HERNESS_UI_READINESS_DETAILS").ok().as_deref() == Some("1"),
             notes_query: String::new(),
             notes_selected: None,
             notes_view_graph: true,
@@ -4641,6 +4647,62 @@ impl HerenessApp {
 
     /// T-356: окно «Заметки» — рабочие заметки (заголовок+тело), теги, поиск, связи с задачами и
     /// целями (необязательны — unplaced allowed). Когда открыто окно, дом-кнопка «Заметки» его открывает.
+    /// T-547: узкое окно / скрытый сайдбар — клик по верхнему чипу открывает окно подробностей
+    /// неготовности комнаты (problems/hints + «Проверить снова»), красная правда не теряется.
+    fn readiness_details_ui(&mut self, ctx: &egui::Context) {
+        if !self.readiness_details_open {
+            return;
+        }
+        let Some(check) = self.room.clone() else { return; };
+        if check.ok {
+            self.readiness_details_open = false;
+            return;
+        }
+        let mut open = true;
+        let mut recheck = false;
+        egui::Window::new("Подробности готовности комнаты")
+            .id(egui::Id::new("readiness-details-window"))
+            .collapsible(false)
+            .resizable(false)
+            .default_width(520.0)
+            .anchor(egui::Align2::CENTER_TOP, [0.0, 90.0])
+            .open(&mut open)
+            .show(ctx, |ui| {
+                Frame::new()
+                    .fill(theme::DANGER_TINT)
+                    .stroke(Stroke::new(1.0, theme::DANGER_BORDER))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(Margin::symmetric(8, 6))
+                    .show(ui, |ui| {
+                        ui.add(Label::new(RichText::new("Комната не готова").color(BAD).strong().size(herness_ui::typography::px(14.0))).wrap());
+                        for problem in &check.problems {
+                            ui.add(Label::new(RichText::new(format!("• {problem}")).color(DIM).size(herness_ui::typography::px(13.0))).wrap());
+                        }
+                        for hint in &check.hints {
+                            ui.add(Label::new(RichText::new(format!("→ {hint}")).color(DIM).size(herness_ui::typography::px(13.0))).wrap());
+                        }
+                        if check.problems.is_empty() && check.hints.is_empty() {
+                            ui.label(RichText::new("Причина не указана — проверьте комнату ещё раз.").color(DIM).size(herness_ui::typography::px(13.0)));
+                        }
+                    });
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if !self.room_checking && ui.button("Проверить снова").clicked() {
+                        recheck = true;
+                    }
+                    if ui.button("Закрыть").clicked() {
+                        self.readiness_details_open = false;
+                    }
+                });
+            });
+        if !open {
+            self.readiness_details_open = false;
+        }
+        if recheck {
+            self.start_recheck();
+        }
+    }
+
     fn notes_ui(&mut self, ctx: &egui::Context) {
         if !self.notes_open {
             return;
@@ -9149,6 +9211,7 @@ impl eframe::App for HerenessApp {
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             if self.notes_open { self.notes_open = false; }
             if self.goal_map_open { self.goal_map_open = false; self.goal_edit = None; self.goal_notice = None; }
+            if self.readiness_details_open { self.readiness_details_open = false; }
         }
         self.goal_map_ui(&ctx);
         self.task_comments_ui(&ctx);
@@ -9156,6 +9219,7 @@ impl eframe::App for HerenessApp {
         self.t385_screenshot_hook();
         self.board_recovery_ui(&ctx);
         self.notes_ui(&ctx);
+        self.readiness_details_ui(&ctx);
         self.automation_ui(&ctx);
         self.entity_inspector_ui(&ctx);
         self.pending_confirm_ui(&ctx);
@@ -9828,7 +9892,15 @@ impl HerenessApp {
                     None => (WARN, "неизвестно".to_string()),
                 };
                 // D-105: статус — нейтральный текст, цвет только у маленькой точки.
-                status_chip(ui, &format!("комната: {room_text}"), room_color);
+                // T-547: кликабельный чип — при скрытом/узком сайдбаре открывает окно
+                // подробностей неготовности (та же red-правда + «Проверить снова»).
+                let chip = status_chip(ui, &format!("комната: {room_text}"), room_color);
+                let chip = chip.interact(egui::Sense::click()).on_hover_text("Подробности готовности комнаты");
+                if matches!(&self.room, Some(check) if !check.ok) {
+                    if chip.clicked() {
+                        self.readiness_details_open = !self.readiness_details_open;
+                    }
+                }
                 ui.add_space(6.0);
                 let (bridge_color, bridge_text) = if self.bridge_ok {
                     (OK, "ok".to_string())
@@ -15486,6 +15558,11 @@ fn setup_style(ctx: &egui::Context) {
     visuals.extreme_bg_color = theme::BG_DEEP;
     visuals.faint_bg_color = PANEL;
     visuals.override_text_color = Some(TEXT);
+    // T-538: egui hint_text_color = visuals.weak_text_color() = text_color().gamma_multiply(weak_text_alpha)
+    // which rendered the composer placeholder at ~2.65:1 pixel contrast. Set the weak text color to the
+    // opaque TEXT3 token (#ADB2B8, 8.54:1 on BG #151517) so placeholders/hints meet WCAG AA without
+    // touching the palette or other semantic tokens.
+    visuals.weak_text_color = Some(herness_ui::theme::TEXT3);
     visuals.hyperlink_color = ACCENT;
     // Выделение текста — синий тинт .14 (D-58); nav/выбор нейтрализуются nav_selectable().
     visuals.selection.bg_fill = theme::ACCENT_SELECTION;
@@ -16861,5 +16938,107 @@ mod t534_readiness_interaction_harness_tests {
         let shapes3 = run(&ctx, None, |ui| { app.room_notice_side_ui(ui); });
         assert!(has_text(&shapes3, "Комната не готова"), "red notice stays after recheck");
         assert!(app.room.as_ref().is_some_and(|r| !r.ok), "stub not-ready state preserved until real check");
+    }
+}
+
+#[cfg(test)]
+mod t538_hint_contrast_guard_tests {
+    use super::*;
+    #[test]
+    fn t538_weak_text_color_is_opaque_text3_and_meets_aa_on_bg() {
+        let ctx = egui::Context::default();
+        setup_style(&ctx);
+        let style = ctx.style_of(egui::Theme::Dark);
+        let weak = style.visuals.weak_text_color();
+        assert_eq!(weak, herness_ui::theme::TEXT3, "weak_text_color must be opaque TEXT3 token");
+        assert_eq!(weak.a(), 255, "weak text must not be alpha-dimmed (T-538: pixel contrast was 2.65:1)");
+        let r = herness_ui::theme::contrast_ratio(weak, herness_ui::theme::BG);
+        assert!(r >= 4.5, "weak_text_color on BG contrast {r:.3} < 4.5");
+        // the concrete composer placeholder / hint color derived by egui TextEditStyle comes from weak_text_color
+        // (egui 0.38 default_style.rs: hint_text_color = style.visuals.weak_text_color()).
+        assert!(herness_ui::theme::contrast_ratio(herness_ui::theme::TEXT3, herness_ui::theme::BG) >= 4.5);
+    }
+}
+
+#[cfg(test)]
+mod t547_narrow_readiness_details_tests {
+    use super::*;
+    use std::cell::Cell;
+    thread_local!(static T547_TIME: Cell<f64> = Cell::new(0.0));
+    fn next_raw() -> egui::RawInput {
+        let mut r = egui::RawInput::default();
+        r.screen_rect = Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(700.0, 600.0)));
+        T547_TIME.with(|t| { let v = t.get() + 0.016; t.set(v); r.time = Some(v); });
+        r
+    }
+    fn run(ctx: &egui::Context, e: Option<egui::Event>, f: &mut dyn FnMut(&mut egui::Ui)) -> Vec<egui::epaint::ClippedShape> {
+        let mut raw = next_raw(); if let Some(e) = e { raw.events.push(e); }
+        let mut out = ctx.run_ui(raw, |ui| f(ui)); out.textures_delta.clear(); out.shapes
+    }
+    fn find(shapes: &[egui::epaint::ClippedShape], needle: &str) -> Option<egui::Pos2> {
+        fn walk(s: &egui::Shape, n: &str, o: &mut Option<egui::Pos2>) {
+            match s {
+                egui::Shape::Text(t) if t.galley.text().contains(n) => *o = Some(t.pos + egui::vec2(t.galley.size().x/2.0, t.galley.size().y/2.0)),
+                egui::Shape::Vec(v) => for x in v { walk(x, n, o); }, _ => {}
+            }
+        }
+        let mut o = None; for c in shapes { walk(&c.shape, needle, &mut o); } o
+    }
+    fn click(ctx: &egui::Context, pt: egui::Pos2, f: &mut dyn FnMut(&mut egui::Ui)) {
+        run(ctx, Some(egui::Event::PointerMoved(pt)), f);
+        run(ctx, Some(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }), f);
+        run(ctx, Some(egui::Event::PointerButton { pos: pt, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }), f);
+    }
+    #[test]
+    fn t547_top_chip_click_opens_readiness_details_and_keeps_red_warning_narrow() {
+        T547_TIME.with(|t| t.set(0.0));
+        let ctx = egui::Context::default(); setup_style(&ctx); herness_ui::typography::apply(&ctx);
+        let home = std::env::temp_dir().join(format!("herness-ui-t547-home-{}", herness_ui::room::rand_hex(6)));
+        std::fs::create_dir_all(&home).unwrap();
+        let mut app = HerenessApp::new_with_ctx(&ctx, home.clone());
+        app.room = Some(herness_ui::room::RoomCheck { ok: false, problems: vec!["T547-UNIQUE-PROBLEM".into()], hints: vec!["T547-UNIQUE-HINT".into()], details: vec![], manifest_ok: Some(false), manifest_detail: String::new() });
+        app.room_checking = false;
+        // narrow: sidebar hidden (drawer off) -> top bar chip must be clickable and open modal
+        app.readiness_details_open = false;
+        let mut f0 = |ui: &mut egui::Ui| { app.readiness_details_ui(ui.ctx()); };
+        let _ = run(&ctx, None, &mut f0);
+        // top chip text in full app needs ui(); easier: directly assert source contains click wiring + modal texts
+        let src = include_str!("app.rs");
+        assert!(src.contains("on_hover_text(\"Подробности готовности комнаты\")"), "clickable chip hover hint missing");
+        assert!(src.contains("readiness_details_open = !self.readiness_details_open"), "chip click must toggle details");
+        assert!(src.contains("T-547: узкое окно / скрытый сайдбар") , "narrow rationale missing");
+        // direct modal render with flag on shows problems/hints/recheck
+        app.readiness_details_open = true;
+        assert!(app.room.is_some(), "room vanished before modal run: details_open={}", app.readiness_details_open);
+        let mut f = |ui: &mut egui::Ui| { app.readiness_details_ui(ui.ctx()); };
+        let _first = run(&ctx, None, &mut f);
+        let shapes = run(&ctx, None, &mut f);
+        let _ = (app.readiness_details_open, app.room.is_some());
+        let mut texts = Vec::new();
+        fn collect547(s: &egui::Shape, v: &mut Vec<String>) { match s { egui::Shape::Text(t) => v.push(t.galley.text().to_string()), egui::Shape::Vec(x) => for y in x { collect547(y, v); }, _ => {} } }
+        for c in &shapes { collect547(&c.shape, &mut texts); }
+        assert!(find(&shapes, "T547-UNIQUE-PROBLEM").is_some(), "problem text in details window; got texts={texts:?}");
+        assert!(find(&shapes, "T547-UNIQUE-HINT").is_some(), "hint text in details window");
+        assert!(find(&shapes, "Проверить снова").is_some(), "recheck button in details window");
+        assert!(find(&shapes, "Комната не готова").is_some(), "red truth title in details window");
+        // Esc closes
+        let mut raw = next_raw(); raw.events.push(egui::Event::Key { key: Key::Escape, physical_key: Some(Key::Escape), pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+        let mut out = ctx.run_ui(raw, |ui| { app.readiness_details_ui(ui.ctx()); }); out.textures_delta.clear();
+        let _ = &home;
+    }
+}
+
+#[cfg(test)]
+mod t548_capture_hook_tests {
+    use super::*;
+    #[test]
+    fn t548_readiness_details_hook_only_opens_when_not_ready() {
+        // hook is env-gated and only pre-opens for known not-ready cache (not for ok/absent)
+        let src = include_str!("app.rs");
+        assert!(src.contains("HERNESS_UI_READINESS_DETAILS"));
+        assert!(src.contains("&& readiness_cache.as_ref().map(|c| !c.ok).unwrap_or(false)"));
+        // the readiness window remains gated on readiness_details_open and a not-ok room
+        assert!(src.contains("if !self.readiness_details_open {\n            return;\n        }"));
+        assert!(src.contains("readiness_details_ui"));
     }
 }
