@@ -79,6 +79,9 @@ DEV_FILES = {
     "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json.sha256",
     "docs/BIG-TASKS-T157.md",
     "herness-ui/src/a11y.rs",
+    "herness-ui/src/app.rs",
+    "herness-ui/src/app/autopool_panel.rs",
+    "docs/AUTO-POOL-R1.md",
     "lab/reports/A11Y-T176-NOTE.md",
     "tests/t157_big_task_cases.py",
 }

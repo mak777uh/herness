@@ -3,6 +3,7 @@
 
 mod titlebar;
 mod auto_triage;
+mod autopool_panel;
 
 use std::path::PathBuf;
 use std::collections::BTreeSet;
@@ -796,6 +797,7 @@ enum RightPanel {
     Modules,
     Usage,
     Spawn,
+    Autopool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1105,6 +1107,8 @@ pub struct HerenessApp {
     autopool: AutopoolStore,
     task_passports: TaskPassportsStore,
     autopool_notice: Option<(String, bool)>,
+    /// T-351 S4-UI: edit-state паспорта в панели «Автопул» (между кадрами).
+    autopool_passport_edit: Option<autopool_panel::AutopoolPassportEdit>,
     /// T-360: task/goal ↔ knowledge refs (read boundary + explicit side index).
     knowledge_refs: KnowledgeRefsStore,
     knowledge_refs_path: std::path::PathBuf,
@@ -1317,6 +1321,7 @@ impl HerenessApp {
                 "schedule" => Some(RightPanel::Schedule),
             "modules" => Some(RightPanel::Modules),
             "spawn" => Some(RightPanel::Spawn),
+            "autopool" => Some(RightPanel::Autopool),
                 _ => {
                     if store.state.settings.usage == "detailed" {
                         Some(RightPanel::Usage)
@@ -1509,6 +1514,7 @@ impl HerenessApp {
         autopool,
         task_passports,
         autopool_notice: None,
+        autopool_passport_edit: None,
         knowledge_refs,
         knowledge_refs_path,
         knowledge_notice: None,
@@ -9089,6 +9095,7 @@ impl eframe::App for HerenessApp {
         RightPanel::Modules => self.ui_modules_panel(ui),
         RightPanel::Spawn => self.spawn_panel_ui(ui),
         RightPanel::Usage => self.ui_usage_panel(ui),
+        RightPanel::Autopool => self.ui_autopool_panel(ui),
                         });
                 });
             zone_vline(ui, right_panel.response.rect, right_panel.response.rect.left() + 0.5, theme::BORDER_STRONG);
@@ -9800,6 +9807,9 @@ impl HerenessApp {
                 }
                 if header_action_chip(ui, "Настройки", self.right_panel == Some(RightPanel::Settings)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Settings) { None } else { Some(RightPanel::Settings) };
+                }
+                if header_action_chip(ui, "Автопул", self.right_panel == Some(RightPanel::Autopool)).clicked() {
+                    self.right_panel = if self.right_panel == Some(RightPanel::Autopool) { None } else { Some(RightPanel::Autopool) };
                 }
             });
         });
