@@ -1000,6 +1000,9 @@ pub struct HerenessApp {
     questions_last_poll: Instant,
     away_events: Vec<herness_ui::away::AwayEvent>,
     away_seen: herness_ui::away::AwaySeen,
+    /// Одноразовые алерты по новым away-событиям (ключи at|kind|text).
+    away_alert_keys: std::collections::HashSet<String>,
+    away_alerts_primed: bool,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -1390,6 +1393,8 @@ impl HerenessApp {
             questions_last_poll: Instant::now(),
             away_events: Vec::new(),
             away_seen,
+            away_alert_keys: std::collections::HashSet::new(),
+            away_alerts_primed: false,
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -8609,6 +8614,7 @@ impl eframe::App for HerenessApp {
             self.questions_cards = herness_ui::ask_user::store_cards(&self.root);
             let since = herness_ui::away::effective_since(&self.away_seen);
             self.away_events = herness_ui::away::collect(&self.data_dir, &self.root, &since);
+            self.away_alert_scan(&ctx);
         }
         if self.has_open_ask_cards() {
             ctx.request_repaint_after(Duration::from_millis(250));
@@ -9599,6 +9605,53 @@ impl HerenessApp {
     /// Owner inbox «Вопросы»: все открытые ask_user-карточки из
     /// lab/ask-user/cards.jsonl, включая не привязанные к live-run.
     /// Ответы — тот же owner-only контур (submit_answer → cards.jsonl).
+    /// Одноразовые алерты на новые события дайджеста: новый вопрос агента
+    /// или завершение автопула → flash окна + уведомление. Первый poll только
+    /// заполняет ключи (primed), чтобы не спамить историей при старте.
+    fn away_alert_scan(&mut self, ctx: &egui::Context) {
+        let mut fresh: Vec<String> = Vec::new();
+        for ev in &self.away_events {
+            let key = format!("{}|{}|{}", ev.at, ev.kind, ev.text);
+            if self.away_alert_keys.insert(key.clone()) {
+                fresh.push(key);
+            }
+        }
+        if self.away_alert_keys.len() > 400 {
+            let keep: std::collections::HashSet<String> = self.away_events.iter()
+                .take(200)
+                .map(|e| format!("{}|{}|{}", e.at, e.kind, e.text))
+                .collect();
+            self.away_alert_keys = keep;
+        }
+        if !self.away_alerts_primed {
+            self.away_alerts_primed = true;
+            return;
+        }
+        let mut alerted = false;
+        for ev in &self.away_events {
+            let key = format!("{}|{}|{}", ev.at, ev.kind, ev.text);
+            if !fresh.contains(&key) {
+                continue;
+            }
+            match ev.kind.as_str() {
+                "question" => {
+                    self.notifications.push(
+                        "Новый вопрос от агента — панель «Вопросы»".to_string());
+                    alerted = true;
+                }
+                "autopool" => {
+                    self.notifications.push(format!("Автопул: {}", ev.text));
+                    alerted = true;
+                }
+                _ => {}
+            }
+        }
+        if alerted {
+            herness_ui::attention::flash_window();
+            ctx.request_repaint();
+        }
+    }
+
     fn ui_questions_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {

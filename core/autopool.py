@@ -188,6 +188,8 @@ def assigned_agent(assignments: dict | None, view: dict, task_id: str, goal_id: 
 
 def slot_may_take(slot: dict, view: dict, task_id: str, goal_id: str,
                   assignments: dict | None) -> bool:
+    if slot.get("enabled", True) is False:
+        return False  # disabled slot is paused: takes nothing
     agent = assigned_agent(assignments, view, task_id, goal_id)
     assigned = agent == slot.get("id")
     if slot.get("scope") == "manual":
@@ -257,6 +259,8 @@ def evaluate(task: dict, view: dict, autopool: dict, passports: dict | None,
     goal_id = task.get("goal_id") or ""
     if goal_id not in view:
         return {"eligible": False, "refusal": "цель задачи отсутствует в goalmap"}
+    if slot is not None and slot.get("enabled", True) is False:
+        return {"eligible": False, "refusal": "слот выключен"}
     if slot is not None and not slot_may_take(slot, view, task["id"], goal_id, assignments):
         return {"eligible": False, "refusal": "вне области слота"}
     if gap:
@@ -307,6 +311,7 @@ def scan(data_dir: Path, project: str = "main") -> dict:
             "scope": (slot or {}).get("scope"),
             "goal_id": (slot or {}).get("goal_id"),
             "include_self": (slot or {}).get("include_self", True),
+            "enabled": (slot or {}).get("enabled", True),
             "eligible": [r["task_id"] for r in rows if r["eligible"]],
             "rows": rows,
         }
@@ -646,7 +651,13 @@ def _board_statuses(board_path: Path) -> dict:
 
 def reconcile(data_dir: Path, board_path: Path, now: str | None = None) -> dict:
     """Close active autopool runs whose linked board task reached a terminal
-    state. Returns {"finished": [...], "still_active": n, "skipped": n}.
+    state. Returns {"finished": [...], "still_active": n, "skipped": n,
+    "skipped_tasks": [{"task_id","run_id","reason"}, ...], "at": stamp}.
+
+    `skipped` counts active runs whose board outcome is unknown; each is
+    also listed in `skipped_tasks` with reason "no_board_link" (run has no
+    board_task_id) or "board_unreadable" (board task missing / board file
+    unreadable). `skipped` is kept for backward compatibility.
 
     `done` is only written for board statuses accepted/done — i.e. AFTER the
     T-347 staged contour accepted the work, same contract as `finish()`.
@@ -656,6 +667,7 @@ def reconcile(data_dir: Path, board_path: Path, now: str | None = None) -> dict:
     runs = load_runs(data_dir)
     statuses = _board_statuses(board_path)
     finished, still, skipped = [], 0, 0
+    skipped_tasks = []
     for run in runs.get("runs") or []:
         if run.get("stage") not in ("claimed", "running"):
             continue
@@ -673,7 +685,12 @@ def reconcile(data_dir: Path, board_path: Path, now: str | None = None) -> dict:
                              "board_task_id": board_id, "board_status": status})
         elif status is None:
             skipped += 1  # board task missing/unreadable — keep run, do not guess
+            skipped_tasks.append({
+                "task_id": run["task_id"],
+                "run_id": run.get("run_id"),
+                "reason": "no_board_link" if not board_id else "board_unreadable",
+            })
         else:
             still += 1
     return {"finished": finished, "still_active": still, "skipped": skipped,
-            "at": stamp}
+            "skipped_tasks": skipped_tasks, "at": stamp}

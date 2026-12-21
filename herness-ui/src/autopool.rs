@@ -99,6 +99,10 @@ pub struct Slot {
     pub goal_id: Option<String>,
     #[serde(default = "default_true")]
     pub include_self: bool,
+    /// Owner kill-switch per slot: false = slot is paused, takes nothing.
+    /// Optional in the schema; missing means enabled (default true).
+    #[serde(default = "default_true")]
+    pub enabled: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -129,12 +133,14 @@ impl AutopoolFile {
                     scope: SlotScopeKind::Global,
                     goal_id: None,
                     include_self: true,
+                    enabled: true,
                 },
                 Slot {
                     id: "slot-2".to_string(),
                     scope: SlotScopeKind::Global,
                     goal_id: None,
                     include_self: true,
+                    enabled: true,
                 },
             ],
         }
@@ -438,6 +444,10 @@ pub fn slot_may_take(
     goal_id: &str,
     assignments: Option<&crate::assignments::AssignmentsFile>,
 ) -> bool {
+    // Disabled slot is paused: it takes nothing, not even assigned tasks.
+    if !slot.enabled {
+        return false;
+    }
     let assigned = assignments
         .and_then(|file| assigned_agent(file, view, task_id, goal_id))
         .map(|agent| agent == slot.id)
@@ -703,6 +713,8 @@ pub enum Refusal {
     GoalMissing,
     /// Slot scope does not cover the task's goal.
     ScopeMismatch,
+    /// Slot is paused (`enabled: false` in autopool.json).
+    SlotDisabled,
     /// No passport at all / passport incomplete / stale / mismatched.
     Passport(taskpassports::PassportGap),
     /// Queue state is not `queued`.
@@ -721,6 +733,7 @@ impl fmt::Display for Refusal {
             },
             Refusal::GoalMissing => write!(f, "цель задачи отсутствует в goalmap"),
             Refusal::ScopeMismatch => write!(f, "вне области слота"),
+            Refusal::SlotDisabled => write!(f, "слот выключен"),
             Refusal::Passport(gap) => write!(f, "{gap}"),
             Refusal::NotQueued(state) => write!(f, "состояние очереди: {}", state.label()),
             Refusal::BlockedOrWaiting(state) => {
@@ -792,8 +805,17 @@ pub fn evaluate_task(
             passport: passport_check.map(|_| ()),
         };
     }
-    // 4. slot scope + explicit assignment (only when evaluating for a slot)
+    // 4. slot enabled + scope + explicit assignment (only when evaluating
+    //    for a slot). A disabled slot is paused: reported distinctly from a
+    //    scope mismatch so the owner sees why nothing is taken.
     if let Some(slot) = slot {
+        if !slot.enabled {
+            return Eligibility {
+                eligible: false,
+                refusal: Some(Refusal::SlotDisabled),
+                passport: passport_check.map(|_| ()),
+            };
+        }
         if !slot_may_take(slot, view, task_id, goal_id, assignments) {
             return Eligibility {
                 eligible: false,
@@ -968,6 +990,7 @@ mod tests {
             scope: SlotScopeKind::Subtree,
             goal_id: Some("g-child".to_string()),
             include_self: true,
+            enabled: true,
         };
         assert!(scope_covers(&slot, &v, "g-child"));
         assert!(scope_covers(&slot, &v, "g-leaf"));
@@ -986,6 +1009,7 @@ mod tests {
             scope: SlotScopeKind::Subtree,
             goal_id: Some("g-child".to_string()),
             include_self: false,
+            enabled: true,
         };
         // strict: named goal itself excluded, descendants kept
         assert!(!scope_covers(&slot, &v, "g-child"));
@@ -1027,6 +1051,7 @@ mod tests {
             scope: SlotScopeKind::Subtree,
             goal_id: Some("g-child".to_string()),
             include_self: true,
+            enabled: true,
         };
         assert!(slot_may_take(&slot2, &v, "tq-9", "g-root", Some(&af)));
         assert!(!slot_may_take(&slot2, &v, "tq-9", "g-root", None));
@@ -1036,11 +1061,45 @@ mod tests {
             scope: SlotScopeKind::Manual,
             goal_id: None,
             include_self: true,
+            enabled: true,
         };
         assert!(!slot_may_take(&manual, &v, "tq-9", "g-leaf", Some(&af)));
         // paused assignment does not grant
         af.assignments[0].state = AssignmentState::Paused;
         assert!(!slot_may_take(&slot2, &v, "tq-9", "g-root", Some(&af)));
+    }
+
+    #[test]
+    fn disabled_slot_is_paused_and_schema_defaults_enabled() {
+        let v = view();
+        // schema: missing `enabled` deserializes as true; explicit false parses
+        let raw = r#"{"schema":"herness.autopool.r1","updated_by":"owner","rules":[],"slots":[
+            {"id":"slot-1","scope":"global"},
+            {"id":"slot-2","scope":"global","enabled":false}]}"#;
+        let parsed: AutopoolFile = serde_json::from_str(raw).unwrap();
+        assert!(parsed.slots[0].enabled);
+        assert!(!parsed.slots[1].enabled);
+        assert!(validate_file(&parsed).is_ok());
+
+        let mut disabled = AutopoolFile::empty().slots[0].clone();
+        disabled.enabled = false;
+        // slot_may_take: disabled takes nothing even with a covering scope
+        assert!(!slot_may_take(&disabled, &v, "tq-1", "g-leaf", None));
+        // evaluate_task reports SlotDisabled, distinct from ScopeMismatch
+        let ap = file_with(vec![rule("ap-1", RuleTarget::Goal, "g-root", AutoValue::On)]);
+        let passports = taskpassports::TaskPassportsFile::empty();
+        let res = evaluate_task(
+            "tq-1",
+            "g-leaf",
+            TaskState::Queued,
+            &v,
+            &ap,
+            &passports,
+            Some(&disabled),
+            None,
+        );
+        assert!(!res.eligible);
+        assert_eq!(res.refusal, Some(Refusal::SlotDisabled));
     }
 
     #[test]

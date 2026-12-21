@@ -321,6 +321,11 @@ def main() -> int:
               "tq-r3" not in states and rec["still_active"] >= 1)
         check("reconcile no-board→skipped",
               "tq-r4" not in states and rec["skipped"] >= 1)
+        check("reconcile skipped_tasks lists no-board run",
+              any(s.get("task_id") == "tq-r4"
+                  and s.get("reason") == "no_board_link"
+                  and s.get("run_id")
+                  for s in rec.get("skipped_tasks") or []))
         queue = json.loads((data / "taskqueue.json").read_text(encoding="utf-8"))
         qmap = {t["id"]: t for t in queue["tasks"]}
         check("reconcile queue states",
