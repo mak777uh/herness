@@ -1102,3 +1102,11 @@ a9bec06 docs: анкета владельцу + отдельный бриф дл
 - секреты не в контекст и не в git
 - ничего наружу без явного «да» владельца
 - N/A — не «зелёный»: проверка не состоялась
+
+
+## Обновление 21.12.2026 — K9 (composition_preserves)
+
+- Lean: Proofs.Composition (T1–T6) собирается; CompositionNegative отвергнут.
+- Checker: bin/check_chain.py + tests/test_chain.py (7/7 PASS).
+- Команда: hs.py chain --input <json>.
+- Следующее: доработка room_ui / интерфейс (образ комнаты не собран на Windows).
