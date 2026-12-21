@@ -2752,6 +2752,18 @@ def python_version_refusal(version: tuple[int, ...] = sys.version_info) -> str |
     )
 
 
+def cmd_chain(args) -> int:
+    """K9: проверка композиции (checker)."""
+    import subprocess, sys
+    from pathlib import Path
+    script = ROOT / "bin" / "check_chain.py"
+    proc = subprocess.run([sys.executable, str(script), "--input", args.input],
+                          cwd=str(ROOT), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    print(proc.stdout.strip())
+    return proc.returncode
+
+
 def main(argv: list[str]) -> int:
     version_refusal = python_version_refusal()
     if version_refusal:
@@ -2966,6 +2978,10 @@ def main(argv: list[str]) -> int:
     p.add_argument("--manifest")
     p.add_argument("--timeout", type=int, default=900)
     p.set_defaults(func=cmd_tests)
+
+    p = sub.add_parser("chain", help="K9: проверка композиции (checker)")
+    p.add_argument("--input", "-i", required=True)
+    p.set_defaults(func=cmd_chain)
 
     p = sub.add_parser("selftest", help="негативные тесты инструмента")
     p.add_argument("--skip", action="append", default=[], metavar="ID",
