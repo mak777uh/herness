@@ -63,7 +63,7 @@
 - Активны **3 из 8**: `read`, `list`, `search` (owner-admitted legacy E-0175). `head` — **candidate**, `write/seal/netprobe` — quarantined, `net` отсутствует в активном реестре (специальный `/v1/net` путь — отдельно).
 - **Реальный разрыв:** `head` есть в `KNOWN_TOOLS`, но в `run_tool_g` нет dispatch-ветки. Это чинить до любой активации; сама активация — отдельно.
 - Подтверждены **открытые P0**: N-01 DNS rebinding/peer-IP pin (K-03), N-02 общая сетевая сессия, N-03 копирование Chrome Cookies/Login Data, N-04 два сетевых enforcement-контура.
-- HSJ3 сейчас на CRC-цепочке; **pre/post hashes отсутствуют**; `ARCHITECTURE.md` всё ещё говорит HSJ2; матрица покрывает не всё, `setrlimit` нет.
+- HSJ3 сейчас на CRC-цепочке; **pre/post hashes отсутствуют**; `ARCHITECTURE.md` уже исправлен (T-305): HSJ3 — текущий формат, HSJ2 — исторический; матрица покрывает не всё, `setrlimit` нет.
 - Live counts: 469 claims, 213 experiments, 202 prereg, 22 Lean-файла, 44 гейта / 35 проб / 32 контроля, strict 0.472. Локальный `test_claims_replay.py` — 4/6, rc=1: это не «зелёный».
 - Сильные стороны, которые надо сохранять: Rust-ядро и посредник, QEMU/Linux как граница, owner-admission, карточки, CLAIM-REPLAY как идея, журнал с порядком событий, task protocol, recovery-первый срез T-286.
 
