@@ -1,0 +1,17 @@
+K9-COMPOSITION-R1 — результаты (21.12.2026)
+
+Lean:
+- Proofs.Composition: PASS (собирается, 391ms)
+- Proofs.CompositionNegative: FAIL (отвергнут, как ожидается)
+- Аксиомы: propext, Classical.choice, Quot.sound (стандартные)
+
+Checker:
+- bin/check_chain.py: 7/7 тестов PASS (tests/test_chain.py)
+- Коды: K9_CHAIN_UNPROVEN, K9_DOWNSTREAM_MISSING_DEST, K9_TAINT_ESCAPE, K9_ADJACENT_REQUIRED
+
+Критерии из prereg:
+- Lean-агрегат собирается: PASS
+- CompositionNegative отвергнут: PASS
+- tests/test_chain.py: 0 провалов: PASS
+
+Граница: checker не разбирает код downstream; Lean rc2 недоступен на хосте (только WSL).
