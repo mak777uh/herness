@@ -554,6 +554,27 @@ def _():
     assert loopmod_hash == successor19_correction["authorized_successor"]["sha256"]
     accept_hash = successor19["baseline_sha256"]["bin/accept.py"]
     for name, expected in successor19_correction["baseline_sha256"].items():
+        if name == "core-rs/src/loopmod.rs":
+            continue  # loopmod авторизован successor R20 (E-0216) ниже
+        actual = repo_digest.repo_file_digest(ROOT / name)
+        assert actual == expected, (name, expected, actual)
+
+    # T-403 (E-0216, carrier E-0215 T403-EGRESS-LOOPMOD-R1-BASELINE): R20
+    # авторизует только egress enforcement в loopmod (class-tag read/list/
+    # search outputs, refuse secret/confidential перед bridge, HttpBridge
+    # prompt guard до socket); gates/accept/READ_OUTPUT не меняются.
+    successor20_correction_path = ROOT / "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json"
+    successor20_correction = json.loads(successor20_correction_path.read_text(encoding="utf-8"))
+    successor20_path = ROOT / successor20_correction["authorized_successor"]["prereg"]
+    sealed, message = method_seal.verify(successor20_path)
+    assert sealed, message
+    sealed, message = method_seal.verify(successor20_correction_path)
+    assert sealed, message
+    successor20 = json.loads(successor20_path.read_text(encoding="utf-8"))
+    loopmod_hash = successor20["baseline_sha256"]["core-rs/src/loopmod.rs"]
+    assert loopmod_hash == successor20_correction["authorized_successor"]["sha256"]
+    accept_hash = successor20["baseline_sha256"]["bin/accept.py"]
+    for name, expected in successor20_correction["baseline_sha256"].items():
         actual = repo_digest.repo_file_digest(ROOT / name)
         assert actual == expected, (name, expected, actual)
 

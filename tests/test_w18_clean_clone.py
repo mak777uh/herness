@@ -27,8 +27,8 @@ RESULTS: list[tuple[bool, str]] = []
 SOURCE_SHA256 = "42fb4a435df7798a0505e459bf315b5582c04bfd20ce76b7fcf8789d7b9c2af5"
 OLD_NEW_TOOL = "sha256:cadd56ad6569165704205e5a336fe9412be61d329363810e8da4d4e2d9c5e816"
 OLD_GENERATOR = "sha256:93c44b990f96705402c6a13c24f713a4f4e5a9101761d9bc72b3f32677501c5b"
-CHECKOUT_SHA256 = "e189bed61ea4b5080b2fcf7fb92c775169699ea027e7f2a57974733e4bf11028"
-BLOB_SHA256 = "6c490b7b34aa1ea3bfcebc5237c7c3ffe6a1aa04fe3e492c29b6733fbdf2a35a"
+CHECKOUT_SHA256 = "8c48a57075ecbe4d50920072d6805ef4de70e2be1d3f60c4865a14e14cd7fe13"
+BLOB_SHA256 = "9e061e7d1d5d7d4323a87c353f80625cd46cff84c8a327fd1c75f16e676a5987"
 REGISTRY_PREFIX_SHA256 = "6fbde54f5538ff69025ee613794825b43e45f496afdb03f0a5bd71b06261f2b8"
 CRLF = bytes((13, 10))
 DEV_FILES = {
@@ -72,6 +72,15 @@ DEV_FILES = {
     "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.sha256",
     "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.verification-record.json",
     "research/outputs/POINTER-DOMAIN-R1-CLOSURE.txt.verification-record.json.sha256",
+    # T-403 egress successor (W03 R20, E-0215/E-0216) + a11y t176 fix.
+    "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json",
+    "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json.sha256",
+    "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json",
+    "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json.sha256",
+    "docs/BIG-TASKS-T157.md",
+    "herness-ui/src/a11y.rs",
+    "lab/reports/A11Y-T176-NOTE.md",
+    "tests/t157_big_task_cases.py",
 }
 
 
@@ -114,10 +123,10 @@ def main() -> int:
     checkout = (ROOT / "core-rs/src/loopmod.rs").read_bytes()
     check(
         "core-rs/src/loopmod.rs text eol=crlf" in attributes
-        and len(checkout) == 304939
-        and checkout.count(CRLF) == 5646
+        and len(checkout) == 308091
+        and checkout.count(CRLF) == 5694
         and hashlib.sha256(checkout).hexdigest() == CHECKOUT_SHA256,
-        "loopmod checkout: CRLF pin, 304939 байт, 5646 CRLF, SHA-256 e189bed6… (T-264 successor; W03 R19 E-0207)",
+        "loopmod checkout: CRLF pin, 308091 байт, 5694 CRLF, SHA-256 8c48a570… (T-403 successor; W03 R20 E-0216)",
     )
 
     # 3. Git blob измеряется отдельно и намеренно отличается от checkout.
@@ -127,10 +136,10 @@ def main() -> int:
     )
     blob = blob_proc.stdout
     check(
-        len(blob) == 299293 and blob.count(CRLF) == 0
+        len(blob) == 302397 and blob.count(CRLF) == 0
         and hashlib.sha256(blob).hexdigest() == BLOB_SHA256
         and blob != checkout,
-        "loopmod Git blob: LF, 299293 байт, SHA-256 6c490b7b…, blob≠checkout",
+        "loopmod Git blob: LF, 302397 байт, SHA-256 9e061e7d…, blob≠checkout",
     )
 
     # 4. Положительный контроль correction.

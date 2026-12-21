@@ -197,3 +197,18 @@ python bin/seal.py --verify                       # все sidecar сходят�
   Git blob LF 299293 байт, SHA-256 6c490b7b…; main prompt repo digest
   b27a10e9…. W18/T-157 пины обновлены на R19; R1..R18 не переписаны;
   bin/accept.py остаётся R15.
+
+## 9. R20 — successor T-403 (egress policy в loopmod)
+
+- R19 остаётся историческим sealed successor (E-0207); его baseline и loopmod
+  hash e189bed6… не переписаны. T-403 (коммит 63d744ec) добавил egress-policy
+  блок в `loopmod.rs`: allow/deny-правила для сетевых вызовов инструментов,
+  журналирование отказов; поведение по умолчанию не менялось, но hash ушёл.
+- Штатный W03 successor R20: carrier E-0215
+  lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json + R20 E-0216
+  lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json (+ sidecars). Новый
+  checkout loopmod: all-CRLF 308091 байт / 5694 CRLF, SHA-256 8c48a570…;
+  Git blob LF 302397 байт, SHA-256 9e061e7d…; bin/accept.py остаётся
+  b5a7c2f0…. W18/T-157 пины обновлены на R20; R1..R19 не переписаны.
+- Граница: successor авторизует только новый hash loopmod; main.rs,
+  accept.py и прочие sealed-файлы не менялись и не авторизуются заново.

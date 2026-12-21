@@ -1,0 +1,50 @@
+{
+ "id": "E-0216",
+ "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R20: T-403 egress enforcement в loopmod (loopmod 8c48a570…; main prompt b27a10e9…; accept b5a7c2f0…)",
+ "question": "Как авторизовать T-403 изменение core-rs/src/loopmod.rs (egress enforcement: class-tag read/list/search outputs, refuse secret/confidential перед bridge, HttpBridge prompt guard до socket), сохранив R1..R19 и accept b5a7c2f0?",
+ "hypothesis": "R20 с carrier E-0215; R19 skip loopmod; loopmod содержит egress class-tagging и refuse-before-bridge; t403_egress red→green (canary не уходит в payload/journal); W18/T157 пины обновлены на новые checkout/blob hashes.",
+ "criterion": "PASS: W03 Review3 9/9; R20 carrier/sidecar + loopmod hash 8c48a570… + main b27a10e9…; accept b5a7c2f0…; W18 14/14; T157 8/8; test_contracts; Rust t403; callgraph; CI; sealed R1..R19 не переписаны.",
+ "sensitivity": "loopmod all-CRLF 308091/5694 bytes 8c48a57075ecbe4d50920072d6805ef4de70e2be1d3f60c4865a14e14cd7fe13; Git blob LF 302397 9e061e7d1d5d7d4323a87c353f80625cd46cff84c8a327fd1c75f16e676a5987; main LF b27a10e9…; accept b5a7c2f0; canary secret/confidential в payload/journal must be 0; any drift → RED.",
+ "authorized_successor": {
+  "prereg": "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json",
+  "baseline_commit": "63d744ec9a69c3e7b593fad156e11ebb038c2421",
+  "path": "core-rs/src/loopmod.rs",
+  "sha256": "8c48a57075ecbe4d50920072d6805ef4de70e2be1d3f60c4865a14e14cd7fe13",
+  "representation": "all-CRLF checkout 308091 байт, 5694 CRLF; Git blob LF отдельно (W18)"
+ },
+ "primary_metric": "review3 9/9; W18 14/14; T-157 helper 8/8; test_contracts; Rust t403; callgraph; CI success.",
+ "baseline_red": "T-403 RED→GREEN: canary secret/confidential до фикса уходил в payload/journal; после egress enforcement refuse-before-bridge, 0 canary (t403-red.log → t403-green.log, 2/2 WSL /mnt/c + targeted regression).",
+ "baseline_sha256": {
+  "core-rs/src/loopmod.rs": "8c48a57075ecbe4d50920072d6805ef4de70e2be1d3f60c4865a14e14cd7fe13",
+  "core-rs/src/main.rs": "b27a10e93ff2e55f45c2edb45387bd9a20ca7e0b0d86b897ce62684bcde1c02d",
+  "bin/accept.py": "b5a7c2f041af944444f545b512f64fdde93875f2cb217a566af5d7fe03ed2b69",
+  "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json": "591d4a35b1f9dd6d4ae57dcaac8af6d1e930f8918e7b579b1c61e752121ab18d",
+  "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json.sha256": "5b0236cbf07b8dd9f01dd7834a03db6e7d2dfd5f6130463461191bb4895c3f38"
+ },
+ "date": "2026-12-21",
+ "baseline_commit": "63d744ec9a69c3e7b593fad156e11ebb038c2421",
+ "baseline_head": "1402daf7",
+ "status": "open",
+ "schema": 2,
+ "arms": [
+  "R20 — выбираемый; без него T-403 не принимается; T-403 egress tests stay green."
+ ],
+ "unit_of_analysis": "один защищённый файл = один sha256-пин; один successor = carrier + authorized_successor + baseline_sha256.",
+ "test": "tests/test_w03_lifecycle_review3.py; tests/test_w18_clean_clone.py; tests/t157_big_task_cases.py; cargo test --release --test t403_egress; test_contracts; python bin/callgraph_gate.py; CI success.",
+ "stopping_rule": "PASS при зелёных W03/W18/T-157/contracts/Rust/E2E/callgraph/CI; стоп при расхождении hash/ослаблении controls.",
+ "predecessor": "E-0215 carrier; E-0207 R19; E-0206 carrier; T-403",
+ "refs_search": [
+  "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json",
+  "lab/tasks/T-403-evidence/summary.json",
+  "core-rs/tests/t403_egress.rs",
+  "docs/EGRESS-ENFORCEMENT-R1.md"
+ ],
+ "known_limits": [
+  "R20 авторизует только T-403 egress enforcement в loopmod (class-tag/refuse/HttpBridge prompt guard) и связанные тесты; gates/accept/READ_OUTPUT не меняются; исторические R1..R19 не переписаны.",
+  "W18 пины/T157 helper/docs BIG-TASKS-T157 обновлены на R20; callgraph report проверен."
+ ],
+ "negative_controls": [
+  "подмена loopmod/R20/carrier → RED; старый baseline R1..R19 не переписан; canary secret/confidential → refuse до bridge, 0 в payload/journal; W18 CRLF/blob pins; graph byte equal."
+ ],
+ "implementation_scope": "R20 E-0216 + carrier E-0215; review3 R20-блок (R19 skip loopmod); W18 пины; t157 helper; docs; registry; callgraph."
+}
