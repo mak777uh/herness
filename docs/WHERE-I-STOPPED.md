@@ -25,7 +25,7 @@
 
 > **Обновление 21.12.2026 (3), UI-фурк reconciled + deploy.**
 > Обнаружено расхождение двух UI-контуров: deploy собирается из
-> `C:I\herness-ui-rs` (DEPLOY-POLICY.md), а autopool/questions
+> `C:\111\herness-ui-rs` (DEPLOY-POLICY.md), а autopool/questions
 > работа ушла в monorepo `herness-ui/`. Выполнен 3-way merge
 > (base = консолидация `2358a31a`): rs src = union обеих веток
 > (autopool S1–S4, Questions inbox, T-524..T-548, T-603 decoder).
