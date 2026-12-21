@@ -23,6 +23,19 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026 (4), away-digest + autopool audit-фиксы.**
+> Панель «Вопросы» получила секцию «Пока вас не было»: read-only дайджест
+> goalmap/queue/cards/autopool-run с `last_seen` (`away-seen.json`), кнопка
+> «прочитано»; без метки — окно 24ч. `src/away.rs` +3 теста, lib 252/252.
+> Автопул по аудиту: `sweep_expired` (протухший lease → run=expired, задача
+> назад в queued), `slot_busy`/`live_run` учитывают `lease_until`,
+> queue-revision check до записей в claim, `append_jsonl_rotated` для
+> executor-autodispatch.jsonl; t351 33→43 checks. Коммиты: rs `e801ed40`,
+> monorepo `1f1a76f6`+`f9a5bf78`+`e097faeb`; exe `BCBEC50C…` задеплоен.
+> T-305 закрыт docs-правкой (осталась одна устаревшая строка в плане).
+> Owner-карточка `qcard-86b7c6b6ca399b43`: закрыть 53 legacy-вопроса
+> Q-0001..53 + 6 merged Q-0059..64 как superseded? Ждёт ответа владельца.
+
 > **Обновление 21.12.2026 (3), UI-фурк reconciled + deploy.**
 > Обнаружено расхождение двух UI-контуров: deploy собирается из
 > `C:\111\herness-ui-rs` (DEPLOY-POLICY.md), а autopool/questions
