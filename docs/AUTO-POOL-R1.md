@@ -51,7 +51,7 @@
 3. `task.goal_id` существует в текущей goalmap; `slot.scope` покрывает эту цель (global или subtree).
 4. Полный актуальный паспорт (§5): все ●-поля, `role`, `goal_id` совпадает, `goal_revision` совпадает с текущей ревизией цели, `board_task_id` есть (см. §7).
 5. Нет блокера: `blocked_by` пуст/закрыт, нет открытого вопроса владельцу, задача не `blocked`/`waiting_owner` (решения владельца — отдельно, не авто).
-6. Нет активного/непросроченного claim другого слота; lease не удерживается. (Просроченный lease сам не переиспользуем: только явный reclaim владельцем/lead после проверки; T-346 надёжноcть.)
+6. Нет активного/непросроченного claim другого слота; lease не удерживается. (Просроченный lease переиспользуется `sweep_expired` при следующем claim — run→expired, задача→queued; fail-closed для run без lease_until.)
 7. Для UI/проверяющего будет причина отказа: `off`, `inherits-off`, `no-passport`, `incomplete-passport:constraints`, `stale-passport:goal-revision`, `blocked`, `waiting-owner`, `scope-mismatch`, `lease-held`, `no-board-link`.
 
 `auto=on` **не даёт** новых прав инструментов, сети, write/shell, не отменяет read-only/owner-gated границы и QF-hold. Eligibility — разрешение на claim, а не приказ выполнять.
@@ -93,7 +93,7 @@
 
 ## 6. Цикл: claim → execute → submit → verify → accept
 
-**S3 claim-контур реализован 2026-12-20 (owner approval §10.5).** Реализовано: `bin/autopool.py pulse|claim` — атомарный claim в autopool-run.json (slot_id, run_id, lease_until, stage) + проекция taskqueue `running/worker=slot-N`; события `autopool_claimed` в executor-autodispatch.jsonl для маршрутизации lead'ом; `finish` зеркалит принятое состояние. НЕ реализовано/не менялось: сам исполнитель не запускается автопулом — board_task_id идёт по существующему контуру subagent_pulse/task_loop; heartbeat/reclaim — lease_until пишется, авто-reclaim отсутствует (только явный); submit/verify/accept — существующий T-347 контур board-задачи.
+**S3 claim-контур реализован 2026-12-20 (owner approval §10.5).** Реализовано: `bin/autopool.py pulse|claim` — атомарный claim в autopool-run.json (slot_id, run_id, lease_until, stage) + проекция taskqueue `running/worker=slot-N`; события `autopool_claimed` в executor-autodispatch.jsonl для маршрутизации lead'ом; `finish` зеркалит принятое состояние. НЕ реализовано/не менялось: сам исполнитель не запускается автопулом — board_task_id идёт по существующему контуру subagent_pulse/task_loop; heartbeat/reclaim — lease_until пишется; **2026-12-21: авто-reclaim добавлен** — `sweep_expired` в начале claim помечает протухший run=expired и возвращает queue-задачу в queued (аудит c7d04103: раньше слот освобождался, а задача навсегда оставалась running); submit/verify/accept — существующий T-347 контур board-задачи.
 
 1. `queued` + eligible (§4) → controller (не UI-клик, а отдельный allowlisted autopool-контроллер после активации) делает атомарный claim: `slot_id`, `lease_id`, `generation`, `claimed_at`, `lease_until`, `heartbeat_at`. Taskqueue projection: `running`, `worker=slot-N`. Ровно один winner; слот без роли получает роль из паспорта.
 2. Исполнитель работает в существующих границах инструментов; heartbeat продлевает lease (T-346).
@@ -172,7 +172,7 @@
 2. **Кто назначает scope:** владелец + lead (с ревизией и причиной), как в спеке.
 3. **Паспорт/board при добавлении:** **автоматически**. `bin/task_add.py` — канонический intake: queue-задача + board-черновик T-NNN + паспорт rev1 + опциональное правило «Авто» за один вызов. Дополнительно UI (`app.rs::autopool_ensure_passports`) сам дописывает скелет-паспорт для любой новой задачи очереди при любом пути записи; скелет неполный → fail-closed до заполнения. Полный бриф можно передать `--passport file.json`.
 4. **Reopen после accepted:** не решено в этом срезе; остаётся открытым (новая задача-инцидент — рабочий вариант по умолчанию).
-5. **Активация S3:** **владелец одобрил** («Да, активировать»). Границы: контроллер `bin/autopool.py` + `core/autopool.py` — детерминированный claim в run-файл autopool-run (схема `herness.autopool-run.r1`, data-dir) + проекция taskqueue; исполнение идёт по существующему контуру executor/lead/task_loop (никаких новых резидентных агентов, LLM-вызовов или сети из autopool — D-63/QF-hold соблюдены). Lease TTL по умолчанию 3600 с; просроченный lease НЕ переиспользуется автоматически — только явный reclaim.
+5. **Активация S3:** **владелец одобрил** («Да, активировать»). Границы: контроллер `bin/autopool.py` + `core/autopool.py` — детерминированный claim в run-файл autopool-run (схема `herness.autopool-run.r1`, data-dir) + проекция taskqueue; исполнение идёт по существующему контуру executor/lead/task_loop (никаких новых резидентных агентов, LLM-вызовов или сети из autopool — D-63/QF-hold соблюдены). Lease TTL по умолчанию 3600 с; просроченный lease переиспользуется автоматически через `sweep_expired` (2026-12-21, до этого — только явный reclaim).
 
 ## 11. Границы и NOT-CLAIMED
 
