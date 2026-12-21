@@ -2209,6 +2209,24 @@
    "updated": "2026-12-20",
    "note": "PASS: bench --n 20, confirmed 20/20, fill_p50=83.0, click_p50=69.7, verify_p50=47.9, total_p50=495.2ms, total_p95=551.6ms. TCP socket transport ~0.5ms ping RTT.",
    "conclusion": "lab/demo/hd_bench_cdp_result.json"
+  },
+  {
+   "id": "E-0215",
+   "title": "T403-EGRESS-LOOPMOD-R1-BASELINE: carrier loopmod — T-403 egress enforcement (class-tag read/list/search, refuse secret/confidential before bridge, HttpBridge prompt guard)",
+   "hypothesis": "T-403 egress enforcement авторизуется carrier E-0215 + successor E-0216; canary secret/confidential не уходит в payload/journal; без ослабления гейтов.",
+   "prereg": "lab/prereg/T403-EGRESS-LOOPMOD-R1-BASELINE.json",
+   "status": "running",
+   "updated": "2026-12-21",
+   "note": "T-403; carrier E-0215; loopmod 8c48a570…; main b27a10e9…; accept b5a7c2f0…."
+  },
+  {
+   "id": "E-0216",
+   "title": "W03-REVIEW3-SUCCESSOR-BASELINE-R20: T-403 egress enforcement в loopmod (loopmod 8c48a570…; main prompt b27a10e9…; accept b5a7c2f0…)",
+   "hypothesis": "R20 авторизует только T-403 egress-изменение loopmod; R1..R19 skip loopmod; W18 новые пины; accept остаётся R15.",
+   "prereg": "lab/prereg/W03-REVIEW3-SUCCESSOR-BASELINE-R20.json",
+   "status": "running",
+   "updated": "2026-12-21",
+   "note": "T-403; R20 E-0216; loopmod 8c48a570…; W03 9/9; W18 14/14; T157 8/8."
   }
  ]
 }

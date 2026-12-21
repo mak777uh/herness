@@ -32,7 +32,7 @@ focus) до падения не доходит только по этой при
 
 ## Почему не баг приложения
 
-- Все остальные тесты в `src/app.rs` (десятки `ctx.run_ui`/`run_pass`) уже
+- Все остальные тесты в `herness-ui/src/app.rs` (десятки `ctx.run_ui`/`run_pass`) уже
   следуют конвенции: `out.textures_delta.clear()` или `out.drop_without_applying_deltas()`
   (пример — `src/composer.rs:497` `out.drop_without_applying_deltas()`).
 - `modal_frame` в `a11y.rs` был единственным headless-прогоном без этой строки.
