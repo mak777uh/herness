@@ -27,6 +27,7 @@ from pathlib import Path
 
 AUTOPPOOL_SCHEMA = "herness.autopool.r1"
 RUN_SCHEMA = "herness.autopool-run.r1"
+EXECUTOR_OUTBOX = "executor-autodispatch.jsonl"  # under repo lab/tasks/
 AUTOPPOOL_FILE = "autopool.json"
 RUN_FILE = "autopool-run.json"
 QUEUE_FILE = "taskqueue.json"
@@ -469,6 +470,41 @@ def finish(data_dir: Path, task_id: str, state: str, note: str = "",
     queue["updated_by"] = "agent"
     atomic_write_json(qpath, queue)
     return {"task_id": task_id, "state": state, "run": run}
+
+
+def emit_claim_events(data_dir: Path, repo_root: Path, results: list[dict],
+                      now: str | None = None) -> int:
+    """Append autopool claim events to the executor outbox so the lead wake
+    cycle routes the linked board_task_id to a real executor via the existing
+    send_message machinery. Event type `autopool_claimed` is ignored by
+    subagent_executor parsers (they filter claimed/assigned/closed/released).
+    Returns number of events written."""
+    stamp = utc_now() if now is None else now
+    outbox = Path(repo_root) / "lab" / "tasks" / EXECUTOR_OUTBOX
+    written = 0
+    rows = []
+    for res in results:
+        if not res.get("claimed"):
+            continue
+        run = res["run"]
+        rows.append({
+            "at": stamp,
+            "event": "autopool_claimed",
+            "slot_id": run["slot_id"],
+            "task_id": run["task_id"],
+            "board_task_id": run.get("board_task_id"),
+            "lease_until": run.get("lease_until"),
+            "needs_lead_route": True,
+            "note": "queue-задача claimed автопулом; board_task_id ждёт исполнителя "
+                    "(subagent_pulse/task_loop); паспорт — data/taskpassports.json",
+        })
+    if rows:
+        outbox.parent.mkdir(parents=True, exist_ok=True)
+        with outbox.open("a", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                written += 1
+    return written
 
 
 def status(data_dir: Path) -> dict:

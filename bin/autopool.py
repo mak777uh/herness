@@ -93,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
             elif res.get("claimed"):
                 run = res["run"]
+                autopool.emit_claim_events(data_dir, ROOT, [res])
                 print(f"CLAIMED {run['task_id']} -> {run['slot_id']} "
                       f"(board={run.get('board_task_id')}, lease до {run['lease_until']})")
             else:
@@ -110,8 +111,13 @@ def main(argv: list[str] | None = None) -> int:
                 if res.get("claimed"):
                     run = res["run"]
                     print(f"CLAIMED {run['task_id']} -> {run['slot_id']}")
+            emitted = autopool.emit_claim_events(data_dir, ROOT, results)
+            if emitted:
+                print(f"OUTBOX: {emitted} событий в lab/tasks/executor-autodispatch.jsonl "
+                      "(lead маршрутизирует board_task_id исполнителю)")
             if args.json:
-                print(json.dumps({"results": results}, ensure_ascii=False, indent=2))
+                print(json.dumps({"results": results, "outbox_events": emitted},
+                                 ensure_ascii=False, indent=2))
             elif not any(r.get("claimed") for r in results):
                 print("NOCLAIM: " + "; ".join(str(r.get("reason")) for r in results))
             return 0

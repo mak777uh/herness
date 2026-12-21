@@ -174,6 +174,22 @@ def main() -> int:
         st = autopool.status(data)
         check("status shows finished run", st["runs"][0]["stage"] == "finished")
 
+        # emit_claim_events writes executor outbox rows
+        repo = Path(td) / "repo"
+        (repo / "lab" / "tasks").mkdir(parents=True)
+        n = autopool.emit_claim_events(
+            data, repo,
+            [{"claimed": True, "run": {"task_id": "tq-9", "slot_id": "slot-2",
+                                      "board_task_id": "T-901", "lease_until": "x"}},
+             {"claimed": False, "reason": "no"}],
+            now="2026-12-20T12:00:00Z")
+        check("emit writes 1 outbox event", n == 1)
+        rows = [json.loads(l) for l in
+                (repo / "lab" / "tasks" / "executor-autodispatch.jsonl")
+                .read_text(encoding="utf-8").splitlines() if l.strip()]
+        check("outbox event carries board link",
+              rows[0]["event"] == "autopool_claimed" and rows[0]["board_task_id"] == "T-901")
+
         # finish without active run refused
         try:
             autopool.finish(data, "tq-2", "done")

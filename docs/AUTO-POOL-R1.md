@@ -93,7 +93,7 @@
 
 ## 6. Цикл: claim → execute → submit → verify → accept
 
-**Только будущий owner-approved срез; в T-351 не активируется.**
+**S3 claim-контур реализован 2026-12-20 (owner approval §10.5).** Реализовано: `bin/autopool.py pulse|claim` — атомарный claim в autopool-run.json (slot_id, run_id, lease_until, stage) + проекция taskqueue `running/worker=slot-N`; события `autopool_claimed` в executor-autodispatch.jsonl для маршрутизации lead'ом; `finish` зеркалит принятое состояние. НЕ реализовано/не менялось: сам исполнитель не запускается автопулом — board_task_id идёт по существующему контуру subagent_pulse/task_loop; heartbeat/reclaim — lease_until пишется, авто-reclaim отсутствует (только явный); submit/verify/accept — существующий T-347 контур board-задачи.
 
 1. `queued` + eligible (§4) → controller (не UI-клик, а отдельный allowlisted autopool-контроллер после активации) делает атомарный claim: `slot_id`, `lease_id`, `generation`, `claimed_at`, `lease_until`, `heartbeat_at`. Taskqueue projection: `running`, `worker=slot-N`. Ровно один winner; слот без роли получает роль из паспорта.
 2. Исполнитель работает в существующих границах инструментов; heartbeat продлевает lease (T-346).
