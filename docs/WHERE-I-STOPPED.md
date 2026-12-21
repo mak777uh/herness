@@ -23,6 +23,19 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026 (6), owner task creation + autopool-run UI.**
+> Топ-gap daily-driver закрыт: кнопка «+ Задача» в шапке очереди
+> (`QueueUiAction::AddTask`, `taskqueue.add_task` атомарно, id
+> `tq-YYYYMMDD-NNN`, goal: selected→root→first). Autopool run-visibility:
+> `src/autopool.rs` читает `autopool-run.json` (AUTOPILOT_RUN schema),
+> `sync_runs_from_disk` по mtime+len; карточки очереди показывают
+> «slot-N · с HH:MM» для running; панель «Автопул» — секция
+> «Активные запуски» с countdown lease. rs `4d891fd6`, monorepo
+> `b56c3cce`; exe `5B690648…` deployed; evidence
+> `lab/tasks/T-351-evidence/autopool-runs-1280x720.png`.
+> Очередь почти пуста: в queued только tq-351 (owner-gate). Board:
+> 75 задач (63 blocked, 11 done, 1 accepted T-668).
+
 > **Обновление 21.12.2026 (5), autopool audit #3/#4/#9 + alerts + deploy.**
 > Subagent-фиксы: reorder_queued хранит worker/note/updated_at на слоте
 > (worker=slot-N не слетает при drag); Slot.enabled (default true) в Rust
