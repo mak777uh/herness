@@ -40,6 +40,7 @@ pub mod attention;
 pub mod assignments;
 pub mod autopool;
 pub mod taskpassports;
+pub mod away;
 pub mod theme;
 pub mod typography;
 pub mod ui_modules;

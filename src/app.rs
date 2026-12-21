@@ -998,6 +998,8 @@ pub struct HerenessApp {
     /// Owner inbox «Вопросы»: глобальная проекция cards.jsonl (карточки без live-run).
     questions_cards: Vec<herness_ui::ask_user::AskCard>,
     questions_last_poll: Instant,
+    away_events: Vec<herness_ui::away::AwayEvent>,
+    away_seen: herness_ui::away::AwaySeen,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -1202,6 +1204,7 @@ impl HerenessApp {
     pub fn new_with_ctx(ctx: &egui::Context, root: PathBuf) -> Self {
         let runtime = runtime_dir();
         let data_dir = data_dir();
+        let away_seen = herness_ui::away::load_seen(&data_dir);
         let _ = ensure_runtime(&runtime);
         let _ = std::fs::create_dir_all(&data_dir);
         let _ = bridge::ensure_providers_file(&data_dir);
@@ -1385,6 +1388,8 @@ impl HerenessApp {
             ask_last_poll: Instant::now(),
             questions_cards: Vec::new(),
             questions_last_poll: Instant::now(),
+            away_events: Vec::new(),
+            away_seen,
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -8602,6 +8607,8 @@ impl eframe::App for HerenessApp {
         if self.questions_last_poll.elapsed() >= Duration::from_millis(1500) {
             self.questions_last_poll = Instant::now();
             self.questions_cards = herness_ui::ask_user::store_cards(&self.root);
+            let since = herness_ui::away::effective_since(&self.away_seen);
+            self.away_events = herness_ui::away::collect(&self.data_dir, &self.root, &since);
         }
         if self.has_open_ask_cards() {
             ctx.request_repaint_after(Duration::from_millis(250));
@@ -9608,6 +9615,37 @@ impl HerenessApp {
             });
         });
         ui.separator();
+        // «Пока вас не было»: дайджест событий с момента последнего «прочитано».
+        if !self.away_events.is_empty() {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(format!("Пока вас не было · {}", self.away_events.len()))
+                        .size(herness_ui::typography::px(13.0))
+                        .color(DIM),
+                );
+                if herness_ui::a11y::name_button(ui.small_button("прочитано"), "Отметить дайджест прочитанным").clicked() {
+                    self.away_seen.last_seen_at = herness_ui::away::now_iso();
+                    let _ = herness_ui::away::save_seen(&self.data_dir, &self.away_seen);
+                    let since = herness_ui::away::effective_since(&self.away_seen);
+                    self.away_events = herness_ui::away::collect(&self.data_dir, &self.root, &since);
+                }
+            });
+            for ev in self.away_events.iter().take(30) {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(&ev.at[..ev.at.len().min(16)])
+                            .size(herness_ui::typography::px(11.0))
+                            .color(DIM),
+                    );
+                    ui.label(
+                        RichText::new(format!("[{}] {}", ev.kind, ev.text))
+                            .size(herness_ui::typography::px(12.5))
+                            .color(TEXT),
+                    );
+                });
+            }
+            ui.separator();
+        }
         let cards = self.questions_cards.clone();
         if cards.iter().all(|c| c.state != "open") {
             ui.label(
