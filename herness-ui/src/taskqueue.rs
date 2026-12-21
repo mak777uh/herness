@@ -256,6 +256,7 @@ pub enum TaskQueueError {
     NotFound,
     FileChanged,
     BadMove(String),
+    BadTask(String),
 }
 
 impl fmt::Display for TaskQueueError {
@@ -266,6 +267,7 @@ impl fmt::Display for TaskQueueError {
             TaskQueueError::NotFound => write!(f, "taskqueue.json не найден"),
             TaskQueueError::FileChanged => write!(f, "taskqueue.json изменён извне во время операции"),
             TaskQueueError::BadMove(msg) => write!(f, "{msg}"),
+            TaskQueueError::BadTask(msg) => write!(f, "{msg}"),
         }
     }
 }
@@ -469,6 +471,81 @@ impl TaskQueueStore {
         file.revision = file.revision.saturating_add(1);
         file.updated_at = goal_map::now_utc();
         file.updated_by = Author::Owner;
+        let revision = self.commit_file(file, stamp_before)?;
+        Ok(ReorderDone {
+            from,
+            to,
+            revision,
+            changed: true,
+        })
+    }
+
+    /// Owner task creation from the queue tab. Same guarantees as
+    /// `move_queued`: fresh disk stamp check, temp+rename, revision++,
+    /// updated_by=owner. Id follows `bin/task_add.py`: `tq-YYYYMMDD-NNN`
+    /// numbered within today's prefix only. A missing file starts empty.
+    /// The caller picks `goal_id` — `validate_goal_refs` still applies on
+    /// the next render, so an unknown goal is rejected there, not here.
+    pub fn add_task(&mut self, goal_id: &str, title: &str) -> Result<String, TaskQueueError> {
+        let goal_id = goal_id.trim();
+        let title = title.trim();
+        if goal_id.is_empty() {
+            return Err(TaskQueueError::BadTask("задача не добавлена: пустой goal_id".to_string()));
+        }
+        if title.is_empty() {
+            return Err(TaskQueueError::BadTask("задача не добавлена: пустой title".to_string()));
+        }
+        let stamp_before = file_stamp(&self.path);
+        if stamp_before != self.stamp {
+            return Err(TaskQueueError::FileChanged);
+        }
+        let mut file = match fs::read_to_string(&self.path) {
+            Ok(text) => serde_json::from_str::<TaskQueueFile>(&text)
+                .map_err(|err| TaskQueueError::InvalidFile(format!("не разобран: {err}")))?,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => TaskQueueFile::empty(),
+            Err(err) => {
+                return Err(TaskQueueError::Io(format!(
+                    "не прочитать {}: {err}",
+                    self.path.display()
+                )))
+            }
+        };
+        validate_file(&file).map_err(TaskQueueError::InvalidFile)?;
+        let now = goal_map::now_utc();
+        let prefix = format!("tq-{}-", now[..10].replace('-', ""));
+        let mut max_num = 0u32;
+        for task in &file.tasks {
+            if let Some(tail) = task.id.strip_prefix(prefix.as_str()) {
+                if let Ok(num) = tail.parse::<u32>() {
+                    max_num = max_num.max(num);
+                }
+            }
+        }
+        let task_id = format!("{prefix}{:03}", max_num + 1);
+        file.tasks.push(QueueTask {
+            id: task_id.clone(),
+            goal_id: goal_id.to_string(),
+            title: title.to_string(),
+            state: TaskState::Queued,
+            worker: None,
+            note: String::new(),
+            updated_at: now.clone(),
+        });
+        file.revision = file.revision.saturating_add(1);
+        file.updated_at = now;
+        file.updated_by = Author::Owner;
+        self.commit_file(file, stamp_before)?;
+        Ok(task_id)
+    }
+
+    /// Shared tail of `move_queued`/`add_task`: validate, serialize,
+    /// temp+rename with a fresh-disk stamp recheck, then adopt in memory.
+    /// Returns the new revision.
+    fn commit_file(
+        &mut self,
+        file: TaskQueueFile,
+        stamp_before: Option<FileStamp>,
+    ) -> Result<u64, TaskQueueError> {
         validate_file(&file).map_err(TaskQueueError::InvalidFile)?;
         let serialized = serde_json::to_string_pretty(&file)
             .map_err(|err| TaskQueueError::Io(err.to_string()))?
@@ -494,12 +571,7 @@ impl TaskQueueStore {
         self.warning = None;
         let revision = file.revision;
         self.file = Some(file);
-        Ok(ReorderDone {
-            from,
-            to,
-            revision,
-            changed: true,
-        })
+        Ok(revision)
     }
 }
 
@@ -741,6 +813,40 @@ mod tests {
             store.sync_from_disk(),
             TaskQueueSync::Reloaded { revision: 3, updated_by: Author::Agent, tasks: 1 }
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn owner_add_task_is_atomic_ids_unique_and_revisioned() {
+        let dir = std::env::temp_dir().join(format!("herness-tq-test-{}", crate::room::rand_hex(6)));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(FILE_NAME);
+        let mut store = TaskQueueStore::load(&path);
+        assert!(store.file.as_ref().unwrap().tasks.is_empty());
+        // Empty inputs are rejected before any write.
+        assert!(store.add_task("", "x").is_err());
+        assert!(store.add_task("g-root", "  ").is_err());
+        assert!(!path.exists());
+        let first = store.add_task("g-root", "  Первая задача  ").unwrap();
+        let second = store.add_task("g-root", "Вторая").unwrap();
+        assert_ne!(first, second);
+        assert!(first.starts_with("tq-"));
+        let file = store.file.as_ref().unwrap();
+        assert_eq!(file.revision, 2);
+        assert_eq!(file.updated_by, Author::Owner);
+        assert_eq!(file.tasks.len(), 2);
+        assert_eq!(file.tasks[0].state, TaskState::Queued);
+        assert_eq!(file.tasks[0].goal_id, "g-root");
+        assert_eq!(file.tasks[0].title, "Первая задача");
+        assert_eq!(file.tasks[0].worker, None);
+        assert!(validate_file(file).is_ok());
+        // Disk matches memory; tmp file is gone.
+        let disk: TaskQueueFile =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(disk.revision, 2);
+        assert_eq!(disk.updated_by, Author::Owner);
+        assert_eq!(disk.tasks.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), vec![first.as_str(), second.as_str()]);
+        assert!(!dir.join("taskqueue.json.tmp").exists());
         let _ = fs::remove_dir_all(&dir);
     }
 }
