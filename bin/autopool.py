@@ -58,9 +58,13 @@ def main(argv: list[str] | None = None) -> int:
     p_claim.add_argument("--slot", required=True, choices=list(autopool.SLOT_IDS))
     p_claim.add_argument("--task", default=None)
     p_claim.add_argument("--lease-ttl", type=int, default=autopool.DEFAULT_LEASE_TTL)
+    p_claim.add_argument("--no-outbox", action="store_true",
+                         help="не писать событие в executor-autodispatch.jsonl (dry-run)")
 
     p_pulse = sub.add_parser("pulse")
     p_pulse.add_argument("--lease-ttl", type=int, default=autopool.DEFAULT_LEASE_TTL)
+    p_pulse.add_argument("--no-outbox", action="store_true",
+                         help="не писать события в executor-autodispatch.jsonl (dry-run)")
 
     p_fin = sub.add_parser("finish")
     p_fin.add_argument("--task", required=True)
@@ -93,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
             elif res.get("claimed"):
                 run = res["run"]
-                autopool.emit_claim_events(data_dir, ROOT, [res])
+                if not args.no_outbox:
+                    autopool.emit_claim_events(data_dir, ROOT, [res])
                 print(f"CLAIMED {run['task_id']} -> {run['slot_id']} "
                       f"(board={run.get('board_task_id')}, lease до {run['lease_until']})")
             else:
@@ -111,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
                 if res.get("claimed"):
                     run = res["run"]
                     print(f"CLAIMED {run['task_id']} -> {run['slot_id']}")
-            emitted = autopool.emit_claim_events(data_dir, ROOT, results)
+            emitted = 0 if args.no_outbox else autopool.emit_claim_events(data_dir, ROOT, results)
             if emitted:
                 print(f"OUTBOX: {emitted} событий в lab/tasks/executor-autodispatch.jsonl "
                       "(lead маршрутизирует board_task_id исполнителю)")
