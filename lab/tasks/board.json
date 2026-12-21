@@ -1,6 +1,6 @@
 {
 "schema": "herness.tasks.v1",
-"updated_at": "2026-12-20T15:08:23Z",
+"updated_at": "2026-12-21T01:51:46Z",
 "tasks": [
 {
 "id": "T-139",
@@ -2746,6 +2746,72 @@
 "controls": null,
 "trace_id": null,
 "blocked_by": []
+},
+{
+"id": "T-668",
+"title": "T-351 live-прогон autopool claim→finish",
+"kind": "build",
+"goal": "[queue tq-20261221-001] T-351 live-прогон autopool claim→finish — цель g-root",
+"acceptance": "evidence-файл lab/reports/T351-AUTOPOOL-LIVE-R1.md + queue done + board accepted",
+"status": "accepted",
+"owner": "executor-code",
+"impact": 2,
+"cost": "S",
+"tie": 0,
+"created_at": "2026-12-21T01:49:23Z",
+"claimed_at": "2026-12-21T01:50:48Z",
+"finished_at": "2026-12-21T01:51:46Z",
+"prereg": null,
+"verdict": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T351-AUTOPOOL-LIVE-R1.md",
+"sha256": "722a8bbc0e4e269750d2908d9c9a41ce1c3d64b110b7106ab01e75bc0d7fad65"
+},
+{
+"kind": "report",
+"ref": "autopool-run.json run_id=tq-20261221-001:slot-1:2026-12-21T01:49:25Z stage=claimed",
+"sha256": "722a8bbc0e4e269750d2908d9c9a41ce1c3d64b110b7106ab01e75bc0d7fad65"
+},
+{
+"kind": "command",
+"ref": "git rev-parse HEAD",
+"rc": 0
+}
+],
+"limitations": "evidence-файл описывает контур на момент submit; финальный finish фиксируется отдельной командой после accept.",
+"reason": null,
+"question": null,
+"controls": null,
+"trace_id": null,
+"blocked_by": [],
+"ui_impact": "no",
+"ui_note": "нет изменений UI",
+"agent_impact": "no",
+"agent_note": "отчёт/evidence для людей; поведение исполнителей не меняется — agent_impact=no",
+"submitted_at": "2026-12-21T01:51:29Z",
+"verification": {
+"verifier": "verifier",
+"at": "2026-12-21T01:51:33Z",
+"outcome": "PASS",
+"evidence": [
+{
+"kind": "file",
+"ref": "lab/reports/T351-AUTOPOOL-LIVE-R1.md",
+"sha256": "722a8bbc0e4e269750d2908d9c9a41ce1c3d64b110b7106ab01e75bc0d7fad65"
+}
+],
+"note": "evidence-файл содержит run_id, board id, все шаги контура и git HEAD"
+},
+"acceptance_record": {
+"accepted_by": "lead",
+"role": "lead",
+"decision": "ACCEPTED",
+"at": "2026-12-21T01:51:46Z",
+"note": "staged T-347: verifier PASS (независимый контур), accept lead; owner=executor-code"
+},
+"revision": 3
 }
 ]
 }

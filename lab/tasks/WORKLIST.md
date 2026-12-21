@@ -1,13 +1,13 @@
 # WORKLIST — HERNESS
 
 <!-- Сгенерировано: python bin/task_protocol.py worklist --write. Не править вручную. -->
-Доска: schema `herness.tasks.v1`, updated_at `2026-12-20T05:46:29Z`.
+Доска: schema `herness.tasks.v1`, updated_at `2026-12-21T01:50:48Z`.
 
 ## Сводка
-- всего задач: 347
-- open: 0; active: 2; blocked: 63; done: 282
-- вопросов: 53 (open 53)
-- stuck-записей: 0
+- всего задач: 75
+- open: 0; active: 0; awaiting: 1; blocked: 63; done: 11
+- вопросов: 68 (open 66)
+- stuck-записей: 2
 
 ## Следующая задача (`next`)
 - нет готовых open-задач.
@@ -18,17 +18,20 @@
 
 ## Активные
 
-- `T-361` — Subtree assignment S1: one/two-click «Назначить агента» on goal/subgoal/task in tree, graph, list, inspector; scope includes subtree, conflict/pause/cancel, free-task count (D-144) · owner: room-ui · status: claimed
-- `T-655` — CHECKBOX-LABEL (P2): follow-up of T-652 - can OCR read Checkbutton caption Auto-export if crop starts after indicator glyph / text-similarity matching; test ON/OFF state classification; own T-652 PNG crops or recapture own hwnd; doc T-655 section · owner: executor-research · status: claimed
+- —
+
+## Ждут проверки/приёмки
+
+- `T-668` — T-351 live-прогон autopool claim→finish · owner: lead · status: submitted
 
 ## Заблокированные и вопросы
 
 - `T-139` — D-92: GUS-профиль herness — узкий read-only узел на llm.asm/UEFI + host tool bridge (feasibility spike, без замены комнат)
-  - вопрос не в очереди: Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.
+  - `Q-0054` (owner, open): Owner 2026-12-16: GUS/llm.asm — не сейчас; после GAS-моста и крипто.
 - `T-146` — D-92/M33 (future): Union/Charter layer — произвольные рекурсивные союзы ячеек-граждан (family, settlement, city, country, digital community); consent/authority, graph/multi-membership, conflict/forum; Domus не базовый тип
-  - вопрос не в очереди: Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.
+  - `Q-0055` (owner, open): Owner 2026-12-16: Union/Charter — после API-провайдера и GAS-моста; название Union/Charter.
 - `T-149` — Future: интерактивная демонстрация/лендинг herness — только на релизной версии, качественно; текущая демо скрыта (index/site/assets/README banner удалены)
-  - вопрос не в очереди: Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
+  - `Q-0056` (owner, open): Owner: делать только на релизной версии; сейчас демо скрыто; когда и в каком формате возвращать?
 - `T-201` — Ячейки-сабагенты: механика (создание, изоляция, связь)
   - `Q-0001` (owner, open): Legacy-задача task-5 (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: M4/D-26: отдельные QEMU-ячейки; после task-3/S13, task-25, task-31 (базис/CoW), task-32 (хост-ядро/статусы/дерево), CELLBRIDGE-R1, root-fix; E-018 масштабировать на живые ячейки; UI-вкладки уже есть; D-51/D-52
 - `T-202` — Клиент: вложения/файлы/картинки, goal, таймер, модель/усилие, сессии
@@ -130,49 +133,43 @@
 - `T-253` — Root-параметризация accept-run/build (убрать жёсткий $root=C:\111\herness): старый --root не изолирован
   - `Q-0053` (owner, open): Legacy-задача root-fix (pending): подтвердить актуальность, владельца и критерий приёмки до взятия. Исходная причина: после S13/task-25 (небольшой срез): убрать жёсткий $root=C:\111\herness в accept-run/build; старый --root не изолирован; нужен до task-5/реальной приёмки
 - `T-316` — P1 Code Workbench R0 offline execution — design/prereg (after S2/S3, before S4)
-  - вопрос не в очереди: Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.
+  - `Q-0057` (owner, open): Held by QF T-317 NO-GO/BLOCKED 0/4 and T-318 blocked: Code Workbench R0 is capability design, queued only after QF gates + QO proof; re-entry requires owner-approved QF measurement prereg; no capability work during hold.
 - `T-318` — QO ontology before capability: split loopmod + object model + anchor implementation + repair organ → Dynamic proof
-  - вопрос не в очереди: QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.
+  - `Q-0058` (owner, open): QF T-317 NO-GO/BLOCKED 0/4 (E1 BLOCKED, E2/E6/E3 NOT_RUN): QO/capability/life-object held; re-entry only by separate owner-approved task/prereg with measured QF data and adjudication; sober read-only harness.
 - `T-358` — [MERGED -> T-383] Main-screen navigation: 3 top-level buttons Задачи / Знания / Входящие; remove crowded left expandable sidebar (D-142)
-  - вопрос не в очереди: MERGED into T-383; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-383.
+  - `Q-0059` (owner, open): MERGED into T-383; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-383.
 - `T-369` — [MERGED -> T-390] Reproducible UI source snapshots/patches for archived herness-ui-rs commits (67ffc3e and related) in evidence (audit P0)
-  - вопрос не в очереди: MERGED into T-390; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-390.
+  - `Q-0060` (owner, open): MERGED into T-390; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-390.
 - `T-373` — [MERGED -> T-359] Agent naturalness exam prereg: fresh executor with state+unread+legal_moves only, planted packet, protocol token weight, kill criteria (T-359 core)
-  - вопрос не в очереди: MERGED into T-359; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-359.
+  - `Q-0061` (owner, open): MERGED into T-359; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-359.
 - `T-375` — [MERGED -> T-381] UI P1/P2 fixes: scroll/overflow affordances (VF-343-2/-3/-6), active tab visibility (VF-343-5), narrow Goal Map hint/zoom verify (VF-343-1)
-  - вопрос не в очереди: MERGED into T-381; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-381.
+  - `Q-0062` (owner, open): MERGED into T-381; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-381.
 - `T-388` — [MERGED -> T-378] UI P2 composer focus/border contrast: FOCUS 2px, TEXT_CAPTION on S3, focus vs nonfocus 1.5, blended token tests
-  - вопрос не в очереди: MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
+  - `Q-0063` (owner, open): MERGED into T-378; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-378.
 - `T-389` — [MERGED -> T-377] UI style gate artifact integration + P1/P2/P3 patches: theme blended contrast, composer relief contract, primary_btn galley; nightly→CI after fixes
-  - вопрос не в очереди: MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
+  - `Q-0064` (owner, open): MERGED into T-377; see docs/TASK-PLAN-R2-20261219.md. This task must not be dispatched; work tracked under T-377.
 - `T-418` — Ask-user strict typed consent: actor/delivery/callId/answers validation Python+Rust, atomic batch
-  - вопрос не в очереди: QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload
+  - `Q-0065` (owner, open): QUOTA 429 persists after DSH profile edit (qwen-cloud-subscription/deepseek-v4.1-flash-1214); subagent route still qwen-token-plan; need runtime/provider reload
 - `T-447` — N-008 egress gateway + T-429 deterministic corpus stabilization: make web_search R0 deterministic tests green and add gateway classification/data lineage/metrics
-  - вопрос не в очереди: superseded by T-491
+  - `Q-0066` (owner, open): superseded by T-491
 
 ## Закрытые (последние)
 
-- `T-656` — PASS · 2026-12-20T05:46:29Z — OWNERSHIP-CLIP (P1): fix occlusion contamination observed in T-654 run_save3 — target window pixels vs overlapping foreign window; own PrintWindow(PW_RENDERFULLCONTENT) clipped capture ignores occluders (verified own-window only, never save foreign pixels), compare against DXGI region capture when another own decoy Tk window overlaps our target: does PrintWindow return target-only content? does DXGI include decoy? choose capture policy (per-hwnd clipped capture for reading/verdict; DXGI for fast diff only when unobscured?) measure both with deliberate own decoy overlap; honest about PrintWindow own-window-only/DPI; tests pure; doc AV-SHELL-OCCLUSION-R0.md; 15 min.
-- `T-654` — PASS · 2026-12-20T05:43:58Z — CLICK-BY-OCR-TEXT (P1): extend V1 loop so the click target is chosen from READ OCR text (not only geometry) - own Tk window: Button Save located by OCR on button sub-region, guarded SendInput to its centroid, fresh capture, OCR CONFIRMED; negative request Delete refused no click; tests >=10
-- `T-653` — PARTIAL · 2026-12-20T05:40:54Z — VIEW-REGRESS-SMOKE (P2): read-only end-to-end regression of shell tooling on owned evidence artifacts — write a tiny reproducible verification script tools/av_shell_smoke.py that runs the PURE offline tests (av_shell_v1 dry-run, av_shell_action contract, attention policy, terminal, oracle exam) and validates committed evidence JSONs (T-635/T-646/T-651/T-636 report/schema), prints a compact PASS table with counts & commit refs; no live capture. tests for smoke script itself; check docs update (AV-SHELL-V1-R0 status) — small, green; commit+push, record-result/worklist.
-- `T-652` — PARTIAL · 2026-12-20T05:35:14Z — POLISH-OCR-TOPO (P2): OCR accuracy on own small UI labels — multi-config OCR voting experiment: same Tk window as V1 (560x220) OCRed with psm6/psm11/psm7 + upscale 2x/3x + threshold, compare exact text/button reads vs baseline psm6 ("Save Clear" etc.), measure time; pick best strategy for small controls; pure tests for voting/selection; docs AV-OCR-TOPO-R0.md; honest.
-- `T-650` — PARTIAL · 2026-12-20T05:34:24Z — EXP-CANVAS-CHROMIUM (P1): pixel-first reading of a browser canvas (no accessibility) — static page drawn in canvas via own local Chrome/Edge --headless screenshot or own data: URL; big text large font; OCR canvas text, measure whether UIA-free reading works; own page only; report honest (browser may be unavailable)
-- `T-651` — PASS · 2026-12-20T05:27:01Z — SHELL-ENGINE-HARDENING (P1): small core improvements after V1 pilot — (a) make av_shell_v1/av_shell_task timings exclude cold-start by warm-up OCR call (measure warm scan and warm changed-frame latency); (b) add compact JSONL "agent events" (line per delta: {rev, op, eid, text, rect}) in addition to terminal text; (c) unit test edge cases: no change frames emit nothing; rapid double change; OCR empty/garble must not confirm; include in AV-SHELL-V1-R0 doc; tests ≥8; report real numbers rerun.
-- `T-649` — PARTIAL · 2026-12-20T05:26:26Z — VIEW-PATCH-FIX (P2): fix av_shell_view delta replay contract — replay_delta must accept full render_screen output with view banner (or viewer strips/adapts banner explicitly); turn T-647 4 OK/2 FAIL/8 ERROR → green; drop WIP; small clean write; doc update
-- `T-648` — PARTIAL · 2026-12-20T05:23:03Z — SHELL-SEQUENCE (P1): multi-step task semantics on own window — deterministic planner clicks Next→Next→Finish with observe/verify each step; + failure injection (busy button) showing UNKNOWN/re-observe/recover not blind retry; receipts; tests.
-- `T-647` — PARTIAL · 2026-12-20T05:20:44Z — AGENT-VIEW-R0 (P2): agent-facing text console UX — viewer over shell events (snapshot at rev, delta-only changed lines, compact brief), command vocabulary design, measured sizes; docs AV-AGENT-VIEW-R0.md + tools/av_shell_view.py + tests.
-- `T-646` — PASS · 2026-12-20T05:17:36Z — SHELL-V1 (P0): one coherent own-window shell demo CLI (tools/av_shell_v1.py) — DXGI ROI capture → diff → changed-ROI OCR → persistent eid state → terminal view/delta/brief → guarded real click → verify CONFIRMED; live terminal deltas for agent view.
-- `T-642` — PASS · 2026-12-20T05:13:31Z — P2 code: tools/av_shell_pilot.py negative tile coordinates quirk for tuples — T-639 dropped wholly-outside negative tuple rather than clipping; add safe _clip for tuple path equivalent to dict path if visible extent exists, or document rationale; add tests; no live capture
-- `T-641` — PARTIAL · 2026-12-20T05:12:50Z — P2 code: wire live legacy path of tools/av_shell_action.py to new run_action_loop with default PilotAdapters (real capture/click/ocr/clock/window adapters) — keep old legacy fallback flag; require explicit opt-in env HARNESS_AV_ACTION_LOOP=1; offline fake tests only, no live OS input by executor; honest PARTIAL if untestable
-- `T-643` — PASS · 2026-12-20T05:12:45Z — P2 research: tools/av_shell_attention.py target_score punctuation quirk — normalize dictionary entries punctuation too or document; tests + docs; no live runs
-- `T-639` — PASS · 2026-12-20T05:10:40Z — P2 code: fix tile_rects negative coordinate quirk in tools/av_shell_pilot.py discovered by T-633 — normalize negative tile origin clamp and recompute width/height so rect stays inside frame; add regression test in tests/test_av_shell_pilot_contract.py (negative x/y expected clipped rect not original w/h); no live changes
-- `T-640` — PASS · 2026-12-20T05:10:23Z — P2 research: owner-friendly evaluation threats report docs/nexus/AV-SHELL-EVAL-R0.md — compare approaches (screenshot/CUA vs AgentView/UIA vs screen shell text terminal) with evidence only from existing local measurements T-620/T-626/T-628/T-630/T-633, no new live runs; table of what actually measured vs unknown; plain Russian/RU or English practical explanation
-- `T-638` — PASS · 2026-12-20T05:09:34Z — P2 code: refactor tools/av_shell_action.py with injectable adapters (capture_fn, click_fn, clock_fn, ocr_fn) so PILOT-ACTION closed loop can be tested offline end-to-end with fake adapters; keep live default path behavior unchanged; tests + docs
-- `T-636` — PARTIAL · 2026-12-20T05:09:10Z — EXP-ATTENTION (P1): ROI/attention policy on own two-window test — global diff vs target-window mask/ROI — false-change rate from clock/caret decoys, latency/OCR cost; recommend policy for shell.
-- `T-637` — PASS · 2026-12-20T05:05:35Z — DOC-SYNTHESIS-RU (P2 docs): owner-facing plain-RU synthesis of Screen Shell R0 results (own-window pipeline proven end-to-end, exact commands, what remains) + link from status one-pager.
-- `T-635` — PASS · 2026-12-20T05:04:53Z — PILOT-TASK (P0): multi-element own Tk window task — persistent eid across frames, changed/added/gone events, guarded Save click → OCR-verified CONFIRMED; full measured loop (initial scan, changed-frame OCR, action latency).
-- `T-634` — PARTIAL · 2026-12-20T05:04:47Z — P2 research: screen-shell privacy & safety design brief docs/nexus/AV-SHELL-SAFETY-R0.md — what live screen capture would see (passwords/notifications), redaction/minimization strategy, owner gates, never capture secrets, temp-only test windows now; qf-hold respect; no code
+- `T-317` — PASS · 2026-12-17T21:16:20Z — QF living-organism gates: E1/E2/E6/E3 cheap refutations with kill criteria
+- `T-152` — PASS · 2026-12-16T18:31:10Z — Future: реализовать plan/todo-чеклист и полосу активности в herness (чат + board-планы; P0/P1/P2); требует решения владельца по D-38
+- `T-140` — PASS · 2026-12-16T18:01:19Z — D-92/M7/M32: GAS/GOS verified bridge P1 — read-only owner-signed capability → manifest/health/cell-forge artifact/deed; не доверять открытому /auth
+- `T-138` — PASS · 2026-12-16T17:48:50Z — D-92: криптография и ключевая иерархия herness — at-rest AEAD, key broker, per-project DEK, делегирование subkey, PQ hybrid, замеры; без «невозможно сломать»
+- `T-144` — PASS · 2026-12-16T16:53:56Z — D-92/M7/M32: VecDHT — подтвердить R2 (cargo test workspace), зафиксировать v1 readiness/остаток; R3/R4 контракт discovery с herness.provider; обновить parts README/пины
+- `T-143` — PASS · 2026-12-16T16:48:56Z — D-92/M7: GAS/GOS compatibility kit — black-box fixtures provider↔GAS/GOS, COMPATIBILITY-GAS.md, issue/PR drafts, pinned commits; без копирования кода
+- `T-142` — PASS · 2026-12-16T16:30:39Z — D-92/M32: law→software bridge R3/R4 pilot — одна ячейка-гражданин с law stack; nomos/lexspec + norms_pipeline/bridge_contract; policy bundle; fail-closed; generated read-only bridge + tests
+- `T-141` — PASS · 2026-12-16T16:17:14Z — D-92/M7/M32: herness.provider.v1 v0 — law-aware API provider для ячейки-гражданина (одна единица); manifest/health/cells/law/policy.evaluate/bridges.check; reuse nomos/lexspec; координация с GAS/GOS
+- `T-235` — PASS · 2026-12-16T15:41:51Z — D-92/M28: recovery core — остаток после T-105..108,117..123: owner break-glass, watchdog, минимальный rescue-агент, R1–R10 E2E; без self-mod
+- `T-240` — PASS · 2026-12-16T15:32:27Z — D-92/M31: self-extension MVP spec — owner-gated UI+harness change, capability/flow, tests/rollback, recovery prerequisites (no code)
+- `T-137` — PASS · 2026-12-16T15:23:05Z — D-92: научный отбор технологий — матрица компонентов/языков, prereg-эксперименты, PoC и ADR; Python/Rust — только гипотезы
 
 ## Stuck-guard
 
-- —
+- `T-668` · 2026-12-21T01:50:02Z · FAIL / submit-error: 3 одинаковых исходов FAIL с одинаковым измерением 'submit-error': нового числа нет
+  - вопрос: `Q-0067`; Цикл остановлен: три одинаковых исхода/измерения не дают нового сигнала.
+- `T-668` · 2026-12-21T01:50:27Z · FAIL / submit-error: 3 одинаковых исходов FAIL с одинаковым измерением 'submit-error': нового числа нет
+  - вопрос: `Q-0068`; Цикл остановлен: три одинаковых исхода/измерения не дают нового сигнала.
