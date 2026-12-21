@@ -798,6 +798,7 @@ enum RightPanel {
     Usage,
     Spawn,
     Autopool,
+    Questions,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -994,6 +995,9 @@ pub struct HerenessApp {
     history_last_poll: Instant,
     /// T-161: poll owner answers from lab/ask-user/cards.jsonl (live/history refresh).
     ask_last_poll: Instant,
+    /// Owner inbox «Вопросы»: глобальная проекция cards.jsonl (карточки без live-run).
+    questions_cards: Vec<herness_ui::ask_user::AskCard>,
+    questions_last_poll: Instant,
     /// D-67: одна авто-перепроверка готовности при transient-ошибке.
     auto_recheck_done: bool,
     /// D-67: warm prestart уже запускался при готовой комнате.
@@ -1322,6 +1326,7 @@ impl HerenessApp {
             "modules" => Some(RightPanel::Modules),
             "spawn" => Some(RightPanel::Spawn),
             "autopool" => Some(RightPanel::Autopool),
+            "questions" => Some(RightPanel::Questions),
                 _ => {
                     if store.state.settings.usage == "detailed" {
                         Some(RightPanel::Usage)
@@ -1377,6 +1382,8 @@ impl HerenessApp {
     history_mtime: None,
             history_last_poll: Instant::now(),
             ask_last_poll: Instant::now(),
+            questions_cards: Vec::new(),
+            questions_last_poll: Instant::now(),
             auto_recheck_done: false,
             warm_prestart_started: false,
             pending_logged: false,
@@ -8530,6 +8537,10 @@ impl eframe::App for HerenessApp {
             self.ask_last_poll = Instant::now();
             self.refresh_ask_answers();
         }
+        if self.questions_last_poll.elapsed() >= Duration::from_millis(1500) {
+            self.questions_last_poll = Instant::now();
+            self.questions_cards = herness_ui::ask_user::store_cards(&self.root);
+        }
         if self.has_open_ask_cards() {
             ctx.request_repaint_after(Duration::from_millis(250));
         }
@@ -9096,6 +9107,7 @@ impl eframe::App for HerenessApp {
         RightPanel::Spawn => self.spawn_panel_ui(ui),
         RightPanel::Usage => self.ui_usage_panel(ui),
         RightPanel::Autopool => self.ui_autopool_panel(ui),
+        RightPanel::Questions => self.ui_questions_panel(ui),
                         });
                 });
             zone_vline(ui, right_panel.response.rect, right_panel.response.rect.left() + 0.5, theme::BORDER_STRONG);
@@ -9513,6 +9525,41 @@ impl HerenessApp {
     }
 
     /// Панель «Расход» (task-26, METRICS.md): detailed-шкалы, контекст-бар 80/95, сумма сессии.
+    /// Owner inbox «Вопросы»: все открытые ask_user-карточки из
+    /// lab/ask-user/cards.jsonl, включая не привязанные к live-run.
+    /// Ответы — тот же owner-only контур (submit_answer → cards.jsonl).
+    fn ui_questions_panel(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let open = self.questions_cards.iter().filter(|c| c.state == "open").count();
+            ui.label(
+                RichText::new(format!("Вопросы · открыто: {open}"))
+                    .size(herness_ui::typography::px(16.0))
+                    .strong(),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if herness_ui::a11y::name_button(ui.button("×"), "Закрыть панель").clicked() {
+                    self.right_panel = None;
+                }
+            });
+        });
+        ui.separator();
+        let cards = self.questions_cards.clone();
+        if cards.iter().all(|c| c.state != "open") {
+            ui.label(
+                RichText::new("Открытых вопросов нет. Карточки сюда попадают из ask_user-вызовов агентов.")
+                    .color(DIM)
+                    .size(herness_ui::typography::px(13.0)),
+            );
+            return;
+        }
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ask_cards_block(ui, &cards);
+            });
+    }
+
     fn ui_usage_panel(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
@@ -9810,6 +9857,13 @@ impl HerenessApp {
                 }
                 if header_action_chip(ui, "Автопул", self.right_panel == Some(RightPanel::Autopool)).clicked() {
                     self.right_panel = if self.right_panel == Some(RightPanel::Autopool) { None } else { Some(RightPanel::Autopool) };
+                }
+                {
+                    let open_q = self.questions_cards.iter().filter(|c| c.state == "open").count();
+                    let label = if open_q > 0 { format!("Вопросы ·{open_q}") } else { "Вопросы".to_string() };
+                    if header_action_chip(ui, &label, self.right_panel == Some(RightPanel::Questions)).clicked() {
+                        self.right_panel = if self.right_panel == Some(RightPanel::Questions) { None } else { Some(RightPanel::Questions) };
+                    }
                 }
             });
         });

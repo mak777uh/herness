@@ -23,6 +23,17 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026 (2), панель «Вопросы» + S5-фиксы lead_cycle.**
+> `RightPanel::Questions` — глобальный owner inbox ask_user-карточек
+> (`ask_user::store_cards` сворачивает cards.jsonl; чип «Вопросы ·N» в
+> шапке, dev-hook `HERNESS_UI_OPEN_PANEL=questions`). Раньше карточки без
+> live-run были невидимы владельцу. Плюс: `executor_autodispatch` —
+> autopool timeouts 30s→8s и флаг `claimed`, `lead_cycle` timeout 30s→60s
+> и пометка «автопул claim» в check. Скриншоты панели: `lab/tasks/T-351-evidence/`
+> (questions-panel-1280x720.png + autopool-panel-*). Автономный вопрос
+> владельцу создан: `qcard-d18e235ee200e490` (следующий блок работ).
+> cargo test --lib 242/242.
+
 > **Обновление 21.12.2026, T-351 AUTOPPOOL закрыт (S1–S4) + R20-базлайн T-157/W03/W18.**
 > T-351 (автопул задач): S1/S2 read-model и eligibility (`34c9a446`,
 > `f3454957` — бейджи Авто/паспорт на карточках очереди), S3 claim-контур

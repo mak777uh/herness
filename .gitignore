@@ -125,3 +125,6 @@ core/file_write.py
 lab/demo/cdp_*_final.png
 lab/demo/ref_horse.jpg
 *.safetensors
+
+# T-160 ask_user runtime store (owner Q&A, live append-only)
+lab/ask-user/

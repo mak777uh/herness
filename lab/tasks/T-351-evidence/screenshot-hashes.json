@@ -14,5 +14,10 @@
   "autopool-panel-900x700.png": {
     "size": 328003,
     "sha256": "60006e27ea06df10ab64e522bfc51b3242e1cd865e16ff73e23667db9724e12f"
-  }
+  },
+  "questions-panel-1280x720.png": {
+    "size": 618830,
+    "sha256": "cc26c2c962010b1ffdb31386122a52c94103d65c687bcc08e11972a024a6b995"
+  },
+  "note": "questions-panel: RightPanel::Questions owner inbox (qcard-d18e235ee200e490 visible)"
 }

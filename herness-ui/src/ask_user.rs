@@ -158,6 +158,28 @@ pub fn answer_events(root: &Path) -> Vec<Value> {
         .collect()
 }
 
+/// Свернуть все события `lab/ask-user/cards.jsonl` в текущее состояние карточек:
+/// `card` → upsert, `answer`/`expire` → apply. Глобальная проекция для панелей,
+/// где карточка не привязана к live-run ячейке (owner inbox «Вопросы»).
+pub fn store_cards(root: &Path) -> Vec<AskCard> {
+    let mut cards: Vec<AskCard> = Vec::new();
+    for event in read_store_events(root) {
+        match event.get("type").and_then(|v| v.as_str()) {
+            Some("card") => {
+                if let Some(raw) = event.get("card") {
+                    if let Ok(card) = serde_json::from_value::<AskCard>(raw.clone()) {
+                        upsert_card(&mut cards, card);
+                    }
+                }
+            }
+            _ => {
+                apply_answer_events(&mut cards, std::slice::from_ref(&event));
+            }
+        }
+    }
+    cards
+}
+
 /// T-161: apply all store answer events to a live/history projection.
 /// Returns true when a card actually changed (so UI can refresh immediately).
 pub fn apply_answer_events(cards: &mut Vec<AskCard>, events: &[Value]) -> bool {
@@ -473,6 +495,48 @@ mod tests {
         assert_eq!(events.len(), 1, "invalid line skipped; answer event parsed");
         assert!(!apply_answer_events(&mut cards, &events), "unknown card must not break current card");
         assert_eq!(cards[0].state, "open");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn store_cards_folds_card_answer_and_expire_events() {
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos()).unwrap_or(0);
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target")
+            .join(format!("ask-store-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(root.join("lab/ask-user")).unwrap();
+        let card1 = AskCard {
+            card_id: "qcard-s1".into(), call_id: "ask-s1".into(), state: "open".into(),
+            questions: vec![AskQuestion { id: "q1".into(), prompt: "Q1?".into(),
+                options: vec![AskOption { label: "A".into(), ..Default::default() }],
+                allow_custom: true, ..Default::default() }],
+            ..Default::default()
+        };
+        let card2 = AskCard {
+            card_id: "qcard-s2".into(), call_id: "ask-s2".into(), state: "open".into(),
+            questions: vec![AskQuestion { id: "q1".into(), prompt: "Q2?".into(),
+                options: vec![AskOption { label: "B".into(), ..Default::default() }],
+                allow_custom: true, ..Default::default() }],
+            ..Default::default()
+        };
+        let events = serde_json::json!([
+            {"type":"card","card":card1},
+            {"type":"card","card":card2},
+            {"type":"answer","card_id":"qcard-s1","state":"answered",
+             "answers":[{"id":"q1","selected":["A"],"custom":"","skipped":false}]},
+            {"type":"expire","card_id":"qcard-s2"},
+            {"type":"noise","card_id":"qcard-s1"}
+        ]);
+        let text = events.as_array().unwrap().iter()
+            .map(|v| v.to_string()).collect::<Vec<_>>().join("\n") + "\n";
+        std::fs::write(root.join("lab/ask-user/cards.jsonl"), text).unwrap();
+        let cards = store_cards(&root);
+        assert_eq!(cards.len(), 2);
+        let s1 = cards.iter().find(|c| c.card_id == "qcard-s1").unwrap();
+        let s2 = cards.iter().find(|c| c.card_id == "qcard-s2").unwrap();
+        assert_eq!(s1.state, "answered");
+        assert_eq!(s1.answers[0].selected, vec!["A".to_string()]);
+        assert_eq!(s2.state, "expired");
         let _ = std::fs::remove_dir_all(&root);
     }
 }
