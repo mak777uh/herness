@@ -304,7 +304,19 @@ pub fn reorder_queued(
     for task in &mut file.tasks {
         if task.state == TaskState::Queued {
             if let Some(replacement) = next.next() {
+                // Reorder permutes task identity across the fixed queued
+                // slots: per-slot fields stay with the slot (autopool binds
+                // worker=slot-N to the queue position, and note/updated_at
+                // describe the slot's last touch). Only id/goal_id/title/
+                // state move with the task; overwriting the whole object
+                // would strip the worker the autopool set on that slot.
+                let worker = task.worker.take();
+                let note = std::mem::take(&mut task.note);
+                let updated_at = std::mem::take(&mut task.updated_at);
                 *task = replacement;
+                task.worker = worker;
+                task.note = note;
+                task.updated_at = updated_at;
             }
         }
     }
@@ -628,6 +640,36 @@ mod tests {
         assert_eq!(ids, vec!["run", "q3", "wait", "q1", "done", "q2", "block"]);
         assert!(reorder_queued(&mut f, "run", 0).is_err());
         assert_eq!(reorder_queued(&mut f, "q3", 0).unwrap().2, false);
+    }
+
+    #[test]
+    fn reorder_keeps_slot_worker_note_and_updated_at() {
+        // Autopool/external writers bind worker=slot-N (and slot note /
+        // updated_at) to the queued POSITION, not to the task id. Reorder
+        // must permute task identity only — the slot fields survive.
+        let mut f = file(vec![
+            task("q1", "g-root", TaskState::Queued),
+            task("q2", "g-root", TaskState::Queued),
+            task("q3", "g-root", TaskState::Queued),
+        ]);
+        f.tasks[1].worker = Some("slot-1".to_string());
+        f.tasks[1].note = "slot note".to_string();
+        f.tasks[1].updated_at = "2026-12-20T01:02:03Z".to_string();
+        f.tasks[2].worker = Some("slot-2".to_string());
+        reorder_queued(&mut f, "q3", 0).unwrap();
+        let ids: Vec<&str> = f.tasks.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(ids, vec!["q3", "q1", "q2"]);
+        // slot 0 now holds q3 with slot 0's original (empty) fields
+        assert_eq!(f.tasks[0].id, "q3");
+        assert_eq!(f.tasks[0].worker, None);
+        // middle slot kept its worker/note/updated_at under the new id q1
+        assert_eq!(f.tasks[1].id, "q1");
+        assert_eq!(f.tasks[1].worker.as_deref(), Some("slot-1"));
+        assert_eq!(f.tasks[1].note, "slot note");
+        assert_eq!(f.tasks[1].updated_at, "2026-12-20T01:02:03Z");
+        // last slot kept slot-2 worker under the new id q2
+        assert_eq!(f.tasks[2].id, "q2");
+        assert_eq!(f.tasks[2].worker.as_deref(), Some("slot-2"));
     }
 
     #[test]
