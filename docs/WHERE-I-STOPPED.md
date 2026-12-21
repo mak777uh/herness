@@ -23,6 +23,18 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026 (3), UI-фурк reconciled + deploy.**
+> Обнаружено расхождение двух UI-контуров: deploy собирается из
+> `C:I\herness-ui-rs` (DEPLOY-POLICY.md), а autopool/questions
+> работа ушла в monorepo `herness-ui/`. Выполнен 3-way merge
+> (base = консолидация `2358a31a`): rs src = union обеих веток
+> (autopool S1–S4, Questions inbox, T-524..T-548, T-603 decoder).
+> Коммиты: rs `a39a33be` (master), monorepo `6452ac23` (main);
+> src-деревья идентичны. Release exe задеплоен владельцу
+> (`deploy_ui_owner.ps1 -SkipBuild`, sha `588220AA…`, GUI не
+> перезапускался — подхватится при следующем открытии). Тесты:
+> 249/249 lib в обоих деревьях; для gnu-release нужен writable TMP.
+
 > **Обновление 21.12.2026 (2), панель «Вопросы» + S5-фиксы lead_cycle.**
 > `RightPanel::Questions` — глобальный owner inbox ask_user-карточек
 > (`ask_user::store_cards` сворачивает cards.jsonl; чип «Вопросы ·N» в
