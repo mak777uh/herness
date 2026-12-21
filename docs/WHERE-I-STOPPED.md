@@ -23,6 +23,16 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026 (5), autopool audit #3/#4/#9 + alerts + deploy.**
+> Subagent-фиксы: reorder_queued хранит worker/note/updated_at на слоте
+> (worker=slot-N не слетает при drag); Slot.enabled (default true) в Rust
+> и Python-зеркале, refusal «слот выключен»; reconcile отдаёт
+> skipped_tasks [{task_id,run_id,reason}]. app.rs: away_alert_scan —
+> flash+notify на новые question/autopool события (primed, без спама).
+> rs `8dacd8b0`, monorepo `8cd39e3d`; exe `91B109F2…` deployed.
+> Audit daily-driver: топ-gap — у владельца нет UI-создания queue-задач
+> (в работе у сабагента); autopool run status виден только в Autopool-панели.
+
 > **Обновление 21.12.2026 (4), away-digest + autopool audit-фиксы.**
 > Панель «Вопросы» получила секцию «Пока вас не было»: read-only дайджест
 > goalmap/queue/cards/autopool-run с `last_seen` (`away-seen.json`), кнопка
