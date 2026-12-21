@@ -48,3 +48,6 @@
 {"at": "2026-12-20T04:31:23Z", "event": "busy", "executor": "executor-ui", "task_id": null}
 {"at": "2026-12-20T04:31:23Z", "event": "busy", "executor": "executor-research", "task_id": null}
 {"at": "2026-12-21T01:49:25Z", "event": "autopool_claimed", "slot_id": "slot-1", "task_id": "tq-20261221-001", "board_task_id": "T-668", "lease_until": "2026-12-21T02:49:25Z", "needs_lead_route": true, "note": "queue-задача claimed автопулом; board_task_id ждёт исполнителя (subagent_pulse/task_loop); паспорт — data/taskpassports.json"}
+{"at": "2026-12-21T01:59:07Z", "event": "no_eligible_task", "executor": "executor-code", "task_id": null}
+{"at": "2026-12-21T01:59:07Z", "event": "no_eligible_task", "executor": "executor-ui", "task_id": null}
+{"at": "2026-12-21T01:59:07Z", "event": "no_eligible_task", "executor": "executor-research", "task_id": null}

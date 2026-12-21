@@ -71,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
     p_fin.add_argument("--state", required=True, choices=["done", "blocked"])
     p_fin.add_argument("--note", default="")
 
+    p_rec = sub.add_parser("reconcile",
+                           help="закрыть активные run'ы по терминальному статусу board-задачи")
+    p_rec.add_argument("--board", default=str(ROOT / "lab" / "tasks" / "board.json"))
+
     args = parser.parse_args(argv)
     data_dir = Path(args.data) if args.data else default_data_dir()
 
@@ -131,6 +135,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"FINISHED {args.task} -> {args.state}")
             if args.json:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.cmd == "reconcile":
+            res = autopool.reconcile(data_dir, Path(args.board))
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                for row in res["finished"]:
+                    print(f"RECONCILED {row['task_id']} -> {row['state']} "
+                          f"(board {row['board_task_id']} = {row['board_status']})")
+                if not res["finished"]:
+                    print(f"RECONCILE: активных к закрытию нет "
+                          f"(still={res['still_active']}, skipped={res['skipped']})")
             return 0
     except autopool.AutopoolError as err:
         print(f"FAIL: {err}", file=sys.stderr)

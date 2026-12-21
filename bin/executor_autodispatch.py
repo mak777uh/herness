@@ -21,7 +21,28 @@ def run_pulse(args=("--all", "--json")):
     except json.JSONDecodeError:
         print("pulse returned non-JSON output", file=sys.stderr); return None
 
+def run_autopool(*args):
+    """T-351: reconcile завершённых run'ов и pulse свободных слотов автопула.
+    Не роняет dispatch при ошибке — автопул best-effort поверх основного контура."""
+    try:
+        rec = subprocess.run([PY, str(ROOT/"bin/autopool.py"), "reconcile"],
+                             cwd=ROOT, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=30)
+        pulse = subprocess.run([PY, str(ROOT/"bin/autopool.py"), "pulse"],
+                               cwd=ROOT, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=30)
+        return {
+            "reconcile_rc": rec.returncode,
+            "reconcile": (rec.stdout or rec.stderr).strip()[-300:],
+            "pulse_rc": pulse.returncode,
+            "pulse": (pulse.stdout or pulse.stderr).strip()[-300:],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"error": str(exc)[:200]}
+
+
 def main():
+    autopool = run_autopool()
     result = run_pulse()
     if result is None: return 1
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -38,7 +59,7 @@ def main():
     with OUTBOX.open("a", encoding="utf-8") as fh:
         for r in pending: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     assigned = [r for r in rows if r.get("assigned") and not r.get("duplicate")]
-    print(json.dumps({"at": now, "pulse": {k: result.get(k) for k in ("assigned","reason") if k in result}, "assigned": [{"executor": r.get("executor"), "task_id": r.get("task_id"), "assignment_id": r.get("assignment_id")} for r in assigned], "note": "lead must send_message(executor, prompt) for each assigned row; outbox appended"}, ensure_ascii=False))
+    print(json.dumps({"at": now, "autopool": autopool, "pulse": {k: result.get(k) for k in ("assigned","reason") if k in result}, "assigned": [{"executor": r.get("executor"), "task_id": r.get("task_id"), "assignment_id": r.get("assignment_id")} for r in assigned], "note": "lead must send_message(executor, prompt) for each assigned row; outbox appended"}, ensure_ascii=False))
     return 0
 
 if __name__ == "__main__": raise SystemExit(main())

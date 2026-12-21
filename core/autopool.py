@@ -530,3 +530,64 @@ def status(data_dir: Path) -> dict:
             ),
         })
     return {"runs": rows, "revision": runs.get("revision")}
+
+
+# ---------------------------------------------------------------------------
+# reconcile: mirror accepted board outcomes into active autopool runs.
+# ---------------------------------------------------------------------------
+
+# board status -> queue finish state. Only terminal-positive outcomes close a
+# run as done; explicit rejection closes it as blocked. Everything else
+# (submitted/verified/needs_revision/open/claimed/running) keeps the run
+# active — the executor contour is still working.
+_BOARD_DONE = {"accepted", "done"}
+_BOARD_BLOCKED = {"rejected"}
+
+
+def _board_statuses(board_path: Path) -> dict:
+    """{task_id: status} from lab/tasks/board.json (read-only, tolerant)."""
+    try:
+        data = load_json(Path(board_path))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out = {}
+    for task in data.get("tasks") or []:
+        tid = task.get("id")
+        if tid:
+            out[tid] = task.get("status")
+    return out
+
+
+def reconcile(data_dir: Path, board_path: Path, now: str | None = None) -> dict:
+    """Close active autopool runs whose linked board task reached a terminal
+    state. Returns {"finished": [...], "still_active": n, "skipped": n}.
+
+    `done` is only written for board statuses accepted/done — i.e. AFTER the
+    T-347 staged contour accepted the work, same contract as `finish()`.
+    """
+    data_dir = Path(data_dir)
+    stamp = utc_now() if now is None else now
+    runs = load_runs(data_dir)
+    statuses = _board_statuses(board_path)
+    finished, still, skipped = [], 0, 0
+    for run in runs.get("runs") or []:
+        if run.get("stage") not in ("claimed", "running"):
+            continue
+        board_id = run.get("board_task_id")
+        status = statuses.get(board_id) if board_id else None
+        if status in _BOARD_DONE:
+            res = finish(data_dir, run["task_id"], "done",
+                         note=f"reconcile: board {board_id} = {status}", now=stamp)
+            finished.append({"task_id": run["task_id"], "state": "done",
+                             "board_task_id": board_id, "board_status": status})
+        elif status in _BOARD_BLOCKED:
+            res = finish(data_dir, run["task_id"], "blocked",
+                         note=f"reconcile: board {board_id} = {status}", now=stamp)
+            finished.append({"task_id": run["task_id"], "state": "blocked",
+                             "board_task_id": board_id, "board_status": status})
+        elif status is None:
+            skipped += 1  # board task missing/unreadable — keep run, do not guess
+        else:
+            still += 1
+    return {"finished": finished, "still_active": still, "skipped": skipped,
+            "at": stamp}

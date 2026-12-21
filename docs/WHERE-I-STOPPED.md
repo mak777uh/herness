@@ -23,6 +23,27 @@
 > MANIFEST.json. Порог мерки 0.90 — предрегистрация, ослабление только ADR.
 > Очередь: после №16 ADMIT-R1 (или раньше по решению владельца).
 
+> **Обновление 21.12.2026, T-351 AUTOPPOOL закрыт (S1–S4) + R20-базлайн T-157/W03/W18.**
+> T-351 (автопул задач): S1/S2 read-model и eligibility (`34c9a446`,
+> `f3454957` — бейджи Авто/паспорт на карточках очереди), S3 claim-контур
+> (`34207c4b` — `core/autopool.py` + `bin/autopool.py` + `bin/task_add.py`,
+> canonical intake, owner decisions; `c76c1903` executor-outbox bridge;
+> `1402daf7` `--no-outbox` dry-run), живой E2E `99818b89`
+> (tq-20261221-001 → board T-668 accepted), S4-UI `6f653029` — панель
+> «Автопул» (`herness-ui/src/app/autopool_panel.rs`, RightPanel::Autopool):
+> редактор scope слотов, три-стейт «Авто», поля паспорта; запись через
+> atomic API, revisions append-only, readiness fail-closed; D-63 — автопул
+> не запускает агентов. Попутно: R20 successor baseline для T-403 loopmod
+> egress (`9d21c5f2`, W03/W18, гейты зелёные); a11y t176 —
+> `textures_delta.clear` в modal_frame (`2544d0f9`), herness-ui lib 242/242;
+> аудит F-AUD-3/4/5 верифицирован — `docs/audit-triages/AUDIT-VERIFY-F-AUD-345-20261221.md`
+> (F-AUD-3 rejected, F-AUD-4 partial, F-AUD-5 rejected), E-0215/E-0216
+> preregs привязаны в реестр (`d1206611`). Очередь: все плановые задачи
+> выполнены; единственный известный долг — UI evidence/скриншоты новой
+> панели (ui_impact=yes требует скриншоты по T-377 при PASS board-задачи).
+> RECONCILE: `git rev-parse HEAD` может дрейфовать — на момент записи
+> `6f653029`; проверки перед продолжением — §4 SELF-TOOLING.
+
 > **Закрытие 06.12.2026, CLAIM-REPLAY-R1 (E-0126 → closed, claim C-0391;
 > successor E-0127/E-0128 → closed).** Волна D №15 — третий срез «честной
 > семантики»: опора DONE с токена на цитату. Baseline e5c3f06: claim_anchor =

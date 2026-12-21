@@ -242,6 +242,91 @@ def main() -> int:
                                 {"id": "slot-1", "scope": "global"})
         check("skeleton passport → not eligible", not res["eligible"])
 
+    # --- reconcile: board terminal status closes active autopool runs
+    with tempfile.TemporaryDirectory() as td3:
+        root = Path(td3)
+        data = root / "data"
+        data.mkdir()
+        write_json(data / "taskqueue.json", {
+            "revision": 1,
+            "tasks": [
+                {"id": "tq-r1", "title": "rec accepted", "state": "queued",
+                 "priority": 1, "created_at": "2026-12-20T00:00:00Z",
+                 "worker": None, "board_task_id": "T-950"},
+                {"id": "tq-r2", "title": "rec rejected", "state": "queued",
+                 "priority": 1, "created_at": "2026-12-20T00:00:00Z",
+                 "worker": None, "board_task_id": "T-951"},
+                {"id": "tq-r3", "title": "rec in-flight", "state": "queued",
+                 "priority": 1, "created_at": "2026-12-20T00:00:00Z",
+                 "worker": None, "board_task_id": "T-952"},
+                {"id": "tq-r4", "title": "rec no-board", "state": "queued",
+                 "priority": 1, "created_at": "2026-12-20T00:00:00Z",
+                 "worker": None, "board_task_id": None},
+            ],
+        })
+        write_json(data / "autopool.json", {
+            "revision": 1, "slots": [{"id": "slot-1", "scope": "global",
+                                      "enabled": True}],
+            "rules": [], "scope": {"id": "global", "kind": "global"},
+        })
+        write_json(data / "taskpassports.json", {"schema": "herness.taskpassports.r1",
+                                                 "tasks": []})
+        gm = write_json(data / "goalmap.json", {
+            "schema": "herness.goalmap.r1",
+            "projects": {"main": {"title": "p", "revisions": []}},
+        })
+        board_path = root / "board.json"
+        write_json(board_path, {"schema": "herness.tasks.v1",
+                                "updated_at": "2026-12-20T00:00:00Z",
+                                "tasks": [
+                                    {"id": "T-950", "title": "a", "status": "accepted",
+                                     "priority": 1, "created_at": "2026-12-20T00:00:00Z"},
+                                    {"id": "T-951", "title": "b", "status": "rejected",
+                                     "priority": 1, "created_at": "2026-12-20T00:00:00Z"},
+                                    {"id": "T-952", "title": "c", "status": "running",
+                                     "priority": 1, "created_at": "2026-12-20T00:00:00Z"},
+                                ]})
+        # claim all four explicitly (bypass eligibility for reconcile test)
+        now = "2026-12-20T10:00:00Z"
+        for tid in ("tq-r1", "tq-r2", "tq-r3", "tq-r4"):
+            try:
+                res = autopool.claim(data, "slot-1", task_id=tid, now=now)
+                claimed = bool(res.get("claimed"))
+            except autopool.AutopoolError:
+                claimed = False
+            if not claimed:
+                # ineligible — inject run record directly to test reconcile only
+                runs = autopool.load_runs(data)
+                runs["runs"].append({
+                    "run_id": f"run-{tid}", "task_id": tid, "slot_id": "slot-1",
+                    "stage": "claimed", "claimed_at": now,
+                    "lease_until": "2026-12-21T10:00:00Z",
+                    "board_task_id": next(t["board_task_id"] for t in
+                                          json.loads((data / "taskqueue.json")
+                                                     .read_text(encoding="utf-8"))["tasks"]
+                                          if t["id"] == tid),
+                })
+                autopool.atomic_write_json(
+                    data / "autopool-run.json", runs)
+                q = json.loads((data / "taskqueue.json").read_text(encoding="utf-8"))
+                for t in q["tasks"]:
+                    if t["id"] == tid:
+                        t["state"] = "running"; t["worker"] = "slot-1"
+                write_json(data / "taskqueue.json", q)
+        rec = autopool.reconcile(data, board_path, now="2026-12-20T12:00:00Z")
+        states = {r["task_id"]: r["state"] for r in rec["finished"]}
+        check("reconcile accepted→done", states.get("tq-r1") == "done")
+        check("reconcile rejected→blocked", states.get("tq-r2") == "blocked")
+        check("reconcile running→still active",
+              "tq-r3" not in states and rec["still_active"] >= 1)
+        check("reconcile no-board→skipped",
+              "tq-r4" not in states and rec["skipped"] >= 1)
+        queue = json.loads((data / "taskqueue.json").read_text(encoding="utf-8"))
+        qmap = {t["id"]: t for t in queue["tasks"]}
+        check("reconcile queue states",
+              qmap["tq-r1"]["state"] == "done" and qmap["tq-r2"]["state"] == "blocked"
+              and qmap["tq-r3"]["state"] == "running")
+
     failed = [n for n, ok in CASES if not ok]
     for name, ok in CASES:
         print(("PASS " if ok else "FAIL ") + name)

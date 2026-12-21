@@ -1,5 +1,20 @@
 # SELF-TOOLING — след смены 16–18.11.2026
 
+> **Обновление 21.12.2026, T-351 автопул закрыт (S1–S4), очередь пуста.**
+> Детали — в WHERE-I-STOPPED. Read-model + eligibility и UI-бейджи
+> (`34c9a446`, `f3454957`), claim-контур `core/autopool.py` + `bin/autopool.py`
+> + `bin/task_add.py` с executor-outbox и `--no-outbox` dry-run
+> (`34207c4b`, `c76c1903`, `1402daf7`), живой E2E tq-20261221-001 → board
+> T-668 accepted (`99818b89`), UI-панель «Автопул»
+> `herness-ui/src/app/autopool_panel.rs` + RightPanel::Autopool (`6f653029`,
+> cargo lib 242/242). R20 successor baseline T-157/W03/W18 для T-403
+> (`9d21c5f2`, гейты зелёные); a11y t176 `textures_delta.clear`
+> (`2544d0f9`); F-AUD-3/4/5 верифицированы — 2 rejected, 1 partial
+> (`docs/audit-triages/AUDIT-VERIFY-F-AUD-345-20261221.md`). Открыто
+> только одно: UI-скриншоты панели — ui_impact=yes требует их по T-377,
+> когда board-задача заявит PASS. RECONCILE: HEAD herness = `6f653029`
+> (может дрейфовать); §4 ниже — проверки перед продолжением.
+>
 > **Обновление 18.11.2026, Windows-изоляция `/v1/net` — low-IL (H-0010).**
 > `bin/win_lowil.py` запускает `net.py` в restricted-токене с
 > `TokenIntegrityLevel = S-1-16-4096`; job object убивает ребёнка при смерти
