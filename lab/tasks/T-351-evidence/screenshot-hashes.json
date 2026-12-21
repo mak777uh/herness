@@ -1,0 +1,18 @@
+{
+  "task": "T-351 S4-UI autopool panel screenshots (T-377 sizes)",
+  "captured": "2026-12-21",
+  "method": "herness-ui --screenshot --size WxH, HERNESS_UI_OPEN_PANEL=autopool, delay 2500ms",
+  "control": "same command without env -> different sha256 (panel env verified)",
+  "autopool-panel-1280x720.png": {
+    "size": 553139,
+    "sha256": "edc703022d297d8ecb79a2b99912d90415729c5710b601242cdda2461b44b593"
+  },
+  "autopool-panel-1477x1014.png": {
+    "size": 667095,
+    "sha256": "00f35ff7fa2d21bc4508c2923466fc6fae8429fb0c039bd77ef6eaa53b71ad22"
+  },
+  "autopool-panel-900x700.png": {
+    "size": 328003,
+    "sha256": "60006e27ea06df10ab64e522bfc51b3242e1cd865e16ff73e23667db9724e12f"
+  }
+}

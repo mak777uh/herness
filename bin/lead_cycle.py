@@ -416,14 +416,17 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         import subprocess as _sp, json as _js
-        _ap = _sp.run([sys.executable, str(root / "bin" / "executor_autodispatch.py")], cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        _ap = _sp.run([sys.executable, str(root / "bin" / "executor_autodispatch.py")], cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if _ap.returncode == 0:
             _aj = _js.loads(_ap.stdout.strip().splitlines()[-1]) if _ap.stdout.strip() else {}
             _as = _aj.get("assigned", [])
+            _ap_note = ""
+            if (_aj.get("autopool") or {}).get("claimed"):
+                _ap_note = " + автопул claim (см. autopool_claimed в outbox)"
             if _as:
-                checks.append(Check("executor-autodispatch", True, "info", "назначено исполнителям: " + ", ".join(f"{x.get('executor')}->{x.get('task_id')}" for x in _as) + " (lead должен вызвать send_message с prompt из outbox)"))
+                checks.append(Check("executor-autodispatch", True, "info", "назначено исполнителям: " + ", ".join(f"{x.get('executor')}->{x.get('task_id')}" for x in _as) + " (lead должен вызвать send_message с prompt из outbox)" + _ap_note))
             else:
-                checks.append(Check("executor-autodispatch", True, "info", "новых назначений нет (исполнители busy или очередь пуста)"))
+                checks.append(Check("executor-autodispatch", True, "info", "новых назначений нет (исполнители busy или очередь пуста)" + _ap_note))
         else:
             checks.append(Check("executor-autodispatch", False, "warn", "executor_autodispatch rc=" + str(_ap.returncode) + ": " + (_ap.stderr or _ap.stdout)[-200:]))
     except Exception as _exc:

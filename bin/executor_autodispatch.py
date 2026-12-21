@@ -27,15 +27,17 @@ def run_autopool(*args):
     try:
         rec = subprocess.run([PY, str(ROOT/"bin/autopool.py"), "reconcile"],
                              cwd=ROOT, capture_output=True, text=True,
-                             encoding="utf-8", errors="replace", timeout=30)
+                             encoding="utf-8", errors="replace", timeout=8)
         pulse = subprocess.run([PY, str(ROOT/"bin/autopool.py"), "pulse"],
                                cwd=ROOT, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=30)
+                               encoding="utf-8", errors="replace", timeout=8)
+        pulse_out = (pulse.stdout or pulse.stderr).strip()
         return {
             "reconcile_rc": rec.returncode,
             "reconcile": (rec.stdout or rec.stderr).strip()[-300:],
             "pulse_rc": pulse.returncode,
-            "pulse": (pulse.stdout or pulse.stderr).strip()[-300:],
+            "pulse": pulse_out[-300:],
+            "claimed": "CLAIMED" in pulse_out,
         }
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc)[:200]}
