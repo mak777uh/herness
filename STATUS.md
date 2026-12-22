@@ -5,10 +5,10 @@
 Ежедневная фактическая сводка (commit, CI, релизы). Идея, реализованное, план и ограничения — в [README.md](README.md). Историю решений см. также в `docs/` и релизах.
 
 <!-- status-facts:begin -->
-_Автообновление: 21.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
+_Автообновление: 22.12.2026 (UTC). Факты — GitHub; фокус/известные проблемы — ниже, обновляются goal-review._
 
-- **Runtime `main`:** `f13e969` — WHERE-I-STOPPED: блок 21.12 (6) — owner task creation + autopool runs UI
-- **CI gates:** completed/failure · [run](https://github.com/mak777uh/herness/actions/runs/50720896430)
+- **Runtime `main`:** `fafd9f3` — docs: WHERE-I-STOPPED update interface
+- **CI gates:** completed/failure · [run](https://github.com/mak777uh/herness/actions/runs/50814509676)
 - **Full bundle herness:** stable [v0.2.2](https://github.com/mak777uh/herness/releases/tag/v0.2.2) · rolling [daily](https://github.com/mak777uh/herness/releases/tag/daily)
 - **UI herness-ui:** stable [ui-v0.2.7](https://github.com/mak777uh/herness/releases/tag/ui-v0.2.7) · rolling [ui-daily](https://github.com/mak777uh/herness/releases/tag/ui-daily)
 <!-- status-facts:end -->
