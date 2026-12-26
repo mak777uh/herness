@@ -187,7 +187,18 @@ New-Item -ItemType Directory -Force runs/computer-control | Out-Null
 python -B tools/computer_control_windows_probe.py --out runs/computer-control/windows-preflight.json
 ```
 
-Он намеренно не выполняет действия с окнами и не сохраняет их заголовки. В отчёт входят:
+Он намеренно не выполняет действия с окнами и не сохраняет их заголовки. **Критически важная проверка GUID:** Herness collector и preflight обязаны использовать один и тот же canonical Windows UI Automation SDK pair:
+- CLSID CUIAutomation: `{FF48DBA4-60EF-4201-AA87-54103EEF594E}`;
+- IID IUIAutomation: `{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}`.
+
+Сравни constants в `core/agent_view_win.py` и `tools/computer_control_windows_probe.py`. При расхождении не меняй реестр Windows — сначала проверь GUID в коде и unit test `tests.test_agent_view_win`.
+
+Transcript статусы имеют точный смысл:
+- `UNAVAILABLE / UIA_UNAVAILABLE` — COM activation/provider действительно не сработали; смотри HRESULT;
+- `CAPTURED_NOT_IMPLEMENTED / VERIFY_CONTRACT_PENDING` — COM объект создан, но CacheRequest/FindAll traversal не реализован; это не COM failure и не PASS;
+- `VERIFIED` — только когда snapshot и все preregistered checks действительно подтверждены.
+
+В отчёт входят:
 - версия Windows и архитектура процесса;
 - наличие интерактивного рабочего стола;
 - доступность input desktop;
