@@ -93,13 +93,37 @@ python -B bin/hs.py refs search "MSAA IAccessible OCR Tesseract"
 
 Правило доставки: изменения в `main` допускаются автоматически после проверок и review diff; предпочтительный путь — ветка + PR + merge. Но `AGENTS.md` обязателен: `python -B bin/hs.py gates` должен быть зелёным до публикации; gate не ослаблять. Не пушь экспериментальные результаты, личные данные, скриншоты рабочего стола владельца или временные зависимости.
 
+## Автоматический первый прогон (предпочтительно для слабого агента)
+
+В репозитории есть исполнитель `tools/computer_control_bench.ps1`. Он выполняет фиксированную последовательность команд, сохраняет каждый stdout/stderr в отдельный лог и создаёт `report.json` + `progress.md`. Он намеренно **не устанавливает пакеты, не меняет код, не отправляет ввод и не делает commit/push**.
+
+Сначала read-only этап:
+
+```powershell
+pwsh -NoProfile -File tools/computer_control_bench.ps1
+```
+
+Затем, когда проверена отдельная интерактивная тестовая Windows-сессия:
+
+```powershell
+pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtures
+```
+
+И только после устранения найденных ошибок, когда baseline и diff понятны:
+
+```powershell
+pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtures -RunFullGates
+```
+
+Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. `--RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
+
 ## Шаг 2. Проверить локальный Herness без установки альтернатив
 
 Сначала проверь только то, что уже есть:
 
 ```powershell
 python --version
-python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture -v
+python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture tests.test_computer_control_bench_runner -v
 python -B bin/test_manifest.py --check
 ```
 
