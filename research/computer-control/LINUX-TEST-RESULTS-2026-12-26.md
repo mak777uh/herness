@@ -133,7 +133,7 @@ These sources and static contracts were inspected through GitHub. They were **no
 
 The test manifest on the branch now includes 166 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
 
-No changes were made to `main`. No safety gate was disabled or weakened.
+PR #7 was merged into `main` on 2026-12-26 under the repository owner's explicit instruction to publish without waiting for the aggregate gate. The gate definitions and thresholds were not disabled or weakened. The focused computer-control Linux/Windows jobs passed on the code-bearing PR head, while unrelated repository-wide jobs (Rust, Lean, manifest/claims checks) remained failing; those failures are still visible and must be addressed separately.
 
 ## 6. Repository CI baseline observed
 
