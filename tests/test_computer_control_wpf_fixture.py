@@ -43,6 +43,7 @@ class WpfFixtureSourceTests(unittest.TestCase):
         readme = (FIXTURE / "README.md").read_text(encoding="utf-8")
         self.assertIn("<local:OpaqueDrawingSurface", xaml)
         self.assertIn("OCR-ONLY REGION 42", code)
+        self.assertIn("РУССКИЙ ТЕКСТ 42", code)
         self.assertNotIn("OnCreateAutomationPeer", code)
         self.assertIn("no custom AutomationPeer", readme)
 
