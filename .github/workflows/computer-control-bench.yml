@@ -1,0 +1,131 @@
+name: computer-control-bench
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "core/computer_control.py"
+      - "core/cdp_perception.py"
+      - "core/windows_ocr.py"
+      - "bin/computer_control_mcp.py"
+      - "tools/computer_control_*"
+      - "fixtures/computer-control/**"
+      - "tests/test_computer_control_*"
+      - "tests/test_cdp_perception_security.py"
+      - "tests/test_windows_ocr.py"
+      - "tests/test-manifest.json"
+      - ".github/workflows/computer-control-bench.yml"
+  push:
+    branches: [main]
+    paths:
+      - "core/computer_control.py"
+      - "core/cdp_perception.py"
+      - "core/windows_ocr.py"
+      - "bin/computer_control_mcp.py"
+      - "tools/computer_control_*"
+      - "fixtures/computer-control/**"
+      - "tests/test_computer_control_*"
+      - "tests/test_cdp_perception_security.py"
+      - "tests/test_windows_ocr.py"
+      - "tests/test-manifest.json"
+      - ".github/workflows/computer-control-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: computer-control-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-tests:
+    name: portable computer-control tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python syntax
+        run: python -B -m compileall -q core bin tests tools
+      - name: Focused computer-control tests
+        run: >
+          python -B -m unittest
+          tests.test_computer_control_mcp
+          tests.test_computer_control_security
+          tests.test_cdp_perception_security
+          tests.test_windows_ocr
+          tests.test_computer_control_windows_probe
+          tests.test_computer_control_wpf_fixture
+          tests.test_computer_control_winforms_fixture
+          tests.test_computer_control_bench_runner
+          -v
+      - name: Test manifest JSON and focused registrations
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("tests/test-manifest.json").read_text(encoding="utf-8"))
+          paths = {entry["path"] for entry in manifest["python"]}
+          expected = {
+              "tests/test_computer_control_mcp.py",
+              "tests/test_computer_control_security.py",
+              "tests/test_cdp_perception_security.py",
+              "tests/test_windows_ocr.py",
+              "tests/test_computer_control_windows_probe.py",
+              "tests/test_computer_control_wpf_fixture.py",
+              "tests/test_computer_control_winforms_fixture.py",
+              "tests/test_computer_control_bench_runner.py",
+          }
+          missing = sorted(expected - paths)
+          if missing:
+              raise SystemExit("manifest entries missing: " + ", ".join(missing))
+          print(f"manifest JSON valid; {len(expected)} focused suites registered")
+          PY
+
+  windows-fixtures:
+    name: Windows tests and .NET fixture builds
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Python syntax
+        run: python -B -m compileall -q core bin tests tools
+      - name: Focused computer-control tests
+        run: >
+          python -B -m unittest
+          tests.test_computer_control_mcp
+          tests.test_computer_control_security
+          tests.test_cdp_perception_security
+          tests.test_windows_ocr
+          tests.test_computer_control_windows_probe
+          tests.test_computer_control_wpf_fixture
+          tests.test_computer_control_winforms_fixture
+          tests.test_computer_control_bench_runner
+          -v
+      - name: Read-only Windows environment probe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          python -B tools/computer_control_windows_probe.py --out artifacts/windows-preflight.json
+      - name: Restore and build WPF fixture
+        run: |
+          dotnet restore fixtures/computer-control/WpfFixture/WpfFixture.csproj
+          dotnet build fixtures/computer-control/WpfFixture/WpfFixture.csproj -c Release --no-restore
+      - name: Restore and build WinForms fixture
+        run: |
+          dotnet restore fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj
+          dotnet build fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj -c Release --no-restore
+      - name: Upload Windows preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: computer-control-windows-preflight
+          path: artifacts/windows-preflight.json
+          if-no-files-found: warn
