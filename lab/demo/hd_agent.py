@@ -40,13 +40,15 @@ HERE = Path(__file__).resolve().parent
 CMD_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "hd_cmd.jsonl"
 RESP_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "hd_resp.jsonl"
 DONE_FILE = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / "hd_agent_done"
+TOKEN_FILE = Path(sys.argv[1]).with_name("hd_token") if len(sys.argv) > 1 else HERE / "hd_token"
 SRV_PORT = int(os.environ.get("HD_AGENT_PORT", "47831"))
 
 u32 = ctypes.windll.user32
 g32 = ctypes.windll.gdi32
 T0 = time.perf_counter()
 _state = {"pos": 0, "uia": None, "G": None, "root_cache": {},
-          "cdp": {"ws": None, "mid": 0, "port": 9333, "target": None}}
+          "cdp": {"ws": None, "mid": 0, "port": 9333, "target": None},
+          "token": None}
 
 def _uia():
     if _state["uia"] is None:
@@ -435,6 +437,10 @@ def _cdp_ops(cmd):
                 "ms": round((time.perf_counter()-t0)*1000,1)}
 
 def handle(cmd):
+    # token auth (T2.1)
+    if _state.get("token"):
+        if cmd.get("token") != _state["token"]:
+            return {"ok": False, "verdict": "REFUSED", "error": "auth: bad/missing token"}
     op = cmd.get("op")
     if op and op.startswith("cdp"):
         return _cdp_ops(cmd)
@@ -989,6 +995,15 @@ def _serve_conn(conn):
 
 def main():
     RESP_FILE.touch(exist_ok=True)
+    # token auth (T2.1): если есть hd_token — проверяем каждую команду
+    try:
+        _state["token"] = (HERE / "hd_token").read_text(encoding="utf-8").strip() if (HERE / "hd_token").exists() else None
+        # state_dir может отличаться от HERE — проверим рядом с cmd-файлом
+        tf = Path(CMD_FILE).with_name("hd_token")
+        if tf.exists():
+            _state["token"] = tf.read_text(encoding="utf-8").strip()
+    except Exception:
+        _state["token"] = None
     _uia()  # прогрев COM/UIA до цикла
     srv = None
     bound_port = None

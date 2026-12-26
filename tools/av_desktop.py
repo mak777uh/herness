@@ -110,6 +110,9 @@ def spawn_worker(state_dir: Path | None = None,
     pyexe = _worker_python()
     state_dir.mkdir(parents=True, exist_ok=True)
     p = _paths(state_dir)
+    import secrets
+    token = secrets.token_hex(32)
+    (state_dir / "hd_token").write_text(token, encoding="utf-8")
     for f in (p["cmd"], p["resp"], p["done"],
               state_dir / "hd_agent_port"):
         if f.exists():
@@ -213,6 +216,10 @@ class HiddenDesktop:
 
     def cmd(self, op: str, timeout: float | None = None, **fields) -> dict:
         payload = {"op": op, **{k: v for k, v in fields.items() if v is not None}}
+        # token auth (T2.1)
+        tf = self.state_dir / "hd_token"
+        if tf.exists():
+            payload["token"] = tf.read_text(encoding="utf-8").strip()
         cid = uuid.uuid4().hex[:8]
         payload["id"] = cid
         limit = timeout or self.timeout
