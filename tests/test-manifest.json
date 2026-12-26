@@ -961,6 +961,13 @@
       "runner": "unittest",
       "minimum_collected": 3,
       "minimum_executed": 3
+    },
+    {
+      "id": "test_computer_control_mcp.py",
+      "path": "tests/test_computer_control_mcp.py",
+      "runner": "unittest",
+      "minimum_collected": 20,
+      "minimum_executed": 20
     }
   ],
   "rust": [
