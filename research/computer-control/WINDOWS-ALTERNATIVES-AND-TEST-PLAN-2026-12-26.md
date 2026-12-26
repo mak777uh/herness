@@ -29,8 +29,12 @@ FlaUI 6.0.0 (2026-08-13) is the current comparison pin used by this plan; its ch
 | pywinauto 1.0.0b1 | UIA/Win32 backends plus new beta WPF and Qt injection backends | Pre-release; injection can affect application behavior and must be run in disposable apps | A/B |
 | FlaUI 6.0.0 | .NET 10 UIA2/UIA3 client and inspector; useful differential implementation | Same underlying UIA platform; no guarantee against CUIAutomation activation failure | B |
 | Accessibility Insights for Windows | Independent inspection of UIA properties, patterns and provider exposure | Diagnostic tool, not an automation backend | A — diagnostic |
-| Tesseract TSV | OCR words + exact image-relative bounding rectangles | Recognition confidence varies; screenshots need correct origin/DPI transform; cannot infer control actions | A — fallback |
-| Windows.Media.Ocr | Native Windows OCR path | Desktop-app packaging identity / WinRT interop constraints; compare only after Tesseract geometry is stable | B |
+| Tesseract 5.5.3 TSV | OCR words + image-relative bounding rectangles | Recognition confidence varies; screenshots need correct origin/DPI transform; cannot infer control actions | A — baseline |
+| RapidOCR 3.10.1 | Compact modern OCR stack; PP-OCRv5 model routes, ONNX Runtime/OpenVINO/Paddle/Torch engine options; Cyrillic recognition route | Pin a separate venv and inference engine; measure startup/model download, Russian quality and geometry | A — first alternative |
+| PaddleOCR 3.8.0 / PP-OCRv5 | Multilingual pipeline; cyrillic model supports Russian and related scripts; Python output includes text scores and polygons | Heavier dependency stack; install a compatible inference engine; do not install every optional feature | A — Russian quality comparator |
+| EasyOCR 1.7.2 | Independent OCR backend with Cyrillic/Russian support | Last release is older (2024); Windows requires torch/torchvision first; dependency and startup costs may be high | B — third comparator |
+| Windows.Media.Ocr | Native Windows OCR path | Only supported for desktop apps with MSIX package identity; ordinary unpackaged Python/PowerShell host is not sufficient | B — MSIX-only |
+
 | Raw Input + VHF / virtual HID | Can distinguish physical HID devices; VHF can support a virtual HID driver | Raw Input reads device-specific input; it does not create an independent virtual cursor. VHF requires Windows driver work and signing/deployment consideration | C — defer |
 | App-specific adapters | Semantics for canvas/GPU/closed app interfaces | Per-application maintenance; never assume generic completeness | B — targeted |
 
@@ -108,6 +112,19 @@ Install a trusted Windows build and record:
 - OCR latency at 1080p and at higher resolutions.
 
 Tesseract TSV documents `left`, `top`, `width`, `height`, `conf` and text at the word level: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html . Herness's new adapter converts these into line boxes; the Windows probe still needs to validate the image-to-screen transform.
+
+### 3.6 RapidOCR 3.10.1, PaddleOCR 3.8.0 and EasyOCR 1.7.2
+
+The detailed isolated installation commands and Russian/English smoke tests are in the agent runbook at `docs/nexus/COMPUTER-CONTROL-STEP-BY-STEP-AGENT-PLAN-2026-12-26.md`, Step 10. The priority order is:
+1. RapidOCR 3.10.1 with ONNX Runtime, then explicitly select PP-OCRv5 `cyrillic` for Russian.
+2. PaddleOCR 3.8.0 with the PP-OCRv5 `cyrillic_PP-OCRv5_mobile_rec` model as a Russian quality comparator.
+3. EasyOCR 1.7.2 only as a third, older independent baseline.
+
+RapidOCR 3.10.0+ uses the unified `rapidocr` package; the older `rapidocr_onnxruntime`, `rapidocr_openvino`, and `rapidocr_paddle` packages are being retired. The current RapidOCR model router supports PP-OCRv5 language model selection including Cyrillic; record the exact engine/model route in every run.
+
+PaddleOCR's v3.8 PP-OCRv5 docs explicitly list 106 languages, including Russian, and a dedicated Cyrillic recognition model. Use a separate CPU venv first; a GPU backend should be a later comparison after CPU accuracy and geometry are verified.
+
+Microsoft's `Windows.Media.Ocr` is supported only for desktop applications with package identity (MSIX). Without that package identity, classify the experiment as `BLOCKED_PACKAGE_IDENTITY`, not a generic WinRT failure.
 
 ## 4. Windows fixture matrix
 
