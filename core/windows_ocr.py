@@ -31,7 +31,7 @@ def _parse_tsv(tsv: str) -> list[dict[str, Any]]:
 
     grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     try:
-        reader = csv.DictReader(io.StringIO(tsv), delimiter="\\t")
+        reader = csv.DictReader(io.StringIO(tsv), delimiter="\t")
         required = {
             "level", "page_num", "block_num", "par_num", "line_num",
             "left", "top", "width", "height", "conf", "text",
