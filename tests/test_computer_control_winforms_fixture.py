@@ -53,6 +53,7 @@ class WinFormsFixtureSourceTests(unittest.TestCase):
         readme = (FIXTURE / "README.md").read_text(encoding="utf-8")
         self.assertIn("new OpaqueDrawingPanel", form)
         self.assertIn("OCR-ONLY REGION 42", panel)
+        self.assertIn("РУССКИЙ ТЕКСТ 42", panel)
         self.assertIn("owner-drawn", readme)
 
 
