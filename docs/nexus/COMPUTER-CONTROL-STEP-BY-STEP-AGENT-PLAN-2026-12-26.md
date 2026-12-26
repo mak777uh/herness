@@ -454,11 +454,12 @@ Tesseract TSV должен возвращать word-level `left/top/width/heigh
 Установка в отдельный CPU venv:
 
 ```powershell
-py -3.13 -m venv "$Bench\\ocr-rapid"
-$RapidPy = "$Bench\\ocr-rapid\\Scripts\\python.exe"
+$RapidDir = Join-Path $Bench "ocr-rapid"
+py -3.13 -m venv $RapidDir
+$RapidPy = Join-Path $RapidDir "Scripts\\python.exe"
 & $RapidPy -m pip install --upgrade pip
 & $RapidPy -m pip install rapidocr==3.10.1 onnxruntime
-& $RapidPy -m pip freeze | Set-Content "$Bench\\ocr-rapid\\requirements.lock.txt"
+& $RapidPy -m pip freeze | Set-Content (Join-Path $RapidDir "requirements.lock.txt")
 & $RapidPy -m rapidocr check
 ```
 
@@ -470,8 +471,8 @@ from rapidocr import RapidOCR
 engine = RapidOCR()
 result = engine(r"runs/computer-control/ocr-fixtures/english.png")
 print(result)
-'@ | Set-Content "$Bench\\ocr-rapid\\smoke.py"
-& $RapidPy "$Bench\\ocr-rapid\\smoke.py"
+'@ | Set-Content (Join-Path $RapidDir "smoke.py")
+& $RapidPy (Join-Path $RapidDir "smoke.py")
 ```
 
 Отдельный Cyrillic/PP-OCRv5 прогон. У RapidOCR 3.10.x параметр распознавания — `Rec.lang_type`, не смешивай его с языком детектора:
@@ -487,8 +488,8 @@ engine = RapidOCR(params={
 })
 result = engine(r"runs/computer-control/ocr-fixtures/russian.png")
 print(result)
-'@ | Set-Content "$Bench\\ocr-rapid\\russian.py"
-& $RapidPy "$Bench\\ocr-rapid\\russian.py"
+'@ | Set-Content (Join-Path $RapidDir "russian.py")
+& $RapidPy (Join-Path $RapidDir "russian.py")
 ```
 
 Сохрани точный JSON результата, версии, выбранные model paths, SHA-256 файлов модели, latency первого запуска и warm p50/p95. Первый запуск отдельно учитывает загрузку модели; не включай её в steady-state latency.
@@ -504,12 +505,13 @@ PP-OCRv5 включает модель `cyrillic_PP-OCRv5_mobile_rec`, для к
 Установка в отдельный CPU venv:
 
 ```powershell
-py -3.13 -m venv "$Bench\\ocr-paddle"
-$PaddlePy = "$Bench\\ocr-paddle\\Scripts\\python.exe"
+$PaddleDir = Join-Path $Bench "ocr-paddle"
+py -3.13 -m venv $PaddleDir
+$PaddlePy = Join-Path $PaddleDir "Scripts\\python.exe"
 & $PaddlePy -m pip install --upgrade pip
 & $PaddlePy -m pip install paddlepaddle==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
 & $PaddlePy -m pip install paddleocr==3.8.0
-& $PaddlePy -m pip freeze | Set-Content "$Bench\\ocr-paddle\\requirements.lock.txt"
+& $PaddlePy -m pip freeze | Set-Content (Join-Path $PaddleDir "requirements.lock.txt")
 ```
 
 Проба на русском и английском:
@@ -530,8 +532,8 @@ for image in [
     for result in ocr.predict(image):
         result.print()
         print(result.json)
-'@ | Set-Content "$Bench\\ocr-paddle\\smoke.py"
-& $PaddlePy "$Bench\\ocr-paddle\\smoke.py"
+'@ | Set-Content (Join-Path $PaddleDir "smoke.py")
+& $PaddlePy (Join-Path $PaddleDir "smoke.py")
 ```
 
 Если package index не выдаёт совместимый Windows wheel для текущего Python, не обходи проблему случайными wheels: попробуй отдельный Python 3.12 venv и запиши точные версии. Не добавляй полный `paddleocr[all]` — для этой задачи нужен только общий OCR pipeline.
@@ -543,12 +545,13 @@ for image in [
 Документация: https://github.com/JaidedAI/EasyOCR
 
 ```powershell
-py -3.13 -m venv "$Bench\\ocr-easy"
-$EasyPy = "$Bench\\ocr-easy\\Scripts\\python.exe"
+$EasyDir = Join-Path $Bench "ocr-easy"
+py -3.13 -m venv $EasyDir
+$EasyPy = Join-Path $EasyDir "Scripts\\python.exe"
 & $EasyPy -m pip install --upgrade pip
 & $EasyPy -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 & $EasyPy -m pip install easyocr==1.7.2
-& $EasyPy -m pip freeze | Set-Content "$Bench\\ocr-easy\\requirements.lock.txt"
+& $EasyPy -m pip freeze | Set-Content (Join-Path $EasyDir "requirements.lock.txt")
 ```
 
 Проба:
@@ -564,8 +567,8 @@ for image in [
     t0 = time.perf_counter()
     result = reader.readtext(image, detail=1)
     print(json.dumps({"image": image, "elapsed_ms": (time.perf_counter()-t0)*1000, "rows": result}, ensure_ascii=False))
-'@ | Set-Content "$Bench\\ocr-easy\\smoke.py"
-& $EasyPy "$Bench\\ocr-easy\\smoke.py"
+'@ | Set-Content (Join-Path $EasyDir "smoke.py")
+& $EasyPy (Join-Path $EasyDir "smoke.py")
 ```
 
 **D. Windows.Media.Ocr — приоритет №4, только при наличии MSIX package identity.**
@@ -573,6 +576,30 @@ for image in [
 Microsoft официально указывает, что этот API доступен только desktop apps with package identity (MSIX). Простого запуска из обычного Python/PowerShell процесса и одного WinRT interop недостаточно. Проверяй только в отдельном MSIX-packaged test host; если Herness остаётся unpackaged, зафиксируй `BLOCKED_PACKAGE_IDENTITY`, не расходуй время на обход этого требования.
 
 Источник: https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr
+
+### Подготовить единые PNG для OCR
+
+Herness `screenshot_png` требует Pillow. Установи его в то же Python-окружение, которым запускаешь Herness, и зафиксируй версию:
+
+```powershell
+python -m pip install Pillow==13.0.0
+python -c "import PIL; print(PIL.__version__)"
+```
+
+Запускай ровно одно fixture-окно одновременно. После запуска WPF fixture создай PNG:
+
+```powershell
+New-Item -ItemType Directory -Force runs/computer-control/ocr-fixtures | Out-Null
+python -B tools/computer_control_capture_fixture.py --title "Herness Computer Control Fixture" --out runs/computer-control/ocr-fixtures/wpf.png
+```
+
+Закрой WPF окно, запусти WinForms fixture и создай второй PNG:
+
+```powershell
+python -B tools/computer_control_capture_fixture.py --title "Herness Computer Control WinForms Fixture" --out runs/computer-control/ocr-fixtures/winforms.png
+```
+
+Capture-helper разрешает ровно два точных заголовка fixture. Он не меняет foreground и не посылает ввод. Не заменяй его generic screenshot-скриптом и не сохраняй снимки пользовательских приложений. Используй те же два PNG для Tesseract, RapidOCR, PaddleOCR и EasyOCR.
 
 ### Общий протокол сравнения всех OCR engines
 
