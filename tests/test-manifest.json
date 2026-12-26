@@ -984,6 +984,13 @@
    "minimum_executed": 4
   },
   {
+   "id": "test_computer_control_winforms_fixture.py",
+   "path": "tests/test_computer_control_winforms_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 5,
+   "minimum_executed": 5
+  },
+  {
    "id": "test_computer_control_wpf_fixture.py",
    "path": "tests/test_computer_control_wpf_fixture.py",
    "runner": "unittest",
