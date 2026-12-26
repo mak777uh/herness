@@ -122,7 +122,7 @@ def list_targets(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: fl
     numeric_host = _resolve_loopback_host(host, port)
     url = f"http://{_url_host(numeric_host)}:{int(port)}/json/list"
     try:
-        opener = urllib.request.build_opener(_NoRedirect)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
         with opener.open(url, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return list(data) if isinstance(data, list) else []
