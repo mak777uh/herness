@@ -23,6 +23,7 @@ The title is `Herness Computer Control Fixture`. Stable AutomationIds are declar
 - `cc.list.items` — ListBox
 - `cc.grid.rows` — DataGrid
 - `cc.text.status` — deterministic status text
+- `OpaqueDrawingSurface` — owner-drawn label `OCR-ONLY REGION 42` with no custom AutomationPeer; UIA omission is expected, OCR may observe pixels
 
 The password field contains a known sentinel only for leak-detection tests. Do not copy its value to logs, reports or commits.
 
@@ -34,4 +35,4 @@ Only on this fixture:
 3. Click Clear and verify input becomes empty and status becomes `CLEARED`.
 4. Click Reset and verify status becomes `READY`.
 
-The application performs no network requests and writes no files. The custom-rendered region is a partial UIA/OCR comparison surface, not a fully owner-drawn canvas benchmark.
+The application performs no network requests and writes no files. The custom-rendered region is a deliberately owner-drawn `FrameworkElement` without a custom AutomationPeer. Verify on Windows that UIA does not expose the drawn label as semantic text; OCR should detect `OCR-ONLY REGION 42` with a bounding box. This is a bounded negative-control fixture, not a full GPU/canvas benchmark.
