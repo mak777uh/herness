@@ -133,7 +133,7 @@ pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtu
 
 ```powershell
 python --version
-python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture tests.test_computer_control_bench_runner tests.test_computer_control_capture_fixture -v
+python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture tests.test_computer_control_bench_runner tests.test_computer_control_capture_fixture tests.test_agent_view_win -v
 python -B bin/test_manifest.py --check
 ```
 
@@ -148,7 +148,8 @@ python -B tools/av_e2e_temp.py --out runs/computer-control/preflight-e2e --timeo
 - unit tests должны исполняться, а не просто импортироваться;
 - UIA probe обязан вернуть точный HRESULT или успешную диагностику;
 - E2E temp probe не должен отправлять реальные клики/клавиши;
-- если UIA отсутствует, статус должен быть UIA_UNAVAILABLE, а не выдуманное дерево.
+- если COM activation не проходит, статус должен быть UIA_UNAVAILABLE с точным HRESULT;
+- если COM activation проходит, но traversal ещё не реализован, статус должен быть CAPTURED_NOT_IMPLEMENTED / VERIFY_CONTRACT_PENDING, а не UIA_UNAVAILABLE и не VERIFIED.
 
 **Известный baseline:** на исходном main CI уже были красные проверки test-manifest, Lean, части claims/artifact hashes и Linux namespace probe. Это не разрешает игнорировать новые ошибки. Сначала зафиксируй исходный список красных job-ов, затем сравни его с результатами ветки. Исправляй только связанные с текущей задачей причины; чужие блокеры вынеси в отдельный список.
 
