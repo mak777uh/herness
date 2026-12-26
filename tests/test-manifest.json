@@ -982,6 +982,13 @@
    "runner": "unittest",
    "minimum_collected": 4,
    "minimum_executed": 4
+  },
+  {
+   "id": "test_computer_control_wpf_fixture.py",
+   "path": "tests/test_computer_control_wpf_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 4,
+   "minimum_executed": 4
   }
  ],
  "rust": [
