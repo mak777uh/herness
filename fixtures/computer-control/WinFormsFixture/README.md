@@ -23,4 +23,4 @@ Stable control names:
 
 The form uses only synthetic values, writes no files and performs no network calls. Save/Clear/Reset produce deterministic status values `SAVED`, `CLEARED`, and `READY`.
 
-`OpaqueDrawingPanel` is a separate owner-drawn control for OCR experiments. Add it to the form only for the OCR phase; do not make its drawn text a normal child Label.
+`OpaqueDrawingPanel` is mounted as an owner-drawn control for OCR experiments. It draws `OCR-ONLY REGION 42` and `РУССКИЙ ТЕКСТ 42`; do not turn either string into a normal child Label.
