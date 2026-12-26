@@ -23,7 +23,7 @@ The title is `Herness Computer Control Fixture`. Stable AutomationIds are declar
 - `cc.list.items` — ListBox
 - `cc.grid.rows` — DataGrid
 - `cc.text.status` — deterministic status text
-- `OpaqueDrawingSurface` — owner-drawn label `OCR-ONLY REGION 42` with no custom AutomationPeer; UIA omission is expected, OCR may observe pixels
+- `OpaqueDrawingSurface` — owner-drawn labels `OCR-ONLY REGION 42` and `РУССКИЙ ТЕКСТ 42` with no custom AutomationPeer; UIA omission of the drawn text is expected, OCR may observe pixels
 
 The password field contains a known sentinel only for leak-detection tests. Do not copy its value to logs, reports or commits.
 
