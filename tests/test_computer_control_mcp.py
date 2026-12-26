@@ -97,6 +97,25 @@ class DispatchTests(unittest.TestCase):
         finally:
             cc.list_windows = orig
 
+    def test_perceive_passes_ocr_language(self):
+        orig = cc.perceive
+        calls = {}
+        def fake_perceive(hwnd, **kwargs):
+            calls.update(hwnd=hwnd, **kwargs)
+            return {"snapshot": {"seq": 1}}
+        cc.perceive = fake_perceive
+        try:
+            res = mcp._call_tool(
+                "perceive",
+                {"hwnd": 42, "include_ocr": True, "ocr_lang": "rus+eng"},
+                False,
+            )
+            self.assertFalse(res.get("isError"))
+            self.assertEqual(calls["hwnd"], 42)
+            self.assertEqual(calls["ocr_lang"], "rus+eng")
+        finally:
+            cc.perceive = orig
+
     def test_unknown_tool(self):
         res = mcp._call_tool("nope", {}, False)
         self.assertTrue(res.get("isError"))
