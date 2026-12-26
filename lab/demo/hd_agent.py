@@ -62,7 +62,7 @@ def _uia():
             interface=G.IUIAutomation)
     return _state["uia"], _state["G"]
 
-P_RECT, P_CT, P_NAME, P_AID, P_OFF = 30001, 30003, 30005, 30011, 30022
+P_RECT, P_CT, P_NAME, P_AID, P_OFF, P_PWD = 30001, 30003, 30005, 30011, 30022, 30019
 
 def _windows():
     out = []
@@ -105,7 +105,7 @@ def _find_window(match):
 
 def _cr(uia, G):
     cr = uia.CreateCacheRequest()
-    for p in (P_RECT, P_CT, P_NAME, P_AID, P_OFF):
+    for p in (P_RECT, P_CT, P_NAME, P_AID, P_OFF, P_PWD):
         cr.AddProperty(p)
     cr.TreeScope = G.TreeScope.TreeScope_Element | G.TreeScope.TreeScope_Children
     cr.AutomationElementMode = G.AutomationElementMode.AutomationElementMode_Full
@@ -124,7 +124,8 @@ def _tree(uia, G, hwnd):
                         "aid": e.CachedAutomationId or "",
                         "rect": [round(r.left), round(r.top),
                                  round(r.right), round(r.bottom)],
-                        "off": bool(e.CachedIsOffscreen)})
+                        "off": bool(e.CachedIsOffscreen),
+                        "is_password": bool(getattr(e, "CachedIsPassword", False))})
         except Exception:
             continue
     return out, el
@@ -703,6 +704,21 @@ def handle(cmd):
                 return {"ok": False, "verdict": "UNKNOWN",
                         "error": "element not found",
                         "ms": round((time.perf_counter()-t0)*1000,1)}
+            # password guard
+            try:
+                if bool(getattr(el, "CurrentIsPassword", False)):
+                    return {"ok": False, "verdict": "REFUSED",
+                            "error": "password field (is_password)",
+                            "ms": round((time.perf_counter()-t0)*1000,1)}
+            except Exception:
+                try:
+                    v = el.GetCurrentPropertyValue(30019)
+                    if v is True or str(v).lower() == "true":
+                        return {"ok": False, "verdict": "REFUSED",
+                                "error": "password field (is_password)",
+                                "ms": round((time.perf_counter()-t0)*1000,1)}
+                except Exception:
+                    pass
             r = el.CurrentBoundingRectangle
             info = {"name": el.CurrentName, "ct": el.CurrentControlType,
                     "rect": [round(r.left), round(r.top), round(r.right), round(r.bottom)]}
@@ -799,7 +815,15 @@ def handle(cmd):
                     pass
             cps = float(cmd.get("cps", 40))
             for ch in text:
-                u32.PostMessageW(target, 0x0102, ord(ch), 0)  # WM_CHAR
+                cp = ord(ch)
+                if cp > 0xFFFF:
+                    cp -= 0x10000
+                    hi = 0xD800 + (cp >> 10)
+                    lo = 0xDC00 + (cp & 0x3FF)
+                    u32.PostMessageW(target, 0x0102, hi, 0)
+                    u32.PostMessageW(target, 0x0102, lo, 0)
+                else:
+                    u32.PostMessageW(target, 0x0102, cp, 0)
                 time.sleep(1.0 / cps)
             if cmd.get("enter"):
                 u32.PostMessageW(target, 0x0100, 0x0D, 0)  # WM_KEYDOWN VK_RETURN
@@ -829,14 +853,23 @@ def handle(cmd):
             modmap = {"ctrl": 0x11, "control": 0x11, "shift": 0x10,
                       "alt": 0x12}
             mods = [str(m).lower() for m in (cmd.get("mods") or [])]
+            # scan code + extended bit для lParam (некоторые приложения
+            # игнорируют posted-клавиши без scan code).
+            def _lparam(vk, down):
+                scan = int(u32.MapVirtualKeyW(vk, 0))
+                ext = 0x01000000 if vk in (0x25,0x26,0x27,0x28,0x21,0x22,0x23,0x24,0x2D,0x2E,0x5B,0x5C,0x6F) else 0
+                lp = 1 | (scan << 16) | ext
+                if not down:
+                    lp |= 0xC0000000
+                return lp
             downs = [modmap[m] for m in mods if m in modmap]
             for code in downs:
-                u32.PostMessageW(target, 0x0100, code, 0)
-            u32.PostMessageW(target, 0x0100, vk, 0)
+                u32.PostMessageW(target, 0x0100, code, _lparam(code, True))
+            u32.PostMessageW(target, 0x0100, vk, _lparam(vk, True))
             time.sleep(0.01)
-            u32.PostMessageW(target, 0x0101, vk, 0)
+            u32.PostMessageW(target, 0x0101, vk, _lparam(vk, False))
             for code in reversed(downs):
-                u32.PostMessageW(target, 0x0101, code, 0)
+                u32.PostMessageW(target, 0x0101, code, _lparam(code, False))
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"vk": vk, "mods": mods, "target": target}}
@@ -852,42 +885,49 @@ def handle(cmd):
             amount = int(cmd.get("amount", 3))
             # Try UIA ScrollPattern first
             try:
-                sp = _pattern(el, 10007, "IUIAutomationScrollPattern")
+                sp = _pattern(el, 10004, "IUIAutomationScrollPattern")
                 if sp is not None:
-                    if direction in ("down", "pagedown"):
-                        for _ in range(amount):
-                            sp.Scroll(1, 0)  # ScrollAmount_LargeIncrement
-                            time.sleep(0.05)
-                    elif direction in ("up", "pageup"):
-                        for _ in range(amount):
-                            sp.Scroll(0, 0)  # ScrollAmount_LargeDecrement
-                            time.sleep(0.05)
-                    elif direction in ("right",):
-                        for _ in range(amount):
-                            sp.Scroll(3, 0)  # ScrollAmount_LargeIncrement horizontal
-                            time.sleep(0.05)
-                    elif direction in ("left",):
-                        for _ in range(amount):
-                            sp.Scroll(2, 0)  # ScrollAmount_LargeDecrement horizontal
-                            time.sleep(0.05)
+                    for _ in range(amount):
+                        if direction == "down":
+                            sp.Scroll(2, 4)  # horiz=NoAmount, vert=SmallIncrement
+                        elif direction == "pagedown":
+                            sp.Scroll(2, 1)  # horiz=NoAmount, vert=LargeIncrement
+                        elif direction == "up":
+                            sp.Scroll(2, 3)  # horiz=NoAmount, vert=SmallDecrement
+                        elif direction == "pageup":
+                            sp.Scroll(2, 0)  # horiz=NoAmount, vert=LargeDecrement
+                        elif direction == "right":
+                            sp.Scroll(1, 2)  # horiz=LargeIncrement, vert=NoAmount
+                        elif direction == "left":
+                            sp.Scroll(0, 2)  # horiz=LargeDecrement, vert=NoAmount
+                        time.sleep(0.05)
                     return {"ok": True, "verdict": "EXECUTED",
                             "ms": round((time.perf_counter()-t0)*1000,1),
                             "data": {"direction": direction, "amount": amount,
                                      "via": "scrollpattern"}}
             except Exception as e:
                 pass
-            # Fallback: WM_VSCROLL / WM_MOUSEWHEEL
+            # Fallback: WM_VSCROLL / WM_HSCROLL
             hwnd = int(w["hwnd"])
-            VK = {"down": 0x0115, "up": 0x0114, "pagedown": 0x0115,
-                  "pageup": 0x0114, "right": 0x0114, "left": 0x0114}
-            msg = 0x020A if direction in ("down","up") else 0x020A
+            try:
+                if el is not None:
+                    r = el.CurrentNativeWindowHandle
+                    if r:
+                        hwnd = int(r)
+            except Exception:
+                pass
+            vert = direction in ("down", "up", "pagedown", "pageup")
+            msg = 0x0115 if vert else 0x0114
+            wp_map = {"down": 1, "up": 0, "pagedown": 3, "pageup": 2,
+                      "right": 1, "left": 0}
+            wp = wp_map.get(direction, 1)
             for _ in range(amount):
-                u32.PostMessageW(hwnd, 0x0115, 1, 0)  # SB_LINEDOWN
+                u32.PostMessageW(hwnd, msg, wp, 0)
                 time.sleep(0.05)
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"direction": direction, "amount": amount,
-                             "via": "wm_vscroll"}}
+                             "via": "wm_scroll"}}
         if op in ("expand", "collapse"):
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
                           name=cmd.get("name"), role=cmd.get("role"),
