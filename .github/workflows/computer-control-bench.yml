@@ -1,23 +1,6 @@
 name: computer-control-bench
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "core/computer_control.py"
-      - "core/cdp_perception.py"
-      - "core/windows_ocr.py"
-      - "core/agent_view_win.py"
-      - "bin/computer_control_mcp.py"
-      - "tools/computer_control_*"
-      - "fixtures/computer-control/**"
-      - "tests/test_computer_control_*"
-      - "tests/test_cdp_perception_security.py"
-      - "tests/test_windows_ocr.py"
-      - "tests/test_agent_view_win.py"
-      - "tests/test_av_e2e_temp.py"
-      - "tests/test-manifest.json"
-      - ".github/workflows/computer-control-bench.yml"
   push:
     branches: [main]
     paths:
