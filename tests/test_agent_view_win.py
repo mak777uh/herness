@@ -5,11 +5,14 @@ Run: python -B -m unittest tests.test_agent_view_win -v
 from __future__ import annotations
 
 import ast
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +45,19 @@ class MappingTests(unittest.TestCase):
         iid = win.IID_IUIAutomation
         self.assertEqual((iid.Data1, iid.Data2, iid.Data3), (0x30CBE57D, 0xD9D0, 0x452A))
         self.assertEqual(bytes(iid.Data4), bytes.fromhex("AB137AC5AC4825EE"))
+
+    def test_worker_separates_successful_com_activation_from_unimplemented_capture(self):
+        output = io.StringIO()
+        with mock.patch.object(win, "create_uia", return_value=object()), \
+             mock.patch.object(win.sys, "stdin", io.StringIO('{"op":"capture","hwnd":1}')), \
+             redirect_stdout(output):
+            exit_code = win._worker_main()
+        self.assertEqual(exit_code, 0)
+        record = json.loads(output.getvalue())
+        self.assertFalse(record["ok"])
+        self.assertEqual(record["error"], win.CAPTURE_NOT_IMPLEMENTED)
+        self.assertEqual(record["hresult"], "0x00000000")
+        self.assertEqual(record["stage"], "after_cocreate")
 
     def test_control_type_mapping(self):
         self.assertEqual(win.normalise_control_kind(50000), "window")
