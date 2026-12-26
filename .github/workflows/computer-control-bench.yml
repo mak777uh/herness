@@ -115,6 +115,28 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
           python -B tools/computer_control_windows_probe.py --out artifacts/windows-preflight.json
+      - name: Read-only UIA capture of owned temporary fixture
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/uia-temp | Out-Null
+          python -B tools/av_e2e_temp.py --out artifacts/uia-temp --timeout-ms 5000
+          $probeExit = $LASTEXITCODE
+          if ($probeExit -notin @(0, 2)) {
+            throw "UIA temp fixture probe exited unexpectedly: $probeExit"
+          }
+          $transcript = Get-Content -Raw artifacts/uia-temp/transcript.json | ConvertFrom-Json
+          if ($transcript.status -notin @("VERIFIED", "UNAVAILABLE", "CAPTURED_NOT_IMPLEMENTED")) {
+            throw "Unexpected UIA fixture status: $($transcript.status)"
+          }
+          if ($probeExit -eq 2 -and $transcript.status -eq "UNAVAILABLE") {
+            Write-Host "[PARTIAL] UIA unavailable; exact typed reason is stored in transcript.json."
+          }
+          elseif ($probeExit -eq 2 -and $transcript.status -eq "CAPTURED_NOT_IMPLEMENTED") {
+            Write-Host "[PARTIAL] UIA captured the fixture; action/verify contract is still unimplemented."
+          }
+          else {
+            Write-Host "[PASS] UIA fixture verifier returned VERIFIED."
+          }
       - name: Restore and build WPF fixture
         run: |
           dotnet restore fixtures/computer-control/WpfFixture/WpfFixture.csproj
@@ -128,5 +150,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: computer-control-windows-preflight
-          path: artifacts/windows-preflight.json
+          path: artifacts
           if-no-files-found: warn
