@@ -1,0 +1,135 @@
+# Computer Control — Linux-side audit and experiment results
+
+**Date:** 2026-12-26  
+**Repository baseline:** `main` at `86f7539767e5c0a795a7db4a8ee4702f0b7906a1`  
+**Working branch:** `research/computer-control-audit-r1-20261226`  
+**Scope:** run what can be tested in the available Linux execution environment; separate Windows-only claims and experiments.
+
+## 1. Executive conclusion
+
+The current Herness direction is viable as a layered, agent-independent control interface, but the phrase "any app / no vision / fully universal" is not currently supportable. The strongest practical arrangement is:
+
+1. UI Automation (UIA) for accessible native Windows controls.
+2. CDP for Chromium, Edge, Electron and WebView2 content where the app exposes a debugging endpoint.
+3. MSAA/IAccessible for legacy applications that still expose accessible objects.
+4. Win32 HWND enumeration for native child windows and dialog controls.
+5. OCR plus image-region analysis for controls that have no accessibility representation.
+6. App-specific adapters for closed, custom-rendered or domain-specific surfaces.
+7. A single action broker that resolves target identity, applies owner consent, performs the action, and verifies the resulting state.
+
+No single library replaces all of these. In particular, UIA wrappers cannot guarantee a fix for a host where the underlying CUIAutomation COM activation is unavailable; they must be compared on the exact Windows image.
+
+## 2. What was actually available here
+
+The tool environment used for this audit is Linux x86_64, Python 3.13.5, Node 22.16.0. It has Chromium, Tesseract, Xvfb, Tkinter, PyAutoGUI, Playwright, pytest, Pillow and WebSockets. It does **not** have Windows, .NET, Wine, Rust/Cargo or an interactive Windows desktop.
+
+Network restrictions also prevented a normal Git clone and downloads from the configured package registries. GitHub API access was available, so source files were audited and focused changes were committed to the research branch. This is not a full checkout, and no claim is made that the Windows-only dependencies were installed.
+
+## 3. Experiments run
+
+| Experiment | Result | What it establishes | What it does not establish |
+|---|---|---|---|
+| Tesseract TSV on a synthetic 960×300 PNG | 3 line records, non-zero boxes, about 366 ms | TSV yields text geometry that can be used by a downstream resolver | Recognition quality on real Windows screenshots; DPI/monitor transforms |
+| OCR parser unit tests | 5/5 passed | Word grouping, line-box union, empty/malformed TSV handling, invocation contract | Windows-specific Tesseract installation |
+| Chromium CDP accessibility probe on a synthetic DOM | 18 AX nodes, including heading, textbox, button and status; a DOM button action changed status to "Saved" | Chromium exposes semantic structure and can execute a web action through CDP | The Herness CDP backend on Windows; CDP permissions and real Electron applications |
+| Tkinter + PyAutoGUI in Xvfb | Click and typing reached the test UI; Ctrl+A selection semantics did not behave as expected in the test | Basic Linux GUI interaction can be exercised headlessly | Windows SendInput semantics, focus policy, UWP, UIA or a second cursor |
+| Attempts to obtain pywinauto / UIAutomationMcp dependencies | Not installed: package index returned no matching pywinauto build; npm lookup failed on DNS | Registry access is blocked or incomplete in this environment | Package is unavailable in general |
+| Git clone of Herness | Failed at DNS resolution | The Git CLI network path is unavailable here | Repository access itself is unavailable; GitHub API worked |
+
+The OCR test text was deliberately synthetic. Tesseract made several recognition errors ("Herness" was misread and punctuation was imperfect). The measured latency is a single local synthetic run, not a representative benchmark or p95.
+
+The Chromium test used a direct CDP client against a local test page. It did not prove that the current Herness CDP code is production-ready.
+
+## 4. Code review findings
+
+### P0 — per-action confirmation bypass in click_element
+
+Before the patch, `click_element(view, eid, confirm=False)` called the lower-level click function with `confirm=True`. If the global environment flag was already enabled, this upgraded an explicitly unconfirmed action. The branch now forwards the caller's actual `confirm` value.
+
+The same review found that `NODE_NOT_FOUND` was emitted by element resolution but was not in the stable error-code allowlist. It was being collapsed into `SCHEMA_INVALID`. The branch adds `NODE_NOT_FOUND` to the code list.
+
+Regression tests were added for false confirmation, true confirmation reaching the platform check, and missing bounds. They are registered in the test manifest. The test file is committed, but the complete repository test command was not run from a local checkout in this environment.
+
+### P1 — focus changes are not currently owner-confirmed
+
+`focus_window` changes the foreground window but is not gated by the same input consent contract as click/type/key/drag/scroll. Window focus is a user-visible desktop mutation. It should have a distinct, explicit permission or lease, and report whether the requested HWND actually became foreground.
+
+### P1 — success is not the same as effect verification
+
+Several SendInput paths do not consistently check the API's returned number of accepted input records. Even a successful API call is not proof that the target application accepted the operation. The action contract should return:
+- attempted action and target identity;
+- OS-level submission result;
+- post-action observation;
+- verification result (verified / not verified / contradicted);
+- bounded failure reason.
+
+### P1 — CDP AX nodes are missing geometry and relationships
+
+The current `ax_to_nodes` conversion retains role/name/state and a backend node identifier, but sets `bounds=None`, emits no actions, and omits the parent/child relation. This is useful for semantic discovery, but cannot support safe coordinate-based `click_element`. A follow-on should correlate AX nodes to DOM backend node IDs, request DOM box geometry, and then use an explicit CDP action or the normal gated input path. Never silently treat a missing rectangle as a valid target.
+
+### P1 — CDP endpoint needs a strict local security boundary
+
+The facade defaults to loopback, but the MCP schema exposes a caller-supplied host and port. The implementation should enforce loopback by default and treat any remote endpoint as a separate explicit capability. The WebSocket URL received from the browser should also be validated before connecting. A debugging endpoint is a powerful local control surface; it must not become an accidental arbitrary-network client.
+
+### P1 — MCP stdio framing default needs a compatibility review
+
+The server currently defaults to Content-Length framing and offers newline-delimited JSON as an alternate mode. The current MCP stdio specification defines one newline-delimited JSON-RPC message per line. Keep any legacy DSH framing as an explicit compatibility transport, but test the clients before changing defaults. Source: [MCP 2026-07-28 stdio transport](https://modelcontextprotocol.org/specification/2026-07-28/basic/transports/stdio).
+
+### P2 — MSAA implementation is incomplete
+
+The current `msaa_perception.py` has unfinished COM helper paths and does not yet provide a fully tested recursive traversal of `IAccessible` children, names, roles, values, locations and default actions. Its current results should be treated as partial, not as a general fallback for modern Windows applications.
+
+### P2 — OCR coordinates need an explicit coordinate contract
+
+The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research branch now parses Tesseract TSV, groups word boxes into line boxes and returns image-relative coordinates. The next integration step must map those boxes through the screenshot origin, client/window origin, monitor offset and DPI scale before exposing screen coordinates. Do not click OCR results until that transform has been independently verified.
+
+## 5. Changes already pushed to the research branch
+
+| File | Change |
+|---|---|
+| `core/windows_ocr.py` | Parse Tesseract TSV and return line-level text boxes and optional confidence |
+| `tests/test_windows_ocr.py` | Add five offline parser/invocation tests |
+| `tests/test_computer_control_security.py` | Add confirmation propagation regression tests |
+| `core/computer_control.py` | Preserve caller-provided confirmation in `click_element`; register `NODE_NOT_FOUND` |
+| `tests/test-manifest.json` | Register the new OCR and security test suites |
+
+Branch: `research/computer-control-audit-r1-20261226`.
+
+No changes were made to `main`. No safety gate was disabled or weakened.
+
+## 6. Repository CI baseline observed
+
+The latest main commit at audit start (`86f7539...`) had a failed GitHub Actions run (run 1655). The previous commit (`10a11d6...`) also had a failed run, so these failures pre-date the research branch changes.
+
+Observed independent blockers include:
+- the test manifest check reports many discovered test files as unregistered, including the Agent-View, UIA probe, MSAA and computer-control MCP tests;
+- the Lean job fails while building `Proofs/ChainInstances.lean` and also reports unsolved negative-test goals;
+- the claims checker reports many verification-record artifact hashes that do not match file contents;
+- a Linux namespace residual test has a failing positive path.
+
+These failures are not evidence that the new OCR/security changes failed; they also mean the current CI baseline cannot be described as green. The branch must be run through CI and its own test results inspected before any merge.
+
+## 7. Immediate implementation order
+
+1. Keep the consent fix and OCR geometry patch.
+2. Add a Windows-only executable probe that reports OS/build, session state, COM activation HRESULT, UIA root/child counts, Tesseract availability and OCR sample results without sending input.
+3. Compare native ctypes UIA, UIAutomationMcp, Appium WinCore and pywinauto on the same fixtures.
+4. Fix and test MCP transport compatibility with a real MCP client.
+5. Complete CDP geometry/relationships with strict loopback validation.
+6. Complete MSAA traversal with a bounded depth/node budget and COM lifetime tests.
+7. Add a resolver/action/verify contract, with explicit target freshness and per-action consent.
+8. Only after read-only coverage is stable, test input actions on a disposable Windows VM or dedicated test account.
+
+## 8. Acceptance criteria
+
+A backend is not "supported" because it returns a non-empty tree. For every fixture, measure:
+- semantic element count and useful-name coverage;
+- bounds coverage and coordinate correctness across multiple monitors and 100/125/150/200% DPI;
+- password and secret masking;
+- snapshot latency p50/p95;
+- element identity stability after refresh;
+- action submission and observed outcome separately;
+- stale target, timeout, provider crash and focus-loss behavior;
+- exact evidence source and degradation label.
+
+A custom-rendered surface with no accessibility tree cannot be promised fully understandable by a non-vision model. It needs OCR/layout inference, an application adapter, or a vision-capable observer. Report this as a coverage boundary rather than filling in invented controls.
