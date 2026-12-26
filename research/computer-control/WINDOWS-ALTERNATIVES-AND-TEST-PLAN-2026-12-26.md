@@ -18,7 +18,7 @@ UIAutomationMcp is the quickest comparison for an agent-facing interface: it exp
 
 pywinauto deserves a controlled test, but pin the prerelease separately from stable. Version 1.0.0b1 (15 October 2026) adds beta Linux AT-SPI/macOS AX backends, Windows WPF via DLL injection, and Windows/Linux x86_64 Qt5/Qt6 via DLL/SO injection; Windows' default backend remains UIA. This may help with frameworks that expose little through a normal accessibility tree, but injection is invasive and the relevant backends are beta. Sources: [changelog](https://github.com/pywinauto/pywinauto/blob/master/docs/HISTORY.txt), [PyPI release](https://pypi.org/project/pywinauto/1.0.0b1/).
 
-FlaUI is a useful .NET reference and independent implementation to compare UIA2/UIA3 behavior. It wraps Microsoft's UI Automation interfaces, supporting Win32, WinForms, WPF and Store apps. It should not be treated as a fix for a broken native UIA COM substrate. Repository: https://github.com/FlaUI/FlaUI .
+FlaUI 6.0.0 (2026-08-13) is the current comparison pin used by this plan; its changelog notes .NET 10 support and changes in scrolling, retry and time handling. It is a useful .NET reference and independent implementation to compare UIA2/UIA3 behavior. It wraps Microsoft's UI Automation interfaces, supporting Win32, WinForms, WPF and Store apps. It should not be treated as a fix for a broken native UIA COM substrate. Repository/changelog: https://github.com/FlaUI/FlaUI/blob/main/CHANGELOG.md .
 
 ## 2. Alternative matrix
 
@@ -27,7 +27,7 @@ FlaUI is a useful .NET reference and independent implementation to compare UIA2/
 | Appium WinCore Driver | WebDriver API, native UIA controls, hybrid CDP for WebView2/Chrome/Edge/Electron | Requires Windows + unlocked desktop; UIA still underpins native controls; verify latency, tree freshness and input correctness | A — first |
 | UIAutomationMcp (Trsdn) | Ready-made MCP + UIA tree/actions, useful benchmark of tool contract | Small early-stage project; same UIA substrate; inspect package source and permission model | A — first |
 | pywinauto 1.0.0b1 | UIA/Win32 backends plus new beta WPF and Qt injection backends | Pre-release; injection can affect application behavior and must be run in disposable apps | A/B |
-| FlaUI 5.x | .NET UIA2/UIA3 client, inspector and mature testing ecosystem | Same underlying UIA platform; no guarantee against CUIAutomation activation failure | B |
+| FlaUI 6.0.0 | .NET 10 UIA2/UIA3 client and inspector; useful differential implementation | Same underlying UIA platform; no guarantee against CUIAutomation activation failure | B |
 | Accessibility Insights for Windows | Independent inspection of UIA properties, patterns and provider exposure | Diagnostic tool, not an automation backend | A — diagnostic |
 | Tesseract TSV | OCR words + exact image-relative bounding rectangles | Recognition confidence varies; screenshots need correct origin/DPI transform; cannot infer control actions | A — fallback |
 | Windows.Media.Ocr | Native Windows OCR path | Desktop-app packaging identity / WinRT interop constraints; compare only after Tesseract geometry is stable | B |
@@ -45,11 +45,13 @@ Run these in a disposable Windows 11 VM or dedicated Windows test account, from 
 ### 3.1 Appium WinCore
 
 Documented prerequisites:
-- Windows 10/11;
-- Node.js 22.22.2+, 24.15.0+ or 26+;
+- Windows host;
+- Node.js `^22.22.2`, `^24.15.0` or `>=26.0.0`;
 - Appium 4 for WinCore driver 4.x;
 - application and Appium server on the same machine;
 - interactive, unlocked desktop.
+
+The documented WinCore pin used in this plan is 4.0.9. Do not copy the version number without also recording the actual `appium --version` and `appium driver list --installed` output.
 
 Example setup:
 ```powershell
@@ -94,7 +96,7 @@ Run separate trials for `backend="uia"`, `backend="win32"`, and documented WPF/Q
 
 ### 3.4 FlaUI / Accessibility Insights
 
-Use FlaUInspect (FlaUI tooling) and Accessibility Insights to inspect the exact same test windows. Save screenshots/tree exports as diagnostic evidence. The purpose is to compare provider exposure, not to give every tool permission to click.
+Use FlaUInspect (FlaUI tooling) and Accessibility Insights to inspect the exact same test windows. For FlaUI, pin `FlaUI.Core`, `FlaUI.UIA2`, and `FlaUI.UIA3` at 6.0.0 in a .NET 10 test project. Save screenshots/tree exports as diagnostic evidence. The purpose is to compare provider exposure, not to give every tool permission to click.
 
 ### 3.5 Tesseract
 
