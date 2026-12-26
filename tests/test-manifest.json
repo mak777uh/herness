@@ -1010,6 +1010,13 @@
    "runner": "unittest",
    "minimum_collected": 5,
    "minimum_executed": 5
+  },
+  {
+   "id": "test_agent_view_win.py",
+   "path": "tests/test_agent_view_win.py",
+   "runner": "unittest",
+   "minimum_collected": 21,
+   "minimum_executed": 21
   }
  ],
  "rust": [
