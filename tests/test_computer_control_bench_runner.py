@@ -36,6 +36,18 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("[switch]$RunFullGates", self.source)
         self.assertIn('bin/hs.py", "gates"', self.source)
 
+    def test_ui_automation_probes_require_interactive_desktop(self):
+        self.assertIn("$RunUiaProbes -and $interactiveDesktopAvailable", self.source)
+        self.assertIn("UIA probes were requested but the preflight did not confirm", self.source)
+
+    def test_uia_unavailable_is_recorded_as_partial_not_pass(self):
+        self.assertIn("-PartialExitCodes @(2)", self.source)
+        self.assertIn('$status = "PARTIAL"', self.source)
+
+    def test_report_does_not_record_local_repository_path(self):
+        self.assertIn("repository_root_recorded = $false", self.source)
+        self.assertNotIn("repository_root = $repoRoot", self.source)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
