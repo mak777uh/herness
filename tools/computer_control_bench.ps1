@@ -98,7 +98,8 @@ $testModules = @(
     "tests.test_computer_control_wpf_fixture",
     "tests.test_computer_control_winforms_fixture",
     "tests.test_computer_control_bench_runner",
-    "tests.test_computer_control_capture_fixture"
+    "tests.test_computer_control_capture_fixture",
+    "tests.test_agent_view_win"
 )
 $testArgs = @("-B", "-m", "unittest") + $testModules + @("-v")
 Invoke-BenchStep -Name "computer-control-unit-tests" -Executable "python" -Arguments $testArgs -Required
