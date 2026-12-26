@@ -48,6 +48,14 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("repository_root_recorded = $false", self.source)
         self.assertNotIn("repository_root = $repoRoot", self.source)
 
+    def test_ci_has_separate_windows_fixture_build_job(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("windows-latest", workflow)
+        self.assertIn("dotnet-version: \"10.0.x\"", workflow)
+        self.assertIn("WpfFixture.csproj", workflow)
+        self.assertIn("WinFormsFixture.csproj", workflow)
+        self.assertIn("computer-control-windows-preflight", workflow)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
