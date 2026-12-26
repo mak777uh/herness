@@ -980,8 +980,8 @@
    "id": "test_computer_control_windows_probe.py",
    "path": "tests/test_computer_control_windows_probe.py",
    "runner": "unittest",
-   "minimum_collected": 4,
-   "minimum_executed": 4
+   "minimum_collected": 5,
+   "minimum_executed": 5
   },
   {
    "id": "test_computer_control_capture_fixture.py",
