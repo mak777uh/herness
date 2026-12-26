@@ -8,10 +8,10 @@ Bounding rectangles come from UIA in PHYSICAL pixels: the snapshot carries
 physical pixels — never silently converted to DIP (DIP = px * 96 / dpi is shown only as a
 derived field when requested).
 
-Windows access is ctypes/COM only (stdlib; comtypes/pywin32 are not required).  If the
-CUIAutomation COM class is not registered on the host, ``create_uia()`` raises
-``UiaUnavailable`` with the exact HRESULT — no fabricated tree is produced and the CLI
-exits non-zero printing a typed JSON error.  Pure helpers (raw mapping, masking, limits,
+Windows access is ctypes/COM only (stdlib; comtypes/pywin32 are not required). The collector
+uses the canonical Microsoft UI Automation CLSID/IID. If COM activation fails,
+``create_uia()`` raises ``UiaUnavailable`` with the exact HRESULT — no fabricated tree
+is produced and the CLI exits non-zero printing a typed JSON error.  Pure helpers (raw mapping, masking, limits,
 metrics, CLI formatting) are unit-tested offline in ``tests/test_agent_view_win.py``.
 """
 from __future__ import annotations
@@ -323,8 +323,9 @@ def create_uia() -> Any:
     ptr = ctypes.c_void_p()
     hr = ole32.CoCreateInstance(ctypes.byref(CLSID_CUIAutomation), None, 1, ctypes.byref(IID_IUIAutomation), ctypes.byref(ptr))
     if hr != 0 or not ptr.value:
-        raise UiaUnavailable("IUIAutomation COM class is not registered on this host", hresult=_hresult_text(hr),
-                             clsid="FF48DBA4-60EF-4201-AA87-54103EEF594E")
+        raise UiaUnavailable("CoCreateInstance(IUIAutomation) failed", hresult=_hresult_text(hr),
+                             clsid="FF48DBA4-60EF-4201-AA87-54103EEF594E",
+                             iid="30CBE57D-D9D0-452A-AB13-7AC5AC4825EE")
     return ptr
 
 
@@ -383,8 +384,7 @@ def run_uia_worker(request: dict[str, Any], *, helper_argv: list[str] | None = N
 def capture_uia(*, timeout_ms: int = DEFAULT_TIMEOUT_MS, hwnd: int = 0) -> dict[str, Any]:
     """Capture the UIA tree of ``hwnd`` in an MTA worker (single CacheRequest+FindAll on Windows).
 
-    On this host CUIAutomation is not registered: the worker returns UIA_UNAVAILABLE and
-    this raises ``UiaUnavailable`` with the HRESULT — no nodes are invented.
+    If UIA COM activation or collection fails, this raises a typed error — no nodes are invented.
     """
     result = run_uia_worker({"op": "capture", "hwnd": int(hwnd)}, timeout_ms=timeout_ms)
     if not result.get("ok"):
@@ -403,7 +403,7 @@ def capture_uia(*, timeout_ms: int = DEFAULT_TIMEOUT_MS, hwnd: int = 0) -> dict[
 def _worker_main() -> int:
     request = json.loads(sys.stdin.read() or "{}")
     try:
-        ptr = create_uia()  # raises UiaUnavailable(REGDB_E_CLASSNOTREG) on this host
+        ptr = create_uia()  # raises UiaUnavailable with the exact HRESULT if activation fails
         # Reaching here means UIA COM was created; the CacheRequest + FindAll traversal
         # (vtable calls) is only wired in the Windows-session smoke and is not exercised here.
         raise UiaUnavailable("IUIAutomation was created but CacheRequest traversal is not wired in this build",
