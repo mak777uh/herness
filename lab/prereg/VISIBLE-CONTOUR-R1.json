@@ -1,0 +1,15 @@
+{
+  "id": "VISIBLE-CONTOUR-R1",
+  "schema": 2,
+  "date": "2026-12-26",
+  "baseline_commit": "116a7a72",
+  "hypothesis": "SendInput on Default desktop works for own window with lease+watchdog; abort-recall=1.0 on planted user input.",
+  "red_prediction": "no SendInput op exists yet -> REFUSED/UNKNOWN",
+  "green_threshold": "A: 5/5 PASS read-back; abort-recall=1.0; 0 actions outside scope",
+  "negative_control": "owner presses key during task -> ABORTED, 0 further actions",
+  "artifacts_dir": "lab/pc-control-vectors/results-visible-r1",
+  "not_claimed": "visible input without lease; UAC/secure/password; universal coverage",
+  "owner_gate": "visible input only with valid lease; push only by word отправляй",
+  "owner_handover_msg": "Я согласен, можешь реализовывать.",
+  "owner_handover_ts": 1766729305
+}

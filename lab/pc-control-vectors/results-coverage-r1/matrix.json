@@ -1,0 +1,14 @@
+[
+  {"class":"Chromium-web(CDP)","perceive":"cdp","act":"cdp_click/cdp_fill","verify":"dom read-back","verdict":"PASS","evidence":"r47 suite"},
+  {"class":"WinUI3-Notepad","perceive":"uia","act":"setvalue/invoke","verify":"ValuePattern read-back","verdict":"PASS","evidence":"r47 suite"},
+  {"class":"classic-Win32(charmap)","perceive":"uia","act":"posted","verify":"read-back","verdict":"UNKNOWN","evidence":"not tested"},
+  {"class":"Explorer","perceive":"uia","act":"scroll/invoke","verify":"first visible item","verdict":"PASS","evidence":"scroll test"},
+  {"class":"own-Tk","perceive":"uia","act":"posted type/key","verify":"ValuePattern","verdict":"PARTIAL","evidence":"type astral PASS"},
+  {"class":"own-WinForms","perceive":"uia","act":"posted","verify":"read-back","verdict":"PASS","evidence":"scroll fixture"},
+  {"class":"Electron","perceive":"uia/cdp","act":"cdp","verify":"dom","verdict":"NOT_TESTED","evidence":"-"},
+  {"class":"Qt","perceive":"uia","act":"posted","verify":"read-back","verdict":"NOT_TESTED","evidence":"-"},
+  {"class":"UWP","perceive":"none on hidden","act":"n/a","verify":"n/a","verdict":"NOT_APPLICABLE","reason":"no window on hidden desktop"},
+  {"class":"raw-input/game","perceive":"pixel","act":"human-only","verify":"n/a","verdict":"NOT_APPLICABLE","reason":"raw input not injectable"},
+  {"class":"Firefox","perceive":"uia","act":"posted","verify":"read-back","verdict":"NOT_TESTED","evidence":"-"},
+  {"class":"RDP/VM","perceive":"pixel","act":"n/a","verdict":"NOT_APPLICABLE","reason":"out of scope"}
+]

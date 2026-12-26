@@ -37,6 +37,11 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+try:
+    sys.path.insert(0, str(HERE))
+    import hd_lease as _hd_lease
+except Exception:
+    _hd_lease = None
 CMD_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "hd_cmd.jsonl"
 RESP_FILE = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "hd_resp.jsonl"
 DONE_FILE = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / "hd_agent_done"
@@ -934,6 +939,95 @@ def handle(cmd):
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"direction": direction, "amount": amount,
                              "via": "wm_scroll"}}
+        if op == "realize":
+            el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                          name=cmd.get("name"), role=cmd.get("role"),
+                          x=cmd.get("x"), y=cmd.get("y"))
+            if el is None:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "element not found",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            p = _pattern(el, 10020, "IUIAutomationVirtualizedItemPattern")
+            if p is None:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": "no VirtualizedItemPattern",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            try:
+                p.Realize()
+            except Exception as e:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": str(e),
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"realized": True}}
+        if op == "sendinput":
+            lease_path = __import__("pathlib").Path(CMD_FILE).with_name("visible_lease.json")
+            try:
+                import hd_lease as _hl
+            except Exception:
+                _hl = None
+            lease = _hl.read_lease(lease_path) if _hl else None
+            ok, reason = (_hl.validate_lease(lease) if _hl else (False, "no-lease"))
+            if not ok:
+                return {"ok": False, "verdict": "REFUSED",
+                        "error": "lease: " + reason,
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            target = cmd.get("target") or cmd.get("hwnd") or cmd.get("title")
+            if target is not None and _hl and not _hl.in_scope(lease, target):
+                return {"ok": False, "verdict": "REFUSED",
+                        "error": "target outside lease scope",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            user32 = ctypes.windll.user32
+            fg_before = int(user32.GetForegroundWindow() or 0)
+            VK = {"shift":0x10,"ctrl":0x11,"alt":0x12,"enter":0x0D,"esc":0x1B,
+                  "tab":0x09,"space":0x20,"left":0x25,"up":0x26,"right":0x27,
+                  "down":0x28,"back":0x08,"delete":0x2E}
+            sub = cmd.get("sub", "mouse_move")
+            try:
+                if sub == "mouse_move":
+                    user32.SetCursorPos(int(cmd["x"]), int(cmd["y"]))
+                    time.sleep(0.02)
+                elif sub == "mouse_click":
+                    user32.SetCursorPos(int(cmd["x"]), int(cmd["y"]))
+                    time.sleep(0.02)
+                    user32.mouse_event(0x0002, 0, 0, 0, 0)
+                    time.sleep(0.03)
+                    user32.mouse_event(0x0004, 0, 0, 0, 0)
+                elif sub == "key":
+                    vk = cmd.get("vk")
+                    if isinstance(vk, str):
+                        vk = VK.get(vk.lower())
+                        if vk is None and len(str(cmd.get("vk",""))) == 1:
+                            vk = ord(str(cmd.get("vk")).upper())
+                    if vk is None:
+                        raise ValueError("unknown vk")
+                    user32.keybd_event(int(vk), 0, 0, 0)
+                    time.sleep(0.02)
+                    user32.keybd_event(int(vk), 0, 0x0002, 0)
+                elif sub == "type":
+                    for ch in str(cmd.get("text", "")):
+                        user32.keybd_event(ord(ch), 0, 0, 0)
+                        time.sleep(0.01)
+                        user32.keybd_event(ord(ch), 0, 0x0002, 0)
+                else:
+                    return {"ok": False, "verdict": "UNKNOWN",
+                            "error": "unknown sendinput sub " + str(sub),
+                            "ms": round((time.perf_counter()-t0)*1000,1)}
+            except Exception as e:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": type(e).__name__ + ": " + str(e),
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            fg_after = int(user32.GetForegroundWindow() or 0)
+            aborted = (fg_after != fg_before)
+            if aborted:
+                return {"ok": False, "verdict": "ABORTED",
+                        "error": "focus-change",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {"fg_before": fg_before, "fg_after": fg_after}}
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"sub": sub, "fg": fg_after}}
         if op in ("expand", "collapse"):
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
                           name=cmd.get("name"), role=cmd.get("role"),
