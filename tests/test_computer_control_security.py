@@ -49,6 +49,18 @@ class ClickElementConsentTests(unittest.TestCase):
                 cc.click_element(view_with_button(), "save", confirm=True)
         self.assertEqual(caught.exception.code, "NOT_WINDOWS")
 
+    def test_focus_requires_explicit_confirmation(self):
+        with mock.patch.object(cc, "_is_windows", return_value=False):
+            with self.assertRaises(cc.ComputerControlError) as caught:
+                cc.focus_window(123, confirm=False)
+        self.assertEqual(caught.exception.code, "INPUT_DISABLED")
+
+    def test_confirmed_focus_reaches_platform_check(self):
+        with mock.patch.object(cc, "_is_windows", return_value=False):
+            with self.assertRaises(cc.ComputerControlError) as caught:
+                cc.focus_window(123, confirm=True)
+        self.assertEqual(caught.exception.code, "NOT_WINDOWS")
+
     def test_missing_bounds_fails_closed(self):
         view = {"scene": {"nodes": [{"id": "save", "name": "Save"}]}}
         with self.assertRaises(cc.ComputerControlError) as caught:
