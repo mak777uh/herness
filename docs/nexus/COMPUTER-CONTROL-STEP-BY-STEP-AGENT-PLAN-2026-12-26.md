@@ -479,6 +479,7 @@ Tesseract TSV должен возвращать word-level `left/top/width/heigh
 
 Официальный проект: https://github.com/RapidAI/RapidOCR  
 Документация: https://rapidai.github.io/RapidOCRDocs/v3.10.0/en/install_usage/rapidocr/install/  
+Model route reference: https://rapidai.github.io/RapidOCRDocs/main/en/model_list/  
 Модели и языки: https://rapidai.github.io/RapidOCRDocs/main/en/model_list/
 
 Это компактный современный OCR-пакет; начиная с 3.10.0 старые отдельные пакеты `rapidocr_onnxruntime`, `rapidocr_openvino`, `rapidocr_paddle` постепенно снимаются, используйте единый `rapidocr`. Движок inference нужно установить отдельно. Пакет около 27.2 MB с моделями детекции, ориентации и распознавания. Для русского используйте recognition language type `cyrillic` на PP-OCRv5, а не только общий default model.
@@ -492,7 +493,7 @@ $RapidPy = Join-Path $RapidDir "Scripts\\python.exe"
 & $RapidPy -m pip install --upgrade pip
 & $RapidPy -m pip install rapidocr==3.10.1 onnxruntime
 & $RapidPy -m pip freeze | Set-Content (Join-Path $RapidDir "requirements.lock.txt")
-& $RapidPy -m rapidocr check
+& (Join-Path $RapidDir "Scripts\\rapidocr.exe") check
 ```
 
 Первый smoke test:
