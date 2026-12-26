@@ -44,6 +44,16 @@ The Chromium test used a direct CDP client against a local test page. It did not
 
 ## 4. Code review findings
 
+### P0 — Windows UIA collector used noncanonical COM GUIDs
+
+A later Windows CI diagnostic exposed a root issue that was not visible from the Linux-only tests: the collector constants in `core/agent_view_win.py` had noncanonical GUID tails, while the independent read-only preflight used the canonical Windows SDK pair. The canonical pair is:
+- CLSID CUIAutomation: `{FF48DBA4-60EF-4201-AA87-54103EEF594E}`;
+- IID IUIAutomation: `{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}`.
+
+The collector now uses these exact GUIDs. Static unit tests check both the GUID byte sequences and agreement with the preflight probe. This is a genuine code defect, not evidence that Windows lacked UI Automation registration.
+
+The Windows UIA temp E2E transcript then reported `hresult=0x00000000` and `stage=after_cocreate`, meaning COM activation succeeded. The worker nevertheless emitted `UIA_UNAVAILABLE` because it reused that exception type for the deliberately unwired CacheRequest/FindAll traversal. That status was misleading. The worker now emits `CAPTURE_NOT_IMPLEMENTED`; the E2E transcript maps it to `CAPTURED_NOT_IMPLEMENTED / VERIFY_CONTRACT_PENDING`. A separate test simulates successful COM creation and asserts this typed result.
+
 ### P0 — per-action confirmation bypass in click_element
 
 Before the patch, `click_element(view, eid, confirm=False)` called the lower-level click function with `confirm=True`. If the global environment flag was already enabled, this upgraded an explicitly unconfirmed action. The branch now forwards the caller's actual `confirm` value.
@@ -118,7 +128,7 @@ These sources and static contracts were inspected through GitHub. They were **no
 | `tests/test_cdp_perception_security.py` | Add eight local-only CDP boundary tests, including localhost DNS-rebinding, numeric-IP pinning and proxy bypass |
 | `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
 
-The test manifest on the branch now includes 164 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
+The test manifest on the branch now includes 166 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
 
 No changes were made to `main`. No safety gate was disabled or weakened.
 
@@ -147,7 +157,7 @@ GitHub Actions run **51930593883** (commit `e8a4fdf0d72ff6a33624723f7a8a954156c5
 
 The artifact shows this was GitHub-hosted **Windows Server 2025**, build `10.0.26100`, AMD64, Python 3.13.17 64-bit, no RDP, input desktop open, one virtual 1024×768 display at 96 DPI. CUIAutomation COM initialization and activation both returned `0x00000000`; `available=true`. The runner had Node 22.24.0, npm 10.9.9 and .NET SDK 11.0.101. Appium, UIAutomationMcp, Tesseract, pywinauto, MCP and Pillow were absent.
 
-This is strong evidence that the CUIAutomation class can activate on a current hosted Windows image and that the two earlier fixture sources built. It is **not** evidence about the user's Windows 11 PC, non-standard display scaling, real desktop interaction, or any of the uninstalled alternative tools. Later commits added bilingual owner-drawn labels, the fixture-only screenshot helper and the UIA temp-capture step; those later changes are being rechecked by the current PR run.
+This is strong evidence that the canonical CUIAutomation class can activate on a current hosted Windows image and that the two fixture sources built. In the follow-up UIA temp capture, the transcript recorded `HRESULT=0x00000000` and `stage=after_cocreate`, but the old worker mislabelled the intentionally unimplemented traversal as `UIA_UNAVAILABLE`. The worker now reports `CAPTURE_NOT_IMPLEMENTED` and the E2E transcript maps this to `CAPTURED_NOT_IMPLEMENTED`; the next CI run must verify the corrected status. This is **not** evidence about the user's Windows 11 PC, non-standard display scaling, real input actions, or any of the uninstalled alternative tools.
 
 ### Latest PR portable suite
 
