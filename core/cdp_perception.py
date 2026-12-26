@@ -14,12 +14,14 @@ All network access is localhost-only by default.  No input, no writes.
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
 import os
 import socket
 import struct
 import time
 import urllib.request
+from urllib.parse import urlsplit
 from typing import Any
 
 DEFAULT_PORT = 9222
@@ -37,11 +39,91 @@ class CdpError(Exception):
         return {"error": self.code, "message": self.message, **self.detail}
 
 
+
+def _resolve_loopback_host(host: str, port: int) -> str:
+    """Resolve an allowed local host once and return a numeric loopback address.
+
+    Connections use the returned numeric address rather than resolving the host
+    again. This prevents a local hostname from changing between validation and
+    connect (including hosts-file/DNS rebinding).
+    """
+    candidate = str(host or "").strip().lower().strip("[]").rstrip(".")
+    try:
+        address = ipaddress.ip_address(candidate.split("%", 1)[0])
+        if not address.is_loopback:
+            raise ValueError("not a loopback address")
+        return str(address)
+    except ValueError:
+        if candidate != "localhost":
+            raise CdpError(
+                "CDP_NON_LOOPBACK_HOST",
+                "CDP connections are restricted to localhost or loopback IP addresses",
+                host=str(host),
+            )
+
+    try:
+        infos = socket.getaddrinfo(candidate, int(port), type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise CdpError(
+            "CDP_NON_LOOPBACK_HOST",
+            "localhost did not resolve to a verified loopback address",
+            host=str(host),
+            reason=type(exc).__name__,
+        )
+
+    addresses: list[str] = []
+    for info in infos:
+        sockaddr = info[4]
+        if not sockaddr:
+            continue
+        resolved = str(sockaddr[0]).split("%", 1)[0]
+        try:
+            address = ipaddress.ip_address(resolved)
+        except ValueError:
+            raise CdpError(
+                "CDP_NON_LOOPBACK_HOST",
+                "localhost resolved to a non-IP address",
+                host=str(host),
+            )
+        if not address.is_loopback:
+            raise CdpError(
+                "CDP_NON_LOOPBACK_HOST",
+                "localhost resolved to a non-loopback address",
+                host=str(host),
+                resolved=resolved,
+            )
+        numeric = str(address)
+        if numeric not in addresses:
+            addresses.append(numeric)
+
+    if not addresses:
+        raise CdpError(
+            "CDP_NON_LOOPBACK_HOST",
+            "localhost did not resolve to any loopback address",
+            host=str(host),
+        )
+    return addresses[0]
+
+
+def _url_host(host: str) -> str:
+    """Bracket an IPv6 literal when formatting an HTTP authority."""
+    return f"[{host}]" if ":" in host else host
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Do not let a local debugging endpoint redirect the client to a remote host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def list_targets(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: float = 3.0) -> list[dict[str, Any]]:
     """Return the list of debuggable targets (pages, iframes, workers)."""
-    url = f"http://{host}:{port}/json/list"
+    numeric_host = _resolve_loopback_host(host, port)
+    url = f"http://{_url_host(numeric_host)}:{int(port)}/json/list"
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as resp:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+        with opener.open(url, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return list(data) if isinstance(data, list) else []
     except Exception as exc:
@@ -49,31 +131,33 @@ def list_targets(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: fl
 
 
 def list_versions(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: float = 3.0) -> dict[str, Any]:
-    url = f"http://{host}:{port}/json/version"
+    numeric_host = _resolve_loopback_host(host, port)
+    url = f"http://{_url_host(numeric_host)}:{int(port)}/json/version"
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as resp:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+        with opener.open(url, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
         raise CdpError("CDP_UNAVAILABLE", f"cannot reach {url}: {type(exc).__name__}: {exc}", host=host, port=port)
 
 
 def _ws_connect(url: str, timeout: float = 5.0) -> socket.socket:
-    # parse ws://host:port/path
-    if not url.startswith("ws://") and not url.startswith("wss://"):
-        raise CdpError("CDP_BAD_URL", f"unsupported scheme: {url}")
-    secure = url.startswith("wss://")
-    rest = url[5:] if url.startswith("ws://") else url[6:]
-    if "/" in rest:
-        hostport, path = rest.split("/", 1)
-        path = "/" + path
-    else:
-        hostport, path = rest, "/"
-    if ":" in hostport:
-        host, port_s = hostport.rsplit(":", 1)
-        port = int(port_s)
-    else:
-        host, port = hostport, (443 if secure else 80)
-    sock = socket.create_connection((host, port), timeout=timeout)
+    parsed = urlsplit(str(url))
+    if parsed.scheme not in ("ws", "wss") or not parsed.hostname:
+        raise CdpError("CDP_BAD_URL", f"unsupported or malformed WebSocket URL: {url}")
+    if parsed.username is not None or parsed.password is not None or parsed.fragment:
+        raise CdpError("CDP_BAD_URL", "userinfo and fragments are not allowed in WebSocket URLs")
+    host = parsed.hostname
+    secure = parsed.scheme == "wss"
+    try:
+        port = parsed.port or (443 if secure else 80)
+    except ValueError as exc:
+        raise CdpError("CDP_BAD_URL", f"invalid WebSocket port: {exc}")
+    numeric_host = _resolve_loopback_host(host, port)
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    sock = socket.create_connection((numeric_host, port), timeout=timeout)
     if secure:
         import ssl
         ctx = ssl.create_default_context()
@@ -81,7 +165,7 @@ def _ws_connect(url: str, timeout: float = 5.0) -> socket.socket:
     key = base64.b64encode(os.urandom(16)).decode("ascii")
     req = (
         f"GET {path} HTTP/1.1\r\n"
-        f"Host: {host}:{port}\r\n"
+        f"Host: {parsed.netloc}\r\n"
         "Upgrade: websocket\r\n"
         "Connection: Upgrade\r\n"
         f"Sec-WebSocket-Key: {key}\r\n"
@@ -102,7 +186,6 @@ def _ws_connect(url: str, timeout: float = 5.0) -> socket.socket:
     status_line = head.split(b"\r\n", 1)[0].decode("ascii", "replace")
     if "101" not in status_line:
         raise CdpError("CDP_WS_HANDSHAKE_FAILED", status_line)
-    # leftover bytes belong to frames
     sock.settimeout(timeout)
     return sock
 

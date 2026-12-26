@@ -154,6 +154,11 @@ jobs:
       - name: "Кадры журнала: CRC, версия, непрерывность"
         run: node plugin/test/journal.test.js
 
+  computer-control-bench:
+    name: computer-control bench (Linux + Windows fixtures)
+    if: contains(github.head_ref, 'computer-control')
+    uses: ./.github/workflows/computer-control-bench.yml
+
   lean:
     name: Lean (тулчейн из proofs/lean-toolchain; негатив обязан упасть)
     runs-on: ubuntu-latest

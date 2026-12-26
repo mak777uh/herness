@@ -167,6 +167,7 @@ def _tools(enable_input: bool) -> list[dict]:
                 "timeout_ms": {"type": "integer", "default": 5000},
                 "detail": {"type": "string", "default": "auto"},
                 "include_ocr": {"type": "boolean", "default": False},
+                "ocr_lang": {"type": "string", "default": "eng", "description": "Tesseract language code(s), e.g. eng, rus, or rus+eng."},
             }, "additionalProperties": False},
         },
         {
@@ -206,6 +207,7 @@ def _tools(enable_input: bool) -> list[dict]:
             "inputSchema": {"type": "object", "properties": {
                 "hwnd": {"type": "integer", "default": 0},
                 "title_contains": {"type": "string"},
+                "confirm": {"type": "boolean", "default": False},
             }, "additionalProperties": False},
         },
         {
@@ -360,7 +362,8 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
             out = cc.perceive(hwnd=hwnd, seq=int(args.get("seq", 1)),
                               timeout_ms=int(args.get("timeout_ms", 5000)),
                               detail=str(args.get("detail", "auto")),
-                              include_ocr=bool(args.get("include_ocr", False)))
+                              include_ocr=bool(args.get("include_ocr", False)),
+                              ocr_lang=str(args.get("ocr_lang", "eng")))
             if "error" in out:
                 return {"isError": True, "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}
             text = json.dumps(out.get("view", out.get("snapshot")), ensure_ascii=False)
@@ -389,7 +392,7 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
         if name == "focus_window":
             hwnd = _resolve_hwnd(args)
-            res = cc.focus_window(hwnd)
+            res = cc.focus_window(hwnd, confirm=bool(args.get("confirm", False)))
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
         if name == "click_element":
             view = args["view"]

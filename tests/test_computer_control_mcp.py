@@ -97,6 +97,25 @@ class DispatchTests(unittest.TestCase):
         finally:
             cc.list_windows = orig
 
+    def test_perceive_passes_ocr_language(self):
+        orig = cc.perceive
+        calls = {}
+        def fake_perceive(hwnd, **kwargs):
+            calls.update(hwnd=hwnd, **kwargs)
+            return {"snapshot": {"seq": 1}}
+        cc.perceive = fake_perceive
+        try:
+            res = mcp._call_tool(
+                "perceive",
+                {"hwnd": 42, "include_ocr": True, "ocr_lang": "rus+eng"},
+                False,
+            )
+            self.assertFalse(res.get("isError"))
+            self.assertEqual(calls["hwnd"], 42)
+            self.assertEqual(calls["ocr_lang"], "rus+eng")
+        finally:
+            cc.perceive = orig
+
     def test_unknown_tool(self):
         res = mcp._call_tool("nope", {}, False)
         self.assertTrue(res.get("isError"))
@@ -138,10 +157,15 @@ class DispatchTests(unittest.TestCase):
 
     def test_focus_window_dispatch(self):
         orig = cc.focus_window
-        cc.focus_window = lambda hwnd: {"focused": hwnd}
+        calls = {}
+        def fake_focus(hwnd, *, confirm=False):
+            calls.update(hwnd=hwnd, confirm=confirm)
+            return {"focused": hwnd, "verified": True}
+        cc.focus_window = fake_focus
         try:
-            res = mcp._call_tool("focus_window", {"hwnd": 42}, False)
+            res = mcp._call_tool("focus_window", {"hwnd": 42, "confirm": True}, False)
             self.assertFalse(res.get("isError"))
+            self.assertEqual(calls, {"hwnd": 42, "confirm": True})
         finally:
             cc.focus_window = orig
 
