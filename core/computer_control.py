@@ -692,39 +692,8 @@ def wait_for_change(hwnd: int, *, timeout_ms: int = 5000, poll_ms: int = 300,
             return last
         time.sleep(poll_ms / 1000.0)
     return last if last is not None else {"error": "TIMEOUT", "message": "no change observed"}
-    """One-call perception: snapshot (UIA or Win32 fallback) + optional OCR."""
-    snap = snapshot(hwnd=hwnd, seq=seq, timeout_ms=timeout_ms, detail=detail)
-    if "error" in snap:
-        return snap
-    unknowns = (snap.get("snapshot") or {}).get("unknowns") or []
-    backend = "uia"
-    for u in unknowns:
-        w = str(u.get("what", ""))
-        if "msaa_fallback" in w:
-            backend = "msaa"
-        elif "win32_fallback" in w:
-            backend = "win32-fallback"
-    result = {"backend": backend, **snap}
-    if include_ocr:
-        h = int(hwnd)
-        if h == 0:
-            try:
-                h = int(__import__("ctypes").windll.user32.GetForegroundWindow())
-            except Exception:
-                h = 0
-        png = screenshot_png(h)
-        if png:
-            from core import windows_ocr as wo
-            result["ocr"] = wo.ocr_png(png)
-            result["ocr_available"] = wo.ocr_available()
-        else:
-            result["ocr"] = []
-            result["ocr_available"] = False
-    return result
-
-
 def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str = "auto",
-            include_ocr: bool = False) -> dict[str, Any]:
+            include_ocr: bool = False, ocr_lang: str = "eng") -> dict[str, Any]:
     """One-call perception: snapshot (UIA or Win32 fallback) + optional OCR."""
     snap = snapshot(hwnd=hwnd, seq=seq, timeout_ms=timeout_ms, detail=detail)
     if "error" in snap:
@@ -748,7 +717,7 @@ def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str
         png = screenshot_png(h)
         if png:
             from core import windows_ocr as wo
-            result["ocr"] = wo.ocr_png(png)
+            result["ocr"] = wo.ocr_png(png, lang=ocr_lang)
             result["ocr_available"] = wo.ocr_available()
         else:
             result["ocr"] = []
