@@ -124,6 +124,16 @@ public sealed class FixtureForm : Form
         _items.Items.AddRange(["Item Alpha", "Item Beta", "Item Gamma", "Item Delta", "Item Epsilon"]);
         content.Controls.Add(_items, 0, 0);
 
+        var right = new TableLayoutPanel
+        {
+            Name = "cc.layout.right",
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+        };
+        right.RowStyles.Add(new RowStyle(SizeType.Percent, 65));
+        right.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+
         _grid = new DataGridView
         {
             Name = "cc.grid.rows",
@@ -139,7 +149,16 @@ public sealed class FixtureForm : Form
         _grid.Rows.Add("alpha", "one");
         _grid.Rows.Add("beta", "two");
         _grid.Rows.Add("gamma", "three");
-        content.Controls.Add(_grid, 1, 0);
+        right.Controls.Add(_grid, 0, 0);
+
+        right.Controls.Add(new OpaqueDrawingPanel
+        {
+            Name = "cc.canvas.opaque",
+            AccessibleName = "Owner drawn OCR test region",
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 10, 0, 0),
+        }, 0, 1);
+        content.Controls.Add(right, 1, 0);
 
         var actions = new FlowLayoutPanel { Name = "cc.layout.actions", Dock = DockStyle.Fill };
         var save = new Button
