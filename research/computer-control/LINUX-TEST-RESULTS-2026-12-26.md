@@ -83,16 +83,16 @@ The current `msaa_perception.py` has unfinished COM helper paths and does not ye
 
 ### P2 — OCR coordinates need an explicit coordinate contract
 
-The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research branch now parses Tesseract TSV, groups word boxes into line boxes and returns image-relative coordinates. The next integration step must map those boxes through the screenshot origin, client/window origin, monitor offset and DPI scale before exposing screen coordinates. Do not click OCR results until that transform has been independently verified.
+The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research branch now parses Tesseract TSV, groups word boxes into line boxes, returns image-relative coordinates and exposes a language parameter through `perceive` and MCP. The synthetic Russian test shows poor recognition even with the Russian language pack. The next integration step must map boxes through screenshot origin, client/window origin, monitor offset and DPI scale; language quality must also be assessed before exposing OCR output as reliable text. Do not click OCR results until both the language quality and coordinate transform have been independently verified.
 
 ## 5. Changes already pushed to the research branch
 
 | File | Change |
 |---|---|
 | `core/windows_ocr.py` | Parse Tesseract TSV and return line-level text boxes and optional confidence |
-| `tests/test_windows_ocr.py` | Add five offline parser/invocation tests |
+| `tests/test_windows_ocr.py` | Add six offline parser/invocation tests, including language forwarding |
 | `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
-| `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation |
+| `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation and OCR language |
 | `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; expose OCR language; remove dead perception code; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
 | `core/cdp_perception.py` | Restrict HTTP and WebSocket CDP endpoints to loopback; reject redirects |
 | `tests/test_cdp_perception_security.py` | Add five local-only CDP boundary tests |
