@@ -309,8 +309,9 @@ def _ole32() -> Any:
 def create_uia() -> Any:
     """Create IUIAutomation via CoCreateInstance (caller should be an MTA thread).
 
-    Raises UiaUnavailable(UIA_UNAVAILABLE) with the HRESULT when the COM class is not
-    registered (REGDB_E_CLASSNOTREG 0x80040154 on this host) — the collector never fakes a tree.
+    Raises UiaUnavailable(UIA_UNAVAILABLE) with the exact HRESULT when COM activation
+    fails. The CLSID and IID below are the canonical Windows SDK UI Automation GUIDs;
+    the collector never fabricates a tree when activation fails.
     """
     ole32 = _ole32()
     ole32.CoInitializeEx.argtypes = [ctypes.c_void_p, wt.DWORD]
