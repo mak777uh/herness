@@ -13,15 +13,15 @@
 ### 0.1. Что должно получиться
 
 К концу программы должны существовать:
-
 1. Машинный отчёт об исходной Windows-среде.
-2. Зафиксированные версии каждого установленного инструмента.
-3. Одинаковый набор тестовых приложений для всех backend-ов.
-4. JSON-результаты по покрытию дерева, координатам, задержкам, стабильности и действиям.
-5. Таблица сравнения Herness UIA / Win32 / MSAA / CDP / OCR с Appium WinCore, UIAutomationMcp, pywinauto и FlaUI.
-6. Список возможностей, которые доказанно работают, частично работают или не работают.
-7. Изменения кода и тесты с результатами CI.
-8. Краткое решение: что оставить, что заменить, что объединить, что пока отложить.
+2. Зафиксированные версии каждого установленного инструмента, model route и source digest.
+3. Карта существующих активов: core COM activation stub, lab hidden-desktop UIA experiment, ScreenState/tournament wrapper, external adapters and owner-handover status.
+4. Одинаковые детерминированные WPF/WinForms fixtures для Stage A; новые fixtures добавляются только по результатам gap analysis.
+5. JSON-результаты по покрытию, координатам, identity/freshness, latency, side effects, TPD и task-level outcomes.
+6. Матрица MCP modern/legacy compatibility и capability/security negatives.
+7. Изменения кода и тесты с результатами CI; lab-only defects остаются явно помеченными до интеграции.
+8. Решение KEEP_PRIMARY / KEEP_FALLBACK / KEEP_SPECIALIZED / REJECT / BLOCKED со ссылками на run IDs и цифры.
+9. Отдельный список NOT_RUN / UNKNOWN / NOT_APPLICABLE и границ, которые нельзя заявлять как capability.
 
 ### 0.2. Обязательные правила
 
@@ -131,7 +131,7 @@ Runner разрешает только два точных названия и �
 pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtures -RunFullGates
 ```
 
-Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. Если UIA temp E2E возвращает код 2 и transcript показывает `UIA_UNAVAILABLE` или `CAPTURED_NOT_IMPLEMENTED`, runner фиксирует `PARTIAL`, а не PASS. Если input desktop закрыт, UIA-пробы не запускаются и получают `BLOCKED`. `--RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
+Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. Если UIA temp E2E возвращает код 2 и transcript показывает `UIA_UNAVAILABLE` или `CAPTURED_NOT_IMPLEMENTED`, runner фиксирует `PARTIAL`, а не PASS. Если input desktop закрыт, UIA-пробы не запускаются и получают `BLOCKED`. `-RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
 
 Отдельный workflow `.github/workflows/computer-control-bench.yml` вызывается из существующего `gates.yml` только для веток, имя которых содержит `computer-control`; на push в main он также запускается по фильтру путей. Linux выполняет переносимые тесты, Windows runner запускает focused Python suite, read-only host probe и собирает оба .NET fixture. Он **не** выполняет клики и не доказывает GUI-действия в интерактивной пользовательской сессии. Его результат проверяй отдельно от основного workflow `gates` и от локального `python -B bin/hs.py gates`.
 
@@ -242,17 +242,25 @@ python -m json.tool runs/computer-control/windows-preflight.json
 
 ## Шаг 4. Подготовить экспериментальные каталоги
 
-```powershell
-$Bench = Join-Path (Get-Location) ".computer-control-bench"
-New-Item -ItemType Directory -Force $Bench | Out-Null
-New-Item -ItemType Directory -Force "$Bench\evidence" | Out-Null
-New-Item -ItemType Directory -Force "$Bench\python-stable" | Out-Null
-New-Item -ItemType Directory -Force "$Bench\python-beta" | Out-Null
-New-Item -ItemType Directory -Force "$Bench\appium" | Out-Null
-New-Item -ItemType Directory -Force "$Bench\uia-mcp" | Out-Null
-```
+Каждый PowerShell code block ниже — самостоятельная сессия. Не полагайся на то, что переменная $Bench пережила закрытие/открытие terminal. В начале каждого независимого блока, который использует $Bench, выполни bootstrap:
 
-Каталог `.computer-control-bench` не добавляй в Git. Все package lock-файлы, pip freeze, tool versions и SHA-256 дистрибутивов сохраняй в evidence.
+    $RepoRoot = (& git rev-parse --show-toplevel).Trim()
+    Set-Location $RepoRoot
+    $Bench = Join-Path $RepoRoot ".computer-control-bench"
+
+Первоначальная настройка:
+
+    $RepoRoot = (& git rev-parse --show-toplevel).Trim()
+    Set-Location $RepoRoot
+    $Bench = Join-Path $RepoRoot ".computer-control-bench"
+    New-Item -ItemType Directory -Force $Bench | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $Bench "evidence") | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $Bench "python-stable") | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $Bench "python-beta") | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $Bench "appium") | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $Bench "uia-mcp") | Out-Null
+
+Каталог .computer-control-bench не добавляй в Git. Все package lock-файлы, pip freeze, tool versions, model routes and SHA-256 дистрибутивов сохраняй в evidence. Используй Join-Path вместо вручную склеенных Windows paths. Если блок запускается из нового PowerShell, заново вычисли RepoRoot и Bench.
 
 ## Шаг 5. Appium WinCore — WebDriver adapter, not an independent UIA platform layer
 
@@ -312,18 +320,17 @@ New-Item -ItemType Directory -Force "$Bench\uia-mcp" | Out-Null
 
 ### Установить MCP server из npm (точный pin)
 
-```powershell
-$UiaMcpDir = Join-Path $Bench "uia-mcp"
-New-Item -ItemType Directory -Force $UiaMcpDir | Out-Null
-npm view uia-mcp@1.0.2 version
-npm install --prefix $UiaMcpDir --save-exact uia-mcp@1.0.2
-npm ls --prefix $UiaMcpDir --depth=0
-$UiaMcpBin = Join-Path (Join-Path $UiaMcpDir "node_modules") ".bin"
-$UiaMcpExe = Join-Path $UiaMcpBin "uia-mcp.cmd"
-if (-not (Test-Path $UiaMcpExe)) { throw "uia-mcp executable not found" }
-```
-
-npm-пакет — это MCP server, не CLI. Его можно подключить к отдельному тестовому MCP-профилю как локальный stdio server. Сначала используй read-only tools, запиши `tools/list` schema и проверь действия на уровне permissions. Не вставляй этот сервер в production Harness config.
+    $RepoRoot = (& git rev-parse --show-toplevel).Trim()
+    Set-Location $RepoRoot
+    $Bench = Join-Path $RepoRoot ".computer-control-bench"
+    $UiaMcpDir = Join-Path $Bench "uia-mcp"
+    New-Item -ItemType Directory -Force $UiaMcpDir | Out-Null
+    npm view uia-mcp@1.0.2 version
+    npm install --prefix $UiaMcpDir --save-exact uia-mcp@1.0.2
+    npm ls --prefix $UiaMcpDir --depth=0
+    $UiaMcpBin = Join-Path (Join-Path $UiaMcpDir "node_modules") ".bin"
+    $UiaMcpExe = Join-Path $UiaMcpBin "uia-mcp.cmd"
+    if (-not (Test-Path $UiaMcpExe)) { throw "uia-mcp executable not found" }
 
 ### Установить CLI отдельно (если нужен прямой PowerShell benchmark)
 
