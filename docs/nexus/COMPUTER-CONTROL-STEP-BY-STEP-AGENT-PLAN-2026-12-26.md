@@ -109,6 +109,14 @@ pwsh -NoProfile -File tools/computer_control_bench.ps1
 pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtures
 ```
 
+После установки `Pillow==13.0.0` и запуска обоих fixture окон (WPF и WinForms) снимки можно получить автоматически:
+
+```powershell
+pwsh -NoProfile -File tools/computer_control_bench.ps1 -CaptureOcrFixtures
+```
+
+Runner разрешает только два точных названия и сохраняет PNG в своей evidence-папке `ocr-fixtures/`. Он не меняет foreground и не отправляет ввод.
+
 И только после устранения найденных ошибок, когда baseline и diff понятны:
 
 ```powershell
