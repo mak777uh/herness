@@ -68,6 +68,13 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("if: contains(github.head_ref, 'computer-control')", gates)
         self.assertIn("uses: ./.github/workflows/computer-control-bench.yml", gates)
 
+    def test_windows_ci_runs_owned_read_only_uia_fixture(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("tools/av_e2e_temp.py", workflow)
+        self.assertIn("artifacts/uia-temp/transcript.json", workflow)
+        self.assertIn('("VERIFIED", "UNAVAILABLE", "CAPTURED_NOT_IMPLEMENTED")', workflow)
+        self.assertIn("path: artifacts", workflow)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
