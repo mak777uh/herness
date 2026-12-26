@@ -70,6 +70,33 @@ class LoopbackValidationTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "CDP_NON_LOOPBACK_HOST")
         build_opener.assert_not_called()
 
+    def test_http_discovery_disables_environment_proxies(self):
+        class FakeResponse:
+            def __init__(self, body):
+                self.body = body
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return self.body
+
+        proxy_handler = object()
+        fake_opener = mock.Mock()
+        fake_opener.open.side_effect = [FakeResponse(b"[]"), FakeResponse(b"{}")]
+        with mock.patch.object(cdp.urllib.request, "ProxyHandler", return_value=proxy_handler) as make_proxy, \
+             mock.patch.object(cdp.urllib.request, "build_opener", return_value=fake_opener) as build:
+            self.assertEqual(cdp.list_targets("127.0.0.1", 9222), [])
+            self.assertEqual(cdp.list_versions("127.0.0.1", 9222), {})
+        self.assertEqual(make_proxy.call_count, 2)
+        make_proxy.assert_has_calls([mock.call({}), mock.call({})])
+        self.assertEqual(build.call_count, 2)
+        build.assert_has_calls([
+            mock.call(proxy_handler, cdp._NoRedirect),
+            mock.call(proxy_handler, cdp._NoRedirect),
+        ])
+        self.assertEqual(fake_opener.open.call_count, 2)
+
     def test_websocket_connects_to_pinned_numeric_ip(self):
         fake = FakeSocket()
         with mock.patch.object(cdp.socket, "getaddrinfo", return_value=[addrinfo("127.0.0.1")]), \
