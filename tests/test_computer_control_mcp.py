@@ -146,7 +146,16 @@ class DispatchTests(unittest.TestCase):
         finally:
             cc.hd_run = orig
 
-    def test_query_dispatch(self):
+    def test_render_screen_dispatch(self):
+        orig = cc.render_screen
+        cc.render_screen = lambda **kw: {"screen": [100, 100], "mouse": [50, 50], "ocr": [], "ocr_count": 0,
+                                        "windows": [], "ascii": "XX", "text_block": "=== SCREEN ===\n=== END ==="}
+        try:
+            res = mcp._call_tool("render_screen", {}, False)
+            self.assertFalse(res.get("isError"))
+            self.assertIn("SCREEN", res["content"][0]["text"])
+        finally:
+            cc.render_screen = orig
         view = {"view": {"entities": [{"eid": "e1", "kind": "button", "name": "Save",
                                        "name_norm": "save", "rect": [0, 0, 10, 10],
                                        "caps": [], "state": {}}], "capabilities": []}}

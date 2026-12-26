@@ -804,3 +804,22 @@ def fg_exec(hwnd: int = 0, action: str = "type", **params):
         return {"ok": False, "error": "no output", "stderr": (proc.stderr or "")[:500]}
     except Exception as exc:
         raise ComputerControlError("INPUT_FAILED", f"fg_exec failed: {type(exc).__name__}: {exc}")
+
+
+def screenshot_full_screen() -> bytes | None:
+    """Capture the entire desktop to PNG bytes."""
+    try:
+        from core import screen_render as sr
+        return sr.screenshot_full_screen()
+    except Exception:
+        return None
+
+def render_screen(cols: int = 160, rows: int = 48, include_ocr: bool = True,
+                  include_ascii: bool = True) -> dict[str, Any]:
+    """Render the full desktop as text (ASCII art + OCR + window list + mouse pos)."""
+    try:
+        from core import screen_render as sr
+        return sr.render_screen(cols=cols, rows=rows, include_ocr=include_ocr,
+                                include_ascii=include_ascii)
+    except Exception as exc:
+        return {"error": "RENDER_FAILED", "message": f"{type(exc).__name__}: {exc}"}

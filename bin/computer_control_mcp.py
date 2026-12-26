@@ -195,6 +195,16 @@ def _tools(enable_input: bool) -> list[dict]:
             }, "additionalProperties": False},
         },
         {
+            "name": "render_screen",
+            "description": "Render the full desktop as text (ASCII art + OCR + windows + mouse). For models without vision.",
+            "inputSchema": {"type": "object", "properties": {
+                "cols": {"type": "integer", "default": 160},
+                "rows": {"type": "integer", "default": 48},
+                "include_ocr": {"type": "boolean", "default": True},
+                "include_ascii": {"type": "boolean", "default": True},
+            }, "additionalProperties": False},
+        },
+        {
             "name": "msaa_read",
             "description": "Read MSAA (IAccessible) nodes of a window (legacy apps).",
             "inputSchema": {"type": "object", "properties": {
@@ -406,6 +416,14 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
                 return {"isError": True, "content": [{"type": "text", "text": json.dumps({"error": "SCREENSHOT_FAILED"})}]}
             b64 = base64.b64encode(data).decode("ascii")
             return {"content": [{"type": "image", "data": b64, "mimeType": "image/png"}]}
+        if name == "render_screen":
+            res = cc.render_screen(cols=int(args.get("cols", 160)), rows=int(args.get("rows", 48)),
+                                   include_ocr=bool(args.get("include_ocr", True)),
+                                   include_ascii=bool(args.get("include_ascii", True)))
+            # Return text_block as text, plus structured data
+            text = res.get("text_block", "")
+            return {"content": [{"type": "text", "text": text}],
+                    "structuredContent": {k: v for k, v in res.items() if k != "text_block" and k != "ascii"}}
         if name == "msaa_read":
             from core import msaa_perception as ms
             hwnd = _resolve_hwnd(args)
