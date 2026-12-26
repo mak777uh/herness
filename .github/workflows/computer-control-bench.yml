@@ -7,12 +7,15 @@ on:
       - "core/computer_control.py"
       - "core/cdp_perception.py"
       - "core/windows_ocr.py"
+      - "core/agent_view_win.py"
       - "bin/computer_control_mcp.py"
       - "tools/computer_control_*"
       - "fixtures/computer-control/**"
       - "tests/test_computer_control_*"
       - "tests/test_cdp_perception_security.py"
       - "tests/test_windows_ocr.py"
+      - "tests/test_agent_view_win.py"
+      - "tests/test_av_e2e_temp.py"
       - "tests/test-manifest.json"
       - ".github/workflows/computer-control-bench.yml"
   push:
@@ -21,12 +24,15 @@ on:
       - "core/computer_control.py"
       - "core/cdp_perception.py"
       - "core/windows_ocr.py"
+      - "core/agent_view_win.py"
       - "bin/computer_control_mcp.py"
       - "tools/computer_control_*"
       - "fixtures/computer-control/**"
       - "tests/test_computer_control_*"
       - "tests/test_cdp_perception_security.py"
       - "tests/test_windows_ocr.py"
+      - "tests/test_agent_view_win.py"
+      - "tests/test_av_e2e_temp.py"
       - "tests/test-manifest.json"
       - ".github/workflows/computer-control-bench.yml"
   workflow_dispatch:
@@ -49,7 +55,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Python syntax
-        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tools/computer_control_capture_fixture.py','tests/test_computer_control_capture_fixture.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
+        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','core/agent_view_win.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tools/computer_control_capture_fixture.py','tests/test_computer_control_capture_fixture.py','tests/test_agent_view_win.py','tests/test_av_e2e_temp.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
       - name: Focused computer-control tests
         run: >
           python -B -m unittest
@@ -62,6 +68,7 @@ jobs:
           tests.test_computer_control_winforms_fixture
           tests.test_computer_control_bench_runner
           tests.test_computer_control_capture_fixture
+          tests.test_agent_view_win
           -v
       - name: Test manifest JSON and focused registrations
         run: |
@@ -80,6 +87,8 @@ jobs:
               "tests/test_computer_control_winforms_fixture.py",
               "tests/test_computer_control_bench_runner.py",
               "tests/test_computer_control_capture_fixture.py",
+              "tests/test_agent_view_win.py",
+              "tests/test_av_e2e_temp.py",
           }
           missing = sorted(expected - paths)
           if missing:
@@ -99,7 +108,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - name: Python syntax
-        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
+        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','core/agent_view_win.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
       - name: Focused computer-control tests
         run: >
           python -B -m unittest
@@ -111,6 +120,8 @@ jobs:
           tests.test_computer_control_wpf_fixture
           tests.test_computer_control_winforms_fixture
           tests.test_computer_control_bench_runner
+          tests.test_agent_view_win
+          tests.test_av_e2e_temp
           -v
       - name: Read-only Windows environment probe
         shell: pwsh
