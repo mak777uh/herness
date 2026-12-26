@@ -89,7 +89,7 @@ git switch -c ext/COMPUTER-CONTROL-BENCH-R1
 
 ```powershell
 python --version
-python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe -v
+python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture -v
 python -B bin/test_manifest.py --check
 ```
 
@@ -389,6 +389,7 @@ https://github.com/microsoft/WinAppDriver/releases
 |---|---|---|
 | Win32 | окно, Edit, Button, Checkbox, ListBox, menu | HWND/Win32, UIA и bounds |
 | WinForms | TextBox, Button, ComboBox, ListView/DataGrid | классические .NET controls |
+| **WPF fixture (уже в репозитории)** | TextBox, PasswordBox, Button, CheckBox, ComboBox, ListBox, DataGrid, status | deterministic baseline и постусловия Save/Clear/Reset |
 | WPF | nested panels, TextBox, Button, TreeView, DataGrid, popup | глубокое дерево, patterns, virtualization |
 | UWP/WinUI | обычные controls и navigation | современный app hosting/provider |
 | Browser | локальная HTML-страница, textbox, button, status, table | CDP AX tree и native Chromium UIA |
