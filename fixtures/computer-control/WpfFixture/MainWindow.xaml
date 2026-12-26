@@ -1,6 +1,7 @@
 <Window x:Class="Herness.ComputerControl.WpfFixture.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Herness.ComputerControl.WpfFixture"
         Title="Herness Computer Control Fixture"
         Width="900" Height="680"
         MinWidth="720" MinHeight="540"
@@ -105,13 +106,8 @@
                     </DataGrid>
                     <Border Grid.Row="1" Margin="0,12,0,0"
                             BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
-                        <Grid Background="#FFF4F4F4">
-                            <TextBlock Text="Custom-rendered test region"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="16"
-                                       AutomationProperties.AutomationId="cc.text.custom-region-label"/>
-                        </Grid>
+                        <local:OpaqueDrawingSurface Height="110"
+                                                    Background="#FFF4F4F4"/>
                     </Border>
                 </Grid>
             </GroupBox>
