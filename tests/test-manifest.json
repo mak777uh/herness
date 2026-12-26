@@ -984,6 +984,13 @@
    "minimum_executed": 4
   },
   {
+   "id": "test_computer_control_capture_fixture.py",
+   "path": "tests/test_computer_control_capture_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 6,
+   "minimum_executed": 6
+  },
+  {
    "id": "test_computer_control_bench_runner.py",
    "path": "tests/test_computer_control_bench_runner.py",
    "runner": "unittest",
