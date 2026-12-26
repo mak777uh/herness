@@ -78,14 +78,17 @@ def _probe_uia_activation() -> dict[str, Any]:
     ole32.CoCreateInstance.restype = ctypes.c_long
 
     hr_init = int(ole32.CoInitializeEx(None, 0x0))  # COINIT_MULTITHREADED
-    initialized = hr_init in (0, 1)  # S_OK / S_FALSE
+    init_unsigned = hr_init & 0xFFFFFFFF
+    initialized = init_unsigned in (0, 1)  # S_OK / S_FALSE
+    already_initialized = init_unsigned == 0x80010106  # RPC_E_CHANGED_MODE
     result: dict[str, Any] = {
         "co_initialize_hresult": format_hresult(hr_init),
-        "initialized": initialized,
+        "initialized_here": initialized,
+        "already_initialized_in_other_apartment": already_initialized,
         "activation_attempted": False,
         "available": False,
     }
-    if hr_init not in (0, 1, 0x80010106 - 0x100000000):
+    if not (initialized or already_initialized):
         result["activation_error"] = "COM_INITIALIZATION_FAILED"
         return result
 
