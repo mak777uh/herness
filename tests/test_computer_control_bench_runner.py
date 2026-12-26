@@ -81,6 +81,9 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("tests.test_computer_control_capture_fixture", workflow)
         self.assertIn("tests/test_computer_control_capture_fixture.py", workflow)
 
+    def test_local_bench_runs_fixture_capture_contract_tests(self):
+        self.assertIn("tests.test_computer_control_capture_fixture", self.source)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
