@@ -31,7 +31,7 @@ from typing import Any
 
 CODES = ("NOT_WINDOWS", "WINDOW_NOT_FOUND", "UIA_UNAVAILABLE", "TIMEOUT_PROVIDER",
          "LIMIT_REACHED", "SCHEMA_INVALID", "CAPTURE_FAILED", "INPUT_DISABLED",
-         "INPUT_FAILED", "SCREENSHOT_FAILED", "NODE_NOT_FOUND", "NOT_IMPLEMENTED")
+         "INPUT_FAILED", "SCREENSHOT_FAILED", "NODE_NOT_FOUND", "FOCUS_NOT_CONFIRMED", "NOT_IMPLEMENTED")
 
 INPUT_ENV = "HERNESS_COMPUTER_CONTROL_INPUT"
 
@@ -625,25 +625,30 @@ def scroll(x: int, y: int, delta: int = -3, *, confirm: bool = False) -> dict[st
         raise ComputerControlError("INPUT_FAILED", f"scroll failed: {type(exc).__name__}: {exc}")
 
 
-def focus_window(hwnd: int) -> dict[str, Any]:
+def focus_window(hwnd: int, *, confirm: bool = False) -> dict[str, Any]:
+    """Request foreground focus; requires the same explicit owner gate as input."""
+    _require_input(confirm)
     if not _is_windows():
         raise ComputerControlError("NOT_WINDOWS", "focus_window requires Windows")
     try:
         u32 = ctypes.windll.user32
-        # Allow foreground switch
-        try:
-            u32.AllowSetForegroundWindow(-1)  # ASFW_ANY
-        except Exception:
-            pass
         if not u32.IsWindow(int(hwnd)):
             raise ComputerControlError("WINDOW_NOT_FOUND", "hwnd not a window", hwnd=hwnd)
-        # restore if minimized
+        # Restore a minimized target before requesting foreground activation.
         if u32.IsIconic(int(hwnd)):
             u32.ShowWindow(int(hwnd), 9)  # SW_RESTORE
             time.sleep(0.2)
         u32.SetForegroundWindow(int(hwnd))
         time.sleep(0.2)
-        return {"focused": int(hwnd), "foreground": int(u32.GetForegroundWindow())}
+        foreground = int(u32.GetForegroundWindow())
+        if foreground != int(hwnd):
+            raise ComputerControlError(
+                "FOCUS_NOT_CONFIRMED",
+                "Windows did not grant foreground focus to the requested window",
+                requested=int(hwnd),
+                foreground=foreground,
+            )
+        return {"focused": int(hwnd), "foreground": foreground, "verified": True}
     except ComputerControlError:
         raise
     except Exception as exc:
