@@ -354,41 +354,53 @@ MCP-конфигурацию добавляй только в отдельный
 
 **Что сравнить:** глубина дерева, cache mode, скорость, стабильность runtime IDs, events, bounds, маскирование паролей, ошибки provider timeout, наличие опасных действий и качество MCP schemas.
 
-## Шаг 7. pywinauto — стабильная и beta-ветки раздельно
+## Шаг 7. pywinauto — stable and beta isolated; verify package integrity
 
 Официальные источники:
 - https://github.com/pywinauto/pywinauto
 - https://github.com/pywinauto/pywinauto/releases
-- https://pypi.org/project/pywinauto/
+- https://pypi.org/project/pywinauto/0.6.9/
 
 Стабильная версия 0.6.9:
 
-```powershell
-py -3.13 -m venv "$Bench\python-stable\venv"
-& "$Bench\python-stable\venv\Scripts\python.exe" -m pip install --upgrade pip
-& "$Bench\python-stable\venv\Scripts\python.exe" -m pip install pywinauto==0.6.9
-& "$Bench\python-stable\venv\Scripts\python.exe" -m pip freeze
-```
+    $RepoRoot = (& git rev-parse --show-toplevel).Trim()
+    Set-Location $RepoRoot
+    $Bench = Join-Path $RepoRoot ".computer-control-bench"
+    $StableDir = Join-Path $Bench "python-stable"
+    $StableVenv = Join-Path $StableDir "venv"
+    $StableScripts = Join-Path $StableVenv "Scripts"
+    $StablePy = Join-Path $StableScripts "python.exe"
+    New-Item -ItemType Directory -Force $StableDir | Out-Null
+    py -3.13 -m venv $StableVenv
+    $Wheelhouse = Join-Path $Bench "wheelhouse"
+    New-Item -ItemType Directory -Force $Wheelhouse | Out-Null
+    & $StablePy -m pip download --no-deps --only-binary=:all: --dest $Wheelhouse pywinauto==0.6.9
+    $Wheel = Get-ChildItem $Wheelhouse -Filter "pywinauto-0.6.9-*.whl" | Select-Object -First 1
+    if (-not $Wheel) { throw "Pinned pywinauto wheel not found" }
+    $ExpectedWheelSha256 = "5924b3072864a1d730c5546bbeb17cf4063ba518b618dbc5e43c18276c7c9356"
+    $ActualWheelSha256 = (Get-FileHash $Wheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($ActualWheelSha256 -ne $ExpectedWheelSha256) { throw "pywinauto wheel SHA-256 mismatch" }
+    & $StablePy -m pip install --upgrade pip
+    & $StablePy -m pip install --no-deps $Wheel.FullName
+    & $StablePy -m pip freeze
 
-Beta 1.0.0b1 — только в другом venv:
+PyPI указывает, что release 0.6.9 не имеет provenance attestation. SHA-256 выше относится к опубликованному universal wheel pywinauto-0.6.9-py2.py3-none-any.whl. Зафиксируй весь transitive dependency graph и hashes; отсутствие provenance не исправляется одним wheel hash. Для строгого installation mode подготовь полный requirements lock с hashes и используй pip --require-hashes. Не устанавливай неподписанные/непроверенные дополнительные зависимости молча.
 
-```powershell
-py -3.13 -m venv "$Bench\python-beta\venv"
-& "$Bench\python-beta\venv\Scripts\python.exe" -m pip install --upgrade pip
-& "$Bench\python-beta\venv\Scripts\python.exe" -m pip install --pre pywinauto==1.0.0b1
-& "$Bench\python-beta\venv\Scripts\python.exe" -m pip freeze
-```
+Beta 1.0.0b1 — только в другом venv и только после отдельной проверки текущего PyPI release files, provenance и hashes. Не предполагай, что stable wheel hash относится к beta:
+
+    $BetaDir = Join-Path $Bench "python-beta"
+    $BetaVenv = Join-Path $BetaDir "venv"
+    $BetaScripts = Join-Path $BetaVenv "Scripts"
+    $BetaPy = Join-Path $BetaScripts "python.exe"
+    New-Item -ItemType Directory -Force $BetaDir | Out-Null
+    py -3.13 -m venv $BetaVenv
+    # Сначала проверь конкретный release artifact, provenance и digest в PyPI.
+    & $BetaPy -m pip install --pre pywinauto==1.0.0b1
+    & $BetaPy -m pip freeze
 
 В beta release заявлены Linux AT-SPI/macOS AX, Windows WPF через DLL injection, Windows/Linux x86_64 Qt5/Qt6 через injection; эти backend-ы имеют beta quality. Проверяй их только на тестовом приложении и в disposable VM. Не включай DLL/SO injection в процессы с личными данными.
 
-Для каждого Python-venv проверь:
-- импорт библиотеки;
-- `Desktop(backend="uia")`;
-- `Desktop(backend="win32")`;
-- нахождение тестового окна;
-- чтение role/name/rect/state;
-- latency и стабильность ID;
-- отсутствие чтения password value.
+Для каждого Python-venv проверь импорт, Desktop(backend="uia"), Desktop(backend="win32"), чтение role/name/rect/state, latency, ID stability и отсутствие чтения password value.
 
 ## Шаг 8. FlaUI — differential UIA client / reference oracle
 
