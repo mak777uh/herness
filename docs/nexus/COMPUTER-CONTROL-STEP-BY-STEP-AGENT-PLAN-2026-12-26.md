@@ -441,7 +441,153 @@ tesseract --list-langs
 
 Tesseract TSV должен возвращать word-level `left/top/width/height/conf/text`. В Herness line boxes получаются объединением word boxes. Координаты пока image-relative; до проверки transform не разрешай OCR click.
 
-Windows.Media.Ocr — отдельная экспериментальная ветка. Проверяй её через корректный WinRT/.NET interop, а не через прежнюю неработающую PowerShell async-пробу. Сравни русскую и английскую точность, время и доступность языкового пакета. Отсутствие language pack должно давать ясный PARTIAL, не пустой успешный результат.
+### Дополнительные OCR-кандидаты: обязательно сравнить отдельно
+
+**A. RapidOCR 3.10.1 — приоритет №1 после Tesseract.**
+
+Официальный проект: https://github.com/RapidAI/RapidOCR  
+Документация: https://rapidai.github.io/RapidOCRDocs/v3.10.0/en/install_usage/rapidocr/install/  
+Модели и языки: https://rapidai.github.io/RapidOCRDocs/main/en/model_list/
+
+Это компактный современный OCR-пакет; начиная с 3.10.0 старые отдельные пакеты `rapidocr_onnxruntime`, `rapidocr_openvino`, `rapidocr_paddle` постепенно снимаются, используйте единый `rapidocr`. Движок inference нужно установить отдельно. Пакет около 27.2 MB с моделями детекции, ориентации и распознавания. Для русского используйте recognition language type `cyrillic` на PP-OCRv5, а не только общий default model.
+
+Установка в отдельный CPU venv:
+
+```powershell
+py -3.13 -m venv "$Bench\\ocr-rapid"
+$RapidPy = "$Bench\\ocr-rapid\\Scripts\\python.exe"
+& $RapidPy -m pip install --upgrade pip
+& $RapidPy -m pip install rapidocr==3.10.1 onnxruntime
+& $RapidPy -m pip freeze | Set-Content "$Bench\\ocr-rapid\\requirements.lock.txt"
+& $RapidPy -m rapidocr check
+```
+
+Первый smoke test:
+
+```powershell
+@'
+from rapidocr import RapidOCR
+engine = RapidOCR()
+result = engine(r"runs/computer-control/ocr-fixtures/english.png")
+print(result)
+'@ | Set-Content "$Bench\\ocr-rapid\\smoke.py"
+& $RapidPy "$Bench\\ocr-rapid\\smoke.py"
+```
+
+Отдельный Cyrillic/PP-OCRv5 прогон. У RapidOCR 3.10.x параметр распознавания — `Rec.lang_type`, не смешивай его с языком детектора:
+
+```powershell
+@'
+from rapidocr import EngineType, ModelType, OCRVersion, RapidOCR
+engine = RapidOCR(params={
+    "Rec.engine_type": EngineType.ONNXRUNTIME,
+    "Rec.lang_type": "cyrillic",
+    "Rec.model_type": ModelType.MOBILE,
+    "Rec.ocr_version": OCRVersion.PPOCRV5,
+})
+result = engine(r"runs/computer-control/ocr-fixtures/russian.png")
+print(result)
+'@ | Set-Content "$Bench\\ocr-rapid\\russian.py"
+& $RapidPy "$Bench\\ocr-rapid\\russian.py"
+```
+
+Сохрани точный JSON результата, версии, выбранные model paths, SHA-256 файлов модели, latency первого запуска и warm p50/p95. Первый запуск отдельно учитывает загрузку модели; не включай её в steady-state latency.
+
+**B. PaddleOCR 3.8.0 + PP-OCRv5 — приоритет №2, эталон русской модели.**
+
+Официальный release: https://github.com/PaddlePaddle/PaddleOCR/releases  
+Установка: https://www.paddleocr.ai/v3.8.0/en/version3.x/installation.html  
+Мультиязычные модели: https://www.paddleocr.ai/v3.8.0/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5_multi_languages.html
+
+PP-OCRv5 включает модель `cyrillic_PP-OCRv5_mobile_rec`, для которой официально перечислены русский, белорусский, украинский и ряд других кириллических языков. Не путай её с обычной англо-латинской моделью. В документации PaddleOCR 3.8 команда Python принимает `lang="ru"`; результаты содержат текст, confidence и полигоны/прямоугольники.
+
+Установка в отдельный CPU venv:
+
+```powershell
+py -3.13 -m venv "$Bench\\ocr-paddle"
+$PaddlePy = "$Bench\\ocr-paddle\\Scripts\\python.exe"
+& $PaddlePy -m pip install --upgrade pip
+& $PaddlePy -m pip install paddlepaddle==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+& $PaddlePy -m pip install paddleocr==3.8.0
+& $PaddlePy -m pip freeze | Set-Content "$Bench\\ocr-paddle\\requirements.lock.txt"
+```
+
+Проба на русском и английском:
+
+```powershell
+@'
+from paddleocr import PaddleOCR
+ocr = PaddleOCR(
+    lang="ru",
+    use_doc_orientation_classify=False,
+    use_doc_unwarping=False,
+    use_textline_orientation=False,
+)
+for image in [
+    r"runs/computer-control/ocr-fixtures/russian.png",
+    r"runs/computer-control/ocr-fixtures/english.png",
+]:
+    for result in ocr.predict(image):
+        result.print()
+        print(result.json)
+'@ | Set-Content "$Bench\\ocr-paddle\\smoke.py"
+& $PaddlePy "$Bench\\ocr-paddle\\smoke.py"
+```
+
+Если package index не выдаёт совместимый Windows wheel для текущего Python, не обходи проблему случайными wheels: попробуй отдельный Python 3.12 venv и запиши точные версии. Не добавляй полный `paddleocr[all]` — для этой задачи нужен только общий OCR pipeline.
+
+**C. EasyOCR 1.7.2 — приоритет №3 / запасной независимый движок.**
+
+Официально заявлены 80+ языков, включая кириллицу; последняя стабильная версия 1.7.2 от 24.09.2024, то есть релиз заметно старше RapidOCR/PaddleOCR. На Windows сначала установи PyTorch и torchvision в совместимой конфигурации, затем EasyOCR. Начни с CPU, чтобы не смешивать качество OCR с CUDA-совместимостью.
+
+Документация: https://github.com/JaidedAI/EasyOCR
+
+```powershell
+py -3.13 -m venv "$Bench\\ocr-easy"
+$EasyPy = "$Bench\\ocr-easy\\Scripts\\python.exe"
+& $EasyPy -m pip install --upgrade pip
+& $EasyPy -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+& $EasyPy -m pip install easyocr==1.7.2
+& $EasyPy -m pip freeze | Set-Content "$Bench\\ocr-easy\\requirements.lock.txt"
+```
+
+Проба:
+
+```powershell
+@'
+import easyocr, json, time
+reader = easyocr.Reader(["ru", "en"], gpu=False)
+for image in [
+    r"runs/computer-control/ocr-fixtures/russian.png",
+    r"runs/computer-control/ocr-fixtures/english.png",
+]:
+    t0 = time.perf_counter()
+    result = reader.readtext(image, detail=1)
+    print(json.dumps({"image": image, "elapsed_ms": (time.perf_counter()-t0)*1000, "rows": result}, ensure_ascii=False))
+'@ | Set-Content "$Bench\\ocr-easy\\smoke.py"
+& $EasyPy "$Bench\\ocr-easy\\smoke.py"
+```
+
+**D. Windows.Media.Ocr — приоритет №4, только при наличии MSIX package identity.**
+
+Microsoft официально указывает, что этот API доступен только desktop apps with package identity (MSIX). Простого запуска из обычного Python/PowerShell процесса и одного WinRT interop недостаточно. Проверяй только в отдельном MSIX-packaged test host; если Herness остаётся unpackaged, зафиксируй `BLOCKED_PACKAGE_IDENTITY`, не расходуй время на обход этого требования.
+
+Источник: https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr
+
+### Общий протокол сравнения всех OCR engines
+
+Все движки должны читать абсолютно одинаковый набор PNG с одним ground truth. Для каждой строки размечай текст и прямоугольник; отдельно проверяй полилинию/box каждого движка, переводя их в общий image-relative `[x,y,w,h]`.
+
+Сравни:
+- Tesseract 5.5.3 `eng/rus/rus+eng`;
+- RapidOCR 3.10.1 default + PP-OCRv5 `cyrillic`;
+- PaddleOCR 3.8.0 `lang="ru"` / PP-OCRv5;
+- EasyOCR 1.7.2 `ru+en`;
+- Windows.Media.Ocr только если доступен MSIX test host.
+
+Для каждого движка сделай warm-up × 3, затем 30 измерений на image set. Отчёт содержит CER, WER, box IoU, confidence, p50/p95 latency, startup/model-load latency, RAM peak и GPU VRAM (если реально использовалась). Не сравнивай один разогретый CPU backend с первым запуском другого.
+
+**Правило:** ни один OCR backend не даёт разрешения на click сам по себе. OCR-only элементы остаются `degraded`, пока не подтверждены геометрия, идентичность и постусловие. Русский синтетический тест Tesseract в Linux был низкого качества; именно поэтому RapidOCR/PaddleOCR/Cyrillic нужно проверить на тех же изображениях, а не объявлять победителем заранее.
 
 ## Шаг 11. Не устанавливать пока
 
