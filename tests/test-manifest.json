@@ -954,6 +954,13 @@
       "runner": "unittest",
       "minimum_collected": 5,
       "minimum_executed": 5
+    },
+    {
+      "id": "test_computer_control_security.py",
+      "path": "tests/test_computer_control_security.py",
+      "runner": "unittest",
+      "minimum_collected": 3,
+      "minimum_executed": 3
     }
   ],
   "rust": [
