@@ -45,6 +45,15 @@ class OCRInvocationTests(unittest.TestCase):
             self.assertEqual(windows_ocr.ocr_png(b""), [])
             run.assert_not_called()
 
+    def test_language_selection_is_passed_to_tesseract(self):
+        completed = subprocess.CompletedProcess(
+            args=["tesseract"], returncode=0, stdout=SAMPLE_TSV, stderr=""
+        )
+        with mock.patch.object(windows_ocr, "_tesseract_exe", return_value="/fake/tesseract"), \
+             mock.patch.object(windows_ocr.subprocess, "run", return_value=completed) as run:
+            windows_ocr.ocr_png(b"synthetic-png-bytes", lang="rus+eng")
+        self.assertIn("rus+eng", run.call_args.args[0])
+
     def test_runs_tsv_mode_and_returns_bounding_boxes(self):
         completed = subprocess.CompletedProcess(
             args=["tesseract"], returncode=0, stdout=SAMPLE_TSV, stderr=""
