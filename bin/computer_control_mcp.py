@@ -206,6 +206,7 @@ def _tools(enable_input: bool) -> list[dict]:
             "inputSchema": {"type": "object", "properties": {
                 "hwnd": {"type": "integer", "default": 0},
                 "title_contains": {"type": "string"},
+                "confirm": {"type": "boolean", "default": False},
             }, "additionalProperties": False},
         },
         {
@@ -389,7 +390,7 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
         if name == "focus_window":
             hwnd = _resolve_hwnd(args)
-            res = cc.focus_window(hwnd)
+            res = cc.focus_window(hwnd, confirm=bool(args.get("confirm", False)))
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
         if name == "click_element":
             view = args["view"]
