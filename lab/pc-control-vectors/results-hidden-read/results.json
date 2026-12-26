@@ -1,0 +1,99 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T114332",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "webapp-cdp-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP DOM read latency (users table row count)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read\\webapp-cdp-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "cdp-eval",
+    "document.querySelectorAll('#users tr').length",
+    "--match",
+    "webapp",
+    "--json"
+   ],
+   "rc": 2,
+   "timed_out": false,
+   "wall_ms": 35252.2,
+   "stdout_tail": "{\"ok\": false, \"verdict\": \"UNKNOWN\", \"error\": \"timeout\", \"op\": \"cdp_eval\"}\n",
+   "stderr_tail": "Traceback (most recent call last):\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 765, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 698, in main\n    _uia()  # РїСЂРѕРіСЂРµРІ COM/UIA РґРѕ С†РёРєР»Р°\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 53, in _uia\n    import comtypes\nModuleNotFoundError: No module named 'comtypes'\n",
+   "metrics": {
+    "verdict": "UNKNOWN",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "UNKNOWN"
+  },
+  {
+   "id": "webapp-uia-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop Chrome/Acme window",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read\\webapp-uia-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Acme",
+    "--json"
+   ],
+   "rc": 2,
+   "timed_out": false,
+   "wall_ms": 35450.1,
+   "stdout_tail": "{\"ok\": false, \"verdict\": \"UNKNOWN\", \"error\": \"timeout\", \"op\": \"uia_tree\"}\n",
+   "stderr_tail": "Traceback (most recent call last):\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 765, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 698, in main\n    _uia()  # РїСЂРѕРіСЂРµРІ COM/UIA РґРѕ С†РёРєР»Р°\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 53, in _uia\n    import comtypes\nModuleNotFoundError: No module named 'comtypes'\n",
+   "metrics": {
+    "verdict": "UNKNOWN",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "UNKNOWN"
+  },
+  {
+   "id": "hidden-uia-native-read",
+   "group": "hidden-native-read",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop native window if present",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read\\hidden-uia-native-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Notepad",
+    "--json"
+   ],
+   "rc": 2,
+   "timed_out": false,
+   "wall_ms": 35548.2,
+   "stdout_tail": "{\"ok\": false, \"verdict\": \"UNKNOWN\", \"error\": \"timeout\", \"op\": \"uia_tree\"}\n",
+   "stderr_tail": "Traceback (most recent call last):\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 765, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 698, in main\n    _uia()  # РїСЂРѕРіСЂРµРІ COM/UIA РґРѕ С†РёРєР»Р°\n    ~~~~^^\n  File \"C:\\Users\\Admin\\herness\\lab\\demo\\hd_agent.py\", line 53, in _uia\n    import comtypes\nModuleNotFoundError: No module named 'comtypes'\n",
+   "metrics": {
+    "verdict": "UNKNOWN",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "UNKNOWN"
+  }
+ ]
+}

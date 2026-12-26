@@ -1,0 +1,114 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T120012",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "webapp-cdp-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP DOM read latency (users table row count)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read4\\webapp-cdp-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "cdp-eval",
+    "document.querySelectorAll('#users tr').length",
+    "--match",
+    "webapp",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 346.9,
+   "stdout_tail": "{\"id\": \"946c40e6\", \"ok\": true, \"ms\": 0.8, \"data\": {\"value\": 3}, \"rtt_ms\": 1.0}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 0.8,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "value"
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-uia-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop Chrome/Acme window",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read4\\webapp-uia-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Acme",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 661.3,
+   "stdout_tail": ", \"aid\": \"\", \"rect\": [417, 91, 802, 140], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50018, \"name\": \"английский\", \"aid\": \"\", \"rect\": [433, 98, 718, 132], \"off\": false}, {\"ct\": 50019, \"name\": \"английский\", \"aid\": \"\", \"rect\": [433, 98, 587, 131], \"off\": false}, {\"ct\": 50019, \"name\": \"русский\", \"aid\": \"\", \"rect\": [586, 98, 718, 131], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 130, 718, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"английский\", \"aid\": \"\", \"rect\": [433, 130, 718, 132], \"off\": false}, {\"ct\": 50000, \"name\": \"Параметры перевода\", \"aid\": \"view_4\", \"rect\": [725, 98, 750, 132], \"off\": false}, {\"ct\": 50000, \"name\": \"Закрыть\", \"aid\": \"view_5\", \"rect\": [757, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [0, 0, 0, 0], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [417, 139, 802, 180], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [437, 150, 782, 164], \"off\": false}]}, \"rtt_ms\": 196.6}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 194.7,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "elements",
+     "hwnd",
+     "items",
+     "window"
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "hidden-uia-native-read",
+   "group": "hidden-native-read",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop native window if present",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read4\\hidden-uia-native-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Блокнот",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1053.6,
+   "stdout_tail": "033, \"name\": \"\", \"aid\": \"\", \"rect\": [70, 617, 1209, 649], \"off\": false}, {\"ct\": 50020, \"name\": \"Строка 1,\\nстолбец 1\", \"aid\": \"ContentTextBlock\", \"rect\": [86, 625, 200, 641], \"off\": false}, {\"ct\": 50020, \"name\": \"0 символов\", \"aid\": \"ContentTextBlock\", \"rect\": [218, 625, 282, 641], \"off\": false}, {\"ct\": 50020, \"name\": \"Обычный текст\", \"aid\": \"ContentTextBlock\", \"rect\": [420, 617, 517, 649], \"off\": false}, {\"ct\": 50020, \"name\": \"Масштаб\", \"aid\": \"ContentTextBlock\", \"rect\": [838, 625, 871, 641], \"off\": false}, {\"ct\": 50020, \"name\": \" Windows (CRLF)\", \"aid\": \"ContentTextBlock\", \"rect\": [906, 625, 995, 641], \"off\": false}, {\"ct\": 50020, \"name\": \" UTF-8\", \"aid\": \"ContentTextBlock\", \"rect\": [1074, 625, 1109, 641], \"off\": false}, {\"ct\": 50010, \"name\": \"Система\", \"aid\": \"MenuBar\", \"rect\": [71, 71, 93, 93], \"off\": false}, {\"ct\": 50011, \"name\": \"Система\", \"aid\": \"\", \"rect\": [71, 71, 93, 93], \"off\": false}, {\"ct\": 50000, \"name\": \"Свернуть\", \"aid\": \"\", \"rect\": [1067, 65, 1115, 95], \"off\": false}, {\"ct\": 50000, \"name\": \"Развернуть\", \"aid\": \"\", \"rect\": [1115, 65, 1162, 95], \"off\": false}, {\"ct\": 50000, \"name\": \"Закрыть\", \"aid\": \"\", \"rect\": [1162, 65, 1210, 95], \"off\": false}]}, \"rtt_ms\": 225.9}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 224.1,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "elements",
+     "hwnd",
+     "items",
+     "window"
+    ]
+   },
+   "status": "PASS"
+  }
+ ]
+}

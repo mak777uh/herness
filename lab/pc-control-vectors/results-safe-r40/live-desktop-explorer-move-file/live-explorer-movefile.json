@@ -1,0 +1,203 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "explorer-move-file via ScreenState v0 select->cut->paste->fs verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "item": "aaa_move_092535ff.txt",
+ "dest_folder": "C:\\Users\\Admin\\herness\\lab\\demo\\move_092535ff",
+ "dest_path": "C:\\Users\\Admin\\herness\\lab\\demo\\move_092535ff\\aaa_move_092535ff.txt",
+ "match": "проводник",
+ "moved": true,
+ "verdict": "PASS",
+ "total_ms": 12109.0,
+ "hwnd": 39126966,
+ "window": {
+  "hwnd": 39126966,
+  "pid": 26952,
+  "name": "demo — проводник",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 2,
+ "item_wait": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 2,
+  "waited_ms": 1446.4,
+  "revision": "dfd0f0b74eee5ae8",
+  "hit": {
+   "eid": "e68",
+   "role": "ListItem",
+   "name": "aaa_move_092535ff.txt",
+   "aid": "5"
+  }
+ },
+ "cut": {
+  "id": "e05b9a7f",
+  "ok": true,
+  "verdict": "EXECUTED",
+  "ms": 2363.5,
+  "data": {
+   "name": "Вырезать",
+   "ct": 50000,
+   "rect": [
+    122,
+    82,
+    162,
+    125
+   ]
+  },
+  "rtt_ms": 2364.1
+ },
+ "closed": true,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "ea3724b5",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo"
+    ]
+   },
+   "dispatched_ms": 805.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 19928
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "314fdbe8",
+   "op": "refresh",
+   "via": "uia",
+   "target": {
+    "vk": "F5"
+   },
+   "dispatched_ms": 10.1,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "vk": 116,
+     "mods": [],
+     "target": 39126966
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "85d44a03",
+   "op": "select",
+   "via": "uia",
+   "target": {
+    "name": "aaa_move_092535ff.txt"
+   },
+   "dispatched_ms": 2334.1,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_move_092535ff.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      309,
+      772,
+      334
+     ],
+     "value": "aaa_move_092535ff.txt",
+     "selected": true
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "0630e817",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "Вырезать"
+   },
+   "dispatched_ms": 2363.5,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Вырезать",
+     "ct": 50000,
+     "rect": [
+      122,
+      82,
+      162,
+      125
+     ]
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "3b6123a8",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo\\move_092535ff"
+    ]
+   },
+   "dispatched_ms": 807.3,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 29340
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "d13f0228",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "Вставить"
+   },
+   "dispatched_ms": 2569.4,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Вставить",
+     "ct": 50000,
+     "rect": [
+      218,
+      82,
+      258,
+      125
+     ]
+    }
+   }
+  }
+ ]
+}

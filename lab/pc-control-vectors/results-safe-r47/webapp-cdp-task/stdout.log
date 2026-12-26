@@ -1,0 +1,9 @@
+{"step": "status", "ok": null, "verdict": null, "ms": null, "rtt_ms": null, "err": null}
+{"step": "windows", "ok": true, "verdict": null, "ms": 0.6, "rtt_ms": 1.2, "err": null}
+{"step": "chrome_window_present", "ok": true, "verdict": null, "ms": null, "rtt_ms": null, "err": null}
+{"step": "fill_uname", "ok": true, "verdict": "EXECUTED", "ms": 1.5, "rtt_ms": 1.7, "err": null}
+{"step": "fill_email", "ok": true, "verdict": "EXECUTED", "ms": 3.4, "rtt_ms": 3.6, "err": null}
+{"step": "click_create", "ok": true, "verdict": "EXECUTED", "ms": 40.9, "rtt_ms": 41.1, "err": null}
+{"step": "verify_dom", "ok": true, "verdict": null, "ms": 5.4, "rtt_ms": 5.9, "err": null}
+{"step": "shot", "ok": true, "verdict": null, "ms": 1226.9, "rtt_ms": 1231.1, "err": null}
+{"verdict": "PASS", "total_ms": 1591.2, "result": "C:\\Users\\Admin\\herness\\lab\\demo\\hd_e2e_scenario_result.json"}

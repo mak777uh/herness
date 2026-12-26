@@ -1,0 +1,106 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "act-intent-native via ScreenState v0 role/rect setvalue+type->UIA value verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "match": "Блокнот",
+ "editor_rect": [
+  102,
+  170,
+  1241,
+  648
+ ],
+ "text_a": "act-intent-native-marker",
+ "text_b": "-appended",
+ "set_ok": true,
+ "type_ok": true,
+ "verified_set": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 2,
+  "value": "act-intent-native-marker",
+  "waited_ms": 3733.8
+ },
+ "verified_type": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 3,
+  "value": "-appendedact-intent-native-marker",
+  "waited_ms": 4989.2
+ },
+ "steps": {
+  "setvalue": {
+   "ok": true,
+   "via": "uia",
+   "op": "setvalue"
+  },
+  "type": {
+   "ok": true,
+   "via": "uia",
+   "op": "type"
+  }
+ },
+ "verdict": "PASS",
+ "total_ms": 4989.3,
+ "hwnd": 4788098,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "1dbd5449",
+   "op": "setvalue",
+   "via": "uia",
+   "target": {
+    "hwnd": 4788098,
+    "text": "act-intent-native-marker",
+    "role": "Document",
+    "x": 671.5,
+    "y": 409.0,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 2365.9,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Редактор текста",
+     "ct": 50030,
+     "rect": [
+      102,
+      170,
+      1241,
+      648
+     ],
+     "value": "save-a007d76e",
+     "set": "act-intent-native-marker",
+     "readback": "act-intent-native-marker"
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "6aca3d4f",
+   "op": "type",
+   "via": "uia",
+   "target": {
+    "hwnd": 4788098,
+    "text": "-appended",
+    "role": "Document",
+    "x": 671.5,
+    "y": 409.0,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 551.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "typed": 9,
+     "target": 9900020
+    }
+   }
+  }
+ ]
+}

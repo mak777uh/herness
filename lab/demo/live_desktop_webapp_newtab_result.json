@@ -1,0 +1,37 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "webapp-new-tab via ScreenState v0 act + CDP targets verify",
+ "marker": "live-34092b5d",
+ "url": "about:blank#live-34092b5d",
+ "pages": {
+  "before": 1,
+  "after": 2
+ },
+ "hit": {
+  "title": "about:blank#live-34092b5d",
+  "url": "about:blank#live-34092b5d"
+ },
+ "polls": 1,
+ "verdict": "PASS",
+ "total_ms": 97.1,
+ "receipt": {
+  "schema": "herness.action-receipt.v0",
+  "id": "813c66ba",
+  "op": "cdp_open",
+  "via": "cdp",
+  "target": {
+   "url": "about:blank#live-34092b5d"
+  },
+  "dispatched_ms": 26.7,
+  "ok": true,
+  "verdict": "DISPATCHED",
+  "response": {
+   "verdict": null,
+   "error": null,
+   "data": {
+    "id": "347464590227A9AE94557AA95E43229D",
+    "url": "about:blank#live-34092b5d"
+   }
+  }
+ }
+}

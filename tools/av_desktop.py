@@ -33,7 +33,9 @@ from __future__ import annotations
 import argparse
 import ctypes
 import ctypes.wintypes as wt
+import importlib.util
 import json
+import os
 import statistics
 import subprocess
 import sys
@@ -82,11 +84,30 @@ def desktop_open(name: str = DESKTOP) -> int:
     return int(h) if h else 0
 
 
+def _worker_python() -> str:
+    env = os.environ.get("HD_AGENT_PYTHON") or os.environ.get("HERNESS_HD_PYTHON")
+    if env:
+        return env
+    try:
+        if importlib.util.find_spec("comtypes") and importlib.util.find_spec("websocket"):
+            return sys.executable
+    except Exception:
+        pass
+    for rel in ("AppData/Local/Programs/Python/Python313/python.exe",
+                "AppData/Local/Programs/Python/Python312/python.exe",
+                "AppData/Local/Programs/Python/Python311/python.exe"):
+        p = Path.home() / rel
+        if p.exists():
+            return str(p)
+    return sys.executable
+
+
 def spawn_worker(state_dir: Path | None = None,
                  agent: Path | None = None) -> dict:
     """Запустить hd_agent.py на hidden desktop (detached)."""
     state_dir = state_dir or STATE_DIR
     agent = agent or AGENT
+    pyexe = _worker_python()
     state_dir.mkdir(parents=True, exist_ok=True)
     p = _paths(state_dir)
     for f in (p["cmd"], p["resp"], p["done"],
@@ -100,7 +121,7 @@ def spawn_worker(state_dir: Path | None = None,
     si.cb = ctypes.sizeof(SI)
     si.lpDesktop = f"WinSta0\\{DESKTOP}"
     pi = PI()
-    cmdline = (f'"{sys.executable}" -B "{agent}" '
+    cmdline = (f'"{pyexe}" -B "{agent}" '
                f'"{p["cmd"]}" "{p["resp"]}" "{p["done"]}"')
     ok = k32.CreateProcessW(None, cmdline, None, None, False, 0, None,
                             None, ctypes.byref(si), ctypes.byref(pi))
@@ -237,35 +258,65 @@ class HiddenDesktop:
         return self.cmd("uia_find", aid=aid, name=name, match=match, hwnd=hwnd)
 
     def invoke(self, aid=None, name=None, match=None, hwnd=None,
-               x=None, y=None) -> dict:
+               x=None, y=None, role=None) -> dict:
         return self.cmd("invoke", aid=aid, name=name, match=match,
-                        hwnd=hwnd, x=x, y=y)
+                        hwnd=hwnd, x=x, y=y, role=role)
 
     def setvalue(self, text: str, aid=None, name=None, match=None,
-                 hwnd=None, x=None, y=None) -> dict:
+                 hwnd=None, x=None, y=None, role=None) -> dict:
         return self.cmd("setvalue", aid=aid, name=name, match=match,
-                        hwnd=hwnd, text=text, x=x, y=y)
+                        hwnd=hwnd, text=text, x=x, y=y, role=role)
 
     def toggle(self, aid=None, name=None, match=None, hwnd=None,
-               x=None, y=None) -> dict:
+               x=None, y=None, role=None) -> dict:
         return self.cmd("toggle", aid=aid, name=name, match=match,
-                        hwnd=hwnd, x=x, y=y)
+                        hwnd=hwnd, x=x, y=y, role=role)
+
+    def select(self, aid=None, name=None, match=None, hwnd=None,
+               x=None, y=None, role=None) -> dict:
+        """UIA SelectionItemPattern.Select — выбор элемента (ListItem и пр.)
+        без активации/двойного клика."""
+        return self.cmd("select", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y, role=role)
 
     def focus(self, aid=None, name=None, match=None, hwnd=None,
-              x=None, y=None) -> dict:
+              x=None, y=None, role=None) -> dict:
         """UIA SetFocus на элементе — нужен перед печатью в Tk/некоторые
         контролы (клик != keyboard-focus, урок из visible-дemos).
         x/y — screen-точка для безымянных виджетов."""
         return self.cmd("focus", aid=aid, name=name, match=match,
-                        hwnd=hwnd, x=x, y=y)
+                        hwnd=hwnd, x=x, y=y, role=role)
 
     def type(self, text: str, aid=None, name=None, match=None,
-             hwnd=None, enter: bool = False, cps: float = 40) -> dict:
+             hwnd=None, enter: bool = False, cps: float = 40,
+             role=None, x=None, y=None) -> dict:
         """Posted WM_CHAR в нативное окно элемента/окна. SendInput на
         hidden desktop невозможен — это единственный 'клавиатурный'
         канал. Для Unicode и Edit-контролов Tk/Win32."""
         return self.cmd("type", aid=aid, name=name, match=match, hwnd=hwnd,
-                        text=text, enter=enter, cps=cps)
+                        text=text, enter=enter, cps=cps, role=role,
+                        x=x, y=y)
+
+    def scroll(self, direction="down", amount=3, aid=None, name=None,
+               match=None, hwnd=None, x=None, y=None, role=None) -> dict:
+        return self.cmd("scroll", direction=direction, amount=amount,
+                        aid=aid, name=name, match=match, hwnd=hwnd,
+                        x=x, y=y, role=role)
+
+    def expand(self, aid=None, name=None, match=None, hwnd=None,
+               x=None, y=None, role=None) -> dict:
+        return self.cmd("expand", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y, role=role)
+
+    def collapse(self, aid=None, name=None, match=None, hwnd=None,
+                 x=None, y=None, role=None) -> dict:
+        return self.cmd("collapse", aid=aid, name=name, match=match,
+                        hwnd=hwnd, x=x, y=y, role=role)
+
+    def key(self, vk, mods=None, match=None, hwnd=None) -> dict:
+        """Posted WM_KEYDOWN/UP в окно/элемент. Для shortcuts вроде Ctrl+N,
+        где WM_CHAR недостаточно. Не SendInput — hidden desktop only."""
+        return self.cmd("key", vk=vk, mods=mods or [], match=match, hwnd=hwnd)
 
     def shot(self, out: str | Path, match: str | None = None,
              hwnd: int | None = None) -> dict:
@@ -288,8 +339,28 @@ class HiddenDesktop:
         Tier-B для приложений, принимающих posted mouse (проверять!)."""
         return self.cmd("draw", points=points, match=match, hwnd=hwnd)
 
+    def click(self, x: float, y: float, match: str | None = None,
+              hwnd: int | None = None) -> dict:
+        """Posted-mouse click по SCREEN-координатам; worker сам делает
+        ScreenToClient на hidden desktop. Для диалогов/кнопок, где UIA
+        InvokePattern не срабатывает."""
+        return self.cmd("click", x=x, y=y, match=match, hwnd=hwnd)
+
+    def dblclick(self, x: float, y: float, match: str | None = None,
+                 hwnd: int | None = None) -> dict:
+        """Posted-mouse двойной клик по SCREEN-координатам (два быстрых
+        нажатия в одном вызове воркера). Для открытия файла в Проводнике."""
+        return self.cmd("dblclick", x=x, y=y, match=match, hwnd=hwnd)
+
     def close(self, match: str | None = None, hwnd: int | None = None) -> dict:
         return self.cmd("close", match=match, hwnd=hwnd)
+
+    def focus_window(self, match: str | None = None,
+                     hwnd: int | None = None) -> dict:
+        return self.cmd("focus_window", match=match, hwnd=hwnd)
+
+    def foreground(self) -> dict:
+        return self.cmd("foreground")
 
     def cdp_targets(self) -> dict:
         return self.cmd("cdp_targets")
@@ -309,6 +380,9 @@ class HiddenDesktop:
     def cdp_open(self, url: str) -> dict:
         """Открыть url в новой вкладке CDP-Chrome на hidden desktop."""
         return self.cmd("cdp_open", url=url)
+
+    def cdp_activate(self, match: str | None = None) -> dict:
+        return self.cmd("cdp_activate", match=match)
 
     def cdp_launch(self, url: str = "about:blank", port: int = 9333,
                    exe: str | None = None) -> dict:
@@ -427,9 +501,17 @@ def main(argv=None) -> int:
     p.add_argument("points", help="JSON [[x,y],...]")
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("click")
+    p.add_argument("x", type=float); p.add_argument("y", type=float)
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("close")
     p.add_argument("--match"); p.add_argument("--hwnd", type=int)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("focus-window")
+    p.add_argument("--match"); p.add_argument("--hwnd", type=int)
+    p.add_argument("--json", action="store_true")
+    sub.add_parser("foreground").add_argument("--json", action="store_true")
     p = sub.add_parser("launch")
     p.add_argument("exe"); p.add_argument("args", nargs="*")
     p.add_argument("--json", action="store_true")
@@ -505,8 +587,14 @@ def main(argv=None) -> int:
     if c == "draw":
         pts = json.loads(a.points)
         return _print(hd.draw(pts, match=a.match, hwnd=a.hwnd), js)
+    if c == "click":
+        return _print(hd.click(a.x, a.y, match=a.match, hwnd=a.hwnd), js)
     if c == "close":
         return _print(hd.close(match=a.match, hwnd=a.hwnd), js)
+    if c == "focus-window":
+        return _print(hd.focus_window(match=a.match, hwnd=a.hwnd), js)
+    if c == "foreground":
+        return _print(hd.foreground(), js)
     if c == "launch":
         return _print(hd.launch(a.exe, a.args), js)
     if c == "cdp-targets":

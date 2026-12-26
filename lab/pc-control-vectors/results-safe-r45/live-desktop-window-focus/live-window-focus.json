@@ -1,0 +1,95 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "window-focus-cycle via ScreenState v0 act + z-order verify",
+ "match": "Блокнот",
+ "other": "Таблица символов",
+ "sequence": [
+  "Блокнот",
+  "Таблица символов",
+  "Блокнот"
+ ],
+ "z_index": [
+  24,
+  132,
+  24
+ ],
+ "verdict": "PASS",
+ "total_ms": 308.1,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "9893e458",
+   "op": "focus_window",
+   "via": "uia",
+   "target": {
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 86.9,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "hwnd": 2100416,
+     "name": "live_save_45d1baaf.txt — Блокнот",
+     "foreground": 0,
+     "focused": false,
+     "z_index": 24,
+     "z_top": 528702,
+     "z_len": 147
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "9edebfc4",
+   "op": "focus_window",
+   "via": "uia",
+   "target": {
+    "match": "Таблица символов"
+   },
+   "dispatched_ms": 82.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "hwnd": 200222,
+     "name": "Таблица символов",
+     "foreground": 0,
+     "focused": false,
+     "z_index": 132,
+     "z_top": 528702,
+     "z_len": 147
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "144711c8",
+   "op": "focus_window",
+   "via": "uia",
+   "target": {
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 84.1,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "hwnd": 2100416,
+     "name": "live_save_45d1baaf.txt — Блокнот",
+     "foreground": 0,
+     "focused": false,
+     "z_index": 24,
+     "z_top": 528702,
+     "z_len": 147
+    }
+   }
+  }
+ ]
+}

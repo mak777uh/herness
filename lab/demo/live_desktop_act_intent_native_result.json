@@ -1,0 +1,71 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "act-intent-native via ScreenState v0 role/rect setvalue->UIA value verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "match": "Блокнот",
+ "editor_rect": [
+  -1,
+  66,
+  1537,
+  785
+ ],
+ "set_ok": true,
+ "verified": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 2,
+  "value": "act-intent-native-marker",
+  "waited_ms": 2410.1
+ },
+ "verdict": "PASS",
+ "total_ms": 2410.1,
+ "hwnd": 1576914,
+ "window": {
+  "hwnd": 1576914,
+  "pid": 23936,
+  "name": "aaa_ai_focus_6af568.txt — Блокнот",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 2,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "a2d4b7d1",
+   "op": "setvalue",
+   "via": "uia",
+   "target": {
+    "hwnd": 1576914,
+    "text": "act-intent-native-marker",
+    "role": "Document",
+    "x": 768.0,
+    "y": 425.5,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 2094.5,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Редактор текста",
+     "ct": 50030,
+     "rect": [
+      -1,
+      66,
+      1537,
+      785
+     ],
+     "value": "",
+     "set": "act-intent-native-marker",
+     "readback": "act-intent-native-marker"
+    }
+   }
+  }
+ ]
+}

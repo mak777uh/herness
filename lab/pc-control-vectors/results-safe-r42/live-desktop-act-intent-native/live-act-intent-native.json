@@ -1,0 +1,106 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "act-intent-native via ScreenState v0 role/rect setvalue+type->UIA value verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "match": "Блокнот",
+ "editor_rect": [
+  70,
+  138,
+  1209,
+  616
+ ],
+ "text_a": "act-intent-native-marker",
+ "text_b": "-appended",
+ "set_ok": true,
+ "type_ok": true,
+ "verified_set": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 2,
+  "value": "act-intent-native-marker",
+  "waited_ms": 2403.8
+ },
+ "verified_type": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 3,
+  "value": "-appendedact-intent-native-marker",
+  "waited_ms": 2843.5
+ },
+ "steps": {
+  "setvalue": {
+   "ok": true,
+   "via": "uia",
+   "op": "setvalue"
+  },
+  "type": {
+   "ok": true,
+   "via": "uia",
+   "op": "type"
+  }
+ },
+ "verdict": "PASS",
+ "total_ms": 2843.6,
+ "hwnd": 3804288,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "ab2814ec",
+   "op": "setvalue",
+   "via": "uia",
+   "target": {
+    "hwnd": 3804288,
+    "text": "act-intent-native-marker",
+    "role": "Document",
+    "x": 639.5,
+    "y": 377.0,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 2099.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Редактор текста",
+     "ct": 50030,
+     "rect": [
+      70,
+      138,
+      1209,
+      616
+     ],
+     "value": "hello-from-live-desktop",
+     "set": "act-intent-native-marker",
+     "readback": "act-intent-native-marker"
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "7c4a2ba2",
+   "op": "type",
+   "via": "uia",
+   "target": {
+    "hwnd": 3804288,
+    "text": "-appended",
+    "role": "Document",
+    "x": 639.5,
+    "y": 377.0,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 300.2,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "typed": 9,
+     "target": 2625160
+    }
+   }
+  }
+ ]
+}

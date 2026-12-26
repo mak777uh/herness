@@ -1,0 +1,187 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "explorer-rename-file via ScreenState v0 select->rename->setvalue->fs verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "item": "aaa_live_rename_8f53a092.txt",
+ "new_name": "aaa_live_renamed_8f53a092.txt",
+ "match": "проводник",
+ "renamed": true,
+ "verdict": "PASS",
+ "total_ms": 10192.9,
+ "hwnd": 18417220,
+ "window": {
+  "hwnd": 18417220,
+  "pid": 25892,
+  "name": "demo — проводник",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 1,
+ "item_wait": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 1,
+  "waited_ms": 1175.1,
+  "revision": "610e4194ab742f96",
+  "hit": {
+   "eid": "e63",
+   "role": "ListItem",
+   "name": "aaa_live_rename_8f53a092.txt",
+   "aid": "4"
+  }
+ },
+ "setvalue": {
+  "id": "bdb90cc4",
+  "ok": true,
+  "verdict": "EXECUTED",
+  "ms": 2549.7,
+  "data": {
+   "name": "aaa_live_rename_8f53a092.txt",
+   "ct": 50007,
+   "rect": [
+    174,
+    279,
+    772,
+    304
+   ],
+   "value": "aaa_live_rename_8f53a092.txt",
+   "set": "aaa_live_renamed_8f53a092.txt",
+   "readback": "aaa_live_rename_8f53a092.txt"
+  },
+  "rtt_ms": 2550.5
+ },
+ "closed": true,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "b2958306",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo"
+    ]
+   },
+   "dispatched_ms": 805.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 16284
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "b0936a8c",
+   "op": "refresh",
+   "via": "uia",
+   "target": {
+    "vk": "F5"
+   },
+   "dispatched_ms": 10.4,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "vk": 116,
+     "mods": [],
+     "target": 18417220
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "b8bb8479",
+   "op": "select",
+   "via": "uia",
+   "target": {
+    "name": "aaa_live_rename_8f53a092.txt"
+   },
+   "dispatched_ms": 2426.6,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_live_rename_8f53a092.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      279,
+      772,
+      304
+     ],
+     "value": "aaa_live_rename_8f53a092.txt",
+     "selected": true
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "8b3e9217",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "Переименовать"
+   },
+   "dispatched_ms": 2447.8,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Переименовать",
+     "ct": 50000,
+     "rect": [
+      266,
+      82,
+      306,
+      125
+     ]
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "26237f83",
+   "op": "setvalue",
+   "via": "uia",
+   "target": {
+    "name": "aaa_live_rename_8f53a092.txt",
+    "text": "aaa_live_renamed_8f53a092.txt"
+   },
+   "dispatched_ms": 2549.7,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_live_rename_8f53a092.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      279,
+      772,
+      304
+     ],
+     "value": "aaa_live_rename_8f53a092.txt",
+     "set": "aaa_live_renamed_8f53a092.txt",
+     "readback": "aaa_live_rename_8f53a092.txt"
+    }
+   }
+  }
+ ]
+}

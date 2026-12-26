@@ -1,0 +1,142 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "explorer-delete-file via ScreenState v0 select->context delete->fs verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "item": "aaa_live_delete_8da18cf4.txt",
+ "match": "demo — проводник",
+ "deleted": true,
+ "verdict": "PASS",
+ "total_ms": 7304.2,
+ "hwnd": 4394154,
+ "window": {
+  "hwnd": 4394154,
+  "pid": 13848,
+  "name": "demo — проводник",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 2,
+ "item_wait": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 1,
+  "waited_ms": 795.1,
+  "revision": "38abed2ca2bfe409",
+  "hit": {
+   "eid": "e58",
+   "role": "ListItem",
+   "name": "aaa_live_delete_8da18cf4.txt",
+   "aid": "3"
+  }
+ },
+ "file_wait": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 2,
+  "waited_ms": 6887.6
+ },
+ "closed": true,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "70ad7add",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo"
+    ]
+   },
+   "dispatched_ms": 804.7,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 13708
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "cab4df19",
+   "op": "refresh",
+   "via": "uia",
+   "target": {
+    "vk": "F5"
+   },
+   "dispatched_ms": 10.5,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "vk": 116,
+     "mods": [],
+     "target": 4394154
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "6aa8bc74",
+   "op": "select",
+   "via": "uia",
+   "target": {
+    "name": "aaa_live_delete_8da18cf4.txt"
+   },
+   "dispatched_ms": 2346.8,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_live_delete_8da18cf4.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      250,
+      772,
+      275
+     ],
+     "value": "aaa_live_delete_8da18cf4.txt",
+     "selected": true
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "e82d2174",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "Удалить"
+   },
+   "dispatched_ms": 2361.8,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Удалить",
+     "ct": 50000,
+     "rect": [
+      362,
+      82,
+      402,
+      125
+     ]
+    }
+   }
+  }
+ ]
+}

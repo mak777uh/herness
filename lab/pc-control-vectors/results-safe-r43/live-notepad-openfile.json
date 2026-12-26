@@ -1,0 +1,5208 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "notepad-open-file via ScreenState v0 dialog->open->title verify",
+ "match": "Блокнот",
+ "item": "Открыть",
+ "dialog_match": "Открыть",
+ "target": "C:\\Users\\Admin\\herness\\lab\\demo\\live_open_target.txt",
+ "marker": "open-cceb4cd0",
+ "filename_aid": "1148",
+ "verdict": "FAIL",
+ "total_ms": 18538.0,
+ "hwnd": 3804288,
+ "dialog": {
+  "hwnd": 4131924,
+  "pid": 16896,
+  "name": "Открыть",
+  "rect": [
+   70,
+   64,
+   838,
+   544
+  ]
+ },
+ "dialog_polls": 1,
+ "title_hit": null,
+ "dialog_closed": false,
+ "states": {
+  "before": {
+   "schema": "herness.screen-state.v0",
+   "ts": "2026-12-26T06:46:51",
+   "desktop": "herness",
+   "revision": "5dea7e0f501a41a0",
+   "windows": [
+    {
+     "hwnd": 4131924,
+     "pid": 16896,
+     "name": "Открыть",
+     "rect": [
+      70,
+      64,
+      838,
+      544
+     ]
+    },
+    {
+     "hwnd": 3804288,
+     "pid": 16896,
+     "name": "*live_save_a72e10f1.txt — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 39585718,
+     "pid": 16896,
+     "name": "*live_save_346dcf6e.txt — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 261095620,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      224,
+      224,
+      1376,
+      815
+     ]
+    },
+    {
+     "hwnd": 6295350,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 3543156,
+     "pid": 16896,
+     "name": "*aaa_ai_focus_6af568.txt — Блокнот",
+     "rect": [
+      192,
+      192,
+      1344,
+      783
+     ]
+    },
+    {
+     "hwnd": 1576514,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      32,
+      32,
+      1184,
+      623
+     ]
+    },
+    {
+     "hwnd": 9047322,
+     "pid": 16896,
+     "name": "*aaa_open_46e5bf4b.txt — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 1248880,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      96,
+      96,
+      1248,
+      687
+     ]
+    },
+    {
+     "hwnd": 3280324,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 131599118,
+     "pid": 16896,
+     "name": "*act-intent-native-marker — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 458557654,
+     "pid": 16896,
+     "name": "*aaa_open_9cb33438.txt — Блокнот",
+     "rect": [
+      64,
+      64,
+      396,
+      364
+     ]
+    },
+    {
+     "hwnd": 5443322,
+     "pid": 16896,
+     "name": "*act-intent-native-marker — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 5836324,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      96,
+      96,
+      1248,
+      687
+     ]
+    },
+    {
+     "hwnd": 130418602,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 1380308,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 200222,
+     "pid": 16892,
+     "name": "Таблица символов",
+     "rect": [
+      14,
+      64,
+      472,
+      493
+     ]
+    },
+    {
+     "hwnd": 13044110,
+     "pid": 10356,
+     "name": "Acme Portal — User Admin - Google Chrome",
+     "rect": [
+      10,
+      10,
+      1011,
+      760
+     ]
+    }
+   ],
+   "tree": {
+    "window": "",
+    "hwnd": 3804288,
+    "elements": 179
+   },
+   "elements": [
+    {
+     "eid": "e0",
+     "ct": 50032,
+     "role": "Window",
+     "name": "Открыть",
+     "aid": "",
+     "rect": [
+      70,
+      64,
+      838,
+      544
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e1",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      78,
+      146,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e2",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Командный модуль",
+     "aid": "FolderBandModuleInner",
+     "rect": [
+      78,
+      146,
+      832,
+      177
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e3",
+     "ct": 50000,
+     "role": "Button",
+     "name": "&Справка",
+     "aid": "HelpButton",
+     "rect": [
+      794,
+      149,
+      823,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e4",
+     "ct": 50002,
+     "role": "CheckBox",
+     "name": "Область просмотра",
+     "aid": "PreviewButton",
+     "rect": [
+      757,
+      149,
+      786,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e5",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Подробности",
+     "aid": "ViewControl",
+     "rect": [
+      702,
+      149,
+      756,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e6",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Ползунок управления просмотром",
+     "aid": "SplitMenuButton",
+     "rect": [
+      730,
+      149,
+      746,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e7",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Упорядочить",
+     "aid": "{7DDC1264-7E4D-4F74-BBC0-D191987C8D0F}",
+     "rect": [
+      81,
+      149,
+      195,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e8",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Новая папка",
+     "aid": "{E44616AD-6DF1-4B94-85A4-E465AE8A19DB}",
+     "rect": [
+      194,
+      149,
+      294,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e9",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "Узел управления",
+     "aid": "ProperTreeHost",
+     "rect": [
+      80,
+      178,
+      234,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e10",
+     "ct": 50023,
+     "role": "Tree",
+     "name": "Область навигации",
+     "aid": "100",
+     "rect": [
+      80,
+      178,
+      234,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e11",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По вертикали",
+     "aid": "NonClientVerticalScrollBar",
+     "rect": [
+      217,
+      178,
+      231,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e12",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вверх",
+     "aid": "UpButton",
+     "rect": [
+      217,
+      178,
+      231,
+      195
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e13",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      217,
+      195,
+      231,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e14",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Прокрутить вниз",
+     "aid": "DownPageButton",
+     "rect": [
+      217,
+      350,
+      231,
+      435
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e15",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вниз",
+     "aid": "DownButton",
+     "rect": [
+      217,
+      435,
+      231,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e16",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Рабочий стол",
+     "aid": "",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e17",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Главная",
+     "aid": "",
+     "rect": [
+      130,
+      184,
+      178,
+      216
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e18",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Галерея",
+     "aid": "",
+     "rect": [
+      130,
+      216,
+      178,
+      248
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e19",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Запуск быстрого доступа - Рабочий стол (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      280,
+      208,
+      312
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e20",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Downloads (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      312,
+      193,
+      344
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e21",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Музыка (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      344,
+      176,
+      376
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e22",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Видео (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      376,
+      168,
+      408
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e23",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "ZaStoGram",
+     "aid": "",
+     "rect": [
+      130,
+      408,
+      193,
+      440
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e24",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Снимки экрана",
+     "aid": "",
+     "rect": [
+      130,
+      440,
+      216,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e25",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "Просмотр папок оболочки",
+     "aid": "listview",
+     "rect": [
+      238,
+      178,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e26",
+     "ct": 50008,
+     "role": "List",
+     "name": "Просмотр элементов",
+     "aid": "",
+     "rect": [
+      238,
+      178,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e27",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По горизонтали",
+     "aid": "HorizontalScrollBar",
+     "rect": [
+      238,
+      435,
+      815,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e28",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Колонка влево",
+     "aid": "UpButton",
+     "rect": [
+      238,
+      435,
+      255,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e29",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      254,
+      435,
+      754,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e30",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Переместить вправо",
+     "aid": "DownPageButton",
+     "rect": [
+      754,
+      435,
+      797,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e31",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Колонка вправо",
+     "aid": "DownButton",
+     "rect": [
+      798,
+      435,
+      815,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e32",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По вертикали",
+     "aid": "VerticalScrollBar",
+     "rect": [
+      814,
+      178,
+      831,
+      436
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e33",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вверх",
+     "aid": "UpButton",
+     "rect": [
+      814,
+      178,
+      831,
+      195
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e34",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      814,
+      194,
+      831,
+      385
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e35",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Прокрутить вниз",
+     "aid": "DownPageButton",
+     "rect": [
+      814,
+      386,
+      831,
+      419
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e36",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вниз",
+     "aid": "DownButton",
+     "rect": [
+      814,
+      418,
+      831,
+      435
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e37",
+     "ct": 50034,
+     "role": "Header",
+     "name": "Заголовок",
+     "aid": "",
+     "rect": [
+      238,
+      178,
+      864,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e38",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      238,
+      178,
+      510,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e39",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      494,
+      178,
+      509,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e40",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      178,
+      654,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e41",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      638,
+      178,
+      653,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e42",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      178,
+      774,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e43",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      758,
+      178,
+      773,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e44",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      178,
+      854,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e45",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "__pycache__",
+     "aid": "0",
+     "rect": [
+      252,
+      210,
+      850,
+      235
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e46",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      213,
+      509,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e47",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      213,
+      654,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e48",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      213,
+      774,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e49",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      213,
+      854,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e50",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "shots",
+     "aid": "1",
+     "rect": [
+      252,
+      239,
+      850,
+      264
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e51",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      242,
+      509,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e52",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      242,
+      654,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e53",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      242,
+      774,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e54",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      242,
+      854,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e55",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "aaa_live_delete_aa9f6db9.txt",
+     "aid": "2",
+     "rect": [
+      252,
+      269,
+      850,
+      294
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e56",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      272,
+      509,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e57",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      272,
+      654,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e58",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      272,
+      774,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e59",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      272,
+      854,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e60",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "braille_view.txt",
+     "aid": "3",
+     "rect": [
+      252,
+      298,
+      850,
+      323
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e61",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      302,
+      509,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e62",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      302,
+      654,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e63",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      302,
+      774,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e64",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      302,
+      854,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e65",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "chrome_max.ink.txt",
+     "aid": "4",
+     "rect": [
+      252,
+      328,
+      850,
+      353
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e66",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      331,
+      509,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e67",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      331,
+      654,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e68",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      331,
+      774,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e69",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      331,
+      854,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e70",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "diag_probe_c3a805.txt",
+     "aid": "5",
+     "rect": [
+      252,
+      358,
+      850,
+      383
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e71",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      361,
+      509,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e72",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      361,
+      654,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e73",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      361,
+      774,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e74",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      361,
+      854,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e75",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "live_open_target.txt",
+     "aid": "6",
+     "rect": [
+      252,
+      387,
+      850,
+      412
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e76",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      390,
+      509,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e77",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      390,
+      654,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e78",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      390,
+      774,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e79",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      390,
+      854,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e80",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "quadrant_view.txt",
+     "aid": "7",
+     "rect": [
+      252,
+      417,
+      850,
+      442
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e81",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      420,
+      509,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e82",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      420,
+      654,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e83",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      420,
+      774,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e84",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      420,
+      854,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e85",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Имя файла:",
+     "aid": "1090",
+     "rect": [
+      196,
+      468,
+      260,
+      484
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e86",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Имя файла:",
+     "aid": "1148",
+     "rect": [
+      265,
+      465,
+      615,
+      488
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e87",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя файла:",
+     "aid": "1148",
+     "rect": [
+      268,
+      468,
+      595,
+      484
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e88",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      598,
+      466,
+      613,
+      488
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e89",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Тип файлов:",
+     "aid": "1136",
+     "rect": [
+      626,
+      465,
+      814,
+      487
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e90",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      798,
+      466,
+      813,
+      487
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e91",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Кодировка:",
+     "aid": "",
+     "rect": [
+      396,
+      498,
+      459,
+      514
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e92",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Кодировка:",
+     "aid": "",
+     "rect": [
+      464,
+      495,
+      614,
+      517
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e93",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      598,
+      496,
+      613,
+      517
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e94",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Открыть",
+     "aid": "1",
+     "rect": [
+      626,
+      494,
+      714,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e95",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "",
+     "aid": "",
+     "rect": [
+      699,
+      494,
+      714,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e96",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Отмена",
+     "aid": "2",
+     "rect": [
+      726,
+      494,
+      814,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e97",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "",
+     "aid": "",
+     "rect": [
+      814,
+      520,
+      831,
+      537
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e98",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "40965",
+     "rect": [
+      78,
+      94,
+      832,
+      146
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e99",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      78,
+      102,
+      179,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e100",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Кнопки навигации",
+     "aid": "",
+     "rect": [
+      82,
+      104,
+      179,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e101",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Назад (ALT + СТРЕЛКА ВЛЕВО)",
+     "aid": "",
+     "rect": [
+      82,
+      104,
+      117,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e102",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Вперед (ALT + СТРЕЛКА ВПРАВО)",
+     "aid": "",
+     "rect": [
+      117,
+      104,
+      152,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e103",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Последние расположения",
+     "aid": "",
+     "rect": [
+      152,
+      104,
+      173,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e104",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      178,
+      101,
+      214,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e105",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Верхняя полоса",
+     "aid": "",
+     "rect": [
+      178,
+      104,
+      214,
+      140
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e106",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Вверх до \"lab\" (ALT + СТРЕЛКА ВВЕРХ)",
+     "aid": "",
+     "rect": [
+      178,
+      104,
+      211,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e107",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "41477",
+     "rect": [
+      214,
+      94,
+      610,
+      144
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e108",
+     "ct": 50012,
+     "role": "ProgressBar",
+     "name": "Загрузка",
+     "aid": "",
+     "rect": [
+      216,
+      102,
+      609,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e109",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      216,
+      102,
+      540,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e110",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Адрес: C:\\Users\\Admin\\herness\\lab\\demo",
+     "aid": "1001",
+     "rect": [
+      222,
+      102,
+      540,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e111",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Все папки",
+     "aid": "",
+     "rect": [
+      222,
+      102,
+      256,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e112",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Admin",
+     "aid": "",
+     "rect": [
+      257,
+      102,
+      314,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e113",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎herness",
+     "aid": "",
+     "rect": [
+      314,
+      102,
+      375,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e114",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎lab",
+     "aid": "",
+     "rect": [
+      374,
+      102,
+      412,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e115",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎demo",
+     "aid": "",
+     "rect": [
+      413,
+      102,
+      466,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e116",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Адресная строка",
+     "aid": "",
+     "rect": [
+      540,
+      102,
+      609,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e117",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Предыдущие расположения",
+     "aid": "",
+     "rect": [
+      540,
+      102,
+      574,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e118",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Обновить \"demo\" (F5)",
+     "aid": "",
+     "rect": [
+      574,
+      102,
+      608,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e119",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      618,
+      99,
+      822,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e120",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      618,
+      102,
+      822,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e121",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      622,
+      102,
+      818,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e122",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Поле поиска",
+     "aid": "SearchEditBox",
+     "rect": [
+      624,
+      112,
+      782,
+      128
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e123",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Поиск",
+     "aid": "SearchBoxSearchButton",
+     "rect": [
+      786,
+      102,
+      816,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e124",
+     "ct": 50037,
+     "role": "TitleBar",
+     "name": "",
+     "aid": "",
+     "rect": [
+      94,
+      66,
+      832,
+      94
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e125",
+     "ct": 50010,
+     "role": "MenuBar",
+     "name": "Система",
+     "aid": "MenuBar",
+     "rect": [
+      78,
+      71,
+      100,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e126",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Система",
+     "aid": "",
+     "rect": [
+      78,
+      71,
+      100,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e127",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Закрыть",
+     "aid": "",
+     "rect": [
+      797,
+      65,
+      832,
+      95
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e128",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      64,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e129",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      64,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e130",
+     "ct": 50032,
+     "role": "Window",
+     "name": "Всплывающее окно",
+     "aid": "",
+     "rect": [
+      70,
+      64,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e131",
+     "ct": 50032,
+     "role": "Window",
+     "name": "Блокнот",
+     "aid": "",
+     "rect": [
+      70,
+      64,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e132",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "ContentScrollViewer",
+     "rect": [
+      397,
+      263,
+      883,
+      370
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e133",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Блокнот",
+     "aid": "",
+     "rect": [
+      421,
+      287,
+      499,
+      314
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e134",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Вы хотите сохранить изменения в файле hello-from-live-desktop.txt?",
+     "aid": "",
+     "rect": [
+      421,
+      326,
+      859,
+      345
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e135",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Сохранить",
+     "aid": "PrimaryButton",
+     "rect": [
+      421,
+      394,
+      562,
+      426
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e136",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Сохранить",
+     "aid": "ContentBlock",
+     "rect": [
+      458,
+      400,
+      526,
+      419
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e137",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Не сохранять",
+     "aid": "SecondaryButton",
+     "rect": [
+      570,
+      394,
+      709,
+      426
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e138",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Не сохранять",
+     "aid": "ContentBlock",
+     "rect": [
+      597,
+      400,
+      683,
+      419
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e139",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Отмена",
+     "aid": "CloseButton",
+     "rect": [
+      717,
+      394,
+      858,
+      426
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e140",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Отмена",
+     "aid": "ContentBlock",
+     "rect": [
+      764,
+      400,
+      813,
+      419
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e141",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      138,
+      1209,
+      616
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e142",
+     "ct": 50030,
+     "role": "Document",
+     "name": "Редактор текста",
+     "aid": "",
+     "rect": [
+      70,
+      138,
+      1209,
+      616
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e143",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      110,
+      74,
+      397,
+      106
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e144",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      110,
+      74,
+      397,
+      106
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e145",
+     "ct": 50018,
+     "role": "Tab",
+     "name": "",
+     "aid": "Tabs",
+     "rect": [
+      110,
+      74,
+      397,
+      106
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e146",
+     "ct": 50008,
+     "role": "List",
+     "name": "",
+     "aid": "TabListView",
+     "rect": [
+      112,
+      74,
+      360,
+      106
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e147",
+     "ct": 50019,
+     "role": "TabItem",
+     "name": "live_save_a72e10f1.txt. Изменено.",
+     "aid": "",
+     "rect": [
+      114,
+      74,
+      360,
+      106
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e148",
+     "ct": 50020,
+     "role": "Text",
+     "name": "live_save_a72e10f1.txt",
+     "aid": "",
+     "rect": [
+      127,
+      82,
+      243,
+      97
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e149",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Добавить новую вкладку",
+     "aid": "AddButton",
+     "rect": [
+      363,
+      79,
+      395,
+      103
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e150",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      106,
+      1209,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e151",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      106,
+      1209,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e152",
+     "ct": 50010,
+     "role": "MenuBar",
+     "name": "",
+     "aid": "MenuBar",
+     "rect": [
+      70,
+      106,
+      316,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e153",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Файл",
+     "aid": "File",
+     "rect": [
+      74,
+      106,
+      128,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e154",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Изменить",
+     "aid": "Edit",
+     "rect": [
+      136,
+      106,
+      218,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e155",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Просмотр",
+     "aid": "View",
+     "rect": [
+      227,
+      106,
+      313,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e156",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Заголовки",
+     "aid": "",
+     "rect": [
+      475,
+      106,
+      532,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e157",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Списки",
+     "aid": "",
+     "rect": [
+      532,
+      106,
+      589,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e158",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Полужирный (CTRL+B)",
+     "aid": "",
+     "rect": [
+      589,
+      106,
+      621,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e159",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Курсив (CTRL+I)",
+     "aid": "",
+     "rect": [
+      621,
+      106,
+      653,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e160",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Зачеркнутый (CTRL+SHIFT+X)",
+     "aid": "",
+     "rect": [
+      653,
+      106,
+      685,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e161",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Ссылка (Ctrl+K)",
+     "aid": "",
+     "rect": [
+      685,
+      106,
+      717,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e162",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Таблица",
+     "aid": "",
+     "rect": [
+      717,
+      106,
+      773,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e163",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Очистить форматирование (CTRL+ПРОБЕЛ)",
+     "aid": "",
+     "rect": [
+      773,
+      106,
+      805,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e164",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Что нового",
+     "aid": "FREButton",
+     "rect": [
+      1137,
+      106,
+      1167,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e165",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Настройки",
+     "aid": "SettingsButton",
+     "rect": [
+      1171,
+      106,
+      1201,
+      138
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e166",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      617,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e167",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      70,
+      617,
+      1209,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e168",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Строка 1,\nстолбец 10",
+     "aid": "ContentTextBlock",
+     "rect": [
+      86,
+      625,
+      207,
+      641
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e169",
+     "ct": 50020,
+     "role": "Text",
+     "name": "33 символа",
+     "aid": "ContentTextBlock",
+     "rect": [
+      224,
+      625,
+      287,
+      641
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e170",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Обычный текст",
+     "aid": "ContentTextBlock",
+     "rect": [
+      426,
+      617,
+      523,
+      649
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e171",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Масштаб",
+     "aid": "ContentTextBlock",
+     "rect": [
+      838,
+      625,
+      871,
+      641
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e172",
+     "ct": 50020,
+     "role": "Text",
+     "name": " Windows (CRLF)",
+     "aid": "ContentTextBlock",
+     "rect": [
+      906,
+      625,
+      995,
+      641
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e173",
+     "ct": 50020,
+     "role": "Text",
+     "name": " UTF-8",
+     "aid": "ContentTextBlock",
+     "rect": [
+      1074,
+      625,
+      1109,
+      641
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e174",
+     "ct": 50010,
+     "role": "MenuBar",
+     "name": "Система",
+     "aid": "MenuBar",
+     "rect": [
+      71,
+      71,
+      93,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e175",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Система",
+     "aid": "",
+     "rect": [
+      71,
+      71,
+      93,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e176",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Свернуть",
+     "aid": "",
+     "rect": [
+      1067,
+      65,
+      1115,
+      95
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e177",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Развернуть",
+     "aid": "",
+     "rect": [
+      1115,
+      65,
+      1162,
+      95
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e178",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Закрыть",
+     "aid": "",
+     "rect": [
+      1162,
+      65,
+      1210,
+      95
+     ],
+     "offscreen": false,
+     "source": "uia"
+    }
+   ],
+   "cdp": null,
+   "events": [
+    {
+     "type": "read",
+     "at_ms": 751.1
+    }
+   ],
+   "provenance": {
+    "ops": [
+     "windows",
+     "uia_tree"
+    ],
+    "ok": true
+   },
+   "read_ms": 751.1
+  },
+  "dialog": {
+   "schema": "herness.screen-state.v0",
+   "ts": "2026-12-26T06:46:55",
+   "desktop": "herness",
+   "revision": "27e3fb8eb07c4774",
+   "windows": [
+    {
+     "hwnd": 4131924,
+     "pid": 16896,
+     "name": "Открыть",
+     "rect": [
+      70,
+      64,
+      838,
+      544
+     ]
+    },
+    {
+     "hwnd": 3804288,
+     "pid": 16896,
+     "name": "*live_save_a72e10f1.txt — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 39585718,
+     "pid": 16896,
+     "name": "*live_save_346dcf6e.txt — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 261095620,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      224,
+      224,
+      1376,
+      815
+     ]
+    },
+    {
+     "hwnd": 6295350,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 3543156,
+     "pid": 16896,
+     "name": "*aaa_ai_focus_6af568.txt — Блокнот",
+     "rect": [
+      192,
+      192,
+      1344,
+      783
+     ]
+    },
+    {
+     "hwnd": 1576514,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      32,
+      32,
+      1184,
+      623
+     ]
+    },
+    {
+     "hwnd": 9047322,
+     "pid": 16896,
+     "name": "*aaa_open_46e5bf4b.txt — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 1248880,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      96,
+      96,
+      1248,
+      687
+     ]
+    },
+    {
+     "hwnd": 3280324,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      160,
+      160,
+      1312,
+      751
+     ]
+    },
+    {
+     "hwnd": 131599118,
+     "pid": 16896,
+     "name": "*act-intent-native-marker — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 458557654,
+     "pid": 16896,
+     "name": "*aaa_open_9cb33438.txt — Блокнот",
+     "rect": [
+      64,
+      64,
+      396,
+      364
+     ]
+    },
+    {
+     "hwnd": 5443322,
+     "pid": 16896,
+     "name": "*act-intent-native-marker — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 5836324,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      96,
+      96,
+      1248,
+      687
+     ]
+    },
+    {
+     "hwnd": 130418602,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      64,
+      64,
+      1216,
+      655
+     ]
+    },
+    {
+     "hwnd": 1380308,
+     "pid": 16896,
+     "name": "*hello-from-live-desktop — Блокнот",
+     "rect": [
+      128,
+      128,
+      1280,
+      719
+     ]
+    },
+    {
+     "hwnd": 200222,
+     "pid": 16892,
+     "name": "Таблица символов",
+     "rect": [
+      14,
+      64,
+      472,
+      493
+     ]
+    },
+    {
+     "hwnd": 13044110,
+     "pid": 10356,
+     "name": "Acme Portal — User Admin - Google Chrome",
+     "rect": [
+      10,
+      10,
+      1011,
+      760
+     ]
+    }
+   ],
+   "tree": {
+    "window": "",
+    "hwnd": 4131924,
+    "elements": 127
+   },
+   "elements": [
+    {
+     "eid": "e0",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      78,
+      146,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e1",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Командный модуль",
+     "aid": "FolderBandModuleInner",
+     "rect": [
+      78,
+      146,
+      832,
+      177
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e2",
+     "ct": 50000,
+     "role": "Button",
+     "name": "&Справка",
+     "aid": "HelpButton",
+     "rect": [
+      794,
+      149,
+      823,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e3",
+     "ct": 50002,
+     "role": "CheckBox",
+     "name": "Область просмотра",
+     "aid": "PreviewButton",
+     "rect": [
+      757,
+      149,
+      786,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e4",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Подробности",
+     "aid": "ViewControl",
+     "rect": [
+      702,
+      149,
+      756,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e5",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Ползунок управления просмотром",
+     "aid": "SplitMenuButton",
+     "rect": [
+      730,
+      149,
+      746,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e6",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Упорядочить",
+     "aid": "{7DDC1264-7E4D-4F74-BBC0-D191987C8D0F}",
+     "rect": [
+      81,
+      149,
+      195,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e7",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Новая папка",
+     "aid": "{E44616AD-6DF1-4B94-85A4-E465AE8A19DB}",
+     "rect": [
+      194,
+      149,
+      294,
+      175
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e8",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "Узел управления",
+     "aid": "ProperTreeHost",
+     "rect": [
+      80,
+      178,
+      234,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e9",
+     "ct": 50023,
+     "role": "Tree",
+     "name": "Область навигации",
+     "aid": "100",
+     "rect": [
+      80,
+      178,
+      234,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e10",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По вертикали",
+     "aid": "NonClientVerticalScrollBar",
+     "rect": [
+      217,
+      178,
+      231,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e11",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вверх",
+     "aid": "UpButton",
+     "rect": [
+      217,
+      178,
+      231,
+      195
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e12",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      217,
+      195,
+      231,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e13",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Прокрутить вниз",
+     "aid": "DownPageButton",
+     "rect": [
+      217,
+      350,
+      231,
+      435
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e14",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вниз",
+     "aid": "DownButton",
+     "rect": [
+      217,
+      435,
+      231,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e15",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Рабочий стол",
+     "aid": "",
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e16",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Главная",
+     "aid": "",
+     "rect": [
+      130,
+      184,
+      178,
+      216
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e17",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Галерея",
+     "aid": "",
+     "rect": [
+      130,
+      216,
+      178,
+      248
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e18",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Запуск быстрого доступа - Рабочий стол (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      280,
+      208,
+      312
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e19",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Downloads (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      312,
+      193,
+      344
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e20",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Музыка (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      344,
+      176,
+      376
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e21",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Видео (закреплено)",
+     "aid": "",
+     "rect": [
+      130,
+      376,
+      168,
+      408
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e22",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "ZaStoGram",
+     "aid": "",
+     "rect": [
+      130,
+      408,
+      193,
+      440
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e23",
+     "ct": 50024,
+     "role": "TreeItem",
+     "name": "Снимки экрана",
+     "aid": "",
+     "rect": [
+      130,
+      440,
+      216,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e24",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "Просмотр папок оболочки",
+     "aid": "listview",
+     "rect": [
+      238,
+      178,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e25",
+     "ct": 50008,
+     "role": "List",
+     "name": "Просмотр элементов",
+     "aid": "",
+     "rect": [
+      238,
+      178,
+      832,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e26",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По горизонтали",
+     "aid": "HorizontalScrollBar",
+     "rect": [
+      238,
+      435,
+      815,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e27",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Колонка влево",
+     "aid": "UpButton",
+     "rect": [
+      238,
+      435,
+      255,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e28",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      254,
+      435,
+      754,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e29",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Переместить вправо",
+     "aid": "DownPageButton",
+     "rect": [
+      754,
+      435,
+      797,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e30",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Колонка вправо",
+     "aid": "DownButton",
+     "rect": [
+      798,
+      435,
+      815,
+      452
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e31",
+     "ct": 50014,
+     "role": "ScrollBar",
+     "name": "По вертикали",
+     "aid": "VerticalScrollBar",
+     "rect": [
+      814,
+      178,
+      831,
+      436
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e32",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вверх",
+     "aid": "UpButton",
+     "rect": [
+      814,
+      178,
+      831,
+      195
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e33",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "Положение",
+     "aid": "ScrollbarThumb",
+     "rect": [
+      814,
+      194,
+      831,
+      385
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e34",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Прокрутить вниз",
+     "aid": "DownPageButton",
+     "rect": [
+      814,
+      386,
+      831,
+      419
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e35",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Строка вниз",
+     "aid": "DownButton",
+     "rect": [
+      814,
+      418,
+      831,
+      435
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e36",
+     "ct": 50034,
+     "role": "Header",
+     "name": "Заголовок",
+     "aid": "",
+     "rect": [
+      238,
+      178,
+      864,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e37",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      238,
+      178,
+      510,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e38",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      494,
+      178,
+      509,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e39",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      178,
+      654,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e40",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      638,
+      178,
+      653,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e41",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      178,
+      774,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e42",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Фильтр с раскрывающимся списком",
+     "aid": "DropDown",
+     "rect": [
+      758,
+      178,
+      773,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e43",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      178,
+      854,
+      204
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e44",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "__pycache__",
+     "aid": "0",
+     "rect": [
+      252,
+      210,
+      850,
+      235
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e45",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      213,
+      509,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e46",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      213,
+      654,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e47",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      213,
+      774,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e48",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      213,
+      854,
+      232
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e49",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "shots",
+     "aid": "1",
+     "rect": [
+      252,
+      239,
+      850,
+      264
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e50",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      242,
+      509,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e51",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      242,
+      654,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e52",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      242,
+      774,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e53",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      242,
+      854,
+      261
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e54",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "aaa_live_delete_aa9f6db9.txt",
+     "aid": "2",
+     "rect": [
+      252,
+      269,
+      850,
+      294
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e55",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      272,
+      509,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e56",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      272,
+      654,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e57",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      272,
+      774,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e58",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      272,
+      854,
+      291
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e59",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "braille_view.txt",
+     "aid": "3",
+     "rect": [
+      252,
+      298,
+      850,
+      323
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e60",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      302,
+      509,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e61",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      302,
+      654,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e62",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      302,
+      774,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e63",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      302,
+      854,
+      321
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e64",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "chrome_max.ink.txt",
+     "aid": "4",
+     "rect": [
+      252,
+      328,
+      850,
+      353
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e65",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      331,
+      509,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e66",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      331,
+      654,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e67",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      331,
+      774,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e68",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      331,
+      854,
+      350
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e69",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "diag_probe_c3a805.txt",
+     "aid": "5",
+     "rect": [
+      252,
+      358,
+      850,
+      383
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e70",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      361,
+      509,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e71",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      361,
+      654,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e72",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      361,
+      774,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e73",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      361,
+      854,
+      380
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e74",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "live_open_target.txt",
+     "aid": "6",
+     "rect": [
+      252,
+      387,
+      850,
+      412
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e75",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      390,
+      509,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e76",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      390,
+      654,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e77",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      390,
+      774,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e78",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      390,
+      854,
+      409
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e79",
+     "ct": 50007,
+     "role": "ListItem",
+     "name": "quadrant_view.txt",
+     "aid": "7",
+     "rect": [
+      252,
+      417,
+      850,
+      442
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e80",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя",
+     "aid": "System.ItemNameDisplay",
+     "rect": [
+      274,
+      420,
+      509,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e81",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Дата изменения",
+     "aid": "System.DateModified",
+     "rect": [
+      510,
+      420,
+      654,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e82",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Тип",
+     "aid": "System.ItemTypeText",
+     "rect": [
+      654,
+      420,
+      774,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e83",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Размер",
+     "aid": "System.Size",
+     "rect": [
+      774,
+      420,
+      854,
+      439
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e84",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Имя файла:",
+     "aid": "1090",
+     "rect": [
+      196,
+      468,
+      260,
+      484
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e85",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Имя файла:",
+     "aid": "1148",
+     "rect": [
+      265,
+      465,
+      615,
+      488
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e86",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Имя файла:",
+     "aid": "1148",
+     "rect": [
+      268,
+      468,
+      595,
+      484
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e87",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      598,
+      466,
+      613,
+      488
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e88",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Тип файлов:",
+     "aid": "1136",
+     "rect": [
+      626,
+      465,
+      814,
+      487
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e89",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      798,
+      466,
+      813,
+      487
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e90",
+     "ct": 50020,
+     "role": "Text",
+     "name": "Кодировка:",
+     "aid": "",
+     "rect": [
+      396,
+      498,
+      459,
+      514
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e91",
+     "ct": 50003,
+     "role": "ComboBox",
+     "name": "Кодировка:",
+     "aid": "",
+     "rect": [
+      464,
+      495,
+      614,
+      517
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e92",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Открыть",
+     "aid": "DropDown",
+     "rect": [
+      598,
+      496,
+      613,
+      517
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e93",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Открыть",
+     "aid": "1",
+     "rect": [
+      626,
+      494,
+      714,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e94",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "",
+     "aid": "",
+     "rect": [
+      699,
+      494,
+      714,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e95",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Отмена",
+     "aid": "2",
+     "rect": [
+      726,
+      494,
+      814,
+      520
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e96",
+     "ct": 50027,
+     "role": "Thumb",
+     "name": "",
+     "aid": "",
+     "rect": [
+      814,
+      520,
+      831,
+      537
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e97",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "40965",
+     "rect": [
+      78,
+      94,
+      832,
+      146
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e98",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      78,
+      102,
+      179,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e99",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Кнопки навигации",
+     "aid": "",
+     "rect": [
+      82,
+      104,
+      179,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e100",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Назад (ALT + СТРЕЛКА ВЛЕВО)",
+     "aid": "",
+     "rect": [
+      82,
+      104,
+      117,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e101",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Вперед (ALT + СТРЕЛКА ВПРАВО)",
+     "aid": "",
+     "rect": [
+      117,
+      104,
+      152,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e102",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Последние расположения",
+     "aid": "",
+     "rect": [
+      152,
+      104,
+      173,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e103",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      178,
+      101,
+      214,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e104",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Верхняя полоса",
+     "aid": "",
+     "rect": [
+      178,
+      104,
+      214,
+      140
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e105",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Вверх до \"lab\" (ALT + СТРЕЛКА ВВЕРХ)",
+     "aid": "",
+     "rect": [
+      178,
+      104,
+      211,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e106",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "41477",
+     "rect": [
+      214,
+      94,
+      610,
+      144
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e107",
+     "ct": 50012,
+     "role": "ProgressBar",
+     "name": "Загрузка",
+     "aid": "",
+     "rect": [
+      216,
+      102,
+      609,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e108",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      216,
+      102,
+      540,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e109",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Адрес: C:\\Users\\Admin\\herness\\lab\\demo",
+     "aid": "1001",
+     "rect": [
+      222,
+      102,
+      540,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e110",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Все папки",
+     "aid": "",
+     "rect": [
+      222,
+      102,
+      256,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e111",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "Admin",
+     "aid": "",
+     "rect": [
+      257,
+      102,
+      314,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e112",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎herness",
+     "aid": "",
+     "rect": [
+      314,
+      102,
+      375,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e113",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎lab",
+     "aid": "",
+     "rect": [
+      374,
+      102,
+      412,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e114",
+     "ct": 50031,
+     "role": "SplitButton",
+     "name": "‎demo",
+     "aid": "",
+     "rect": [
+      413,
+      102,
+      466,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e115",
+     "ct": 50021,
+     "role": "ToolBar",
+     "name": "Адресная строка",
+     "aid": "",
+     "rect": [
+      540,
+      102,
+      609,
+      137
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e116",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Предыдущие расположения",
+     "aid": "",
+     "rect": [
+      540,
+      102,
+      574,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e117",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Обновить \"demo\" (F5)",
+     "aid": "",
+     "rect": [
+      574,
+      102,
+      608,
+      136
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e118",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      618,
+      99,
+      822,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e119",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      618,
+      102,
+      822,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e120",
+     "ct": 50033,
+     "role": "Pane",
+     "name": "",
+     "aid": "",
+     "rect": [
+      622,
+      102,
+      818,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e121",
+     "ct": 50004,
+     "role": "Edit",
+     "name": "Поле поиска",
+     "aid": "SearchEditBox",
+     "rect": [
+      624,
+      112,
+      782,
+      128
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e122",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Поиск",
+     "aid": "SearchBoxSearchButton",
+     "rect": [
+      786,
+      102,
+      816,
+      139
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e123",
+     "ct": 50037,
+     "role": "TitleBar",
+     "name": "",
+     "aid": "",
+     "rect": [
+      94,
+      66,
+      832,
+      94
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e124",
+     "ct": 50010,
+     "role": "MenuBar",
+     "name": "Система",
+     "aid": "MenuBar",
+     "rect": [
+      78,
+      71,
+      100,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e125",
+     "ct": 50011,
+     "role": "MenuItem",
+     "name": "Система",
+     "aid": "",
+     "rect": [
+      78,
+      71,
+      100,
+      93
+     ],
+     "offscreen": false,
+     "source": "uia"
+    },
+    {
+     "eid": "e126",
+     "ct": 50000,
+     "role": "Button",
+     "name": "Закрыть",
+     "aid": "",
+     "rect": [
+      797,
+      65,
+      832,
+      95
+     ],
+     "offscreen": false,
+     "source": "uia"
+    }
+   ],
+   "cdp": null,
+   "events": [
+    {
+     "type": "read",
+     "at_ms": 932.6
+    }
+   ],
+   "provenance": {
+    "ops": [
+     "windows",
+     "uia_tree"
+    ],
+    "ok": true
+   },
+   "read_ms": 932.6
+  }
+ },
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "94fe914a",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "aid": "File",
+    "hwnd": 3804288,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 2320.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Файл",
+     "ct": 50011,
+     "rect": [
+      74,
+      106,
+      128,
+      138
+     ]
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "6fd77ca0",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "Открыть",
+    "hwnd": 3804288,
+    "match": "Блокнот"
+   },
+   "dispatched_ms": 732.6,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Открыть",
+     "ct": 50011,
+     "rect": [
+      79,
+      265,
+      361,
+      301
+     ]
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "381f6c56",
+   "op": "setvalue",
+   "via": "uia",
+   "target": {
+    "x": 431.5,
+    "y": 476.0,
+    "text": "C:\\Users\\Admin\\herness\\lab\\demo\\live_open_target.txt",
+    "hwnd": 4131924,
+    "match": "Открыть"
+   },
+   "dispatched_ms": 2295.1,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Имя файла:",
+     "ct": 50004,
+     "rect": [
+      268,
+      468,
+      595,
+      484
+     ],
+     "value": "C:\\Users\\Admin\\herness\\lab\\demo\\live_open_target.txt",
+     "set": "C:\\Users\\Admin\\herness\\lab\\demo\\live_open_target.txt",
+     "readback": "C:\\Users\\Admin\\herness\\lab\\demo\\live_open_target.txt"
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "f799faaa",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "x": 605.5,
+    "y": 477.0,
+    "hwnd": 4131924,
+    "match": "Открыть"
+   },
+   "dispatched_ms": 2290.4,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "Открыть",
+     "ct": 50000,
+     "rect": [
+      598,
+      466,
+      613,
+      488
+     ]
+    }
+   }
+  }
+ ],
+ "menu_wait": {
+  "ok": true,
+  "verdict": "VERIFIED",
+  "polls": 1,
+  "waited_ms": 784.5,
+  "revision": "2e6aaf306d03b74e",
+  "hit": {
+   "eid": "e9",
+   "role": "MenuItem",
+   "name": "Открыть",
+   "aid": ""
+  }
+ }
+}

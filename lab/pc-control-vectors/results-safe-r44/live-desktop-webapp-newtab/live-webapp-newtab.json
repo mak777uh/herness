@@ -1,0 +1,47 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "webapp-new-tab via ScreenState v0 act + CDP targets verify",
+ "marker": "live-0e4946f9",
+ "url": "about:blank#live-0e4946f9",
+ "pages": {
+  "before": 39,
+  "after": 40
+ },
+ "hit": {
+  "title": "about:blank#live-0e4946f9",
+  "url": "about:blank#live-0e4946f9"
+ },
+ "polls": 1,
+ "verdict": "PASS",
+ "total_ms": 120.8,
+ "receipt": {
+  "schema": "herness.action-receipt.v0",
+  "id": "255d3447",
+  "op": "cdp_open",
+  "via": "cdp",
+  "target": {
+   "url": "about:blank#live-0e4946f9"
+  },
+  "dispatched_ms": 39.1,
+  "ok": true,
+  "verdict": "DISPATCHED",
+  "response": {
+   "verdict": null,
+   "error": null,
+   "data": {
+    "id": "A189B9F5C2111EC48884BE8DAA643311",
+    "url": "about:blank#live-0e4946f9"
+   }
+  }
+ },
+ "cleanup": {
+  "id": "b5fc8606",
+  "ok": true,
+  "verdict": "EXECUTED",
+  "ms": 12.3,
+  "data": {
+   "target": "file:///C:/Users/Admin/herness/lab/demo/webapp.html"
+  },
+  "rtt_ms": 12.6
+ }
+}

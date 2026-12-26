@@ -1,0 +1,39 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T120631",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "live-desktop-webapp-task",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait create-user on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-live-v0\\live-desktop-webapp-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-webapp-create-user",
+    "--user",
+    "lv20261225T120631",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-live-v0\\live-desktop-webapp-task\\live-webapp.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 579.3,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 324.6, \"user\": \"lv20261225T120631\", \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-live-v0\\\\live-desktop-webapp-task\\\\live-webapp.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 324.6,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  }
+ ]
+}

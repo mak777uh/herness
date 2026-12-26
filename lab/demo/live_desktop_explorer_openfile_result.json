@@ -1,0 +1,130 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "explorer-open-file via ScreenState v0 launch->double-click->notepad verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "item": "aaa_open_c7c6c994.txt",
+ "match": "проводник",
+ "opened": true,
+ "notepad_hwnd": 82512960,
+ "item_rect": [
+  174,
+  250,
+  772,
+  275
+ ],
+ "verdict": "PASS",
+ "total_ms": 8771.7,
+ "hwnd": 405670432,
+ "window": {
+  "hwnd": 405670432,
+  "pid": 31284,
+  "name": "demo — проводник",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 1,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "1ca7a294",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo"
+    ]
+   },
+   "dispatched_ms": 804.7,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 30648
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "09a188b5",
+   "op": "refresh",
+   "via": "uia",
+   "target": {
+    "vk": "F5"
+   },
+   "dispatched_ms": 10.3,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "vk": 116,
+     "mods": [],
+     "target": 405670432
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "283d7daf",
+   "op": "select",
+   "via": "uia",
+   "target": {
+    "name": "aaa_open_c7c6c994.txt"
+   },
+   "dispatched_ms": 2386.6,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_open_c7c6c994.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      250,
+      772,
+      275
+     ],
+     "value": "aaa_open_c7c6c994.txt",
+     "selected": true
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "ac9d9ad1",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "aaa_open_c7c6c994.txt"
+   },
+   "dispatched_ms": 2450.1,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_open_c7c6c994.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      250,
+      772,
+      275
+     ],
+     "value": "aaa_open_c7c6c994.txt"
+    }
+   }
+  }
+ ]
+}

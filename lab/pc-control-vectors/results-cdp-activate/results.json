@@ -1,0 +1,66 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T132508",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "live-desktop-webapp-newtab",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 cdp_open new tab + CDP targets verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-cdp-activate\\live-desktop-webapp-newtab",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-webapp-new-tab",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-cdp-activate\\live-desktop-webapp-newtab\\live-webapp-newtab.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 501.4,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 222.7, \"pages\": {\"before\": 3, \"after\": 4}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-cdp-activate\\\\live-desktop-webapp-newtab\\\\live-webapp-newtab.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 222.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-uia-task",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA Value/Invoke create-user on hidden Chrome with CDP read-back",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-cdp-activate\\webapp-uia-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_scenario_uia.py",
+    "--iters",
+    "1"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 6844.5,
+   "stdout_tail": "{\"i\": 0, \"ok\": true, \"ms\": 6551.3, \"user\": \"uia0711fb5\"}\n{\"verdict\": \"PASS\", \"confirmed\": \"1/1\", \"user_screen_touched\": 0, \"result\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\demo\\\\hd_scenario_uia_result.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "confirmed_count": 1
+   },
+   "status": "PASS"
+  }
+ ]
+}

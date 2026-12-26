@@ -1,15 +1,15 @@
 {
  "schema": "hd-bench-cdp.v1",
- "n": 20,
- "confirmed": 20,
+ "n": 3,
+ "confirmed": 3,
  "verdict": "PASS",
  "note": "прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json (порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)",
- "fill_p50": 32.5,
- "fill_p95": 252.4,
- "click_p50": 55.9,
- "click_p95": 105.8,
- "verify_p50": 11.5,
- "total_p50": 403.7,
- "total_p95": 622.8,
- "total_max": 622.8
+ "fill_p50": 37.7,
+ "fill_p95": 114.5,
+ "click_p50": 60.0,
+ "click_p95": 72.9,
+ "verify_p50": 12.4,
+ "total_p50": 392.7,
+ "total_p95": 496.8,
+ "total_max": 496.8
 }

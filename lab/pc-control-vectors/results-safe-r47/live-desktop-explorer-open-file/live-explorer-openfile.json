@@ -1,0 +1,130 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "explorer-open-file via ScreenState v0 launch->double-click->notepad verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "item": "aaa_open_21488b3a.txt",
+ "match": "проводник",
+ "opened": true,
+ "notepad_hwnd": 1905204,
+ "item_rect": [
+  174,
+  279,
+  772,
+  304
+ ],
+ "verdict": "PASS",
+ "total_ms": 9173.1,
+ "hwnd": 2166652,
+ "window": {
+  "hwnd": 2166652,
+  "pid": 7112,
+  "name": "demo — проводник",
+  "rect": [
+   -7,
+   -7,
+   1543,
+   823
+  ]
+ },
+ "window_polls": 1,
+ "receipts": [
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "e44316b6",
+   "op": "launch",
+   "via": "uia",
+   "target": {
+    "exe": "explorer.exe",
+    "args": [
+     "C:\\Users\\Admin\\herness\\lab\\demo"
+    ]
+   },
+   "dispatched_ms": 804.5,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "pid": 33124
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "4506e46e",
+   "op": "refresh",
+   "via": "uia",
+   "target": {
+    "vk": "F5"
+   },
+   "dispatched_ms": 10.2,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "vk": 116,
+     "mods": [],
+     "target": 2166652
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "a88034d8",
+   "op": "select",
+   "via": "uia",
+   "target": {
+    "name": "aaa_open_21488b3a.txt"
+   },
+   "dispatched_ms": 2344.0,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_open_21488b3a.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      279,
+      772,
+      304
+     ],
+     "value": "aaa_open_21488b3a.txt",
+     "selected": true
+    }
+   }
+  },
+  {
+   "schema": "herness.action-receipt.v0",
+   "id": "b8402eb6",
+   "op": "invoke",
+   "via": "uia",
+   "target": {
+    "name": "aaa_open_21488b3a.txt"
+   },
+   "dispatched_ms": 2352.6,
+   "ok": true,
+   "verdict": "DISPATCHED",
+   "response": {
+    "verdict": "EXECUTED",
+    "error": null,
+    "data": {
+     "name": "aaa_open_21488b3a.txt",
+     "ct": 50007,
+     "rect": [
+      174,
+      279,
+      772,
+      304
+     ],
+     "value": "aaa_open_21488b3a.txt"
+    }
+   }
+  }
+ ]
+}

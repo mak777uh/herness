@@ -1,0 +1,1 @@
+{"verdict": "PASS", "total_ms": 4584.5, "dialog": "Сохранить как", "controls": {"filename_edit": true, "action_buttons": true}, "out": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r42\\live-desktop-notepad-savedialog\\live-notepad-savedialog.json"}

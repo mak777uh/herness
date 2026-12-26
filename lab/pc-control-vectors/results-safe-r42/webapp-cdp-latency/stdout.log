@@ -1,0 +1,4 @@
+{"i": 0, "ok": true, "total_ms": 370.2}
+{"i": 1, "ok": true, "total_ms": 360.2}
+{"i": 2, "ok": true, "total_ms": 398.1}
+{"schema": "hd-bench-cdp.v1", "n": 3, "confirmed": 3, "verdict": "PASS", "note": "прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json (порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)", "fill_p50": 17.1, "fill_p95": 17.8, "click_p50": 46.0, "click_p95": 54.9, "verify_p50": 6.6, "total_p50": 370.2, "total_p95": 398.1, "total_max": 398.1}

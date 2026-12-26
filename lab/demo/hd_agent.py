@@ -84,6 +84,16 @@ def _windows():
     u32.EnumWindows(WNDENUM(cb), 0)
     return out
 
+def _z_order():
+    out = []
+    h = u32.GetTopWindow(None)
+    for _ in range(200):
+        if not h:
+            break
+        out.append(int(h))
+        h = u32.GetWindow(h, 2)  # GW_HWNDNEXT
+    return out
+
 def _find_window(match):
     if not match:
         return None
@@ -119,9 +129,9 @@ def _tree(uia, G, hwnd):
             continue
     return out, el
 
-def _find_el(items_root, uia, G, hwnd, aid=None, name=None):
-    """Ищем элемент: сначала по cached-дереву не выйдет (нужен живой
-    элемент для pattern) — идём FindFirst по PropertyCondition."""
+def _find_el(items_root, uia, G, hwnd, aid=None, name=None,
+             role=None, x=None, y=None):
+    """Ищем элемент: сначала aid/name, затем role и/или точка на экране."""
     el = uia.ElementFromHandle(int(hwnd))
     scope = G.TreeScope.TreeScope_Descendants
     if aid:
@@ -141,6 +151,27 @@ def _find_el(items_root, uia, G, hwnd, aid=None, name=None):
                     return e
             except Exception:
                 pass
+    if role or (x is not None and y is not None):
+        ct = ROLE_CT.get((role or "").lower())
+        arr = el.FindAll(scope, uia.CreateTrueCondition())
+        best = None
+        for i in range(arr.Length):
+            e = arr.GetElement(i)
+            try:
+                if ct is not None and e.CurrentControlType != ct:
+                    continue
+                if x is not None and y is not None:
+                    r = e.CurrentBoundingRectangle
+                    if not (r.left <= x <= r.right and r.top <= y <= r.bottom):
+                        continue
+                r = e.CurrentBoundingRectangle
+                area = max(0, r.right - r.left) * max(0, r.bottom - r.top)
+                if best is None or area < best[0]:
+                    best = (area, e)
+            except Exception:
+                pass
+        if best is not None:
+            return best[1]
     return None
 
 def _el_at_point(uia, G, elw, sx, sy):
@@ -171,6 +202,18 @@ def _pattern(el, pid, iface):
 
 CT_NAMES = {50000:"Button",50004:"Edit",50019:"TabItem",50030:"Document",
             50032:"Window",50002:"CheckBox",50013:"RadioButton",50005:"Hyperlink"}
+ROLE_CT = {
+    "button":50000, "calendar":50001, "checkbox":50002, "combobox":50003,
+    "edit":50004, "hyperlink":50005, "image":50006, "listitem":50007,
+    "list":50008, "menu":50009, "menubar":50010, "menuitem":50011,
+    "progressbar":50012, "radiobutton":50013, "scrollbar":50014,
+    "slider":50015, "spinner":50016, "statusbar":50017, "tab":50018,
+    "tabitem":50019, "text":50020, "toolbar":50021, "tooltip":50022,
+    "tree":50023, "treeitem":50024, "custom":50025, "group":50026,
+    "thumb":50027, "datagrid":50028, "dataitem":50029, "document":50030,
+    "splitbutton":50031, "window":50032, "pane":50033, "header":50034,
+    "headeritem":50035, "table":50036, "titlebar":50037, "separator":50038,
+}
 
 # ---------- CDP executor (тёплый websocket к Chrome --remote-debugging-port) ----------
 
@@ -378,6 +421,12 @@ def _cdp_ops(cmd):
                      for t in ts if t.get("type") == "page"]
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"pages": pages}}
+        if op == "cdp_activate":
+            ws = _cdp_ensure(match)
+            _cdp_send(ws, "Page.bringToFront")
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"target": (ws and _state["cdp"].get("target"))}}
         return {"ok": False, "verdict": "UNKNOWN", "error": f"unknown op {op}"}
     except Exception as e:
         return {"ok": False, "verdict": "UNKNOWN",
@@ -411,6 +460,18 @@ def handle(cmd):
             ws = _windows()
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"count": len(ws), "windows": ws[:40]}}
+        if op == "foreground":
+            fg = int(u32.GetForegroundWindow() or 0)
+            name, rect = "", None
+            if fg:
+                n = u32.GetWindowTextLengthW(fg)
+                buf = ctypes.create_unicode_buffer(n + 1)
+                u32.GetWindowTextW(fg, buf, n + 1)
+                name = buf.value
+                r = wt.RECT(); u32.GetWindowRect(fg, ctypes.byref(r))
+                rect = [r.left, r.top, r.right, r.bottom]
+            return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"hwnd": fg, "name": name, "rect": rect}}
         if cmd.get("hwnd"):
             w = {"hwnd": int(cmd["hwnd"]), "name": ""}
         else:
@@ -537,6 +598,72 @@ def handle(cmd):
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"moves": n, "hwnd": hwnd}}
+        if op == "click":
+            # posted-mouse click по SCREEN-координатам: ScreenToClient внутри
+            # worker (на hidden desktop), затем WM_LBUTTONDOWN/MOUSEMOVE/UP.
+            sx, sy = float(cmd.get("x", -1)), float(cmd.get("y", -1))
+            if sx < 0 or sy < 0:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "click needs x/y",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            hwnd = int(w["hwnd"])
+            cls_buf = ctypes.create_unicode_buffer(64)
+            u32.GetClassNameW(hwnd, cls_buf, 64)
+            cls = cls_buf.value
+            if cls.lower() == "button":
+                u32.PostMessageW(hwnd, 0x00F5, 0, 0)  # BM_CLICK
+                cid = int(u32.GetDlgCtrlID(hwnd) or 0)
+                parent = int(u32.GetParent(hwnd) or 0)
+                if parent and cid:
+                    u32.PostMessageW(parent, 0x0111, cid, hwnd)  # WM_COMMAND
+                time.sleep(0.05)
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {"bmclick": True, "wm_command": bool(parent and cid),
+                                 "control_id": cid, "parent": parent,
+                                 "class": cls, "hwnd": hwnd}}
+            pt = wt.POINT(int(sx), int(sy))
+            if not u32.ScreenToClient(hwnd, ctypes.byref(pt)):
+                return {"ok": False, "verdict": "FAIL",
+                        "error": "ScreenToClient failed",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            cx, cy = int(pt.x), int(pt.y)
+            LP = lambda x, y: ((int(y) & 0xFFFF) << 16) | (int(x) & 0xFFFF)
+            u32.PostMessageW(hwnd, 0x0200, 0, LP(cx, cy))   # WM_MOUSEMOVE
+            u32.PostMessageW(hwnd, 0x0201, 1, LP(cx, cy))   # WM_LBUTTONDOWN
+            time.sleep(0.01)
+            u32.PostMessageW(hwnd, 0x0202, 0, LP(cx, cy))   # WM_LBUTTONUP
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"screen": [sx, sy], "client": [cx, cy],
+                             "hwnd": hwnd}}
+        if op == "dblclick":
+            # posted-mouse двойной клик по SCREEN-координатам: два быстрых
+            # пара WM_LBUTTONDOWN/UP в одном вызове (garant interval < системный
+            # порог двойного клика). ScreenToClient внутри worker.
+            sx, sy = float(cmd.get("x", -1)), float(cmd.get("y", -1))
+            if sx < 0 or sy < 0:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "dblclick needs x/y",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            hwnd = int(w["hwnd"])
+            pt = wt.POINT(int(sx), int(sy))
+            if not u32.ScreenToClient(hwnd, ctypes.byref(pt)):
+                return {"ok": False, "verdict": "FAIL",
+                        "error": "ScreenToClient failed",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            cx, cy = int(pt.x), int(pt.y)
+            LP = lambda x, y: ((int(y) & 0xFFFF) << 16) | (int(x) & 0xFFFF)
+            u32.PostMessageW(hwnd, 0x0200, 0, LP(cx, cy))   # WM_MOUSEMOVE
+            u32.PostMessageW(hwnd, 0x0201, 1, LP(cx, cy))   # WM_LBUTTONDOWN #1
+            u32.PostMessageW(hwnd, 0x0202, 0, LP(cx, cy))   # WM_LBUTTONUP #1
+            time.sleep(0.05)
+            u32.PostMessageW(hwnd, 0x0201, 1, LP(cx, cy))   # WM_LBUTTONDOWN #2
+            u32.PostMessageW(hwnd, 0x0202, 0, LP(cx, cy))   # WM_LBUTTONUP #2
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"screen": [sx, sy], "client": [cx, cy],
+                             "hwnd": hwnd}}
         if op == "close":
             u32.PostMessageW(int(w["hwnd"]), 0x0010, 0, 0)  # WM_CLOSE
             time.sleep(0.4)
@@ -544,20 +671,34 @@ def handle(cmd):
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"hwnd": w["hwnd"], "window_still_alive": bool(alive)}}
+        if op == "focus_window":
+            hwnd = int(w["hwnd"])
+            u32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            u32.SetForegroundWindow(hwnd)
+            u32.SetActiveWindow(hwnd)
+            u32.BringWindowToTop(hwnd)
+            u32.SetWindowPos(hwnd, 0, 0, 0, 0, 0,
+                             0x0001 | 0x0002 | 0x0040)  # NOMOVE|NOSIZE|SHOWWINDOW
+            time.sleep(0.08)
+            fg = int(u32.GetForegroundWindow() or 0)
+            z = _z_order()
+            idx = z.index(hwnd) if hwnd in z else None
+            top = z[0] if z else 0
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"hwnd": hwnd, "name": w.get("name") or "",
+                             "foreground": fg, "focused": fg == hwnd,
+                             "z_index": idx, "z_top": top, "z_len": len(z)}}
         if op == "uia_tree":
             items, _ = _tree(uia, G, w["hwnd"])
             vis = [i for i in items if not i["off"]]
             return {"ok": True, "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"window": w["name"], "hwnd": w["hwnd"],
                              "elements": len(vis), "items": vis[:500]}}
-        if op in ("invoke", "setvalue", "toggle", "uia_find"):
+        if op in ("invoke", "setvalue", "toggle", "select", "uia_find"):
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
-                          name=cmd.get("name"))
-            if el is None and cmd.get("x") is not None \
-                    and cmd.get("y") is not None:
-                elw = uia.ElementFromHandle(int(w["hwnd"]))
-                el = _el_at_point(uia, G, elw,
-                                  float(cmd["x"]), float(cmd["y"]))
+                          name=cmd.get("name"), role=cmd.get("role"),
+                          x=cmd.get("x"), y=cmd.get("y"))
             if el is None:
                 return {"ok": False, "verdict": "UNKNOWN",
                         "error": "element not found",
@@ -605,14 +746,22 @@ def handle(cmd):
                 return {"ok": True, "verdict": "EXECUTED",
                         "ms": round((time.perf_counter()-t0)*1000,1),
                         "data": {**info, "before": before, "after": after}}
+            if op == "select":
+                p = _pattern(el, 10010, "IUIAutomationSelectionItemPattern")
+                if p is None:
+                    return {"ok": False, "verdict": "FAIL", "error": "no SelectionItemPattern", "data": info}
+                p.Select()
+                try:
+                    sel = bool(p.CurrentIsSelected)
+                except Exception:
+                    sel = None
+                return {"ok": True, "verdict": "EXECUTED",
+                        "ms": round((time.perf_counter()-t0)*1000,1),
+                        "data": {**info, "selected": sel}}
         if op == "focus":
             el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
-                          name=cmd.get("name"))
-            if el is None and cmd.get("x") is not None \
-                    and cmd.get("y") is not None:
-                elw = uia.ElementFromHandle(int(w["hwnd"]))
-                el = _el_at_point(uia, G, elw,
-                                  float(cmd["x"]), float(cmd["y"]))
+                          name=cmd.get("name"), role=cmd.get("role"),
+                          x=cmd.get("x"), y=cmd.get("y"))
             if el is None:
                 return {"ok": False, "verdict": "UNKNOWN",
                         "error": "element not found",
@@ -633,9 +782,11 @@ def handle(cmd):
             text = str(cmd.get("text", ""))
             target = int(w["hwnd"])
             el = None
-            if cmd.get("aid") or cmd.get("name"):
+            if cmd.get("aid") or cmd.get("name") or cmd.get("role") or (
+                cmd.get("x") is not None and cmd.get("y") is not None):
                 el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
-                              name=cmd.get("name"))
+                              name=cmd.get("name"), role=cmd.get("role"),
+                              x=cmd.get("x"), y=cmd.get("y"))
                 if el is None:
                     return {"ok": False, "verdict": "UNKNOWN",
                             "error": "element not found",
@@ -656,6 +807,109 @@ def handle(cmd):
             return {"ok": True, "verdict": "EXECUTED",
                     "ms": round((time.perf_counter()-t0)*1000,1),
                     "data": {"typed": len(text), "target": target}}
+        if op == "key":
+            target = int(w["hwnd"])
+            vk = cmd.get("vk")
+            if isinstance(vk, str):
+                named = {"ctrl": 0x11, "control": 0x11, "shift": 0x10,
+                         "alt": 0x12, "enter": 0x0D, "return": 0x0D,
+                         "esc": 0x1B, "escape": 0x1B, "tab": 0x09,
+                         "space": 0x20, "back": 0x08, "delete": 0x2E,
+                         "left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28}
+                s = vk.lower()
+                if s in named:
+                    vk = named[s]
+                elif len(s) == 1:
+                    vk = ord(s.upper())
+                else:
+                    return {"ok": False, "verdict": "FAIL",
+                            "error": f"unknown vk {vk!r}",
+                            "ms": round((time.perf_counter()-t0)*1000,1)}
+            vk = int(vk)
+            modmap = {"ctrl": 0x11, "control": 0x11, "shift": 0x10,
+                      "alt": 0x12}
+            mods = [str(m).lower() for m in (cmd.get("mods") or [])]
+            downs = [modmap[m] for m in mods if m in modmap]
+            for code in downs:
+                u32.PostMessageW(target, 0x0100, code, 0)
+            u32.PostMessageW(target, 0x0100, vk, 0)
+            time.sleep(0.01)
+            u32.PostMessageW(target, 0x0101, vk, 0)
+            for code in reversed(downs):
+                u32.PostMessageW(target, 0x0101, code, 0)
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"vk": vk, "mods": mods, "target": target}}
+        if op == "scroll":
+            # Generic scroll via UIA ScrollPattern or WM_VSCROLL fallback
+            el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                          name=cmd.get("name"), role=cmd.get("role"),
+                          x=cmd.get("x"), y=cmd.get("y"))
+            if el is None:
+                # scroll the window itself
+                el = uia.ElementFromHandle(int(w["hwnd"]))
+            direction = str(cmd.get("direction", "down")).lower()
+            amount = int(cmd.get("amount", 3))
+            # Try UIA ScrollPattern first
+            try:
+                sp = _pattern(el, 10007, "IUIAutomationScrollPattern")
+                if sp is not None:
+                    if direction in ("down", "pagedown"):
+                        for _ in range(amount):
+                            sp.Scroll(1, 0)  # ScrollAmount_LargeIncrement
+                            time.sleep(0.05)
+                    elif direction in ("up", "pageup"):
+                        for _ in range(amount):
+                            sp.Scroll(0, 0)  # ScrollAmount_LargeDecrement
+                            time.sleep(0.05)
+                    elif direction in ("right",):
+                        for _ in range(amount):
+                            sp.Scroll(3, 0)  # ScrollAmount_LargeIncrement horizontal
+                            time.sleep(0.05)
+                    elif direction in ("left",):
+                        for _ in range(amount):
+                            sp.Scroll(2, 0)  # ScrollAmount_LargeDecrement horizontal
+                            time.sleep(0.05)
+                    return {"ok": True, "verdict": "EXECUTED",
+                            "ms": round((time.perf_counter()-t0)*1000,1),
+                            "data": {"direction": direction, "amount": amount,
+                                     "via": "scrollpattern"}}
+            except Exception as e:
+                pass
+            # Fallback: WM_VSCROLL / WM_MOUSEWHEEL
+            hwnd = int(w["hwnd"])
+            VK = {"down": 0x0115, "up": 0x0114, "pagedown": 0x0115,
+                  "pageup": 0x0114, "right": 0x0114, "left": 0x0114}
+            msg = 0x020A if direction in ("down","up") else 0x020A
+            for _ in range(amount):
+                u32.PostMessageW(hwnd, 0x0115, 1, 0)  # SB_LINEDOWN
+                time.sleep(0.05)
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"direction": direction, "amount": amount,
+                             "via": "wm_vscroll"}}
+        if op in ("expand", "collapse"):
+            el = _find_el(None, uia, G, w["hwnd"], aid=cmd.get("aid"),
+                          name=cmd.get("name"), role=cmd.get("role"),
+                          x=cmd.get("x"), y=cmd.get("y"))
+            if el is None:
+                return {"ok": False, "verdict": "UNKNOWN",
+                        "error": "element not found",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            p = _pattern(el, 10005, "IUIAutomationExpandCollapsePattern")
+            if p is None:
+                return {"ok": False, "verdict": "FAIL",
+                        "error": "no ExpandCollapsePattern",
+                        "ms": round((time.perf_counter()-t0)*1000,1)}
+            before = p.CurrentExpandCollapseState
+            if op == "expand":
+                p.Expand()
+            else:
+                p.Collapse()
+            after = p.CurrentExpandCollapseState
+            return {"ok": True, "verdict": "EXECUTED",
+                    "ms": round((time.perf_counter()-t0)*1000,1),
+                    "data": {"before": before, "after": after}}
         return {"ok": False, "verdict": "UNKNOWN", "error": f"unknown op {op}"}
     except Exception as e:
         return {"ok": False, "verdict": "UNKNOWN",

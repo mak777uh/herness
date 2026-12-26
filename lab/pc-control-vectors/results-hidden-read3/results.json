@@ -1,0 +1,108 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T115626",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "webapp-cdp-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP DOM read latency (users table row count)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read3\\webapp-cdp-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "cdp-eval",
+    "document.querySelectorAll('#users tr').length",
+    "--match",
+    "webapp",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 947.2,
+   "stdout_tail": "{\"id\": \"861effe2\", \"ok\": true, \"ms\": 137.2, \"data\": {\"value\": 3}, \"rtt_ms\": 137.5}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 137.2,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "value"
+    ]
+   },
+   "status": "UNKNOWN"
+  },
+  {
+   "id": "webapp-uia-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop Chrome/Acme window",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read3\\webapp-uia-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Acme",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1147.7,
+   "stdout_tail": "\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 98, 786, 132], \"off\": false}, {\"ct\": 50018, \"name\": \"Р°РЅРіР»РёР№СЃРєРёР№\", \"aid\": \"\", \"rect\": [433, 98, 718, 132], \"off\": false}, {\"ct\": 50019, \"name\": \"Р°РЅРіР»РёР№СЃРєРёР№\", \"aid\": \"\", \"rect\": [433, 98, 587, 131], \"off\": false}, {\"ct\": 50019, \"name\": \"СЂСѓСЃСЃРєРёР№\", \"aid\": \"\", \"rect\": [586, 98, 718, 131], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [433, 130, 718, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"Р°РЅРіР»РёР№СЃРєРёР№\", \"aid\": \"\", \"rect\": [433, 130, 718, 132], \"off\": false}, {\"ct\": 50000, \"name\": \"РџР°СЂР°РјРµС‚СЂС‹ РїРµСЂРµРІРѕРґР°\", \"aid\": \"view_4\", \"rect\": [725, 98, 750, 132], \"off\": false}, {\"ct\": 50000, \"name\": \"Р—Р°РєСЂС‹С‚СЊ\", \"aid\": \"view_5\", \"rect\": [757, 98, 786, 132], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [0, 0, 0, 0], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [417, 139, 802, 180], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [437, 150, 782, 164], \"off\": false}]}, \"rtt_ms\": 378.7}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 373.3,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "elements",
+     "hwnd",
+     "items",
+     "window"
+    ]
+   },
+   "status": "UNKNOWN"
+  },
+  {
+   "id": "hidden-uia-native-read",
+   "group": "hidden-native-read",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop native window if present",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-read3\\hidden-uia-native-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Блокнот",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1228.2,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "UNKNOWN"
+  }
+ ]
+}

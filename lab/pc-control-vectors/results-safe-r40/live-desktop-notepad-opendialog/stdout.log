@@ -1,0 +1,1 @@
+{"verdict": "PASS", "total_ms": 3893.2, "dialog": "Открыть", "controls": {"filename_edit": true, "action_buttons": true}, "out": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r40\\live-desktop-notepad-opendialog\\live-notepad-opendialog.json"}

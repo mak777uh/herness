@@ -1,0 +1,130 @@
+{
+ "schema": "agentview.shell-v1.v1",
+ "mode": "dry-run",
+ "backend": "synthetic",
+ "verdict": {
+  "verdict": "CONFIRMED",
+  "confirmed": true,
+  "reason": "after observation contains expected new text",
+  "phase": "verified",
+  "op_id": "dry-op-1",
+  "attempts": 1,
+  "captures": 2,
+  "click_calls": 1,
+  "ocr_calls": 2
+ },
+ "events": [
+  {
+   "type": "appeared",
+   "eid": "el-1",
+   "rect": [
+    0,
+    0,
+    560,
+    52
+   ],
+   "text": "Invoice export",
+   "frame": 0
+  },
+  {
+   "type": "appeared",
+   "eid": "el-2",
+   "rect": [
+    0,
+    52,
+    560,
+    48
+   ],
+   "text": "Save Clear",
+   "frame": 0
+  },
+  {
+   "type": "appeared",
+   "eid": "el-3",
+   "rect": [
+    0,
+    100,
+    560,
+    44
+   ],
+   "text": "T Auto-export",
+   "frame": 0
+  },
+  {
+   "type": "moved",
+   "eid": "el-1",
+   "from": [
+    0,
+    0,
+    560,
+    52
+   ],
+   "to": [
+    0,
+    0,
+    560,
+    55
+   ],
+   "frame": 1
+  },
+  {
+   "type": "changed",
+   "eid": "el-1",
+   "from": "Invoice export",
+   "to": "Export saved. Invoice 2026.",
+   "frame": 1
+  }
+ ],
+ "elements": {
+  "el-1": {
+   "eid": "el-1",
+   "role": "text",
+   "rect_px": [
+    0,
+    0,
+    560,
+    55
+   ],
+   "text": "Export saved. Invoice 2026.",
+   "source": "ocr",
+   "conf": 1.0
+  },
+  "el-2": {
+   "eid": "el-2",
+   "role": "text",
+   "rect_px": [
+    0,
+    52,
+    560,
+    48
+   ],
+   "text": "Save Clear",
+   "source": "ocr",
+   "conf": 1.0
+  },
+  "el-3": {
+   "eid": "el-3",
+   "role": "text",
+   "rect_px": [
+    0,
+    100,
+    560,
+    44
+   ],
+   "text": "T Auto-export",
+   "source": "ocr",
+   "conf": 1.0
+  }
+ },
+ "brief_before": "AGENT VIEW rev=1 elements=3\nel-1 | Invoice export | (0,0,560x52) | enabled=True | source=ocr\nel-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr\nel-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr\n",
+ "brief": "AGENT VIEW rev=2 elements=3\nel-1 | Export saved. Invoice 2026. | (0,0,560x55) | enabled=True | source=ocr\nel-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr\nel-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr\n",
+ "screen": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n[el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n[el-2] @(0,52) text — Save Clear | 560x48 ocr_simulated c=1.000\n[el-3] @(0,100) text — T Auto-export | 560x44 ocr_simulated c=1.000\n",
+ "delta": "screen rev=2 cursor=- focus=- opaque=0 simulated=1\n~set el-1 [el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\n",
+ "timings_ms": {
+  "initial_scan": 0.0,
+  "changed_frame_latency": 0.0,
+  "ocr_warm": 0.0,
+  "dispatch": 0.0,
+  "first_changed_frame": 0.0
+ }
+}

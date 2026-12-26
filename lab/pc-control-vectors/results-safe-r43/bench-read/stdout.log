@@ -1,0 +1,1 @@
+{"ok": true, "verdict": "PASS", "runs": 10, "tree_match": "Acme Portal", "include_cdp": false, "elements": 133, "read_p50_ms": 985.5, "read_p95_ms": 1143.6, "full_bytes_p50": 22580, "compact_bytes_p50": 12718, "compact_saving_pct": 43.7}

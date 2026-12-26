@@ -1,8 +1,8 @@
 {
  "schema": "hd-e2e-scenario.v1",
  "task": "create user in Acme Portal via mixed executor contour",
- "user": "e2e_demo_02",
- "email": "e2e_demo_02@acme.io",
+ "user": "vt20261226T074904",
+ "email": "vt20261226T074904@acme.io",
  "steps": [
   {
    "step": "status",
@@ -16,13 +16,13 @@
    "step": "windows",
    "ok": true,
    "verdict": null,
-   "ms": 2.0,
-   "rtt_ms": 3.8,
+   "ms": 0.6,
+   "rtt_ms": 1.2,
    "err": null
   },
   {
    "step": "chrome_window_present",
-   "ok": false,
+   "ok": true,
    "verdict": null,
    "ms": null,
    "rtt_ms": null,
@@ -32,46 +32,46 @@
    "step": "fill_uname",
    "ok": true,
    "verdict": "EXECUTED",
-   "ms": 5.3,
-   "rtt_ms": 5.9,
+   "ms": 1.5,
+   "rtt_ms": 1.7,
    "err": null
   },
   {
    "step": "fill_email",
    "ok": true,
    "verdict": "EXECUTED",
-   "ms": 4.3,
-   "rtt_ms": 4.9,
+   "ms": 3.4,
+   "rtt_ms": 3.6,
    "err": null
   },
   {
    "step": "click_create",
    "ok": true,
    "verdict": "EXECUTED",
-   "ms": 45.3,
-   "rtt_ms": 45.8,
+   "ms": 40.9,
+   "rtt_ms": 41.1,
    "err": null
   },
   {
    "step": "verify_dom",
    "ok": true,
    "verdict": null,
-   "ms": 3.9,
-   "rtt_ms": 4.7,
+   "ms": 5.4,
+   "rtt_ms": 5.9,
    "err": null
   },
   {
    "step": "shot",
    "ok": true,
    "verdict": null,
-   "ms": 151.8,
-   "rtt_ms": 159.7,
+   "ms": 1226.9,
+   "rtt_ms": 1231.1,
    "err": null
   }
  ],
  "dom_confirmed": true,
- "table_excerpt": "\nbench8a454a\tbench8a454a@t.dev\tactive\nbench2153a6\tbench2153a6@t.dev\tactive\nbench26d340\tbench26d340@t.dev\tactive\nbenchfe2cbf\tbenchfe2cbf@t.dev\tactive\nbencha783dc\tbencha783dc@t.dev\tactive\nbench6feb12\tbench6feb12@t.dev\tactive\ne2e_demo_01\te2e_demo_01@acme.io\tactive\ne2e_demo_02\te2e_demo_02@acme.io\tactive",
- "total_ms": 545.1,
- "shot": "C:\\Users\\Admin\\Documents\\Qoder\\2026-11-23\\59e41fc7\\herness\\lab\\demo\\e2e_webapp_final.png",
+ "table_excerpt": "0261226T073433\tlv20261226T073433@acme.io\tactive\nuia20261226T073433\tuia20261226T073433@acme.io\tactive\nuia03bd867\tuia03bd867@test.dev\tactive\nbenchfced5f\tbenchfced5f@t.dev\tactive\nbench198564\tbench198564@t.dev\tactive\nbenchfd1a08\tbenchfd1a08@t.dev\tactive\nvt20261226T074904\tvt20261226T074904@acme.io\tactive",
+ "total_ms": 1591.2,
+ "shot": "C:\\Users\\Admin\\herness\\lab\\demo\\e2e_webapp_final.png",
  "verdict": "PASS"
 }

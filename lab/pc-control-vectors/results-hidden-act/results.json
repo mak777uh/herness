@@ -1,0 +1,65 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T120028",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "webapp-cdp-latency",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP fill+click+verify latency on hidden-desktop Acme Portal",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-act\\webapp-cdp-latency",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_bench_cdp.py",
+    "--n",
+    "3"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1410.0,
+   "stdout_tail": "{\"i\": 0, \"ok\": true, \"total_ms\": 390.3}\n{\"i\": 1, \"ok\": true, \"total_ms\": 405.8}\n{\"i\": 2, \"ok\": true, \"total_ms\": 383.7}\n{\"schema\": \"hd-bench-cdp.v1\", \"n\": 3, \"confirmed\": 3, \"verdict\": \"PASS\", \"note\": \"прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json (порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)\", \"fill_p50\": 31.2, \"fill_p95\": 31.7, \"click_p50\": 49.9, \"click_p95\": 55.5, \"verify_p50\": 14.5, \"total_p50\": 390.3, \"total_p95\": 405.8, \"total_max\": 405.8}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 390.3,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "confirmed_count": 3
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-cdp-task",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP create-user task with DOM read-back",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-hidden-act\\webapp-cdp-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_e2e_scenario.py",
+    "--user",
+    "vt20261225T120028"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1646.4,
+   "stdout_tail": "{\"step\": \"status\", \"ok\": null, \"verdict\": null, \"ms\": null, \"rtt_ms\": null, \"err\": null}\n{\"step\": \"windows\", \"ok\": true, \"verdict\": null, \"ms\": 0.1, \"rtt_ms\": 0.4, \"err\": null}\n{\"step\": \"chrome_window_present\", \"ok\": true, \"verdict\": null, \"ms\": null, \"rtt_ms\": null, \"err\": null}\n{\"step\": \"fill_uname\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 1.4, \"rtt_ms\": 1.6, \"err\": null}\n{\"step\": \"fill_email\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 1.1, \"rtt_ms\": 1.3, \"err\": null}\n{\"step\": \"click_create\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 36.6, \"rtt_ms\": 36.9, \"err\": null}\n{\"step\": \"verify_dom\", \"ok\": true, \"verdict\": null, \"ms\": 0.9, \"rtt_ms\": 1.0, \"err\": null}\n{\"step\": \"shot\", \"ok\": true, \"verdict\": null, \"ms\": 1036.4, \"rtt_ms\": 1039.5, \"err\": null}\n{\"verdict\": \"PASS\", \"total_ms\": 1417.6, \"result\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\demo\\\\hd_e2e_scenario_result.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": true,
+    "ms": 1417.6,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  }
+ ]
+}

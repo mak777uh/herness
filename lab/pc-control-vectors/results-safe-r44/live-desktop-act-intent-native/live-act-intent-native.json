@@ -1,0 +1,18 @@
+{
+ "schema": "herness.live-desktop-task.v0",
+ "task": "act-intent-native via ScreenState v0 role/rect setvalue+type->UIA value verify",
+ "folder": "C:\\Users\\Admin\\herness\\lab\\demo",
+ "match": "Блокнот",
+ "editor_rect": null,
+ "text_a": "act-intent-native-marker",
+ "text_b": "-appended",
+ "set_ok": false,
+ "type_ok": false,
+ "verified_set": null,
+ "verified_type": null,
+ "steps": {},
+ "verdict": "FAIL",
+ "total_ms": 21776.2,
+ "hwnd": 141298304,
+ "receipts": []
+}

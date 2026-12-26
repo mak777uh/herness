@@ -1,0 +1,68 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261225T125758",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "live-desktop-notepad-task",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait native Notepad setvalue on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-notepad-pin\\live-desktop-notepad-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-setvalue",
+    "--text",
+    "hello-from-live-desktop",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-notepad-pin\\live-desktop-notepad-task\\live-notepad.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 2857.7,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 2496.5, \"expected_status\": \"23 символ\", \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-notepad-pin\\\\live-desktop-notepad-task\\\\live-notepad.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 2496.5,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-newtab",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait-revision native Notepad new tab on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-notepad-pin\\live-desktop-notepad-newtab",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-new-tab",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-notepad-pin\\live-desktop-notepad-newtab\\live-notepad-newtab.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 2727.3,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 2461.0, \"tab_items\": {\"before\": 4, \"after\": 5}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-notepad-pin\\\\live-desktop-notepad-newtab\\\\live-notepad-newtab.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 2461.0,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  }
+ ]
+}

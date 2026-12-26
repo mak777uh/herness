@@ -1,0 +1,834 @@
+{
+ "schema": "herness.pc-control-vector-results.v0",
+ "generated": "20261226T064357",
+ "suite": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\task_suite.json",
+ "include_visible": false,
+ "results": [
+  {
+   "id": "webapp-cdp-latency",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP fill+click+verify latency on hidden-desktop Acme Portal",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\webapp-cdp-latency",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_bench_cdp.py",
+    "--n",
+    "3"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1481.1,
+   "stdout_tail": "{\"i\": 0, \"ok\": true, \"total_ms\": 394.4}\n{\"i\": 1, \"ok\": true, \"total_ms\": 415.7}\n{\"i\": 2, \"ok\": true, \"total_ms\": 376.3}\n{\"schema\": \"hd-bench-cdp.v1\", \"n\": 3, \"confirmed\": 3, \"verdict\": \"PASS\", \"note\": \"прогон под prereg lab/prereg/HD-CDP-LATENCY-R1.json (порог: per-step p50<=120ms, total_p50<=700ms, confirmed==n)\", \"fill_p50\": 18.1, \"fill_p95\": 44.3, \"click_p50\": 59.6, \"click_p95\": 63.5, \"verify_p50\": 7.5, \"total_p50\": 394.4, \"total_p95\": 415.7, \"total_max\": 415.7}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 394.4,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "confirmed_count": 3
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-cdp-task",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP create-user task with DOM read-back",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\webapp-cdp-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_e2e_scenario.py",
+    "--user",
+    "vt20261226T064357"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 761.2,
+   "stdout_tail": "{\"step\": \"status\", \"ok\": null, \"verdict\": null, \"ms\": null, \"rtt_ms\": null, \"err\": null}\n{\"step\": \"windows\", \"ok\": true, \"verdict\": null, \"ms\": 0.3, \"rtt_ms\": 0.7, \"err\": null}\n{\"step\": \"chrome_window_present\", \"ok\": true, \"verdict\": null, \"ms\": null, \"rtt_ms\": null, \"err\": null}\n{\"step\": \"fill_uname\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 1.8, \"rtt_ms\": 2.2, \"err\": null}\n{\"step\": \"fill_email\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 3.4, \"rtt_ms\": 3.7, \"err\": null}\n{\"step\": \"click_create\", \"ok\": true, \"verdict\": \"EXECUTED\", \"ms\": 44.9, \"rtt_ms\": 45.2, \"err\": null}\n{\"step\": \"verify_dom\", \"ok\": true, \"verdict\": null, \"ms\": 4.8, \"rtt_ms\": 5.5, \"err\": null}\n{\"step\": \"shot\", \"ok\": true, \"verdict\": null, \"ms\": 56.6, \"rtt_ms\": 60.4, \"err\": null}\n{\"verdict\": \"PASS\", \"total_ms\": 456.0, \"result\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\demo\\\\hd_e2e_scenario_result.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": true,
+    "ms": 456.0,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-cdp-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_cdp",
+   "title": "CDP DOM read latency (users table row count)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\webapp-cdp-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "cdp-eval",
+    "document.querySelectorAll('#users tr').length",
+    "--match",
+    "webapp",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 274.4,
+   "stdout_tail": "{\"id\": \"eb48aea9\", \"ok\": true, \"ms\": 1.1, \"data\": {\"value\": 305}, \"rtt_ms\": 1.4}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 1.1,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "value"
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-uia-read",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop Chrome/Acme window",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\webapp-uia-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Acme",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 1325.2,
+   "stdout_tail": "006e15\", \"aid\": \"view_20\", \"rect\": [630, 10, 667, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-fffadfdd\", \"aid\": \"view_20\", \"rect\": [648, 10, 684, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-11ab46d1\", \"aid\": \"view_20\", \"rect\": [666, 10, 703, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-d9f8973a\", \"aid\": \"view_20\", \"rect\": [684, 10, 720, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-3a52a4ed\", \"aid\": \"view_20\", \"rect\": [702, 10, 739, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-7c68ff59\", \"aid\": \"view_20\", \"rect\": [720, 10, 756, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-4ad5280e\", \"aid\": \"view_20\", \"rect\": [738, 10, 775, 52], \"off\": false}, {\"ct\": 50019, \"name\": \"about:blank#live-e0e484f5\", \"aid\": \"view_20\", \"rect\": [756, 10, 792, 52], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [46, 10, 792, 52], \"off\": false}, {\"ct\": 50000, \"name\": \"Новая вкладка\", \"aid\": \"\", \"rect\": [786, 10, 815, 52], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [826, 10, 868, 52], \"off\": false}, {\"ct\": 50033, \"name\": \"\", \"aid\": \"\", \"rect\": [0, 0, 0, 0], \"off\": false}]}, \"rtt_ms\": 1006.9}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 993.9,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "elements",
+     "hwnd",
+     "items",
+     "window"
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "bench-read",
+   "group": "bench",
+   "vector": "metrics_compact",
+   "title": "Read/compact benchmark on Acme Chrome window (p50/p95 ms, full vs compact bytes)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\bench-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "bench-read",
+    "--tree-match",
+    "Acme Portal",
+    "--runs",
+    "10",
+    "--no-cdp"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 10226.8,
+   "stdout_tail": "{\"ok\": true, \"verdict\": \"PASS\", \"runs\": 10, \"tree_match\": \"Acme Portal\", \"include_cdp\": false, \"elements\": 133, \"read_p50_ms\": 985.5, \"read_p95_ms\": 1143.6, \"full_bytes_p50\": 22580, \"compact_bytes_p50\": 12718, \"compact_saving_pct\": 43.7}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "elements": 133
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "hidden-uia-native-read",
+   "group": "hidden-native-read",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA tree read on hidden-desktop native window if present",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\hidden-uia-native-read",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_desktop.py",
+    "tree",
+    "--match",
+    "Блокнот",
+    "--json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 336.5,
+   "stdout_tail": "33, \"name\": \"\", \"aid\": \"\", \"rect\": [70, 617, 1209, 649], \"off\": false}, {\"ct\": 50020, \"name\": \"Строка 1,\\nстолбец 10\", \"aid\": \"ContentTextBlock\", \"rect\": [86, 625, 207, 641], \"off\": false}, {\"ct\": 50020, \"name\": \"33 символа\", \"aid\": \"ContentTextBlock\", \"rect\": [224, 625, 287, 641], \"off\": false}, {\"ct\": 50020, \"name\": \"Обычный текст\", \"aid\": \"ContentTextBlock\", \"rect\": [426, 617, 523, 649], \"off\": false}, {\"ct\": 50020, \"name\": \"Масштаб\", \"aid\": \"ContentTextBlock\", \"rect\": [838, 625, 871, 641], \"off\": false}, {\"ct\": 50020, \"name\": \" Windows (CRLF)\", \"aid\": \"ContentTextBlock\", \"rect\": [906, 625, 995, 641], \"off\": false}, {\"ct\": 50020, \"name\": \" UTF-8\", \"aid\": \"ContentTextBlock\", \"rect\": [1074, 625, 1109, 641], \"off\": false}, {\"ct\": 50010, \"name\": \"Система\", \"aid\": \"MenuBar\", \"rect\": [71, 71, 93, 93], \"off\": false}, {\"ct\": 50011, \"name\": \"Система\", \"aid\": \"\", \"rect\": [71, 71, 93, 93], \"off\": false}, {\"ct\": 50000, \"name\": \"Свернуть\", \"aid\": \"\", \"rect\": [1067, 65, 1115, 95], \"off\": false}, {\"ct\": 50000, \"name\": \"Развернуть\", \"aid\": \"\", \"rect\": [1115, 65, 1162, 95], \"off\": false}, {\"ct\": 50000, \"name\": \"Закрыть\", \"aid\": \"\", \"rect\": [1162, 65, 1210, 95], \"off\": false}]}, \"rtt_ms\": 115.0}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": 114.3,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "data_keys": [
+     "elements",
+     "hwnd",
+     "items",
+     "window"
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-webapp-task",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait create-user on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-webapp-create-user",
+    "--user",
+    "lv20261226T064357",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-task\\live-webapp.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 2419.2,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 2145.2, \"user\": \"lv20261226T064357\", \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-webapp-task\\\\live-webapp.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 2145.2,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-webapp-uia-task",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait webapp create-user via UIA act + CDP verify",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-uia-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-webapp-create-user-uia",
+    "--user",
+    "uia20261226T064357",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-uia-task\\live-webapp-uia.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 8565.8,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 8233.2, \"user\": \"uia20261226T064357\", \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-webapp-uia-task\\\\live-webapp-uia.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 8233.2,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-task",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 read->act->wait native Notepad setvalue on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-setvalue",
+    "--text",
+    "hello-from-live-desktop",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-task\\live-notepad.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 2861.8,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 2570.3, \"expected_status\": \"23 символ\", \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-task\\\\live-notepad.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 2570.3,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-savedialog",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Notepad File->Save As dialog verify + cancel on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-savedialog",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-save-dialog",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-savedialog\\live-notepad-savedialog.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 4776.3,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 4495.9, \"dialog\": \"Сохранить как\", \"controls\": {\"filename_edit\": true, \"action_buttons\": true}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-savedialog\\\\live-notepad-savedialog.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 4495.9,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-opendialog",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Notepad File->Open dialog verify + cancel on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-opendialog",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-open-dialog",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-opendialog\\live-notepad-opendialog.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 4758.1,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 4477.2, \"dialog\": \"Открыть\", \"controls\": {\"filename_edit\": true, \"action_buttons\": true}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-opendialog\\\\live-notepad-opendialog.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 4477.2,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-openfile",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Notepad Open dialog fill path -> open file -> title verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-openfile",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-open-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-openfile\\live-notepad-openfile.json"
+   ],
+   "rc": 1,
+   "timed_out": false,
+   "wall_ms": 17463.7,
+   "stdout_tail": "{\"verdict\": \"FAIL\", \"total_ms\": 17121.7, \"target\": \"live_open_target.txt\", \"title\": null, \"dialog_closed\": false, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-openfile\\\\live-notepad-openfile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "FAIL",
+    "confirmed": null,
+    "ms": 17121.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "FAIL"
+  },
+  {
+   "id": "live-desktop-notepad-savefile",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Notepad Save As clear+focus+type path -> save -> file/title verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-savefile",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-save-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-savefile\\live-notepad-savefile.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 18483.5,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 18165.4, \"target\": \"live_save_a72e10f1.txt\", \"title\": \"live_save_a72e10f1.txt — Блокнот\", \"file_ok\": true, \"dialog_closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-savefile\\\\live-notepad-savefile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 18165.4,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-openfolder",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer launch folder -> window/item verify -> close on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-openfolder",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-open-folder",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-openfolder\\live-explorer-openfolder.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 3090.2,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 2764.7, \"folder\": \"demo\", \"item\": \"agent.py\", \"title\": \"demo — проводник\", \"closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-openfolder\\\\live-explorer-openfolder.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 2764.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-copyfile",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer select->copy->paste->fs verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-copyfile",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-copy-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-copyfile\\live-explorer-copyfile.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 11466.9,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 11191.7, \"folder\": \"demo\", \"item\": \"agent.py\", \"created\": [\"agent — копия.py\"], \"removed\": [\"agent — копия.py\"], \"closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-copyfile\\\\live-explorer-copyfile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 11191.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-delete-file",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer delete-file (create->select->context delete->fs verify)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-delete-file",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-delete-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-delete-file\\live-explorer-delete-file.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 8381.2,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 8111.1, \"folder\": \"demo\", \"item\": \"aaa_live_delete_9a9149fd.txt\", \"deleted\": true, \"closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-delete-file\\\\live-explorer-delete-file.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 8111.1,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-window-focus",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 window focus cycle A->B->A with z-order verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-window-focus",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-window-focus",
+    "--match",
+    "Блокнот",
+    "--other",
+    "Таблица символов",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-window-focus\\live-window-focus.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 645.6,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 309.8, \"z_index\": [24, 132, 24], \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-window-focus\\\\live-window-focus.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 309.8,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-notepad-newtab",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Notepad new tab on a fresh/small window",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-newtab",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-notepad-new-tab",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-notepad-newtab\\live-notepad-newtab.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 14116.0,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 13803.9, \"tab_items\": {\"before\": 1, \"after\": 2}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-notepad-newtab\\\\live-notepad-newtab.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 13803.9,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-webapp-newtab",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 cdp_open new tab + CDP targets verify on hidden desktop",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-newtab",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-webapp-new-tab",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-webapp-newtab\\live-webapp-newtab.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 478.8,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 117.3, \"pages\": {\"before\": 38, \"after\": 39}, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-webapp-newtab\\\\live-webapp-newtab.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 117.3,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "webapp-uia-task",
+   "group": "webapp-create-user",
+   "vector": "semantic_uia_hidden",
+   "title": "UIA Value/Invoke create-user on hidden Chrome with CDP read-back",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\webapp-uia-task",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "lab/demo/hd_scenario_uia.py",
+    "--iters",
+    "1"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 6892.0,
+   "stdout_tail": "{\"i\": 0, \"ok\": true, \"ms\": 6554.5, \"user\": \"uia002d204\"}\n{\"verdict\": \"PASS\", \"confirmed\": \"1/1\", \"user_screen_touched\": 1, \"result\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\demo\\\\hd_scenario_uia_result.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null,
+    "confirmed_count": 1
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-rename-file",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer rename-file (create->select->rename->setvalue->fs verify)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-rename-file",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-rename-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-rename-file\\live-explorer-renamefile.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 10388.4,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 10086.8, \"item\": \"aaa_live_rename_75fd921a.txt\", \"new_name\": \"aaa_live_renamed_75fd921a.txt\", \"renamed\": true, \"closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-rename-file\\\\live-explorer-renamefile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 10086.8,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-move-file",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer move-file (create->select->cut->paste->fs verify)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-move-file",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-move-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-move-file\\live-explorer-movefile.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 12241.3,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 11954.3, \"item\": \"aaa_move_2ba92f44.txt\", \"dest_folder\": \"move_2ba92f44\", \"moved\": true, \"closed\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-move-file\\\\live-explorer-movefile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 11954.3,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-explorer-open-file",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 Explorer open-file (create->launch->double-click->notepad verify)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-open-file",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-explorer-open-file",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-explorer-open-file\\live-explorer-openfile.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 9019.6,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 8730.7, \"item\": \"aaa_open_63c93171.txt\", \"opened\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-explorer-open-file\\\\live-explorer-openfile.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 8730.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "live-desktop-act-intent-native",
+   "group": "live-desktop",
+   "vector": "screen_state_runtime",
+   "title": "ScreenState v0 act-intent native role/rect setvalue->UIA value verify",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\live-desktop-act-intent-native",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_live_desktop.py",
+    "task-act-intent-native",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\live-desktop-act-intent-native\\live-act-intent-native.json"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 5620.1,
+   "stdout_tail": "{\"verdict\": \"PASS\", \"total_ms\": 5361.7, \"set_ok\": true, \"type_ok\": true, \"out\": \"C:\\\\Users\\\\Admin\\\\herness\\\\lab\\\\pc-control-vectors\\\\results-safe-r43\\\\live-desktop-act-intent-native\\\\live-act-intent-native.json\"}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "PASS",
+    "confirmed": null,
+    "ms": 5361.7,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "own-tk-dry",
+   "group": "own-tk-save",
+   "vector": "pixel_ocr",
+   "title": "Offline own-Tk save pipeline dry-run (no real pixels)",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\own-tk-dry",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "tools/av_shell_v1.py",
+    "--dry-run",
+    "--json",
+    "--out",
+    "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\own-tk-dry\\own-tk-dry"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 283.1,
+   "stdout_tail": "nf\": 1.0}, \"el-3\": {\"eid\": \"el-3\", \"role\": \"text\", \"rect_px\": [0, 100, 560, 44], \"text\": \"T Auto-export\", \"source\": \"ocr\", \"conf\": 1.0}}, \"brief_before\": \"AGENT VIEW rev=1 elements=3\\nel-1 | Invoice export | (0,0,560x52) | enabled=True | source=ocr\\nel-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr\\nel-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr\\n\", \"brief\": \"AGENT VIEW rev=2 elements=3\\nel-1 | Export saved. Invoice 2026. | (0,0,560x55) | enabled=True | source=ocr\\nel-2 | Save Clear | (0,52,560x48) | enabled=True | source=ocr\\nel-3 | T Auto-export | (0,100,560x44) | enabled=True | source=ocr\\n\", \"screen\": \"screen rev=2 cursor=- focus=- opaque=0 simulated=1\\n[el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\\n[el-2] @(0,52) text — Save Clear | 560x48 ocr_simulated c=1.000\\n[el-3] @(0,100) text — T Auto-export | 560x44 ocr_simulated c=1.000\\n\", \"delta\": \"screen rev=2 cursor=- focus=- opaque=0 simulated=1\\n~set el-1 [el-1] @(0,0) text — Export saved. Invoice 2026. | 560x55 ocr_simulated c=1.000\\n\", \"timings_ms\": {\"initial_scan\": 0.0, \"changed_frame_latency\": 0.0, \"ocr_warm\": 0.0, \"dispatch\": 0.0, \"first_changed_frame\": 0.0}}\n",
+   "stderr_tail": "",
+   "metrics": {
+    "verdict": "CONFIRMED",
+    "confirmed": true,
+    "ms": null,
+    "agent_bytes": 503,
+    "tokens_est": 126,
+    "verdict_obj": {
+     "verdict": "CONFIRMED",
+     "confirmed": true,
+     "reason": "after observation contains expected new text"
+    },
+    "agent_files": [
+     {
+      "path": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\own-tk-dry\\own-tk-dry\\brief.txt",
+      "bytes": 234
+     },
+     {
+      "path": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\results-safe-r43\\own-tk-dry\\own-tk-dry\\screen.txt",
+      "bytes": 269
+     }
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "id": "own-tk-live",
+   "group": "own-tk-save",
+   "vector": "pixel_ocr",
+   "title": "Live own-Tk save pipeline on visible desktop (DXGI+OCR+click)",
+   "requires_visible": true,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\own-tk-live",
+   "status": "SKIPPED",
+   "reason": "requires_visible; pass --include-visible after owner handoff",
+   "metrics": {}
+  },
+  {
+   "id": "visible-uia-bench",
+   "group": "visible-uia-read",
+   "vector": "semantic_uia_visible",
+   "title": "Visible-desktop UIA bench read (no input)",
+   "requires_visible": true,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\visible-uia-bench",
+   "status": "SKIPPED",
+   "reason": "requires_visible; pass --include-visible after owner handoff",
+   "metrics": {}
+  },
+  {
+   "id": "event-model-offline",
+   "group": "offline-model",
+   "vector": "semantic_event_model",
+   "title": "Offline event/projection model unit tests",
+   "requires_visible": false,
+   "out_dir": "lab\\pc-control-vectors\\results-safe-r43\\event-model-offline",
+   "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_av_event_r0_controls",
+    "tests.test_av_event_stable_r0",
+    "tests.test_av_event_invalidation",
+    "-v"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_ms": 513.7,
+   "stdout_tail": "",
+   "stderr_tail": "ion.InvalidationRecovery.test_10_timeout_unknown_effect_blocks_retry_and_checkpoint_recovery) ... ok\ntest_11_only_named_reconciled_checkpoint_may_restore (tests.test_av_event_invalidation.InvalidationRecovery.test_11_only_named_reconciled_checkpoint_may_restore) ... ok\ntest_12_unaccounted_tail_cannot_be_assumed_undone (tests.test_av_event_invalidation.InvalidationRecovery.test_12_unaccounted_tail_cannot_be_assumed_undone) ... ok\ntest_13_expired_fact_cannot_be_replayed_as_fresh (tests.test_av_event_invalidation.InvalidationRecovery.test_13_expired_fact_cannot_be_replayed_as_fresh) ... ok\ntest_14_new_observed_evidence_stays_distinct_in_history (tests.test_av_event_invalidation.InvalidationRecovery.test_14_new_observed_evidence_stays_distinct_in_history) ... ok\ntest_15_jsonl_export_rejects_corrupt_input_typed (tests.test_av_event_invalidation.InvalidationRecovery.test_15_jsonl_export_rejects_corrupt_input_typed) ... ok\ntest_16_checkpoint_does_not_certify_unrecovered_write (tests.test_av_event_invalidation.InvalidationRecovery.test_16_checkpoint_does_not_certify_unrecovered_write) ... ok\n\n----------------------------------------------------------------------\nRan 64 tests in 0.064s\n\nOK\n",
+   "metrics": {
+    "verdict": null,
+    "confirmed": null,
+    "ms": null,
+    "agent_bytes": null,
+    "tokens_est": null
+   },
+   "status": "PASS"
+  }
+ ]
+}

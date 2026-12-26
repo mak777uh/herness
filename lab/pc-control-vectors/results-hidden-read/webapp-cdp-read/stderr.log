@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\Admin\herness\lab\demo\hd_agent.py", line 765, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Admin\herness\lab\demo\hd_agent.py", line 698, in main
+    _uia()  # РїСЂРѕРіСЂРµРІ COM/UIA РґРѕ С†РёРєР»Р°
+    ~~~~^^
+  File "C:\Users\Admin\herness\lab\demo\hd_agent.py", line 53, in _uia
+    import comtypes
+ModuleNotFoundError: No module named 'comtypes'
