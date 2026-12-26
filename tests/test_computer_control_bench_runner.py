@@ -75,6 +75,12 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn('("VERIFIED", "UNAVAILABLE", "CAPTURED_NOT_IMPLEMENTED")', workflow)
         self.assertIn("path: artifacts", workflow)
 
+    def test_ci_includes_fixture_capture_allowlist_tests(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("tools/computer_control_capture_fixture.py", workflow)
+        self.assertIn("tests.test_computer_control_capture_fixture", workflow)
+        self.assertIn("tests/test_computer_control_capture_fixture.py", workflow)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
