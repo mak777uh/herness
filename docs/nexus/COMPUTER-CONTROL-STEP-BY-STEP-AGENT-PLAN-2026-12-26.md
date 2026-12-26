@@ -125,7 +125,7 @@ pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtu
 
 ```powershell
 python --version
-python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture tests.test_computer_control_bench_runner -v
+python -B -m unittest tests.test_computer_control_mcp tests.test_computer_control_security tests.test_cdp_perception_security tests.test_windows_ocr tests.test_computer_control_windows_probe tests.test_computer_control_wpf_fixture tests.test_computer_control_winforms_fixture tests.test_computer_control_bench_runner tests.test_computer_control_capture_fixture -v
 python -B bin/test_manifest.py --check
 ```
 
@@ -432,7 +432,31 @@ tesseract --list-langs
 
 Сохрани URL, SHA-256, версию движка и список языков в evidence. Для переносимой отдельной папки используй параметр `--tessdata-dir`, не меняй системные файлы и не добавляй language data в Git.
 
-Запусти OCR на локальном тестовом PNG:
+### Получить единые screenshots обоих fixture
+
+`core.computer_control.screenshot_png` требует Pillow. Установи фиксированную версию в текущее Herness Python environment:
+
+```powershell
+python -m pip install Pillow==13.0.0
+python -c "import PIL; print(PIL.__version__)"
+```
+
+Запусти WPF fixture и сохрани screenshot только его точного allowlisted заголовка:
+
+```powershell
+New-Item -ItemType Directory -Force runs/computer-control/ocr-fixtures | Out-Null
+python -B tools/computer_control_capture_fixture.py --title "Herness Computer Control Fixture" --out runs/computer-control/ocr-fixtures/wpf.png
+```
+
+Закрой WPF окно, запусти WinForms fixture, затем:
+
+```powershell
+python -B tools/computer_control_capture_fixture.py --title "Herness Computer Control WinForms Fixture" --out runs/computer-control/ocr-fixtures/winforms.png
+```
+
+Capture helper разрешает только эти два точных названия и отказывает при отсутствующем или неоднозначном окне. Он не меняет foreground и не посылает input. Сохраняй эти PNG только в ignored `runs/`; не снимай пользовательские приложения.
+
+Запусти OCR на локальных тестовых PNG:
 - английские подписи;
 - русские подписи;
 - мелкий шрифт;
