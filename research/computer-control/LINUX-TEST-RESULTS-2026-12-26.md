@@ -94,7 +94,7 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 - `fixtures/computer-control/WinFormsFixture/`: deterministic .NET 10 WinForms fixture with classic controls, password masking, DataGridView, known postconditions and mounted owner-drawn OCR panel.
 - Static contract tests were added for both fixtures and for the bench runner. They are registered in `tests/test-manifest.json`.
 
-These sources and static contracts were inspected through GitHub. They were **not** compiled or executed on Windows in this environment. The dedicated Windows PR job has been added; its actual run result must still be inspected before treating any Windows build as verified. No Windows UIA, SendInput, real OCR-on-screen, Appium, UIAutomationMcp or FlaUI result is claimed.
+These sources and static contracts were inspected through GitHub. They were **not** compiled or executed on Windows in this environment. The first dedicated PR workflow run started on Linux and Windows but stopped at the initial whole-repository `compileall` step. It found pre-existing syntax errors in unrelated `tools/av_checkbox_probe.py`, `tools/av_checkbox_summary.py`, and `tools/av_sequence_controller.py`; our targeted unit tests and .NET builds were skipped. The workflow was corrected to compile only the changed computer-control Python files, and a new PR run is pending. No Windows build has yet been verified. No Windows UIA, SendInput, real OCR-on-screen, Appium, UIAutomationMcp or FlaUI result is claimed.
 
 ## 5. Changes already pushed to the research branch
 
