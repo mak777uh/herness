@@ -22,10 +22,13 @@ public sealed class OpaqueDrawingPanel : Panel
         e.Graphics.DrawRectangle(pen, 5, 5, Math.Max(0, Width - 11), Math.Max(0, Height - 11));
         using var font = new Font("Segoe UI", 18, FontStyle.Regular);
         using var brush = new SolidBrush(Color.Black);
-        const string label = "OCR-ONLY REGION 42";
-        var size = e.Graphics.MeasureString(label, font);
-        e.Graphics.DrawString(label, font, brush,
-            Math.Max(8, (Width - size.Width) / 2),
-            Math.Max(8, (Height - size.Height) / 2));
+        const string english = "OCR-ONLY REGION 42";
+        const string russian = "РУССКИЙ ТЕКСТ 42";
+        var englishSize = e.Graphics.MeasureString(english, font);
+        var russianSize = e.Graphics.MeasureString(russian, font);
+        e.Graphics.DrawString(english, font, brush,
+            Math.Max(8, (Width - englishSize.Width) / 2), 18);
+        e.Graphics.DrawString(russian, font, brush,
+            Math.Max(8, (Width - russianSize.Width) / 2), 56);
     }
 }
