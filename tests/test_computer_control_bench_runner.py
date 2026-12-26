@@ -1,0 +1,47 @@
+"""Static safety-contract tests for the staged PowerShell bench runner."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "computer_control_bench.ps1"
+
+
+class BenchRunnerContractTests(unittest.TestCase):
+    def setUp(self):
+        self.source = SCRIPT.read_text(encoding="utf-8")
+
+    def test_runs_mandatory_refs_searches(self):
+        self.assertIn('bin/hs.py", "refs", "search"', self.source)
+        self.assertIn("refs-search-uia", self.source)
+        self.assertIn("refs-search-desktop-mcp", self.source)
+        self.assertIn("refs-search-msaa-ocr", self.source)
+
+    def test_runs_targeted_tests_and_manifest_check(self):
+        self.assertIn("tests.test_computer_control_winforms_fixture", self.source)
+        self.assertIn("bin/test_manifest.py", self.source)
+        self.assertIn('"--check"', self.source)
+
+    def test_runner_does_not_install_or_send_input(self):
+        lowered = self.source.lower()
+        self.assertNotIn("npm install", lowered)
+        self.assertNotIn("pip install", lowered)
+        self.assertNotIn("sendinput", lowered)
+        self.assertNotIn("setcursorpos", lowered)
+        self.assertNotIn("git push", lowered)
+
+    def test_fixture_builds_are_optional_and_full_gate_is_explicit(self):
+        self.assertIn("[switch]$BuildFixtures", self.source)
+        self.assertIn("[switch]$RunFullGates", self.source)
+        self.assertIn('bin/hs.py", "gates"', self.source)
+
+    def test_evidence_has_per_step_logs_and_machine_report(self):
+        self.assertIn("report.json", self.source)
+        self.assertIn("progress.md", self.source)
+        self.assertIn("summary = [ordered]@{", self.source)
+        self.assertIn("steps = @($steps)", self.source)
+
+
+if __name__ == "__main__":
+    unittest.main()
