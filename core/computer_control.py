@@ -665,7 +665,7 @@ def click_element(view_or_snapshot: dict[str, Any], eid: str, *, confirm: bool =
                 raise ComputerControlError("NODE_NOT_FOUND", "no bounds for element", eid=eid)
             x = int(rect[0] + rect[2] // 2)
             y = int(rect[1] + rect[3] // 2)
-            return click(x, y, confirm=True)
+            return click(x, y, confirm=confirm)
     raise ComputerControlError("NODE_NOT_FOUND", "element not found", eid=eid)
 
 
