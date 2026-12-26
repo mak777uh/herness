@@ -987,8 +987,8 @@
    "id": "test_computer_control_bench_runner.py",
    "path": "tests/test_computer_control_bench_runner.py",
    "runner": "unittest",
-   "minimum_collected": 5,
-   "minimum_executed": 5
+   "minimum_collected": 8,
+   "minimum_executed": 8
   },
   {
    "id": "test_computer_control_winforms_fixture.py",
