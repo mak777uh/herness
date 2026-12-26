@@ -106,17 +106,22 @@ def find_window(title_contains: str | None = None, hwnd: int | None = None) -> d
 # UIA capture -> agent_view snapshot (delegates to existing collectors)
 # ---------------------------------------------------------------------------
 def capture_raw(hwnd: int = 0, *, timeout_ms: int = 5000) -> dict[str, Any]:
-    """Capture the UIA tree of ``hwnd`` in a worker process.
-
-    Returns the worker's result dict.  On this host UIA may be unavailable
-    (REGDB_E_CLASSNOTREG); in that case returns ``{"ok": False, "error": "UIA_UNAVAILABLE", ...}``
-    rather than fabricating a tree.
-    """
+    """Capture UIA tree. Tries comtypes (isolated venv) first, then raw ctypes."""
+    # 1. comtypes (proven path, isolated venv)
+    try:
+        from core import computer_control_uia as cuia
+        if cuia.available():
+            res = cuia.capture(hwnd=hwnd, timeout_ms=timeout_ms)
+            if res.get("ok"):
+                return res
+    except Exception:
+        pass
+    # 2. raw ctypes (may fail with REGDB_E_CLASSNOTREG)
     if not _is_windows():
         raise ComputerControlError("NOT_WINDOWS", "capture requires Windows")
     try:
         from core import agent_view_win as w
-    except Exception as exc:  # pragma: no cover
+    except Exception as exc:
         raise ComputerControlError("CAPTURE_FAILED", f"agent_view_win import failed: {exc}")
     try:
         return w.capture_uia(hwnd=int(hwnd), timeout_ms=int(timeout_ms))
