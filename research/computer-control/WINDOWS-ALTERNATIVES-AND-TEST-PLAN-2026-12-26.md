@@ -40,6 +40,8 @@ FlaUI 6.0.0 (2026-08-13) is the current comparison pin used by this plan; its ch
 
 Microsoft describes UI Automation as an accessibility framework for programmatic inspection and interaction with most desktop elements, not every custom-rendered element: https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview . The CUIAutomation object is created after COM initialization through CoCreateInstance: https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-creatingcuiautomation . A wrapper still has to get through that platform boundary.
 
+**Herness-specific diagnostic discovered in this audit:** the original `core/agent_view_win.py` had noncanonical CLSID/IID byte tails. The research branch corrects them to the SDK pair above and tests them against the independent Windows preflight. The hosted Windows runner has since shown successful CUIAutomation activation, while the actual CacheRequest/FindAll traversal remains explicitly unimplemented. Therefore the next experiment is not “try random UIA wrappers”; it is to implement and benchmark the collector traversal using the now-correct COM pair, then compare Appium/FlaUI/UIAutomationMcp against the same fixture.
+
 For Chromium, Chrome 138 introduced native Windows UIA support by default, bypassing older MSAA-to-UIA emulation. Compare native UIA and CDP on the same browser build rather than assuming one is always superior. Reference: https://developer.chrome.com/blog/windows-uia-support-update .
 
 ## 3. Installation prerequisites and first-run commands
