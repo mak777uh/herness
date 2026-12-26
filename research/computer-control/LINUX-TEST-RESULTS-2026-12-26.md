@@ -85,12 +85,30 @@ The current `msaa_perception.py` has unfinished COM helper paths and does not ye
 
 The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research branch now parses Tesseract TSV, groups word boxes into line boxes, returns image-relative coordinates and exposes a language parameter through `perceive` and MCP. The synthetic Russian test shows poor recognition even with the Russian language pack. The next integration step must map boxes through screenshot origin, client/window origin, monitor offset and DPI scale; language quality must also be assessed before exposing OCR output as reliable text. Do not click OCR results until both the language quality and coordinate transform have been independently verified.
 
+### Additional test infrastructure added after the initial Linux experiments
+
+- `tools/computer_control_windows_probe.py`: read-only Windows probe for CUIAutomation COM activation, interactive input desktop, monitor geometry/DPI and installed tool versions. It does not record window titles or usernames and does not send input.
+- `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds and optional full gate into one evidence directory. It does not install packages or send input.
+- `fixtures/computer-control/WpfFixture/`: deterministic .NET 10 WPF fixture with stable AutomationIds, password sentinel, DataGrid, known Save/Clear/Reset postconditions and owner-drawn region.
+- `fixtures/computer-control/WinFormsFixture/`: deterministic .NET 10 WinForms fixture with classic controls, password masking, DataGridView, known postconditions and mounted owner-drawn OCR panel.
+- Static contract tests were added for both fixtures and for the bench runner. They are registered in `tests/test-manifest.json`.
+
+These sources and static contracts were inspected through GitHub. They were **not** compiled or executed on Windows in this environment. No Windows UIA, SendInput, real OCR-on-screen, Appium, UIAutomationMcp or FlaUI result is claimed.
+
 ## 5. Changes already pushed to the research branch
 
 | File | Change |
 |---|---|
 | `core/windows_ocr.py` | Parse Tesseract TSV and return line-level text boxes and optional confidence |
-| `tests/test_windows_ocr.py` | Add six offline parser/invocation tests, including language forwarding |
+| `tests/test_windows_ocr.py` | Add six offline parser/invocation tests, including language forwarding
+| `tools/computer_control_windows_probe.py` | Add read-only Windows capability preflight
+| `tools/computer_control_bench.ps1` | Add staged PowerShell evidence runner
+| `fixtures/computer-control/WpfFixture/` | Add deterministic WPF test application and owner-drawn OCR target
+| `fixtures/computer-control/WinFormsFixture/` | Add deterministic WinForms test application and owner-drawn OCR target
+| `tests/test_computer_control_windows_probe.py` | Add four probe-contract tests
+| `tests/test_computer_control_wpf_fixture.py` | Add five static WPF fixture tests
+| `tests/test_computer_control_winforms_fixture.py` | Add five static WinForms fixture tests
+| `tests/test_computer_control_bench_runner.py` | Add five static runner safety tests |
 | `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
 | `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation and OCR language |
 | `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; expose OCR language; remove dead perception code; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
@@ -98,7 +116,7 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 | `tests/test_cdp_perception_security.py` | Add five local-only CDP boundary tests |
 | `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
 
-The test manifest on the branch now includes 159 Python suites (up from 155 on main at audit start), including the newly registered OCR, computer-control MCP, focus/confirmation and CDP local-boundary suites. Branch: `research/computer-control-audit-r1-20261226`.
+The test manifest on the branch now includes 163 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
 
 No changes were made to `main`. No safety gate was disabled or weakened.
 
