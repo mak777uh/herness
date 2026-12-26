@@ -30,13 +30,15 @@ Network restrictions also prevented a normal Git clone and downloads from the co
 | Experiment | Result | What it establishes | What it does not establish |
 |---|---|---|---|
 | Tesseract TSV on a synthetic 960×300 PNG | 3 line records, non-zero boxes, about 366 ms | TSV yields text geometry that can be used by a downstream resolver | Recognition quality on real Windows screenshots; DPI/monitor transforms |
-| OCR parser unit tests | 5/5 passed | Word grouping, line-box union, empty/malformed TSV handling, invocation contract | Windows-specific Tesseract installation |
+| OCR parser unit tests | 5/5 passed before the language-selection test was added | Word grouping, line-box union, empty/malformed TSV handling, invocation contract | Windows-specific Tesseract installation |
+| OCR language forwarding | Separate mocked check passed for `rus+eng` | Language choice reaches the Tesseract command | Accuracy of Russian OCR |
+| Russian synthetic OCR | Poor text recognition at 44 px DejaVu Sans; several words became Latin look-alikes; roughly 0.6–1.1 s across tested PSM modes | Geometry and confidence can still be returned, but language quality is a major limitation | Accuracy on real Windows UI fonts and scaling |
 | Chromium CDP accessibility probe on a synthetic DOM | 18 AX nodes, including heading, textbox, button and status; a DOM button action changed status to "Saved" | Chromium exposes semantic structure and can execute a web action through CDP | The Herness CDP backend on Windows; CDP permissions and real Electron applications |
 | Tkinter + PyAutoGUI in Xvfb | Click and typing reached the test UI; Ctrl+A selection semantics did not behave as expected in the test | Basic Linux GUI interaction can be exercised headlessly | Windows SendInput semantics, focus policy, UWP, UIA or a second cursor |
 | Attempts to obtain pywinauto / UIAutomationMcp dependencies | Not installed: package index returned no matching pywinauto build; npm lookup failed on DNS | Registry access is blocked or incomplete in this environment | Package is unavailable in general |
 | Git clone of Herness | Failed at DNS resolution | The Git CLI network path is unavailable here | Repository access itself is unavailable; GitHub API worked |
 
-The OCR test text was deliberately synthetic. Tesseract made several recognition errors ("Herness" was misread and punctuation was imperfect). The measured latency is a single local synthetic run, not a representative benchmark or p95.
+The OCR test text was deliberately synthetic. English recognition also made errors ("Herness" was misread and punctuation was imperfect). The separate Russian test was materially worse: despite the `rus` language pack being present, many words were rendered as Latin-looking strings. The measured latency is a single local synthetic run, not a representative benchmark or p95. For this reason OCR must stay a degraded fallback and language must be explicitly configurable; text must not be treated as reliable without confidence/verification.
 
 The Chromium test used a direct CDP client against a local test page. It did not prove that the current Herness CDP code is production-ready.
 
@@ -91,7 +93,7 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 | `tests/test_windows_ocr.py` | Add five offline parser/invocation tests |
 | `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
 | `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation |
-| `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
+| `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; expose OCR language; remove dead perception code; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
 | `core/cdp_perception.py` | Restrict HTTP and WebSocket CDP endpoints to loopback; reject redirects |
 | `tests/test_cdp_perception_security.py` | Add five local-only CDP boundary tests |
 | `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
