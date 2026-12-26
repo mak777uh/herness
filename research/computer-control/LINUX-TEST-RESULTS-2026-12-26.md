@@ -88,7 +88,8 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 ### Additional test infrastructure added after the initial Linux experiments
 
 - `tools/computer_control_windows_probe.py`: read-only Windows probe for CUIAutomation COM activation, interactive input desktop, monitor geometry/DPI and installed tool versions. It does not record window titles or usernames and does not send input.
-- `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds and optional full gate into one evidence directory. It distinguishes UIA-unavailable as PARTIAL, blocks UIA probes without an interactive desktop, does not record the repository's absolute path, and does not install packages or send input.
+- `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds, optional allowlisted OCR fixture screenshots (`-CaptureOcrFixtures`) and optional full gate into one evidence directory. It distinguishes UIA-unavailable as PARTIAL, blocks UIA probes without an interactive desktop, does not record the repository's absolute path, and does not install packages or send input.
+- `tools/computer_control_capture_fixture.py`: read-only screenshot helper whose exact-title allowlist contains only the WPF and WinForms fixture windows. It fails on missing/duplicate matches, sends no input and does not change focus. Six regression tests cover title allowlisting and failure-closed selection.
 - `.github/workflows/computer-control-bench.yml`: reusable CI with portable Python tests and a Windows runner that executes the focused suite, the read-only Windows probe, and .NET 10 builds of both fixtures. The existing `gates.yml` conditionally calls it for computer-control branches, so it can run on this PR before the reusable workflow is merged. This is a build/preflight job, not an interactive desktop action benchmark.
 - `fixtures/computer-control/WpfFixture/`: deterministic .NET 10 WPF fixture with stable AutomationIds, password sentinel, DataGrid, known Save/Clear/Reset postconditions and owner-drawn region.
 - `fixtures/computer-control/WinFormsFixture/`: deterministic .NET 10 WinForms fixture with classic controls, password masking, DataGridView, known postconditions and mounted owner-drawn OCR panel.
@@ -117,7 +118,7 @@ These sources and static contracts were inspected through GitHub. They were **no
 | `tests/test_cdp_perception_security.py` | Add eight local-only CDP boundary tests, including localhost DNS-rebinding, numeric-IP pinning and proxy bypass |
 | `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
 
-The test manifest on the branch now includes 163 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
+The test manifest on the branch now includes 164 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
 
 No changes were made to `main`. No safety gate was disabled or weakened.
 
