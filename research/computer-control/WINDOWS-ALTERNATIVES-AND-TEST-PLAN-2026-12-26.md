@@ -111,13 +111,14 @@ Tesseract TSV documents `left`, `top`, `width`, `height`, `conf` and text at the
 
 ## 4. Windows fixture matrix
 
-Use one known-good sample app per framework, with deterministic controls and no private content.
+Use the two committed repository fixtures first (`WpfFixture` and `WinFormsFixture`), then add one known-good sample app per remaining framework. The two fixtures use synthetic data only and include stable names/AutomationIds plus deterministic postconditions.
 
 | Fixture | Why it is included | Expected primary backend |
 |---|---|---|
 | Native Win32 dialog with Edit/Button/List | HWND child coverage, keyboard and focus | Win32 + UIA |
-| WinForms form | common desktop controls | UIA / WinCore / FlaUI |
-| WPF app with nested controls and DataGrid | provider depth, patterns, virtualization | UIA / pywinauto WPF backend |
+| **Repository WinForms fixture** (`fixtures/computer-control/WinFormsFixture`) | TextBox, password-masked TextBox, Button, CheckBox, ComboBox, ListBox, DataGridView, mounted owner-drawn OCR panel; deterministic Save/Clear/Reset | UIA / WinCore / FlaUI / pywinauto |
+| **Repository WPF fixture** (`fixtures/computer-control/WpfFixture`) | TextBox, PasswordBox, Button, CheckBox, ComboBox, ListBox, DataGrid, owner-drawn FrameworkElement without custom AutomationPeer | UIA / WinCore / FlaUI / pywinauto WPF |
+| Additional WPF nested app with TreeView and popup | provider depth, patterns, virtualization | UIA / pywinauto WPF backend |
 | UWP / WinUI app (Calculator, modern Notepad) | modern window hosting and provider behavior | UIA / WinCore |
 | Edge / Chrome page with accessible DOM | native Chromium UIA vs CDP | CDP + UIA |
 | Electron or WebView2 sample | hybrid content and app chrome | WinCore hybrid / CDP + UIA |
@@ -154,6 +155,19 @@ Only after Phase A/B pass:
 4. Verify the resulting application state, not just the OS return code.
 5. Test focus loss, stale HWND, timeout, protected input and cancellation.
 6. Confirm that a refused action leaves the UI unchanged.
+
+### Build the committed fixtures
+
+From the repository root on Windows with .NET 10 SDK:
+
+```powershell
+dotnet restore fixtures/computer-control/WpfFixture/WpfFixture.csproj
+dotnet build fixtures/computer-control/WpfFixture/WpfFixture.csproj -c Release
+dotnet restore fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj
+dotnet build fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj -c Release
+```
+
+The WPF fixture draws `OCR-ONLY REGION 42` inside a FrameworkElement without a custom AutomationPeer. The WinForms fixture draws the same label in an owner-drawn Panel. In both cases the panel itself may be exposed, but the drawn text should not be assumed to exist as a semantic child. Check that expectation with the actual UIA tree, then compare OCR box/text results.
 
 ### Evidence schema
 
