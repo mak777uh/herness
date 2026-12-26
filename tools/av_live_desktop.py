@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Live Desktop Runtime v0 вЂ” read/act/wait over av_desktop hidden-desktop sensors.
 
 ScreenState v0 + ActionReceipt v0 contract from lab/pc-control-vectors/LIVE-DESKTOP-V0.md.
@@ -269,8 +269,9 @@ def _journal_receipt(rec: dict) -> None:
         cnt = sum(1 for _ in open(jfile, encoding="utf-8"))
         mfile.write_text(_j.dumps({"last_hash": h, "count": cnt},
                                   ensure_ascii=False), encoding="utf-8")
-    except Exception:
-        pass
+    except Exception as e:
+        return {"ok": False, "error": f"journal_failed: {type(e).__name__}: {e}"}
+    return {"ok": True}
 
 def do_act(hd: HiddenDesktop, op: str, via: str | None = None,
            match: str | None = None, **fields) -> tuple[dict, dict]:

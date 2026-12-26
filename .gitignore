@@ -128,3 +128,13 @@ lab/demo/ref_horse.jpg
 
 # T-160 ask_user runtime store (owner Q&A, live append-only)
 lab/ask-user/
+
+hd_full_cycle_result.json
+hd_full_cycle_screenshot.png
+
+
+# isolated venv for comtypes (not committed)
+.computer-control-bench/
+# compiled fixture binary
+tools/fixture_winforms.exe
+

@@ -442,11 +442,20 @@ def _cdp_ops(cmd):
                 "ms": round((time.perf_counter()-t0)*1000,1)}
 
 def handle(cmd):
-    # token auth (T2.1)
-    if _state.get("token"):
+    # token auth (T2.1): fail-closed — if no token configured, refuse mutating ops
+    MUTATING_OPS = {"invoke", "setvalue", "launch", "cdp_fill", "cdp_click",
+                    "type", "mouse_click", "key", "uia_find"}
+    op = cmd.get("op")
+    if _state.get("token") is None:
+        # No token configured: refuse mutating operations (fail-closed).
+        # Read-only ops (ping, windows, uia_tree, shot, cdp_eval, cdp_verify) allowed.
+        if op in MUTATING_OPS:
+            return {"ok": False, "verdict": "REFUSED",
+                    "error": "auth: no token configured — mutating op refused",
+                    "ms": 0}
+    else:
         if cmd.get("token") != _state["token"]:
             return {"ok": False, "verdict": "REFUSED", "error": "auth: bad/missing token"}
-    op = cmd.get("op")
     if op and op.startswith("cdp"):
         return _cdp_ops(cmd)
     uia, G = _uia()
@@ -1006,10 +1015,31 @@ def handle(cmd):
                     time.sleep(0.02)
                     user32.keybd_event(int(vk), 0, 0x0002, 0)
                 elif sub == "type":
+                    # SendInput with KEYEVENTF_UNICODE supports all Unicode
+                    # (Cyrillic, emoji, surrogate pairs) — keybd_event(ord(ch))
+                    # only handles BMP and fails on non-ASCII.
+                    import ctypes as _ct
+                    KEYEVENTF_UNICODE = 0x0004
+                    KEYEVENTF_KEYUP = 0x0002
+
+                    class _KI(_ct.Structure):
+                        _fields_ = [("wVk", _ct.c_ushort), ("wScan", _ct.c_ushort),
+                                    ("dwFlags", _ct.c_ulong), ("time", _ct.c_ulong),
+                                    ("dwExtraInfo", _ct.POINTER(_ct.c_ulong))]
+
+                    class _U(_ct.Union):
+                        _fields_ = [("ki", _KI)]
+
+                    class _INP(_ct.Structure):
+                        _fields_ = [("type", _ct.c_ulong), ("union", _U)]
+
                     for ch in str(cmd.get("text", "")):
-                        user32.keybd_event(ord(ch), 0, 0, 0)
-                        time.sleep(0.01)
-                        user32.keybd_event(ord(ch), 0, 0x0002, 0)
+                        code = ord(ch)
+                        for flags in (KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP):
+                            ki = _KI(0, code, flags, 0, None)
+                            inp = _INP(1, _U(ki=ki))
+                            user32.SendInput(1, _ct.byref(inp), _ct.sizeof(_INP))
+                            time.sleep(0.005)
                 else:
                     return {"ok": False, "verdict": "UNKNOWN",
                             "error": "unknown sendinput sub " + str(sub),
@@ -1092,11 +1122,11 @@ def main():
     # token auth (T2.1): если есть hd_token — проверяем каждую команду
     try:
         _state["token"] = (HERE / "hd_token").read_text(encoding="utf-8").strip() if (HERE / "hd_token").exists() else None
-        # state_dir может отличаться от HERE — проверим рядом с cmd-файлом
         tf = Path(CMD_FILE).with_name("hd_token")
         if tf.exists():
             _state["token"] = tf.read_text(encoding="utf-8").strip()
-    except Exception:
+    except Exception as e:
+        sys.stderr.write(f"TOKEN_LOAD_ERROR: {type(e).__name__}: {e}\n")
         _state["token"] = None
     _uia()  # прогрев COM/UIA до цикла
     srv = None
