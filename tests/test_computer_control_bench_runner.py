@@ -63,6 +63,11 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("core/cdp_perception.py", workflow)
         self.assertIn("tests/test_computer_control_bench_runner.py", workflow)
 
+    def test_existing_gates_workflow_calls_bench_for_computer_control_branch(self):
+        gates = (ROOT / ".github" / "workflows" / "gates.yml").read_text(encoding="utf-8")
+        self.assertIn("if: contains(github.head_ref, 'computer-control')", gates)
+        self.assertIn("uses: ./.github/workflows/computer-control-bench.yml", gates)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
