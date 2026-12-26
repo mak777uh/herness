@@ -132,12 +132,21 @@ jobs:
           }
           if ($probeExit -eq 2 -and $transcript.status -eq "UNAVAILABLE") {
             Write-Host "[PARTIAL] UIA unavailable; exact typed reason is stored in transcript.json."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PARTIAL** - UIA unavailable: $($transcript.uia_error.message) ($($transcript.uia_error.hresult)).") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
           }
           elseif ($probeExit -eq 2 -and $transcript.status -eq "CAPTURED_NOT_IMPLEMENTED") {
             Write-Host "[PARTIAL] UIA captured the fixture; action/verify contract is still unimplemented."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PARTIAL** - UIA capture completed; action/verify is not implemented.") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
+          }
+          elseif ($probeExit -eq 0 -and $transcript.status -eq "VERIFIED") {
+            Write-Host "[PASS] UIA fixture verifier returned VERIFIED."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PASS** - fixture verifier completed.") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
           }
           else {
-            Write-Host "[PASS] UIA fixture verifier returned VERIFIED."
+            throw "UIA fixture returned inconsistent exit/status: exit=$probeExit status=$($transcript.status)"
           }
       - name: Restore and build WPF fixture
         run: |
