@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Live Desktop Runtime v0 — read/act/wait over av_desktop hidden-desktop sensors.
+﻿#!/usr/bin/env python3
+"""Live Desktop Runtime v0 вЂ” read/act/wait over av_desktop hidden-desktop sensors.
 
 ScreenState v0 + ActionReceipt v0 contract from lab/pc-control-vectors/LIVE-DESKTOP-V0.md.
 Hidden desktop only; no visible input. EXECUTED != PASS: task PASS requires
@@ -245,6 +245,33 @@ def _receipt(op: str, via: str, target: dict, r: dict) -> dict:
     }
 
 
+def _journal_receipt(rec: dict) -> None:
+    try:
+        import hashlib, json as _j, datetime as _dt
+        from pathlib import Path as _P
+        root = _P(__file__).resolve().parents[1]
+        jdir = root / "lab" / "pc-control-vectors" / "journal"
+        jdir.mkdir(parents=True, exist_ok=True)
+        day = _dt.datetime.now().strftime("%Y%m%d")
+        jfile = jdir / f"receipts-{day}.jsonl"
+        mfile = jdir / f"receipts-{day}.manifest.json"
+        prev = ""
+        if mfile.exists():
+            try:
+                prev = _j.loads(mfile.read_text(encoding="utf-8")).get("last_hash", "")
+            except Exception:
+                prev = ""
+        line = _j.dumps(rec, ensure_ascii=False, sort_keys=True)
+        h = hashlib.sha256((prev + "\n" + line).encode("utf-8")).hexdigest()
+        with jfile.open("a", encoding="utf-8") as f:
+            f.write(_j.dumps({"hash": h, "prev": prev, "receipt": rec},
+                             ensure_ascii=False) + "\n")
+        cnt = sum(1 for _ in open(jfile, encoding="utf-8"))
+        mfile.write_text(_j.dumps({"last_hash": h, "count": cnt},
+                                  ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
 def do_act(hd: HiddenDesktop, op: str, via: str | None = None,
            match: str | None = None, **fields) -> tuple[dict, dict]:
     via = via or ("cdp" if op.startswith("cdp_") else "uia")
@@ -307,7 +334,9 @@ def do_act(hd: HiddenDesktop, op: str, via: str | None = None,
         else:
             r = {"ok": False, "verdict": "UNKNOWN",
                  "error": f"unsupported uia op {op}"}
-    return _receipt(op, via, target, r), r
+    rec = _receipt(op, via, target, r)
+    _journal_receipt(rec)
+    return rec, r
 
 
 def wait_expr(hd: HiddenDesktop, expr: str, contains: str | None = None,
@@ -548,7 +577,7 @@ def cmd_task_webapp_create_user_uia(a) -> int:
 def cmd_task_notepad_setvalue(a) -> int:
     hd = HiddenDesktop(auto_spawn=True, timeout=60)
     text = a.text or "hello-from-live-desktop"
-    expected = f"{len(text)} символ"
+    expected = f"{len(text)} СЃРёРјРІРѕР»"
     t0 = time.perf_counter()
 
     hwnd = _ensure_notepad(hd, a.match)
@@ -620,10 +649,10 @@ def _notepad_tab_count(hd: HiddenDesktop, match: str, hwnd: int,
 
 
 def _ensure_notepad(hd: HiddenDesktop, match: str) -> int:
-    """Возвращает hwnd окна Блокнот, создавая его, если его нет (чистый
-    десктоп). Нужно, чтобы задачи setvalue/dialog/open/save работали и из
-    пустого состояния (HANDOFF §7 step 1: «оставить одно окно» — но лучше,
-    чтобы задача сама гарантировала окно)."""
+    """Р’РѕР·РІСЂР°С‰Р°РµС‚ hwnd РѕРєРЅР° Р‘Р»РѕРєРЅРѕС‚, СЃРѕР·РґР°РІР°СЏ РµРіРѕ, РµСЃР»Рё РµРіРѕ РЅРµС‚ (С‡РёСЃС‚С‹Р№
+    РґРµСЃРєС‚РѕРї). РќСѓР¶РЅРѕ, С‡С‚РѕР±С‹ Р·Р°РґР°С‡Рё setvalue/dialog/open/save СЂР°Р±РѕС‚Р°Р»Рё Рё РёР·
+    РїСѓСЃС‚РѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ (HANDOFF В§7 step 1: В«РѕСЃС‚Р°РІРёС‚СЊ РѕРґРЅРѕ РѕРєРЅРѕВ» вЂ” РЅРѕ Р»СѓС‡С€Рµ,
+    С‡С‚РѕР±С‹ Р·Р°РґР°С‡Р° СЃР°РјР° РіР°СЂР°РЅС‚РёСЂРѕРІР°Р»Р° РѕРєРЅРѕ)."""
     r = hd.windows()
     ws = ((r.get("data") or {}).get("windows") or []) if r.get("ok") else []
     nl = match.lower()
@@ -670,9 +699,9 @@ def _choose_notepad(hd: HiddenDesktop, match: str) -> tuple[dict | None, dict]:
 
 
 def _close_notepads(hd: HiddenDesktop, match: str) -> int:
-    """Закрывает все окна Notepad (best effort). С окнами без изменений
-    WM_CLOSE закрывает; с незапомненными изменениями может не закрыться —
-    но мы потом всё равно берём НОВОЕ окно после launch."""
+    """Р—Р°РєСЂС‹РІР°РµС‚ РІСЃРµ РѕРєРЅР° Notepad (best effort). РЎ РѕРєРЅР°РјРё Р±РµР· РёР·РјРµРЅРµРЅРёР№
+    WM_CLOSE Р·Р°РєСЂС‹РІР°РµС‚; СЃ РЅРµР·Р°РїРѕРјРЅРµРЅРЅС‹РјРё РёР·РјРµРЅРµРЅРёСЏРјРё РјРѕР¶РµС‚ РЅРµ Р·Р°РєСЂС‹С‚СЊСЃСЏ вЂ”
+    РЅРѕ РјС‹ РїРѕС‚РѕРј РІСЃС‘ СЂР°РІРЅРѕ Р±РµСЂС‘Рј РќРћР’РћР• РѕРєРЅРѕ РїРѕСЃР»Рµ launch."""
     r = hd.windows()
     ws = ((r.get("data") or {}).get("windows") or []) if r.get("ok") else []
     nl = match.lower()
@@ -691,9 +720,9 @@ def cmd_task_notepad_new_tab(a) -> int:
     hd = HiddenDesktop(auto_spawn=True, timeout=60)
     t0 = time.perf_counter()
 
-    # Свежая Notepad-сессия: закрыть все окна, запустить notepad.exe,
-    # взять НОВОЕ окно (не зависящее от восстановленной много-вкладочной
-    # сессии, где AddButton может быть no-op — см. HANDOFF §7 step 2).
+    # РЎРІРµР¶Р°СЏ Notepad-СЃРµСЃСЃРёСЏ: Р·Р°РєСЂС‹С‚СЊ РІСЃРµ РѕРєРЅР°, Р·Р°РїСѓСЃС‚РёС‚СЊ notepad.exe,
+    # РІР·СЏС‚СЊ РќРћР’РћР• РѕРєРЅРѕ (РЅРµ Р·Р°РІРёСЃСЏС‰РµРµ РѕС‚ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕР№ РјРЅРѕРіРѕ-РІРєР»Р°РґРѕС‡РЅРѕР№
+    # СЃРµСЃСЃРёРё, РіРґРµ AddButton РјРѕР¶РµС‚ Р±С‹С‚СЊ no-op вЂ” СЃРј. HANDOFF В§7 step 2).
     pre = hd.windows()
     pre_windows = ((pre.get("data") or {}).get("windows") or []) if pre.get("ok") else []
     pre_hwns = {int(w.get("hwnd") or 0) for w in pre_windows
@@ -722,7 +751,7 @@ def cmd_task_notepad_new_tab(a) -> int:
         time.sleep(a.interval)
 
     if chosen is None:
-        # fallback: любое окно Notepad
+        # fallback: Р»СЋР±РѕРµ РѕРєРЅРѕ Notepad
         chosen = _window_named(hd, a.match)
         if chosen is not None:
             before = read_state(hd, tree_match=a.match, include_tree=True,
@@ -732,10 +761,10 @@ def cmd_task_notepad_new_tab(a) -> int:
     hwnd = int((chosen or {}).get("hwnd") or 0)
     max_rec = None
     if chosen is not None:
-        if any(el.get("role") == "Button" and el.get("name") == "Развернуть"
+        if any(el.get("role") == "Button" and el.get("name") == "Р Р°Р·РІРµСЂРЅСѓС‚СЊ"
                for el in (before.get("elements") or [])):
             max_rec, _ = do_act(hd, "invoke", via="uia", match=a.match,
-                                name="Развернуть", hwnd=hwnd)
+                                name="Р Р°Р·РІРµСЂРЅСѓС‚СЊ", hwnd=hwnd)
             wait_revision(hd, a.match, since=before.get("revision"),
                           timeout=a.timeout, interval=a.interval,
                           include_cdp=False, tree_hwnd=hwnd)
@@ -769,11 +798,11 @@ def cmd_task_notepad_new_tab(a) -> int:
     else:
         verdict = "UNKNOWN"
 
-    # оставить свежее окно открытым: следующая задача window-focus и
-    # act-intent-native нуждаются в окне Блокнот (порядок в suite:
+    # РѕСЃС‚Р°РІРёС‚СЊ СЃРІРµР¶РµРµ РѕРєРЅРѕ РѕС‚РєСЂС‹С‚С‹Рј: СЃР»РµРґСѓСЋС‰Р°СЏ Р·Р°РґР°С‡Р° window-focus Рё
+    # act-intent-native РЅСѓР¶РґР°СЋС‚СЃСЏ РІ РѕРєРЅРµ Р‘Р»РѕРєРЅРѕС‚ (РїРѕСЂСЏРґРѕРє РІ suite:
     # notepad-*/window-focus -> notepad-newtab -> act-intent-native).
-    # Самозавершение (закрытие) — при повторном запуске задачи (она снова
-    # закроет все и создаст свежее).
+    # РЎР°РјРѕР·Р°РІРµСЂС€РµРЅРёРµ (Р·Р°РєСЂС‹С‚РёРµ) вЂ” РїСЂРё РїРѕРІС‚РѕСЂРЅРѕРј Р·Р°РїСѓСЃРєРµ Р·Р°РґР°С‡Рё (РѕРЅР° СЃРЅРѕРІР°
+    # Р·Р°РєСЂРѕРµС‚ РІСЃРµ Рё СЃРѕР·РґР°СЃС‚ СЃРІРµР¶РµРµ).
     cleanup = None
     closed_fresh = False
 
@@ -806,8 +835,8 @@ def cmd_task_notepad_new_tab(a) -> int:
 def cmd_task_window_focus_cycle(a) -> int:
     hd = HiddenDesktop(auto_spawn=True, timeout=60)
     t0 = time.perf_counter()
-    # гарантируем оба окна (Блокнот + charmap), иначе focus-window UNKNOWN
-    # из чистого десктопа (HANDOFF §7 step 1).
+    # РіР°СЂР°РЅС‚РёСЂСѓРµРј РѕР±Р° РѕРєРЅР° (Р‘Р»РѕРєРЅРѕС‚ + charmap), РёРЅР°С‡Рµ focus-window UNKNOWN
+    # РёР· С‡РёСЃС‚РѕРіРѕ РґРµСЃРєС‚РѕРїР° (HANDOFF В§7 step 1).
     _ensure_notepad(hd, a.match)
     if not _window_named(hd, a.other):
         hd.launch("charmap.exe")
@@ -1001,9 +1030,9 @@ def cmd_task_notepad_file_dialog(a) -> int:
         comp = compact_state(dialog_state, max_elements=300)
         for el in comp.get("elements", []):
             role, name = el.get("role"), str(el.get("name") or "")
-            if role == "Edit" and "Имя файла" in name:
+            if role == "Edit" and "РРјСЏ С„Р°Р№Р»Р°" in name:
                 controls["filename_edit"] = True
-            if role == "Button" and name in ("Сохранить", "Открыть", "Отмена"):
+            if role == "Button" and name in ("РЎРѕС…СЂР°РЅРёС‚СЊ", "РћС‚РєСЂС‹С‚СЊ", "РћС‚РјРµРЅР°"):
                 controls["action_buttons"] = True
 
     cleanup = None
@@ -1099,9 +1128,9 @@ def cmd_task_notepad_open_file(a) -> int:
         open_candidates = []
         for el in comp.get("elements", []):
             role, name, aid = el.get("role"), str(el.get("name") or ""), el.get("aid")
-            if filename_el is None and role == "Edit" and "Имя файла" in name:
+            if filename_el is None and role == "Edit" and "РРјСЏ С„Р°Р№Р»Р°" in name:
                 filename_el = el
-            if role == "Button" and name == "Открыть" and el.get("rect"):
+            if role == "Button" and name == "РћС‚РєСЂС‹С‚СЊ" and el.get("rect"):
                 open_candidates.append(el)
         open_el = next((e for e in open_candidates if e.get("aid") == "1"), None)
         if open_el is None and open_candidates:
@@ -1228,9 +1257,9 @@ def cmd_task_notepad_save_file(a) -> int:
         save_candidates = []
         for el in comp.get("elements", []):
             role, name = el.get("role"), str(el.get("name") or "")
-            if filename_el is None and role == "Edit" and "Имя файла" in name:
+            if filename_el is None and role == "Edit" and "РРјСЏ С„Р°Р№Р»Р°" in name:
                 filename_el = el
-            if role == "Button" and name == "Сохранить" and el.get("rect"):
+            if role == "Button" and name == "РЎРѕС…СЂР°РЅРёС‚СЊ" and el.get("rect"):
                 save_candidates.append(el)
         save_el = next((e for e in save_candidates if e.get("aid") == "1"), None)
         if save_el is None and save_candidates:
@@ -1342,9 +1371,9 @@ def cmd_task_notepad_save_file(a) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1),
                     encoding="utf-8")
-    # cleanup: убрать авто-созданный live_save_*.txt (HANDOFF §145: файлы
-    # не должны накапливаться; suite пересоздаёт их каждый прогон).
-    # Пользовательский --file не трогаем.
+    # cleanup: СѓР±СЂР°С‚СЊ Р°РІС‚Рѕ-СЃРѕР·РґР°РЅРЅС‹Р№ live_save_*.txt (HANDOFF В§145: С„Р°Р№Р»С‹
+    # РЅРµ РґРѕР»Р¶РЅС‹ РЅР°РєР°РїР»РёРІР°С‚СЊСЃСЏ; suite РїРµСЂРµСЃРѕР·РґР°С‘С‚ РёС… РєР°Р¶РґС‹Р№ РїСЂРѕРіРѕРЅ).
+    # РџРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРёР№ --file РЅРµ С‚СЂРѕРіР°РµРј.
     if target.name.startswith("live_save_") and not target_existed:
         try:
             if target.exists():
@@ -1434,11 +1463,11 @@ def cmd_task_explorer_open_folder(a) -> int:
 
 
 def _run_retry(fn, a, attempts: int = 3) -> int:
-    """Повтор для flaky Explorer clipboard/ribbon-задач (copy/delete/rename/
-    move): если первый прогон не PASS (UNKNOWN/FAIL из-за clipboard/ribbon/
-    focus), повторить. Каждая попытка самозавершается (закрывает окно,
-    удаляет созданные файлы), так что повтор начинается с чистого состояния
-    (HANDOFF §7 step 2 / r32 copyfile flake, r39 copyfile+deletefile UNKNOWN)."""
+    """РџРѕРІС‚РѕСЂ РґР»СЏ flaky Explorer clipboard/ribbon-Р·Р°РґР°С‡ (copy/delete/rename/
+    move): РµСЃР»Рё РїРµСЂРІС‹Р№ РїСЂРѕРіРѕРЅ РЅРµ PASS (UNKNOWN/FAIL РёР·-Р·Р° clipboard/ribbon/
+    focus), РїРѕРІС‚РѕСЂРёС‚СЊ. РљР°Р¶РґР°СЏ РїРѕРїС‹С‚РєР° СЃР°РјРѕР·Р°РІРµСЂС€Р°РµС‚СЃСЏ (Р·Р°РєСЂС‹РІР°РµС‚ РѕРєРЅРѕ,
+    СѓРґР°Р»СЏРµС‚ СЃРѕР·РґР°РЅРЅС‹Рµ С„Р°Р№Р»С‹), С‚Р°Рє С‡С‚Рѕ РїРѕРІС‚РѕСЂ РЅР°С‡РёРЅР°РµС‚СЃСЏ СЃ С‡РёСЃС‚РѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ
+    (HANDOFF В§7 step 2 / r32 copyfile flake, r39 copyfile+deletefile UNKNOWN)."""
     last = 1
     for i in range(attempts):
         last = fn(a)
@@ -1495,11 +1524,11 @@ def cmd_task_explorer_copy_file(a) -> int:
         sel = hd.select(name=item, match=match, hwnd=hwnd)
         receipts.append(_receipt("select", "uia", {"name": item}, sel))
         if sel.get("ok"):
-            copy_r = hd.invoke(name="Копировать", match=match, hwnd=hwnd)
-            receipts.append(_receipt("invoke", "uia", {"name": "Копировать"}, copy_r))
+            copy_r = hd.invoke(name="РљРѕРїРёСЂРѕРІР°С‚СЊ", match=match, hwnd=hwnd)
+            receipts.append(_receipt("invoke", "uia", {"name": "РљРѕРїРёСЂРѕРІР°С‚СЊ"}, copy_r))
             if copy_r.get("ok"):
-                paste_r = hd.invoke(name="Вставить", match=match, hwnd=hwnd)
-                receipts.append(_receipt("invoke", "uia", {"name": "Вставить"}, paste_r))
+                paste_r = hd.invoke(name="Р’СЃС‚Р°РІРёС‚СЊ", match=match, hwnd=hwnd)
+                receipts.append(_receipt("invoke", "uia", {"name": "Р’СЃС‚Р°РІРёС‚СЊ"}, paste_r))
 
     created = []
     file_wait = None
@@ -1622,8 +1651,8 @@ def cmd_task_explorer_delete_file(a) -> int:
         sel = hd.select(name=item, match=match, hwnd=hwnd)
         receipts.append(_receipt("select", "uia", {"name": item}, sel))
         if sel.get("ok"):
-            dele = hd.invoke(name="Удалить", match=match, hwnd=hwnd)
-            receipts.append(_receipt("invoke", "uia", {"name": "Удалить"}, dele))
+            dele = hd.invoke(name="РЈРґР°Р»РёС‚СЊ", match=match, hwnd=hwnd)
+            receipts.append(_receipt("invoke", "uia", {"name": "РЈРґР°Р»РёС‚СЊ"}, dele))
             if dele.get("ok"):
                 deadline = time.perf_counter() + a.timeout
                 polls = 0
@@ -1689,7 +1718,7 @@ def cmd_task_explorer_new_tab(a) -> int:
     hd = HiddenDesktop(auto_spawn=True, timeout=60)
     t0 = time.perf_counter()
     folder = Path(a.folder) if a.folder else ROOT / "lab" / "demo"
-    match = a.match or "проводник"
+    match = a.match or "РїСЂРѕРІРѕРґРЅРёРє"
     receipts = []
 
     deadline = time.perf_counter() + a.timeout
@@ -1759,7 +1788,7 @@ def cmd_task_explorer_new_tab(a) -> int:
                 st = after or read_state(hd, tree_match=match, include_tree=True,
                                          include_cdp=False, tree_hwnd=hwnd)
                 el = next((e for e in (st.get("elements") or [])
-                           if e.get("role") == "Button" and e.get("name") == "Закрыть"
+                           if e.get("role") == "Button" and e.get("name") == "Р—Р°РєСЂС‹С‚СЊ"
                            and e.get("rect") and int(e["rect"][1]) < 60), None)
                 if el:
                     cx = (int(el["rect"][0]) + int(el["rect"][2])) / 2
@@ -1862,9 +1891,9 @@ def cmd_task_explorer_rename_file(a) -> int:
         sel = hd.select(name=item, match=match, hwnd=hwnd)
         receipts.append(_receipt("select", "uia", {"name": item}, sel))
         if sel.get("ok"):
-            ren = hd.invoke(name="Переименовать", match=match, hwnd=hwnd)
+            ren = hd.invoke(name="РџРµСЂРµРёРјРµРЅРѕРІР°С‚СЊ", match=match, hwnd=hwnd)
             receipts.append(_receipt("invoke", "uia",
-                                     {"name": "Переименовать"}, ren))
+                                     {"name": "РџРµСЂРµРёРјРµРЅРѕРІР°С‚СЊ"}, ren))
             if ren.get("ok"):
                 set_r = hd.setvalue(text=new_name, name=item, match=match,
                                     hwnd=hwnd)
@@ -1990,9 +2019,9 @@ def cmd_task_explorer_move_file(a) -> int:
         sel = hd.select(name=item, match=match, hwnd=src_hwnd)
         receipts.append(_receipt("select", "uia", {"name": item}, sel))
         if sel.get("ok"):
-            cut_r = hd.invoke(name="Вырезать", match=match, hwnd=src_hwnd)
+            cut_r = hd.invoke(name="Р’С‹СЂРµР·Р°С‚СЊ", match=match, hwnd=src_hwnd)
             receipts.append(_receipt("invoke", "uia",
-                                     {"name": "Вырезать"}, cut_r))
+                                     {"name": "Р’С‹СЂРµР·Р°С‚СЊ"}, cut_r))
 
     if cut_r and cut_r.get("ok"):
         r2 = hd.launch("explorer.exe", [str(dest_dir)])
@@ -2012,9 +2041,9 @@ def cmd_task_explorer_move_file(a) -> int:
             time.sleep(a.interval)
         dst_hwnd = int((dst_window or {}).get("hwnd") or 0)
         if dst_window:
-            vp = hd.invoke(name="Вставить", match=match, hwnd=dst_hwnd)
+            vp = hd.invoke(name="Р’СЃС‚Р°РІРёС‚СЊ", match=match, hwnd=dst_hwnd)
             receipts.append(_receipt("invoke", "uia",
-                                     {"name": "Вставить"}, vp))
+                                     {"name": "Р’СЃС‚Р°РІРёС‚СЊ"}, vp))
             if vp and vp.get("ok"):
                 deadline = time.perf_counter() + a.timeout
                 polls = 0
@@ -2394,15 +2423,15 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("task-notepad-setvalue")
     p.add_argument("--text", default="hello-from-live-desktop")
-    p.add_argument("--match", default="Блокнот")
-    p.add_argument("--name", default="Редактор текста")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
+    p.add_argument("--name", default="Р РµРґР°РєС‚РѕСЂ С‚РµРєСЃС‚Р°")
     p.add_argument("--timeout", type=float, default=5.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("task-notepad-new-tab")
-    p.add_argument("--match", default="Блокнот")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
     p.add_argument("--aid", default="AddButton")
     p.add_argument("--timeout", type=float, default=5.0)
     p.add_argument("--interval", type=float, default=0.2)
@@ -2416,20 +2445,20 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("task-notepad-save-dialog")
-    p.add_argument("--match", default="Блокнот")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
     p.add_argument("--aid", default="File")
-    p.add_argument("--item", default="Сохранить как")
-    p.add_argument("--dialog-match", default="Сохранить как")
+    p.add_argument("--item", default="РЎРѕС…СЂР°РЅРёС‚СЊ РєР°Рє")
+    p.add_argument("--dialog-match", default="РЎРѕС…СЂР°РЅРёС‚СЊ РєР°Рє")
     p.add_argument("--timeout", type=float, default=5.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("task-notepad-open-dialog")
-    p.add_argument("--match", default="Блокнот")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
     p.add_argument("--aid", default="File")
-    p.add_argument("--item", default="Открыть")
-    p.add_argument("--dialog-match", default="Открыть")
+    p.add_argument("--item", default="РћС‚РєСЂС‹С‚СЊ")
+    p.add_argument("--dialog-match", default="РћС‚РєСЂС‹С‚СЊ")
     p.add_argument("--timeout", type=float, default=5.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2438,10 +2467,10 @@ def main(argv=None) -> int:
     p = sub.add_parser("task-notepad-open-file")
     p.add_argument("--file")
     p.add_argument("--marker")
-    p.add_argument("--match", default="Блокнот")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
     p.add_argument("--aid", default="File")
-    p.add_argument("--item", default="Открыть")
-    p.add_argument("--dialog-match", default="Открыть")
+    p.add_argument("--item", default="РћС‚РєСЂС‹С‚СЊ")
+    p.add_argument("--dialog-match", default="РћС‚РєСЂС‹С‚СЊ")
     p.add_argument("--timeout", type=float, default=8.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2450,11 +2479,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("task-notepad-save-file")
     p.add_argument("--file")
     p.add_argument("--marker")
-    p.add_argument("--match", default="Блокнот")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
     p.add_argument("--aid", default="File")
-    p.add_argument("--item", default="Сохранить как")
-    p.add_argument("--dialog-match", default="Сохранить как")
-    p.add_argument("--editor", default="Редактор текста")
+    p.add_argument("--item", default="РЎРѕС…СЂР°РЅРёС‚СЊ РєР°Рє")
+    p.add_argument("--dialog-match", default="РЎРѕС…СЂР°РЅРёС‚СЊ РєР°Рє")
+    p.add_argument("--editor", default="Р РµРґР°РєС‚РѕСЂ С‚РµРєСЃС‚Р°")
     p.add_argument("--timeout", type=float, default=8.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2463,7 +2492,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("task-explorer-open-folder")
     p.add_argument("--folder")
     p.add_argument("--item", default="agent.py")
-    p.add_argument("--match", default="demo — проводник")
+    p.add_argument("--match", default="demo вЂ” РїСЂРѕРІРѕРґРЅРёРє")
     p.add_argument("--timeout", type=float, default=8.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2472,7 +2501,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("task-explorer-copy-file")
     p.add_argument("--folder")
     p.add_argument("--item", default="agent.py")
-    p.add_argument("--match", default="demo — проводник")
+    p.add_argument("--match", default="demo вЂ” РїСЂРѕРІРѕРґРЅРёРє")
     p.add_argument("--timeout", type=float, default=10.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2481,7 +2510,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("task-explorer-delete-file")
     p.add_argument("--folder")
     p.add_argument("--item", default=None)
-    p.add_argument("--match", default="demo — проводник")
+    p.add_argument("--match", default="demo вЂ” РїСЂРѕРІРѕРґРЅРёРє")
     p.add_argument("--timeout", type=float, default=10.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
@@ -2491,7 +2520,7 @@ def main(argv=None) -> int:
     p.add_argument("--folder")
     p.add_argument("--item")
     p.add_argument("--new-name")
-    p.add_argument("--match", default="проводник")
+    p.add_argument("--match", default="РїСЂРѕРІРѕРґРЅРёРє")
     p.add_argument("--timeout", type=float, default=30.0)
     p.add_argument("--interval", type=float, default=0.5)
     p.add_argument("--out")
@@ -2523,15 +2552,15 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("task-explorer-new-tab")
     p.add_argument("--folder")
-    p.add_argument("--match", default="проводник")
+    p.add_argument("--match", default="РїСЂРѕРІРѕРґРЅРёРє")
     p.add_argument("--timeout", type=float, default=10.0)
     p.add_argument("--interval", type=float, default=0.2)
     p.add_argument("--out", type=Path)
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("task-window-focus")
-    p.add_argument("--match", default="Блокнот")
-    p.add_argument("--other", default="Таблица символов")
+    p.add_argument("--match", default="Р‘Р»РѕРєРЅРѕС‚")
+    p.add_argument("--other", default="РўР°Р±Р»РёС†Р° СЃРёРјРІРѕР»РѕРІ")
     p.add_argument("--out", type=Path)
     p.add_argument("--json", action="store_true")
 
@@ -2669,3 +2698,7 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+if __name__ == "__main__":
+    main()
