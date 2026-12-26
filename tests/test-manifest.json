@@ -973,8 +973,8 @@
    "id": "test_cdp_perception_security.py",
    "path": "tests/test_cdp_perception_security.py",
    "runner": "unittest",
-   "minimum_collected": 5,
-   "minimum_executed": 5
+   "minimum_collected": 7,
+   "minimum_executed": 7
   },
   {
    "id": "test_computer_control_windows_probe.py",
