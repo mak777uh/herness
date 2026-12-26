@@ -947,6 +947,84 @@
    "runner": "unittest",
    "minimum_collected": 18,
    "minimum_executed": 18
+  },
+  {
+   "id": "test_windows_ocr.py",
+   "path": "tests/test_windows_ocr.py",
+   "runner": "unittest",
+   "minimum_collected": 6,
+   "minimum_executed": 6
+  },
+  {
+   "id": "test_computer_control_mcp.py",
+   "path": "tests/test_computer_control_mcp.py",
+   "runner": "unittest",
+   "minimum_collected": 21,
+   "minimum_executed": 21
+  },
+  {
+   "id": "test_computer_control_security.py",
+   "path": "tests/test_computer_control_security.py",
+   "runner": "unittest",
+   "minimum_collected": 5,
+   "minimum_executed": 5
+  },
+  {
+   "id": "test_cdp_perception_security.py",
+   "path": "tests/test_cdp_perception_security.py",
+   "runner": "unittest",
+   "minimum_collected": 8,
+   "minimum_executed": 8
+  },
+  {
+   "id": "test_computer_control_windows_probe.py",
+   "path": "tests/test_computer_control_windows_probe.py",
+   "runner": "unittest",
+   "minimum_collected": 5,
+   "minimum_executed": 5
+  },
+  {
+   "id": "test_computer_control_capture_fixture.py",
+   "path": "tests/test_computer_control_capture_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 6,
+   "minimum_executed": 6
+  },
+  {
+   "id": "test_computer_control_bench_runner.py",
+   "path": "tests/test_computer_control_bench_runner.py",
+   "runner": "unittest",
+   "minimum_collected": 17,
+   "minimum_executed": 17
+  },
+  {
+   "id": "test_computer_control_winforms_fixture.py",
+   "path": "tests/test_computer_control_winforms_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 5,
+   "minimum_executed": 5
+  },
+  {
+   "id": "test_computer_control_wpf_fixture.py",
+   "path": "tests/test_computer_control_wpf_fixture.py",
+   "runner": "unittest",
+   "minimum_collected": 5,
+   "minimum_executed": 5
+  },
+  {
+   "id": "test_agent_view_win.py",
+   "path": "tests/test_agent_view_win.py",
+   "runner": "unittest",
+   "minimum_collected": 22,
+   "minimum_executed": 22
+  },
+  {
+   "id": "test_av_e2e_temp.py",
+   "path": "tests/test_av_e2e_temp.py",
+   "runner": "unittest",
+   "minimum_collected": 2,
+   "minimum_executed": 2,
+   "platforms": ["win32"]
   }
  ],
  "rust": [

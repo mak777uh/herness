@@ -31,7 +31,7 @@ from typing import Any
 
 CODES = ("NOT_WINDOWS", "WINDOW_NOT_FOUND", "UIA_UNAVAILABLE", "TIMEOUT_PROVIDER",
          "LIMIT_REACHED", "SCHEMA_INVALID", "CAPTURE_FAILED", "INPUT_DISABLED",
-         "INPUT_FAILED", "SCREENSHOT_FAILED", "NOT_IMPLEMENTED")
+         "INPUT_FAILED", "SCREENSHOT_FAILED", "NODE_NOT_FOUND", "FOCUS_NOT_CONFIRMED", "NOT_IMPLEMENTED")
 
 INPUT_ENV = "HERNESS_COMPUTER_CONTROL_INPUT"
 
@@ -625,25 +625,30 @@ def scroll(x: int, y: int, delta: int = -3, *, confirm: bool = False) -> dict[st
         raise ComputerControlError("INPUT_FAILED", f"scroll failed: {type(exc).__name__}: {exc}")
 
 
-def focus_window(hwnd: int) -> dict[str, Any]:
+def focus_window(hwnd: int, *, confirm: bool = False) -> dict[str, Any]:
+    """Request foreground focus; requires the same explicit owner gate as input."""
+    _require_input(confirm)
     if not _is_windows():
         raise ComputerControlError("NOT_WINDOWS", "focus_window requires Windows")
     try:
         u32 = ctypes.windll.user32
-        # Allow foreground switch
-        try:
-            u32.AllowSetForegroundWindow(-1)  # ASFW_ANY
-        except Exception:
-            pass
         if not u32.IsWindow(int(hwnd)):
             raise ComputerControlError("WINDOW_NOT_FOUND", "hwnd not a window", hwnd=hwnd)
-        # restore if minimized
+        # Restore a minimized target before requesting foreground activation.
         if u32.IsIconic(int(hwnd)):
             u32.ShowWindow(int(hwnd), 9)  # SW_RESTORE
             time.sleep(0.2)
         u32.SetForegroundWindow(int(hwnd))
         time.sleep(0.2)
-        return {"focused": int(hwnd), "foreground": int(u32.GetForegroundWindow())}
+        foreground = int(u32.GetForegroundWindow())
+        if foreground != int(hwnd):
+            raise ComputerControlError(
+                "FOCUS_NOT_CONFIRMED",
+                "Windows did not grant foreground focus to the requested window",
+                requested=int(hwnd),
+                foreground=foreground,
+            )
+        return {"focused": int(hwnd), "foreground": foreground, "verified": True}
     except ComputerControlError:
         raise
     except Exception as exc:
@@ -665,7 +670,7 @@ def click_element(view_or_snapshot: dict[str, Any], eid: str, *, confirm: bool =
                 raise ComputerControlError("NODE_NOT_FOUND", "no bounds for element", eid=eid)
             x = int(rect[0] + rect[2] // 2)
             y = int(rect[1] + rect[3] // 2)
-            return click(x, y, confirm=True)
+            return click(x, y, confirm=confirm)
     raise ComputerControlError("NODE_NOT_FOUND", "element not found", eid=eid)
 
 
@@ -687,39 +692,8 @@ def wait_for_change(hwnd: int, *, timeout_ms: int = 5000, poll_ms: int = 300,
             return last
         time.sleep(poll_ms / 1000.0)
     return last if last is not None else {"error": "TIMEOUT", "message": "no change observed"}
-    """One-call perception: snapshot (UIA or Win32 fallback) + optional OCR."""
-    snap = snapshot(hwnd=hwnd, seq=seq, timeout_ms=timeout_ms, detail=detail)
-    if "error" in snap:
-        return snap
-    unknowns = (snap.get("snapshot") or {}).get("unknowns") or []
-    backend = "uia"
-    for u in unknowns:
-        w = str(u.get("what", ""))
-        if "msaa_fallback" in w:
-            backend = "msaa"
-        elif "win32_fallback" in w:
-            backend = "win32-fallback"
-    result = {"backend": backend, **snap}
-    if include_ocr:
-        h = int(hwnd)
-        if h == 0:
-            try:
-                h = int(__import__("ctypes").windll.user32.GetForegroundWindow())
-            except Exception:
-                h = 0
-        png = screenshot_png(h)
-        if png:
-            from core import windows_ocr as wo
-            result["ocr"] = wo.ocr_png(png)
-            result["ocr_available"] = wo.ocr_available()
-        else:
-            result["ocr"] = []
-            result["ocr_available"] = False
-    return result
-
-
 def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str = "auto",
-            include_ocr: bool = False) -> dict[str, Any]:
+            include_ocr: bool = False, ocr_lang: str = "eng") -> dict[str, Any]:
     """One-call perception: snapshot (UIA or Win32 fallback) + optional OCR."""
     snap = snapshot(hwnd=hwnd, seq=seq, timeout_ms=timeout_ms, detail=detail)
     if "error" in snap:
@@ -743,7 +717,7 @@ def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str
         png = screenshot_png(h)
         if png:
             from core import windows_ocr as wo
-            result["ocr"] = wo.ocr_png(png)
+            result["ocr"] = wo.ocr_png(png, lang=ocr_lang)
             result["ocr_available"] = wo.ocr_available()
         else:
             result["ocr"] = []

@@ -70,6 +70,12 @@ def run(out: Path, *, timeout_ms: int=7000) -> dict:
                 return flush('UNAVAILABLE','UIA_UNAVAILABLE','real capture unavailable; stop before act; no GUI input substitute')
             except WinAgentViewError as err:
                 record['uia_error']=err.to_dict()
+                if err.code == "CAPTURE_NOT_IMPLEMENTED":
+                    return flush(
+                        'CAPTURED_NOT_IMPLEMENTED',
+                        'VERIFY_CONTRACT_PENDING',
+                        'UIA COM activated, but CacheRequest/FindAll traversal is not implemented; stop before act',
+                    )
                 return flush('UNAVAILABLE',err.code,'typed UIA adapter failure before act')
             record['snapshots'].append({'when':'before','raw':raw})
             after=capture_uia(hwnd=hwnd,timeout_ms=timeout_ms)

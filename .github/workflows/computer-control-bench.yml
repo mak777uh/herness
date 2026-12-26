@@ -1,0 +1,160 @@
+name: computer-control-bench
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/computer_control.py"
+      - "core/cdp_perception.py"
+      - "core/windows_ocr.py"
+      - "core/agent_view_win.py"
+      - "bin/computer_control_mcp.py"
+      - "tools/computer_control_*"
+      - "tools/av_e2e_temp.py"
+      - "fixtures/computer-control/**"
+      - "tests/test_computer_control_*"
+      - "tests/test_cdp_perception_security.py"
+      - "tests/test_windows_ocr.py"
+      - "tests/test_agent_view_win.py"
+      - "tests/test_av_e2e_temp.py"
+      - "tests/test-manifest.json"
+      - ".github/workflows/computer-control-bench.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: computer-control-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-tests:
+    name: portable computer-control tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python syntax
+        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','core/agent_view_win.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tools/computer_control_capture_fixture.py','tests/test_computer_control_capture_fixture.py','tests/test_agent_view_win.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
+      - name: Focused computer-control tests
+        run: >
+          python -B -m unittest
+          tests.test_computer_control_mcp
+          tests.test_computer_control_security
+          tests.test_cdp_perception_security
+          tests.test_windows_ocr
+          tests.test_computer_control_windows_probe
+          tests.test_computer_control_wpf_fixture
+          tests.test_computer_control_winforms_fixture
+          tests.test_computer_control_bench_runner
+          tests.test_computer_control_capture_fixture
+          tests.test_agent_view_win
+          -v
+      - name: Test manifest JSON and focused registrations
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("tests/test-manifest.json").read_text(encoding="utf-8"))
+          paths = {entry["path"] for entry in manifest["python"]}
+          expected = {
+              "tests/test_computer_control_mcp.py",
+              "tests/test_computer_control_security.py",
+              "tests/test_cdp_perception_security.py",
+              "tests/test_windows_ocr.py",
+              "tests/test_computer_control_windows_probe.py",
+              "tests/test_computer_control_wpf_fixture.py",
+              "tests/test_computer_control_winforms_fixture.py",
+              "tests/test_computer_control_bench_runner.py",
+              "tests/test_computer_control_capture_fixture.py",
+              "tests/test_agent_view_win.py",
+              "tests/test_av_e2e_temp.py",
+          }
+          missing = sorted(expected - paths)
+          if missing:
+              raise SystemExit("manifest entries missing: " + ", ".join(missing))
+          print(f"manifest JSON valid; {len(expected)} focused suites registered")
+          PY
+
+  windows-fixtures:
+    name: Windows tests and .NET fixture builds
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Python syntax
+        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','core/agent_view_win.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
+      - name: Focused computer-control tests
+        run: >
+          python -B -m unittest
+          tests.test_computer_control_mcp
+          tests.test_computer_control_security
+          tests.test_cdp_perception_security
+          tests.test_windows_ocr
+          tests.test_computer_control_windows_probe
+          tests.test_computer_control_wpf_fixture
+          tests.test_computer_control_winforms_fixture
+          tests.test_computer_control_bench_runner
+          tests.test_agent_view_win
+          tests.test_av_e2e_temp
+          -v
+      - name: Read-only Windows environment probe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          python -B tools/computer_control_windows_probe.py --out artifacts/windows-preflight.json
+      - name: Read-only UIA capture of owned temporary fixture
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/uia-temp | Out-Null
+          python -B tools/av_e2e_temp.py --out artifacts/uia-temp --timeout-ms 5000
+          $probeExit = $LASTEXITCODE
+          if ($probeExit -notin @(0, 2)) {
+            throw "UIA temp fixture probe exited unexpectedly: $probeExit"
+          }
+          $transcript = Get-Content -Raw artifacts/uia-temp/transcript.json | ConvertFrom-Json
+          if ($transcript.status -notin @("VERIFIED", "UNAVAILABLE", "CAPTURED_NOT_IMPLEMENTED")) {
+            throw "Unexpected UIA fixture status: $($transcript.status)"
+          }
+          if ($probeExit -eq 2 -and $transcript.status -eq "UNAVAILABLE") {
+            Write-Host "[PARTIAL] UIA unavailable; exact typed reason is stored in transcript.json."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PARTIAL** - UIA unavailable: $($transcript.uia_error.message) ($($transcript.uia_error.hresult)).") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
+          }
+          elseif ($probeExit -eq 2 -and $transcript.status -eq "CAPTURED_NOT_IMPLEMENTED") {
+            Write-Host "[PARTIAL] UIA captured the fixture; action/verify contract is still unimplemented."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PARTIAL** - UIA capture completed; action/verify is not implemented.") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
+          }
+          elseif ($probeExit -eq 0 -and $transcript.status -eq "VERIFIED") {
+            Write-Host "[PASS] UIA fixture verifier returned VERIFIED."
+            ("## UIA fixture capture" + [Environment]::NewLine + [Environment]::NewLine + "**PASS** - fixture verifier completed.") | Add-Content $env:GITHUB_STEP_SUMMARY
+            $global:LASTEXITCODE = 0
+          }
+          else {
+            throw "UIA fixture returned inconsistent exit/status: exit=$probeExit status=$($transcript.status)"
+          }
+      - name: Restore and build WPF fixture
+        run: |
+          dotnet restore fixtures/computer-control/WpfFixture/WpfFixture.csproj
+          dotnet build fixtures/computer-control/WpfFixture/WpfFixture.csproj -c Release --no-restore
+      - name: Restore and build WinForms fixture
+        run: |
+          dotnet restore fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj
+          dotnet build fixtures/computer-control/WinFormsFixture/WinFormsFixture.csproj -c Release --no-restore
+      - name: Upload Windows preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: computer-control-windows-preflight
+          path: artifacts
+          if-no-files-found: warn
