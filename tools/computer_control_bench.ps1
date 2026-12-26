@@ -38,6 +38,7 @@ function Invoke-BenchStep {
         [Parameter(Mandatory=$true)][string]$Name,
         [Parameter(Mandatory=$true)][string]$Executable,
         [string[]]$Arguments = @(),
+        [int[]]$PartialExitCodes = @(),
         [switch]$Required
     )
 
@@ -56,8 +57,19 @@ function Invoke-BenchStep {
         $exitCode = $LASTEXITCODE
         if ($null -eq $exitCode) { $exitCode = 0 }
         $output | ForEach-Object { "$_" } | Set-Content -Path $logPath -Encoding utf8
-        $status = if ($exitCode -eq 0) { "PASS" } else { "FAIL" }
-        Add-StepResult -Name $Name -Status $status -ExitCode $exitCode -LogPath $logPath -Note ""
+        if ($exitCode -eq 0) {
+            $status = "PASS"
+            $note = ""
+        }
+        elseif ($PartialExitCodes -contains $exitCode) {
+            $status = "PARTIAL"
+            $note = "Typed partial/unavailable result; inspect the evidence transcript before deciding."
+        }
+        else {
+            $status = "FAIL"
+            $note = ""
+        }
+        Add-StepResult -Name $Name -Status $status -ExitCode $exitCode -LogPath $logPath -Note $note
     }
     catch {
         $_ | Out-String | Set-Content -Path $logPath -Encoding utf8
@@ -90,12 +102,34 @@ Invoke-BenchStep -Name "computer-control-unit-tests" -Executable "python" -Argum
 Invoke-BenchStep -Name "test-manifest-check" -Executable "python" -Arguments @("-B", "bin/test_manifest.py", "--check") -Required
 
 # 4. Read-only host capability probe. This exits 2 on non-Windows by design.
-Invoke-BenchStep -Name "windows-read-only-probe" -Executable "python" -Arguments @("-B", "tools/computer_control_windows_probe.py", "--out", (Join-Path $outDir "windows-preflight.json")) -Required
+$probePath = Join-Path $outDir "windows-preflight.json"
+Invoke-BenchStep -Name "windows-read-only-probe" -Executable "python" -Arguments @("-B", "tools/computer_control_windows_probe.py", "--out", $probePath) -Required
+
+# Decide whether an interactive Windows desktop is actually available.
+$interactiveDesktopAvailable = $false
+if (Test-Path $probePath) {
+    try {
+        $probe = Get-Content -Raw -Path $probePath | ConvertFrom-Json
+        $interactiveDesktopAvailable = [bool]$probe.windows.session.input_desktop_open
+        if ($interactiveDesktopAvailable) {
+            Add-StepResult -Name "interactive-desktop-gate" -Status "PASS" -ExitCode 0 -LogPath $probePath -Note "Input desktop is open; this is still not authorization to send input."
+        }
+        else {
+            Add-StepResult -Name "interactive-desktop-gate" -Status "BLOCKED" -ExitCode 2 -LogPath $probePath -Note "No input desktop. Do not run UIA/GUI experiments in a service or locked session."
+        }
+    }
+    catch {
+        Add-StepResult -Name "interactive-desktop-gate" -Status "BLOCKED" -ExitCode 2 -LogPath $probePath -Note "Could not read the desktop-session evidence."
+    }
+}
 
 # 5. Optional UIA diagnostics. They create/use only the project's own temporary fixture window.
-if ($RunUiaProbes) {
+if ($RunUiaProbes -and $interactiveDesktopAvailable) {
     Invoke-BenchStep -Name "uia-probe-read-only" -Executable "python" -Arguments @("-B", "tools/av_uia_probe.py", "--timeout-ms", "3000", "--out", (Join-Path $outDir "uia-probe.json")) -Required
-    Invoke-BenchStep -Name "uia-temp-e2e-read-only" -Executable "python" -Arguments @("-B", "tools/av_e2e_temp.py", "--out", (Join-Path $outDir "uia-e2e"), "--timeout-ms", "5000") -Required
+    Invoke-BenchStep -Name "uia-temp-e2e-read-only" -Executable "python" -Arguments @("-B", "tools/av_e2e_temp.py", "--out", (Join-Path $outDir "uia-e2e"), "--timeout-ms", "5000") -PartialExitCodes @(2) -Required
+}
+elseif ($RunUiaProbes) {
+    Add-StepResult -Name "uia-probes" -Status "BLOCKED" -ExitCode 2 -LogPath $probePath -Note "UIA probes were requested but the preflight did not confirm an interactive input desktop."
 }
 else {
     Add-StepResult -Name "uia-probes" -Status "N/A" -ExitCode 0 -LogPath "" -Note "Pass -RunUiaProbes after read-only preflight."
@@ -123,11 +157,13 @@ else {
 $gitHead = (& git rev-parse HEAD 2>$null | Select-Object -First 1)
 $gitBranch = (& git branch --show-current 2>$null | Select-Object -First 1)
 $failed = @($steps | Where-Object { $_.status -in @("FAIL", "BLOCKED") })
+$partial = @($steps | Where-Object { $_.status -eq "PARTIAL" })
+$overallStatus = if ($failed.Count -gt 0) { "FAIL_OR_BLOCKED" } elseif ($partial.Count -gt 0) { "PARTIAL" } else { "PASS" }
 $report = [ordered]@{
     schema = "herness.computer-control-bench-run.v1"
     run_id = $runId
     created_utc = (Get-Date).ToUniversalTime().ToString("o")
-    repository_root = $repoRoot
+    repository_root_recorded = $false
     git_head = [string]$gitHead
     git_branch = [string]$gitBranch
     host = [ordered]@{
@@ -141,7 +177,8 @@ $report = [ordered]@{
     summary = [ordered]@{
         total_steps = $steps.Count
         failures_or_blockers = $failed.Count
-        status = if ($failed.Count -eq 0) { "PASS" } else { "PARTIAL_OR_FAIL" }
+        partial_steps = $partial.Count
+        status = $overallStatus
     }
     steps = @($steps)
 }
@@ -154,6 +191,7 @@ $report | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $outDir "repor
 - Git HEAD: $gitHead
 - Status: $($report.summary.status)
 - Failures/blockers: $($failed.Count)
+- Partial/unavailable steps: $($partial.Count)
 
 See `report.json` and individual log files for the exact command output.
 This runner does not install packages, send input, alter focus, or commit/push changes.
