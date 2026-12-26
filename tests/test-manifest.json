@@ -968,6 +968,13 @@
       "runner": "unittest",
       "minimum_collected": 20,
       "minimum_executed": 20
+    },
+    {
+      "id": "test_cdp_perception_security.py",
+      "path": "tests/test_cdp_perception_security.py",
+      "runner": "unittest",
+      "minimum_collected": 5,
+      "minimum_executed": 5
     }
   ],
   "rust": [
