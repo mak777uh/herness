@@ -632,25 +632,33 @@ def scroll(x: int, y: int, delta: int = -3, *, confirm: bool = False) -> dict[st
 
 
 def focus_window(hwnd: int, *, confirm: bool = False) -> dict[str, Any]:
-    """Request foreground focus; requires the same explicit owner gate as input."""
+    """Request foreground focus using AttachThreadInput trick (works from background)."""
     _require_input(confirm)
     if not _is_windows():
         raise ComputerControlError("NOT_WINDOWS", "focus_window requires Windows")
     try:
         u32 = ctypes.windll.user32
+        k32 = ctypes.windll.kernel32
         if not u32.IsWindow(int(hwnd)):
             raise ComputerControlError("WINDOW_NOT_FOUND", "hwnd not a window", hwnd=hwnd)
-        # Restore a minimized target before requesting foreground activation.
+        fg = u32.GetForegroundWindow()
+        fg_thread = u32.GetWindowThreadProcessId(fg, None)
+        cur_thread = k32.GetCurrentThreadId()
+        attached = False
+        if fg_thread != cur_thread:
+            attached = bool(u32.AttachThreadInput(cur_thread, fg_thread, True))
         if u32.IsIconic(int(hwnd)):
-            u32.ShowWindow(int(hwnd), 9)  # SW_RESTORE
+            u32.ShowWindow(int(hwnd), 9)
             time.sleep(0.2)
-        u32.SetForegroundWindow(int(hwnd))
-        time.sleep(0.2)
+        ok = bool(u32.SetForegroundWindow(int(hwnd)))
+        time.sleep(0.3)
+        if attached:
+            u32.AttachThreadInput(cur_thread, fg_thread, False)
         foreground = int(u32.GetForegroundWindow())
         if foreground != int(hwnd):
             raise ComputerControlError(
                 "FOCUS_NOT_CONFIRMED",
-                "Windows did not grant foreground focus to the requested window",
+                "Windows did not grant foreground focus",
                 requested=int(hwnd),
                 foreground=foreground,
             )
@@ -713,6 +721,29 @@ def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str
         elif "win32_fallback" in w:
             backend = "win32-fallback"
     result = {"backend": backend, **snap}
+    # Auto-OCR: always include OCR text when available (models without vision need this)
+    try:
+        from core import windows_ocr as _wo
+        if _wo.ocr_available():
+            _h = int(hwnd)
+            if _h == 0:
+                try:
+                    _h = int(ctypes.windll.user32.GetForegroundWindow())
+                except Exception:
+                    _h = 0
+            _png = screenshot_png(_h)
+            if _png:
+                result["ocr"] = _wo.ocr_png(_png)
+                result["ocr_available"] = True
+            else:
+                result["ocr"] = []
+                result["ocr_available"] = False
+        else:
+            result["ocr"] = []
+            result["ocr_available"] = False
+    except Exception:
+        result["ocr"] = []
+        result["ocr_available"] = False
     if include_ocr:
         h = int(hwnd)
         if h == 0:
@@ -752,3 +783,24 @@ def hd_run(script_path: str, args: list[str] | None = None, timeout_ms: int = 30
         return {"stdout": "", "stderr": f"timeout after {timeout_ms} ms", "exit_code": -1}
     except Exception as exc:
         raise ComputerControlError("INPUT_FAILED", f"hd_run failed: {type(exc).__name__}: {exc}")
+
+
+def fg_exec(hwnd: int = 0, action: str = "type", **params):
+    """Execute input via a foreground helper process (reliable for UWP)."""
+    if not _is_windows():
+        raise ComputerControlError("NOT_WINDOWS", "fg_exec requires Windows")
+    helper = REPO / "tools" / "fg_exec.py"
+    if not helper.is_file():
+        raise ComputerControlError("NOT_IMPLEMENTED", f"fg_exec.py not found: {helper}")
+    cmd = {"action": action, "hwnd": int(hwnd), **params}
+    try:
+        import subprocess as sp
+        import json as _j
+        proc = sp.run([sys.executable, "-B", str(helper)], input=_j.dumps(cmd),
+                      capture_output=True, text=True, timeout=30, cwd=str(REPO))
+        lines = [ln for ln in (proc.stdout or "").splitlines() if ln.strip()]
+        if lines:
+            return _j.loads(lines[-1])
+        return {"ok": False, "error": "no output", "stderr": (proc.stderr or "")[:500]}
+    except Exception as exc:
+        raise ComputerControlError("INPUT_FAILED", f"fg_exec failed: {type(exc).__name__}: {exc}")
