@@ -134,7 +134,7 @@ def list_versions(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, timeout: f
     numeric_host = _resolve_loopback_host(host, port)
     url = f"http://{_url_host(numeric_host)}:{int(port)}/json/version"
     try:
-        opener = urllib.request.build_opener(_NoRedirect)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
         with opener.open(url, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
