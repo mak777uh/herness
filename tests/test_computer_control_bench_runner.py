@@ -98,6 +98,11 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("Restore and build WPF fixture", workflow)
         self.assertIn("Restore and build WinForms fixture", workflow)
 
+    def test_ci_runs_agent_view_guid_regression_and_windows_e2e_status_tests(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("tests.test_agent_view_win", workflow)
+        self.assertIn("tests.test_av_e2e_temp", workflow)
+        self.assertIn("core/agent_view_win.py", workflow)
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
