@@ -115,7 +115,7 @@ pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtu
 pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtures -RunFullGates
 ```
 
-Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. `--RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
+Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. Если UIA temp E2E возвращает код 2 и transcript показывает `UIA_UNAVAILABLE` или `CAPTURED_NOT_IMPLEMENTED`, runner фиксирует `PARTIAL`, а не PASS. Если input desktop закрыт, UIA-пробы не запускаются и получают `BLOCKED`. `--RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
 
 ## Шаг 2. Проверить локальный Herness без установки альтернатив
 
