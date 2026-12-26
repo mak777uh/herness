@@ -27,6 +27,15 @@ class WindowsProbeHelperTests(unittest.TestCase):
     def test_command_output_empty(self):
         self.assertEqual(probe.summarise_output(" \n\t "), [])
 
+    def test_uses_the_same_uia_guids_as_the_real_collector(self):
+        collector = (ROOT / "core" / "agent_view_win.py").read_text(encoding="utf-8")
+        self.assertIn('CLSID_CUIAUTOMATION = "{FF48DBA4-60EF-4201-AA87-540905B7C0D2}"', self.source)
+        self.assertIn('IID_IUIAUTOMATION = "{30CBE57D-D9D0-452A-AB13-0C7A5AC13B7A}"', self.source)
+        self.assertIn('0xFF48DBA4, 0x60EF, 0x4201, "AA87540905B7C0D2"', collector)
+        self.assertIn('0x30CBE57D, 0xD9D0, 0x452A, "AB130C7A5AC13B7A"', collector)
+        self.assertNotIn("54103EEF594E", self.source)
+        self.assertNotIn("7AC5AC4825EE", self.source)
+
     def test_build_report_has_read_only_privacy_contract(self):
         report = probe.build_report()
         self.assertEqual(report["schema"], "herness.computer-control.windows-probe.v1")
