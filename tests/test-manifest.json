@@ -952,15 +952,15 @@
    "id": "test_windows_ocr.py",
    "path": "tests/test_windows_ocr.py",
    "runner": "unittest",
-   "minimum_collected": 5,
-   "minimum_executed": 5
+   "minimum_collected": 6,
+   "minimum_executed": 6
   },
   {
    "id": "test_computer_control_mcp.py",
    "path": "tests/test_computer_control_mcp.py",
    "runner": "unittest",
-   "minimum_collected": 20,
-   "minimum_executed": 20
+   "minimum_collected": 21,
+   "minimum_executed": 21
   },
   {
    "id": "test_computer_control_security.py",
