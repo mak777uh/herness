@@ -117,6 +117,8 @@ pwsh -NoProfile -File tools/computer_control_bench.ps1 -RunUiaProbes -BuildFixtu
 
 Каждый запуск создаёт новую папку `runs/computer-control/<UTC-run-id>/`. Если обязательный шаг падает или недоступен, общий exit code будет ненулевым; не переименовывай FAIL/BLOCKED в PASS. Если UIA temp E2E возвращает код 2 и transcript показывает `UIA_UNAVAILABLE` или `CAPTURED_NOT_IMPLEMENTED`, runner фиксирует `PARTIAL`, а не PASS. Если input desktop закрыт, UIA-пробы не запускаются и получают `BLOCKED`. `--RunFullGates` — это последний этап, а не способ скрыть или обойти базовые ошибки.
 
+Отдельно на каждый PR работает `.github/workflows/computer-control-bench.yml`: Linux выполняет переносимые тесты, Windows runner запускает focused Python suite, read-only host probe и собирает оба .NET fixture. Он **не** выполняет клики и не доказывает GUI-действия в интерактивной пользовательской сессии. Его результат проверяй отдельно от основного workflow `gates` и от локального `python -B bin/hs.py gates`.
+
 ## Шаг 2. Проверить локальный Herness без установки альтернатив
 
 Сначала проверь только то, что уже есть:
