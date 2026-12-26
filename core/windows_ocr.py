@@ -13,11 +13,20 @@ import os
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 from typing import Any
 
 
 def _tesseract_exe() -> str | None:
-    return shutil.which("tesseract")
+    exe = shutil.which("tesseract")
+    if exe:
+        return exe
+    # Common install locations
+    for candidate in [r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+                      r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"]:
+        if Path(candidate).is_file():
+            return candidate
+    return None
 
 
 def _parse_tsv(tsv: str) -> list[dict[str, Any]]:
