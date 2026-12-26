@@ -2,6 +2,7 @@
 param(
     [switch]$RunUiaProbes,
     [switch]$BuildFixtures,
+    [switch]$CaptureOcrFixtures,
     [switch]$RunFullGates,
     [string]$OutputRoot = "runs/computer-control"
 )
@@ -148,7 +149,25 @@ else {
     Add-StepResult -Name "fixture-builds" -Status "N/A" -ExitCode 0 -LogPath "" -Note "Pass -BuildFixtures on Windows with .NET 10 SDK."
 }
 
-# 7. Full repository gate is a distinct, explicit final-stage action.
+# 7. Optional screenshots from exact allowlisted fixtures only. No focus or input.
+if ($CaptureOcrFixtures) {
+    $ocrDir = Join-Path $outDir "ocr-fixtures"
+    Invoke-BenchStep -Name "capture-wpf-ocr-fixture" -Executable "python" -Arguments @(
+        "-B", "tools/computer_control_capture_fixture.py",
+        "--title", "Herness Computer Control Fixture",
+        "--out", (Join-Path $ocrDir "wpf.png")
+    ) -Required
+    Invoke-BenchStep -Name "capture-winforms-ocr-fixture" -Executable "python" -Arguments @(
+        "-B", "tools/computer_control_capture_fixture.py",
+        "--title", "Herness Computer Control WinForms Fixture",
+        "--out", (Join-Path $ocrDir "winforms.png")
+    ) -Required
+}
+else {
+    Add-StepResult -Name "ocr-fixture-screenshots" -Status "N/A" -ExitCode 0 -LogPath "" -Note "Install Pillow and run both fixture windows, then pass -CaptureOcrFixtures."
+}
+
+# 8. Full repository gate is a distinct, explicit final-stage action.
 if ($RunFullGates) {
     Invoke-BenchStep -Name "repository-full-gates" -Executable "python" -Arguments @("-B", "bin/hs.py", "gates") -Required
 }
