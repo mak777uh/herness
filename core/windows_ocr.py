@@ -1,23 +1,99 @@
-"""OCR backend (best-effort): Tesseract if available, otherwise unavailable.
+"""OCR backend (best-effort): Tesseract TSV with image-relative text bounds.
 
-Windows built-in OCR (WinRT) requires async interop that is not reliably
-available in this environment; instead we use Tesseract when installed and
-return [] otherwise (honest PARTIAL).  No network, no writes beyond temp.
+When Tesseract is unavailable, or OCR cannot complete, the backend returns an
+empty list (honest partial/unavailable result). Rectangles are relative to the
+PNG passed to :func:`ocr_png`; callers must translate them to screen coordinates
+using the screenshot's client-area origin and DPI transform.
 """
 from __future__ import annotations
 
-import json
+import csv
+import io
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
-from pathlib import Path
 from typing import Any
 
 
 def _tesseract_exe() -> str | None:
     return shutil.which("tesseract")
+
+
+def _parse_tsv(tsv: str) -> list[dict[str, Any]]:
+    """Convert Tesseract word-level TSV rows into line-level boxes.
+
+    Keeping line-level records preserves the existing ``text``/``rect`` API,
+    while unioning word rectangles gives downstream hit-testing useful geometry.
+    """
+    if not tsv.strip():
+        return []
+
+    grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    try:
+        reader = csv.DictReader(io.StringIO(tsv), delimiter="\\t")
+        required = {
+            "level", "page_num", "block_num", "par_num", "line_num",
+            "left", "top", "width", "height", "conf", "text",
+        }
+        if not required.issubset(set(reader.fieldnames or [])):
+            return []
+
+        for row in reader:
+            if row.get("level") != "5":
+                continue
+            text = (row.get("text") or "").strip()
+            if not text:
+                continue
+            try:
+                x = int(row["left"])
+                y = int(row["top"])
+                width = int(row["width"])
+                height = int(row["height"])
+                confidence = float(row["conf"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if width <= 0 or height <= 0:
+                continue
+
+            key = (row["page_num"], row["block_num"], row["par_num"], row["line_num"])
+            item = grouped.get(key)
+            if item is None:
+                grouped[key] = {
+                    "words": [text],
+                    "left": x,
+                    "top": y,
+                    "right": x + width,
+                    "bottom": y + height,
+                    "confidences": [confidence] if confidence >= 0 else [],
+                }
+            else:
+                item["words"].append(text)
+                item["left"] = min(item["left"], x)
+                item["top"] = min(item["top"], y)
+                item["right"] = max(item["right"], x + width)
+                item["bottom"] = max(item["bottom"], y + height)
+                if confidence >= 0:
+                    item["confidences"].append(confidence)
+    except (csv.Error, UnicodeError, TypeError):
+        return []
+
+    output: list[dict[str, Any]] = []
+    for item in grouped.values():
+        record: dict[str, Any] = {
+            "text": " ".join(item["words"]),
+            "rect": [
+                item["left"],
+                item["top"],
+                item["right"] - item["left"],
+                item["bottom"] - item["top"],
+            ],
+        }
+        confidences = item["confidences"]
+        if confidences:
+            record["confidence"] = round(sum(confidences) / len(confidences), 1)
+        output.append(record)
+    return output
 
 
 def ocr_png(png_bytes: bytes, lang: str = "eng") -> list[dict[str, Any]]:
@@ -30,15 +106,14 @@ def ocr_png(png_bytes: bytes, lang: str = "eng") -> list[dict[str, Any]]:
             path = f.name
         try:
             proc = subprocess.run(
-                [exe, path, "stdout", "--psm", "3", "-l", lang],
-                capture_output=True, text=True, timeout=30,
+                [exe, path, "stdout", "tsv", "--psm", "6", "-l", lang],
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
-            out: list[dict[str, Any]] = []
-            for line in (proc.stdout or "").splitlines():
-                line = line.strip()
-                if line:
-                    out.append({"text": line, "rect": [0, 0, 0, 0]})
-            return out
+            if proc.returncode != 0:
+                return []
+            return _parse_tsv(proc.stdout or "")
         finally:
             try:
                 os.unlink(path)
