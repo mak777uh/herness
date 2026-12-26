@@ -243,10 +243,11 @@ npm --version
 winget show --id OpenJS.NodeJS.LTS --exact
 ```
 
-На дату подготовки плана текущий 26.x LTS — 26.15.0 (пакет WinGet `OpenJS.NodeJS.LTS`). Он удовлетворяет требованию WinCore `>=26.0.0`. Установка, если подходящей версии нет:
+На дату подготовки плана текущий 26.x LTS — 26.15.0 (пакет WinGet `OpenJS.NodeJS.LTS`). Он удовлетворяет требованию WinCore `>=26.0.0`. Установка фиксированной версии, если её нет:
 
 ```powershell
-winget install --id OpenJS.NodeJS.LTS --exact
+winget show --id OpenJS.NodeJS.LTS --exact --source winget
+winget install --id OpenJS.NodeJS.LTS --exact --version 26.15.0 --source winget
 ```
 
 После установки закрой и открой PowerShell, затем проверь `node --version` и `npm --version` ещё раз. Не смешивай несколько глобальных Node/PATH без фиксации, какой executable реально запущен.
@@ -360,8 +361,8 @@ py -3.13 -m venv "$Bench\python-beta\venv"
 Если .NET 10 SDK отсутствует:
 
 ```powershell
-winget show --id Microsoft.DotNet.SDK.10 --exact
-winget install --id Microsoft.DotNet.SDK.10 --exact
+winget show --id Microsoft.DotNet.SDK.10 --exact --source winget
+winget install --id Microsoft.DotNet.SDK.10 --exact --version 10.0.400 --source winget
 dotnet --list-sdks
 ```
 
@@ -418,7 +419,20 @@ tesseract --version
 tesseract --list-langs
 ```
 
-Убедись, что есть языки `eng` и `rus`. Запусти OCR на локальном тестовом PNG:
+Убедись, что есть языки `eng` и `rus`. Если `rus` отсутствует, скачай официальный fast-модельный файл из `tesseract-ocr/tessdata_fast` в установленную папку `tessdata`. Для типовой установки в Program Files:
+
+```powershell
+$tessExe = (Get-Command tesseract).Source
+$tessDir = Join-Path (Split-Path $tessExe) "tessdata"
+$rusUrl = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/rus.traineddata"
+Invoke-WebRequest -Uri $rusUrl -OutFile (Join-Path $tessDir "rus.traineddata")
+Get-FileHash (Join-Path $tessDir "rus.traineddata") -Algorithm SHA256
+tesseract --list-langs
+```
+
+Сохрани URL, SHA-256, версию движка и список языков в evidence. Для переносимой отдельной папки используй параметр `--tessdata-dir`, не меняй системные файлы и не добавляй language data в Git.
+
+Запусти OCR на локальном тестовом PNG:
 - английские подписи;
 - русские подписи;
 - мелкий шрифт;
@@ -1001,7 +1015,10 @@ NEXT_STEP:
 - pywinauto releases: https://github.com/pywinauto/pywinauto/releases
 - FlaUI changelog: https://github.com/FlaUI/FlaUI/blob/main/CHANGELOG.md
 - Accessibility Insights: https://accessibilityinsights.io/
+- .NET 10 SDK installation: https://learn.microsoft.com/dotnet/core/install/windows
 - Tesseract TSV usage: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html
+- Tesseract official language data: https://tesseract-ocr.github.io/tessdoc/Data-Files.html
+- Tesseract fast language models: https://github.com/tesseract-ocr/tessdata_fast
 - MCP stdio framing: https://modelcontextprotocol.org/specification/2026-07-28/basic/transports/stdio
 - Raw Input: https://learn.microsoft.com/en-us/windows/win32/inputdev/about-raw-input
 - Virtual HID Framework: https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/virtual-hid-framework--vhf-
