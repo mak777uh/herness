@@ -178,15 +178,6 @@ def _tools(enable_input: bool) -> list[dict]:
             }, "required": ["prev", "cur"], "additionalProperties": False},
         },
         {
-            "name": "snap_window",
-            "description": "Snap a window to a side of the screen (left/right/top/bottom/maximize/minimize/restore). No focus change.",
-            "inputSchema": {"type": "object", "properties": {
-                "hwnd": {"type": "integer", "default": 0},
-                "title_contains": {"type": "string"},
-                "side": {"type": "string", "enum": ["left", "right", "top", "bottom", "maximize", "minimize", "restore"], "default": "right"},
-            }, "additionalProperties": False},
-        },
-        {
             "name": "hd_run",
             "description": "Run a script on the hidden desktop (WinSta0\\\\herness). Returns stdout/stderr/exit_code.",
             "inputSchema": {"type": "object", "properties": {
@@ -401,10 +392,6 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
             prev = prev.get("snapshot") if isinstance(prev, dict) and "snapshot" in prev else prev
             cur = cur.get("snapshot") if isinstance(cur, dict) and "snapshot" in cur else cur
             res = cc.diff_snapshots(prev, cur)
-            return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
-        if name == "snap_window":
-            hwnd = _resolve_hwnd(args)
-            res = cc.snap_window(hwnd, side=str(args.get("side", "right")))
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
         if name == "hd_run":
             res = cc.hd_run(str(args["script"]), args=args.get("args"), timeout_ms=int(args.get("timeout_ms", 30000)))

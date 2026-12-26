@@ -136,9 +136,6 @@ Input-gated: `--enable-input` + env `HERNESS_COMPUTER_CONTROL_INPUT=1` + `confir
 ### 5.3. Вторая мышь и клавиатура
 Есть ли возможность создать виртуальную вторую мышь и клавиатуру (Raw Input / multiple HID devices), чтобы агент мог работать параллельно с пользователем, не перехватывая его устройства?
 
-### 5.4. Разделение экрана
-Как реализовать разделение экрана Windows пополам (одна половина — пользователь, другая — агент), чтобы агент мог экспериментировать, а пользователь продолжать работу? Windows Snap (Win+←/→) работает, но как сделать это программно и надёжно?
-
 ### 5.5. Надёжный ввод в UWP
 Как обойти ограничение SetForegroundWindow/PostMessage для UWP-приложений? Есть ли альтернативные API (UI Automation InvokePattern, SendInput с форграундом, accessibility events)?
 
@@ -194,7 +191,7 @@ tests/test_msaa_perception.py       — 3 теста
 4. Визуальный feedback для агента (модель с vision или OCR-текст).
 5. Надёжный ввод в UWP (helper-процесс, AllowSetForegroundWindow).
 6. Вторая мышь/клавиатура (Raw Input).
-7. Разделение экрана (Windows Snap + программный вызов).
+
 8. Кэш/дельта-стриминг в MCP (stateful сессии).
 
 ---

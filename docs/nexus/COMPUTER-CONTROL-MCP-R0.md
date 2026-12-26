@@ -53,10 +53,5 @@ set HERNESS_COMPUTER_CONTROL_INPUT=1
 - Результаты (скриншоты, файлы) сохраняются в evidence-папку.
 - Полный цикл протестирован: Notepad → type → screenshot (12710 байт) → PASS.
 
-### Разделение экрана (snap_window)
-- `snap_window(hwnd, side)` — SetWindowPos, без изменения фокуса.
-- side: left | right | top | bottom | maximize | minimize | restore.
-- Протестировано: cmd window → правая половина (rect [768, 0, 768, 864]).
-
-### MCP-инструменты (всего 20)
-Добавлены: `snap_window`, `hd_run`, `hd_screenshot` (в дополнение к 17 базовым).
+### MCP-инструменты (всего 19)
+Добавлены: `hd_run`, `hd_screenshot` (в дополнение к 17 базовым).
