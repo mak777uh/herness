@@ -19,7 +19,7 @@ public sealed class OpaqueDrawingSurface : FrameworkElement
         drawingContext.DrawRectangle(Background, null, new Rect(0, 0, ActualWidth, ActualHeight));
         var dpi = VisualTreeHelper.GetDpi(this);
         var text = new FormattedText(
-            "OCR-ONLY REGION 42",
+            "OCR-ONLY REGION 42\\nРУССКИЙ ТЕКСТ 42",
             CultureInfo.InvariantCulture,
             FlowDirection.LeftToRight,
             new Typeface("Segoe UI"),
