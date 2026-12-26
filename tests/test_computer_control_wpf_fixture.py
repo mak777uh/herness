@@ -37,6 +37,15 @@ class WpfFixtureSourceTests(unittest.TestCase):
         self.assertIn("PasswordInput.Password", code)
         self.assertIn("must never be returned or logged", readme)
 
+    def test_owner_drawn_surface_is_a_nonsemantic_ocr_target(self):
+        xaml = (FIXTURE / "MainWindow.xaml").read_text(encoding="utf-8")
+        code = (FIXTURE / "OpaqueDrawingSurface.cs").read_text(encoding="utf-8")
+        readme = (FIXTURE / "README.md").read_text(encoding="utf-8")
+        self.assertIn("<local:OpaqueDrawingSurface", xaml)
+        self.assertIn("OCR-ONLY REGION 42", code)
+        self.assertNotIn("OnCreateAutomationPeer", code)
+        self.assertIn("no custom AutomationPeer", readme)
+
     def test_action_postconditions_are_deterministic(self):
         code = (FIXTURE / "MainWindow.xaml.cs").read_text(encoding="utf-8")
         self.assertIn('StatusText.Text = "SAVED"', code)
