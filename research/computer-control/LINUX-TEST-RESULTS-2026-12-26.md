@@ -71,7 +71,7 @@ The current `ax_to_nodes` conversion retains role/name/state and a backend node 
 
 ### P1 — CDP endpoint local-only boundary is now enforced
 
-The baseline facade defaulted to loopback but accepted a caller-supplied host and port. The research branch now rejects non-loopback hosts for HTTP discovery and WebSocket connections, resolves `localhost` once and connects to the resulting numeric loopback address (so it is not resolved a second time at connect), rejects malformed WebSocket URLs with credentials, and disables HTTP redirects so a local debug endpoint cannot redirect the client to a remote host. This deliberately does not support remote CDP; that would require a separately designed capability and threat model.
+The baseline facade defaulted to loopback but accepted a caller-supplied host and port. The research branch now rejects non-loopback hosts for HTTP discovery and WebSocket connections, resolves `localhost` once and connects to the resulting numeric loopback address (so it is not resolved a second time at connect), disables system HTTP proxies for local discovery, rejects malformed WebSocket URLs with credentials, and disables HTTP redirects so a local debug endpoint cannot redirect the client to a remote host. This deliberately does not support remote CDP; that would require a separately designed capability and threat model.
 
 ### P1 — MCP stdio framing default needs a compatibility review
 
@@ -113,7 +113,7 @@ These sources and static contracts were inspected through GitHub. They were **no
 | `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation and OCR language |
 | `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; expose OCR language; remove dead perception code; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
 | `core/cdp_perception.py` | Restrict HTTP and WebSocket CDP endpoints to loopback; reject redirects |
-| `tests/test_cdp_perception_security.py` | Add seven local-only CDP boundary tests, including localhost DNS-rebinding and numeric-IP pinning |
+| `tests/test_cdp_perception_security.py` | Add eight local-only CDP boundary tests, including localhost DNS-rebinding, numeric-IP pinning and proxy bypass |
 | `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
 
 The test manifest on the branch now includes 163 Python suites (up from 155 on main at audit start), including OCR, computer-control MCP, focus/confirmation, CDP local-boundary, Windows-probe, WPF fixture, WinForms fixture and runner-contract suites. Branch: `research/computer-control-audit-r1-20261226`.
