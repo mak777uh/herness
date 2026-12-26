@@ -35,4 +35,4 @@ Only on this fixture:
 3. Click Clear and verify input becomes empty and status becomes `CLEARED`.
 4. Click Reset and verify status becomes `READY`.
 
-The application performs no network requests and writes no files. The custom-rendered region is a deliberately owner-drawn `FrameworkElement` without a custom AutomationPeer. Verify on Windows that UIA does not expose the drawn label as semantic text; OCR should detect `OCR-ONLY REGION 42` with a bounding box. This is a bounded negative-control fixture, not a full GPU/canvas benchmark.
+The application performs no network requests and writes no files. The custom-rendered region is a deliberately owner-drawn `FrameworkElement` without a custom AutomationPeer. Verify on Windows that UIA does not expose the drawn label as semantic text; OCR should detect both `OCR-ONLY REGION 42` and `РУССКИЙ ТЕКСТ 42` with separate line boxes. This is a bounded negative-control fixture, not a full GPU/canvas benchmark.
