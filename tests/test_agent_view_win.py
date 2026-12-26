@@ -35,6 +35,14 @@ def temp_window(hwnd=4242, pid=777):
 
 
 class MappingTests(unittest.TestCase):
+    def test_uia_com_guids_match_microsoft_windows_sdk(self):
+        clsid = win.CLSID_CUIAutomation
+        self.assertEqual((clsid.Data1, clsid.Data2, clsid.Data3), (0xFF48DBA4, 0x60EF, 0x4201))
+        self.assertEqual(bytes(clsid.Data4), bytes.fromhex("AA8754103EEF594E"))
+        iid = win.IID_IUIAutomation
+        self.assertEqual((iid.Data1, iid.Data2, iid.Data3), (0x30CBE57D, 0xD9D0, 0x452A))
+        self.assertEqual(bytes(iid.Data4), bytes.fromhex("AB137AC5AC4825EE"))
+
     def test_control_type_mapping(self):
         self.assertEqual(win.normalise_control_kind(50000), "window")
         self.assertEqual(win.normalise_control_kind(50031), "button")
