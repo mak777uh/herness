@@ -56,6 +56,13 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("WinFormsFixture.csproj", workflow)
         self.assertIn("computer-control-windows-preflight", workflow)
 
+    def test_ci_compiles_only_changed_python_files(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("python -B -m py_compile", workflow)
+        self.assertNotIn("compileall -q core bin tests tools", workflow)
+        self.assertIn("core/cdp_perception.py", workflow)
+        self.assertIn("tests/test_computer_control_bench_runner.py", workflow)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
