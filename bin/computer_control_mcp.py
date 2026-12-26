@@ -178,6 +178,32 @@ def _tools(enable_input: bool) -> list[dict]:
             }, "required": ["prev", "cur"], "additionalProperties": False},
         },
         {
+            "name": "snap_window",
+            "description": "Snap a window to a side of the screen (left/right/top/bottom/maximize/minimize/restore). No focus change.",
+            "inputSchema": {"type": "object", "properties": {
+                "hwnd": {"type": "integer", "default": 0},
+                "title_contains": {"type": "string"},
+                "side": {"type": "string", "enum": ["left", "right", "top", "bottom", "maximize", "minimize", "restore"], "default": "right"},
+            }, "additionalProperties": False},
+        },
+        {
+            "name": "hd_run",
+            "description": "Run a script on the hidden desktop (WinSta0\\\\herness). Returns stdout/stderr/exit_code.",
+            "inputSchema": {"type": "object", "properties": {
+                "script": {"type": "string"},
+                "args": {"type": "array", "items": {"type": "string"}},
+                "timeout_ms": {"type": "integer", "default": 30000},
+            }, "required": ["script"], "additionalProperties": False},
+        },
+        {
+            "name": "hd_screenshot",
+            "description": "Screenshot a window (works on hidden desktop too).",
+            "inputSchema": {"type": "object", "properties": {
+                "hwnd": {"type": "integer", "default": 0},
+                "title_contains": {"type": "string"},
+            }, "additionalProperties": False},
+        },
+        {
             "name": "msaa_read",
             "description": "Read MSAA (IAccessible) nodes of a window (legacy apps).",
             "inputSchema": {"type": "object", "properties": {
@@ -376,6 +402,23 @@ def _call_tool(name: str, args: dict, enable_input: bool) -> dict:
             cur = cur.get("snapshot") if isinstance(cur, dict) and "snapshot" in cur else cur
             res = cc.diff_snapshots(prev, cur)
             return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
+        if name == "snap_window":
+            hwnd = _resolve_hwnd(args)
+            res = cc.snap_window(hwnd, side=str(args.get("side", "right")))
+            return {"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]}
+        if name == "hd_run":
+            res = cc.hd_run(str(args["script"]), args=args.get("args"), timeout_ms=int(args.get("timeout_ms", 30000)))
+            return {"content": [{"type": "text", "text": json.dumps({"exit_code": res.get("exit_code"),
+                                                                   "stdout_tail": (res.get("stdout") or "")[-500:],
+                                                                   "stderr_tail": (res.get("stderr") or "")[-300:]}, ensure_ascii=False)}],
+                    "structuredContent": res}
+        if name == "hd_screenshot":
+            hwnd = _resolve_hwnd(args)
+            data = cc.screenshot_png(hwnd)
+            if not data:
+                return {"isError": True, "content": [{"type": "text", "text": json.dumps({"error": "SCREENSHOT_FAILED"})}]}
+            b64 = base64.b64encode(data).decode("ascii")
+            return {"content": [{"type": "image", "data": b64, "mimeType": "image/png"}]}
         if name == "msaa_read":
             from core import msaa_perception as ms
             hwnd = _resolve_hwnd(args)

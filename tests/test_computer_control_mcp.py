@@ -136,6 +136,26 @@ class DispatchTests(unittest.TestCase):
         finally:
             os.environ.pop(cc.INPUT_ENV, None)
 
+    def test_snap_window_dispatch(self):
+        orig = cc.snap_window
+        cc.snap_window = lambda hwnd, side="right": {"snapped": True, "side": side, "rect": [0, 0, 100, 100]}
+        try:
+            res = mcp._call_tool("snap_window", {"hwnd": 42, "side": "left"}, False)
+            self.assertFalse(res.get("isError"))
+            self.assertIn('"snapped": true', res["content"][0]["text"])
+        finally:
+            cc.snap_window = orig
+
+    def test_hd_run_dispatch(self):
+        orig = cc.hd_run
+        cc.hd_run = lambda script, args=None, timeout_ms=30000: {"exit_code": 0, "stdout": "ok", "stderr": "", "duration_ms": 1.0}
+        try:
+            res = mcp._call_tool("hd_run", {"script": "test.py"}, False)
+            self.assertFalse(res.get("isError"))
+            self.assertIn('"exit_code": 0', res["content"][0]["text"])
+        finally:
+            cc.hd_run = orig
+
     def test_query_dispatch(self):
         view = {"view": {"entities": [{"eid": "e1", "kind": "button", "name": "Save",
                                        "name_norm": "save", "rect": [0, 0, 10, 10],

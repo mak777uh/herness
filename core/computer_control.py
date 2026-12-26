@@ -27,6 +27,7 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 CODES = ("NOT_WINDOWS", "WINDOW_NOT_FOUND", "UIA_UNAVAILABLE", "TIMEOUT_PROVIDER",
@@ -728,3 +729,73 @@ def perceive(hwnd: int = 0, *, seq: int = 1, timeout_ms: int = 5000, detail: str
             result["ocr"] = []
             result["ocr_available"] = False
     return result
+
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def snap_window(hwnd: int, side: str = "right") -> dict[str, Any]:
+    """Snap a window to a side of the screen via SetWindowPos (no focus change).
+
+    side: left | right | top | bottom | maximize | restore | minimize
+    """
+    if not _is_windows():
+        raise ComputerControlError("NOT_WINDOWS", "snap_window requires Windows")
+    try:
+        u32 = ctypes.windll.user32
+        if not u32.IsWindow(int(hwnd)):
+            raise ComputerControlError("WINDOW_NOT_FOUND", "hwnd not a window", hwnd=hwnd)
+        sw = u32.GetSystemMetrics(0)
+        sh = u32.GetSystemMetrics(1)
+        SWP_NOZORDER = 0x0004
+        SWP_NOACTIVATE = 0x0010
+        SWP_SHOWWINDOW = 0x0040
+        if side == "left":
+            x, y, w, h = 0, 0, sw // 2, sh
+        elif side == "right":
+            x, y, w, h = sw // 2, 0, sw // 2, sh
+        elif side == "top":
+            x, y, w, h = 0, 0, sw, sh // 2
+        elif side == "bottom":
+            x, y, w, h = 0, sh // 2, sw, sh // 2
+        elif side == "maximize":
+            u32.ShowWindow(int(hwnd), 3)
+            time.sleep(0.2)
+            return {"snapped": True, "side": "maximize"}
+        elif side == "minimize":
+            u32.ShowWindow(int(hwnd), 6)
+            time.sleep(0.2)
+            return {"snapped": True, "side": "minimize"}
+        elif side == "restore":
+            u32.ShowWindow(int(hwnd), 9)
+            time.sleep(0.2)
+            return {"snapped": True, "side": "restore"}
+        else:
+            raise ComputerControlError("SCHEMA_INVALID", f"unknown side: {side}")
+        ok = u32.SetWindowPos(int(hwnd), 0, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW)
+        time.sleep(0.2)
+        return {"snapped": bool(ok), "side": side, "rect": [x, y, w, h]}
+    except ComputerControlError:
+        raise
+    except Exception as exc:
+        raise ComputerControlError("INPUT_FAILED", f"snap_window failed: {type(exc).__name__}: {exc}")
+
+
+def hd_run(script_path: str, args: list[str] | None = None, timeout_ms: int = 30000) -> dict[str, Any]:
+    """Run a script on the hidden desktop (WinSta0\\herness). Returns stdout/stderr/exit_code."""
+    if not _is_windows():
+        raise ComputerControlError("NOT_WINDOWS", "hd_run requires Windows")
+    args = args or []
+    launcher = REPO / "lab" / "demo" / "hd_launch.py"
+    if not launcher.is_file():
+        raise ComputerControlError("NOT_IMPLEMENTED", f"hd_launch.py not found: {launcher}")
+    cmd = [sys.executable, "-B", str(launcher), str(script_path)] + [str(a) for a in args]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_ms / 1000.0,
+                             cwd=str(REPO))
+        return {"stdout": proc.stdout, "stderr": proc.stderr,
+                "exit_code": proc.returncode, "duration_ms": 0}
+    except subprocess.TimeoutExpired:
+        return {"stdout": "", "stderr": f"timeout after {timeout_ms} ms", "exit_code": -1}
+    except Exception as exc:
+        raise ComputerControlError("INPUT_FAILED", f"hd_run failed: {type(exc).__name__}: {exc}")
