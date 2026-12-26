@@ -88,12 +88,13 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 ### Additional test infrastructure added after the initial Linux experiments
 
 - `tools/computer_control_windows_probe.py`: read-only Windows probe for CUIAutomation COM activation, interactive input desktop, monitor geometry/DPI and installed tool versions. It does not record window titles or usernames and does not send input.
-- `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds and optional full gate into one evidence directory. It does not install packages or send input.
+- `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds and optional full gate into one evidence directory. It distinguishes UIA-unavailable as PARTIAL, blocks UIA probes without an interactive desktop, does not record the repository's absolute path, and does not install packages or send input.
+- `.github/workflows/computer-control-bench.yml`: separate PR CI with portable Python tests and a Windows runner that executes the focused suite, the read-only Windows probe, and .NET 10 builds of both fixtures. This is a build/preflight job, not an interactive desktop action benchmark.
 - `fixtures/computer-control/WpfFixture/`: deterministic .NET 10 WPF fixture with stable AutomationIds, password sentinel, DataGrid, known Save/Clear/Reset postconditions and owner-drawn region.
 - `fixtures/computer-control/WinFormsFixture/`: deterministic .NET 10 WinForms fixture with classic controls, password masking, DataGridView, known postconditions and mounted owner-drawn OCR panel.
 - Static contract tests were added for both fixtures and for the bench runner. They are registered in `tests/test-manifest.json`.
 
-These sources and static contracts were inspected through GitHub. They were **not** compiled or executed on Windows in this environment. No Windows UIA, SendInput, real OCR-on-screen, Appium, UIAutomationMcp or FlaUI result is claimed.
+These sources and static contracts were inspected through GitHub. They were **not** compiled or executed on Windows in this environment. The dedicated Windows PR job has been added; its actual run result must still be inspected before treating any Windows build as verified. No Windows UIA, SendInput, real OCR-on-screen, Appium, UIAutomationMcp or FlaUI result is claimed.
 
 ## 5. Changes already pushed to the research branch
 
@@ -108,7 +109,7 @@ These sources and static contracts were inspected through GitHub. They were **no
 | `tests/test_computer_control_windows_probe.py` | Add four probe-contract tests
 | `tests/test_computer_control_wpf_fixture.py` | Add five static WPF fixture tests
 | `tests/test_computer_control_winforms_fixture.py` | Add five static WinForms fixture tests
-| `tests/test_computer_control_bench_runner.py` | Add five static runner safety tests |
+| `tests/test_computer_control_bench_runner.py` | Add nine static runner/CI safety tests |
 | `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
 | `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation and OCR language |
 | `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; expose OCR language; remove dead perception code; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
