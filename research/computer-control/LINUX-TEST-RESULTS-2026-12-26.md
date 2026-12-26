@@ -133,7 +133,30 @@ Observed independent blockers include:
 
 These failures are not evidence that the new OCR/security changes failed; they also mean the current CI baseline cannot be described as green. The branch must be run through CI and its own test results inspected before any merge.
 
-## 7. Immediate implementation order
+## 7. GitHub CI evidence obtained after the initial audit
+
+### Earlier successful Windows runner snapshot
+
+GitHub Actions run **51930593883** (commit `e8a4fdf0d72ff6a33624723f7a8a954156c5ef8f`) completed the dedicated Windows job successfully:
+- focused computer-control Python suite passed;
+- read-only host probe completed;
+- WPF fixture restore/build succeeded;
+- WinForms fixture restore/build succeeded;
+- the Windows preflight artifact was uploaded and inspected.
+
+The artifact shows this was GitHub-hosted **Windows Server 2025**, build `10.0.26100`, AMD64, Python 3.13.17 64-bit, no RDP, input desktop open, one virtual 1024×768 display at 96 DPI. CUIAutomation COM initialization and activation both returned `0x00000000`; `available=true`. The runner had Node 22.24.0, npm 10.9.9 and .NET SDK 11.0.101. Appium, UIAutomationMcp, Tesseract, pywinauto, MCP and Pillow were absent.
+
+This is strong evidence that the CUIAutomation class can activate on a current hosted Windows image and that the two earlier fixture sources built. It is **not** evidence about the user's Windows 11 PC, non-standard display scaling, real desktop interaction, or any of the uninstalled alternative tools. Later commits added bilingual owner-drawn labels, the fixture-only screenshot helper and the UIA temp-capture step; those later changes are being rechecked by the current PR run.
+
+### Latest PR portable suite
+
+For the current PR head at the time of this update, the dedicated Linux portable job completed with `success`: changed-file Python syntax check, all focused computer-control unit tests, manifest JSON and focused registration check passed. The Windows job for the same head had reached its focused Python test step and was still running when this section was written; check the current GitHub Actions run before treating the latest Windows build/UIA smoke as complete.
+
+### Main repository gate
+
+The main `gates` workflow remains an independent hard gate. Previous baseline runs (before this research branch) already failed in test-manifest coverage, Lean proofs/negative gates, claims artifact hashes and Linux namespace residual tests. A successful focused computer-control workflow does not make the overall repository gate green, and it does not authorize merging while `AGENTS.md` still reports blockers.
+
+## 8. Immediate implementation order
 
 1. Keep the consent fix and OCR geometry patch.
 2. Add a Windows-only executable probe that reports OS/build, session state, COM activation HRESULT, UIA root/child counts, Tesseract availability and OCR sample results without sending input.
@@ -144,7 +167,7 @@ These failures are not evidence that the new OCR/security changes failed; they a
 7. Add a resolver/action/verify contract, with explicit target freshness and per-action consent.
 8. Only after read-only coverage is stable, test input actions on a disposable Windows VM or dedicated test account.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 
 A backend is not "supported" because it returns a non-empty tree. For every fixture, measure:
 - semantic element count and useful-name coverage;
