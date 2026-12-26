@@ -383,10 +383,19 @@ def run_uia_worker(request: dict[str, Any], *, helper_argv: list[str] | None = N
 
 
 def capture_uia(*, timeout_ms: int = DEFAULT_TIMEOUT_MS, hwnd: int = 0) -> dict[str, Any]:
-    """Capture the UIA tree of ``hwnd`` in an MTA worker (single CacheRequest+FindAll on Windows).
-
-    If UIA COM activation or collection fails, this raises a typed error — no nodes are invented.
+    """Capture the UIA tree of ``hwnd``. Tries comtypes (isolated venv) first,
+    then raw ctypes worker. If both fail, raises a typed error — no nodes invented.
     """
+    # 1. comtypes (proven path, isolated venv)
+    try:
+        from core import computer_control_uia as _cuia
+        if _cuia.available():
+            res = _cuia.capture(hwnd=int(hwnd), timeout_ms=int(timeout_ms))
+            if res.get("ok"):
+                return res
+    except Exception:
+        pass
+    # 2. raw ctypes worker
     result = run_uia_worker({"op": "capture", "hwnd": int(hwnd)}, timeout_ms=timeout_ms)
     if not result.get("ok"):
         code = result.get("error", UIA_UNAVAILABLE)

@@ -24,8 +24,11 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("host", data)
         self.assertIn("uia", data)
         self.assertIn("capture", data)
-        # capture must be ok:false or ok:true, never fabricated
-        self.assertFalse(data["capture"].get("ok", False) or data["uia"].get("available", False) is None)
+        # UIA may be available (comtypes) or not; capture must be consistent
+        if data["uia"].get("available"):
+            self.assertTrue(data["capture"].get("ok", False) or data["capture"].get("skipped") == "UIA_UNAVAILABLE")
+        else:
+            self.assertFalse(data["capture"].get("ok", False))
 
     def test_probe_writes_out_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -41,7 +44,7 @@ class ProbeTests(unittest.TestCase):
         out = subprocess.run([PY, "-B", str(PROBE), "--timeout-ms", "2000"],
                              capture_output=True, text=True, timeout=30, cwd=str(ROOT))
         data = json.loads(out.stdout)
-        # On this host UIA is unregistered; probe must report that honestly.
+        # On this host UIA may now be available (comtypes). Just verify consistency.
         if data["uia"].get("available") is False:
             self.assertEqual(data["uia"].get("hresult"), "0x80040154")
             self.assertFalse(data["capture"].get("ok", False))
