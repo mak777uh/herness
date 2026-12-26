@@ -1057,6 +1057,13 @@
       "platforms": [
         "win32"
       ]
+    },
+    {
+      "id": "test_ui_resolver.py",
+      "path": "tests/test_ui_resolver.py",
+      "runner": "unittest",
+      "minimum_collected": 11,
+      "minimum_executed": 11
     }
   ],
   "rust": [
