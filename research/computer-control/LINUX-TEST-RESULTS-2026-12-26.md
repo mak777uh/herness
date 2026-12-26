@@ -48,11 +48,11 @@ Before the patch, `click_element(view, eid, confirm=False)` called the lower-lev
 
 The same review found that `NODE_NOT_FOUND` was emitted by element resolution but was not in the stable error-code allowlist. It was being collapsed into `SCHEMA_INVALID`. The branch adds `NODE_NOT_FOUND` to the code list.
 
-Regression tests were added for false confirmation, true confirmation reaching the platform check, and missing bounds. They are registered in the test manifest. The test file is committed, but the complete repository test command was not run from a local checkout in this environment.
+Regression tests were added for false confirmation, true confirmation reaching the platform check, and missing bounds. They are registered in the test manifest. The regression test files are committed and registered. The OCR suite was executed locally (5/5); the new Windows-independent focus/CDP test files were not executed from the branch because this environment has no full repository checkout and the Git CLI cannot resolve GitHub.
 
-### P1 — focus changes are not currently owner-confirmed
+### P1 — focus changes are now owner-confirmed
 
-`focus_window` changes the foreground window but is not gated by the same input consent contract as click/type/key/drag/scroll. Window focus is a user-visible desktop mutation. It should have a distinct, explicit permission or lease, and report whether the requested HWND actually became foreground.
+The baseline `focus_window` changed the foreground window without the input consent contract. The research branch now requires both the global input flag and `confirm=True`, passes the confirmation through MCP, and checks whether the requested HWND actually became foreground. A mismatch returns the typed `FOCUS_NOT_CONFIRMED` error instead of an optimistic success. This is intentionally a compatibility change for clients that previously called focus without explicit approval.
 
 ### P1 — success is not the same as effect verification
 
@@ -67,9 +67,9 @@ Several SendInput paths do not consistently check the API's returned number of a
 
 The current `ax_to_nodes` conversion retains role/name/state and a backend node identifier, but sets `bounds=None`, emits no actions, and omits the parent/child relation. This is useful for semantic discovery, but cannot support safe coordinate-based `click_element`. A follow-on should correlate AX nodes to DOM backend node IDs, request DOM box geometry, and then use an explicit CDP action or the normal gated input path. Never silently treat a missing rectangle as a valid target.
 
-### P1 — CDP endpoint needs a strict local security boundary
+### P1 — CDP endpoint local-only boundary is now enforced
 
-The facade defaults to loopback, but the MCP schema exposes a caller-supplied host and port. The implementation should enforce loopback by default and treat any remote endpoint as a separate explicit capability. The WebSocket URL received from the browser should also be validated before connecting. A debugging endpoint is a powerful local control surface; it must not become an accidental arbitrary-network client.
+The baseline facade defaulted to loopback but accepted a caller-supplied host and port. The research branch now rejects non-loopback hosts for HTTP discovery and WebSocket connections, rejects malformed WebSocket URLs with credentials, and disables HTTP redirects so a local debug endpoint cannot redirect the client to a remote host. This deliberately does not support remote CDP; that would require a separately designed capability and threat model.
 
 ### P1 — MCP stdio framing default needs a compatibility review
 
@@ -89,11 +89,14 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 |---|---|
 | `core/windows_ocr.py` | Parse Tesseract TSV and return line-level text boxes and optional confidence |
 | `tests/test_windows_ocr.py` | Add five offline parser/invocation tests |
-| `tests/test_computer_control_security.py` | Add confirmation propagation regression tests |
-| `core/computer_control.py` | Preserve caller-provided confirmation in `click_element`; register `NODE_NOT_FOUND` |
-| `tests/test-manifest.json` | Register the new OCR and security test suites |
+| `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
+| `tests/test_computer_control_mcp.py` | Assert that MCP forwards focus confirmation |
+| `core/computer_control.py` | Preserve `click_element` confirmation; gate and verify focus; register typed `NODE_NOT_FOUND` / `FOCUS_NOT_CONFIRMED` errors |
+| `core/cdp_perception.py` | Restrict HTTP and WebSocket CDP endpoints to loopback; reject redirects |
+| `tests/test_cdp_perception_security.py` | Add five local-only CDP boundary tests |
+| `tests/test-manifest.json` | Register OCR, computer-control MCP/security and CDP security suites |
 
-Branch: `research/computer-control-audit-r1-20261226`.
+The test manifest on the branch now includes 159 Python suites (up from 155 on main at audit start), including the newly registered OCR, computer-control MCP, focus/confirmation and CDP local-boundary suites. Branch: `research/computer-control-audit-r1-20261226`.
 
 No changes were made to `main`. No safety gate was disabled or weakened.
 
