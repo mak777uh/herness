@@ -84,6 +84,12 @@ class BenchRunnerContractTests(unittest.TestCase):
     def test_local_bench_runs_fixture_capture_contract_tests(self):
         self.assertIn("tests.test_computer_control_capture_fixture", self.source)
 
+    def test_runner_captures_only_the_two_allowlisted_ocr_fixtures_when_requested(self):
+        self.assertIn("[switch]$CaptureOcrFixtures", self.source)
+        self.assertIn("tools/computer_control_capture_fixture.py", self.source)
+        self.assertIn("Herness Computer Control Fixture", self.source)
+        self.assertIn("Herness Computer Control WinForms Fixture", self.source)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
