@@ -289,8 +289,8 @@ def _guid(a: int, b: int, c: int, d: str) -> "_GUID":
     return _GUID(a, b, c, (ctypes.c_ubyte * 8)(*[int(d[i:i + 2], 16) for i in range(0, 16, 2)]))
 
 
-CLSID_CUIAutomation = _guid(0xFF48DBA4, 0x60EF, 0x4201, "AA87540905B7C0D2")
-IID_IUIAutomation = _guid(0x30CBE57D, 0xD9D0, 0x452A, "AB130C7A5AC13B7A")
+CLSID_CUIAutomation = _guid(0xFF48DBA4, 0x60EF, 0x4201, "AA8754103EEF594E")
+IID_IUIAutomation = _guid(0x30CBE57D, 0xD9D0, 0x452A, "AB137AC5AC4825EE")
 
 
 def _hresult_text(hr: int) -> str:
@@ -323,7 +323,7 @@ def create_uia() -> Any:
     hr = ole32.CoCreateInstance(ctypes.byref(CLSID_CUIAutomation), None, 1, ctypes.byref(IID_IUIAutomation), ctypes.byref(ptr))
     if hr != 0 or not ptr.value:
         raise UiaUnavailable("IUIAutomation COM class is not registered on this host", hresult=_hresult_text(hr),
-                             clsid="FF48DBA4-60EF-4201-AA87-540905B7C0D2")
+                             clsid="FF48DBA4-60EF-4201-AA87-54103EEF594E")
     return ptr
 
 
