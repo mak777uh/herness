@@ -282,6 +282,8 @@ python -m json.tool runs/computer-control/windows-preflight.json
     $Bench = Join-Path $RepoRoot ".computer-control-bench"
     $AppiumDir = Join-Path $Bench "appium-latest"
     New-Item -ItemType Directory -Force $AppiumDir | Out-Null
+    $env:APPIUM_HOME = Join-Path $AppiumDir ".appium-home"
+    New-Item -ItemType Directory -Force $env:APPIUM_HOME | Out-Null
     Set-Location $AppiumDir
     node --version
     npm --version
@@ -653,7 +655,7 @@ Test:
 - legacy-only client ↔ modern-only server: typed incompatibility unless a tested bridge exists;
 - DSH, Herness client, UIAutomationMcp and MCP Inspector: determine protocol era by probe, not package number.
 
-Also test version mismatch, retry/fallback, cancellation, timeout, non-ASCII, large payload, deterministic tool ordering, stdout-only protocol frames and stderr-only logs. MCP compatibility does not grant tool permissions: read-only mode must exclude every desktop-mutating tool.
+Also test version mismatch, retry/fallback, cancellation, timeout, non-ASCII, large payload, deterministic tool ordering, resultType=complete/input_required semantics, and subscriptions/listen if the implementation exposes them. For STDIO verify stdout-only protocol frames and stderr-only logs. MCP compatibility does not grant tool permissions: read-only mode must exclude every desktop-mutating tool.
 
 Official spec domain is modelcontextprotocol.io, not .org.
 
