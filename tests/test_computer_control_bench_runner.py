@@ -90,6 +90,14 @@ class BenchRunnerContractTests(unittest.TestCase):
         self.assertIn("Herness Computer Control Fixture", self.source)
         self.assertIn("Herness Computer Control WinForms Fixture", self.source)
 
+    def test_uiacapture_partial_status_resets_native_exit_code_and_allows_fixture_builds(self):
+        workflow = (ROOT / ".github" / "workflows" / "computer-control-bench.yml").read_text(encoding="utf-8")
+        self.assertIn("$global:LASTEXITCODE = 0", workflow)
+        self.assertIn('$transcript.status -eq "UNAVAILABLE"', workflow)
+        self.assertIn('$transcript.status -eq "CAPTURED_NOT_IMPLEMENTED"', workflow)
+        self.assertIn("Restore and build WPF fixture", workflow)
+        self.assertIn("Restore and build WinForms fixture", workflow)
+
     def test_evidence_has_per_step_logs_and_machine_report(self):
         self.assertIn("report.json", self.source)
         self.assertIn("progress.md", self.source)
