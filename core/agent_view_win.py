@@ -33,6 +33,7 @@ except ImportError:  # pragma: no cover - older trees
 # Codes and typed errors
 # ---------------------------------------------------------------------------
 UIA_UNAVAILABLE = "UIA_UNAVAILABLE"
+CAPTURE_NOT_IMPLEMENTED = "CAPTURE_NOT_IMPLEMENTED"
 WINDOW_NOT_FOUND = "WINDOW_NOT_FOUND"
 LIMIT_REACHED = "LIMIT_REACHED"
 TIMEOUT_PROVIDER = "TIMEOUT_PROVIDER"
@@ -404,10 +405,14 @@ def _worker_main() -> int:
     request = json.loads(sys.stdin.read() or "{}")
     try:
         ptr = create_uia()  # raises UiaUnavailable with the exact HRESULT if activation fails
-        # Reaching here means UIA COM was created; the CacheRequest + FindAll traversal
-        # (vtable calls) is only wired in the Windows-session smoke and is not exercised here.
-        raise UiaUnavailable("IUIAutomation was created but CacheRequest traversal is not wired in this build",
-                             hresult="0x00000000", stage="after_cocreate")
+        # COM activation succeeded. The actual CacheRequest + FindAll traversal is
+        # not implemented yet, so report that boundary distinctly from UIA absence.
+        raise WinAgentViewError(
+            CAPTURE_NOT_IMPLEMENTED,
+            "IUIAutomation was created but CacheRequest traversal is not implemented",
+            hresult="0x00000000",
+            stage="after_cocreate",
+        )
     except WinAgentViewError as exc:
         print(json.dumps({"ok": False, **exc.to_dict()}, ensure_ascii=False))
         return 0
