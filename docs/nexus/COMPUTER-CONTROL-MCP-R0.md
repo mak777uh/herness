@@ -44,5 +44,19 @@ set HERNESS_COMPUTER_CONTROL_INPUT=1
 `<python> -B <repo>/bin/computer_control_mcp.py`, рабочая директория — корень репозитория.
 После этого инструменты появятся у любого агента сессии.
 
-## Тесты
-`python -B -m unittest tests.test_computer_control_mcp -v` (18 тестов, offline).
+## Дополнительно: Hidden Desktop и разделение экрана
+
+### Hidden Desktop (WinSta0\\herness)
+Изолированная среда для автономной работы агента:
+- `hd_run(script, args, timeout_ms)` — запуск скрипта на скрытом desktop'е.
+- Агент не трогает экран/мышь пользователя.
+- Результаты (скриншоты, файлы) сохраняются в evidence-папку.
+- Полный цикл протестирован: Notepad → type → screenshot (12710 байт) → PASS.
+
+### Разделение экрана (snap_window)
+- `snap_window(hwnd, side)` — SetWindowPos, без изменения фокуса.
+- side: left | right | top | bottom | maximize | minimize | restore.
+- Протестировано: cmd window → правая половина (rect [768, 0, 768, 864]).
+
+### MCP-инструменты (всего 20)
+Добавлены: `snap_window`, `hd_run`, `hd_screenshot` (в дополнение к 17 базовым).
