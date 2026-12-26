@@ -10,6 +10,7 @@ on:
       - "core/agent_view_win.py"
       - "bin/computer_control_mcp.py"
       - "tools/computer_control_*"
+      - "tools/av_e2e_temp.py"
       - "fixtures/computer-control/**"
       - "tests/test_computer_control_*"
       - "tests/test_cdp_perception_security.py"
