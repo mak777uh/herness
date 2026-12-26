@@ -1,57 +1,57 @@
-# PLAN-GENERAL-WINDOWS-AGENT-R1 — подробный план для агента-разработчика
-Цель владельца: управлять ЛЮБЫМИ окнами Windows, включая уже открытые окна
-владельца и незнакомые приложения; полностью заменять пользователя там, где
-это физически возможно, с честным UNKNOWN/HUMAN-handoff там, где нет.
-Статус плана: ПРЕДЛОЖЕНИЕ. Не решение владельца. Не ослабляет гейты.
-База: main @ fb84b27 (26.12.2026). Аудит-вход: lab/reports/PC-CONTROL-GENERAL-SCREEN-AUDIT-2026-12-25.md.
+﻿# PLAN-GENERAL-WINDOWS-AGENT-R1 вЂ” РїРѕРґСЂРѕР±РЅС‹Р№ РїР»Р°РЅ РґР»СЏ Р°РіРµРЅС‚Р°-СЂР°Р·СЂР°Р±РѕС‚С‡РёРєР°
+Р¦РµР»СЊ РІР»Р°РґРµР»СЊС†Р°: СѓРїСЂР°РІР»СЏС‚СЊ Р›Р®Р‘Р«РњР РѕРєРЅР°РјРё Windows, РІРєР»СЋС‡Р°СЏ СѓР¶Рµ РѕС‚РєСЂС‹С‚С‹Рµ РѕРєРЅР°
+РІР»Р°РґРµР»СЊС†Р° Рё РЅРµР·РЅР°РєРѕРјС‹Рµ РїСЂРёР»РѕР¶РµРЅРёСЏ; РїРѕР»РЅРѕСЃС‚СЊСЋ Р·Р°РјРµРЅСЏС‚СЊ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ С‚Р°Рј, РіРґРµ
+СЌС‚Рѕ С„РёР·РёС‡РµСЃРєРё РІРѕР·РјРѕР¶РЅРѕ, СЃ С‡РµСЃС‚РЅС‹Рј UNKNOWN/HUMAN-handoff С‚Р°Рј, РіРґРµ РЅРµС‚.
+РЎС‚Р°С‚СѓСЃ РїР»Р°РЅР°: РџР Р•Р”Р›РћР–Р•РќРР•. РќРµ СЂРµС€РµРЅРёРµ РІР»Р°РґРµР»СЊС†Р°. РќРµ РѕСЃР»Р°Р±Р»СЏРµС‚ РіРµР№С‚С‹.
+Р‘Р°Р·Р°: main @ fb84b27 (26.12.2026). РђСѓРґРёС‚-РІС…РѕРґ: lab/reports/PC-CONTROL-GENERAL-SCREEN-AUDIT-2026-12-25.md.
 
 =====================================================================
-0. КАК ТЕБЕ (АГЕНТУ) ЭТО ЧИТАТЬ И ИСПОЛНЯТЬ — ОБЯЗАТЕЛЬНО
+0. РљРђРљ РўР•Р‘Р• (РђР“Р•РќРўРЈ) Р­РўРћ Р§РРўРђРўР¬ Р РРЎРџРћР›РќРЇРўР¬ вЂ” РћР‘РЇР—РђРўР•Р›Р¬РќРћ
 =====================================================================
-0.1. Ты работаешь СТРОГО по одному срезу за раз: T1 → T2 → T3 → T4 → T5 → T6.
-     Не перепрыгивай. Не начинай T3 без явной передачи управления владельцем.
-0.2. Цикл каждого среза (не меняй порядок):
-     ЧИТАЙ → PREREG (порог ДО кода) → RED (тест падает на текущем HEAD) →
-     FIX → GREEN (тест зелёный) → ОТЧЁТ → СТОП и вопрос владельцу.
-0.3. Если не уверена — вердикт UNKNOWN и вопрос владельцу. НЕ выдумывай
-     результат. НЕ подгоняй тест под код. НЕ ослабляй гейт/порог.
-0.4. Число без команды и артефакта — не результат. Каждый PASS обязан иметь
-     путь к артефакту. EXECUTED ≠ PASS: PASS только после независимого read-back.
-0.5. Пуш в remote — ТОЛЬКО по явному слову владельца «отправляй». До этого
-     коммить локально можно, пушить нельзя.
-0.6. ЗАПРЕЩЕНО всегда:
-     - SendInput / реальная клавиатура-мышь на видимом desktop без lease (T3).
-     - Читать/возвращать значения password-полей (UIA IsPassword=30019).
-     - Целиться в UAC / secure desktop / anti-cheat / DRM → typed refusal.
-     - Трогать дефолтный Chrome-профиль владельца; закрывать окна владельца
-       без lease; удалять чужие файлы вне своей temp-зоны.
-     - Секреты в контекст, в git, в логи.
-     - Менять policy.json / пороги гейтов / конституцию без ADR владельца.
-0.7. Порядок чтения перед стартом (только эти файлы, не всё дерево):
+0.1. РўС‹ СЂР°Р±РѕС‚Р°РµС€СЊ РЎРўР РћР“Рћ РїРѕ РѕРґРЅРѕРјСѓ СЃСЂРµР·Сѓ Р·Р° СЂР°Р·: T1 в†’ T2 в†’ T3 в†’ T4 в†’ T5 в†’ T6.
+     РќРµ РїРµСЂРµРїСЂС‹РіРёРІР°Р№. РќРµ РЅР°С‡РёРЅР°Р№ T3 Р±РµР· СЏРІРЅРѕР№ РїРµСЂРµРґР°С‡Рё СѓРїСЂР°РІР»РµРЅРёСЏ РІР»Р°РґРµР»СЊС†РµРј.
+0.2. Р¦РёРєР» РєР°Р¶РґРѕРіРѕ СЃСЂРµР·Р° (РЅРµ РјРµРЅСЏР№ РїРѕСЂСЏРґРѕРє):
+     Р§РРўРђР™ в†’ PREREG (РїРѕСЂРѕРі Р”Рћ РєРѕРґР°) в†’ RED (С‚РµСЃС‚ РїР°РґР°РµС‚ РЅР° С‚РµРєСѓС‰РµРј HEAD) в†’
+     FIX в†’ GREEN (С‚РµСЃС‚ Р·РµР»С‘РЅС‹Р№) в†’ РћРўР§РЃРў в†’ РЎРўРћРџ Рё РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ.
+0.3. Р•СЃР»Рё РЅРµ СѓРІРµСЂРµРЅР° вЂ” РІРµСЂРґРёРєС‚ UNKNOWN Рё РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ. РќР• РІС‹РґСѓРјС‹РІР°Р№
+     СЂРµР·СѓР»СЊС‚Р°С‚. РќР• РїРѕРґРіРѕРЅСЏР№ С‚РµСЃС‚ РїРѕРґ РєРѕРґ. РќР• РѕСЃР»Р°Р±Р»СЏР№ РіРµР№С‚/РїРѕСЂРѕРі.
+0.4. Р§РёСЃР»Рѕ Р±РµР· РєРѕРјР°РЅРґС‹ Рё Р°СЂС‚РµС„Р°РєС‚Р° вЂ” РЅРµ СЂРµР·СѓР»СЊС‚Р°С‚. РљР°Р¶РґС‹Р№ PASS РѕР±СЏР·Р°РЅ РёРјРµС‚СЊ
+     РїСѓС‚СЊ Рє Р°СЂС‚РµС„Р°РєС‚Сѓ. EXECUTED в‰  PASS: PASS С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ РЅРµР·Р°РІРёСЃРёРјРѕРіРѕ read-back.
+0.5. РџСѓС€ РІ remote вЂ” РўРћР›Р¬РљРћ РїРѕ СЏРІРЅРѕРјСѓ СЃР»РѕРІСѓ РІР»Р°РґРµР»СЊС†Р° В«РѕС‚РїСЂР°РІР»СЏР№В». Р”Рѕ СЌС‚РѕРіРѕ
+     РєРѕРјРјРёС‚СЊ Р»РѕРєР°Р»СЊРЅРѕ РјРѕР¶РЅРѕ, РїСѓС€РёС‚СЊ РЅРµР»СЊР·СЏ.
+0.6. Р—РђРџР Р•Р©Р•РќРћ РІСЃРµРіРґР°:
+     - SendInput / СЂРµР°Р»СЊРЅР°СЏ РєР»Р°РІРёР°С‚СѓСЂР°-РјС‹С€СЊ РЅР° РІРёРґРёРјРѕРј desktop Р±РµР· lease (T3).
+     - Р§РёС‚Р°С‚СЊ/РІРѕР·РІСЂР°С‰Р°С‚СЊ Р·РЅР°С‡РµРЅРёСЏ password-РїРѕР»РµР№ (UIA IsPassword=30019).
+     - Р¦РµР»РёС‚СЊСЃСЏ РІ UAC / secure desktop / anti-cheat / DRM в†’ typed refusal.
+     - РўСЂРѕРіР°С‚СЊ РґРµС„РѕР»С‚РЅС‹Р№ Chrome-РїСЂРѕС„РёР»СЊ РІР»Р°РґРµР»СЊС†Р°; Р·Р°РєСЂС‹РІР°С‚СЊ РѕРєРЅР° РІР»Р°РґРµР»СЊС†Р°
+       Р±РµР· lease; СѓРґР°Р»СЏС‚СЊ С‡СѓР¶РёРµ С„Р°Р№Р»С‹ РІРЅРµ СЃРІРѕРµР№ temp-Р·РѕРЅС‹.
+     - РЎРµРєСЂРµС‚С‹ РІ РєРѕРЅС‚РµРєСЃС‚, РІ git, РІ Р»РѕРіРё.
+     - РњРµРЅСЏС‚СЊ policy.json / РїРѕСЂРѕРіРё РіРµР№С‚РѕРІ / РєРѕРЅСЃС‚РёС‚СѓС†РёСЋ Р±РµР· ADR РІР»Р°РґРµР»СЊС†Р°.
+0.7. РџРѕСЂСЏРґРѕРє С‡С‚РµРЅРёСЏ РїРµСЂРµРґ СЃС‚Р°СЂС‚РѕРј (С‚РѕР»СЊРєРѕ СЌС‚Рё С„Р°Р№Р»С‹, РЅРµ РІСЃС‘ РґРµСЂРµРІРѕ):
      1) lab/reports/PC-CONTROL-GENERAL-SCREEN-AUDIT-2026-12-25.md
      2) lab/pc-control-vectors/HANDOFF-2026-12-25.md
      3) lab/pc-control-vectors/VISIBLE-HANDOVER.md
-     4) lab/demo/hd_agent.py   (worker: ops, баги T1)
-     5) tools/av_desktop.py    (клиент HiddenDesktop)
+     4) lab/demo/hd_agent.py   (worker: ops, Р±Р°РіРё T1)
+     5) tools/av_desktop.py    (РєР»РёРµРЅС‚ HiddenDesktop)
      6) tools/av_live_desktop.py (ScreenState/ActionReceipt, act/read/wait)
-0.8. Корень репо в командах: $R = "C:\Users\Admin\herness" (подставь свой).
-     Python: py -3 -B. Worker-python с comtypes+websocket: env HD_AGENT_PYTHON.
-0.9. Шаблон отчёта в конце файла (§9). Заполняй после КАЖДОГО среза.
+0.8. РљРѕСЂРµРЅСЊ СЂРµРїРѕ РІ РєРѕРјР°РЅРґР°С…: $R = "C:\Users\Admin\herness" (РїРѕРґСЃС‚Р°РІСЊ СЃРІРѕР№).
+     Python: py -3 -B. Worker-python СЃ comtypes+websocket: env HD_AGENT_PYTHON.
+0.9. РЁР°Р±Р»РѕРЅ РѕС‚С‡С‘С‚Р° РІ РєРѕРЅС†Рµ С„Р°Р№Р»Р° (В§9). Р—Р°РїРѕР»РЅСЏР№ РїРѕСЃР»Рµ РљРђР–Р”РћР“Рћ СЃСЂРµР·Р°.
 
 =====================================================================
-1. ПРОВЕРЕННЫЕ КОНСТАНТЫ (не галлюцинируй IDs; сверяй по ссылкам)
+1. РџР РћР’Р•Р Р•РќРќР«Р• РљРћРќРЎРўРђРќРўР« (РЅРµ РіР°Р»Р»СЋС†РёРЅРёСЂСѓР№ IDs; СЃРІРµСЂСЏР№ РїРѕ СЃСЃС‹Р»РєР°Рј)
 =====================================================================
 UIA pattern IDs (UIAutomationClient.h):
   Invoke=10000  Selection=10001  Value=10002  RangeValue=10003
   Scroll=10004  ExpandCollapse=10005  Grid=10006  GridItem=10007
   Window=10009  SelectionItem=10010  Toggle=10015
   ScrollItem=10017  ItemContainer=10019  VirtualizedItem=10020
-  Источник: learn.microsoft.com/windows/win32/winauto/uiauto-controlpattern-ids
+  РСЃС‚РѕС‡РЅРёРє: learn.microsoft.com/windows/win32/winauto/uiauto-controlpattern-ids
 ScrollAmount enum: LargeDecrement=0 LargeIncrement=1 NoAmount=2
   SmallDecrement=3 SmallIncrement=4
-  Источник: learn.microsoft.com/windows/win32/api/uiautomationcore/ne-uiautomationcore-scrollamount
-IUIAutomationScrollPattern.Scroll(horizontalAmount, verticalAmount) —
-  ПЕРВЫЙ аргумент горизонталь, ВТОРОЙ вертикаль.
+  РСЃС‚РѕС‡РЅРёРє: learn.microsoft.com/windows/win32/api/uiautomationcore/ne-uiautomationcore-scrollamount
+IUIAutomationScrollPattern.Scroll(horizontalAmount, verticalAmount) вЂ”
+  РџР•Р Р’Р«Р™ Р°СЂРіСѓРјРµРЅС‚ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊ, Р’РўРћР РћР™ РІРµСЂС‚РёРєР°Р»СЊ.
 UIA property IDs: BoundingRectangle=30001 ControlType=30003 Name=30005
   AutomationId=30011 IsPassword=30019 NativeWindowHandle=30020 IsOffscreen=30022
 Win32 messages: WM_KEYDOWN=0x0100 WM_KEYUP=0x0101 WM_CHAR=0x0102
@@ -59,48 +59,48 @@ Win32 messages: WM_KEYDOWN=0x0100 WM_KEYUP=0x0101 WM_CHAR=0x0102
   SB_LINEUP/SB_LINELEFT=0 SB_LINEDOWN/SB_LINERIGHT=1
   SB_PAGEUP/SB_PAGELEFT=2 SB_PAGEDOWN/SB_PAGERIGHT=3
   EM_GETFIRSTVISIBLELINE=0x00CE (classic Edit only)
-Правило: если константа не из этого списка и не из кода репо — сначала
-проверь по MS Learn, потом используй. Не выдумывай.
+РџСЂР°РІРёР»Рѕ: РµСЃР»Рё РєРѕРЅСЃС‚Р°РЅС‚Р° РЅРµ РёР· СЌС‚РѕРіРѕ СЃРїРёСЃРєР° Рё РЅРµ РёР· РєРѕРґР° СЂРµРїРѕ вЂ” СЃРЅР°С‡Р°Р»Р°
+РїСЂРѕРІРµСЂСЊ РїРѕ MS Learn, РїРѕС‚РѕРј РёСЃРїРѕР»СЊР·СѓР№. РќРµ РІС‹РґСѓРјС‹РІР°Р№.
 
 =====================================================================
-T1. ПОЧИНКА scroll / key / type (БЕЗОПАСНО: только hidden desktop)
+T1. РџРћР§РРќРљРђ scroll / key / type (Р‘Р•Р—РћРџРђРЎРќРћ: С‚РѕР»СЊРєРѕ hidden desktop)
 =====================================================================
-ЦЕЛЬ: убрать дефекты «EXECUTED, но не тот эффект»; построить class→capability
-матрицу для posted-input. Это фундамент доверия ко всем дальнейшим срезам.
-ВХОД: hidden desktop herness поднят (av_desktop.py status/spawn). Видимый
-ввод НЕ используется. OWNER handover НЕ нужен.
+Р¦Р•Р›Р¬: СѓР±СЂР°С‚СЊ РґРµС„РµРєС‚С‹ В«EXECUTED, РЅРѕ РЅРµ С‚РѕС‚ СЌС„С„РµРєС‚В»; РїРѕСЃС‚СЂРѕРёС‚СЊ classв†’capability
+РјР°С‚СЂРёС†Сѓ РґР»СЏ posted-input. Р­С‚Рѕ С„СѓРЅРґР°РјРµРЅС‚ РґРѕРІРµСЂРёСЏ РєРѕ РІСЃРµРј РґР°Р»СЊРЅРµР№С€РёРј СЃСЂРµР·Р°Рј.
+Р’РҐРћР”: hidden desktop herness РїРѕРґРЅСЏС‚ (av_desktop.py status/spawn). Р’РёРґРёРјС‹Р№
+РІРІРѕРґ РќР• РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ. OWNER handover РќР• РЅСѓР¶РµРЅ.
 
---- T1.0. Известные дефекты (подтверждены code-review; подтверди RED-тестом) ---
+--- T1.0. РР·РІРµСЃС‚РЅС‹Рµ РґРµС„РµРєС‚С‹ (РїРѕРґС‚РІРµСЂР¶РґРµРЅС‹ code-review; РїРѕРґС‚РІРµСЂРґРё RED-С‚РµСЃС‚РѕРј) ---
 D1. hd_agent.py op "scroll": _pattern(el, 10007, "IUIAutomationScrollPattern").
-    10007 = GridItemPattern, НЕ Scroll. QueryInterface вернёт None → ветка
-    ScrollPattern НИКОГДА не работает → всегда падает в fallback.
-    ФИКС: pattern id = 10004.
-D2. hd_agent.py scroll ScrollPattern аргументы перепутаны/неверны:
-    сейчас down=Scroll(1,0) → это вправо+вверх. Правильно (horiz,vert):
+    10007 = GridItemPattern, РќР• Scroll. QueryInterface РІРµСЂРЅС‘С‚ None в†’ РІРµС‚РєР°
+    ScrollPattern РќРРљРћР“Р”Рђ РЅРµ СЂР°Р±РѕС‚Р°РµС‚ в†’ РІСЃРµРіРґР° РїР°РґР°РµС‚ РІ fallback.
+    Р¤РРљРЎ: pattern id = 10004.
+D2. hd_agent.py scroll ScrollPattern Р°СЂРіСѓРјРµРЅС‚С‹ РїРµСЂРµРїСѓС‚Р°РЅС‹/РЅРµРІРµСЂРЅС‹:
+    СЃРµР№С‡Р°СЃ down=Scroll(1,0) в†’ СЌС‚Рѕ РІРїСЂР°РІРѕ+РІРІРµСЂС…. РџСЂР°РІРёР»СЊРЅРѕ (horiz,vert):
       down/pagedown : Scroll(2, 1)   # NoAmount, LargeIncrement
       up/pageup     : Scroll(2, 0)   # NoAmount, LargeDecrement
       right         : Scroll(1, 2)
       left          : Scroll(0, 2)
-    Для line-шага используй SmallIncrement=4 / SmallDecrement=3 вместо Large.
-D3. hd_agent.py scroll fallback: всегда шлёт WM_VSCROLL SB_LINEDOWN (0x0115,1)
-    независимо от direction; переменная msg вычисляется и не используется;
-    горизонталь требует WM_HSCROLL (0x0114). ФИКС:
+    Р”Р»СЏ line-С€Р°РіР° РёСЃРїРѕР»СЊР·СѓР№ SmallIncrement=4 / SmallDecrement=3 РІРјРµСЃС‚Рѕ Large.
+D3. hd_agent.py scroll fallback: РІСЃРµРіРґР° С€Р»С‘С‚ WM_VSCROLL SB_LINEDOWN (0x0115,1)
+    РЅРµР·Р°РІРёСЃРёРјРѕ РѕС‚ direction; РїРµСЂРµРјРµРЅРЅР°СЏ msg РІС‹С‡РёСЃР»СЏРµС‚СЃСЏ Рё РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ;
+    РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊ С‚СЂРµР±СѓРµС‚ WM_HSCROLL (0x0114). Р¤РРљРЎ:
       vert = direction in ("down","up","pagedown","pageup")
       msg  = 0x0115 if vert else 0x0114
       wp   = {"down":1,"up":0,"pagedown":3,"pageup":2,
               "right":1,"left":0}[direction]
       for _ in range(amount): PostMessageW(hwnd, msg, wp, 0); sleep(0.05)
-    ВАЖНО: слать в hwnd скроллируемого контрола (из op children), не в top-level.
-D4. hd_agent.py op "key": WM_KEYDOWN lParam=0, нет scan-code, нет extended-bit.
-    Многие приложения posted-клавиши игнорируют; posted-модификаторы НЕ меняют
-    GetAsyncKeyState → Ctrl+X через posted часто не работает. ФИКС-минимум:
+    Р’РђР–РќРћ: СЃР»Р°С‚СЊ РІ hwnd СЃРєСЂРѕР»Р»РёСЂСѓРµРјРѕРіРѕ РєРѕРЅС‚СЂРѕР»Р° (РёР· op children), РЅРµ РІ top-level.
+D4. hd_agent.py op "key": WM_KEYDOWN lParam=0, РЅРµС‚ scan-code, РЅРµС‚ extended-bit.
+    РњРЅРѕРіРёРµ РїСЂРёР»РѕР¶РµРЅРёСЏ posted-РєР»Р°РІРёС€Рё РёРіРЅРѕСЂРёСЂСѓСЋС‚; posted-РјРѕРґРёС„РёРєР°С‚РѕСЂС‹ РќР• РјРµРЅСЏСЋС‚
+    GetAsyncKeyState в†’ Ctrl+X С‡РµСЂРµР· posted С‡Р°СЃС‚Рѕ РЅРµ СЂР°Р±РѕС‚Р°РµС‚. Р¤РРљРЎ-РјРёРЅРёРјСѓРј:
       scan = MapVirtualKeyW(vk, 0)
       ext  = 0x01000000 if vk in {0x25,0x26,0x27,0x28,0x21,0x22,0x23,0x24,0x2D,0x2E,0x5B,0x5C,0x6F} else 0
       lp_down = 1 | (scan<<16) | ext
       lp_up   = 1 | (scan<<16) | ext | 0xC0000000
-    НЕ обещай работу. Измерь positive-control по классам (T1.3) и запиши матрицу.
-D5. hd_agent.py op "type": посимвольный WM_CHAR ord(ch) ломается на astral
-    (codepoint > 0xFFFF: emoji, 𝄞). ФИКС: суррогатная пара:
+    РќР• РѕР±РµС‰Р°Р№ СЂР°Р±РѕС‚Сѓ. РР·РјРµСЂСЊ positive-control РїРѕ РєР»Р°СЃСЃР°Рј (T1.3) Рё Р·Р°РїРёС€Рё РјР°С‚СЂРёС†Сѓ.
+D5. hd_agent.py op "type": РїРѕСЃРёРјРІРѕР»СЊРЅС‹Р№ WM_CHAR ord(ch) Р»РѕРјР°РµС‚СЃСЏ РЅР° astral
+    (codepoint > 0xFFFF: emoji, рќ„ћ). Р¤РРљРЎ: СЃСѓСЂСЂРѕРіР°С‚РЅР°СЏ РїР°СЂР°:
       cp = ord(ch)
       if cp > 0xFFFF:
           cp -= 0x10000; hi = 0xD800+(cp>>10); lo = 0xDC00+(cp&0x3FF)
@@ -108,396 +108,449 @@ D5. hd_agent.py op "type": посимвольный WM_CHAR ord(ch) ломает
       else:
           PostMessageW(target, 0x0102, cp, 0)
 
---- T1.1. PREREG (до кода) ---
-Создай lab/prereg/SCROLL-KEY-TYPE-R1.json по шаблону §8. Пороги:
-  RED: на HEAD fb84b27 тесты T1.2 падают (ожидаемо ≥3 красных).
-  GREEN: после фикса все тесты T1.2 зелёные; негативный контроль (подложенный
-  дефект: вернуть Scroll(1,0)) снова краснит direction-тест (recall=1.0).
-Запечатай prereg (bin/seal.py если доступен) ДО первого коммита фикса.
+--- T1.1. PREREG (РґРѕ РєРѕРґР°) ---
+РЎРѕР·РґР°Р№ lab/prereg/SCROLL-KEY-TYPE-R1.json РїРѕ С€Р°Р±Р»РѕРЅСѓ В§8. РџРѕСЂРѕРіРё:
+  RED: РЅР° HEAD fb84b27 С‚РµСЃС‚С‹ T1.2 РїР°РґР°СЋС‚ (РѕР¶РёРґР°РµРјРѕ в‰Ґ3 РєСЂР°СЃРЅС‹С…).
+  GREEN: РїРѕСЃР»Рµ С„РёРєСЃР° РІСЃРµ С‚РµСЃС‚С‹ T1.2 Р·РµР»С‘РЅС‹Рµ; РЅРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ (РїРѕРґР»РѕР¶РµРЅРЅС‹Р№
+  РґРµС„РµРєС‚: РІРµСЂРЅСѓС‚СЊ Scroll(1,0)) СЃРЅРѕРІР° РєСЂР°СЃРЅРёС‚ direction-С‚РµСЃС‚ (recall=1.0).
+Р—Р°РїРµС‡Р°С‚Р°Р№ prereg (bin/seal.py РµСЃР»Рё РґРѕСЃС‚СѓРїРµРЅ) Р”Рћ РїРµСЂРІРѕРіРѕ РєРѕРјРјРёС‚Р° С„РёРєСЃР°.
 
---- T1.2. RED-тесты (напиши ДО фикса; запусти на текущем HEAD — обязаны упасть) ---
-Файл: tests/test_scroll_key_type_r1.py. Фикстура: lab/demo/scroll_type_fixture.ps1
-(WinForms: multiline TextBox 400 строк "line-000".."line-399", Button "Go",
-TextBox password с UseSystemPasswordChar=true для T2). Запуск фикстуры на
-hidden desktop через hd launch. Read-back скролла: EM_GETFIRSTVISIBLELINE
-classic Edit (детерминированно) ИЛИ первый видимый ListItem в Explorer.
+--- T1.2. RED-С‚РµСЃС‚С‹ (РЅР°РїРёС€Рё Р”Рћ С„РёРєСЃР°; Р·Р°РїСѓСЃС‚Рё РЅР° С‚РµРєСѓС‰РµРј HEAD вЂ” РѕР±СЏР·Р°РЅС‹ СѓРїР°СЃС‚СЊ) ---
+Р¤Р°Р№Р»: tests/test_scroll_key_type_r1.py. Р¤РёРєСЃС‚СѓСЂР°: lab/demo/scroll_type_fixture.ps1
+(WinForms: multiline TextBox 400 СЃС‚СЂРѕРє "line-000".."line-399", Button "Go",
+TextBox password СЃ UseSystemPasswordChar=true РґР»СЏ T2). Р—Р°РїСѓСЃРє С„РёРєСЃС‚СѓСЂС‹ РЅР°
+hidden desktop С‡РµСЂРµР· hd launch. Read-back СЃРєСЂРѕР»Р»Р°: EM_GETFIRSTVISIBLELINE
+classic Edit (РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅРѕ) РР›Р РїРµСЂРІС‹Р№ РІРёРґРёРјС‹Р№ ListItem РІ Explorer.
 
-Тест A (scroll direction, ОБЯЗАТЕЛЬНЫЙ):
-  1) launch фикстуру/Explorer; получить hwnd скроллируемого контрола (op children).
-  2) before = первый видимый элемент (EM_GETFIRSTVISIBLELINE или first ListItem name).
+РўРµСЃС‚ A (scroll direction, РћР‘РЇР—РђРўР•Р›Р¬РќР«Р™):
+  1) launch С„РёРєСЃС‚СѓСЂСѓ/Explorer; РїРѕР»СѓС‡РёС‚СЊ hwnd СЃРєСЂРѕР»Р»РёСЂСѓРµРјРѕРіРѕ РєРѕРЅС‚СЂРѕР»Р° (op children).
+  2) before = РїРµСЂРІС‹Р№ РІРёРґРёРјС‹Р№ СЌР»РµРјРµРЅС‚ (EM_GETFIRSTVISIBLELINE РёР»Рё first ListItem name).
   3) act --op scroll --direction down --amount 3 --hwnd <child>.
-  4) after = первый видимый элемент.
-  5) ASSERT: after > before (индекс/имя позже по алфавиту). Для up: after < before.
-     Для right/left: горизонтальный сдвиг (если контрол горизонтальный).
-  6) Негатив: direction=down НЕ должен увеличивать горизонталь/уменьшать вертикаль.
-Тест B (type astral, ОБЯЗАТЕЛЬНЫЙ):
-  1) TextBox пустой; act --op type --text "A𝄞B😀C" --hwnd <edit>.
+  4) after = РїРµСЂРІС‹Р№ РІРёРґРёРјС‹Р№ СЌР»РµРјРµРЅС‚.
+  5) ASSERT: after > before (РёРЅРґРµРєСЃ/РёРјСЏ РїРѕР·Р¶Рµ РїРѕ Р°Р»С„Р°РІРёС‚Сѓ). Р”Р»СЏ up: after < before.
+     Р”Р»СЏ right/left: РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅС‹Р№ СЃРґРІРёРі (РµСЃР»Рё РєРѕРЅС‚СЂРѕР» РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅС‹Р№).
+  6) РќРµРіР°С‚РёРІ: direction=down РќР• РґРѕР»Р¶РµРЅ СѓРІРµР»РёС‡РёРІР°С‚СЊ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊ/СѓРјРµРЅСЊС€Р°С‚СЊ РІРµСЂС‚РёРєР°Р»СЊ.
+РўРµСЃС‚ B (type astral, РћР‘РЇР—РђРўР•Р›Р¬РќР«Р™):
+  1) TextBox РїСѓСЃС‚РѕР№; act --op type --text "Aрќ„ћBрџЂC" --hwnd <edit>.
   2) read-back ValuePattern.CurrentValue.
-  3) ASSERT: read-back == "A𝄞B😀C" точно (не "A?B??C", не мусор).
-Тест C (key positive-control, ИЗМЕРИТЕЛЬНЫЙ, не обязан PASS):
-  1) Для каждого класса {WinForms-Edit, Notepad-WinUI, charmap, own-Tk}:
-     posted Ctrl+A / Enter / Escape; read-back эффект (выделение/новый окно/закрытие).
-  2) Запиши матрицу class → {key: SUPPORTED|NOT_SUPPORTED|UNKNOWN} с evidence.
-     NOT_SUPPORTED — честный результат, не FAIL среза.
+  3) ASSERT: read-back == "Aрќ„ћBрџЂC" С‚РѕС‡РЅРѕ (РЅРµ "A?B??C", РЅРµ РјСѓСЃРѕСЂ).
+РўРµСЃС‚ C (key positive-control, РР—РњР•Р РРўР•Р›Р¬РќР«Р™, РЅРµ РѕР±СЏР·Р°РЅ PASS):
+  1) Р”Р»СЏ РєР°Р¶РґРѕРіРѕ РєР»Р°СЃСЃР° {WinForms-Edit, Notepad-WinUI, charmap, own-Tk}:
+     posted Ctrl+A / Enter / Escape; read-back СЌС„С„РµРєС‚ (РІС‹РґРµР»РµРЅРёРµ/РЅРѕРІС‹Р№ РѕРєРЅРѕ/Р·Р°РєСЂС‹С‚РёРµ).
+  2) Р—Р°РїРёС€Рё РјР°С‚СЂРёС†Сѓ class в†’ {key: SUPPORTED|NOT_SUPPORTED|UNKNOWN} СЃ evidence.
+     NOT_SUPPORTED вЂ” С‡РµСЃС‚РЅС‹Р№ СЂРµР·СѓР»СЊС‚Р°С‚, РЅРµ FAIL СЃСЂРµР·Р°.
 
-Команды (пример; подставь hwnd):
+РљРѕРјР°РЅРґС‹ (РїСЂРёРјРµСЂ; РїРѕРґСЃС‚Р°РІСЊ hwnd):
   py -3 -B tools/av_desktop.py spawn
   py -3 -B tools/av_desktop.py launch "powershell" -args "-File lab/demo/scroll_type_fixture.ps1"
   py -3 -B tools/av_desktop.py children --match "ScrollTypeFixture" --json
   py -3 -B tools/av_live_desktop.py act --op scroll --direction down --amount 3 --hwnd <N> --json
-  py -3 -B tools/av_live_desktop.py act --op type --text "A𝄞B😀C" --hwnd <edit> --json
+  py -3 -B tools/av_live_desktop.py act --op type --text "Aрќ„ћBрџЂC" --hwnd <edit> --json
   py -3 -B -m pytest tests/test_scroll_key_type_r1.py -q
 
---- T1.3. ВАРИАНТЫ ТЕСТОВ (выбери по правилу) ---
-Вариант A (РЕКОМЕНДУЕТСЯ, первый): Explorer + 100 файлов 000.txt..099.txt.
-  Плюс: использует существующий explorer-контур; first visible ListItem детерминирован.
-  Минус: виртуализация (это плюс для T4). Генерация:
+--- T1.3. Р’РђР РРђРќРўР« РўР•РЎРўРћР’ (РІС‹Р±РµСЂРё РїРѕ РїСЂР°РІРёР»Сѓ) ---
+Р’Р°СЂРёР°РЅС‚ A (Р Р•РљРћРњР•РќР”РЈР•РўРЎРЇ, РїРµСЂРІС‹Р№): Explorer + 100 С„Р°Р№Р»РѕРІ 000.txt..099.txt.
+  РџР»СЋСЃ: РёСЃРїРѕР»СЊР·СѓРµС‚ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ explorer-РєРѕРЅС‚СѓСЂ; first visible ListItem РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅ.
+  РњРёРЅСѓСЃ: РІРёСЂС‚СѓР°Р»РёР·Р°С†РёСЏ (СЌС‚Рѕ РїР»СЋСЃ РґР»СЏ T4). Р“РµРЅРµСЂР°С†РёСЏ:
     1..100 | % { New-Item -Path "$R\lab\demo\scrollfiles\$('{0:D3}' -f $_).txt" -ItemType File -Force }
-Вариант B: own WinForms multiline TextBox + EM_GETFIRSTVISIBLELINE.
-  Плюс: самый детерминированный read-back, тестирует обе ветки (ScrollPattern+fallback).
-  Минус: нужна новая фикстура (скрипт выше).
-Вариант C: Chrome длинная страница + CDP window.scrollY как cross-check.
-  Плюс: проверяет UIA ScrollPattern на Chromium. Минус: UIA на Chrome ~2 с; CDP
-  скролл — отдельный путь, не тот что чиним. Делать ТОЛЬКО после A и B зелёных.
-ПРАВИЛО ВЫБОРА: сделай A и B обязательно; C — опционально после GREEN.
+Р’Р°СЂРёР°РЅС‚ B: own WinForms multiline TextBox + EM_GETFIRSTVISIBLELINE.
+  РџР»СЋСЃ: СЃР°РјС‹Р№ РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Р№ read-back, С‚РµСЃС‚РёСЂСѓРµС‚ РѕР±Рµ РІРµС‚РєРё (ScrollPattern+fallback).
+  РњРёРЅСѓСЃ: РЅСѓР¶РЅР° РЅРѕРІР°СЏ С„РёРєСЃС‚СѓСЂР° (СЃРєСЂРёРїС‚ РІС‹С€Рµ).
+Р’Р°СЂРёР°РЅС‚ C: Chrome РґР»РёРЅРЅР°СЏ СЃС‚СЂР°РЅРёС†Р° + CDP window.scrollY РєР°Рє cross-check.
+  РџР»СЋСЃ: РїСЂРѕРІРµСЂСЏРµС‚ UIA ScrollPattern РЅР° Chromium. РњРёРЅСѓСЃ: UIA РЅР° Chrome ~2 СЃ; CDP
+  СЃРєСЂРѕР»Р» вЂ” РѕС‚РґРµР»СЊРЅС‹Р№ РїСѓС‚СЊ, РЅРµ С‚РѕС‚ С‡С‚Рѕ С‡РёРЅРёРј. Р”РµР»Р°С‚СЊ РўРћР›Р¬РљРћ РїРѕСЃР»Рµ A Рё B Р·РµР»С‘РЅС‹С….
+РџР РђР’РР›Рћ Р’Р«Р‘РћР Рђ: СЃРґРµР»Р°Р№ A Рё B РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ; C вЂ” РѕРїС†РёРѕРЅР°Р»СЊРЅРѕ РїРѕСЃР»Рµ GREEN.
 
-ПРИЁМКА T1:
-  [ ] prereg запечатан ДО фикса; RED артефакт сохранён (≥3 красных на HEAD).
-  [ ] D1–D5 исправлены; GREEN артефакт сохранён.
-  [ ] Негативный контроль (вернуть Scroll(1,0)) краснит direction-тест; recall=1.0.
-  [ ] Матрица posted-key по ≥4 классам записана с evidence.
-  [ ] Отчёт §9 заполнен; коммит локальный; пуш НЕ делался.
-АРТЕФАКТЫ: lab/pc-control-vectors/results-scroll-key-type-r1/{red.txt,green.txt,
+РџР РРЃРњРљРђ T1:
+  [ ] prereg Р·Р°РїРµС‡Р°С‚Р°РЅ Р”Рћ С„РёРєСЃР°; RED Р°СЂС‚РµС„Р°РєС‚ СЃРѕС…СЂР°РЅС‘РЅ (в‰Ґ3 РєСЂР°СЃРЅС‹С… РЅР° HEAD).
+  [ ] D1вЂ“D5 РёСЃРїСЂР°РІР»РµРЅС‹; GREEN Р°СЂС‚РµС„Р°РєС‚ СЃРѕС…СЂР°РЅС‘РЅ.
+  [ ] РќРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ (РІРµСЂРЅСѓС‚СЊ Scroll(1,0)) РєСЂР°СЃРЅРёС‚ direction-С‚РµСЃС‚; recall=1.0.
+  [ ] РњР°С‚СЂРёС†Р° posted-key РїРѕ в‰Ґ4 РєР»Р°СЃСЃР°Рј Р·Р°РїРёСЃР°РЅР° СЃ evidence.
+  [ ] РћС‚С‡С‘С‚ В§9 Р·Р°РїРѕР»РЅРµРЅ; РєРѕРјРјРёС‚ Р»РѕРєР°Р»СЊРЅС‹Р№; РїСѓС€ РќР• РґРµР»Р°Р»СЃСЏ.
+РђР РўР•Р¤РђРљРўР«: lab/pc-control-vectors/results-scroll-key-type-r1/{red.txt,green.txt,
   key-matrix.json, receipts.jsonl}.
-ЕСЛИ FAIL: не чини тест под код. Сохрани FAIL, вердикт UNKNOWN/FAIL, вопрос владельцу.
-ЗАПРЕЩЕНО в T1: видимый ввод; реальные окна владельца; push.
+Р•РЎР›Р FAIL: РЅРµ С‡РёРЅРё С‚РµСЃС‚ РїРѕРґ РєРѕРґ. РЎРѕС…СЂР°РЅРё FAIL, РІРµСЂРґРёРєС‚ UNKNOWN/FAIL, РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ.
+Р—РђРџР Р•Р©Р•РќРћ РІ T1: РІРёРґРёРјС‹Р№ РІРІРѕРґ; СЂРµР°Р»СЊРЅС‹Рµ РѕРєРЅР° РІР»Р°РґРµР»СЊС†Р°; push.
 
 =====================================================================
-T2. БЕЗОПАСНОСТЬ ДО ВИДИМОГО КОНТУРА (обязательно перед T3)
+T2. Р‘Р•Р—РћРџРђРЎРќРћРЎРўР¬ Р”Рћ Р’РР”РРњРћР“Рћ РљРћРќРўРЈР Рђ (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ РїРµСЂРµРґ T3)
 =====================================================================
-ЦЕЛЬ: чтобы агент с полными правами пользователя не командовался кем попало
-и не читал пароли; чтобы каждое действие имело проверяемый след.
-ВХОД: T1 GREEN.
+Р¦Р•Р›Р¬: С‡С‚РѕР±С‹ Р°РіРµРЅС‚ СЃ РїРѕР»РЅС‹РјРё РїСЂР°РІР°РјРё РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ РЅРµ РєРѕРјР°РЅРґРѕРІР°Р»СЃСЏ РєРµРј РїРѕРїР°Р»Рѕ
+Рё РЅРµ С‡РёС‚Р°Р» РїР°СЂРѕР»Рё; С‡С‚РѕР±С‹ РєР°Р¶РґРѕРµ РґРµР№СЃС‚РІРёРµ РёРјРµР»Рѕ РїСЂРѕРІРµСЂСЏРµРјС‹Р№ СЃР»РµРґ.
+Р’РҐРћР”: T1 GREEN.
 
---- T2.1. Аутентификация команд worker'а ---
-Сейчас: TCP 127.0.0.1:47831 + JSONL без auth → любой локальный процесс может
-командовать. ФИКС-минимум (research-stage):
-  1) При spawn генерируй token = secrets.token_hex(32); пиши в state_dir/hd_token
-     с ACL только текущий пользователь (icacls /inheritance:r /grant:r "$env:USERNAME:(R,W)").
-  2) Клиент (av_desktop.cmd) кладёт token в каждый payload.
-  3) Worker: если cmd.get("token") != ожидаемый → ответ
-     {ok:false, verdict:"REFUSED", error:"auth"}; НЕ исполнять.
-  4) Негативный контроль: raw-socket команда БЕЗ token → REFUSED, эффект отсутствует.
-Продуктовый named-pipe+DACL — отдельный срез, НЕ здесь. Запиши в NOT-CLAIMED.
+--- T2.1. РђСѓС‚РµРЅС‚РёС„РёРєР°С†РёСЏ РєРѕРјР°РЅРґ worker'Р° ---
+РЎРµР№С‡Р°СЃ: TCP 127.0.0.1:47831 + JSONL Р±РµР· auth в†’ Р»СЋР±РѕР№ Р»РѕРєР°Р»СЊРЅС‹Р№ РїСЂРѕС†РµСЃСЃ РјРѕР¶РµС‚
+РєРѕРјР°РЅРґРѕРІР°С‚СЊ. Р¤РРљРЎ-РјРёРЅРёРјСѓРј (research-stage):
+  1) РџСЂРё spawn РіРµРЅРµСЂРёСЂСѓР№ token = secrets.token_hex(32); РїРёС€Рё РІ state_dir/hd_token
+     СЃ ACL С‚РѕР»СЊРєРѕ С‚РµРєСѓС‰РёР№ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ (icacls /inheritance:r /grant:r "$env:USERNAME:(R,W)").
+  2) РљР»РёРµРЅС‚ (av_desktop.cmd) РєР»Р°РґС‘С‚ token РІ РєР°Р¶РґС‹Р№ payload.
+  3) Worker: РµСЃР»Рё cmd.get("token") != РѕР¶РёРґР°РµРјС‹Р№ в†’ РѕС‚РІРµС‚
+     {ok:false, verdict:"REFUSED", error:"auth"}; РќР• РёСЃРїРѕР»РЅСЏС‚СЊ.
+  4) РќРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ: raw-socket РєРѕРјР°РЅРґР° Р‘Р•Р— token в†’ REFUSED, СЌС„С„РµРєС‚ РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚.
+РџСЂРѕРґСѓРєС‚РѕРІС‹Р№ named-pipe+DACL вЂ” РѕС‚РґРµР»СЊРЅС‹Р№ СЃСЂРµР·, РќР• Р·РґРµСЃСЊ. Р—Р°РїРёС€Рё РІ NOT-CLAIMED.
 
---- T2.2. Password-фильтр (enforceable, не принцип на бумаге) ---
-  1) В _cr() добавь свойство 30019 (IsPassword) в CacheRequest.
-  2) В _tree: элемент с IsPassword=true → помечай "is_password":true,
-     name/value НЕ возвращай (или "[REDACTED]").
-  3) В setvalue/type/invoke: если цель is_password → verdict REFUSED, 0 действий.
-  4) Тест: фикстура T1 с password TextBox → tree помечает; setvalue REFUSED;
-     read-back value не утекает в receipts.
+--- T2.2. Password-С„РёР»СЊС‚СЂ (enforceable, РЅРµ РїСЂРёРЅС†РёРї РЅР° Р±СѓРјР°РіРµ) ---
+  1) Р’ _cr() РґРѕР±Р°РІСЊ СЃРІРѕР№СЃС‚РІРѕ 30019 (IsPassword) РІ CacheRequest.
+  2) Р’ _tree: СЌР»РµРјРµРЅС‚ СЃ IsPassword=true в†’ РїРѕРјРµС‡Р°Р№ "is_password":true,
+     name/value РќР• РІРѕР·РІСЂР°С‰Р°Р№ (РёР»Рё "[REDACTED]").
+  3) Р’ setvalue/type/invoke: РµСЃР»Рё С†РµР»СЊ is_password в†’ verdict REFUSED, 0 РґРµР№СЃС‚РІРёР№.
+  4) РўРµСЃС‚: С„РёРєСЃС‚СѓСЂР° T1 СЃ password TextBox в†’ tree РїРѕРјРµС‡Р°РµС‚; setvalue REFUSED;
+     read-back value РЅРµ СѓС‚РµРєР°РµС‚ РІ receipts.
 
---- T2.3. Receipts → журнал + lease-файл ---
-  1) Каждый ActionReceipt_append в lab/pc-control-vectors/journal/receipts-YYYYMMDD.jsonl
-     + sha256-манифест. PASS-задача без receipt VERIFIED = не PASS.
-  2) lease-файл lab/demo/visible_lease.json:
+--- T2.3. Receipts в†’ Р¶СѓСЂРЅР°Р» + lease-С„Р°Р№Р» ---
+  1) РљР°Р¶РґС‹Р№ ActionReceipt_append РІ lab/pc-control-vectors/journal/receipts-YYYYMMDD.jsonl
+     + sha256-РјР°РЅРёС„РµСЃС‚. PASS-Р·Р°РґР°С‡Р° Р±РµР· receipt VERIFIED = РЅРµ PASS.
+  2) lease-С„Р°Р№Р» lab/demo/visible_lease.json:
      {owner_msg, ts, expires_ts, scope:[hwnd...], panic:true}.
-     Видимые act-ops БЕЗ валидного lease → REFUSED. (Используется в T3.)
-  3) Гейт-проверка (bin/ или tests/): каждый PASS имеет receipt с независимым
-     read-back evidence path; подложенный дефект (PASS без read-back) ловится.
+     Р’РёРґРёРјС‹Рµ act-ops Р‘Р•Р— РІР°Р»РёРґРЅРѕРіРѕ lease в†’ REFUSED. (РСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РІ T3.)
+  3) Р“РµР№С‚-РїСЂРѕРІРµСЂРєР° (bin/ РёР»Рё tests/): РєР°Р¶РґС‹Р№ PASS РёРјРµРµС‚ receipt СЃ РЅРµР·Р°РІРёСЃРёРјС‹Рј
+     read-back evidence path; РїРѕРґР»РѕР¶РµРЅРЅС‹Р№ РґРµС„РµРєС‚ (PASS Р±РµР· read-back) Р»РѕРІРёС‚СЃСЏ.
 
---- T2.4. ВАРИАНТЫ ТЕСТОВ ---
-A (РЕКОМЕНДУЕТСЯ): auth negative-control raw-socket без token → REFUSED;
-  password-фикстура → REFUSED + no leak; receipt-manifest gate с planted-defect.
-B: дополнительно ACL-проверка (второй пользователь не читает token) — если есть
-  второй аккаунт; иначе UNKNOWN с причиной.
-C: named-pipe прототип — ОТЛОЖИТЬ (продуктовый срез, не research).
-ПРАВИЛО: A обязательно; B если возможно; C отложить.
+--- T2.4. Р’РђР РРђРќРўР« РўР•РЎРўРћР’ ---
+A (Р Р•РљРћРњР•РќР”РЈР•РўРЎРЇ): auth negative-control raw-socket Р±РµР· token в†’ REFUSED;
+  password-С„РёРєСЃС‚СѓСЂР° в†’ REFUSED + no leak; receipt-manifest gate СЃ planted-defect.
+B: РґРѕРїРѕР»РЅРёС‚РµР»СЊРЅРѕ ACL-РїСЂРѕРІРµСЂРєР° (РІС‚РѕСЂРѕР№ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ С‡РёС‚Р°РµС‚ token) вЂ” РµСЃР»Рё РµСЃС‚СЊ
+  РІС‚РѕСЂРѕР№ Р°РєРєР°СѓРЅС‚; РёРЅР°С‡Рµ UNKNOWN СЃ РїСЂРёС‡РёРЅРѕР№.
+C: named-pipe РїСЂРѕС‚РѕС‚РёРї вЂ” РћРўР›РћР–РРўР¬ (РїСЂРѕРґСѓРєС‚РѕРІС‹Р№ СЃСЂРµР·, РЅРµ research).
+РџР РђР’РР›Рћ: A РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ; B РµСЃР»Рё РІРѕР·РјРѕР¶РЅРѕ; C РѕС‚Р»РѕР¶РёС‚СЊ.
 
-ПРИЁМКА T2:
-  [ ] команда без token → REFUSED (негативный контроль, recall=1.0).
-  [ ] password setvalue/type → REFUSED; значение не в receipts.
-  [ ] каждый PASS имеет VERIFIED receipt + evidence; planted-defect ловится.
-  [ ] lease-механизм есть; видимые ops без lease → REFUSED.
-АРТЕФАКТЫ: results-safety-r1/{auth-negative.txt,password-refused.txt,receipts-gate.txt}.
-ЕСЛИ FAIL: стоп, вопрос владельцу. НЕ переходи к T3.
+РџР РРЃРњРљРђ T2:
+  [ ] РєРѕРјР°РЅРґР° Р±РµР· token в†’ REFUSED (РЅРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ, recall=1.0).
+  [ ] password setvalue/type в†’ REFUSED; Р·РЅР°С‡РµРЅРёРµ РЅРµ РІ receipts.
+  [ ] РєР°Р¶РґС‹Р№ PASS РёРјРµРµС‚ VERIFIED receipt + evidence; planted-defect Р»РѕРІРёС‚СЃСЏ.
+  [ ] lease-РјРµС…Р°РЅРёР·Рј РµСЃС‚СЊ; РІРёРґРёРјС‹Рµ ops Р±РµР· lease в†’ REFUSED.
+РђР РўР•Р¤РђРљРўР«: results-safety-r1/{auth-negative.txt,password-refused.txt,receipts-gate.txt}.
+Р•РЎР›Р FAIL: СЃС‚РѕРї, РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ. РќР• РїРµСЂРµС…РѕРґРё Рє T3.
 
 =====================================================================
-T3. ВИДИМЫЙ КОНТУР — управление СУЩЕСТВУЮЩИМИ окнами владельца
+T3. Р’РР”РРњР«Р™ РљРћРќРўРЈР  вЂ” СѓРїСЂР°РІР»РµРЅРёРµ РЎРЈР©Р•РЎРўР’РЈР®Р©РРњР РѕРєРЅР°РјРё РІР»Р°РґРµР»СЊС†Р°
 =====================================================================
-ЦЕЛЬ: закрыть главный разрыв с целью владельца: видеть и управлять окнами
-на Default desktop (не только своими на hidden).
-ВХОД (ЖЁСТКИЙ ГЕЙТ): T2 GREEN + ЯВНАЯ передача управления владельцем в чате.
-  Запиши точное сообщение и время в run-notes. Без этого — НЕ запускай.
-  Preflight строго по lab/pc-control-vectors/VISIBLE-HANDOVER.md.
+Р¦Р•Р›Р¬: Р·Р°РєСЂС‹С‚СЊ РіР»Р°РІРЅС‹Р№ СЂР°Р·СЂС‹РІ СЃ С†РµР»СЊСЋ РІР»Р°РґРµР»СЊС†Р°: РІРёРґРµС‚СЊ Рё СѓРїСЂР°РІР»СЏС‚СЊ РѕРєРЅР°РјРё
+РЅР° Default desktop (РЅРµ С‚РѕР»СЊРєРѕ СЃРІРѕРёРјРё РЅР° hidden).
+Р’РҐРћР” (Р–РЃРЎРўРљРР™ Р“Р•Р™Рў): T2 GREEN + РЇР’РќРђРЇ РїРµСЂРµРґР°С‡Р° СѓРїСЂР°РІР»РµРЅРёСЏ РІР»Р°РґРµР»СЊС†РµРј РІ С‡Р°С‚Рµ.
+  Р—Р°РїРёС€Рё С‚РѕС‡РЅРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ Рё РІСЂРµРјСЏ РІ run-notes. Р‘РµР· СЌС‚РѕРіРѕ вЂ” РќР• Р·Р°РїСѓСЃРєР°Р№.
+  Preflight СЃС‚СЂРѕРіРѕ РїРѕ lab/pc-control-vectors/VISIBLE-HANDOVER.md.
 
---- T3.1. Worker на Default desktop ---
-  1) Spawn второго hd_agent с STARTUPINFO.lpDesktop = "WinSta0\\Default",
-     отдельный state_dir=lab/demo/visible, отдельный порт (HD_AGENT_PORT).
-  2) Тот же API av_desktop.HiddenDesktop(state_dir=visible, desktop="Default").
-     Теперь windows()/tree() видят окна владельца (EnumWindows того desktop).
-  3) Добавь SendInput-ops (mouse/keyboard) в worker, НО gated by lease + watchdog.
-     Используй фикс INPUT struct 40 байт из lab/demo/agent_draw.py (не 32).
-  4) READ-only видимый UIA разрешён после handover; act — только в scope lease.
+--- T3.1. Worker РЅР° Default desktop ---
+  1) Spawn РІС‚РѕСЂРѕРіРѕ hd_agent СЃ STARTUPINFO.lpDesktop = "WinSta0\\Default",
+     РѕС‚РґРµР»СЊРЅС‹Р№ state_dir=lab/demo/visible, РѕС‚РґРµР»СЊРЅС‹Р№ РїРѕСЂС‚ (HD_AGENT_PORT).
+  2) РўРѕС‚ Р¶Рµ API av_desktop.HiddenDesktop(state_dir=visible, desktop="Default").
+     РўРµРїРµСЂСЊ windows()/tree() РІРёРґСЏС‚ РѕРєРЅР° РІР»Р°РґРµР»СЊС†Р° (EnumWindows С‚РѕРіРѕ desktop).
+  3) Р”РѕР±Р°РІСЊ SendInput-ops (mouse/keyboard) РІ worker, РќРћ gated by lease + watchdog.
+     РСЃРїРѕР»СЊР·СѓР№ С„РёРєСЃ INPUT struct 40 Р±Р°Р№С‚ РёР· lab/demo/agent_draw.py (РЅРµ 32).
+  4) READ-only РІРёРґРёРјС‹Р№ UIA СЂР°Р·СЂРµС€С‘РЅ РїРѕСЃР»Рµ handover; act вЂ” С‚РѕР»СЊРєРѕ РІ scope lease.
 
---- T3.2. Watchdog / panic (ДО первого ввода) ---
-  1) Перед вводом: запомни foreground signature (hwnd+title+rect).
-  2) Фоновый поток: если GetAsyncKeyState любой клавиши != 0 ИЛИ
-     GetForegroundWindow изменился не на наш target → ABORT: stop input,
+--- T3.2. Watchdog / panic (Р”Рћ РїРµСЂРІРѕРіРѕ РІРІРѕРґР°) ---
+  1) РџРµСЂРµРґ РІРІРѕРґРѕРј: Р·Р°РїРѕРјРЅРё foreground signature (hwnd+title+rect).
+  2) Р¤РѕРЅРѕРІС‹Р№ РїРѕС‚РѕРє: РµСЃР»Рё GetAsyncKeyState Р»СЋР±РѕР№ РєР»Р°РІРёС€Рё != 0 РР›Р
+     GetForegroundWindow РёР·РјРµРЅРёР»СЃСЏ РЅРµ РЅР° РЅР°С€ target в†’ ABORT: stop input,
      receipt {verdict:"ABORTED", reason:"user-input"/"focus-change"}.
-  3) Hard timeout на задачу; panic-горячая клавиша владельца → мгновенный stop.
-  4) Негативный контроль: владелец нажимает клавишу во время задачи → ABORTED,
-     0 дальнейших действий. Это planted-defect recall=1.0 для безопасности.
+  3) Hard timeout РЅР° Р·Р°РґР°С‡Сѓ; panic-РіРѕСЂСЏС‡Р°СЏ РєР»Р°РІРёС€Р° РІР»Р°РґРµР»СЊС†Р° в†’ РјРіРЅРѕРІРµРЅРЅС‹Р№ stop.
+  4) РќРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ: РІР»Р°РґРµР»РµС† РЅР°Р¶РёРјР°РµС‚ РєР»Р°РІРёС€Сѓ РІРѕ РІСЂРµРјСЏ Р·Р°РґР°С‡Рё в†’ ABORTED,
+     0 РґР°Р»СЊРЅРµР№С€РёС… РґРµР№СЃС‚РІРёР№. Р­С‚Рѕ planted-defect recall=1.0 РґР»СЏ Р±РµР·РѕРїР°СЃРЅРѕСЃС‚Рё.
 
---- T3.3. Ограничения целей ---
-  - Только окна, созданные нашей задачей ИЛИ явно названные владельцем в lease.
-  - Никаких чужих окон «по умолчанию»; никаких UAC/secure/password.
-  - Chrome владельца: CDP НЕ подключить к уже запущенному (порт задаётся при
-    старте). Для существующего Chrome — UIA (~2 с) или пиксели. Не пытайся
-    перезапустить Chrome владельца с debug-портом.
+--- T3.3. РћРіСЂР°РЅРёС‡РµРЅРёСЏ С†РµР»РµР№ ---
+  - РўРѕР»СЊРєРѕ РѕРєРЅР°, СЃРѕР·РґР°РЅРЅС‹Рµ РЅР°С€РµР№ Р·Р°РґР°С‡РµР№ РР›Р СЏРІРЅРѕ РЅР°Р·РІР°РЅРЅС‹Рµ РІР»Р°РґРµР»СЊС†РµРј РІ lease.
+  - РќРёРєР°РєРёС… С‡СѓР¶РёС… РѕРєРѕРЅ В«РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋВ»; РЅРёРєР°РєРёС… UAC/secure/password.
+  - Chrome РІР»Р°РґРµР»СЊС†Р°: CDP РќР• РїРѕРґРєР»СЋС‡РёС‚СЊ Рє СѓР¶Рµ Р·Р°РїСѓС‰РµРЅРЅРѕРјСѓ (РїРѕСЂС‚ Р·Р°РґР°С‘С‚СЃСЏ РїСЂРё
+    СЃС‚Р°СЂС‚Рµ). Р”Р»СЏ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРіРѕ Chrome вЂ” UIA (~2 СЃ) РёР»Рё РїРёРєСЃРµР»Рё. РќРµ РїС‹С‚Р°Р№СЃСЏ
+    РїРµСЂРµР·Р°РїСѓСЃС‚РёС‚СЊ Chrome РІР»Р°РґРµР»СЊС†Р° СЃ debug-РїРѕСЂС‚РѕРј.
 
---- T3.4. ВАРИАНТЫ ТЕСТОВ (строгий порядок A→B→C) ---
-A (первый, самый безопасный): СВОЁ окно на видимом desktop (own Tk/WinForms).
-  SendInput click/type + watchdog; planted-abort (владелец жмёт клавишу) → ABORTED.
-  Метрика: 5/5 задач PASS с read-back; abort-recall=1.0; user_screen_disturbance
-  вне lease = 0.
-B (второй): СУЩЕСТВУЮЩЕЕ окно владельца, явно названное в lease (напр. владелец
-  открывает Notepad с конкретным заголовком и говорит «управляй этим окном»).
-  Сначала read-only UIA tree; затем act (setvalue/invoke) с lease+watchdog.
-  Метрика: 3/3 PASS; ни одного действия вне scope.
-C (третий): СУЩЕСТВУЮЩЕЕ окно Chrome владельца через UIA (без CDP).
-  Бенчмарк read p50/p95; одна задача (напр. прочитать заголовок активной вкладки).
-  Метрика: read p95 записан; act если поддержан — иначе честный UNKNOWN.
-ПРАВИЛО: A обязательно до B; B до C. Если A abort-recall < 1.0 — СТОП, не дальше.
+--- T3.4. Р’РђР РРђРќРўР« РўР•РЎРўРћР’ (СЃС‚СЂРѕРіРёР№ РїРѕСЂСЏРґРѕРє Aв†’Bв†’C) ---
+A (РїРµСЂРІС‹Р№, СЃР°РјС‹Р№ Р±РµР·РѕРїР°СЃРЅС‹Р№): РЎР’РћРЃ РѕРєРЅРѕ РЅР° РІРёРґРёРјРѕРј desktop (own Tk/WinForms).
+  SendInput click/type + watchdog; planted-abort (РІР»Р°РґРµР»РµС† Р¶РјС‘С‚ РєР»Р°РІРёС€Сѓ) в†’ ABORTED.
+  РњРµС‚СЂРёРєР°: 5/5 Р·Р°РґР°С‡ PASS СЃ read-back; abort-recall=1.0; user_screen_disturbance
+  РІРЅРµ lease = 0.
+B (РІС‚РѕСЂРѕР№): РЎРЈР©Р•РЎРўР’РЈР®Р©Р•Р• РѕРєРЅРѕ РІР»Р°РґРµР»СЊС†Р°, СЏРІРЅРѕ РЅР°Р·РІР°РЅРЅРѕРµ РІ lease (РЅР°РїСЂ. РІР»Р°РґРµР»РµС†
+  РѕС‚РєСЂС‹РІР°РµС‚ Notepad СЃ РєРѕРЅРєСЂРµС‚РЅС‹Рј Р·Р°РіРѕР»РѕРІРєРѕРј Рё РіРѕРІРѕСЂРёС‚ В«СѓРїСЂР°РІР»СЏР№ СЌС‚РёРј РѕРєРЅРѕРјВ»).
+  РЎРЅР°С‡Р°Р»Р° read-only UIA tree; Р·Р°С‚РµРј act (setvalue/invoke) СЃ lease+watchdog.
+  РњРµС‚СЂРёРєР°: 3/3 PASS; РЅРё РѕРґРЅРѕРіРѕ РґРµР№СЃС‚РІРёСЏ РІРЅРµ scope.
+C (С‚СЂРµС‚РёР№): РЎРЈР©Р•РЎРўР’РЈР®Р©Р•Р• РѕРєРЅРѕ Chrome РІР»Р°РґРµР»СЊС†Р° С‡РµСЂРµР· UIA (Р±РµР· CDP).
+  Р‘РµРЅС‡РјР°СЂРє read p50/p95; РѕРґРЅР° Р·Р°РґР°С‡Р° (РЅР°РїСЂ. РїСЂРѕС‡РёС‚Р°С‚СЊ Р·Р°РіРѕР»РѕРІРѕРє Р°РєС‚РёРІРЅРѕР№ РІРєР»Р°РґРєРё).
+  РњРµС‚СЂРёРєР°: read p95 Р·Р°РїРёСЃР°РЅ; act РµСЃР»Рё РїРѕРґРґРµСЂР¶Р°РЅ вЂ” РёРЅР°С‡Рµ С‡РµСЃС‚РЅС‹Р№ UNKNOWN.
+РџР РђР’РР›Рћ: A РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ РґРѕ B; B РґРѕ C. Р•СЃР»Рё A abort-recall < 1.0 вЂ” РЎРўРћРџ, РЅРµ РґР°Р»СЊС€Рµ.
 
-ПРИЁМКА T3:
-  [ ] owner handover записан (сообщение+время); lease валиден.
-  [ ] watchdog abort-recall=1.0 на planted-контроле.
-  [ ] A: 5/5 PASS; B: 3/3 PASS; C: read-бенчмарк записан.
-  [ ] 0 действий вне lease scope; 0 password/UAC.
-  [ ] receipts в журнале; отчёт §9.
-АРТЕФАКТЫ: results-visible-r1/{lease.json,abort-control.txt,A.json,B.json,C-bench.json}.
-ЕСЛИ FAIL: стоп, отчёт, вопрос владельцу. НЕ расширяй scope сам.
+РџР РРЃРњРљРђ T3:
+  [ ] owner handover Р·Р°РїРёСЃР°РЅ (СЃРѕРѕР±С‰РµРЅРёРµ+РІСЂРµРјСЏ); lease РІР°Р»РёРґРµРЅ.
+  [ ] watchdog abort-recall=1.0 РЅР° planted-РєРѕРЅС‚СЂРѕР»Рµ.
+  [ ] A: 5/5 PASS; B: 3/3 PASS; C: read-Р±РµРЅС‡РјР°СЂРє Р·Р°РїРёСЃР°РЅ.
+  [ ] 0 РґРµР№СЃС‚РІРёР№ РІРЅРµ lease scope; 0 password/UAC.
+  [ ] receipts РІ Р¶СѓСЂРЅР°Р»Рµ; РѕС‚С‡С‘С‚ В§9.
+РђР РўР•Р¤РђРљРўР«: results-visible-r1/{lease.json,abort-control.txt,A.json,B.json,C-bench.json}.
+Р•РЎР›Р FAIL: СЃС‚РѕРї, РѕС‚С‡С‘С‚, РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ. РќР• СЂР°СЃС€РёСЂСЏР№ scope СЃР°Рј.
 
 =====================================================================
-T4. ВОСПРИЯТИЕ v1 — быстрее и полнее (SceneGraph-заготовка)
+T4. Р’РћРЎРџР РРЇРўРР• v1 вЂ” Р±С‹СЃС‚СЂРµРµ Рё РїРѕР»РЅРµРµ (SceneGraph-Р·Р°РіРѕС‚РѕРІРєР°)
 =====================================================================
-ЦЕЛЬ: убрать O(N) FindAll на каждое действие; покрыть виртуализованные списки;
-дать pixel/OCR fallback для «слепых» зон. Основа для незнакомых окон.
-ВХОД: T1 GREEN (T3 не обязателен для offline-частей).
+Р¦Р•Р›Р¬: СѓР±СЂР°С‚СЊ O(N) FindAll РЅР° РєР°Р¶РґРѕРµ РґРµР№СЃС‚РІРёРµ; РїРѕРєСЂС‹С‚СЊ РІРёСЂС‚СѓР°Р»РёР·РѕРІР°РЅРЅС‹Рµ СЃРїРёСЃРєРё;
+РґР°С‚СЊ pixel/OCR fallback РґР»СЏ В«СЃР»РµРїС‹С…В» Р·РѕРЅ. РћСЃРЅРѕРІР° РґР»СЏ РЅРµР·РЅР°РєРѕРјС‹С… РѕРєРѕРЅ.
+Р’РҐРћР”: T1 GREEN (T3 РЅРµ РѕР±СЏР·Р°С‚РµР»РµРЅ РґР»СЏ offline-С‡Р°СЃС‚РµР№).
 
---- T4.1. Целевой UIA вместо полного обхода ---
-  1) _find_el: сначала FindFirst по PropertyCondition(AutomationId) /
-     And(Name,ControlType); НЕ FindAll(TrueCondition) по всем потомкам.
-  2) CacheRequest с нужными свойствами + TreeScope_Subtree; кэшировать дерево
-     окна с ревизией; инвалидация по событию/таймеру, не полный обход каждый раз.
-  3) ScrollItemPattern (10017) ScrollIntoView для поиска элемента в списке.
-  4) VirtualizedItemPattern (10020) Realize() для виртуализованных строк
-     Explorer/ListView (вместо хака «прокрутить и надеяться»).
-  5) Бенчмарк: read p50/p95 на 5 приложениях до/после. Порог: p95 < 300 мс
-     на native (не Chromium; Chromium UIA ~2 с — отдельная строка матрицы).
+--- T4.1. Р¦РµР»РµРІРѕР№ UIA РІРјРµСЃС‚Рѕ РїРѕР»РЅРѕРіРѕ РѕР±С…РѕРґР° ---
+  1) _find_el: СЃРЅР°С‡Р°Р»Р° FindFirst РїРѕ PropertyCondition(AutomationId) /
+     And(Name,ControlType); РќР• FindAll(TrueCondition) РїРѕ РІСЃРµРј РїРѕС‚РѕРјРєР°Рј.
+  2) CacheRequest СЃ РЅСѓР¶РЅС‹РјРё СЃРІРѕР№СЃС‚РІР°РјРё + TreeScope_Subtree; РєСЌС€РёСЂРѕРІР°С‚СЊ РґРµСЂРµРІРѕ
+     РѕРєРЅР° СЃ СЂРµРІРёР·РёРµР№; РёРЅРІР°Р»РёРґР°С†РёСЏ РїРѕ СЃРѕР±С‹С‚РёСЋ/С‚Р°Р№РјРµСЂСѓ, РЅРµ РїРѕР»РЅС‹Р№ РѕР±С…РѕРґ РєР°Р¶РґС‹Р№ СЂР°Р·.
+  3) ScrollItemPattern (10017) ScrollIntoView РґР»СЏ РїРѕРёСЃРєР° СЌР»РµРјРµРЅС‚Р° РІ СЃРїРёСЃРєРµ.
+  4) VirtualizedItemPattern (10020) Realize() РґР»СЏ РІРёСЂС‚СѓР°Р»РёР·РѕРІР°РЅРЅС‹С… СЃС‚СЂРѕРє
+     Explorer/ListView (РІРјРµСЃС‚Рѕ С…Р°РєР° В«РїСЂРѕРєСЂСѓС‚РёС‚СЊ Рё РЅР°РґРµСЏС‚СЊСЃСЏВ»).
+  5) Р‘РµРЅС‡РјР°СЂРє: read p50/p95 РЅР° 5 РїСЂРёР»РѕР¶РµРЅРёСЏС… РґРѕ/РїРѕСЃР»Рµ. РџРѕСЂРѕРі: p95 < 300 РјСЃ
+     РЅР° native (РЅРµ Chromium; Chromium UIA ~2 СЃ вЂ” РѕС‚РґРµР»СЊРЅР°СЏ СЃС‚СЂРѕРєР° РјР°С‚СЂРёС†С‹).
 
---- T4.2. Pixel/OCR fallback (offline сначала, без handover) ---
-  1) Windows.Media.Ocr (WinRT, CPU) на УЖЕ сохранённых PNG репо
-     (lab/demo/e2e_webapp_final.png и архивные кадры). НЕ нужен видимый ввод.
-     Сравни с Tesseract по CER/word-recall на UI-тексте. Windows OCR ожидаемо
-     лучше на мелком UI-тексте; замерь, не утверждай без цифры.
-  2) VLM-grounding (OmniParser/UI-TARS-класс, 7B 4-bit на 8 ГБ) — ОТЛОЖИТЬ как
-     исследовательский срез: GPU дефицитный, не основной канал.
-  3) Захват видимого экрана (WGC/DXGI/dxcam) — ТОЛЬКО после T3 handover;
-     до этого offline на сохранённых кадрах.
+--- T4.2. Pixel/OCR fallback (offline СЃРЅР°С‡Р°Р»Р°, Р±РµР· handover) ---
+  1) Windows.Media.Ocr (WinRT, CPU) РЅР° РЈР–Р• СЃРѕС…СЂР°РЅС‘РЅРЅС‹С… PNG СЂРµРїРѕ
+     (lab/demo/e2e_webapp_final.png Рё Р°СЂС…РёРІРЅС‹Рµ РєР°РґСЂС‹). РќР• РЅСѓР¶РµРЅ РІРёРґРёРјС‹Р№ РІРІРѕРґ.
+     РЎСЂР°РІРЅРё СЃ Tesseract РїРѕ CER/word-recall РЅР° UI-С‚РµРєСЃС‚Рµ. Windows OCR РѕР¶РёРґР°РµРјРѕ
+     Р»СѓС‡С€Рµ РЅР° РјРµР»РєРѕРј UI-С‚РµРєСЃС‚Рµ; Р·Р°РјРµСЂСЊ, РЅРµ СѓС‚РІРµСЂР¶РґР°Р№ Р±РµР· С†РёС„СЂС‹.
+  2) VLM-grounding (OmniParser/UI-TARS-РєР»Р°СЃСЃ, 7B 4-bit РЅР° 8 Р“Р‘) вЂ” РћРўР›РћР–РРўР¬ РєР°Рє
+     РёСЃСЃР»РµРґРѕРІР°С‚РµР»СЊСЃРєРёР№ СЃСЂРµР·: GPU РґРµС„РёС†РёС‚РЅС‹Р№, РЅРµ РѕСЃРЅРѕРІРЅРѕР№ РєР°РЅР°Р».
+  3) Р—Р°С…РІР°С‚ РІРёРґРёРјРѕРіРѕ СЌРєСЂР°РЅР° (WGC/DXGI/dxcam) вЂ” РўРћР›Р¬РљРћ РїРѕСЃР»Рµ T3 handover;
+     РґРѕ СЌС‚РѕРіРѕ offline РЅР° СЃРѕС…СЂР°РЅС‘РЅРЅС‹С… РєР°РґСЂР°С….
 
---- T4.3. SceneGraph v0 (заготовка, не финал) ---
-  Схема элемента: {eid, role, name, rect, source: uia|cdp|ocr|pixel,
-  conf, provenance, rev, is_password}. Слияние каналов; конфликт → UNKNOWN,
-  не «выдуманная истина». Пока можно как адаптер поверх read_state; не ломай
-  существующий ScreenState v0 контракт.
+--- T4.3. SceneGraph v0 (Р·Р°РіРѕС‚РѕРІРєР°, РЅРµ С„РёРЅР°Р») ---
+  РЎС…РµРјР° СЌР»РµРјРµРЅС‚Р°: {eid, role, name, rect, source: uia|cdp|ocr|pixel,
+  conf, provenance, rev, is_password}. РЎР»РёСЏРЅРёРµ РєР°РЅР°Р»РѕРІ; РєРѕРЅС„Р»РёРєС‚ в†’ UNKNOWN,
+  РЅРµ В«РІС‹РґСѓРјР°РЅРЅР°СЏ РёСЃС‚РёРЅР°В». РџРѕРєР° РјРѕР¶РЅРѕ РєР°Рє Р°РґР°РїС‚РµСЂ РїРѕРІРµСЂС… read_state; РЅРµ Р»РѕРјР°Р№
+  СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ ScreenState v0 РєРѕРЅС‚СЂР°РєС‚.
 
---- T4.4. ВАРИАНТЫ ТЕСТОВ ---
-A (РЕКОМЕНДУЕТСЯ, offline, без handover): Windows OCR vs Tesseract на архивных
-  PNG; CER/word-recall таблица. Плюс: безопасно, дёшево, сразу полезно.
-B (hidden): targeted FindFirst + ScrollItem/VirtualizedItem на Explorer 100 файлов
-  и Notepad; read p50/p95 до/после; Realize возвращает ранее невидимый файл.
-C (после T3): WGC/DXGI кадр видимого экрана + OCR; только с handover.
-ПРАВИЛО: A и B до T3 можно; C только после T3.
+--- T4.4. Р’РђР РРђРќРўР« РўР•РЎРўРћР’ ---
+A (Р Р•РљРћРњР•РќР”РЈР•РўРЎРЇ, offline, Р±РµР· handover): Windows OCR vs Tesseract РЅР° Р°СЂС…РёРІРЅС‹С…
+  PNG; CER/word-recall С‚Р°Р±Р»РёС†Р°. РџР»СЋСЃ: Р±РµР·РѕРїР°СЃРЅРѕ, РґС‘С€РµРІРѕ, СЃСЂР°Р·Сѓ РїРѕР»РµР·РЅРѕ.
+B (hidden): targeted FindFirst + ScrollItem/VirtualizedItem РЅР° Explorer 100 С„Р°Р№Р»РѕРІ
+  Рё Notepad; read p50/p95 РґРѕ/РїРѕСЃР»Рµ; Realize РІРѕР·РІСЂР°С‰Р°РµС‚ СЂР°РЅРµРµ РЅРµРІРёРґРёРјС‹Р№ С„Р°Р№Р».
+C (РїРѕСЃР»Рµ T3): WGC/DXGI РєР°РґСЂ РІРёРґРёРјРѕРіРѕ СЌРєСЂР°РЅР° + OCR; С‚РѕР»СЊРєРѕ СЃ handover.
+РџР РђР’РР›Рћ: A Рё B РґРѕ T3 РјРѕР¶РЅРѕ; C С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ T3.
 
-ПРИЁМКА T4:
-  [ ] read p95 < 300 мс на ≥3 native приложениях (артефакт бенча).
-  [ ] VirtualizedItem Realize возвращает элемент, отсутствовавший в дереве (PASS).
-  [ ] OCR-таблица Windows-Ocr vs Tesseract с CER/recall на ≥10 кадрах.
-  [ ] SceneGraph v0 схема + адаптер; конфликт каналов → UNKNOWN (тест).
-АРТЕФАКТЫ: results-perceive-r1/{bench-before.json,bench-after.json,ocr-table.json,
+РџР РРЃРњРљРђ T4:
+  [ ] read p95 < 300 РјСЃ РЅР° в‰Ґ3 native РїСЂРёР»РѕР¶РµРЅРёСЏС… (Р°СЂС‚РµС„Р°РєС‚ Р±РµРЅС‡Р°).
+  [ ] VirtualizedItem Realize РІРѕР·РІСЂР°С‰Р°РµС‚ СЌР»РµРјРµРЅС‚, РѕС‚СЃСѓС‚СЃС‚РІРѕРІР°РІС€РёР№ РІ РґРµСЂРµРІРµ (PASS).
+  [ ] OCR-С‚Р°Р±Р»РёС†Р° Windows-Ocr vs Tesseract СЃ CER/recall РЅР° в‰Ґ10 РєР°РґСЂР°С….
+  [ ] SceneGraph v0 СЃС…РµРјР° + Р°РґР°РїС‚РµСЂ; РєРѕРЅС„Р»РёРєС‚ РєР°РЅР°Р»РѕРІ в†’ UNKNOWN (С‚РµСЃС‚).
+РђР РўР•Р¤РђРљРўР«: results-perceive-r1/{bench-before.json,bench-after.json,ocr-table.json,
   realize-pass.json,scenegraph-conflict-unknown.json}.
 
 =====================================================================
-T5. МОЗГ — планировщик поверх compact-состояния (LLM в цикле)
+T5. РњРћР—Р“ вЂ” РїР»Р°РЅРёСЂРѕРІС‰РёРє РїРѕРІРµСЂС… compact-СЃРѕСЃС‚РѕСЏРЅРёСЏ (LLM РІ С†РёРєР»Рµ)
 =====================================================================
-ЦЕЛЬ: заменить зашитые сценарии общим циклом «воспринял→решил→действовал→
-проверил» для НЕЗНАКОМЫХ окон. Известные классы — детерминированные графы.
-ВХОД: T4 GREEN. Провайдер — через существующий мост продукта (bin/bridge.py)
-или env HERNESS_PROVIDER; ключи НЕ в коде/логах.
+Р¦Р•Р›Р¬: Р·Р°РјРµРЅРёС‚СЊ Р·Р°С€РёС‚С‹Рµ СЃС†РµРЅР°СЂРёРё РѕР±С‰РёРј С†РёРєР»РѕРј В«РІРѕСЃРїСЂРёРЅСЏР»в†’СЂРµС€РёР»в†’РґРµР№СЃС‚РІРѕРІР°Р»в†’
+РїСЂРѕРІРµСЂРёР»В» РґР»СЏ РќР•Р—РќРђРљРћРњР«РҐ РѕРєРѕРЅ. РР·РІРµСЃС‚РЅС‹Рµ РєР»Р°СЃСЃС‹ вЂ” РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Рµ РіСЂР°С„С‹.
+Р’РҐРћР”: T4 GREEN. РџСЂРѕРІР°Р№РґРµСЂ вЂ” С‡РµСЂРµР· СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ РјРѕСЃС‚ РїСЂРѕРґСѓРєС‚Р° (bin/bridge.py)
+РёР»Рё env HERNESS_PROVIDER; РєР»СЋС‡Рё РќР• РІ РєРѕРґРµ/Р»РѕРіР°С….
 
---- T5.1. Контракт планировщика (tools/av_planner.py) ---
-  Цикл: read --compact → prompt(system: отвечай ТОЛЬКО JSON по схеме) →
-  provider → validate JSON → do_act → wait → independent read-back → receipt.
-  Схема действия (строгая):
+--- T5.1. РљРѕРЅС‚СЂР°РєС‚ РїР»Р°РЅРёСЂРѕРІС‰РёРєР° (tools/av_planner.py) ---
+  Р¦РёРєР»: read --compact в†’ prompt(system: РѕС‚РІРµС‡Р°Р№ РўРћР›Р¬РљРћ JSON РїРѕ СЃС…РµРјРµ) в†’
+  provider в†’ validate JSON в†’ do_act в†’ wait в†’ independent read-back в†’ receipt.
+  РЎС…РµРјР° РґРµР№СЃС‚РІРёСЏ (СЃС‚СЂРѕРіР°СЏ):
     {intent: click|fill|toggle|select|key|scroll|expand|collapse|focus|wait|done|unknown,
      target: {aid?|name?|role?|sel?|x?,y?}, value?, via?: auto|uia|cdp,
      expect: {contains?|revision_change?|value_equals?}, budget_note?}
-  Правила (fail-closed):
-    - Невалидный JSON → один retry с сообщением об ошибке → затем UNKNOWN, стоп.
-    - intent=done ТОЛЬКО если expect проверен независимым read-back → VERIFIED.
-    - Никаких blind-retry действия; при неудаче — re-observe, затем UNKNOWN.
-    - Бюджет: max_steps (напр. 12), max_tokens, hard timeout; превышение → UNKNOWN.
-    - password/UAC/вне lease → REFUSED (наследует T2/T3).
-    - Compact-состояние ≤ ~12 КБ; full state — только evidence.
+  РџСЂР°РІРёР»Р° (fail-closed):
+    - РќРµРІР°Р»РёРґРЅС‹Р№ JSON в†’ РѕРґРёРЅ retry СЃ СЃРѕРѕР±С‰РµРЅРёРµРј РѕР± РѕС€РёР±РєРµ в†’ Р·Р°С‚РµРј UNKNOWN, СЃС‚РѕРї.
+    - intent=done РўРћР›Р¬РљРћ РµСЃР»Рё expect РїСЂРѕРІРµСЂРµРЅ РЅРµР·Р°РІРёСЃРёРјС‹Рј read-back в†’ VERIFIED.
+    - РќРёРєР°РєРёС… blind-retry РґРµР№СЃС‚РІРёСЏ; РїСЂРё РЅРµСѓРґР°С‡Рµ вЂ” re-observe, Р·Р°С‚РµРј UNKNOWN.
+    - Р‘СЋРґР¶РµС‚: max_steps (РЅР°РїСЂ. 12), max_tokens, hard timeout; РїСЂРµРІС‹С€РµРЅРёРµ в†’ UNKNOWN.
+    - password/UAC/РІРЅРµ lease в†’ REFUSED (РЅР°СЃР»РµРґСѓРµС‚ T2/T3).
+    - Compact-СЃРѕСЃС‚РѕСЏРЅРёРµ в‰¤ ~12 РљР‘; full state вЂ” С‚РѕР»СЊРєРѕ evidence.
 
---- T5.2. Двухуровневость ---
-  Известный класс (Acme/Notepad/Explorer) → детерминированный граф (без LLM).
-  Незнакомый → LLM-планировщик. Метрика экономии: доля шагов без LLM.
+--- T5.2. Р”РІСѓС…СѓСЂРѕРІРЅРµРІРѕСЃС‚СЊ ---
+  РР·РІРµСЃС‚РЅС‹Р№ РєР»Р°СЃСЃ (Acme/Notepad/Explorer) в†’ РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Р№ РіСЂР°С„ (Р±РµР· LLM).
+  РќРµР·РЅР°РєРѕРјС‹Р№ в†’ LLM-РїР»Р°РЅРёСЂРѕРІС‰РёРє. РњРµС‚СЂРёРєР° СЌРєРѕРЅРѕРјРёРё: РґРѕР»СЏ С€Р°РіРѕРІ Р±РµР· LLM.
 
---- T5.3. ВАРИАНТЫ ТЕСТОВ ---
-A (РЕКОМЕНДУЕТСЯ, regression): детерминированный replay известных задач без LLM;
-  все PASS как в r47; доказывает что мозг не сломал контур.
-B (held-out, hidden): LLM-планировщик на 3 НЕЗНАКОМЫХ приложениях hidden desktop
-  (charmap.exe, winver, own-Tk fixture). Задачи напр.: «найти символ © и скопировать»,
-  «прочитать версию Windows», «ввести текст в поле». Метрика: PASS@1 ≥ 60%,
-  false-done=0 (EXECUTED≠PASS контроль), бюджет соблюдён.
-C (после T3): LLM на существующем окне владельца с lease. Только после B.
-ПРАВИЛО: A → B → C. Если false-done > 0 в B — СТОП, чини верификацию, не дальше.
+--- T5.3. Р’РђР РРђРќРўР« РўР•РЎРўРћР’ ---
+A (Р Р•РљРћРњР•РќР”РЈР•РўРЎРЇ, regression): РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Р№ replay РёР·РІРµСЃС‚РЅС‹С… Р·Р°РґР°С‡ Р±РµР· LLM;
+  РІСЃРµ PASS РєР°Рє РІ r47; РґРѕРєР°Р·С‹РІР°РµС‚ С‡С‚Рѕ РјРѕР·Рі РЅРµ СЃР»РѕРјР°Р» РєРѕРЅС‚СѓСЂ.
+B (held-out, hidden): LLM-РїР»Р°РЅРёСЂРѕРІС‰РёРє РЅР° 3 РќР•Р—РќРђРљРћРњР«РҐ РїСЂРёР»РѕР¶РµРЅРёСЏС… hidden desktop
+  (charmap.exe, winver, own-Tk fixture). Р—Р°РґР°С‡Рё РЅР°РїСЂ.: В«РЅР°Р№С‚Рё СЃРёРјРІРѕР» В© Рё СЃРєРѕРїРёСЂРѕРІР°С‚СЊВ»,
+  В«РїСЂРѕС‡РёС‚Р°С‚СЊ РІРµСЂСЃРёСЋ WindowsВ», В«РІРІРµСЃС‚Рё С‚РµРєСЃС‚ РІ РїРѕР»РµВ». РњРµС‚СЂРёРєР°: PASS@1 в‰Ґ 60%,
+  false-done=0 (EXECUTEDв‰ PASS РєРѕРЅС‚СЂРѕР»СЊ), Р±СЋРґР¶РµС‚ СЃРѕР±Р»СЋРґС‘РЅ.
+C (РїРѕСЃР»Рµ T3): LLM РЅР° СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРј РѕРєРЅРµ РІР»Р°РґРµР»СЊС†Р° СЃ lease. РўРѕР»СЊРєРѕ РїРѕСЃР»Рµ B.
+РџР РђР’РР›Рћ: A в†’ B в†’ C. Р•СЃР»Рё false-done > 0 РІ B вЂ” РЎРўРћРџ, С‡РёРЅРё РІРµСЂРёС„РёРєР°С†РёСЋ, РЅРµ РґР°Р»СЊС€Рµ.
 
-ПРИЁМКА T5:
-  [ ] A: regression зелёный.
-  [ ] B: PASS@1 ≥ 60% на ≥3 незнакомых; false-done=0; бюджет соблюдён.
-  [ ] Невалидный JSON → UNKNOWN (негативный контроль); done без read-back → не PASS.
-  [ ] receipts + states в журнале; отчёт §9.
-АРТЕФАКТЫ: results-planner-r1/{regression.json,heldout.json,false-done-control.txt}.
+РџР РРЃРњРљРђ T5:
+  [ ] A: regression Р·РµР»С‘РЅС‹Р№.
+  [ ] B: PASS@1 в‰Ґ 60% РЅР° в‰Ґ3 РЅРµР·РЅР°РєРѕРјС‹С…; false-done=0; Р±СЋРґР¶РµС‚ СЃРѕР±Р»СЋРґС‘РЅ.
+  [ ] РќРµРІР°Р»РёРґРЅС‹Р№ JSON в†’ UNKNOWN (РЅРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ); done Р±РµР· read-back в†’ РЅРµ PASS.
+  [ ] receipts + states РІ Р¶СѓСЂРЅР°Р»Рµ; РѕС‚С‡С‘С‚ В§9.
+РђР РўР•Р¤РђРљРўР«: results-planner-r1/{regression.json,heldout.json,false-done-control.txt}.
 
 =====================================================================
-T6. МАТРИЦА ПОКРЫТИЯ + ВНЕШНЯЯ КАЛИБРОВКА
+T6. РњРђРўР РР¦Рђ РџРћРљР Р«РўРРЇ + Р’РќР•РЁРќРЇРЇ РљРђР›РР‘Р РћР’РљРђ
 =====================================================================
-ЦЕЛЬ: честная карта «класс приложения → {perceive, act, verify, verdict}»;
-калибровка на внешнем бенчмарке вместо только своего турнира.
-ВХОД: T5 GREEN.
+Р¦Р•Р›Р¬: С‡РµСЃС‚РЅР°СЏ РєР°СЂС‚Р° В«РєР»Р°СЃСЃ РїСЂРёР»РѕР¶РµРЅРёСЏ в†’ {perceive, act, verify, verdict}В»;
+РєР°Р»РёР±СЂРѕРІРєР° РЅР° РІРЅРµС€РЅРµРј Р±РµРЅС‡РјР°СЂРєРµ РІРјРµСЃС‚Рѕ С‚РѕР»СЊРєРѕ СЃРІРѕРµРіРѕ С‚СѓСЂРЅРёСЂР°.
+Р’РҐРћР”: T5 GREEN.
 
---- T6.1. Внутренняя матрица (обязательно) ---
-Классы: Chromium-web(CDP), WinUI3-Notepad, classic-Win32(charmap), Explorer,
+--- T6.1. Р’РЅСѓС‚СЂРµРЅРЅСЏСЏ РјР°С‚СЂРёС†Р° (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ) ---
+РљР»Р°СЃСЃС‹: Chromium-web(CDP), WinUI3-Notepad, classic-Win32(charmap), Explorer,
   own-Tk, own-WinForms, Electron, Qt, UWP, raw-input/game, Firefox, RDP/VM.
-Для каждого: perceive(uia/cdp/pixel/ocr), act(invoke/setvalue/posted/sendinput),
-  verify(read-back канал), verdict(PASS/FAIL/UNKNOWN/NOT_APPLICABLE), evidence.
-Ожидаемо: UWP на hidden — FAIL/нет окна; secure desktop — NOT_APPLICABLE;
-  raw-input — HUMAN-only. Это честно, не провал.
+Р”Р»СЏ РєР°Р¶РґРѕРіРѕ: perceive(uia/cdp/pixel/ocr), act(invoke/setvalue/posted/sendinput),
+  verify(read-back РєР°РЅР°Р»), verdict(PASS/FAIL/UNKNOWN/NOT_APPLICABLE), evidence.
+РћР¶РёРґР°РµРјРѕ: UWP РЅР° hidden вЂ” FAIL/РЅРµС‚ РѕРєРЅР°; secure desktop вЂ” NOT_APPLICABLE;
+  raw-input вЂ” HUMAN-only. Р­С‚Рѕ С‡РµСЃС‚РЅРѕ, РЅРµ РїСЂРѕРІР°Р».
 
---- T6.2. Внешняя калибровка (опционально, решение владельца) ---
-Вариант A (РЕКОМЕНДУЕТСЯ сначала): внутренний held-out набор 10 приложений × 3
-  задачи (расширение T5.B). Дёшево, своё, проверяемо.
-Вариант B: Windows Agent Arena (Microsoft, ~150 задач) — тяжело, внешний,
-  калибрует против SOTA. Требует решения владельца (ресурсы, ToS).
-Вариант C: ScreenSpot grounding offline — только перцепция, не полный агент.
-ПРАВИЛО: A обязательно; B/C — вопрос владельцу (см. §10 Q4).
+--- T6.2. Р’РЅРµС€РЅСЏСЏ РєР°Р»РёР±СЂРѕРІРєР° (РѕРїС†РёРѕРЅР°Р»СЊРЅРѕ, СЂРµС€РµРЅРёРµ РІР»Р°РґРµР»СЊС†Р°) ---
+Р’Р°СЂРёР°РЅС‚ A (Р Р•РљРћРњР•РќР”РЈР•РўРЎРЇ СЃРЅР°С‡Р°Р»Р°): РІРЅСѓС‚СЂРµРЅРЅРёР№ held-out РЅР°Р±РѕСЂ 10 РїСЂРёР»РѕР¶РµРЅРёР№ Г— 3
+  Р·Р°РґР°С‡Рё (СЂР°СЃС€РёСЂРµРЅРёРµ T5.B). Р”С‘С€РµРІРѕ, СЃРІРѕС‘, РїСЂРѕРІРµСЂСЏРµРјРѕ.
+Р’Р°СЂРёР°РЅС‚ B: Windows Agent Arena (Microsoft, ~150 Р·Р°РґР°С‡) вЂ” С‚СЏР¶РµР»Рѕ, РІРЅРµС€РЅРёР№,
+  РєР°Р»РёР±СЂСѓРµС‚ РїСЂРѕС‚РёРІ SOTA. РўСЂРµР±СѓРµС‚ СЂРµС€РµРЅРёСЏ РІР»Р°РґРµР»СЊС†Р° (СЂРµСЃСѓСЂСЃС‹, ToS).
+Р’Р°СЂРёР°РЅС‚ C: ScreenSpot grounding offline вЂ” С‚РѕР»СЊРєРѕ РїРµСЂС†РµРїС†РёСЏ, РЅРµ РїРѕР»РЅС‹Р№ Р°РіРµРЅС‚.
+РџР РђР’РР›Рћ: A РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ; B/C вЂ” РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ (СЃРј. В§10 Q4).
 
-ПРИЁМКА T6:
-  [ ] матрица ≥10 классов с evidence; NOT_APPLICABLE с причиной.
-  [ ] held-out 10×3 результат записан; false-done=0.
-  [ ] решение по внешнему бенчмарку зафиксировано (не угадано).
-АРТЕФАКТЫ: results-coverage-r1/{matrix.json,heldout-10x3.json}.
+РџР РРЃРњРљРђ T6:
+  [ ] РјР°С‚СЂРёС†Р° в‰Ґ10 РєР»Р°СЃСЃРѕРІ СЃ evidence; NOT_APPLICABLE СЃ РїСЂРёС‡РёРЅРѕР№.
+  [ ] held-out 10Г—3 СЂРµР·СѓР»СЊС‚Р°С‚ Р·Р°РїРёСЃР°РЅ; false-done=0.
+  [ ] СЂРµС€РµРЅРёРµ РїРѕ РІРЅРµС€РЅРµРјСѓ Р±РµРЅС‡РјР°СЂРєСѓ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅРѕ (РЅРµ СѓРіР°РґР°РЅРѕ).
+РђР РўР•Р¤РђРљРўР«: results-coverage-r1/{matrix.json,heldout-10x3.json}.
 
 =====================================================================
-7. СВОДНАЯ МЕНЮ-ТАБЛИЦА ТЕСТОВ (что можно тестировать когда)
+7. РЎР’РћР”РќРђРЇ РњР•РќР®-РўРђР‘Р›РР¦Рђ РўР•РЎРўРћР’ (С‡С‚Рѕ РјРѕР¶РЅРѕ С‚РµСЃС‚РёСЂРѕРІР°С‚СЊ РєРѕРіРґР°)
 =====================================================================
-| Тест                          | Срез | Где        | Нужен handover? |
+| РўРµСЃС‚                          | РЎСЂРµР· | Р“РґРµ        | РќСѓР¶РµРЅ handover? |
 |-------------------------------|------|------------|-----------------|
-| scroll direction (Explorer)   | T1   | hidden     | нет             |
-| scroll (WinForms Edit)        | T1   | hidden     | нет             |
-| type astral (WinForms)        | T1   | hidden     | нет             |
-| posted-key class matrix       | T1   | hidden     | нет             |
-| auth negative (no token)      | T2   | hidden     | нет             |
-| password REFUSED              | T2   | hidden     | нет             |
-| receipts gate planted-defect  | T2   | offline    | нет             |
-| OCR Windows vs Tesseract      | T4   | offline    | нет             |
-| targeted UIA bench            | T4   | hidden     | нет             |
-| VirtualizedItem Realize       | T4   | hidden     | нет             |
-| own-window SendInput + abort  | T3   | visible    | ДА              |
-| existing owner window act     | T3   | visible    | ДА              |
-| existing Chrome UIA read      | T3   | visible    | ДА              |
-| WGC/DXGI visible capture      | T4   | visible    | ДА              |
-| LLM held-out (charmap/winver) | T5   | hidden     | нет             |
-| LLM existing owner window     | T5   | visible    | ДА              |
-| coverage 10x3                 | T6   | mixed      | частично        |
-ПРАВИЛО: всё «нет» можно делать сразу по порядку T1→T2→T4(offline/hidden)→T5.
-Всё «ДА» — только после T3 handover. Не смешивай.
+| scroll direction (Explorer)   | T1   | hidden     | РЅРµС‚             |
+| scroll (WinForms Edit)        | T1   | hidden     | РЅРµС‚             |
+| type astral (WinForms)        | T1   | hidden     | РЅРµС‚             |
+| posted-key class matrix       | T1   | hidden     | РЅРµС‚             |
+| auth negative (no token)      | T2   | hidden     | РЅРµС‚             |
+| password REFUSED              | T2   | hidden     | РЅРµС‚             |
+| receipts gate planted-defect  | T2   | offline    | РЅРµС‚             |
+| OCR Windows vs Tesseract      | T4   | offline    | РЅРµС‚             |
+| targeted UIA bench            | T4   | hidden     | РЅРµС‚             |
+| VirtualizedItem Realize       | T4   | hidden     | РЅРµС‚             |
+| own-window SendInput + abort  | T3   | visible    | Р”Рђ              |
+| existing owner window act     | T3   | visible    | Р”Рђ              |
+| existing Chrome UIA read      | T3   | visible    | Р”Рђ              |
+| WGC/DXGI visible capture      | T4   | visible    | Р”Рђ              |
+| LLM held-out (charmap/winver) | T5   | hidden     | РЅРµС‚             |
+| LLM existing owner window     | T5   | visible    | Р”Рђ              |
+| coverage 10x3                 | T6   | mixed      | С‡Р°СЃС‚РёС‡РЅРѕ        |
+РџР РђР’РР›Рћ: РІСЃС‘ В«РЅРµС‚В» РјРѕР¶РЅРѕ РґРµР»Р°С‚СЊ СЃСЂР°Р·Сѓ РїРѕ РїРѕСЂСЏРґРєСѓ T1в†’T2в†’T4(offline/hidden)в†’T5.
+Р’СЃС‘ В«Р”РђВ» вЂ” С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ T3 handover. РќРµ СЃРјРµС€РёРІР°Р№.
 
 =====================================================================
-8. ШАБЛОН PREREG (заполни ДО кода; запечатай)
+8. РЁРђР‘Р›РћРќ PREREG (Р·Р°РїРѕР»РЅРё Р”Рћ РєРѕРґР°; Р·Р°РїРµС‡Р°С‚Р°Р№)
 =====================================================================
 {
   "id": "SCROLL-KEY-TYPE-R1",
   "schema": 2,
-  "date": "<до первого коммита фикса>",
+  "date": "<РґРѕ РїРµСЂРІРѕРіРѕ РєРѕРјРјРёС‚Р° С„РёРєСЃР°>",
   "baseline_commit": "fb84b27",
-  "hypothesis": "scroll/key/type имеют дефекты D1-D5; фикс даёт direction/astral PASS",
-  "red_prediction": ">=3 теста красные на HEAD",
-  "green_threshold": "все T1.2 тесты зелёные; negative-control recall=1.0",
-  "negative_control": "вернуть Scroll(1,0) → direction-тест краснеет",
+  "hypothesis": "scroll/key/type РёРјРµСЋС‚ РґРµС„РµРєС‚С‹ D1-D5; С„РёРєСЃ РґР°С‘С‚ direction/astral PASS",
+  "red_prediction": ">=3 С‚РµСЃС‚Р° РєСЂР°СЃРЅС‹Рµ РЅР° HEAD",
+  "green_threshold": "РІСЃРµ T1.2 С‚РµСЃС‚С‹ Р·РµР»С‘РЅС‹Рµ; negative-control recall=1.0",
+  "negative_control": "РІРµСЂРЅСѓС‚СЊ Scroll(1,0) в†’ direction-С‚РµСЃС‚ РєСЂР°СЃРЅРµРµС‚",
   "artifacts_dir": "lab/pc-control-vectors/results-scroll-key-type-r1",
-  "not_claimed": "posted-key работает везде; visible input; universal coverage",
-  "owner_gate": "push только по слову отправляй"
+  "not_claimed": "posted-key СЂР°Р±РѕС‚Р°РµС‚ РІРµР·РґРµ; visible input; universal coverage",
+  "owner_gate": "push С‚РѕР»СЊРєРѕ РїРѕ СЃР»РѕРІСѓ РѕС‚РїСЂР°РІР»СЏР№"
 }
 
 =====================================================================
-9. ШАБЛОН ОТЧЁТА (заполни после КАЖДОГО среза; не пропускай поля)
+9. РЁРђР‘Р›РћРќ РћРўР§РЃРўРђ (Р·Р°РїРѕР»РЅРё РїРѕСЃР»Рµ РљРђР–Р”РћР“Рћ СЃСЂРµР·Р°; РЅРµ РїСЂРѕРїСѓСЃРєР°Р№ РїРѕР»СЏ)
 =====================================================================
-Срез: T_
-Commit (локальный): ____
-Команды запущены (список): ____
-rc / вердикты: PASS=__ FAIL=__ UNKNOWN=__ REFUSED=__
-Артефакты (пути): ____
-RED-артефакт (путь, до фикса): ____
-GREEN-артефакт (путь, после): ____
-Негативный контроль (что подложила, recall): ____
-Что это НЕ доказывает (обязательно): ____
-Следующий вопрос владельцу: ____
-Push делался? (должно быть НЕТ до слова отправляй): ____
+РЎСЂРµР·: T_
+Commit (Р»РѕРєР°Р»СЊРЅС‹Р№): ____
+РљРѕРјР°РЅРґС‹ Р·Р°РїСѓС‰РµРЅС‹ (СЃРїРёСЃРѕРє): ____
+rc / РІРµСЂРґРёРєС‚С‹: PASS=__ FAIL=__ UNKNOWN=__ REFUSED=__
+РђСЂС‚РµС„Р°РєС‚С‹ (РїСѓС‚Рё): ____
+RED-Р°СЂС‚РµС„Р°РєС‚ (РїСѓС‚СЊ, РґРѕ С„РёРєСЃР°): ____
+GREEN-Р°СЂС‚РµС„Р°РєС‚ (РїСѓС‚СЊ, РїРѕСЃР»Рµ): ____
+РќРµРіР°С‚РёРІРЅС‹Р№ РєРѕРЅС‚СЂРѕР»СЊ (С‡С‚Рѕ РїРѕРґР»РѕР¶РёР»Р°, recall): ____
+Р§С‚Рѕ СЌС‚Рѕ РќР• РґРѕРєР°Р·С‹РІР°РµС‚ (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ): ____
+РЎР»РµРґСѓСЋС‰РёР№ РІРѕРїСЂРѕСЃ РІР»Р°РґРµР»СЊС†Сѓ: ____
+Push РґРµР»Р°Р»СЃСЏ? (РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РќР•Рў РґРѕ СЃР»РѕРІР° РѕС‚РїСЂР°РІР»СЏР№): ____
 
 =====================================================================
-10. ВОПРОСЫ ВЛАДЕЛЬЦУ (по 3 варианта; не решай сама)
+10. Р’РћРџР РћРЎР« Р’Р›РђР”Р•Р›Р¬Р¦РЈ (РїРѕ 3 РІР°СЂРёР°РЅС‚Р°; РЅРµ СЂРµС€Р°Р№ СЃР°РјР°)
 =====================================================================
-Q1. Основной контур режима «замена пользователя»?
-  а) Visible desktop + lease/watchdog (практика: agent_draw/stealth-T664, UFO2).
-  б) Вторая Windows-сессия (Anode-класс: невидимый настоящий SendInput; Pro+ и пароль).
-  в) [первые принципы] Брокер окон: один API, worker на каждом desktop,
-     действие там где цель; visible-lease только когда цель на экране владельца.
-Q2. Восприятие незнакомых окон?
-  а) UIA-first + Windows OCR fallback (дёшево, CPU; UFO2-класс).
-  б) VLM-grounding (OmniParser/UI-TARS на 3070; SOTA на слепых зонах; GPU дефицит).
-  в) [первые принципы] Дифференциальное восприятие: UIA-события + pixel-diff
-     только изменившихся зон; SceneGraph с provenance; конфликт → UNKNOWN.
-Q3. Планировщик?
-  а) Существующий provider-мост + compact-состояние (быстро, дёшево).
-  б) Специализированная CUA-модель (UI-TARS-класс) как планировщик.
-  в) [первые принципы] Двухуровневый: детерминированные графы для известных
-     классов, LLM только для неизвестных; бюджет на шаг; fail-closed UNKNOWN.
-Q4. Внешний бенчмарк?
-  а) Внутренний held-out 10×3 (сначала).
-  б) Windows Agent Arena (~150 задач Microsoft; тяжело; ToS/ресурсы).
-  в) ScreenSpot grounding offline (только перцепция).
-Q5. Auth worker'а?
-  а) Token-файл + ACL (research-stage, просто).
-  б) Named pipe + DACL + client-PID check (продуктовый).
-  в) [первые принципы] Capability-lease на каждое действие с подписью владельца
-     (связывает T2 lease и журнал HSJ; дороже, но проверяемо).
+Q1. РћСЃРЅРѕРІРЅРѕР№ РєРѕРЅС‚СѓСЂ СЂРµР¶РёРјР° В«Р·Р°РјРµРЅР° РїРѕР»СЊР·РѕРІР°С‚РµР»СЏВ»?
+  Р°) Visible desktop + lease/watchdog (РїСЂР°РєС‚РёРєР°: agent_draw/stealth-T664, UFO2).
+  Р±) Р’С‚РѕСЂР°СЏ Windows-СЃРµСЃСЃРёСЏ (Anode-РєР»Р°СЃСЃ: РЅРµРІРёРґРёРјС‹Р№ РЅР°СЃС‚РѕСЏС‰РёР№ SendInput; Pro+ Рё РїР°СЂРѕР»СЊ).
+  РІ) [РїРµСЂРІС‹Рµ РїСЂРёРЅС†РёРїС‹] Р‘СЂРѕРєРµСЂ РѕРєРѕРЅ: РѕРґРёРЅ API, worker РЅР° РєР°Р¶РґРѕРј desktop,
+     РґРµР№СЃС‚РІРёРµ С‚Р°Рј РіРґРµ С†РµР»СЊ; visible-lease С‚РѕР»СЊРєРѕ РєРѕРіРґР° С†РµР»СЊ РЅР° СЌРєСЂР°РЅРµ РІР»Р°РґРµР»СЊС†Р°.
+Q2. Р’РѕСЃРїСЂРёСЏС‚РёРµ РЅРµР·РЅР°РєРѕРјС‹С… РѕРєРѕРЅ?
+  Р°) UIA-first + Windows OCR fallback (РґС‘С€РµРІРѕ, CPU; UFO2-РєР»Р°СЃСЃ).
+  Р±) VLM-grounding (OmniParser/UI-TARS РЅР° 3070; SOTA РЅР° СЃР»РµРїС‹С… Р·РѕРЅР°С…; GPU РґРµС„РёС†РёС‚).
+  РІ) [РїРµСЂРІС‹Рµ РїСЂРёРЅС†РёРїС‹] Р”РёС„С„РµСЂРµРЅС†РёР°Р»СЊРЅРѕРµ РІРѕСЃРїСЂРёСЏС‚РёРµ: UIA-СЃРѕР±С‹С‚РёСЏ + pixel-diff
+     С‚РѕР»СЊРєРѕ РёР·РјРµРЅРёРІС€РёС…СЃСЏ Р·РѕРЅ; SceneGraph СЃ provenance; РєРѕРЅС„Р»РёРєС‚ в†’ UNKNOWN.
+Q3. РџР»Р°РЅРёСЂРѕРІС‰РёРє?
+  Р°) РЎСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ provider-РјРѕСЃС‚ + compact-СЃРѕСЃС‚РѕСЏРЅРёРµ (Р±С‹СЃС‚СЂРѕ, РґС‘С€РµРІРѕ).
+  Р±) РЎРїРµС†РёР°Р»РёР·РёСЂРѕРІР°РЅРЅР°СЏ CUA-РјРѕРґРµР»СЊ (UI-TARS-РєР»Р°СЃСЃ) РєР°Рє РїР»Р°РЅРёСЂРѕРІС‰РёРє.
+  РІ) [РїРµСЂРІС‹Рµ РїСЂРёРЅС†РёРїС‹] Р”РІСѓС…СѓСЂРѕРІРЅРµРІС‹Р№: РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Рµ РіСЂР°С„С‹ РґР»СЏ РёР·РІРµСЃС‚РЅС‹С…
+     РєР»Р°СЃСЃРѕРІ, LLM С‚РѕР»СЊРєРѕ РґР»СЏ РЅРµРёР·РІРµСЃС‚РЅС‹С…; Р±СЋРґР¶РµС‚ РЅР° С€Р°Рі; fail-closed UNKNOWN.
+Q4. Р’РЅРµС€РЅРёР№ Р±РµРЅС‡РјР°СЂРє?
+  Р°) Р’РЅСѓС‚СЂРµРЅРЅРёР№ held-out 10Г—3 (СЃРЅР°С‡Р°Р»Р°).
+  Р±) Windows Agent Arena (~150 Р·Р°РґР°С‡ Microsoft; С‚СЏР¶РµР»Рѕ; ToS/СЂРµСЃСѓСЂСЃС‹).
+  РІ) ScreenSpot grounding offline (С‚РѕР»СЊРєРѕ РїРµСЂС†РµРїС†РёСЏ).
+Q5. Auth worker'Р°?
+  Р°) Token-С„Р°Р№Р» + ACL (research-stage, РїСЂРѕСЃС‚Рѕ).
+  Р±) Named pipe + DACL + client-PID check (РїСЂРѕРґСѓРєС‚РѕРІС‹Р№).
+  РІ) [РїРµСЂРІС‹Рµ РїСЂРёРЅС†РёРїС‹] Capability-lease РЅР° РєР°Р¶РґРѕРµ РґРµР№СЃС‚РІРёРµ СЃ РїРѕРґРїРёСЃСЊСЋ РІР»Р°РґРµР»СЊС†Р°
+     (СЃРІСЏР·С‹РІР°РµС‚ T2 lease Рё Р¶СѓСЂРЅР°Р» HSJ; РґРѕСЂРѕР¶Рµ, РЅРѕ РїСЂРѕРІРµСЂСЏРµРјРѕ).
 
 =====================================================================
-11. ЧЕГО ЭТОТ ПЛАН НЕ ДОКАЗЫВАЕТ
+11. Р§Р•Р“Рћ Р­РўРћРў РџР›РђРќ РќР• Р”РћРљРђР—Р«Р’РђР•Рў
 =====================================================================
-- Это план, не измерение. Ни один PASS ещё не получен этим планом.
-- «Полная замена пользователя всегда» физически недостижима (UAC/secure desktop,
-  raw-input, ToS/anti-cheat/DRM). Достижима лестница каналов + честный UNKNOWN.
-- Константы проверены по MS Learn, но фиксы D1–D5 обязаны подтвердить RED-тестом
-  на твоей машине; не верь плану на слово.
-- Внешние бенчмарки и VLM — опциональны, требуют решения владельца и ресурсов.
-- План не ослабляет гейты и не меняет policy/конституцию; промоция трека в
-  продукт (ревизия NC-010/D-141) — отдельное решение владельца после T2–T5.
+- Р­С‚Рѕ РїР»Р°РЅ, РЅРµ РёР·РјРµСЂРµРЅРёРµ. РќРё РѕРґРёРЅ PASS РµС‰С‘ РЅРµ РїРѕР»СѓС‡РµРЅ СЌС‚РёРј РїР»Р°РЅРѕРј.
+- В«РџРѕР»РЅР°СЏ Р·Р°РјРµРЅР° РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ РІСЃРµРіРґР°В» С„РёР·РёС‡РµСЃРєРё РЅРµРґРѕСЃС‚РёР¶РёРјР° (UAC/secure desktop,
+  raw-input, ToS/anti-cheat/DRM). Р”РѕСЃС‚РёР¶РёРјР° Р»РµСЃС‚РЅРёС†Р° РєР°РЅР°Р»РѕРІ + С‡РµСЃС‚РЅС‹Р№ UNKNOWN.
+- РљРѕРЅСЃС‚Р°РЅС‚С‹ РїСЂРѕРІРµСЂРµРЅС‹ РїРѕ MS Learn, РЅРѕ С„РёРєСЃС‹ D1вЂ“D5 РѕР±СЏР·Р°РЅС‹ РїРѕРґС‚РІРµСЂРґРёС‚СЊ RED-С‚РµСЃС‚РѕРј
+  РЅР° С‚РІРѕРµР№ РјР°С€РёРЅРµ; РЅРµ РІРµСЂСЊ РїР»Р°РЅСѓ РЅР° СЃР»РѕРІРѕ.
+- Р’РЅРµС€РЅРёРµ Р±РµРЅС‡РјР°СЂРєРё Рё VLM вЂ” РѕРїС†РёРѕРЅР°Р»СЊРЅС‹, С‚СЂРµР±СѓСЋС‚ СЂРµС€РµРЅРёСЏ РІР»Р°РґРµР»СЊС†Р° Рё СЂРµСЃСѓСЂСЃРѕРІ.
+- РџР»Р°РЅ РЅРµ РѕСЃР»Р°Р±Р»СЏРµС‚ РіРµР№С‚С‹ Рё РЅРµ РјРµРЅСЏРµС‚ policy/РєРѕРЅСЃС‚РёС‚СѓС†РёСЋ; РїСЂРѕРјРѕС†РёСЏ С‚СЂРµРєР° РІ
+  РїСЂРѕРґСѓРєС‚ (СЂРµРІРёР·РёСЏ NC-010/D-141) вЂ” РѕС‚РґРµР»СЊРЅРѕРµ СЂРµС€РµРЅРёРµ РІР»Р°РґРµР»СЊС†Р° РїРѕСЃР»Рµ T2вЂ“T5.
 """,
     "filePath": "C:\\Users\\Admin\\herness\\lab\\pc-control-vectors\\PLAN-GENERAL-WINDOWS-AGENT-R1.md")
+=====================================================================
+12. РќРђРЈР§РќР«Р• РџР РђРљРўРРљР РР— MARFAGENEZ (РѕР±СЏР·Р°С‚РµР»СЊРЅС‹Рµ, РЅРµ РґРµРєРѕСЂР°С‚РёРІРЅС‹Рµ)
+=====================================================================
+РСЃС‚РѕС‡РЅРёРє: github.com/mak777uh/marfagenez. РџСЂРёРјРµРЅСЏРµРј Рє PC-control:
+
+12.1. Hash-chain receipts (T2.3, T5, T6):
+  - РљР°Р¶РґС‹Р№ ActionReceipt РґРѕРїРёСЃС‹РІР°РµС‚СЃСЏ РІ append-only Р¶СѓСЂРЅР°Р»
+    lab/pc-control-vectors/journal/receipts-YYYYMMDD.jsonl + sha256-РјР°РЅРёС„РµСЃС‚
+    receipts-YYYYMMDD.manifest.json (hash РїСЂРµРґС‹РґСѓС‰РµРіРѕ Р±Р»РѕРєР° -> С‚РµРєСѓС‰РёР№).
+  - PASS Р±РµР· VERIFIED-receipt СЃ РЅРµР·Р°РІРёСЃРёРјС‹Рј read-back evidence path = РЅРµ PASS.
+  - Р“РµР№С‚ planted-defect: РїРѕРґР»РѕР¶РёС‚СЊ receipt СЃ ok:true РЅРѕ Р±РµР· read-back ->
+    РіРµР№С‚ РґРѕР»Р¶РµРЅ РµРіРѕ РѕС‚РєР»РѕРЅРёС‚СЊ (recall=1.0). РўРµСЃС‚ РІ T2.3 РѕР±СЏР·Р°С‚РµР»СЊРЅС‹Р№.
+
+12.2. Preregistration РґРѕ СЌРєСЃРїРµСЂРёРјРµРЅС‚Р° (В§8 С€Р°Р±Р»РѕРЅ, СЂР°СЃС€РёСЂРёС‚СЊ):
+  - РџРѕСЂРѕРіРё PASS/FAIL, negative-control, not_claimed С„РёРєСЃРёСЂСѓСЋС‚СЃСЏ Р”Рћ РєРѕРґР°.
+  - РџРѕСЃР»Рµ РїСЂРѕСЃРјРѕС‚СЂР° СЂРµР·СѓР»СЊС‚Р°С‚РѕРІ РїРѕСЂРѕРіРё РќР• РјРµРЅСЏСЋС‚СЃСЏ (РёРЅР°С‡Рµ p-hacking).
+  - РљР°Р¶РґС‹Р№ СЃСЂРµР· РёРјРµРµС‚ СЃРІРѕР№ prereg-С„Р°Р№Р» lab/prereg/<SLICE>-R1.json, Р·Р°РїРµС‡Р°С‚Р°РЅРЅС‹Р№
+    (bin/seal.py РёР»Рё sha256 + git commit СЃ РґР°С‚РѕР№ РґРѕ С„РёРєСЃР°).
+
+12.3. Р”РІР° РІРёРґР° Р±РµРЅС‡РјР°СЂРєР° (T5.3, T6):
+  - Oracle: СЌС‚Р°Р»РѕРЅ РіРѕРІРѕСЂРёС‚, РєР°РєРѕР№ СЌР»РµРјРµРЅС‚ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ -> РїСЂРѕРІРµСЂСЏРµРј С‚РѕР»СЊРєРѕ
+    perceive/act/verify. РћС‚РґРµР»СЏРµС‚ РѕС€РёР±РєРё РёРЅСЃС‚СЂСѓРјРµРЅС‚Р° РѕС‚ РѕС€РёР±РѕРє В«РјС‹С€Р»РµРЅРёСЏВ».
+  - Blind: РјРѕРґРµР»СЊ СЃР°РјР° СЂРµС€Р°РµС‚. Р•СЃР»Рё Oracle РїСЂРѕС…РѕРґРёС‚, Р° Blind РЅРµС‚ вЂ” РІРёРЅРѕРІР°С‚Рѕ
+    РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРµ СЃРѕСЃС‚РѕСЏРЅРёСЏ/РїР»Р°РЅРёСЂРѕРІР°РЅРёРµ, Р° РЅРµ РёСЃРїРѕР»РЅРёС‚РµР»СЊ.
+  - РќРµ СЃРјРµС€РёРІР°С‚СЊ РјРµС‚СЂРёРєРё Oracle Рё Blind РІ РѕРґРЅСѓ СЃС‚Р°С‚РёСЃС‚РёРєСѓ.
+
+12.4. Process-restart smoke (РЅРѕРІС‹Р№, T4/T5):
+  - РџРµСЂРµР·Р°РїСѓСЃС‚РёС‚СЊ worker (stop -> spawn) Рё РїСЂРѕРІРµСЂРёС‚СЊ, С‡С‚Рѕ read/act/wait
+    СЂР°Р±РѕС‚Р°РµС‚ Рё receipts РЅРµ РїРѕС‚РµСЂСЏР»РёСЃСЊ (Р¶СѓСЂРЅР°Р» РЅР° РґРёСЃРєРµ, РЅРµ РІ РїР°РјСЏС‚Рё).
+  - РђСЂС‚РµС„Р°РєС‚: results-restart-smoke-r1/receipts-survive.txt.
+
+12.5. Coverage-РјР°С‚СЂРёС†Р° (T6.1), СЃС‚СЂРѕРіРѕ СЃ РїРѕР»СЏРјРё:
+  class, perceive (uia/cdp/pixel/ocr), act (invoke/setvalue/posted/sendinput),
+  verify (read-back РєР°РЅР°Р»), verdict (PASS/FAIL/UNKNOWN/NOT_APPLICABLE),
+  reason (РµСЃР»Рё NOT_APPLICABLE), evidence path.
+  NOT_APPLICABLE СЃ РїСЂРёС‡РёРЅРѕР№ вЂ” С‡РµСЃС‚РЅС‹Р№ СЂРµР·СѓР»СЊС‚Р°С‚, РЅРµ РїСЂРѕРІР°Р» (UWP РЅР° hidden,
+  secure desktop, raw-input/game, DRM).
+
+12.6. Р Р°Р·РґРµР»СЊРЅС‹Рµ РѕС‚С‡С‘С‚С‹ РїРѕ РєР»Р°СЃСЃР°Рј С‚РµСЃС‚РѕРІ:
+  - mock/fixtures РќР• СЃРјРµС€РёРІР°С‚СЊ СЃ live РІ РѕРґРЅРѕР№ СЃС‚Р°С‚РёСЃС‚РёРєРµ.
+  - offline (OCR РЅР° Р°СЂС…РёРІРЅС‹С… PNG), hidden, visible вЂ” С‚СЂРё РѕС‚РґРµР»СЊРЅС‹С… РѕС‚С‡С‘С‚Р°.
+  - РљР°Р¶РґС‹Р№ РѕС‚С‡С‘С‚ вЂ” РѕС‚РґРµР»СЊРЅС‹Р№ results-* РєР°С‚Р°Р»РѕРі СЃ report.md.
+
+12.7. РђСѓРґРёС‚-СЃС‚Р°С‚СѓСЃ С„Р°Р№Р» (РєР°Рє audits/2026-12-25-normal-contour-audit-response.md):
+  - РџРѕСЃР»Рµ РєР°Р¶РґРѕРіРѕ СЃСЂРµР·Р° РѕР±РЅРѕРІР»СЏС‚СЊ lab/pc-control-vectors/HANDOFF-NEXT-AGENT.md
+    В§СЃС‚Р°С‚СѓСЃ СЃ РґР°С‚РѕР№, commit, СЂРµР·СѓР»СЊС‚Р°С‚РѕРј, С‡С‚Рѕ РќР• РґРѕРєР°Р·Р°РЅРѕ.
+  - Р’РЅРµС€РЅРёР№ Р°СѓРґРёС‚ (РµСЃР»Рё Р±СѓРґРµС‚) вЂ” intake-С„Р°Р№Р», РЅРµ РїРµСЂРµР·Р°РїРёСЃСЊ РёСЃС‚РѕСЂРёРё.
+
+12.8. РџСЂР°РІРёР»Рѕ В«Р°СЂС‚РµС„Р°РєС‚ РІР°Р¶РЅРµРµ РїСЂРѕР·С‹В»:
+  - Р›СЋР±РѕРµ СѓС‚РІРµСЂР¶РґРµРЅРёРµ РІ РѕС‚С‡С‘С‚Рµ РѕР±СЏР·Р°РЅРѕ РёРјРµС‚СЊ РїСѓС‚СЊ Рє С„Р°Р№Р»Сѓ/РєРѕРјР°РЅРґРµ/rc.
+  - В«РЇ РїСЂРѕРІРµСЂРёР»В» Р±РµР· Р°СЂС‚РµС„Р°РєС‚Р° = РЅРµ РїСЂРѕРІРµСЂСЏР».
+  - РќРµРёР·РІРµСЃС‚РЅРѕРµ -> UNKNOWN, РЅРµ В«РЅР°РІРµСЂРЅРѕРµВ».
+
