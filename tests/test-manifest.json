@@ -1015,8 +1015,16 @@
    "id": "test_agent_view_win.py",
    "path": "tests/test_agent_view_win.py",
    "runner": "unittest",
-   "minimum_collected": 21,
-   "minimum_executed": 21
+   "minimum_collected": 22,
+   "minimum_executed": 22
+  },
+  {
+   "id": "test_av_e2e_temp.py",
+   "path": "tests/test_av_e2e_temp.py",
+   "runner": "unittest",
+   "minimum_collected": 2,
+   "minimum_executed": 2,
+   "platforms": ["win32"]
   }
  ],
  "rust": [
