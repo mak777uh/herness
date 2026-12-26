@@ -49,7 +49,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Python syntax
-        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
+        run: python -B -c "import py_compile; files=['core/computer_control.py','core/cdp_perception.py','core/windows_ocr.py','bin/computer_control_mcp.py','tools/computer_control_windows_probe.py','tools/computer_control_capture_fixture.py','tests/test_computer_control_capture_fixture.py','tests/test_computer_control_mcp.py','tests/test_computer_control_security.py','tests/test_cdp_perception_security.py','tests/test_windows_ocr.py','tests/test_computer_control_windows_probe.py','tests/test_computer_control_wpf_fixture.py','tests/test_computer_control_winforms_fixture.py','tests/test_computer_control_bench_runner.py']; [py_compile.compile(p,doraise=True) for p in files]"
       - name: Focused computer-control tests
         run: >
           python -B -m unittest
@@ -61,6 +61,7 @@ jobs:
           tests.test_computer_control_wpf_fixture
           tests.test_computer_control_winforms_fixture
           tests.test_computer_control_bench_runner
+          tests.test_computer_control_capture_fixture
           -v
       - name: Test manifest JSON and focused registrations
         run: |
@@ -78,6 +79,7 @@ jobs:
               "tests/test_computer_control_wpf_fixture.py",
               "tests/test_computer_control_winforms_fixture.py",
               "tests/test_computer_control_bench_runner.py",
+              "tests/test_computer_control_capture_fixture.py",
           }
           missing = sorted(expected - paths)
           if missing:
