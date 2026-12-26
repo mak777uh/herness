@@ -381,7 +381,10 @@ MCP-конфигурацию добавляй только в отдельный
     $ActualWheelSha256 = (Get-FileHash $Wheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($ActualWheelSha256 -ne $ExpectedWheelSha256) { throw "pywinauto wheel SHA-256 mismatch" }
     & $StablePy -m pip install --upgrade pip
-    & $StablePy -m pip install --no-deps $Wheel.FullName
+    # requirements.lock must pin pywinauto==0.6.9 and every transitive dependency,
+    # with a verified SHA-256 for every permitted distribution.
+    # Do not continue if any dependency lacks a reviewed version/hash.
+    & $StablePy -m pip install --require-hashes -r (Join-Path $StableDir "requirements.lock")
     & $StablePy -m pip freeze
 
 PyPI указывает, что release 0.6.9 не имеет provenance attestation. SHA-256 выше относится к опубликованному universal wheel pywinauto-0.6.9-py2.py3-none-any.whl. Зафиксируй весь transitive dependency graph и hashes; отсутствие provenance не исправляется одним wheel hash. Для строгого installation mode подготовь полный requirements lock с hashes и используй pip --require-hashes. Не устанавливай неподписанные/непроверенные дополнительные зависимости молча.
