@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "herness.computer-control.windows-probe.v1"
-CLSID_CUIAUTOMATION = "{FF48DBA4-60EF-4201-AA87-54103EEF594E}"
-IID_IUIAUTOMATION = "{30CBE57D-D9D0-452A-AB13-7AC5AC4825EE}"
+# Must match core.agent_view_win.CLSID_CUIAutomation / IID_IUIAutomation exactly.
+CLSID_CUIAUTOMATION = "{FF48DBA4-60EF-4201-AA87-540905B7C0D2}"
+IID_IUIAUTOMATION = "{30CBE57D-D9D0-452A-AB13-0C7A5AC13B7A}"
 
 
 def format_hresult(value: int) -> str:
