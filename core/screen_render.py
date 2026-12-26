@@ -1,30 +1,39 @@
 """Full-screen renderer for models without vision.
 
-Renders the entire desktop as text: ASCII/Unicode block art (high-res) +
-OCR text with coordinates + element tree + mouse position.  Everything is
-text, so any LLM can "see" the screen through the command line.
+Renders the entire desktop as text: high-res braille/ASCII art + OCR text
+with coordinates + element tree + mouse position.  Everything is text, so any
+LLM can "see" the screen through the command line.
+
+Resolution: braille mode gives 2x4 dots per character (8 pixels/char),
+allowing up to ~480x320 effective pixels at 240x80 chars.
 """
 from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as wt
 import io
-import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
-# Block characters for rendering (dark to light)
+# Braille patterns: 2x4 dot grid per character (U+2800 base)
+# Dot positions: (col0,row0)=bit0, (col1,row0)=bit3, (col0,row1)=bit1, ...
+BRAILLE_BASE = 0x2800
+BRAILLE_MAP = [
+    [0x01, 0x08],
+    [0x02, 0x10],
+    [0x04, 0x20],
+    [0x40, 0x80],
+]
+# Simple block chars for fallback
 BLOCKS = " .:-=+*#%@"
-BLOCKS_HIGH = " \u2591\u2592\u2593\u2588"  # light shade to full block
-# Unicode half-blocks for 2x vertical resolution
-HALF_UPPER = "\u2580"  # upper half block
-HALF_LOWER = "\u2584"  # lower half block
+HALF_UPPER = "\u2580"
+HALF_LOWER = "\u2584"
 FULL_BLOCK = "\u2588"
-EMPTY = " "
 
 
 def screenshot_full_screen() -> bytes | None:
@@ -38,14 +47,13 @@ def screenshot_full_screen() -> bytes | None:
     try:
         u32 = ctypes.windll.user32
         gdi32 = ctypes.windll.gdi32
-        sw = u32.GetSystemMetrics(0)  # SM_CXSCREEN
-        sh = u32.GetSystemMetrics(1)  # SM_CYSCREEN
+        sw = u32.GetSystemMetrics(0)
+        sh = u32.GetSystemMetrics(1)
         hdc = u32.GetDC(0)
         memdc = gdi32.CreateCompatibleDC(hdc)
         bmp = gdi32.CreateCompatibleBitmap(hdc, sw, sh)
         gdi32.SelectObject(memdc, bmp)
-        gdi32.BitBlt(memdc, 0, 0, sw, sh, hdc, 0, 0, 0x00CC0020)  # SRCCOPY
-        # read pixels
+        gdi32.BitBlt(memdc, 0, 0, sw, sh, hdc, 0, 0, 0x00CC0020)
         import struct
         bmi = ctypes.create_string_buffer(40)
         struct.pack_into("<IiiHHIIiiII", bmi, 0, 40, sw, -sh, 1, 32, 0, 0, 0, 0, 0, 0)
@@ -63,9 +71,7 @@ def screenshot_full_screen() -> bytes | None:
 
 
 def get_mouse_pos() -> tuple[int, int]:
-    """Get current mouse cursor position."""
     try:
-        import ctypes, ctypes.wintypes as wt
         p = (ctypes.c_long * 2)()
         ctypes.windll.user32.GetCursorPos(ctypes.byref(p))
         return int(p[0]), int(p[1])
@@ -73,11 +79,10 @@ def get_mouse_pos() -> tuple[int, int]:
         return 0, 0
 
 
-def render_ascii(png_bytes: bytes, cols: int = 160, rows: int = 48) -> str:
-    """Render a PNG as high-res Unicode block art.
+def render_braille(png_bytes: bytes, cols: int = 240, rows: int = 60) -> str:
+    """Render PNG as braille art (2x4 dots per char = 8 pixels/char).
 
-    Uses half-block characters for 2x vertical resolution.
-    Each character cell covers (img_w/cols) x (img_h/rows) pixels.
+    Effective resolution: cols*2 x rows*4 pixels.
     """
     try:
         from PIL import Image
@@ -88,48 +93,74 @@ def render_ascii(png_bytes: bytes, cols: int = 160, rows: int = 48) -> str:
     except Exception:
         return "[image load failed]"
     iw, ih = img.size
-    # 2x vertical: each text row covers 2 pixel rows
+    # Each braille char covers 2x4 pixels
+    cell_w = max(1, iw // (cols * 2)) * 2  # round to even
+    cell_h = max(4, (ih // (rows * 4)) * 4)  # round to multiple of 4
+    actual_cols = iw // 2  # max possible
+    actual_rows = ih // 4
+    cols = min(cols, actual_cols)
+    rows = min(rows, actual_rows)
+    lines = []
+    for ry in range(rows):
+        line = ""
+        for rx in range(cols):
+            px0 = rx * 2
+            py0 = ry * 4
+            code = 0
+            for dy in range(4):
+                for dx in range(2):
+                    px = px0 + dx
+                    py = py0 + dy
+                    if px < iw and py < ih:
+                        val = img.getpixel((px, py))
+                        if val < 128:  # dark pixel → dot
+                            code |= BRAILLE_MAP[dy][dx]
+            line += chr(BRAILLE_BASE + code)
+        lines.append(line.rstrip())
+    return "\n".join(lines)
+
+
+def render_halfblock(png_bytes: bytes, cols: int = 160, rows: int = 48) -> str:
+    """Render PNG as half-block art (1x2 pixels per char)."""
+    try:
+        from PIL import Image
+    except Exception:
+        return "[PIL unavailable]"
+    try:
+        img = Image.open(io.BytesIO(png_bytes)).convert("L")
+    except Exception:
+        return "[image load failed]"
+    iw, ih = img.size
     cell_w = max(1, iw // cols)
-    cell_h = max(2, ih // rows // 2 * 2)  # even number for half-blocks
+    cell_h = max(2, (ih // rows // 2) * 2)
     actual_rows = ih // cell_h
     lines = []
     for ry in range(actual_rows):
         line = ""
         for rx in range(cols):
-            # upper half
+            x0 = rx * cell_w
             y0 = ry * cell_h
             y1 = y0 + cell_h // 2
-            x0 = rx * cell_w
-            x1 = x0 + cell_w
-            # sample upper and lower halves
-            upper_pixels = []
-            lower_pixels = []
+            upper = []
+            lower = []
             for py in range(y0, min(y1, ih)):
-                for px in range(x0, min(x1, iw)):
-                    upper_pixels.append(img.getpixel((px, py)))
+                for px in range(x0, min(x0 + cell_w, iw)):
+                    upper.append(img.getpixel((px, py)))
             for py in range(y1, min(y0 + cell_h, ih)):
-                for px in range(x0, min(x1, iw)):
-                    lower_pixels.append(img.getpixel((px, py)))
-            u_avg = sum(upper_pixels) // len(upper_pixels) if upper_pixels else 128
-            l_avg = sum(lower_pixels) // len(lower_pixels) if lower_pixels else 128
-            u_idx = u_avg // 32  # 0-7
-            l_idx = l_avg // 32
-            # Use half-blocks: if both halves same brightness, use full block or space
-            if u_idx >= 6 and l_idx >= 6:
-                line += " "
-            elif u_idx >= 6 and l_idx < 6:
-                line += "\u2584"  # lower half
-            elif u_idx < 6 and l_idx >= 6:
-                line += "\u2580"  # upper half
+                for px in range(x0, min(x0 + cell_w, iw)):
+                    lower.append(img.getpixel((px, py)))
+            u = sum(upper) // len(upper) if upper else 128
+            l = sum(lower) // len(lower) if lower else 128
+            u_dark = u < 128
+            l_dark = l < 128
+            if u_dark and l_dark:
+                line += "\u2588"
+            elif u_dark and not l_dark:
+                line += "\u2580"
+            elif not u_dark and l_dark:
+                line += "\u2584"
             else:
-                # both dark: use full block with shade based on darker
-                darker = min(u_idx, l_idx)
-                if darker < 2:
-                    line += "\u2588"  # full block
-                elif darker < 4:
-                    line += "\u2593"  # dark shade
-                else:
-                    line += "\u2592"  # medium shade
+                line += " "
         lines.append(line.rstrip())
     return "\n".join(lines)
 
@@ -149,7 +180,6 @@ def ocr_screen(png_bytes: bytes, lang: str = "eng") -> list[dict[str, Any]]:
         return []
     try:
         with _temp_png(png_bytes) as path:
-            # Use TSV output for bounding boxes
             proc = subprocess.run(
                 [tesseract, path, "stdout", "--psm", "11", "-l", lang, "tsv"],
                 capture_output=True, text=True, timeout=60)
@@ -176,8 +206,6 @@ def ocr_screen(png_bytes: bytes, lang: str = "eng") -> list[dict[str, Any]]:
 
 
 def _temp_png(png_bytes: bytes):
-    """Context manager: write png_bytes to temp file, yield path, cleanup."""
-    import tempfile, os
     class _Ctx:
         def __init__(self, data):
             self.data = data
@@ -195,28 +223,21 @@ def _temp_png(png_bytes: bytes):
     return _Ctx(png_bytes)
 
 
-def render_screen(cols: int = 160, rows: int = 48, include_ocr: bool = True,
-                  include_ascii: bool = True) -> dict[str, Any]:
-    """Render the full desktop as text. Returns structured data + text block.
+def render_screen(cols: int = 240, rows: int = 60, include_ocr: bool = True,
+                  include_ascii: bool = True, mode: str = "braille") -> dict[str, Any]:
+    """Render the full desktop as text.
 
-    Result keys:
-      - ascii: Unicode block art string (if include_ascii)
-      - ocr: list of {text, rect, conf} (if include_ocr)
-      - mouse: [x, y]
-      - screen: [w, h]
-      - windows: list of {hwnd, title, rect}
-      - text_block: combined text representation for the model
+    mode: 'braille' (2x4 dots/char, highest res) or 'halfblock' (1x2 pixels/char)
+    cols/rows: character grid dimensions (default 240x60 = 480x240 pixels in braille mode)
     """
     png = screenshot_full_screen()
     if not png:
         return {"error": "SCREENSHOT_FAILED", "message": "could not capture screen"}
 
-    import ctypes
     u32 = ctypes.windll.user32
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
     mx, my = get_mouse_pos()
 
-    # Get window list
     try:
         from core import computer_control as cc
         wins = cc.list_windows(visible_only=True)
@@ -225,29 +246,34 @@ def render_screen(cols: int = 160, rows: int = 48, include_ocr: bool = True,
         win_list = []
 
     ocr_results = ocr_screen(png) if include_ocr else []
-    ascii_art = render_ascii(png, cols=cols, rows=rows) if include_ascii else ""
 
-    # Build text block for the model
+    if mode == "braille":
+        ascii_art = render_braille(png, cols=cols, rows=rows) if include_ascii else ""
+        eff_w, eff_h = cols * 2, rows * 4
+    else:
+        ascii_art = render_halfblock(png, cols=cols, rows=rows) if include_ascii else ""
+        eff_w, eff_h = cols, rows * 2
+
+    # Build text block
     text_lines = []
-    text_lines.append(f"=== SCREEN {sw}x{sh} | mouse=({mx},{my}) | windows={len(win_list)} ===")
+    text_lines.append(f"=== SCREEN {sw}x{sh} | render={eff_w}x{eff_h} | mouse=({mx},{my}) | windows={len(win_list)} | ocr={len(ocr_results)} ===")
     text_lines.append("")
 
     if include_ascii and ascii_art:
-        text_lines.append("--- LAYOUT (ASCII) ---")
+        text_lines.append("--- LAYOUT (braille) ---")
         text_lines.append(ascii_art)
         text_lines.append("")
 
     if ocr_results:
         text_lines.append("--- TEXT ON SCREEN (OCR) ---")
-        # Group by approximate row
         ocr_results.sort(key=lambda r: (r["rect"][1], r["rect"][0]))
         for r in ocr_results:
             x, y, w, h = r["rect"]
-            text_lines.append(f"  [{x},{y}] ({w}x{h}) conf={r['conf']}: {r['text']}")
+            text_lines.append(f"  [{x:4d},{y:4d}] ({w:3d}x{h:2d}) conf={r['conf']:5.1f}: {r['text']}")
         text_lines.append("")
 
     text_lines.append("--- WINDOWS ---")
-    for w in win_list[:20]:
+    for w in win_list[:25]:
         text_lines.append(f"  hwnd={w['hwnd']} {w['title'][:50]} rect={w['rect']}")
     text_lines.append("")
     text_lines.append(f"=== END SCREEN ===")
@@ -256,10 +282,12 @@ def render_screen(cols: int = 160, rows: int = 48, include_ocr: bool = True,
 
     return {
         "screen": [sw, sh],
+        "render": [eff_w, eff_h],
         "mouse": [mx, my],
         "windows": win_list,
         "ocr": ocr_results,
         "ascii": ascii_art,
         "text_block": text_block,
         "ocr_count": len(ocr_results),
+        "mode": mode,
     }

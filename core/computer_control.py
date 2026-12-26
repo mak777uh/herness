@@ -814,12 +814,12 @@ def screenshot_full_screen() -> bytes | None:
     except Exception:
         return None
 
-def render_screen(cols: int = 160, rows: int = 48, include_ocr: bool = True,
-                  include_ascii: bool = True) -> dict[str, Any]:
+def render_screen(cols: int = 240, rows: int = 60, include_ocr: bool = True,
+                  include_ascii: bool = True, mode: str = "braille") -> dict[str, Any]:
     """Render the full desktop as text (ASCII art + OCR + window list + mouse pos)."""
     try:
         from core import screen_render as sr
         return sr.render_screen(cols=cols, rows=rows, include_ocr=include_ocr,
-                                include_ascii=include_ascii)
+                                include_ascii=include_ascii, mode=mode)
     except Exception as exc:
         return {"error": "RENDER_FAILED", "message": f"{type(exc).__name__}: {exc}"}
