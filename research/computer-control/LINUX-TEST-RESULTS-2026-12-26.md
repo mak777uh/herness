@@ -52,7 +52,7 @@ A later Windows CI diagnostic exposed a root issue that was not visible from the
 
 The collector now uses these exact GUIDs. Static unit tests check both the GUID byte sequences and agreement with the preflight probe. This is a genuine code defect, not evidence that Windows lacked UI Automation registration.
 
-The Windows UIA temp E2E transcript then reported `hresult=0x00000000` and `stage=after_cocreate`, meaning COM activation succeeded. The worker nevertheless emitted `UIA_UNAVAILABLE` because it reused that exception type for the deliberately unwired CacheRequest/FindAll traversal. That status was misleading. The worker now emits `CAPTURE_NOT_IMPLEMENTED`; the E2E transcript maps it to `CAPTURED_NOT_IMPLEMENTED / VERIFY_CONTRACT_PENDING`. A separate test simulates successful COM creation and asserts this typed result.
+The Windows UIA temp E2E transcript then reported `hresult=0x00000000` and `stage=after_cocreate`, meaning COM activation succeeded. The worker nevertheless emitted `UIA_UNAVAILABLE` because it reused that exception type for the deliberately unwired CacheRequest/FindAll traversal. That status was misleading. The worker now emits `CAPTURE_NOT_IMPLEMENTED`; the E2E transcript maps it to `CAPTURED_NOT_IMPLEMENTED / VERIFY_CONTRACT_PENDING`. A separate test simulates successful COM creation and asserts this typed result. The focused PR Windows job has now completed successfully after this fix; its UIA step accepted the explicit partial outcome and continued to the fixture builds.
 
 ### P0 — per-action confirmation bypass in click_element
 
@@ -97,7 +97,8 @@ The OCR adapter previously returned `[0, 0, 0, 0]` rectangles. The research bran
 
 ### Additional test infrastructure added after the initial Linux experiments
 
-- `tools/computer_control_windows_probe.py`: read-only Windows probe for CUIAutomation COM activation, interactive input desktop, monitor geometry/DPI and installed tool versions. It does not record window titles or usernames and does not send input.
+- `tools/computer_control_windows_probe.py`: read-only Windows probe for canonical CUIAutomation COM activation, interactive input desktop, monitor geometry/DPI and installed tool versions. It uses the same standard CLSID/IID as `core.agent_view_win.py`, does not record window titles or usernames and does not send input.
+- `core/agent_view_win.py` / `tools/av_e2e_temp.py`: correct the collector's CLSID/IID and distinguish successful COM activation with missing CacheRequest/FindAll traversal as `CAPTURED_NOT_IMPLEMENTED`, not `UIA_UNAVAILABLE`.
 - `tools/computer_control_bench.ps1`: staged runner that saves the git identity, required local refs searches, targeted tests, manifest check, Windows probe, optional UIA diagnostics, optional WPF/WinForms builds, optional allowlisted OCR fixture screenshots (`-CaptureOcrFixtures`) and optional full gate into one evidence directory. It distinguishes UIA-unavailable as PARTIAL, blocks UIA probes without an interactive desktop, does not record the repository's absolute path, and does not install packages or send input.
 - `tools/computer_control_capture_fixture.py`: read-only screenshot helper whose exact-title allowlist contains only the WPF and WinForms fixture windows. It fails on missing/duplicate matches, sends no input and does not change focus. Six regression tests cover title allowlisting and failure-closed selection.
 - `.github/workflows/computer-control-bench.yml`: reusable CI with portable Python tests and a Windows runner that executes the focused suite, the read-only Windows probe, and .NET 10 builds of both fixtures. The existing `gates.yml` conditionally calls it for computer-control branches, so it can run on this PR before the reusable workflow is merged. This is a build/preflight job, not an interactive desktop action benchmark.
@@ -117,8 +118,10 @@ These sources and static contracts were inspected through GitHub. They were **no
 | `tools/computer_control_bench.ps1` | Add staged PowerShell evidence runner
 | `fixtures/computer-control/WpfFixture/` | Add deterministic WPF test application and owner-drawn OCR target
 | `fixtures/computer-control/WinFormsFixture/` | Add deterministic WinForms test application and owner-drawn OCR target
-| `tests/test_computer_control_windows_probe.py` | Add four probe-contract tests
+| `tests/test_computer_control_windows_probe.py` | Add five probe-contract tests, including canonical GUID consistency
 | `tests/test_computer_control_wpf_fixture.py` | Add five static WPF fixture tests
+| `tests/test_agent_view_win.py` | Register existing Agent-View suite and add GUID + post-COM status regressions
+| `tests/test_av_e2e_temp.py` | Register Windows-only UIA E2E suite and assert CAPTURED_NOT_IMPLEMENTED mapping
 | `tests/test_computer_control_winforms_fixture.py` | Add five static WinForms fixture tests
 | `tests/test_computer_control_bench_runner.py` | Add nine static runner/CI safety tests |
 | `tests/test_computer_control_security.py` | Add confirmation propagation and focus-gate regression tests |
