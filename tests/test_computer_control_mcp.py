@@ -138,10 +138,15 @@ class DispatchTests(unittest.TestCase):
 
     def test_focus_window_dispatch(self):
         orig = cc.focus_window
-        cc.focus_window = lambda hwnd: {"focused": hwnd}
+        calls = {}
+        def fake_focus(hwnd, *, confirm=False):
+            calls.update(hwnd=hwnd, confirm=confirm)
+            return {"focused": hwnd, "verified": True}
+        cc.focus_window = fake_focus
         try:
-            res = mcp._call_tool("focus_window", {"hwnd": 42}, False)
+            res = mcp._call_tool("focus_window", {"hwnd": 42, "confirm": True}, False)
             self.assertFalse(res.get("isError"))
+            self.assertEqual(calls, {"hwnd": 42, "confirm": True})
         finally:
             cc.focus_window = orig
 
