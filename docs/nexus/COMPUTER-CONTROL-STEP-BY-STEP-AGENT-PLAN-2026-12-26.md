@@ -240,9 +240,16 @@ New-Item -ItemType Directory -Force "$Bench\uia-mcp" | Out-Null
 ```powershell
 node --version
 npm --version
+winget show --id OpenJS.NodeJS.LTS --exact
 ```
 
-Если Node не подходит, установи поддерживаемую версию с официального nodejs.org. Не смешивай несколько глобальных Node/PATH без фиксации, какой executable реально запущен.
+На дату подготовки плана текущий 26.x LTS — 26.15.0 (пакет WinGet `OpenJS.NodeJS.LTS`). Он удовлетворяет требованию WinCore `>=26.0.0`. Установка, если подходящей версии нет:
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS --exact
+```
+
+После установки закрой и открой PowerShell, затем проверь `node --version` и `npm --version` ещё раз. Не смешивай несколько глобальных Node/PATH без фиксации, какой executable реально запущен.
 
 Локальная установка Appium 4:
 
@@ -346,8 +353,19 @@ py -3.13 -m venv "$Bench\python-beta\venv"
 Официальные источники:
 - https://github.com/FlaUI/FlaUI
 - https://github.com/FlaUI/FlaUI/blob/main/CHANGELOG.md
+- .NET SDK install: https://learn.microsoft.com/dotnet/core/install/windows
 
 В changelog присутствует FlaUI 6.0.0 (2026-08-13), поддержка .NET 10 и обновления UIA-поведения. Это кандидат на дифференциальную диагностику, а не доказанная замена UIA platform layer.
+
+Если .NET 10 SDK отсутствует:
+
+```powershell
+winget show --id Microsoft.DotNet.SDK.10 --exact
+winget install --id Microsoft.DotNet.SDK.10 --exact
+dotnet --list-sdks
+```
+
+.NET 10 SDK также нужен для сборки двух fixtures из репозитория. Отдельно устанавливать Desktop Runtime для сборки не требуется.
 
 Создай отдельный проект:
 
@@ -384,7 +402,14 @@ Tesseract:
 - https://github.com/tesseract-ocr/tesseract
 - https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html
 
-Установи доверенный Windows build через проверенный источник. Сначала выполни `winget search tesseract`, проверь Publisher и источник пакета. Не скачивай случайные EXE с зеркал.
+Для этого плана зафиксирован Winget-пакет `tesseract-ocr.tesseract`, версия 5.5.3 (релиз 24.07.2026). Сначала проверь метаданные/источник и установщик, затем установи pinned-версию:
+
+```powershell
+winget show --id tesseract-ocr.tesseract --exact
+winget install --id tesseract-ocr.tesseract --exact --version 5.5.3
+```
+
+Если WinGet показывает другую версию или другой Publisher/InstallerUrl, не устанавливай молча: зафиксируй фактическую версию, проверь официальный release и SHA-256, затем обнови pin в evidence. Не скачивай случайные EXE с зеркал.
 
 Проверь:
 
