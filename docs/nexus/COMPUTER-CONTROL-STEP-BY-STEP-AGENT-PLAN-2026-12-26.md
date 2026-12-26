@@ -291,31 +291,53 @@ npx appium driver list --installed
 
 Репозиторий: https://github.com/trsdn/mcp-server-uiautomation
 
-Проект предоставляет CLI, MCP server и VS Code extension. В README заявлены self-contained npm/VSIX/MCPB пакеты; для работы требуется Windows и интерактивный рабочий стол.
+Проект предоставляет CLI (`uiamcp`), MCP server (`UIAutomationMcp.McpServer`) и VS Code extension (`trsdn.uia-mcp`). npm-пакет `uia-mcp` содержит self-contained MCP server; VS Code extension bundles MCP server, CLI и skills. Для Windows нужен интерактивный desktop session. Зафиксированная версия npm/NuGet на дату исследования — `1.0.2`.
+
+Официальные источники:
+- https://github.com/trsdn/mcp-server-uiautomation
+- https://marketplace.visualstudio.com/items?itemName=trsdn.uia-mcp
+- https://www.npmjs.com/package/uia-mcp
+- https://www.nuget.org/packages/UIAutomationMcp.CLI
+- https://www.nuget.org/packages/UIAutomationMcp.McpServer
 
 До запуска:
 1. Изучи README, SECURITY.md, последние releases, package provenance.
-2. Запиши точную release-версию.
+2. Запиши точную release-версию и SHA-256 скачанного VSIX/ZIP, если используешь архив.
 3. Проверь, какие операции read-only, а какие меняют окно.
-4. Проверь, требует ли каждый action явного подтверждения.
+4. Проверь, требует ли каждый action явного подтверждения. Не считай, что наличие MCP server автоматически означает safe-by-default.
 5. Не предоставляй ему доступ к личным окнам.
 
-CLI-пробы из README (после установки):
+### Установить MCP server из npm (точный pin)
 
 ```powershell
+$UiaMcpDir = Join-Path $Bench "uia-mcp"
+New-Item -ItemType Directory -Force $UiaMcpDir | Out-Null
+npm view uia-mcp@1.0.2 version
+npm install --prefix $UiaMcpDir --save-exact uia-mcp@1.0.2
+npm ls --prefix $UiaMcpDir --depth=0
+$UiaMcpExe = Join-Path $UiaMcpDir "node_modules\\.bin\\uia-mcp.cmd"
+if (-not (Test-Path $UiaMcpExe)) { throw "uia-mcp executable not found" }
+```
+
+npm-пакет — это MCP server, не CLI. Его можно подключить к отдельному тестовому MCP-профилю как локальный stdio server. Сначала используй read-only tools, запиши `tools/list` schema и проверь действия на уровне permissions. Не вставляй этот сервер в production Harness config.
+
+### Установить CLI отдельно (если нужен прямой PowerShell benchmark)
+
+```powershell
+dotnet tool install --global UIAutomationMcp.CLI --version 1.0.2
 uiamcp --help
+```
+
+Если .NET tool просит другой runtime, установи только требуемый Microsoft runtime side-by-side по официальной инструкции; не удаляй .NET 10 SDK. CLI-пробы из README:
+
+```powershell
 uiamcp inspect --root --cache
 uiamcp find --focused --scope children --max-results 10 --cache
 uiamcp children --focused --view raw --max-results 10
 uiamcp descendants --focused --view raw --max-results 25
 ```
 
-Для версии из npm сначала узнай latest version, затем зафиксируй точную версию в отдельном package-lock:
-
-```powershell
-npm view uia-mcp version
-npm install --prefix "$Bench\uia-mcp" --save-exact uia-mcp@<PINNED_VERSION>
-```
+Альтернатива — установить VS Code extension `trsdn.uia-mcp` из Marketplace. Она bundles both CLI and MCP server; фиксируй версию Marketplace и не используй auto-update в ходе одного benchmark-run.
 
 MCP-конфигурацию добавляй только в отдельный тестовый профиль Harness. Не заменяй основной сервер Herness и не подключай input tools до проверки безопасности.
 
